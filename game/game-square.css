@@ -6,6 +6,6 @@
   border-left: 2px solid var(--v-gold-dim, rgba(196, 149, 58, 0.2));
 }
 .sqr-info {
-  font-size: var(--v-font-xs, 10px); color: var(--v-text-dim, #a09484);
+  font-size: var(--v-font-xs, 11px); color: var(--v-text-dim, #a09484);
   text-align: center;
 }

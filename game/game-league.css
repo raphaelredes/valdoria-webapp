@@ -102,7 +102,7 @@
 }
 
 .v-league-path-label {
-  font-size: calc(9px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   margin-top: var(--v-space-sm, 4px);
   color: var(--v-text-dim, #a09484);
   font-family: var(--v-font-display, 'Cinzel', serif);

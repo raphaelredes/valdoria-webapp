@@ -50,7 +50,7 @@ body.perf-lite .res-header.victory .res-title,body.perf-lite .res-levelup-btn{an
 /* ═══ V1 Pergaminho Dourado — Resolution Screen Redesign ═══ */
 .resolution-screen--modern{justify-content:center;padding:var(--v-space-xl) var(--v-space-lg);background:radial-gradient(ellipse at 50% 15%,var(--v-gold-12,rgba(196,149,58,0.12)),transparent 55%),var(--v-bg,#2a2420)}
 .res-victory-card{width:100%;max-width:380px;margin:0 auto;padding:var(--v-space-2xl) var(--v-space-lg) var(--v-space-xl);background:linear-gradient(180deg,var(--v-gold-08,rgba(196,149,58,0.08)) 0%,var(--v-bg-card,#2e2520) 25%,var(--v-bg-card,#2e2520) 75%,var(--v-gold-05,rgba(196,149,58,0.05)) 100%);border:2px solid var(--v-gold-35,rgba(196,149,58,0.35));border-radius:var(--v-radius-lg,14px);box-shadow:0 12px 50px rgba(0,0,0,0.6),0 0 80px var(--v-gold-06,rgba(196,149,58,0.06)),inset 0 1px 0 var(--v-gold-15,rgba(196,149,58,0.15));display:flex;flex-direction:column;align-items:center;gap:var(--v-space-md);text-align:center;position:relative}
-.res-victory-card::before,.res-victory-card::after{content:'\25C6';position:absolute;color:var(--v-gold-40,rgba(196,149,58,0.4));font-size:var(--v-font-xs,10px)}
+.res-victory-card::before,.res-victory-card::after{content:'\25C6';position:absolute;color:var(--v-gold-40,rgba(196,149,58,0.4));font-size:var(--v-font-xs, 11px)}
 .res-victory-card::before{top:var(--v-space-sm);left:50%;transform:translateX(-50%)}
 .res-victory-card::after{bottom:var(--v-space-sm);left:50%;transform:translateX(-50%)}
 .res-header{padding:0;border:none;background:none;width:auto;max-width:none}
@@ -66,7 +66,7 @@ body.perf-lite .res-header.victory .res-title,body.perf-lite .res-levelup-btn{an
 .res-reward--structured{text-align:left;align-items:center;padding:var(--v-space-md) var(--v-space-lg);gap:var(--v-space-md-lg,14px);background:var(--v-gold-05,rgba(196,149,58,0.05));border:1px solid var(--v-gold-15,rgba(196,149,58,0.15));border-radius:var(--v-radius,10px)}
 .res-reward-body{display:flex;flex-direction:column;gap: var(--v-space-xs, 2px);flex:1;min-width:0}
 .res-reward-icon{font-size:22px;min-width:32px;text-align:center}
-.res-reward-label{font-size:var(--v-font-xs,10px);text-transform:uppercase;letter-spacing:0.12em;color:var(--v-text-faint,#8a7a68);font-weight:700}
+.res-reward-label{font-size:var(--v-font-xs, 11px);text-transform:uppercase;letter-spacing:0.12em;color:var(--v-text-faint,#8a7a68);font-weight:700}
 .res-reward-value{font-size:var(--v-font-body,15px);color:var(--v-gold-light,#f5d478);font-weight:700;line-height:1.35}
 .res-reward-coin{display:flex;align-items:center;justify-content:center;min-width:32px}
 .res-victory-actions{display:flex;flex-direction:column;gap:var(--v-space-md);width:100%;margin-top:var(--v-space-sm)}

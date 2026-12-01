@@ -1060,7 +1060,7 @@
         if (typeof cfg.onAutoEquip === 'function') {
           html += '<button type="button" class="vinv-slot-autoequip" data-action="auto-equip" '
             + 'title="Auto-Equipar: escolhe as melhores opções de acordo com raça e classe, evitando penalidades">'
-            +   '<span class="vinv-autoequip-icon">⚡</span>'
+            +   '<span class="vinv-autoequip-icon">◆</span>'
             +   '<span class="vinv-autoequip-label">Auto</span>'
             + '</button>';
         } else {
@@ -1425,14 +1425,14 @@
           title: 'Quebra Defesa sem Armadura',
           text: 'Quebra a Defesa sem Armadura de Monge (perde o bônus de Sabedoria na CA).',
           techText: 'PERDA DE DEFESA SEM ARMADURA: CA não somará o modificador de Sabedoria.',
-          shortText: '⚠️ Quebra Defesa sem Armadura',
+          shortText: '◇ Quebra Defesa sem Armadura',
           type: 'warn'
         });
         warnings.push({
           title: 'Desativa Artes Marciais',
           text: 'Desativa Artes Marciais e Movimento sem Armadura de Monge.',
           techText: 'DESATIVA ARTES MARCIAIS: Golpes desarmados e agilidade mística desativados.',
-          shortText: '⚠️ Desativa Artes Marciais',
+          shortText: '◇ Desativa Artes Marciais',
           type: 'warn'
         });
       } else if (isShield) {
@@ -1440,7 +1440,7 @@
           title: 'Desativa Artes Marciais',
           text: 'Escudos desativam a Defesa sem Armadura e Artes Marciais de Monge.',
           techText: 'DESATIVA ARTES MARCIAIS: Empunhar escudo desativa benefícios de Monge.',
-          shortText: '⚠️ Desativa Habilidades de Monge',
+          shortText: '◇ Desativa Habilidades de Monge',
           type: 'warn'
         });
       }
@@ -1450,7 +1450,7 @@
           title: 'Quebra Defesa sem Armadura',
           text: 'Quebra a Defesa sem Armadura de Bárbaro, reduzindo sua CA em ' + Math.abs(deltaAc) + ' pontos.',
           techText: 'PERDA DE DEFESA SEM ARMADURA: Perda líquida de ' + Math.abs(deltaAc) + ' CA ao vestir armadura.',
-          shortText: '⚠️ Quebra Defesa sem Armadura (-' + Math.abs(deltaAc) + ' CA)',
+          shortText: '◇ Quebra Defesa sem Armadura (-' + Math.abs(deltaAc) + ' CA)',
           type: 'warn'
         });
       }
@@ -1459,7 +1459,7 @@
           title: 'Desativa Fúria de Bárbaro',
           text: 'Armaduras pesadas desativam os benefícios da Fúria de Bárbaro.',
           techText: 'DESATIVA FÚRIA: Bônus de dano de fúria e resistências a dano desativados.',
-          shortText: '⚠️ Desativa Bônus de Fúria',
+          shortText: '◇ Desativa Bônus de Fúria',
           type: 'warn'
         });
       }
@@ -1503,7 +1503,7 @@
         title: 'Penalidade de Deslocamento',
         text: 'Força insuficiente (< 13): reduz sua velocidade de deslocamento em 3 metros.',
         techText: 'PENALIDADE DE VELOCIDADE: Redução de 3 metros no deslocamento.',
-        shortText: '⚠️ Força Baixa (-3m)',
+        shortText: '◇ Força Baixa (-3m)',
         type: 'warn'
       });
     }
@@ -1607,7 +1607,7 @@
     var dndNoticeHtml = '';
     if (dndInfo && dndInfo.isUnarmored && (it.slot === 'chest' || slotKey === 'chest')) {
       dndNoticeHtml = '<div class="vinv-dnd-notice">'
-        + '<span class="vinv-dnd-notice-icon">🛡️</span>'
+        + '<span class="vinv-dnd-notice-icon">◆</span>'
         + '<div class="vinv-dnd-notice-content">'
         +   '<div class="vinv-dnd-notice-title">Vestimenta (Sem Armadura) — D&D 5e</div>'
         +   '<div class="vinv-dnd-notice-text">Preserva a <strong>Defesa sem Armadura</strong>, <strong>Artes Marciais</strong> e a <strong>Conjuração Livre de Magias</strong>.</div>'
@@ -1616,12 +1616,12 @@
     } else if (dndInfo && dndInfo.warnings && dndInfo.warnings.length) {
       var hasDanger = dndInfo.warnings.some(function (w) { return w.type === 'danger'; });
       dndNoticeHtml = '<div class="vinv-dnd-notice' + (hasDanger ? ' danger' : ' warn') + '">'
-        + '<div class="vinv-dnd-notice-title">⚠️ ' + (hasDanger ? 'Penalidades Graves' : 'Penalidades') + ' D&D 5e para sua classe:</div>'
+        + '<div class="vinv-dnd-notice-title">◇ ' + (hasDanger ? 'Penalidades Graves' : 'Penalidades') + ' D&D 5e para sua classe:</div>'
         + '<ul class="vinv-dnd-notice-list">'
         +   dndInfo.warnings.map(function (w) {
               var wHtml = _esc(w.text);
               if (w.techText) {
-                wHtml += '<br><span class="vinv-warn-tech">⚠️ ' + _esc(w.techText) + '</span>';
+                wHtml += '<br><span class="vinv-warn-tech">◇ ' + _esc(w.techText) + '</span>';
               }
               return '<li>' + wHtml + '</li>';
             }).join('')
@@ -1806,8 +1806,8 @@
     }
 
     var title = currentItem
-      ? (isDetrimental ? '⚠️ Atenção: Troca Prejudicial' : 'Confirmar Troca')
-      : (isDetrimental ? '⚠️ Atenção: Item Prejudicial' : 'Confirmar Equipamento');
+      ? (isDetrimental ? '◇ Atenção: Troca Prejudicial' : 'Confirmar Troca')
+      : (isDetrimental ? '◇ Atenção: Item Prejudicial' : 'Confirmar Equipamento');
 
     var msg = currentItem
       ? ('Deseja substituir <strong>' + _esc(currentItem.name) + '</strong> por <strong>' + _esc(newItem.name) + '</strong>?')
@@ -1833,7 +1833,7 @@
         });
       }
       warnBox = '<div class="vinv-confirm-warn' + (hasDanger ? ' danger' : '') + '">'
-        + '<div class="vinv-confirm-warn-title">⚠️ ' + (hasDanger ? 'Penalidades Graves' : 'Atenção') + ' — Regras D&D 5e (' + _esc(dndEval.className || 'sua classe') + '):</div>'
+        + '<div class="vinv-confirm-warn-title">◇ ' + (hasDanger ? 'Penalidades Graves' : 'Atenção') + ' — Regras D&D 5e (' + _esc(dndEval.className || 'sua classe') + '):</div>'
         + '<ul class="vinv-confirm-warn-list">'
         +   wList.map(function (w) {
               var h = '';
@@ -1842,7 +1842,7 @@
               }
               h += '<div class="vinv-confirm-warn-sub">' + (w.text || '') + '</div>';
               if (w.techText) {
-                h += '<div class="vinv-warn-tech">⚠️ ' + _esc(w.techText) + '</div>';
+                h += '<div class="vinv-warn-tech">◇ ' + _esc(w.techText) + '</div>';
               }
               return '<li>' + h + '</li>';
             }).join('')

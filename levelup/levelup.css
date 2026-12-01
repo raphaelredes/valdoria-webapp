@@ -703,7 +703,7 @@
         }
 
         .review-value .new-badge {
-            font-size: 9px;
+            font-size: 11px;
             background: var(--v-gold-20);
             color: var(--v-gold);
             padding: 1px 5px;

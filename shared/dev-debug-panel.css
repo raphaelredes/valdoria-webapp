@@ -304,7 +304,7 @@ html.dev-panel-active #dev-log-panel {
 
     font-family: var(--v-font-mono, "Courier New", monospace);
 
-    font-size: calc(9px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
 
     cursor: pointer;
 
@@ -384,7 +384,7 @@ html.dev-panel-active #dev-log-panel {
 
     border-bottom: 1px solid var(--v-border, #4a3828);
 
-    font-size: calc(9px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
 
     color: var(--v-gold, #c4953a);
 

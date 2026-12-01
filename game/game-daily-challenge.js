@@ -37,7 +37,7 @@ window.renderDailyChallenge = function (el, dc) {
         + 'color:var(--v-gold,#c4953a);font-weight:700;letter-spacing:2px;text-transform:uppercase;'
         + 'text-shadow:0 0 10px rgba(196,149,58,0.6),0 2px 4px rgba(0,0,0,0.8);margin-top:4px;">'
         + (texts.title || 'Desafio Diário') + '</div>'
-        + (themeLabel ? '<div style="font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);'
+        + (themeLabel ? '<div style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);'
             + 'letter-spacing:1px;text-transform:uppercase;margin-top:2px;">' + themeLabel + '</div>' : '')
         + '</div></div>';
 
@@ -83,7 +83,7 @@ window.renderDailyChallenge = function (el, dc) {
         + 'background:linear-gradient(180deg,rgba(196,149,58,0.10) 0%,rgba(42,36,32,0.5) 100%);'
         + 'border:1px solid var(--v-gold,#c4953a);border-radius:6px;'
         + 'box-shadow:inset 0 0 14px rgba(196,149,58,0.15);">'
-        + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));'
+        + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));'
         + 'color:var(--v-gold,#c4953a);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;opacity:0.8;">'
         + (texts.objective_label || 'Objetivo') + '</div>'
         + '<div style="font-size:calc(13px * var(--v-font-scale, 1));color:var(--v-text,#d4c8b0);'
@@ -126,7 +126,7 @@ window.renderDailyChallenge = function (el, dc) {
     // RECOMPENSAS
     html += '<div class="dc-rewards" style="padding:10px 12px;'
         + 'background:rgba(196,149,58,0.08);border:1px solid rgba(196,149,58,0.25);border-radius:6px;">'
-        + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));'
+        + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));'
         + 'color:var(--v-gold,#c4953a);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;text-align:center;">'
         + (texts.rewards_section || 'Recompensas Estimadas') + '</div>'
         + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">'
@@ -144,7 +144,7 @@ window.renderDailyChallenge = function (el, dc) {
 
     if (dc.total_completed > 0) {
         html += '<div class="dc-stats" style="text-align:center;padding:6px;'
-            + 'font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);'
+            + 'font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);'
             + 'border-top:1px dotted var(--v-gold-20, rgba(196,149,58,0.2));">'
             + (texts.completed_total_label || 'Total Completados') + ': '
             + '<b style="color:var(--v-gold,#c4953a);">' + dc.total_completed + '</b></div>';

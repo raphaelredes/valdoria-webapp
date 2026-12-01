@@ -72,7 +72,7 @@
   border-radius: var(--v-radius-pill, 20px);
   color: var(--v-text-dim, #a09484);
   font-family: var(--v-font, 'Marcellus', serif);
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   white-space: nowrap;
   cursor: pointer;
   transition: all var(--v-transition-fast, 0.15s) ease;
@@ -146,7 +146,7 @@
 }
 
 .cdx-entry-meta {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-dim, #a09484);
   margin-top: 1px;
   overflow: hidden;

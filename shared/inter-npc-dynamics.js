@@ -91,10 +91,28 @@
     }
   }
 
+  // ── Normalização de Chaves de NPC (Paridade com _NPC_KEY_ALIASES) ───────────
+
+  var _VENUE_PREFIX_RE = /^(?:tavern_|inn_|market_|temple_|guild_|arena_|gates_|bank_|workshop_|rune_|square_|plaza_)/i;
+
+  function _normNpcKey(rawKey){
+    if (!rawKey) return '';
+    var k = String(rawKey).trim().toLowerCase();
+    if (global.NPC_KEY_ALIASES && global.NPC_KEY_ALIASES[k]) return global.NPC_KEY_ALIASES[k];
+    if (global.NPC_RELATIONS && global.NPC_RELATIONS[k]) return k;
+    var stripped = k.replace(_VENUE_PREFIX_RE, '');
+    if (global.NPC_KEY_ALIASES && global.NPC_KEY_ALIASES[stripped]) return global.NPC_KEY_ALIASES[stripped];
+    if (global.NPC_RELATIONS && global.NPC_RELATIONS[stripped]) return stripped;
+    return stripped || k;
+  }
+
   // ── Mutação Direta de Relação Entre Dois NPCs ───────────────────────────────
 
   function mutateRelation(player, sourceNpc, targetNpc, newType, newStrength, newGossip, reason){
     if (!global.NPC_RELATIONS) return null;
+    sourceNpc = _normNpcKey(sourceNpc);
+    targetNpc = _normNpcKey(targetNpc);
+    if (!sourceNpc || !targetNpc) return null;
     if (!global.NPC_RELATIONS[sourceNpc]) global.NPC_RELATIONS[sourceNpc] = {};
 
     var data = {
@@ -129,6 +147,8 @@
 
   function processRipple(player, sourceNpcKey, delta){
     if (!delta || _rippleRecursionGuard || !global.NPC_RELATIONS) return;
+    sourceNpcKey = _normNpcKey(sourceNpcKey);
+    if (!sourceNpcKey) return;
     _rippleRecursionGuard = true;
 
     try {

@@ -67,7 +67,7 @@
 }
 
 .rns-tier-badge {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: #b0a0e0;
   padding: 1px 6px;
   border: 1px solid rgba(100, 80, 180, 0.3);

@@ -217,7 +217,7 @@
       + '.vcsg-step b{color:#e8c45a}'
       + '.vcsg-warning{font-size:11px;color:#e87474;font-style:italic;text-align:center;'
       + '  margin:8px 0 6px;line-height:1.4}'
-      + '.vcsg-tip{font-size:10px;color:#a09484;font-style:italic;text-align:center;'
+      + '.vcsg-tip{font-size:11px;color:#a09484;font-style:italic;text-align:center;'
       + '  margin:0 0 14px;line-height:1.4}'
       + '.vcsg-tip b{color:#c4953a;font-style:normal}'
       + '.vcsg-actions{display:flex;flex-direction:column;gap:8px}'

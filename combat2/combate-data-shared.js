@@ -331,18 +331,10 @@ var CHAR_CLASSES = [
                  (default true pra UX; player pode desmarcar pra simular "Familiar morto/
                  não invocado"). */
               preCombatRitual: true,
-              helpDnd5e: 'Achar Familiar (Find Familiar): invoca um espírito ' +
-                         'em forma animal (Pseudodragon-like). Stats: HP 4, CA 13, atk +4. ' +
-                         'INVOCAÇÃO PHB-FIEL: requer 1h de ritual + 10 Valdoritas em incenso/ervas ' +
-                         'FORA DE COMBATE. Combat2 assume que ritual foi feito (toggle no ' +
-                         'setup-frontend permite desabilitar). ' +
-                         'ADAPTAÇÕES vs PHB: ' +
-                         '(a) PHB: "Familiar can take any action it can normally take, but ' +
-                         'CAN\'T take the Attack action." Combat2 honra PHB via noAttack:true ' +
-                         '— Familiar NÃO ataca. Vira presença visual + foco tático (botão ' +
-                         'Focar Familiar prepara-o para futura entrega de magias touch); ' +
-                         '(b) Delivery de touch spells. não implementado. ' +
-                         'Persistente até morrer; após morte, retorna no próximo combate.',
+              helpDnd5e: 'Encontrar Familiar: invoca um espírito guardião em forma animal ' +
+                         '(PV 4, CA 13). Preparado por ritual místico antes da batalha. ' +
+                         'O familiar não realiza ataques diretos, atuando como presença tática ' +
+                         'e foco arcano ao lado do conjurador. Permanece em campo até cair a 0 PV.',
               summonSpec: {
                   id: 'familiar',
                   name: 'Familiar',
@@ -609,18 +601,16 @@ var CHAR_CLASSES = [
            Forceful Hand (push), Grasping Hand (grapple), Interposing Hand (cover) —
            só Clenched Fist neste stub. */
         { n: 'Mão Arcana', ico: '', cost: 5, kind: 'summon_attached', minLevel: 9,
-            desc: 'Conjura mão arcana. Ação BÔNUS: Punho Cerrado — 2d8 force vs CA. 10 rounds, concentração.',
-            helpDnd5e: 'Mão Arcana / Bigby\'s Hand (Mago nv 9 / 5th-level spell): 1 action; concentração até 1 min. Conjura mão espectral média (5x5 ft) em 36m que age na sua iniciativa. PHB original: HP = caster max HP, CA 20, STR 26, FLY 60ft. 4 ações disponíveis via BA: ' +
-                       '(1) Punho Cerrado (Clenched Fist): atk mágico vs CA, 4d8 force; ' +
-                       '(2) Mão Forçosa (Forceful Hand): empurra alvo até 1,5m; ' +
-                       '(3) Mão Garra (Grasping Hand): grapple; ' +
-                       '(4) Mão Interpoente (Interposing Hand): meia cobertura (+2 CA) pra você. ' +
-                       'Upcast: +2d8 dano + 10 HP por nível acima do 5º. ' +
-                       'ARENA STUB (2026-05-16): reusa Spiritual Weapon infra (summon_attached). ' +
-                       'Só Clenched Fist modelado (BA repetir cada round): 2d8 force base (stub; ' +
-                       'PHB RAW é 4d8 mas mantemos 2d8 pra balance e progressão clara via upcast). ' +
-                       'Dura 10 rounds. Concentração ATIVA (pode quebrar). Modificações futuras: ' +
-                       'modos Push/Grasp/Interpose como ações BA alternativas.',
+            desc: 'Conjura mão arcana. Ação BÔNUS: Punho Cerrado — 2d8 de dano de energia vs CA. 10 rodadas, concentração.',
+            helpDnd5e: 'Mão Arcana (Mago Nv 9 / 5º Círculo): 1 Ação; concentração até 10 rodadas. ' +
+                       'Conjura uma mão espectral luminosa em um espaço de 1,5m a até 36m que age na sua iniciativa ' +
+                       '(CA 20, deslocamento de voo 18m). ' +
+                       'Ações táticas via Ação Bônus: ' +
+                       '(1) Punho Cerrado: ataque mágico corpo a corpo vs CA (2d8 de dano de energia + modificador de conjuração); ' +
+                       '(2) Mão Forçosa: empurra o alvo até 1,5m; ' +
+                       '(3) Mão Garra: agarra o oponente; ' +
+                       '(4) Mão Protetora: concede meia cobertura (+2 CA) ao conjurador. ' +
+                       'Escala em círculos superiores: +2d8 de dano de energia e +10 PV por círculo acima do 5º.',
             dndCondition: 'Mão Arcana ativa (1 min, concentração)',
             summonSpec: {
                 id: 'arcane_hand',

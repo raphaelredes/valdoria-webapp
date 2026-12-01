@@ -193,7 +193,7 @@
     var tier = _getTierForValue(v);
     var glyph = tier.glyph || tier.emoji || '◆';
     return '<span class="npc-aff-badge" style="display:inline-flex;align-items:center;gap:4px;'
-      + 'padding:2px 7px;font-size:10px;border-radius:10px;letter-spacing:0.5px;'
+      + 'padding:2px 7px;font-size:11px;border-radius:10px;letter-spacing:0.5px;'
       + 'background:' + tier.color + '18;border:1px solid ' + tier.color + '55;'
       + 'color:' + tier.color + ';font-family:var(--v-font-display,Cinzel,serif);'
       + 'text-transform:uppercase;font-weight:700;">'

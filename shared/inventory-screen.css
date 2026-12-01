@@ -433,7 +433,7 @@
 
 }
 
-.vinv-coin.mini { width: 11px; height: 11px; font-size: calc(7px * var(--v-font-scale, 1)); }
+.vinv-coin.mini { width: 11px; height: 11px; font-size: calc(11px * var(--v-font-scale, 1)); }
 
 
 
@@ -1028,7 +1028,7 @@
 
 .vinv-name {
 
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   color: var(--vinv-text);
 
@@ -1054,7 +1054,7 @@
 
 .vinv-meta {
 
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   color: var(--vinv-text-dim);
 
@@ -1078,7 +1078,7 @@
 
   padding: 0 var(--v-space-sm, 4px);
 
-  font-size: calc(9px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   font-weight: 700;
 
@@ -1095,7 +1095,7 @@
 }
 
 .vinv-desc-min {
-  font-size: calc(9px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--vinv-text-dim);
   display: flex;
   align-items: center;
@@ -1115,7 +1115,7 @@
   color: var(--vinv-gold);
   border-radius: var(--v-radius-xs, 4px);
   padding: 0 var(--v-space-sm, 4px);
-  font-size: calc(9px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.3px;
 }
@@ -1132,7 +1132,7 @@
 
 .vinv-desc-min .vinv-dt {
   color: var(--vinv-text-dim);
-  font-size: calc(8.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 }
 
 .vinv-desc-min .vinv-bonus {
@@ -1141,13 +1141,13 @@
 }
 
 .vinv-desc-min .vinv-stat-text {
-  font-size: calc(8.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--vinv-text-dim);
   letter-spacing: 0.2px;
 }
 
 .vinv-price-line {
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--vinv-gold);
   display: flex;
   align-items: center;
@@ -1157,7 +1157,7 @@
 }
 
 .vinv-price-line.quest {
-  font-size: calc(8.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--vinv-r-quest);
 }
 
@@ -1175,7 +1175,7 @@
 
   top: 3px;
 
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   font-weight: 700;
 
@@ -1315,7 +1315,7 @@
 
   align-items: center;
 
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   color: var(--vinv-text-dim);
 
@@ -1597,7 +1597,7 @@
 
 .vinv-confirm-price-tag .vinv-price-lbl {
   color: var(--vinv-text-muted, #9e8f78);
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 }
 
 .vinv-confirm-price-tag strong {
@@ -1613,7 +1613,7 @@
 }
 
 .vinv-confirm-sub {
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: #4cd137;
   font-weight: 600;
   letter-spacing: 0.3px;
@@ -1652,7 +1652,7 @@
 
 .vinv-choice-step {
   font-family: var(--vinv-font-ui, Cinzel, serif);
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--vinv-gold, #c4953a);
   background: rgba(196, 149, 58, 0.15);
   border: 1px solid rgba(196, 149, 58, 0.35);
@@ -1749,7 +1749,7 @@
 }
 
 .vinv-choice-badge.current {
-  font-size: 9px;
+  font-size: 11px;
   color: #2ed573;
   background: rgba(46, 213, 115, 0.15);
   border: 1px solid rgba(46, 213, 115, 0.35);
@@ -1759,12 +1759,12 @@
 }
 
 .vinv-choice-meta {
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--vinv-text-dim, #c8b99d);
 }
 
 .vinv-choice-desc {
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--vinv-text-muted, #9e8f78);
   line-height: 1.25;
   white-space: normal;
@@ -1773,7 +1773,7 @@
 .vinv-choice-pick-btn {
   flex-shrink: 0;
   padding: 6px 12px;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 }
 
 .vinv-detail-card {
@@ -1955,7 +1955,7 @@
 
   font-family: var(--vinv-font-display);
 
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   letter-spacing: 3px;
 
@@ -1969,7 +1969,7 @@
 
 }
 
-.vinv-detail-rarity::before, .vinv-detail-rarity::after { content: '◆'; font-size: calc(8px * var(--v-font-scale, 1)); opacity: 0.6; }
+.vinv-detail-rarity::before, .vinv-detail-rarity::after { content: '◆'; font-size: calc(11px * var(--v-font-scale, 1)); opacity: 0.6; }
 
 .vinv-detail-rarity.legendary { color: var(--vinv-r-legendary); }
 
@@ -2087,7 +2087,7 @@
 }
 
 .vinv-dtag {
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--vinv-text-dim);
   background: rgba(0, 0, 0, 0.45);
   border: 1px solid var(--vinv-border-soft);
@@ -2184,7 +2184,7 @@
 }
 
 .vinv-autoequip-label {
-  font-size: 8.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -2350,7 +2350,7 @@
 
   bottom: -18px;
 
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   color: var(--vinv-text-dim);
 
@@ -2388,7 +2388,7 @@
 
   font-family: var(--vinv-font-display);
 
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   color: var(--vinv-gold);
 
@@ -2762,7 +2762,7 @@
 
 .vinv-swap-tip {
 
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   color: #cc6060;
 
@@ -2903,7 +2903,7 @@
 
   padding: 0 var(--v-space-sm, 4px);
 
-  font-size: calc(9px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   font-weight: 700;
 
@@ -2922,7 +2922,7 @@
 }
 
 .vinv-badge-downgrade {
-  font-size: calc(8.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -2936,7 +2936,7 @@
 
 .vinv-swap-delta {
   font-weight: 700;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   border-radius: 4px;
   padding: 1px 6px;
   display: inline-flex;
@@ -2966,7 +2966,7 @@
 }
 
 .vinv-warn-pill {
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 600;
   padding: 1px 6px;
   border-radius: 4px;
@@ -3016,7 +3016,7 @@
 }
 .vinv-dnd-notice-title {
   font-family: var(--vinv-font-display);
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   color: var(--vinv-gold);
   letter-spacing: 0.5px;
@@ -3042,7 +3042,7 @@
   margin: 3px 0 0 16px;
   padding: 0;
   color: #ffcccc;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 }
 .vinv-dnd-notice-list li {
   margin-bottom: 2px;
@@ -3086,7 +3086,7 @@
 }
 .vinv-confirm-warn-sub {
   color: #f8a5a0;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   margin-bottom: 6px;
 }
 .vinv-confirm-warn-row {

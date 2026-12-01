@@ -47,7 +47,7 @@ window.showInitiativePrompt = function(onRollClick) {
     header.textContent = 'Combate Iminente';
     card.appendChild(header);
     var orn = _el('div', 'init-popup-sub');
-    orn.style.cssText = 'color:rgba(196,149,58,0.3);font-size:10px;letter-spacing:6px;text-align:center;padding:4px 0';
+    orn.style.cssText = 'color:rgba(196,149,58,0.3);font-size:11px;letter-spacing:6px;text-align:center;padding:4px 0';
     orn.textContent = '\u25C6 \u2500\u2500\u2500 \u25C6 \u2500\u2500\u2500 \u25C6';
     card.appendChild(orn);
     var sub = _el('div', 'init-popup-sub');

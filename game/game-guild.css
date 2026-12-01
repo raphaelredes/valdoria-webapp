@@ -150,7 +150,7 @@
 
   color: var(--v-text-dim, var(--v-text-dim, #a09484));
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   font-style: italic;
 
@@ -390,7 +390,7 @@
 
   border-radius: var(--v-radius-pill, 20px);
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   font-weight: 700;
 
@@ -434,7 +434,7 @@
 
   color: var(--v-text-dim, #a09484);
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   letter-spacing: 1px;
 
@@ -632,7 +632,7 @@
 
   color: var(--v-text-dim, var(--v-text-dim, #a09484));
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   letter-spacing: 1px;
 
@@ -662,7 +662,7 @@
 
   padding: 1px var(--v-space-md, 8px);
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-gold-light, var(--v-gold-light, #dbb668));
 
@@ -694,7 +694,7 @@
 
   color: var(--v-gold, var(--v-gold, #c4953a));
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   letter-spacing: 2px;
 
@@ -734,7 +734,7 @@
 
   color: var(--v-text-dim, var(--v-text-dim, #a09484));
 
-  font-size: 8px;
+  font-size: 11px;
 
   letter-spacing: 1px;
 
@@ -762,7 +762,7 @@
 
   color: var(--v-gold, var(--v-gold, #c4953a));
 
-  font-size: 9px;
+  font-size: 11px;
 
   line-height: 1;
 
@@ -796,7 +796,7 @@
 
   font-family: var(--v-font, 'Marcellus', serif);
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
 }
 
@@ -884,7 +884,7 @@
 
   font-family: var(--v-font, 'Marcellus', serif);
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text, #d4c8b0);
 
@@ -894,7 +894,7 @@
 
   color: var(--v-gold, #c4953a);
 
-  font-size: 9px;
+  font-size: 11px;
 
 }
 
@@ -912,7 +912,7 @@
 
   color: var(--v-text-dim, var(--v-text-dim, #a09484));
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   line-height: 1.4;
 
@@ -950,7 +950,7 @@
 
   color: var(--v-text-dim, var(--v-text-dim, #a09484));
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   letter-spacing: 1px;
 
@@ -1170,7 +1170,7 @@
 
   text-transform: uppercase;
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
 }
 
@@ -1444,7 +1444,7 @@
 
   color: var(--v-success-light, #66dd88);
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   letter-spacing: 2px;
 
@@ -1484,7 +1484,7 @@
 
   color: var(--v-text-dim, var(--v-text-dim, #a09484));
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
 }
 
@@ -1584,7 +1584,7 @@
 
   color: var(--v-gold, var(--v-gold, #c4953a));
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   letter-spacing: 2px;
 

@@ -700,7 +700,7 @@
 
   color: #1a0a05;
 
-  font-size: calc(9px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   padding: 1px 5px;
 

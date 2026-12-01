@@ -263,7 +263,7 @@
 }
 
 .hub-div .gem {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-gold, #c4953a);
   line-height: 1;
 }
@@ -342,7 +342,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   font-weight: 700;
   color: #fff;
   line-height: 1;
@@ -380,7 +380,7 @@
 }
 
 .hub-quest .hq-status {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-gold-dim, #9a7530);
   flex-shrink: 0;
 }
@@ -416,7 +416,7 @@
 
 .hub-prog-card .hp-lbl {
   font-family: var(--v-font, "Marcellus", "Cinzel", serif);
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-muted, #a08050);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -424,7 +424,7 @@
 
 /* Ally level badge */
 .hub-ally .ha-lvl {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-muted, #a08050);
   margin-left: var(--v-space-xs, 2px);
 }
@@ -513,7 +513,7 @@
 /* tab label — readable on mobile (#58 fix: was 7px, unreadable) */
 .hub-tab .ht-nm {
   font-family: var(--v-font-display, "Cinzel", serif);
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-dim, #a09484);
   text-transform: uppercase;
   letter-spacing: 0.3px;
@@ -570,7 +570,7 @@
    15. Dead Ally Indicator
    ---------------------------------------------------------- */
 .hub-ally .ha-dead {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   line-height: 1;
   opacity: 0.6;
 }

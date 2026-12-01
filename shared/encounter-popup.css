@@ -129,7 +129,7 @@
 .enc-hp-label {
   font-family: 'Cinzel', serif;
   font-weight: 700;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   letter-spacing: 1.5px;
   color: var(--v-text-dim, #a09484);
 }
@@ -534,7 +534,7 @@ body.perf-lite #encounter-overlay.active .enc-card {
 }
 .enc-technical-title {
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--v-gold, #c4953a);
@@ -652,7 +652,7 @@ body.perf-lite #encounter-overlay.active .enc-card {
 }
 .enc-cs-vital-lbl {
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--v-gold, #c4953a);
@@ -683,7 +683,7 @@ body.perf-lite #encounter-overlay.active .enc-card {
 }
 .enc-cs-stat-lbl {
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   letter-spacing: 1.5px;
   text-transform: uppercase;
   color: var(--v-gold, #c4953a);
@@ -809,7 +809,7 @@ body.perf-lite #encounter-overlay.active .enc-card {
   letter-spacing: 0.5px;
 }
 .enc-cs-ability-type {
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 600;
   padding: 1px 7px;
   border-radius: 10px;
@@ -1466,7 +1466,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   padding: 1px 6px;
   margin-right: 6px;
   font-family: 'Cinzel', serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   border: 1px solid rgba(212, 168, 80, 0.6);
   border-radius: 4px;
@@ -1518,7 +1518,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   border: 1px solid rgba(212, 168, 80, 0.55);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
   font-family: 'Cinzel', serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: #eeddbb;
   letter-spacing: 0.3px;
   animation: encVoterFadeIn 0.25s ease-out;
@@ -1575,7 +1575,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   border-radius: var(--v-radius-sm, 6px);
   color: #c4953a;
   font-family: 'Cinzel', 'Georgia', serif;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.6px;
   white-space: normal;          /* 2026-06-07: pode quebrar — agora tem largura total na meta-line */
@@ -1806,7 +1806,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   line-height: 1.25;
 }
 .enc-cho-row--compact .enc-cho-row-sub {
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: #a09484;
   font-style: italic;
   white-space: nowrap;
@@ -1864,7 +1864,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   border-radius: 6px;
   color: #c4953a;
   font-family: 'Cinzel', 'Georgia', serif;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   letter-spacing: 0.8px;
   cursor: pointer;
   transition: all 0.15s ease;
@@ -1878,7 +1878,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   transform: scale(0.98);
 }
 .enc-cho-guide-orn {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--v-gold-55);
 }
 
@@ -1993,7 +1993,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   border-radius: 5px;
   color: #ffd700;
   font-family: 'Cinzel', serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.5px;
 }
@@ -2009,7 +2009,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
 }
 .enc-cd-section-title {
   font-family: 'Cinzel', serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   color: #c4953a;
   letter-spacing: 0.8px;
@@ -2189,7 +2189,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   text-overflow: ellipsis;
 }
 .enc-pic-sub {
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: #a09484;
   font-style: italic;
   white-space: nowrap;
@@ -2201,7 +2201,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   border: 1px solid var(--v-gold-40);
   border-radius: 6px;
   font-family: 'Cinzel', serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   color: #ffd700;
   background: rgba(15, 12, 8, 0.6);
@@ -2226,7 +2226,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
 }
 .enc-pic-hp-lbl {
   font-family: 'Cinzel', serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   color: var(--v-gold, #c4953a);
   letter-spacing: 0.6px;
@@ -2246,7 +2246,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   border: 1px solid #ff6050;
   color: #fff0f0;
   font-family: 'Cinzel', serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.5px;
   box-shadow: 0 0 8px rgba(220, 60, 40, 0.6);
@@ -2300,7 +2300,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   margin-top: 1px;
 }
 .enc-pic-meta-badge {
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-family: 'Cinzel', serif;
   padding: 2px 6px;
   border-radius: 4px;
@@ -2335,13 +2335,13 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
 }
 .enc-pic-cond-title {
   font-family: 'Cinzel', serif;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   color: #ff9080;
   letter-spacing: 0.5px;
 }
 .enc-pic-cond-desc {
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: #c8b8a4;
   line-height: 1.35;
   margin-top: 1px;

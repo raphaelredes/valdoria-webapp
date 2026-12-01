@@ -56,7 +56,7 @@
 
 .vc-npc-mood {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -246,7 +246,7 @@
 
 .vc-service-price {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-gold, #c4953a);
 
@@ -336,7 +336,7 @@
 
 .vc-bar-label {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   font-weight: 600;
 
@@ -386,7 +386,7 @@
 
 .vc-bar-value {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -416,7 +416,7 @@
 
 .vc-ex-label {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -510,7 +510,7 @@
 
 .vc-section-label {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -534,7 +534,7 @@
 
   justify-content: center;
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-gold-light, #dbb668);
 

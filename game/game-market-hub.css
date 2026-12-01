@@ -88,7 +88,7 @@
 .mkt-hub .vc-badge,
 .bnk-hub .vc-badge {
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   font-weight: 600;
   letter-spacing: 0.8px;
   padding: 3px var(--v-space-md, 8px) 3px 6px;

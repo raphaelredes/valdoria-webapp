@@ -19960,7 +19960,7 @@
 
 
 
-      label = '⛔ Carga Excessiva (Imobilizado)';
+      label = '◆ Carga Excessiva (Imobilizado)';
 
 
 
@@ -22414,7 +22414,7 @@
 
 
 
-        name: 'Descanso Curto (1 Hora)',
+        name: 'Descanso Curto', // Ref interna: PHB p. 186
 
 
 
@@ -22450,7 +22450,7 @@
 
 
 
-        dndRef: 'PHB p. 186'
+        dndRef: 'Repouso & Vigília'
 
 
 
@@ -22490,7 +22490,7 @@
 
 
 
-      name: 'Descanso Longo (8 Horas)',
+      name: 'Descanso Longo',
 
 
 
@@ -22526,7 +22526,7 @@
 
 
 
-      dndRef: 'PHB p. 186'
+      dndRef: 'Repouso & Vigília'
 
 
 
@@ -87888,7 +87888,7 @@
 
 
 
-      armorRestAndCampSafety: 'Seguindo estritamente o Xanathar’s Guide to Everything (p. 77-78), dormir vestindo Armadura Média ou Pesada recupera apenas um quarto (1/4) dos Dados de Vida gastos e NÃO remove níveis de Exaustão acumulados nas 300 Fases de terreno! Para obter recuperação plena, o guerreiro, paladino ou clérigo deve despir a armadura antes de dormir.',
+      armorRestAndCampSafety: 'Dormir vestindo Armadura Média ou Pesada recupera apenas um quarto (1/4) dos Dados de Vida gastos e NÃO remove níveis de Exaustão acumulados na travessia! Para obter recuperação plena, o guerreiro, paladino ou clérigo deve despir a armadura antes de dormir.',
 
 
 
@@ -87920,19 +87920,19 @@
 
 
 
-      defense.defenseTitle = 'Escala de 4 Turnos de Vigília Noturna e Transe Élfico de 4 Horas';
+      defense.defenseTitle = 'Escala de Turnos de Vigília Noturna e Transe Élfico';
 
 
 
-      defense.armorRestAndCampSafety = 'Um Descanso Longo exige 8 horas (mínimo de 6 horas de sono e até 2 horas de atividade leve de sentinela para humanos, anões e demais raças), exigindo 3 a 4 membros revezando turnos para cobrir a noite inteira sem lacunas.',
+      defense.armorRestAndCampSafety = 'Um Descanso Longo exige um ciclo completo de repouso noturno com turnos leves de sentinela para humanos, anões e demais raças, exigindo 3 a 4 membros revezando vigílias para cobrir a noite inteira sem lacunas.';
 
 
 
-      defense.armorRestAndRoleWatch = 'Aventureiros Elfos utilizam o Transe, meditando profundamente por apenas 4 horas com consciência semirreflexiva e mantendo 4 horas livres para cobrir metade da vigília noturna da comitiva vestindo sua armadura!',
+      defense.armorRestAndRoleWatch = 'Aventureiros Elfos utilizam o Transe, meditando profundamente em metade do tempo habitual com consciência semirreflexiva e mantendo o restante da madrugada livre para cobrir a vigília noturna da comitiva vestindo sua armadura!';
 
 
 
-      defense.campRestAndSafetyGuards = 'Se o descanso longo for interrompido por mais de 1 hora de caminhada ou combate prolongado, deve ser reiniciado do zero.';
+      defense.campRestAndSafetyGuards = 'Se o descanso longo for interrompido por marcha forçada ou combate prolongado, deve ser reiniciado do zero.';
 
 
 
@@ -87940,15 +87940,15 @@
 
 
 
-      defense.defenseTitle = 'Abrigos Extradimensionais e Domos Rituais: Cabana de Leomund e Truque da Corda';
+      defense.defenseTitle = 'Abrigos Extradimensionais e Domos Rituais: Cabana Arcana e Refúgio da Corda';
 
 
 
-      defense.armorRestAndCampSafety = 'O ritual de 3º círculo Pequena Cabana de Leomund (Bardo/Mago, duração 8 horas) ergue um domo imóvel de 3m de raio onde até 9 criaturas médias descansam em clima seco e ameno (independentemente de nevascas ou tempestades de areia lá fora!), opaco por fora (camuflável na cor da pedra/neve) e impenetrável a criaturas, armas e magias externas.',
+      defense.armorRestAndCampSafety = 'O ritual de 3º círculo Pequena Cabana Arcana (Bardo/Mago, ativo por toda a noite) ergue um domo imóvel de 3m de raio onde até 9 criaturas médias descansam em clima seco e ameno (independentemente de nevascas ou tempestades de areia lá fora!), opaco por fora e impenetrável a criaturas, armas e magias externas.';
 
 
 
-      defense.armorRestAndRoleWatch = 'Para descansos curtos de emergência de 1 hora ou para se esconder quando uma comitiva hostil se aproxima na estrada, Truque da Corda (Rope Trick, 2º círculo) puxa a corda para dentro de um espaço extradimensional invisível.',
+      defense.armorRestAndRoleWatch = 'Para descansos curtos de emergência ou para se ocultar quando uma patrulha hostil se aproxima na estrada, a magia Refúgio da Corda (2º círculo) recolhe a corda para dentro de um espaço extradimensional invisível.';
 
 
 
@@ -154167,7 +154167,7 @@
 
 
 
-    out.push('• Encontro Provável:   ' + encBreakdown.encounterTypes[0].icon + ' ' + encBreakdown.encounterTypes[0].label + ' (' + encBreakdown.encounterTypes[0].pct + ')');
+    out.push('• Encontro Provável:   ◆ ' + encBreakdown.encounterTypes[0].label + ' (' + encBreakdown.encounterTypes[0].pct + ')');
 
 
 
@@ -154175,7 +154175,7 @@
 
 
 
-    out.push('• Perigo Selvagem:    ' + hazardInfo.icon + ' ' + hazardInfo.name);
+    out.push('• Perigo Selvagem:    ◆ ' + hazardInfo.name);
 
 
 
@@ -154539,11 +154539,11 @@
 
 
 
-        ? '🧭 Rumo ao Destino (' + Math.round(targetBearing) + '°)'
+        ? '◆ Rumo ao Destino (' + Math.round(targetBearing) + '°)'
 
 
 
-        : '🧭 Rosa dos Ventos [N]';
+        : '◆ Orientação Norte [N]';
 
 
 
@@ -155643,7 +155643,7 @@
 
 
 
-    ctx.fillText('📍', 0, 0);
+    ctx.fillText('◆', 0, 0);
 
 
 
@@ -163451,30 +163451,38 @@
 
 
   function _getGrammarMoveButtonLabel(nodeName) {
-
     var nm = (nodeName || '').toLowerCase().trim();
-
     var prefix = 'Ir até o';
-
-    if (nm.startsWith('campos') || nm.startsWith('picos') || nm.startsWith('portões') || nm.startsWith('portoes')) {
-
-      prefix = 'Ir até os';
-
-    } else if (nm.startsWith('terras') || nm.startsWith('ruínas') || nm.startsWith('ruinas') || nm.startsWith('cavernas') || nm.startsWith('profundezas') || nm.startsWith('montanhas')) {
-
-      prefix = 'Ir até as';
-
-    } else if (nm.startsWith('floresta') || nm.startsWith('passagem') || nm.startsWith('caverna') || nm.startsWith('costa') || nm.startsWith('cala') || nm.startsWith('tumba') || nm.startsWith('cripta') || nm.startsWith('cratera') || nm.startsWith('crista') || nm.startsWith('vila') || nm.indexOf('korthag') >= 0) {
-
-      prefix = 'Ir até a';
-
+    var mascPlurals = [
+      'campos', 'picos', 'portões', 'portoes', 'bosques', 'charcos',
+      'esgotos', 'pântanos', 'pantanos', 'salões', 'saloes', 'túneis', 'tuneis', 'vales'
+    ];
+    var femPlurals = [
+      'terras', 'ruínas', 'ruinas', 'cavernas', 'profundezas', 'montanhas',
+      'colinas', 'dunas', 'falésias', 'falesias', 'geleiras', 'planícies', 'planicies',
+      'catacumbas', 'palafitas', 'margens'
+    ];
+    var femSingulars = [
+      'floresta', 'passagem', 'caverna', 'costa', 'cala', 'tumba', 'cripta',
+      'cratera', 'crista', 'vila', 'enseada', 'estrada', 'fenda', 'garganta',
+      'torre', 'trilha', 'clareira', 'ponte', 'fortaleza', 'aldeia', 'gruta',
+      'mina', 'ilha', 'praia', 'baía', 'baia', 'taverna', 'estalagem', 'arena',
+      'guilda', 'praça', 'praca', 'oficina', 'forja', 'cidadela', 'capela',
+      'câmara', 'camara', 'encruzilhada', 'catacumba', 'necrópole', 'necropole', 'caldeira'
+    ];
+    var i;
+    for (i = 0; i < mascPlurals.length; i++) {
+      if (nm.indexOf(mascPlurals[i]) === 0) return 'Ir até os';
     }
-
-    return prefix + (nodeName ? (' ' + nodeName) : '');
-
+    for (i = 0; i < femPlurals.length; i++) {
+      if (nm.indexOf(femPlurals[i]) === 0) return 'Ir até as';
+    }
+    if (nm.indexOf('korthag') >= 0) return 'Ir até a';
+    for (i = 0; i < femSingulars.length; i++) {
+      if (nm.indexOf(femSingulars[i]) === 0) return 'Ir até a';
+    }
+    return prefix;
   }
-
-
 
   function _showCartSharedConfirmModal(opts) {
 

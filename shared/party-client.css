@@ -174,7 +174,7 @@
 }
 
 .v-party-subtext {
-    font-size: 10px;
+    font-size: 11px;
     color: #a89880;
     display: flex;
     align-items: center;
@@ -186,7 +186,7 @@
     background: rgba(123, 32, 32, 0.85);
     border: 1px solid rgba(220, 80, 80, 0.6);
     color: #ffd6d6;
-    font-size: 9px;
+    font-size: 11px;
     border-radius: 3px;
     padding: 1px 4px;
     margin-top: 2px;
@@ -198,7 +198,7 @@
     background: rgba(60, 80, 110, 0.85);
     border: 1px solid rgba(100, 140, 200, 0.6);
     color: #d6e8ff;
-    font-size: 9px;
+    font-size: 11px;
     border-radius: 3px;
     padding: 1px 4px;
     margin-top: 2px;
@@ -253,7 +253,7 @@
 .v-party-bar-label {
     display: flex;
     justify-content: space-between;
-    font-size: 9px;
+    font-size: 11px;
     color: #beb09b;
     line-height: 1;
 }
@@ -666,13 +666,13 @@
 }
 
 .v-party-camp-block-benefit {
-    font-size: 10px;
+    font-size: 11px;
     color: #8bc34a;
     line-height: 1.3;
 }
 
 .v-party-camp-block-risk {
-    font-size: 10px;
+    font-size: 11px;
     color: #ffb74d;
     line-height: 1.3;
 }
@@ -778,7 +778,7 @@
     border: 1px solid rgba(196, 149, 58, 0.5);
     border-radius: 4px;
     color: #ffeb99;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     padding: 3px 6px;
     cursor: pointer;
@@ -983,7 +983,7 @@
     background: rgba(255, 215, 0, 0.15);
     border: 1px solid rgba(255, 215, 0, 0.6);
     color: #ffd54f;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     border-radius: 4px;
     padding: 2px 6px;
@@ -1125,7 +1125,7 @@
 }
 
 .v-party-formation-benefit {
-    font-size: 9.5px;
+    font-size: 11px;
     color: #a89880;
     line-height: 1.2;
 }
@@ -1136,7 +1136,7 @@
     border: 1px solid rgba(196, 149, 58, 0.4);
     border-radius: 4px;
     padding: 2px 6px;
-    font-size: 10px;
+    font-size: 11px;
     color: #f5dfa8;
 }
 
@@ -1162,7 +1162,7 @@
 .v-party-threat-badge {
     border-radius: 4px;
     padding: 2px 7px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
@@ -1215,7 +1215,7 @@
     border: 1px solid rgba(255, 215, 0, 0.45);
     border-radius: 4px;
     padding: 2px 6px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #ffe082;
 }
@@ -1250,7 +1250,7 @@
     color: #ff8a80;
     border-radius: 4px;
     padding: 1px 6px;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
 }
@@ -1292,7 +1292,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 9.5px;
+    font-size: 11px;
     color: #887a66;
     margin-top: 2px;
 }
@@ -1343,7 +1343,7 @@
 }
 
 .v-party-camp-role-card small {
-    font-size: 9.5px;
+    font-size: 11px;
     color: #a09078;
     line-height: 1.1;
 }
@@ -1426,12 +1426,12 @@
 }
 
 .v-party-camp-result-row .result-actor {
-    font-size: 10px;
+    font-size: 11px;
     color: #aaa;
 }
 
 .v-party-camp-result-row .result-summary {
-    font-size: 10.5px;
+    font-size: 11px;
     color: #ddd;
     margin-top: 2px;
 }
@@ -1448,7 +1448,7 @@
     border: 1px solid rgba(212, 175, 55, 0.4);
     border-radius: 4px;
     padding: 3px 8px;
-    font-size: 10.5px;
+    font-size: 11px;
     font-weight: 700;
     color: #ffd700;
 }
@@ -1500,7 +1500,7 @@
 }
 
 .v-party-matrix-cost {
-    font-size: 10px;
+    font-size: 11px;
     color: #ffb74d;
     background: rgba(255, 183, 77, 0.15);
     padding: 2px 6px;
@@ -1580,7 +1580,7 @@
     background: rgba(18, 14, 10, 0.9);
     border: 1px solid rgba(196, 149, 58, 0.3);
     border-radius: 6px;
-    font-size: 10.5px;
+    font-size: 11px;
 }
 
 .v-party-intent-row {
@@ -1599,7 +1599,7 @@
     color: #64b5f6;
     border-radius: 4px;
     padding: 2px 5px;
-    font-size: 9.5px;
+    font-size: 11px;
     font-weight: 700;
     margin-top: 2px;
 }

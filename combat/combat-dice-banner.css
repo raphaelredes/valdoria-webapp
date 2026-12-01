@@ -31,7 +31,7 @@
 }
 
 .dice-banner-info {
-  font-size: var(--v-font-micro, 10px);
+  font-size: var(--v-font-micro, 11px);
   color: var(--v-text-dim, #a09484);
   font-family: var(--v-font-display, 'Cinzel', serif);
   letter-spacing: 0.5px;

@@ -1602,7 +1602,7 @@
 
     var acBadge = document.createElement('span');
     acBadge.className = 'enc-pic-meta-badge';
-    acBadge.textContent = '🛡️ ' + (p.ac || 10) + ' CA';
+    acBadge.textContent = '◆ ' + (p.ac || 10) + ' CA';
     metaRow.appendChild(acBadge);
 
     var resName = (p.resName || p.resourceName || (window.DndRules && DndRules.classResourceName && DndRules.classResourceName(clsKey)) || 'MP');
@@ -1611,7 +1611,7 @@
     if (maxRes && maxRes > 0) {
       var resBadge = document.createElement('span');
       resBadge.className = 'enc-pic-meta-badge enc-pic-meta-badge--mp';
-      resBadge.textContent = '✨ ' + (curRes != null ? curRes : maxRes) + '/' + maxRes + ' ' + resName;
+      resBadge.textContent = '✦ ' + (curRes != null ? curRes : maxRes) + '/' + maxRes + ' ' + resName;
       metaRow.appendChild(resBadge);
     }
 
@@ -1624,7 +1624,7 @@
 
       var condIcon = document.createElement('span');
       condIcon.className = 'enc-pic-cond-icon';
-      condIcon.textContent = cond.icon || '⚠️';
+      condIcon.textContent = cond.icon || '◇';
       condBox.appendChild(condIcon);
 
       var condText = document.createElement('div');
@@ -2948,7 +2948,7 @@
       bCls.setAttribute('role', 'button');
       bCls.setAttribute('tabindex', '0');
       bCls.setAttribute('title', 'Tocar para ver explicação da classe ' + clsLabel);
-      bCls.innerHTML = '<span>🛡️</span> <b>' + clsLabel + '</b>';
+      bCls.innerHTML = '<span>◆</span> <b>' + clsLabel + '</b>';
       bCls.addEventListener('click', function(e) {
         e.stopPropagation();
         _showClassDetail(clsLabel);
@@ -2961,7 +2961,7 @@
       bSubcls.setAttribute('role', 'button');
       bSubcls.setAttribute('tabindex', '0');
       bSubcls.setAttribute('title', 'Tocar para ver explicação da sub-classe ' + subclsLabel);
-      bSubcls.innerHTML = '<span>🔮</span> <span>' + subclsLabel + '</span>';
+      bSubcls.innerHTML = '<span>✦</span> <span>' + subclsLabel + '</span>';
       bSubcls.addEventListener('click', function(e) {
         e.stopPropagation();
         _showSubclassDetail(subclsLabel, clsLabel);
@@ -4026,7 +4026,7 @@
       var _isParenAction = !hasSpeech && _choLabel.charAt(0) === '(' && _choLabel.charAt(_choLabel.length - 1) === ')';
 
       if (!tagPill && ch.badge && !(dcBadge && /(?:^|\s)CD(?:\s|\d|$)|\d+\s*CD/i.test(String(ch.badge)))) {
-        _choLabel = '<span class="enc-cho-badge-pill" style="display:inline-block;padding:1px 6px;margin-right:6px;font-size:10px;font-weight:700;border:1px solid rgba(196,149,58,0.5);border-radius:4px;color:#c4953a;background:rgba(196,149,58,0.12);text-transform:uppercase;letter-spacing:0.5px;">' + _stripEmojis(ch.badge) + '</span>' + _choLabel;
+        _choLabel = '<span class="enc-cho-badge-pill" style="display:inline-block;padding:1px 6px;margin-right:6px;font-size:11px;font-weight:700;border:1px solid rgba(196,149,58,0.5);border-radius:4px;color:#c4953a;background:rgba(196,149,58,0.12);text-transform:uppercase;letter-spacing:0.5px;">' + _stripEmojis(ch.badge) + '</span>' + _choLabel;
       }
 
       var _isThought = (speechClean && ((speechClean.charAt(0) === '(' && speechClean.charAt(speechClean.length - 1) === ')') || (speechClean.charAt(0) === '*' && speechClean.charAt(speechClean.length - 1) === '*'))) || !!ch.is_thought || !!ch.thought;

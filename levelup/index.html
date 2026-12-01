@@ -1466,7 +1466,7 @@
         }
 
         .review-value .new-badge {
-            font-size: 9px;
+            font-size: 11px;
             background: rgba(196, 149, 58, 0.2);
             color: var(--v-gold);
             padding: 1px 5px;
@@ -2288,11 +2288,11 @@
                 html += '<b style="font-size:14px;color:var(--v-text,#e8e1d5);">' + cinfo.name + '</b>';
 
                 if (isCurrent) {
-                    html += '<span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--v-gold-20);color:var(--v-gold);border:1px solid var(--v-gold-40);">Classe Principal</span>';
+                    html += '<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--v-gold-20);color:var(--v-gold);border:1px solid var(--v-gold-40);">Classe Principal</span>';
                 } else if (res.eligible) {
-                    html += '<span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(40,167,69,0.2);color:#4a9;border:1px solid #4a9;">✓ Elegível</span>';
+                    html += '<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(40,167,69,0.2);color:#4a9;border:1px solid #4a9;">✓ Elegível</span>';
                 } else {
-                    html += '<span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.4);">✗ Bloqueado</span>';
+                    html += '<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.4);">✗ Bloqueado</span>';
                 }
                 html += '</div>';
 
@@ -2319,7 +2319,7 @@
                         var btnBg = isSelected ? 'background:var(--v-gold,#c4953a);color:#221a14;' : 'background:rgba(74,169,110,0.2);color:#4a9;border:1px solid #4a9;';
                         html += '<button onclick="_toggleMulticlass(\'' + ck + '\')" style="margin-top:8px;width:100%;padding:6px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;border:none;' + btnBg + '">' + btnLabel + '</button>';
                     } else {
-                        html += '<div style="font-size:10px;color:#ef4444;margin-top:4px;">' + (res.reason || 'Atributos insuficientes') + '</div>';
+                        html += '<div style="font-size:11px;color:#ef4444;margin-top:4px;">' + (res.reason || 'Atributos insuficientes') + '</div>';
                     }
                 }
 
@@ -2917,7 +2917,7 @@
             if (sel.multiclass_choice) {
                 const mcInfo = CLASS_INFO[sel.multiclass_choice] || { name: sel.multiclass_choice };
                 html += `<div class="review-section">
-            <div class="review-section-title">⚔️ Multiclasse (Regras Canônicas)</div>
+            <div class="review-section-title">◆ Multiclasse (Regras Canônicas)</div>
             <div class="review-row"><span class="review-label">Nova Classe:</span>
             <span class="review-value"><span class="changed">${mcInfo.name}</span> <span class="new-badge">Multiclasse</span></span></div>
         </div>`;

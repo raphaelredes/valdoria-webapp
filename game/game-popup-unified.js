@@ -500,7 +500,7 @@ window.renderQuestDetail = function (el, qd) {
         + 'color:var(--v-gold,#c4953a);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;'
         + 'text-shadow:0 0 8px rgba(196,149,58,0.35);line-height:1.2;">'
         + qd.title + '</div>'
-        + '<div style="margin-top:4px;font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);'
+        + '<div style="margin-top:4px;font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);'
         + 'letter-spacing:0.8px;">'
         + qd.diff + ' ' + catLabel + (qd.chain ? ' \u00b7 Parte ' + qd.chain.part + '/' + qd.chain.total : '')
         + '</div></div>';
@@ -557,7 +557,7 @@ window.renderQuestDetail = function (el, qd) {
     if (qd.total > 0) {
         var pct = qd.pct || 0;
         html += '<div class="qdt-progress" style="margin-top:2px;">'
-            + '<div style="display:flex;justify-content:space-between;font-size:calc(10px * var(--v-font-scale, 1));'
+            + '<div style="display:flex;justify-content:space-between;font-size:calc(11px * var(--v-font-scale, 1));'
             + 'color:var(--v-text-dim,#a09484);margin-bottom:3px;letter-spacing:0.6px;text-transform:uppercase;">'
             + '<span>Progresso</span>'
             + '<span style="color:var(--v-gold,#c4953a);font-weight:700;">' + qd.stage + ' / ' + qd.total + '</span>'

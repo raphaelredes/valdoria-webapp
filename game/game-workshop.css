@@ -33,7 +33,7 @@
   font-weight: 600;
 }
 .wks-stat-label {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-dim, #a09484);
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -95,7 +95,7 @@
 }
 
 .wks-tool-count {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-dim, #a09484);
 }
 

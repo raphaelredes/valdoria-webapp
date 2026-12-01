@@ -202,7 +202,7 @@
 }
 
 .init-popup-detail {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-dim, #a09484);
   font-family: monospace;
   margin-top: 1px;

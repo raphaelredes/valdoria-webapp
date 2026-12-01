@@ -1886,25 +1886,25 @@ LOG SINK (Fase 7):
 
       --v-font-body-scaled: 11.5px;
 
-      --v-font-xs: 9px;
+      --v-font-xs: 11px;
 
-      --v-font-sm: 10px;
+      --v-font-sm: 11px;
 
-      --v-font-md: 10px;
+      --v-font-md: 11.5px;
 
-      --v-font-base: 11px;
+      --v-font-base: 12px;
 
-      --v-font-body: 11px;
+      --v-font-body: 12px;
 
       --v-font-lg: 13px;
 
-      --v-font-xl: 13px;
+      --v-font-xl: 14px;
 
-      --v-font-2xl: 15px;
+      --v-font-2xl: 16px;
 
-      --v-font-micro: 8px;
+      --v-font-micro: 11px;
 
-      --v-font-label: 10px;
+      --v-font-label: 11px;
 
     }
 
@@ -2034,7 +2034,7 @@ LOG SINK (Fase 7):
 
       .hub-loc .hl-ico svg { width: 22px !important; height: 22px !important; }
 
-      .hub-loc .hl-nm { font-size: calc(10px * var(--v-font-scale, 1)) !important; line-height: 1.1 !important; margin-top: var(--v-space-xs, 2px) !important; }
+      .hub-loc .hl-nm { font-size: calc(11px * var(--v-font-scale, 1)) !important; line-height: 1.1 !important; margin-top: var(--v-space-xs, 2px) !important; }
 
       /* Quest hint banner mais fino */
 
@@ -2050,7 +2050,7 @@ LOG SINK (Fase 7):
 
       /* Stats badges mais finos */
 
-      .hub-stats, .hub-stats-row { padding: var(--v-space-sm, 4px) 6px !important; font-size: calc(10px * var(--v-font-scale, 1)) !important; gap: var(--v-space-sm, 4px) !important; }
+      .hub-stats, .hub-stats-row { padding: var(--v-space-sm, 4px) 6px !important; font-size: calc(11px * var(--v-font-scale, 1)) !important; gap: var(--v-space-sm, 4px) !important; }
 
     }
 
@@ -2424,7 +2424,7 @@ LOG SINK (Fase 7):
 
       /* Typography scale */
 
-      --v-font-micro: 10px;     /* timer/badge denso APENAS */
+      --v-font-micro: 11px;     /* timer/badge denso APENAS */
 
       --v-font-xs:    11px;     /* labels mínimos legíveis */
 
@@ -3094,7 +3094,7 @@ LOG SINK (Fase 7):
 
     .bnk-prop-owned {
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: #58a058;
 
@@ -3949,6 +3949,8 @@ LOG SINK (Fase 7):
       padding: 22px 20px 10px;
 
       overflow-y: auto;
+
+      overflow-x: hidden;
 
       overscroll-behavior: contain;
 
@@ -7100,9 +7102,11 @@ LOG SINK (Fase 7):
 
       padding: 6px 10px;
 
-      background: rgba(0,0,0,0.4);
+      background: linear-gradient(180deg, #332a22 0%, #2a2218 100%);
 
-      border: 1px solid rgba(196,149,58,0.3);
+      border: 1px solid var(--v-border, #4a3828);
+
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
 
       border-radius: 6px;
 
@@ -8322,7 +8326,7 @@ LOG SINK (Fase 7):
 
       font-style: italic;
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       margin-top: var(--v-space-xs, 2px);
 
@@ -9834,7 +9838,7 @@ LOG SINK (Fase 7):
 
     .cgp-classrace {
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       color: var(--v-text-dim, #a09484);
 
@@ -9860,7 +9864,7 @@ LOG SINK (Fase 7):
 
     .cgp-level {
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       color: #d4c8b0;
 
@@ -9882,7 +9886,7 @@ LOG SINK (Fase 7):
 
       gap: var(--v-space-sm, 4px);
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
     }
 
@@ -9892,7 +9896,7 @@ LOG SINK (Fase 7):
 
       width: 10px; height: 10px;
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       color: #c4953a;
 
@@ -10000,7 +10004,7 @@ LOG SINK (Fase 7):
 
       font-weight: 700;
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       text-shadow: 0 0 4px rgba(196, 149, 58, 0.4), 0 1px 1px rgba(0, 0, 0, 0.6);
 
@@ -10018,7 +10022,7 @@ LOG SINK (Fase 7):
 
     .cgp-row.cgp-row-gold .vi-coin.sm::after {
 
-      font-size: calc(10.5px * var(--v-font-scale, 1));
+      font-size: calc(11px * var(--v-font-scale, 1));
 
     }
 
@@ -11014,9 +11018,11 @@ LOG SINK (Fase 7):
 
     .cart-dock-btn {
 
-      background: rgba(0, 0, 0, 0.45);
+      background: linear-gradient(180deg, #332a22 0%, #2a2218 100%);
 
-      border: 1px solid rgba(196, 149, 58, 0.35);
+      border: 1px solid var(--v-border, #4a3828);
+
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
 
       border-radius: 14px;
 
@@ -11490,7 +11496,7 @@ LOG SINK (Fase 7):
 
       font-style: italic;
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       margin: 0;
 
@@ -11770,7 +11776,7 @@ LOG SINK (Fase 7):
 
       font-family: 'Cinzel', serif;
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       letter-spacing: 0.5px;
 
@@ -11960,7 +11966,7 @@ LOG SINK (Fase 7):
 
       display: inline-block;
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       color: #a09484;
 
@@ -12140,7 +12146,7 @@ LOG SINK (Fase 7):
 
     .cem-option .info .label { font-family: 'Cinzel', serif; color: #c4953a; font-size: var(--v-font-sm, 12px); letter-spacing: 0.08em; }
 
-    .cem-option .info .desc { color: #a09484; font-style: italic; font-size: var(--v-font-micro, 10px); margin-top: var(--v-space-xs, 2px); }
+    .cem-option .info .desc { color: #a09484; font-style: italic; font-size: var(--v-font-micro, 11px); margin-top: var(--v-space-xs, 2px); }
 
     .cem-cancel {
 
@@ -12286,7 +12292,7 @@ LOG SINK (Fase 7):
 
     .chb-fav .ico { font-size: var(--v-font-3xl, 22px); line-height: 1; }
 
-    .chb-fav .label { font-size: var(--v-font-micro, 10px); color: #a09484; margin-top: var(--v-space-xs, 2px); letter-spacing: 0.5px; }
+    .chb-fav .label { font-size: var(--v-font-micro, 11px); color: #a09484; margin-top: var(--v-space-xs, 2px); letter-spacing: 0.5px; }
 
     .chb-fav.more { border-style: dashed; }
 
@@ -12300,7 +12306,7 @@ LOG SINK (Fase 7):
 
       color: #fff;
 
-      font-size: var(--v-font-micro, 10px);
+      font-size: var(--v-font-micro, 11px);
 
       font-weight: 700;
 
@@ -12712,7 +12718,7 @@ LOG SINK (Fase 7):
 
   font-family: 'Cinzel', serif;
 
-  font-size: calc(9.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   letter-spacing: 0.1em;
 
@@ -12758,7 +12764,7 @@ LOG SINK (Fase 7):
 
   font-family: 'Cinzel', serif;
 
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   letter-spacing: 0.1em;
 
@@ -12784,7 +12790,7 @@ LOG SINK (Fase 7):
 
 .clp-meta {
 
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 
   color: #d4c8b0;
 
@@ -12808,7 +12814,7 @@ LOG SINK (Fase 7):
 
   margin: 3px 0 6px !important;
 
-  font-size: calc(10.5px * var(--v-font-scale, 1)) !important;
+  font-size: calc(11px * var(--v-font-scale, 1)) !important;
 
   color: #93c5fd !important;
 
@@ -13044,7 +13050,7 @@ LOG SINK (Fase 7):
 
   font-family: var(--v-font, 'Marcellus', serif);
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -13106,7 +13112,7 @@ LOG SINK (Fase 7):
 
   right: 4px;
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-gold-light, #dbb668);
 
@@ -13220,7 +13226,7 @@ body.perf-lite .cloc-card {
 
 .vc-npc-mood {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -13410,7 +13416,7 @@ body.perf-lite .cloc-card {
 
 .vc-service-price {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-gold, #c4953a);
 
@@ -13500,7 +13506,7 @@ body.perf-lite .cloc-card {
 
 .vc-bar-label {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   font-weight: 600;
 
@@ -13550,7 +13556,7 @@ body.perf-lite .cloc-card {
 
 .vc-bar-value {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -13580,7 +13586,7 @@ body.perf-lite .cloc-card {
 
 .vc-ex-label {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -13674,7 +13680,7 @@ body.perf-lite .cloc-card {
 
 .vc-section-label {
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-text-dim, #a09484);
 
@@ -13698,7 +13704,7 @@ body.perf-lite .cloc-card {
 
   justify-content: center;
 
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
 
   color: var(--v-gold-light, #dbb668);
 
@@ -13904,9 +13910,11 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .inv-sort-btn, .inv-view-btn {
 
-      background: rgba(0,0,0,0.45);
+      background: linear-gradient(180deg, #332a22 0%, #2a2218 100%);
 
       border: 1px solid var(--v-border, #4a3828);
+
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
 
       border-radius: var(--v-radius-sm, 6px);
 
@@ -13914,7 +13922,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       padding: var(--v-space-sm, 4px) var(--v-space-md, 8px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
@@ -13952,7 +13960,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       padding: 3px var(--v-space-md, 8px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
@@ -14146,7 +14154,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .inv-card-meta {
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-text-dim, #a09484);
 
@@ -14164,7 +14172,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       bottom: 4px; right: 6px;
 
-      font-size: calc(10px * var(--v-font-scale, 1));
+      font-size: calc(11px * var(--v-font-scale, 1));
 
       font-weight: 700;
 
@@ -14246,7 +14254,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .inv-grid.list .inv-card-desc {
 
-      font-size: calc(10px * var(--v-font-scale, 1));
+      font-size: calc(11px * var(--v-font-scale, 1));
 
       color: var(--v-text-dim, #a09484);
 
@@ -14266,7 +14274,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       text-align: left;
 
-      font-size: calc(10px * var(--v-font-scale, 1));
+      font-size: calc(11px * var(--v-font-scale, 1));
 
       letter-spacing: 0.02em;
 
@@ -14280,7 +14288,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       top: 4px; right: 6px;
 
-      font-size: calc(10px * var(--v-font-scale, 1));
+      font-size: calc(11px * var(--v-font-scale, 1));
 
       font-weight: 700;
 
@@ -14324,7 +14332,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       padding: var(--v-space-sm, 4px) var(--v-space-lg, 12px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-text-dim, #a09484);
 
@@ -14450,7 +14458,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       text-align: center;
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       letter-spacing: 0.1em;
 
@@ -14498,7 +14506,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       padding: var(--v-space-xs, 2px) var(--v-space-md, 8px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-gold, #c4953a);
 
@@ -14544,7 +14552,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       font-weight: 700;
 
@@ -14654,7 +14662,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       align-items: center;
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
     }
 
@@ -14686,7 +14694,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       /* 2026-07-03: label textual "Auto" (era emoji ) — fonte menor p/ caber em 32px. */
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       font-weight: 700;
 
@@ -14748,7 +14756,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-style: italic;
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
     }
 
@@ -14880,7 +14888,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-text-dim, #a09484);
 
@@ -15016,7 +15024,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .smi-meta {
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-gold, #c4953a);
 
@@ -15062,7 +15070,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       font-weight: 600;
 
@@ -15102,9 +15110,11 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       margin: var(--v-space-sm, 4px) var(--v-space-lg, 12px);
 
-      background: rgba(0,0,0,0.4);
+      background: linear-gradient(180deg, #332a22 0%, #2a2218 100%);
 
       border: 1px solid var(--v-border, #4a3828);
+
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
 
       border-radius: var(--v-radius-sm, 6px);
 
@@ -15114,7 +15124,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       cursor: pointer;
 
@@ -15154,7 +15164,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       border-radius: var(--v-radius-pill, 10px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-text-dim, #a09484);
 
@@ -15220,7 +15230,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       padding: var(--v-space-md, 8px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-text, #d4c8b0);
 
@@ -15298,7 +15308,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .set-piece {
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       letter-spacing: 0.02em;
 
@@ -15314,7 +15324,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .set-bonus {
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       padding: var(--v-space-xs, 2px) 0;
 
@@ -15348,9 +15358,11 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       min-width: 80px;
 
-      background: rgba(0,0,0,0.45);
+      background: linear-gradient(180deg, #332a22 0%, #2a2218 100%);
 
       border: 1px solid var(--v-border, #4a3828);
+
+      box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
 
       border-radius: var(--v-radius-sm, 6px);
 
@@ -15360,7 +15372,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       font-weight: 600;
 
@@ -15462,7 +15474,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .ally-class {
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-text-dim, #a09484);
 
@@ -15472,7 +15484,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .ally-ac {
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-gold, #c4953a);
 
@@ -15502,7 +15514,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       gap: var(--v-space-sm, 4px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-text-dim, #a09484);
 
@@ -15544,7 +15556,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     .ally-action-hint {
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       color: var(--v-text-dim, #a09484);
 
@@ -15566,7 +15578,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       top: var(--v-space-sm, 4px); right: var(--v-space-sm, 4px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       font-weight: 700;
 
@@ -15602,7 +15614,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       bottom: var(--v-space-xs, 2px); right: var(--v-space-sm, 4px);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       font-weight: 700;
 
@@ -15738,7 +15750,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
-      font-size: calc(10px * var(--v-font-scale, 1));
+      font-size: calc(11px * var(--v-font-scale, 1));
 
       color: var(--v-gold, #c4953a);
 
@@ -16314,7 +16326,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       gap: 6px;
 
-      font-size: calc(10.5px * var(--v-font-scale, 1));
+      font-size: calc(11px * var(--v-font-scale, 1));
 
       color: var(--v-text-dim, #a09484);
 
@@ -16910,7 +16922,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-family: var(--v-font-display, 'Cinzel', serif);
 
-      font-size: var(--v-font-xs, 9px);
+      font-size: var(--v-font-xs, 11px);
 
       font-weight: 700;
 
@@ -16954,7 +16966,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       border: 1px solid var(--v-gold-dim, #9a7530);
 
-      font-size: var(--v-font-xs, 10px);
+      font-size: var(--v-font-xs, 11px);
 
       box-shadow: 0 0 6px var(--v-gold-30, rgba(196, 149, 58, 0.3));
 
@@ -18000,6 +18012,8 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       margin-left: 6px;
 
+      box-sizing: border-box;
+
     }
 
     .csp-help-btn:active {
@@ -18032,7 +18046,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       line-height: 1;
 
-      display: inline-flex;
+      display: flex;
 
       align-items: center;
 
@@ -18058,6 +18072,8 @@ body.perf-lite .vc-action-btn { transition: none; }
       height: 14px;
 
       fill: currentColor;
+
+      margin: auto;
 
       filter: drop-shadow(0 0 3px rgba(232,196,90,0.85));
 
@@ -19581,6 +19597,8 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       overflow-y: auto;
 
+      overflow-x: hidden;
+
     }
 
     /* Padrão canônico dos botões do rodapé (.fb-btn) aplicado ao submenu */
@@ -19723,7 +19741,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       font-family: var(--v-font, 'Marcellus', serif);
 
-      font-size: 10px;
+      font-size: 11px;
 
       color: #a09484;
 
@@ -30995,7 +31013,7 @@ function _isCTA(btn) {
 
       +     'resize:none;outline:none;transition:border-color 0.2s ease;"></textarea>'
 
-      +   '<div style="font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);text-align:right;margin-top: var(--v-space-xs, 2px);"><span id="rating-text-count">0</span>/500</div>'
+      +   '<div style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);text-align:right;margin-top: var(--v-space-xs, 2px);"><span id="rating-text-count">0</span>/500</div>'
 
       + '</div>'
 
@@ -31015,7 +31033,7 @@ function _isCTA(btn) {
 
       +     'resize:none;outline:none;transition:border-color 0.2s ease;"></textarea>'
 
-      +   '<div style="font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);text-align:right;margin-top: var(--v-space-xs, 2px);"><span id="rating-suggest-count">0</span>/500</div>'
+      +   '<div style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);text-align:right;margin-top: var(--v-space-xs, 2px);"><span id="rating-suggest-count">0</span>/500</div>'
 
       + '</div>';
 
@@ -31107,9 +31125,7 @@ function _isCTA(btn) {
 
         var rating = parseInt(b.getAttribute('data-rating'), 10);
 
-        b.addEventListener('mouseenter', function(){ if (!_selectedRating) paintStars(rating); });
 
-        b.addEventListener('mouseleave', function(){ if (!_selectedRating) paintStars(0); });
 
         b.addEventListener('click', function(){
 
@@ -31367,7 +31383,7 @@ function _isCTA(btn) {
 
         +   'font-family:Cinzel,serif;font-size:calc(13px * var(--v-font-scale,1));line-height:1.5;resize:none;outline:none;"></textarea>'
 
-        + '<div style="font-size:calc(10px * var(--v-font-scale,1));color:var(--v-text-dim,#a09484);text-align:right;margin-top:var(--v-space-xs,2px);"><span id="portrait-desc-count">0</span>/800</div>';
+        + '<div style="font-size:calc(11px * var(--v-font-scale,1));color:var(--v-text-dim,#a09484);text-align:right;margin-top:var(--v-space-xs,2px);"><span id="portrait-desc-count">0</span>/800</div>';
 
       window._showInfoPopup({
 
@@ -35234,11 +35250,11 @@ function _toggleHallSubmenu(show) {
 
       + '      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">'
 
-      + '        <path fill="#ffe89e" d="M12 6.2c-2.4-1.2-5.4-1.2-8-.4v12c2.6-.8 5.6-.8 8 .4 2.4-1.2 5.4-1.2 8-.4v-12c-2.6-.8-5.6-.8-8 .4z"/>'
+      + '        <path fill="#ffe89e" d="M12 6.6c-2.4-1.2-5.4-1.2-8-.4v12c2.6-.8 5.6-.8 8 .4 2.4-1.2 5.4-1.2 8-.4v-12c-2.6-.8-5.6-.8-8 .4z"/>'
 
-      + '        <path fill="#2a2218" d="M11.5 6.2v12h1v-12z"/>'
+      + '        <path fill="#2a2218" d="M11.5 6.6v12h1v-12z"/>'
 
-      + '        <path fill="#ffd685" d="M11.2 5v6.2l.8-.5.8.5V5z"/>'
+      + '        <path fill="#ffd685" d="M11.2 5.4v6.2l.8-.5.8.5V5.4z"/>'
 
       + '      </svg>'
 
@@ -35262,9 +35278,9 @@ function _toggleHallSubmenu(show) {
 
       + '      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">'
 
-      + '        <path fill="#ffe89e" d="M8 4.5h8v7.5c0 2.2-1.8 4-4 4s-4-1.8-4-4V4.5zm-1 1.8H4v2.8c0 1.7 1.3 3 3 3v-1.8c-.6 0-1-.4-1-1.2v-1c0-.4.4-.8.8-.8h.2V6.3zm10 0v1.8h.2c.4 0 .8.4.8.8v1c0 .8-.4 1.2-1 1.2V13c1.7 0 3-1.3 3-3V6.3h-3zM10.5 16h3v2.2h-3zm-3.5 3.3h10v1.5H7z"/>'
+      + '        <path fill="#ffe89e" d="M8 3.85h8v7.5c0 2.2-1.8 4-4 4s-4-1.8-4-4V3.85zm-1 1.8H4v2.8c0 1.7 1.3 3 3 3V9.65c-.6 0-1-.4-1-1.2v-1c0-.4.4-.8.8-.8h.2V5.65zm10 0v1.8h.2c.4 0 .8.4.8.8v1c0 .8-.4 1.2-1 1.2v1.8c1.7 0 3-1.3 3-3V5.65h-3zM10.5 15.35h3v2.2h-3zm-3.5 3.3h10v1.5H7z"/>'
 
-      + '        <polygon points="12,6.5 12.6,7.8 14,7.8 12.9,8.6 13.3,9.9 12,9 10.7,9.9 11.1,8.6 10,7.8 11.4,7.8" fill="#ffd685"/>'
+      + '        <polygon points="12,5.85 12.6,7.15 14,7.15 12.9,7.95 13.3,9.25 12,8.35 10.7,9.25 11.1,7.95 10,7.15 11.4,7.15" fill="#ffd685"/>'
 
       + '      </svg>'
 
@@ -36916,7 +36932,7 @@ function _loadHallArchivedChars(){
 
         var badgeColor = drOC <= 3 ? '#d08070' : (drOC <= 7 ? '#d0a060' : '#7ec060');
 
-        statusBadge = '<div style="font-size: calc(10px * var(--v-font-scale, 1)); color: ' + badgeColor + '; margin-top: var(--v-space-xs, 2px); font-weight: 700;">'
+        statusBadge = '<div style="font-size: calc(11px * var(--v-font-scale, 1)); color: ' + badgeColor + '; margin-top: var(--v-space-xs, 2px); font-weight: 700;">'
 
                     + '⏳ ' + drOC + ' dia' + (drOC === 1 ? '' : 's') + ' para recuperar'
 
@@ -36944,7 +36960,7 @@ function _loadHallArchivedChars(){
 
       } else if (rk === 'ticket') {
 
-        statusBadge = '<div style="font-size: calc(10px * var(--v-font-scale, 1)); color: #d0a060; margin-top: var(--v-space-xs, 2px); font-weight: 700;">'
+        statusBadge = '<div style="font-size: calc(11px * var(--v-font-scale, 1)); color: #d0a060; margin-top: var(--v-space-xs, 2px); font-weight: 700;">'
 
                     + 'Apenas via ticket (' + drTk + 'd até purga)'
 
@@ -36970,7 +36986,7 @@ function _loadHallArchivedChars(){
 
       } else {
 
-        statusBadge = '<div style="font-size: calc(10px * var(--v-font-scale, 1)); color: var(--v-text-faint, #8a7a68); margin-top: var(--v-space-xs, 2px); font-style: italic;">'
+        statusBadge = '<div style="font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-text-faint, #8a7a68); margin-top: var(--v-space-xs, 2px); font-style: italic;">'
 
                     + '✗ Não recuperável (nível baixo + ' + dpl + 'd)'
 
@@ -37310,7 +37326,7 @@ var TUTORIAL_STEPS = [
 
   {
 
-    selector: '.hub-prog, .hub-quest-row',
+    selector: '.hub-prog',
 
     placement: 'top',
 
@@ -39956,9 +39972,9 @@ function _showSettingsPopup(){
 
               + '  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">'
 
-              + '    <div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);letter-spacing:1px;text-transform:uppercase;">Recompensas</div>'
+              + '    <div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);letter-spacing:1px;text-transform:uppercase;">Recompensas</div>'
 
-              + '    <div style="font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);">' + referredCount + '/' + _rewardGoal + '</div>'
+              + '    <div style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);">' + referredCount + '/' + _rewardGoal + '</div>'
 
               + '  </div>'
 
@@ -39978,7 +39994,7 @@ function _showSettingsPopup(){
 
               + '      <span class="vi vi-coin sm"></span>'
 
-              + '      <span style="color:var(--v-text-dim,#a09484);font-size:calc(10px * var(--v-font-scale, 1));margin-left:3px;">+ XP</span>'
+              + '      <span style="color:var(--v-text-dim,#a09484);font-size:calc(11px * var(--v-font-scale, 1));margin-left:3px;">+ XP</span>'
 
               + '    </span>'
 
@@ -39986,9 +40002,9 @@ function _showSettingsPopup(){
 
               + (referredCount >= _rewardGoal
 
-                ? '  <div style="margin-top:5px;padding: var(--v-space-sm, 4px) 6px;background:rgba(125,186,91,0.10);border:1px solid #7dba5b88;border-radius:3px;font-size:calc(10px * var(--v-font-scale, 1));color:#9fda7d;text-align:center;">✦ Marco lendário!</div>'
+                ? '  <div style="margin-top:5px;padding: var(--v-space-sm, 4px) 6px;background:rgba(125,186,91,0.10);border:1px solid #7dba5b88;border-radius:3px;font-size:calc(11px * var(--v-font-scale, 1));color:#9fda7d;text-align:center;">✦ Marco lendário!</div>'
 
-                : '  <div style="margin-top: var(--v-space-sm, 4px);font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);font-style:italic;text-align:center;opacity:0.85;">Faltam <b style="color:var(--v-gold,#c4953a);">' + (_rewardGoal - referredCount) + '</b> para o bônus.</div>')
+                : '  <div style="margin-top: var(--v-space-sm, 4px);font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);font-style:italic;text-align:center;opacity:0.85;">Faltam <b style="color:var(--v-gold,#c4953a);">' + (_rewardGoal - referredCount) + '</b> para o bônus.</div>')
 
               + '</div>'
 
@@ -39998,7 +40014,7 @@ function _showSettingsPopup(){
 
               + (referrer
 
-                 ? '<div style="margin-top: var(--v-space-md, 8px);padding: 6px var(--v-space-md, 8px);background:rgba(125,186,91,0.06);border:1px solid #7dba5b66;border-radius:5px;text-align:center;font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);font-style:italic;">'
+                 ? '<div style="margin-top: var(--v-space-md, 8px);padding: 6px var(--v-space-md, 8px);background:rgba(125,186,91,0.06);border:1px solid #7dba5b66;border-radius:5px;text-align:center;font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);font-style:italic;">'
 
                    + '<span style="color:#9fda7d;">✓</span> Indicado por <b style="color:var(--v-gold,#c4953a);font-style:normal;letter-spacing:2px;">' + referrer + '</b>'
 
@@ -40006,7 +40022,7 @@ function _showSettingsPopup(){
 
                  : '<div style="margin-top: var(--v-space-md, 8px);padding:7px 9px;background:linear-gradient(180deg, rgba(42,30,18,0.55) 0%, rgba(28,22,16,0.7) 100%);border:1px solid var(--v-border,#4a3828);border-radius:5px;">'
 
-                   + '  <div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;text-align:center;">Tem um código?</div>'
+                   + '  <div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;text-align:center;">Tem um código?</div>'
 
                    + '  <input id="referral-input" type="text" placeholder="VALD123" maxlength="7" autocomplete="off" '
 
@@ -40142,7 +40158,7 @@ function _showSettingsPopup(){
 
               + '  </div>'
 
-              + '  <div style="font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);line-height:1.5;margin-top:6px;font-style:italic;">'
+              + '  <div style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);line-height:1.5;margin-top:6px;font-style:italic;">'
 
               + '    Aliado permanente, títulos honoríficos, cosméticos heráldicos.'
 
@@ -40158,7 +40174,7 @@ function _showSettingsPopup(){
 
               + '</a>'
 
-              + '<div style="font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);text-align:center;margin-top: var(--v-space-md, 8px);line-height:1.4;">'
+              + '<div style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);text-align:center;margin-top: var(--v-space-md, 8px);line-height:1.4;">'
 
               + 'Faça login com Telegram para vincular sua contribuição ao seu personagem.'
 
@@ -40256,7 +40272,7 @@ function _showSettingsPopup(){
 
                 : '')
 
-              + '<div style="text-align:center;font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);letter-spacing:2px;text-transform:uppercase;margin-bottom: var(--v-space-sm, 4px);opacity:0.85;">Qual a sua nota?</div>'
+              + '<div style="text-align:center;font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);letter-spacing:2px;text-transform:uppercase;margin-bottom: var(--v-space-sm, 4px);opacity:0.85;">Qual a sua nota?</div>'
 
               + '<div id="rating-stars" style="display:flex; gap: var(--v-space-xs, 2px); justify-content:center; padding: 6px 0 var(--v-space-sm, 4px);">'
 
@@ -40304,27 +40320,7 @@ function _showSettingsPopup(){
 
           stars.forEach(function(b, i){
 
-            b.addEventListener('mouseenter', function(){
 
-              _setFill(i+1, 'filled');
-
-              if (labelEl) labelEl.textContent = _ratingLabels[i+1];
-
-            });
-
-            b.addEventListener('mouseleave', function(){
-
-              _setFill(0, 'filled');
-
-              // Restore confirmed state se já clicou
-
-              var confirmed = b.parentElement.querySelectorAll('.rating-star.confirmed').length;
-
-              if (confirmed > 0) _setFill(confirmed, 'filled');
-
-              if (labelEl) labelEl.textContent = confirmed > 0 ? _ratingLabels[confirmed] : 'Toque uma estrela acima.';
-
-            });
 
             b.addEventListener('click', function(){
 
@@ -40802,7 +40798,7 @@ function _showFichaRelationshipHelp(memberIdx){
 
       + '<div style="color:var(--v-gold,#c4953a);font-weight:700;font-size:calc(11.5px * var(--v-font-scale,1));margin-bottom:3px;">⚖️ Níveis de Aprovação (-100 a +100)</div>'
 
-      + '<div style="display:flex;flex-direction:column;gap:3px;font-size:calc(10.5px * var(--v-font-scale,1));">'
+      + '<div style="display:flex;flex-direction:column;gap:3px;font-size:calc(11px * var(--v-font-scale,1));">'
 
       + '<div>• <b style="color:#e05353;">Hostil (-100 a -50):</b> Desconfiança aberta; recusa diálogos íntimos.</div>'
 
@@ -40824,7 +40820,7 @@ function _showFichaRelationshipHelp(memberIdx){
 
       + '<div style="color:var(--v-gold,#c4953a);font-weight:700;font-size:calc(11.5px * var(--v-font-scale,1));margin-bottom:3px;">⚔️ Laços Dinâmicos & Bônus de Combate</div>'
 
-      + '<div style="display:flex;flex-direction:column;gap:3px;font-size:calc(10.5px * var(--v-font-scale,1));">'
+      + '<div style="display:flex;flex-direction:column;gap:3px;font-size:calc(11px * var(--v-font-scale,1));">'
 
       + '<div>• <b>Camaradagem:</b> Laço fraterno de armas. Concede <b>+1 na Classe de Armadura (CA)</b> ao grupo.</div>'
 
@@ -40838,7 +40834,7 @@ function _showFichaRelationshipHelp(memberIdx){
 
       + '</div>'
 
-      + '<div style="padding:6px 10px;background:rgba(196,149,58,0.08);border:1px dashed rgba(196,149,58,0.3);border-radius:4px;font-size:calc(10px * var(--v-font-scale,1));color:var(--v-text-dim,#a09484);">'
+      + '<div style="padding:6px 10px;background:rgba(196,149,58,0.08);border:1px dashed rgba(196,149,58,0.3);border-radius:4px;font-size:calc(11px * var(--v-font-scale,1));color:var(--v-text-dim,#a09484);">'
 
       + '💡 <b>Como interagir:</b> Toque em <i>Conversar</i> no card do aliado para interagir, discutir temas nas pausas e ao redor da fogueira, ou oferecer presentes da sua mochila.'
 
@@ -42614,7 +42610,7 @@ function _showFichaSavesHelp(saveKey, memberIdx){
 
       + '<span style="font-family:var(--v-font-display,Cinzel,serif); font-size:calc(14px * var(--v-font-scale, 1)); font-weight:700; color:#ffd700;">Bônus Total: ' + _modStr(total) + '</span>'
 
-      + '<span style="font-size:calc(10px * var(--v-font-scale, 1)); color:' + (isProf ? '#ffd700' : '#a09484') + '; font-weight:bold;">' + (isProf ? '● Proficiente' : '○ Sem Proficiência') + '</span>'
+      + '<span style="font-size:calc(11px * var(--v-font-scale, 1)); color:' + (isProf ? '#ffd700' : '#a09484') + '; font-weight:bold;">' + (isProf ? '● Proficiente' : '○ Sem Proficiência') + '</span>'
 
       + '</div>'
 
@@ -43786,7 +43782,7 @@ function _showStatusPopup(memberIdx){
 
     + '<span style="flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(196,149,58,0.5),transparent);"></span>'
 
-    + '<span style="color:var(--v-gold,#c4953a); font-size: calc(10.5px * var(--v-font-scale, 1)); text-shadow:0 0 5px rgba(196,149,58,0.6);">◆</span>'
+    + '<span style="color:var(--v-gold,#c4953a); font-size: calc(11px * var(--v-font-scale, 1)); text-shadow:0 0 5px rgba(196,149,58,0.6);">◆</span>'
 
     + '<span style="flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(196,149,58,0.5),transparent);"></span>'
 
@@ -43866,7 +43862,7 @@ function _showStatusPopup(memberIdx){
 
       + '</div>'
 
-      + '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:#d4c8b0; margin-bottom:5px;">'
+      + '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:#d4c8b0; margin-bottom:5px;">'
 
       + (m.pendingAsi > 0 ? ('<b>+' + m.pendingAsi + ' Pontos de Atributo (ASI)</b>') : '')
 
@@ -43876,7 +43872,7 @@ function _showStatusPopup(memberIdx){
 
       + '</div>'
 
-      + '<button type="button" class="v-btn v-btn-primary" onclick="_openLevelUpFlowFromFicha(' + memberIdx + ')" style="padding: 4px 14px; font-size:calc(10px * var(--v-font-scale, 1)); font-weight: 700; width: 100%; border-radius: 4px; cursor: pointer;">'
+      + '<button type="button" class="v-btn v-btn-primary" onclick="_openLevelUpFlowFromFicha(' + memberIdx + ')" style="padding: 4px 14px; font-size:calc(11px * var(--v-font-scale, 1)); font-weight: 700; width: 100%; border-radius: 4px; cursor: pointer;">'
 
       + '⚔️ Distribuir Pontos & Evoluir Ficha'
 
@@ -43892,11 +43888,11 @@ function _showStatusPopup(memberIdx){
 
   html += '<div class="ficha-section" style="position:relative; z-index:1; padding: var(--v-space-sm, 4px) var(--v-space-md-lg, 10px) 3px;">';
 
-  html += '<div class="ficha-section-title" style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
+  html += '<div class="ficha-section-title" style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
 
     + 'text-transform:uppercase; letter-spacing:1.3px; margin-bottom: var(--v-space-sm, 4px); display:flex; align-items:center; gap:5px;">'
 
-    + '<span class="fEp-rune" style="font-size: calc(10.5px * var(--v-font-scale, 1));">◆</span> Recursos'
+    + '<span class="fEp-rune" style="font-size: calc(11px * var(--v-font-scale, 1));">◆</span> Recursos'
 
     + '<span style="flex:1; height:1px; background:linear-gradient(90deg,rgba(196,149,58,0.3),transparent); margin-left: var(--v-space-sm, 4px);"></span>'
 
@@ -44024,11 +44020,11 @@ function _showStatusPopup(memberIdx){
 
   html += '<div class="ficha-section" style="position:relative; z-index:1; padding: 0 var(--v-space-md-lg, 10px) 3px; width:100%; max-width:100%; box-sizing:border-box;">';
 
-  html += '<div class="ficha-section-title" style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
+  html += '<div class="ficha-section-title" style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
 
     + 'text-transform:uppercase; letter-spacing:1.3px; margin-bottom: var(--v-space-sm, 4px); display:flex; align-items:center; gap:5px;">'
 
-    + '<span class="fEp-rune" style="font-size: calc(10.5px * var(--v-font-scale, 1));">◆</span> Atributos Fundamentais'
+    + '<span class="fEp-rune" style="font-size: calc(11px * var(--v-font-scale, 1));">◆</span> Atributos Fundamentais'
 
     + '<span style="flex:1; height:1px; background:linear-gradient(90deg,rgba(196,149,58,0.3),transparent); margin-left: var(--v-space-sm, 4px);"></span>'
 
@@ -44196,13 +44192,13 @@ function _showStatusPopup(memberIdx){
 
   html += '<div class="ficha-section" style="position:relative; z-index:1; padding: 0 var(--v-space-md-lg, 10px) 3px; width:100%; max-width:100%; box-sizing:border-box;">';
 
-  html += '<div class="ficha-section-title fEp-clickable" onclick="_showFichaSavesHelp(null,' + _memArg + ')" title="Toque para entender as Salvaguardas" style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
+  html += '<div class="ficha-section-title fEp-clickable" onclick="_showFichaSavesHelp(null,' + _memArg + ')" title="Toque para entender as Salvaguardas" style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
 
     + 'text-transform:uppercase; letter-spacing:1.3px; margin-bottom: var(--v-space-sm, 4px); display:flex; align-items:center; gap:5px; cursor:pointer;">'
 
-    + '<span class="fEp-rune" style="font-size: calc(10.5px * var(--v-font-scale, 1));">◆</span> Salvaguardas'
+    + '<span class="fEp-rune" style="font-size: calc(11px * var(--v-font-scale, 1));">◆</span> Salvaguardas'
 
-    + '<span style="font-size: calc(10.5px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); opacity:0.85; border:1px solid rgba(196,149,58,0.35); border-radius:3px; padding:1px 5px; margin-left:3px; letter-spacing:0; text-transform:none;">ⓘ Entenda os números</span>'
+    + '<span style="font-size: calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); opacity:0.85; border:1px solid rgba(196,149,58,0.35); border-radius:3px; padding:1px 5px; margin-left:3px; letter-spacing:0; text-transform:none;">ⓘ Entenda os números</span>'
 
     + '<span style="flex:1; height:1px; background:linear-gradient(90deg,rgba(196,149,58,0.3),transparent); margin-left: var(--v-space-sm, 4px);"></span>'
 
@@ -44230,13 +44226,13 @@ function _showStatusPopup(memberIdx){
 
 
 
-    html += '<div class="fEp-clickable" onclick="_showFichaSavesHelp(\'' + s.key + '\',' + _memArg + ')" title="Salvaguarda de ' + s.label + ' (' + (isProf ? 'Proficiente ●' : 'Base ○') + ') — toque para detalhes" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:3px 6px; background:rgba(30,24,18,0.7); border:1px solid ' + (isProf ? 'rgba(196,149,58,0.45)' : 'rgba(196,149,58,0.18)') + '; border-radius:4px; font-size:calc(10px * var(--v-font-scale, 1)); transition:border-color 0.15s, transform 0.15s;">'
+    html += '<div class="fEp-clickable" onclick="_showFichaSavesHelp(\'' + s.key + '\',' + _memArg + ')" title="Salvaguarda de ' + s.label + ' (' + (isProf ? 'Proficiente ●' : 'Base ○') + ') — toque para detalhes" style="cursor:pointer; display:flex; align-items:center; justify-content:space-between; padding:3px 6px; background:rgba(30,24,18,0.7); border:1px solid ' + (isProf ? 'rgba(196,149,58,0.45)' : 'rgba(196,149,58,0.18)') + '; border-radius:4px; font-size:calc(11px * var(--v-font-scale, 1)); transition:border-color 0.15s, transform 0.15s;">'
 
-      + '<span style="color:' + dotColor + '; font-size: calc(10.5px * var(--v-font-scale, 1)); margin-right:3px;">' + dot + '</span>'
+      + '<span style="color:' + dotColor + '; font-size: calc(11px * var(--v-font-scale, 1)); margin-right:3px;">' + dot + '</span>'
 
       + '<span style="color:var(--v-text-dim,#a09484); font-size: calc(11px * var(--v-font-scale, 1)); font-weight:700;">' + s.label + '</span>'
 
-      + '<span style="color:' + valColor + '; font-weight:700; font-size:calc(10px * var(--v-font-scale, 1)); font-variant-numeric:tabular-nums;">' + saveStr + '</span>'
+      + '<span style="color:' + valColor + '; font-weight:700; font-size:calc(11px * var(--v-font-scale, 1)); font-variant-numeric:tabular-nums;">' + saveStr + '</span>'
 
       + '</div>';
 
@@ -44250,11 +44246,11 @@ function _showStatusPopup(memberIdx){
 
   html += '<div class="ficha-section" style="position:relative; z-index:1; padding: 0 var(--v-space-md-lg, 10px) var(--v-space-sm, 4px); width:100%; max-width:100%; box-sizing:border-box;">';
 
-  html += '<div class="ficha-section-title" style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
+  html += '<div class="ficha-section-title" style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
 
     + 'text-transform:uppercase; letter-spacing:1.3px; margin-bottom: var(--v-space-sm, 4px); display:flex; align-items:center; gap:5px;">'
 
-    + '<span class="fEp-rune" style="font-size: calc(10.5px * var(--v-font-scale, 1));">◆</span> Combate'
+    + '<span class="fEp-rune" style="font-size: calc(11px * var(--v-font-scale, 1));">◆</span> Combate'
 
     + '<span style="flex:1; height:1px; background:linear-gradient(90deg,rgba(196,149,58,0.3),transparent); margin-left: var(--v-space-sm, 4px);"></span>'
 
@@ -44300,11 +44296,11 @@ function _showStatusPopup(memberIdx){
 
       + '<span style="font-size: calc(11px * var(--v-font-scale, 1)); font-weight:700; color:var(--v-text,#d4c8b0); letter-spacing:0.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;" title="' + c.label + '">' + c.label + '</span>'
 
-      + '<span style="font-size: calc(10.5px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); opacity:0.85; flex-shrink:0;" title="Informação">ⓘ</span>'
+      + '<span style="font-size: calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); opacity:0.85; flex-shrink:0;" title="Informação">ⓘ</span>'
 
       + '</div>'
 
-      + '<div style="font-size: calc(10.5px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); font-style:italic; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">' + c.sub + '</div>'
+      + '<div style="font-size: calc(11px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); font-style:italic; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0;">' + c.sub + '</div>'
 
       + '</div>'
 
@@ -44336,13 +44332,13 @@ function _showStatusPopup(memberIdx){
 
     html += '<div class="ficha-section" style="position:relative; z-index:1; padding: 0 var(--v-space-md-lg, 10px) var(--v-space-sm, 4px); width:100%; max-width:100%; box-sizing:border-box;">';
 
-    html += '<div class="ficha-section-title fEp-clickable" onclick="_showFichaRelationshipHelp(' + _memArg + ')" title="Toque para entender o sistema de Convivência e Lealdade" style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
+    html += '<div class="ficha-section-title fEp-clickable" onclick="_showFichaRelationshipHelp(' + _memArg + ')" title="Toque para entender o sistema de Convivência e Lealdade" style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
 
       + 'text-transform:uppercase; letter-spacing:1.3px; margin-bottom: var(--v-space-sm, 4px); display:flex; align-items:center; gap:5px; cursor:pointer;">'
 
-      + '<span class="fEp-rune" style="font-size: calc(10.5px * var(--v-font-scale, 1));">◆</span> Vínculo & Convivência'
+      + '<span class="fEp-rune" style="font-size: calc(11px * var(--v-font-scale, 1));">◆</span> Vínculo & Convivência'
 
-      + '<span style="font-size: calc(10.5px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); opacity:0.85; border:1px solid rgba(196,149,58,0.35); border-radius:3px; padding:1px 5px; margin-left:3px; letter-spacing:0; text-transform:none;">ⓘ Entenda a Afinidade</span>'
+      + '<span style="font-size: calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); opacity:0.85; border:1px solid rgba(196,149,58,0.35); border-radius:3px; padding:1px 5px; margin-left:3px; letter-spacing:0; text-transform:none;">ⓘ Entenda a Afinidade</span>'
 
       + '<span style="flex:1; height:1px; background:linear-gradient(90deg,rgba(196,149,58,0.3),transparent); margin-left: var(--v-space-sm, 4px);"></span>'
 
@@ -44354,7 +44350,7 @@ function _showStatusPopup(memberIdx){
 
       + '<span style="font-size:calc(11px * var(--v-font-scale, 1)); font-weight:700; color:#ffd700; display:flex; align-items:center; gap:5px;"><span>🤝</span> ' + relSum + '</span>'
 
-      + '<span style="font-size:calc(10px * var(--v-font-scale, 1)); color:' + aprColor + '; font-weight:700;">' + (apr >= 0 ? '+' : '') + apr + ' / 100</span>'
+      + '<span style="font-size:calc(11px * var(--v-font-scale, 1)); color:' + aprColor + '; font-weight:700;">' + (apr >= 0 ? '+' : '') + apr + ' / 100</span>'
 
       + '</div>'
 
@@ -44364,7 +44360,7 @@ function _showStatusPopup(memberIdx){
 
       + '</div>'
 
-      + '<div style="display:flex; justify-content:space-between; font-size: calc(10.5px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484);">'
+      + '<div style="display:flex; justify-content:space-between; font-size: calc(11px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484);">'
 
       + '<span>Hostil (-100)</span><span>Neutro (0)</span><span>Devoto (+100)</span>'
 
@@ -44394,11 +44390,11 @@ function _showStatusPopup(memberIdx){
 
       html += '<div class="ficha-section" style="position:relative; z-index:1; padding: 0 var(--v-space-md-lg, 10px) var(--v-space-sm, 4px);">';
 
-      html += '<div class="ficha-section-title" style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
+      html += '<div class="ficha-section-title" style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a);'
 
         + 'text-transform:uppercase; letter-spacing:1.3px; margin-bottom: var(--v-space-sm, 4px); display:flex; align-items:center; gap:5px;">'
 
-        + '<span class="fEp-rune" style="font-size: calc(10.5px * var(--v-font-scale, 1));">✦</span> Efeitos Ativos'
+        + '<span class="fEp-rune" style="font-size: calc(11px * var(--v-font-scale, 1));">✦</span> Efeitos Ativos'
 
         + '<span style="flex:1; height:1px; background:linear-gradient(90deg,rgba(196,149,58,0.3),transparent); margin-left: var(--v-space-sm, 4px);"></span>'
 
@@ -44448,7 +44444,7 @@ function _showStatusPopup(memberIdx){
 
     + '<span style="flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(196,149,58,0.4),transparent);"></span>'
 
-    + '<span style="color:var(--v-gold,#c4953a); font-size: calc(10.5px * var(--v-font-scale, 1)); text-shadow:0 0 5px rgba(196,149,58,0.6);">◆</span>'
+    + '<span style="color:var(--v-gold,#c4953a); font-size: calc(11px * var(--v-font-scale, 1)); text-shadow:0 0 5px rgba(196,149,58,0.6);">◆</span>'
 
     + '<span style="flex:1; height:1px; background:linear-gradient(90deg,transparent,rgba(196,149,58,0.4),transparent);"></span>'
 
@@ -44670,7 +44666,7 @@ function _openLevelUpFlowFromFicha(memberIdx){
 
         + '<div style="display:flex; align-items:center; gap:8px;">'
 
-        + '<span style="font-size:calc(13px * var(--v-font-scale, 1)); font-weight:900; color:#fff; width:45px; text-align:right;">' + totalVal + ' <small style="color:' + (mod.indexOf('+')>=0?'#88dd88':'#e07c7c') + '; font-size:calc(10px * var(--v-font-scale, 1));">(' + mod + ')</small></span>'
+        + '<span style="font-size:calc(13px * var(--v-font-scale, 1)); font-weight:900; color:#fff; width:45px; text-align:right;">' + totalVal + ' <small style="color:' + (mod.indexOf('+')>=0?'#88dd88':'#e07c7c') + '; font-size:calc(11px * var(--v-font-scale, 1));">(' + mod + ')</small></span>'
 
         + '<button type="button" class="v-asi-dec" data-attr="' + a.k + '" ' + (!canDec ? 'disabled style="opacity:0.3; cursor:not-allowed;"' : 'style="cursor:pointer;"') + ' style="width:24px; height:24px; background:#3a2f26; border:1px solid #c4953a; color:#ffd700; font-weight:900; border-radius:4px;">-</button>'
 
@@ -45526,9 +45522,9 @@ function _showLeagueRankInfo(){
 
       + '<div style="font-family:var(--v-font-display,Cinzel,serif); font-size:calc(12px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); font-weight:700; letter-spacing:0.5px;">' + name + ' <span style="font-size: calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);">▸</span></div>'
 
-      + '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); font-style:italic; margin-top:1px;">' + title + '</div>'
+      + '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); font-style:italic; margin-top:1px;">' + title + '</div>'
 
-      + '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-text,#d4c8b0); line-height:1.4; margin-top:3px;">' + loreShort + '</div>'
+      + '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-text,#d4c8b0); line-height:1.4; margin-top:3px;">' + loreShort + '</div>'
 
       + '</div>'
 
@@ -45544,7 +45540,7 @@ function _showLeagueRankInfo(){
 
       + '<span style="display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; border-radius:50%; '
 
-      + 'background:var(--v-gold,#c4953a); color:#1a1410; font-size:calc(10px * var(--v-font-scale, 1)); font-weight:700; font-family:var(--v-font-display,Cinzel,serif);">' + num + '</span>'
+      + 'background:var(--v-gold,#c4953a); color:#1a1410; font-size:calc(11px * var(--v-font-scale, 1)); font-weight:700; font-family:var(--v-font-display,Cinzel,serif);">' + num + '</span>'
 
       + '<span style="flex:1; font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-text,#d4c8b0); line-height:1.5;">' + text + '</span>'
 
@@ -45582,7 +45578,7 @@ function _showLeagueRankInfo(){
 
     + '</div>'
 
-    + '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); font-style:italic; margin-top:3px; letter-spacing:1px;">'
+    + '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); font-style:italic; margin-top:3px; letter-spacing:1px;">'
 
     + 'Classificação global · Você está na posição <b style="color:' + TIER_COLORS[playerTier] + ';">#' + playerRank.toLocaleString('pt-BR') + '</b>'
 
@@ -45604,7 +45600,7 @@ function _showLeagueRankInfo(){
 
     // === ZONAS de ranking ===
 
-    + '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px;">Zonas da Ordem</div>'
+    + '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px;">Zonas da Ordem</div>'
 
     + _zoneRow('Lendas Vivas', '#1-10',     'mithral',  playerTier === 'mithral')
 
@@ -45620,7 +45616,7 @@ function _showLeagueRankInfo(){
 
     // === LENDÁRIOS no topo ===
 
-    + '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); letter-spacing:1.5px; text-transform:uppercase; margin: var(--v-space-lg, 12px) 0 6px;">★ Lendas Vivas (Top 10)</div>'
+    + '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); letter-spacing:1.5px; text-transform:uppercase; margin: var(--v-space-lg, 12px) 0 6px;">★ Lendas Vivas (Top 10)</div>'
 
     + _legendaryCard('vorhan')
 
@@ -45636,7 +45632,7 @@ function _showLeagueRankInfo(){
 
     + 'border:1px solid var(--v-border,#4a3828); border-left:3px solid var(--v-gold,#c4953a); border-radius:5px;">'
 
-    + '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px;">Como Subir na Ordem</div>'
+    + '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-gold,#c4953a); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:6px;">Como Subir na Ordem</div>'
 
     + _tipRow(1, '<b>Complete missões</b> da Guilda. Cada uma dá XP de Liga proporcional à dificuldade.')
 
@@ -45650,7 +45646,7 @@ function _showLeagueRankInfo(){
 
     // === FOOTER cerimonial ===
 
-    + '<div style="margin: var(--v-space-md-lg, 10px) 0 -4px; padding: var(--v-space-md, 8px); text-align:center; font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); font-style:italic; line-height:1.5;">'
+    + '<div style="margin: var(--v-space-md-lg, 10px) 0 -4px; padding: var(--v-space-md, 8px); text-align:center; font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); font-style:italic; line-height:1.5;">'
 
     + '"Converse com os Lendários nas missões para aprender suas histórias completas."'
 
@@ -45914,7 +45910,7 @@ function _showLeaguePopup(p){
 
     if (_leagueCurrentSubTab === 'standings') {
 
-      cHtml += '<div style="margin: 0 8px 8px; font-size: calc(10.5px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); display: flex; justify-content: space-between; align-items: center;">'
+      cHtml += '<div style="margin: 0 8px 8px; font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); display: flex; justify-content: space-between; align-items: center;">'
 
         + '<span>Divisão Semanal · <b>30 Aventureiros</b></span>'
 
@@ -49048,7 +49044,7 @@ function _showKillsPopup(p){
 
     + '<span class="vKl-blood-drip d1"></span><span class="vKl-blood-drip d2"></span><span class="vKl-blood-drip d3"></span><span class="vKl-blood-drip d4"></span>'
 
-    + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));color:#e85040;letter-spacing:3px;opacity:0.85;margin-bottom: 2px;">◆ CÓDEX DE CAÇADA DE VALDORIA ◆</div>'
+    + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:#e85040;letter-spacing:3px;opacity:0.85;margin-bottom: 2px;">◆ CÓDEX DE CAÇADA DE VALDORIA ◆</div>'
 
     + '<div class="vKl-pedestal-wrap">'
 
@@ -49548,7 +49544,7 @@ function _showStreakPopup(p){
 
     + '</div>'
 
-    + '<div style="font-size: calc(10px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); font-style: italic; margin-top: 6px;">'
+    + '<div style="font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); font-style: italic; margin-top: 6px;">'
 
     + '"O fogo do guerreiro arde enquanto a espada vence."'
 
@@ -49696,7 +49692,7 @@ function _showStreakPopup(p){
 
     +   '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(12px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);font-weight:700;">Conquista Indomável</div>'
 
-    +   '<div style="font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);margin-top: var(--v-space-xs, 2px);">Vitórias consecutivas viram cadeia épica · 5 tiers de progressão</div>'
+    +   '<div style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);margin-top: var(--v-space-xs, 2px);">Vitórias consecutivas viram cadeia épica · 5 tiers de progressão</div>'
 
     + '</div>'
 
@@ -50036,9 +50032,9 @@ function _showDailyLoginPopup(info){
 
       + (isToday
 
-          ? '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:#ff6a2a;">◆</div>'
+          ? '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:#ff6a2a;">◆</div>'
 
-          : isDone ? '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:#7cdb7c;">✓</div>'
+          : isDone ? '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:#7cdb7c;">✓</div>'
 
                    : '<div style="font-size: calc(11px * var(--v-font-scale, 1)); color:#6a5e50; opacity:0.5;">·</div>')
 
@@ -50112,7 +50108,7 @@ function _showDailyLoginPopup(info){
 
       +   '<div style="font-family:var(--v-font-display,Cinzel,serif); font-size:calc(12px * var(--v-font-scale, 1)); color:var(--v-text-bright, #e8dcc8); font-weight:600;">' + r.item.name + '</div>'
 
-      +   '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:var(--v-text-dim, #a09484);">×' + r.item.qty + ' (item raro)</div>'
+      +   '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:var(--v-text-dim, #a09484);">×' + r.item.qty + ' (item raro)</div>'
 
       + '</div>'
 
@@ -50124,7 +50120,7 @@ function _showDailyLoginPopup(info){
 
   if (info.multiplier > 1) {
 
-    rewardHtml += '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:#ff8a3a; margin-top:6px; font-style:italic; letter-spacing:1px;">'
+    rewardHtml += '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:#ff8a3a; margin-top:6px; font-style:italic; letter-spacing:1px;">'
 
       + '◆ Bônus de ciclo completo: ×' + info.multiplier.toFixed(1) + ' ◆'
 
@@ -50152,7 +50148,7 @@ function _showDailyLoginPopup(info){
 
     +       'text-shadow:0 0 12px rgba(255,140,40,0.65), 0 2px 4px rgba(0,0,0,0.6);">' + info.streak + '</div>'
 
-    +     '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:#ff8a4a; letter-spacing:2px; text-transform:uppercase; margin-top: var(--v-space-xs, 2px);">Dias Seguidos</div>'
+    +     '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:#ff8a4a; letter-spacing:2px; text-transform:uppercase; margin-top: var(--v-space-xs, 2px);">Dias Seguidos</div>'
 
     +   '</div>'
 
@@ -50160,7 +50156,7 @@ function _showDailyLoginPopup(info){
 
     + (cyclesDone > 0
 
-        ? '<div style="font-size:calc(10px * var(--v-font-scale, 1)); color:#ffd700; font-style:italic; margin-top: var(--v-space-sm, 4px);">★ ' + cyclesDone + ' ciclo' + (cyclesDone === 1 ? '' : 's') + ' completo' + (cyclesDone === 1 ? '' : 's') + ' ★</div>'
+        ? '<div style="font-size:calc(11px * var(--v-font-scale, 1)); color:#ffd700; font-style:italic; margin-top: var(--v-space-sm, 4px);">★ ' + cyclesDone + ' ciclo' + (cyclesDone === 1 ? '' : 's') + ' completo' + (cyclesDone === 1 ? '' : 's') + ' ★</div>'
 
         : '')
 
@@ -50228,7 +50224,7 @@ function _showDailyLoginPopup(info){
 
     +       'text-shadow: 0 0 14px rgba(255,180,80,0.5), 0 2px 4px rgba(0,0,0,0.6); margin-top: var(--v-space-xs, 2px);">DÁDIVA DIÁRIA</div>'
 
-    +     '<div style="font-size: calc(10px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); font-style: italic; margin-top: var(--v-space-sm, 4px); letter-spacing:0.5px;">'
+    +     '<div style="font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); font-style: italic; margin-top: var(--v-space-sm, 4px); letter-spacing:0.5px;">'
 
     +       '"O sol que nasce traz bênçãos aos fiéis."'
 
@@ -53872,7 +53868,7 @@ function _renderInnHubAAA(container, data) {
 
     + '.inn-sub{position:absolute;left:0;right:0;top:62px;text-align:center;font-family:var(--v-font-display,Cinzel,serif);'
 
-    +   'font-size:calc(10px * var(--v-font-scale, 1));color:#c4953a;letter-spacing:3px;opacity:0.92;z-index:3;font-style:italic;}'
+    +   'font-size:calc(11px * var(--v-font-scale, 1));color:#c4953a;letter-spacing:3px;opacity:0.92;z-index:3;font-style:italic;}'
 
     + '.inn-meta{position:absolute;left:0;right:0;top:80px;text-align:center;font-size: calc(11px * var(--v-font-scale, 1));color:#a09484;'
 
@@ -53912,7 +53908,7 @@ function _renderInnHubAAA(container, data) {
 
     + '.inn-npc-name{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(14px * var(--v-font-scale, 1));font-weight:600;color:var(--v-text-bright,#e8dcc8);letter-spacing:0.5px;}'
 
-    + '.inn-npc-role{font-size:calc(10px * var(--v-font-scale, 1));color:#c4953a;letter-spacing:1px;text-transform:uppercase;margin-top:1px;}'
+    + '.inn-npc-role{font-size:calc(11px * var(--v-font-scale, 1));color:#c4953a;letter-spacing:1px;text-transform:uppercase;margin-top:1px;}'
 
     + '.inn-npc-sub{font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);margin-top: var(--v-space-xs, 2px);font-style:italic;'
 
@@ -60000,7 +59996,7 @@ function _relationsShowDossier(npc, player){
 
                    npc.venue === 'workshop' ? '⚒️' :
 
-                   npc.venue === 'bank' ? '💰' :
+                   npc.venue === 'bank' ? '◆' :
 
                    npc.venue === 'rune' ? '📜' :
 
@@ -60370,7 +60366,7 @@ function renderRelationsScreen(container, relData, player){
 
                      item.venue === 'workshop' ? '⚒️' :
 
-                     item.venue === 'bank' ? '💰' :
+                     item.venue === 'bank' ? '◆' :
 
                      item.venue === 'rune' ? '📜' :
 
@@ -65554,7 +65550,7 @@ function _renderQuestDiary(bodyEl){
 
     + '<div style="display:flex;align-items:center;justify-content:center;gap: var(--v-space-md, 8px);'
 
-    + 'font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));'
+    + 'font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));'
 
     + 'color:var(--v-gold,#c4953a);letter-spacing:3px;text-transform:uppercase;">'
 
@@ -65618,7 +65614,7 @@ function _renderQuestDiary(bodyEl){
 
       + 'border-radius:5px 5px 8px 8px;'  // shield-style
 
-      + 'font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));cursor:pointer;'
+      + 'font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));cursor:pointer;'
 
       + 'letter-spacing:1px;text-transform:uppercase;font-weight:700;'
 
@@ -65712,7 +65708,7 @@ function _renderQuestDiary(bodyEl){
 
       var statusLabel = {
 
-        ready:     '<span class="qd-rune" style="font-size:calc(10px * var(--v-font-scale, 1));">◆</span> Pronta para entregar',
+        ready:     '<span class="qd-rune" style="font-size:calc(11px * var(--v-font-scale, 1));">◆</span> Pronta para entregar',
 
         active:    'Em progresso',
 
@@ -65848,7 +65844,7 @@ function _renderQuestDiary(bodyEl){
 
       if (q.npc) {
 
-        html += '<div class="qd-npc" style="font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-gold-dim,#8f7338);margin-top: var(--v-space-xs, 2px);letter-spacing:0.3px;">'
+        html += '<div class="qd-npc" style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-gold-dim,#8f7338);margin-top: var(--v-space-xs, 2px);letter-spacing:0.3px;">'
 
           + '<span style="opacity:0.7;">por</span> <b style="color:var(--v-gold,#c4953a);font-style:italic;">' + q.npc + '</b>'
 
@@ -65898,7 +65894,7 @@ function _renderQuestDiary(bodyEl){
 
         + 'style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:3px;'
 
-        + 'font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);min-width:54px;">';
+        + 'font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);min-width:54px;">';
 
       if (q.reward) {
 
@@ -69836,7 +69832,7 @@ var SCREEN_TOUR_STEPS = {
 
       title: 'Portões do Sul',
 
-      description: 'As grandes muralhas e posto de vigília: abriga a <b>Taverna do Javali Bêbado</b> para ouvir boatos e beber, a <b>Estalagem do Grifo</b> para descanso longo e os sentinelas da guarda.'
+      description: 'As grandes muralhas e posto de vigília: abriga a <b>Taverna do Javali Bêbado</b> para ouvir boatos e beber, a <b>Estalagem Pena-Dourada</b> para descanso longo e os sentinelas da guarda.'
 
     },
 
@@ -69872,7 +69868,7 @@ var SCREEN_TOUR_STEPS = {
 
       title: 'Acrópole Sagrada',
 
-      description: 'O santuário da fé e da magia: abriga o <b>Templo da Luz Sagrada</b> para curas e bênçãos, o <b>Escriba Rúnico</b> para encantamentos e celebrações de <b>Festivais</b>.'
+      description: 'O santuário da fé e da magia: abriga o <b>Templo dos Quatro</b> para curas e bênçãos, o <b>Escriba Rúnico</b> para encantamentos e celebrações de <b>Festivais</b>.'
 
     },
 
@@ -69884,7 +69880,7 @@ var SCREEN_TOUR_STEPS = {
 
       title: 'Metas & Progresso',
 
-      description: 'Acompanhe seu avanço em tempo real: missões ativas em andamento, moedas de platina acumuladas, abates de monstros nos ermos e a meta do <b>Desafio Diário</b>.'
+      description: 'Acompanhe seu avanço em tempo real: missões ativas em andamento, Valdoritas acumuladas, abates de monstros nos ermos e a meta do <b>Desafio Diário</b>.'
 
     },
 
@@ -69898,7 +69894,7 @@ var SCREEN_TOUR_STEPS = {
 
       title: 'Atalhos do Rodapé',
 
-      description: 'Acesso imediato à sua <b>Mochila</b>, <b>Ficha</b> de atributos, <b>Hall</b> de aventureiros e ao botão de <b>Ajuda (?)</b> para o guia de cada tela.'
+      description: 'Acesso imediato à sua <b>Mochila</b>, <b>Ficha</b> de atributos, <b>Diário</b> de missões e crônicas e ao botão de <b>Ajuda (?)</b> para o guia de cada tela.'
 
     },
 
@@ -70752,7 +70748,7 @@ var SCREEN_TOUR_STEPS = {
 
     {
 
-      selector: '.services .svc[data-svc="gates_explore"], .services .svc:first-child',
+      selector: '.services .svc[data-svc="gates_explore"]',
 
       title: 'Partir para Aventura',
 
@@ -70784,7 +70780,27 @@ var SCREEN_TOUR_STEPS = {
 
       title: 'Tour da Cartografia de Valdoria',
 
-      description: 'Aqui você planeja suas expedições pelos ermos! Veja como navegar entre o Atlas Continental e os Mapas Regionais dedicados.'
+      description: 'Aqui você planeja suas expedições pelos ermos! Navegue pelo carrossel de regiões e abra o mapa ilustrado de cada território.'
+
+    },
+
+    {
+
+      selector: '#cart-carousel-wrap, .cart-expedition-card',
+
+      title: 'Carrossel de Regiões',
+
+      description: 'Deslize ou use os botões <b>Anterior</b> e <b>Próximo</b> para inspecionar a atmosfera, o nível de perigo e os relatos de cada província.'
+
+    },
+
+    {
+
+      selector: '.cart-expedition-btn',
+
+      title: 'Abrir Mapa Regional',
+
+      description: 'Toque aqui ou na ilustração da província para abrir o mapa regional com os marcos descobertos e escolher seu rumo de marcha.'
 
     },
 
@@ -70792,29 +70808,9 @@ var SCREEN_TOUR_STEPS = {
 
       selector: '#cart-dock',
 
-      title: 'Barra de Ferramentas Cartográficas',
+      title: 'Retorno Seguro à Capital',
 
-      description: 'Alterne entre o <b>Atlas</b> de províncias, a rede de <b>Marcos</b> de viagem rápida, o filtro de pontos de interesse e a <b>Régua</b> de distância.'
-
-    },
-
-    {
-
-      selector: '#cart-province-grid, #prov-map-wrap',
-
-      title: 'Seleção de Província & Mapa Regional',
-
-      description: 'Toque em uma província para inspecionar seu Nível de Desafio (ND) ou abrir o mapa regional com os caminhos e locais descobertos.'
-
-    },
-
-    {
-
-      selector: '#cart-region-summary-card, #reg-action-drawer',
-
-      title: 'Painel de Expedição & Marcha',
-
-      description: 'Confira a duração da viagem, o custo em rações e os destinos disponíveis antes de partir.'
+      description: 'A qualquer momento antes de partir, use este comando para retornar imediatamente aos portões de Valdoria.'
 
     }
 
@@ -85433,7 +85429,7 @@ function _renderEncounterOutcome(player, choice, data) {
 
   var rewEffect = data.effectDesc || data.effect_text || null;
 
-  if (rewXp > 0 || rewGold > 0 || (rewItems && rewItems.length > 0) || rewEffect) {
+  if (rewXp > 0 || rewGold !== 0 || (rewItems && rewItems.length > 0) || rewEffect) {
 
     scriptLines.push({
 
@@ -85442,6 +85438,8 @@ function _renderEncounterOutcome(player, choice, data) {
       xp: rewXp > 0 ? rewXp : undefined,
 
       gold: rewGold > 0 ? rewGold : undefined,
+
+      gold_cost: rewGold < 0 ? Math.abs(rewGold) : undefined,
 
       items: (rewItems && rewItems.length > 0) ? rewItems : undefined,
 
@@ -92913,7 +92911,7 @@ var CANON_ITEMS_DB = {
 
   'Peitoral de Mithral':{e: _heralIco('ic-liga-mithral'), v:500, r:'rare',    t:['armor','medium_armor','magic'],    s:'chest',     ac:4, desc:'Peitoral leve e impenetrável de mithral forjado.'},
 
-  'Lingote de Mithral': {e: _heralIco('ic-liga-mithral'), v:250, r:'rare',    t:['crafting','material','metal'],             desc:'Barra reluzente de mithral puro, leve e resistente como aço estelar.'},
+  'Lingote de Mithral': {e: _heralIco('ic-liga-mithral'), v:200, r:'rare',    t:['crafting','material','metal'],             desc:'Barra reluzente de mithral puro, leve e resistente como aço estelar.'},
 
   'Elmo Enferrujado':   {e: _heralIco('ic-mochila'), v:25,  r:'common',  t:['armor','medium_armor'],             s:'head',      ac:2,  desc:'Elmo simples de ferro. +2 CA.'},
 
@@ -96853,7 +96851,7 @@ function _aaaListSubScreen(opts){
 
     +   'text-shadow:0 0 10px ' + th.glow + ',0 1px 2px rgba(0,0,0,0.6);text-transform:uppercase;}'
 
-    + '.aaa-sub-orn{font-size:calc(10px * var(--v-font-scale, 1));color:' + th.primary + ';letter-spacing:2px;opacity:0.7;margin-top: var(--v-space-xs, 2px);}'
+    + '.aaa-sub-orn{font-size:calc(11px * var(--v-font-scale, 1));color:' + th.primary + ';letter-spacing:2px;opacity:0.7;margin-top: var(--v-space-xs, 2px);}'
 
     // Flavor pergaminho
 
@@ -96879,7 +96877,7 @@ function _aaaListSubScreen(opts){
 
     // Section title (optional, antes da lista)
 
-    + '.aaa-sub-sec{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));letter-spacing:2.5px;'
+    + '.aaa-sub-sec{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));letter-spacing:2.5px;'
 
     +   'text-transform:uppercase;color:' + th.primary + ';padding: 0 var(--v-space-sm, 4px) var(--v-space-xs, 2px);border-bottom:1px solid rgba(196,149,58,0.18);}'
 
@@ -96941,7 +96939,7 @@ function _aaaListSubScreen(opts){
 
     +   'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}'
 
-    + '.aaa-sub-ibadge{flex:0 0 auto;padding: 3px var(--v-space-md, 8px);font-size:calc(10px * var(--v-font-scale, 1));letter-spacing:1px;font-weight:600;'
+    + '.aaa-sub-ibadge{flex:0 0 auto;padding: 3px var(--v-space-md, 8px);font-size:calc(11px * var(--v-font-scale, 1));letter-spacing:1px;font-weight:600;'
 
     +   'background:rgba(196,149,58,0.18);color:' + th.primary + ';border:1px solid rgba(196,149,58,0.35);border-radius: var(--v-radius-xs, 4px);'
 
@@ -99624,9 +99622,9 @@ function _tavernShowMuralBoard(p){
 
       + '.mural-header-title{font-family:var(--v-font-display,Cinzel,serif);font-weight:700;font-size:calc(12.5px * var(--v-font-scale,1));color:#e8c45a;letter-spacing:0.5px;}'
 
-      + '.mural-header-sub{font-size:calc(10px * var(--v-font-scale,1));color:var(--v-text-dim,#a09484);}'
+      + '.mural-header-sub{font-size:calc(11px * var(--v-font-scale,1));color:var(--v-text-dim,#a09484);}'
 
-      + '.mural-header-count{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10.5px * var(--v-font-scale,1));color:#c4953a;font-weight:700;letter-spacing:0.4px;}'
+      + '.mural-header-count{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale,1));color:#c4953a;font-weight:700;letter-spacing:0.4px;}'
 
       + '.mural-board{position:relative;width:100%;height:72vh;min-height:460px;border-radius: var(--v-radius, 10px);overflow:hidden;'
 
@@ -99658,7 +99656,7 @@ function _tavernShowMuralBoard(p){
 
       +   'background:radial-gradient(circle at 35% 30%,#e0a845,#967026 65%,#4a3410);box-shadow:0 2px 4px rgba(0,0,0,0.6),inset 0 1px 1px rgba(255,255,255,0.4);}'
 
-      + '.mural-pbadge{font-family:var(--v-font-display,Cinzel,serif);font-size: calc(10.5px * var(--v-font-scale, 1));font-weight:700;'
+      + '.mural-pbadge{font-family:var(--v-font-display,Cinzel,serif);font-size: calc(11px * var(--v-font-scale, 1));font-weight:700;'
 
       +   'letter-spacing:0.8px;text-transform:uppercase;padding:1px 5px;border-radius:3px;margin:2px auto 4px;display:inline-block;text-align:center;}'
 
@@ -99672,7 +99670,7 @@ function _tavernShowMuralBoard(p){
 
       + '.mural-pmeta{margin-top: var(--v-space-sm, 4px);padding-top: var(--v-space-xs, 3px);border-top:1px dashed rgba(120,90,40,0.45);'
 
-      +   'font-size:calc(10px * var(--v-font-scale,1));text-align:center;color:#5a3c16;font-weight:600;letter-spacing:0.3px;'
+      +   'font-size:calc(11px * var(--v-font-scale,1));text-align:center;color:#5a3c16;font-weight:600;letter-spacing:0.3px;'
 
       +   'display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;}'
 
@@ -111468,7 +111466,7 @@ function _showGemFusionModal(){
 
     + '<div class="inv-detail-divider"></div>'
 
-    + '<div class="inv-detail-stats" style="font-style:italic;font-size:var(--v-font-xs,10px);text-align:center">Toque numa fusão para fundir.</div>'
+    + '<div class="inv-detail-stats" style="font-style:italic;font-size:var(--v-font-xs, 11px);text-align:center">Toque numa fusão para fundir.</div>'
 
     + '</div>'
 
@@ -113840,13 +113838,13 @@ function _showShopItemDetail(name, npcId){
 
   if (typeof _attunementRequired === 'function' && _attunementRequired(name)){
 
-    preBadges += '<div style="display:inline-block;background:linear-gradient(180deg,rgba(155,89,182,0.20),rgba(95,55,130,0.40));border:1px solid rgba(155,89,182,0.55);color:#d2a8f0;padding: 3px var(--v-space-md, 8px);border-radius: var(--v-radius-xs, 4px);font-size:calc(10px * var(--v-font-scale, 1));letter-spacing:1px;font-family:Cinzel,serif;margin: var(--v-space-sm, 4px) var(--v-space-sm, 4px) 0 0;">✦ REQUER SINTONIZAÇÃO</div>';
+    preBadges += '<div style="display:inline-block;background:linear-gradient(180deg,rgba(155,89,182,0.20),rgba(95,55,130,0.40));border:1px solid rgba(155,89,182,0.55);color:#d2a8f0;padding: 3px var(--v-space-md, 8px);border-radius: var(--v-radius-xs, 4px);font-size:calc(11px * var(--v-font-scale, 1));letter-spacing:1px;font-family:Cinzel,serif;margin: var(--v-space-sm, 4px) var(--v-space-sm, 4px) 0 0;">✦ REQUER SINTONIZAÇÃO</div>';
 
   }
 
   if (typeof _marketIsMagicItem === 'function' && _marketIsMagicItem(name)){
 
-    preBadges += '<div style="display:inline-block;background:linear-gradient(180deg,rgba(74,144,226,0.20),rgba(40,80,130,0.40));border:1px solid rgba(74,144,226,0.55);color:#a8c8f0;padding: 3px var(--v-space-md, 8px);border-radius: var(--v-radius-xs, 4px);font-size:calc(10px * var(--v-font-scale, 1));letter-spacing:1px;font-family:Cinzel,serif;margin: var(--v-space-sm, 4px) var(--v-space-sm, 4px) 0 0;">ITEM MÁGICO</div>';
+    preBadges += '<div style="display:inline-block;background:linear-gradient(180deg,rgba(74,144,226,0.20),rgba(40,80,130,0.40));border:1px solid rgba(74,144,226,0.55);color:#a8c8f0;padding: 3px var(--v-space-md, 8px);border-radius: var(--v-radius-xs, 4px);font-size:calc(11px * var(--v-font-scale, 1));letter-spacing:1px;font-family:Cinzel,serif;margin: var(--v-space-sm, 4px) var(--v-space-sm, 4px) 0 0;">ITEM MÁGICO</div>';
 
   }
 
@@ -117452,7 +117450,7 @@ function _guildShowQuests(p){
 
       + '.gms-meta{margin-top: var(--v-space-sm, 5px);padding-top: var(--v-space-xs, 3px);border-top:1px dashed rgba(90,60,24,0.5);'
 
-      +   'font-size:calc(10px * var(--v-font-scale,1));text-align:center;color:#5a3c14;font-weight:600;letter-spacing:0.3px;'
+      +   'font-size:calc(11px * var(--v-font-scale,1));text-align:center;color:#5a3c14;font-weight:600;letter-spacing:0.3px;'
 
       +   'display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:wrap;}'
 
@@ -122716,7 +122714,7 @@ function _showDailyChallengeEpicPopup(p, opts){
 
           + 'background:rgba(30,22,15,0.45);border:1px dashed rgba(196,149,58,0.3);border-radius:var(--v-radius-sm, 6px);">'
 
-          + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10.5px * var(--v-font-scale, 1));'
+          + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));'
 
           + 'color:var(--v-gold,#c4953a);text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;display:flex;align-items:center;gap:5px;">'
 
@@ -123092,7 +123090,7 @@ function _tradeCreateOffer(p){
 
           '• O quadro fica com 5% de comissão ao vender<br>' +
 
-          '• A oferta expira em 48 horas<br>' +
+          '• A oferta expira após dois ciclos solares<br>' +
 
           '• Limite de 3 ofertas suas ativas<br><br>' +
 
@@ -123138,7 +123136,7 @@ function _tradeShowInfo(p){
 
           '• Limite de 5.000 Valdoritas por troca<br>' +
 
-          '• Sua oferta expira em 48 horas se ninguém comprar<br>' +
+          '• Sua oferta expira após dois ciclos solares se ninguém comprar<br>' +
 
           '• O quadro fica com 5% como comissão (descontada na venda)<br><br>' +
 
@@ -127226,6 +127224,18 @@ function _showServiceResultPopup(opts){
 
     rrList.innerHTML = '';
 
+    var goldSpent = Number(opts.goldCost || 0);
+
+    (opts.deltas || []).forEach(function(d){
+
+      if (d.type === 'gold' && d.label !== 'XP' && (d.to - d.from) < 0){
+
+        goldSpent += Math.abs(d.to - d.from);
+
+      }
+
+    });
+
     var rewards = opts.rewards;
 
     if (!rewards){
@@ -127258,9 +127268,27 @@ function _showServiceResultPopup(opts){
 
     }
 
+    var isPurchase = goldSpent > 0 && (rewards || []).some(function(r){ return r.type === 'item' && r.amount !== 0; });
+
+    if (isPurchase && !(rewards || []).some(function(r){ return r.type === 'gold_cost'; })){
+
+      rewards = rewards.concat([{ type: 'gold_cost', amount: goldSpent, label: 'Custo Pago' }]);
+
+    }
+
+    var srpTitleEl = rewardsEl.querySelector('.enc-reward-title');
+
+    if (srpTitleEl){
+
+      srpTitleEl.textContent = isPurchase ? '◆ ITENS ADQUIRIDOS ◆' : '◆ RECOMPENSA ◆';
+
+    }
+
     var significantRewards = (rewards || []).filter(function(r){
 
       return (r.type === 'gold' && r.amount > 0) ||
+
+             (r.type === 'gold_cost' && r.amount > 0) ||
 
              (r.type === 'xp' && r.amount > 0) ||
 
@@ -127314,15 +127342,25 @@ function _showServiceResultPopup(opts){
 
           lbl.textContent = r.label || 'Experiência';
 
+        } else if (r.type === 'gold_cost'){
+
+          iconSpan.textContent = '◇';
+
+          val.textContent = '-' + (r.amount | 0) + ' Valdoritas';
+
+          lbl.textContent = r.label || 'Custo Pago';
+
         } else if (r.type === 'item'){
 
           var itName = String(r.label || r.name || 'Item');
+
+          var cleanItName = itName.replace(/^\+?\s*\d+\s*x?\s+/i, '').trim();
 
           var slug = '';
 
           try {
 
-            slug = itName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+            slug = cleanItName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 
           } catch(e){}
 
@@ -127350,7 +127388,7 @@ function _showServiceResultPopup(opts){
 
           val.textContent = itName.indexOf('+') === 0 ? itName : ('+1 ' + itName);
 
-          lbl.textContent = (itName.toLowerCase().indexOf('mapa') >= 0 || itName.toLowerCase().indexOf('pergaminho') >= 0) ? 'Documento / Mapa' : 'Item Obtido';
+          lbl.textContent = isPurchase ? 'Item Adquirido' : ((itName.toLowerCase().indexOf('mapa') >= 0 || itName.toLowerCase().indexOf('pergaminho') >= 0) ? 'Documento / Mapa' : 'Item Obtido');
 
         }
 
@@ -130626,19 +130664,19 @@ function _innConsumeMeal(p, mealKey){
 
     if (typeof vToast === 'function') {
 
-      vToast('⚠️ Sem efeito: Você já comeu nesta visita! Descanse em um quarto para recomeçar o dia.', 'warn');
+      vToast('◆ Sem efeito: Você já comeu nesta visita! Descanse em um quarto para recomeçar o dia.', 'warn');
 
     }
 
     _showServiceResultPopup({
 
-      icon: '🍽️', npc: 'Martha',
+      icon: _heralIco('ic-pocao'), npc: 'Martha',
 
       narrative: '<i>"Calma, meu bem! Você acabou de limpar o prato. Deixa essa comida assentar no bucho antes de pensar em repetir!"</i>',
 
       deltas: [],
 
-      rewards: [{ type: 'item', amount: 0, label: '⚠️ Sem efeito técnico — Estômago saciado (1 refeição por descanso)' }],
+      rewards: [{ type: 'item', amount: 0, label: '◆ Estômago saciado (1 refeição por descanso)' }],
 
       onContinue: function(){ navigateBack(); }
 
@@ -138123,7 +138161,7 @@ function renderSubScreen(el, key){
 
       /* NPC info card (selo do contratante) */
 
-      + '.cs-quest-npc{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);text-align:center;letter-spacing:1.2px;padding: var(--v-space-md-lg, 10px) var(--v-space-md, 8px) var(--v-space-sm, 4px);border-top:1px dashed rgba(196,149,58,0.4);margin-top:6px;line-height:1.7;}'
+      + '.cs-quest-npc{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);text-align:center;letter-spacing:1.2px;padding: var(--v-space-md-lg, 10px) var(--v-space-md, 8px) var(--v-space-sm, 4px);border-top:1px dashed rgba(196,149,58,0.4);margin-top:6px;line-height:1.7;}'
 
       /* Sessão #55 (2026-05-28) — Demand B Lyana revision:
 
@@ -138131,7 +138169,7 @@ function renderSubScreen(el, key){
 
          summary = bloco "O QUE ACONTECEU / O QUE PRECISA FAZER" (resumo curto) */
 
-      + '.cs-quest-meta{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));color:#a09484;text-align:center;letter-spacing:0.8px;padding: 6px var(--v-space-md, 8px) var(--v-space-xs, 2px);line-height:1.5;}'
+      + '.cs-quest-meta{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:#a09484;text-align:center;letter-spacing:0.8px;padding: 6px var(--v-space-md, 8px) var(--v-space-xs, 2px);line-height:1.5;}'
 
       + '.cs-quest-meta b{color:var(--v-gold,#c4953a);}'
 
@@ -138161,7 +138199,7 @@ function renderSubScreen(el, key){
 
       + '.city-subscreen--quest .subscreen-btn .sb-text{font-family:var(--v-font-display,Cinzel,serif);font-weight:700;color:#e8dcc8;font-size:calc(13px * var(--v-font-scale, 1));letter-spacing:0.8px;text-transform:uppercase;}'
 
-      + '.city-subscreen--quest .subscreen-btn .sb-info{color:#a09484;font-size:calc(10px * var(--v-font-scale, 1));font-style:italic;letter-spacing:0.3px;}'
+      + '.city-subscreen--quest .subscreen-btn .sb-info{color:#a09484;font-size:calc(11px * var(--v-font-scale, 1));font-style:italic;letter-spacing:0.3px;}'
 
       /* Botões categorizados por cor de ação:
 
@@ -149771,7 +149809,7 @@ function renderCartographyCanvas(el){
 
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#86efac;font-size:11.5px;margin-bottom:4px;">SUPRIMENTOS & ACAMPAMENTOS</div>'
 
-    + '          <p style="margin:2px 0;">Jornadas acima de 8 horas exigem paradas de Descanso Longo (8h) em acampamentos na estrada e 1 Ração de Viagem por aventureiro. Em biomas férteis, testes de Sobrevivência permitem caçar e colher água potável.</p>'
+    + '          <p style="margin:2px 0;">Jornadas extensas além de um ciclo de marcha exigem paradas de Descanso Longo em acampamentos na estrada e 1 Ração de Viagem por aventureiro. Em biomas férteis, testes de Sobrevivência permitem caçar e colher água potável.</p>'
 
     + '        </div>'
 
@@ -149779,7 +149817,7 @@ function renderCartographyCanvas(el){
 
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#f87171;font-size:11.5px;margin-bottom:4px;">MARCHA FORÇADA & EXAUSTÃO</div>'
 
-    + '          <p style="margin:2px 0;">O limite de marcha contínua segura é de 8 horas por dia. Cada hora adicional exige Salvaguarda de Constituição (CD 10 + 1 por hora além de 8). Em caso de falha, o aventureiro sofre 1 Nível de Exaustão. Fracionar a rota com acampamentos de Descanso Longo (8h) anula a penalidade.</p>'
+    + '          <p style="margin:2px 0;">O limite de marcha contínua segura é de 8 marcos por jornada diária. Cada marco adicional exige Salvaguarda de Constituição (CD 10 + 1 por marco excedente). Em caso de falha, o aventureiro sofre 1 Nível de Exaustão. Fracionar a rota com acampamentos de Descanso Longo anula a penalidade.</p>'
 
     + '        </div>'
 
@@ -154747,11 +154785,7 @@ function _cartRenderRegionalView(provKey) {
 
     var nodes = d.nodes || [];
 
-    if (nodes.length > 0) {
-
-      _cartSelectedNodeId = nodes[0].id;
-
-    }
+    _cartSelectedNodeId = null;
 
 
 
@@ -154801,11 +154835,9 @@ function _cartRenderRegionalView(provKey) {
 
 
 
-    if (nodes.length > 0) {
+    var drw = document.getElementById('reg-action-drawer');
 
-      _cartUpdateDrawer(nodes[0], d);
-
-    }
+    if (drw) drw.style.display = 'none';
 
   }
 
@@ -156819,11 +156851,11 @@ function _openCartLocationPopup(biome){
 
             var stops = Math.max(1, Math.floor((curHours - 1) / 8));
 
-            fmDesc.innerHTML = 'Jornada de <b>~' + curHours + 'h</b> excede o limite diário de 8 horas.<br>'
+            fmDesc.innerHTML = 'Jornada de <b>~' + curHours + ' marcos</b> excede o limite seguro de marcha diária.<br>'
 
               + '• <b>Sem acampamento:</b> Salvaguarda de <b>CON CD ' + dc + '</b> contra 1 Nível de Exaustão.<br>'
 
-              + '• <b>Com acampamento (' + stops + ' parada' + (stops > 1 ? 's' : '') + '):</b> A marcha é fracionada em dias de 8h, anulando o risco de exaustão!';
+              + '• <b>Com acampamento (' + stops + ' parada' + (stops > 1 ? 's' : '') + '):</b> A marcha é fracionada em jornadas seguras, anulando o risco de exaustão!';
 
           }
 
@@ -173935,7 +173967,7 @@ function _buildDialogueBodyHTML(entryItem, defaultNpcName){
 
     bHtml += '<div class="dfr-rewards-box">'
 
-      + '<span style="font-size:calc(10.5px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);font-weight:700;text-transform:uppercase;">Recompensas:</span>';
+      + '<span style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);font-weight:700;text-transform:uppercase;">Recompensas:</span>';
 
     entryItem.rewards.forEach(function(rw){
 
@@ -174051,7 +174083,7 @@ function _openDialogueReaderPopup(entry, allNpcDialogues, currentIndex){
 
     + '.dfr-name{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(15px * var(--v-font-scale, 1));color:#fff4d0;font-weight:700;letter-spacing:1px;text-shadow:0 0 8px rgba(196,149,58,0.4);}'
 
-    + '.dfr-sub-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:calc(10.5px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);transition:opacity 0.16s ease;}'
+    + '.dfr-sub-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);transition:opacity 0.16s ease;}'
 
     + '.dfr-sector-badge{display:inline-flex;align-items:center;gap:3px;padding:1px 6px;background:rgba(196,149,58,0.15);border:1px solid rgba(196,149,58,0.4);border-radius:4px;color:var(--v-gold,#c4953a);font-weight:700;text-transform:uppercase;font-size: calc(11px * var(--v-font-scale, 1));}'
 
@@ -174087,7 +174119,7 @@ function _openDialogueReaderPopup(entry, allNpcDialogues, currentIndex){
 
     + '@keyframes dfrSlideInRight{from{opacity:0;transform:translateX(32px);}to{opacity:1;transform:translateX(0);}}'
 
-    + '.dfr-date-tag{text-align:center;font-size:calc(10.5px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);font-style:italic;margin-bottom:4px;}'
+    + '.dfr-date-tag{text-align:center;font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);font-style:italic;margin-bottom:4px;}'
 
     + '.dfr-script-block{display:flex;flex-direction:column;gap:8px;}'
 
@@ -174103,7 +174135,7 @@ function _openDialogueReaderPopup(entry, allNpcDialogues, currentIndex){
 
     + '.dfr-decision-card{padding: 10px 14px;background:linear-gradient(180deg,rgba(196,149,58,0.18) 0%,rgba(196,149,58,0.08) 100%);border:1.5px solid var(--v-gold,#c4953a);border-radius:8px;box-shadow:0 3px 12px rgba(0,0,0,0.3);display:flex;flex-direction:column;gap:3px;}'
 
-    + '.dfr-decision-tag{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;}'
+    + '.dfr-decision-tag{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);letter-spacing:1.5px;text-transform:uppercase;font-weight:700;}'
 
     + '.dfr-decision-label{font-size:calc(13.5px * var(--v-font-scale, 1));color:#fff4d0;font-weight:700;}'
 
@@ -174119,7 +174151,7 @@ function _openDialogueReaderPopup(entry, allNpcDialogues, currentIndex){
 
     + '.dfr-check-head{display:flex;justify-content:space-between;align-items:center;font-family:var(--v-font-display,Cinzel,serif);font-weight:700;font-size:calc(12px * var(--v-font-scale, 1));}'
 
-    + '.dfr-check-badge{padding:2px 8px;border-radius:4px;font-size:calc(10.5px * var(--v-font-scale, 1));text-transform:uppercase;font-weight:700;letter-spacing:1px;}'
+    + '.dfr-check-badge{padding:2px 8px;border-radius:4px;font-size:calc(11px * var(--v-font-scale, 1));text-transform:uppercase;font-weight:700;letter-spacing:1px;}'
 
     + '.dfr-check-formula{font-size:calc(11.5px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);}'
 
@@ -174127,7 +174159,7 @@ function _openDialogueReaderPopup(entry, allNpcDialogues, currentIndex){
 
     + '.dfr-outcome-box{padding: 10px 14px;background:rgba(20,16,12,0.7);border-left:3px solid #b8862d;border-radius:0 8px 8px 0;display:flex;flex-direction:column;gap:6px;}'
 
-    + '.dfr-outcome-title{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));color:#c4953a;letter-spacing:1px;text-transform:uppercase;font-weight:700;}'
+    + '.dfr-outcome-title{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:#c4953a;letter-spacing:1px;text-transform:uppercase;font-weight:700;}'
 
     // Recompensas
 
@@ -174147,7 +174179,7 @@ function _openDialogueReaderPopup(entry, allNpcDialogues, currentIndex){
 
     + '.dfr-nav-center{display:flex;align-items:center;gap: 8px;flex-direction:column;}'
 
-    + '.dfr-counter-badge{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10.5px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);background:rgba(196,149,58,0.12);border:1px solid rgba(196,149,58,0.35);border-radius:12px;padding: 2px 10px;font-weight:700;letter-spacing:0.6px;transition:all 0.18s ease;white-space:nowrap;}'
+    + '.dfr-counter-badge{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);background:rgba(196,149,58,0.12);border:1px solid rgba(196,149,58,0.35);border-radius:12px;padding: 2px 10px;font-weight:700;letter-spacing:0.6px;transition:all 0.18s ease;white-space:nowrap;}'
 
     + '.dfr-back-btn{padding: 7px 18px;background:linear-gradient(180deg,#c4953a,#8a6420);border:1px solid #ffd700;border-radius:6px;color:#1a1410;font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11.5px * var(--v-font-scale, 1));font-weight:700;cursor:pointer;letter-spacing:0.8px;transition:all 0.18s;}'
 
@@ -174841,7 +174873,7 @@ function _showDialogHistoryPopup(){
 
       + '.dlg-sectors-bar::-webkit-scrollbar{display:none;}'
 
-      + '.dlg-sector-pill{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding: 6px 10px;background:rgba(42,32,24,0.7);border:1px solid rgba(196,149,58,0.3);border-radius:20px;color:var(--v-text,#d4c8b0);font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10.5px * var(--v-font-scale, 1));cursor:pointer;transition:all 0.18s;white-space:nowrap;}'
+      + '.dlg-sector-pill{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding: 6px 10px;background:rgba(42,32,24,0.7);border:1px solid rgba(196,149,58,0.3);border-radius:20px;color:var(--v-text,#d4c8b0);font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));cursor:pointer;transition:all 0.18s;white-space:nowrap;}'
 
       + '.dlg-sector-pill:hover{background:rgba(196,149,58,0.18);border-color:var(--v-gold,#c4953a);color:#fff;}'
 
@@ -174853,11 +174885,11 @@ function _showDialogHistoryPopup(){
 
       // Sub-bar
 
-      + '.dlg-sub-bar{display:flex;justify-content:space-between;align-items:center;font-size:calc(10.5px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);padding: 0 2px;}'
+      + '.dlg-sub-bar{display:flex;justify-content:space-between;align-items:center;font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);padding: 0 2px;}'
 
       + '.dlg-period-toggle{display:inline-flex;gap:3px;background:rgba(20,16,12,0.6);border:1px solid var(--v-border,#4a3828);border-radius:4px;padding:2px;}'
 
-      + '.dlg-period-btn{background:none;border:none;color:var(--v-text-dim,#a09484);font-family:inherit;font-size:calc(10px * var(--v-font-scale, 1));padding: 2px 6px;border-radius:3px;cursor:pointer;transition:all 0.15s;}'
+      + '.dlg-period-btn{background:none;border:none;color:var(--v-text-dim,#a09484);font-family:inherit;font-size:calc(11px * var(--v-font-scale, 1));padding: 2px 6px;border-radius:3px;cursor:pointer;transition:all 0.15s;}'
 
       + '.dlg-period-btn.active{background:var(--v-gold,#c4953a);color:#1a1410;font-weight:700;}'
 
@@ -174877,9 +174909,9 @@ function _showDialogHistoryPopup(){
 
       + '.dlg-npc-title{font-family:var(--v-font-display,Cinzel,serif);font-size:calc(13.5px * var(--v-font-scale, 1));color:var(--v-gold,#c4953a);font-weight:700;letter-spacing:0.8px;}'
 
-      + '.dlg-npc-desc{font-size:calc(10.5px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);font-style:italic;line-height:1.2;}'
+      + '.dlg-npc-desc{font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);font-style:italic;line-height:1.2;}'
 
-      + '.dlg-npc-count-badge{font-size:calc(10px * var(--v-font-scale, 1));color:#ffd27a;background:rgba(196,149,58,0.15);border:1px solid rgba(196,149,58,0.35);border-radius:12px;padding:2px 8px;white-space:nowrap;font-weight:700;}'
+      + '.dlg-npc-count-badge{font-size:calc(11px * var(--v-font-scale, 1));color:#ffd27a;background:rgba(196,149,58,0.15);border:1px solid rgba(196,149,58,0.35);border-radius:12px;padding:2px 8px;white-space:nowrap;font-weight:700;}'
 
       // Lista de Diálogos do NPC
 
@@ -174889,7 +174921,7 @@ function _showDialogHistoryPopup(){
 
       + '.dlg-chat-card:hover{border-color:var(--v-gold,#c4953a);background:rgba(196,149,58,0.08);transform:translateY(-1px);}'
 
-      + '.dlg-chat-top{display:flex;justify-content:space-between;align-items:center;font-size:calc(10px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);}'
+      + '.dlg-chat-top{display:flex;justify-content:space-between;align-items:center;font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);}'
 
       + '.dlg-chat-snippet{font-size:calc(11.5px * var(--v-font-scale, 1));color:#d4c8b0;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}'
 
@@ -174899,7 +174931,7 @@ function _showDialogHistoryPopup(){
 
       + '.dlg-badge-mini{padding:1px 5px;border-radius:3px;font-size: calc(11px * var(--v-font-scale, 1));font-weight:700;}'
 
-      + '.dlg-open-btn{padding: 4px 10px;background:linear-gradient(180deg,#c4953a,#8a6420);border:1px solid #ffd700;border-radius:4px;color:#1a1410;font-family:var(--v-font-display,Cinzel,serif);font-size:calc(10px * var(--v-font-scale, 1));font-weight:700;cursor:pointer;margin-left:auto;white-space:nowrap;}'
+      + '.dlg-open-btn{padding: 4px 10px;background:linear-gradient(180deg,#c4953a,#8a6420);border:1px solid #ffd700;border-radius:4px;color:#1a1410;font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));font-weight:700;cursor:pointer;margin-left:auto;white-space:nowrap;}'
 
       // Empty
 
@@ -175129,7 +175161,7 @@ function _showDialogHistoryPopup(){
 
       html += '<div style="text-align:center;padding: 10px 0 var(--v-space-lg, 12px);">'
 
-        + '<button id="dlg-clear-history-all" style="background:none;border:none;color:#d04848;font-size:calc(10.5px * var(--v-font-scale, 1));cursor:pointer;opacity:0.8;text-decoration:underline;">'
+        + '<button id="dlg-clear-history-all" style="background:none;border:none;color:#d04848;font-size:calc(11px * var(--v-font-scale, 1));cursor:pointer;opacity:0.8;text-decoration:underline;">'
 
         + '🗑️ Limpar todo o registro de diálogos'
 
@@ -177687,7 +177719,7 @@ function _injectCartographerCSS() {
 
     + '.corv-time{color:#a09484;font-style:italic;white-space:nowrap}'
 
-    + '.corv-status{flex-shrink:0;font-size:calc(10px * var(--v-font-scale, 1));font-weight:700;padding: 3px var(--v-space-md, 8px);'
+    + '.corv-status{flex-shrink:0;font-size:calc(11px * var(--v-font-scale, 1));font-weight:700;padding: 3px var(--v-space-md, 8px);'
 
     + '  border-radius: var(--v-radius-xs, 4px);text-transform:uppercase;letter-spacing:0.6px;align-self:flex-start}'
 
@@ -177997,7 +178029,7 @@ function _renderCartographerOverlay(player, delivered, npcReturn) {
 
       + '<button class="btn btn-sm btn-primary" id="corv-sell-surveys" style="width:100%;font-weight:bold">'
 
-      + '  Entregar ' + surveyNotes + ' Anotações de Campo (+ ' + totalReward + ' 💰)'
+      + '  Entregar ' + surveyNotes + ' Anotações de Campo (+ ' + totalReward + ' ◆)'
 
       + '</button>'
 
@@ -180545,7 +180577,7 @@ var CITY_DISTRICTS_DATA = {
 
       { id: 'loc_tavern', name: 'Taverna do Javali Bêbado', x: 18, y: 37, cb: 'tavern', desc: 'Canecas cheias de hidromel, lareira crepitante, descanso e boatos das estradas.', btnText: 'Ir até a' },
 
-      { id: 'loc_inn', name: 'Estalagem do Grifo', x: 76, y: 38, cb: 'inn', desc: 'Aposentos confortáveis, descanso reparador e adega subterrânea sob os cuidados de Martha.', btnText: 'Ir até a' },
+      { id: 'loc_inn', name: 'Estalagem Pena-Dourada', x: 76, y: 38, cb: 'inn', desc: 'Aposentos confortáveis, descanso reparador e adega subterrânea sob os cuidados de Martha.', btnText: 'Ir até a' },
 
       { id: 'loc_sewer', name: 'Grade do Esgoto', x: 16, y: 18, cb: 'passagens_open_sewer', desc: 'Duto pluvial sob a muralha sul. Acesso trancado por correntes, ligado a rumores de infestações subterrâneas.', btnText: 'Ir até a' }
 
@@ -180609,7 +180641,7 @@ var CITY_DISTRICTS_DATA = {
 
     landmarks: [
 
-      { id: 'loc_temple', name: 'Templo da Luz Sagrada', x: 30, y: 44, cb: 'temple', desc: 'Altar divino onde sacerdotes concedem bênçãos, curas milagrosas e ritos sagrados.', btnText: 'Ir até o' },
+      { id: 'loc_temple', name: 'Templo dos Quatro', x: 30, y: 44, cb: 'temple', desc: 'Altar divino onde sacerdotes concedem bênçãos, curas milagrosas e ritos sagrados.', btnText: 'Ir até o' },
 
       { id: 'loc_runes', name: 'Escriba Rúnico', x: 76, y: 46, cb: 'rune_scribe', desc: 'Pergaminhos místicos, encantamentos arcanos, transmutação e runas de poder.', btnText: 'Ir até o' },
 

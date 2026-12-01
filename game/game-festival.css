@@ -87,6 +87,6 @@
 .fst-event-name { font-weight: 600; }
 
 .fst-event-cost {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-gold, #c4953a);
 }

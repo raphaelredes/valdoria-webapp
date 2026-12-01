@@ -250,6 +250,7 @@
 .vld-tip-drawer-body {
   padding: 14px 16px;
   overflow-y: auto;
+  overflow-x: hidden;
   display: flex;
   flex-direction: column;
   gap: 10px;

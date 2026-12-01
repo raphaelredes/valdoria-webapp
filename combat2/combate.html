@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-11-23T14:28:46Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-01T12:45:44Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -962,7 +962,7 @@ html body .va-backdrop {
 }
 /* Tela muito estreita: mantém alinhamento na barra lateral direita */
 @media (max-height: 600px) {
-    #sim-speed-btn { width: 32px !important; height: 32px !important; right: 8px !important; font-size: 10px; }
+    #sim-speed-btn { width: 32px !important; height: 32px !important; right: 8px !important; font-size: 11px; }
     #sim-vol-btn { width: 32px !important; height: 32px !important; right: 8px !important; }
     #sim-vol-btn svg { width: 15px; height: 15px; }
 }
@@ -1105,7 +1105,7 @@ html body .va-backdrop {
 #intro-choice-popup .c2-intro-skip-hint {
     text-align: center !important;
     color: var(--v-text-dim, #a09484) !important;
-    font-size: calc(10px * var(--v-font-scale, 1)) !important;
+    font-size: calc(11px * var(--v-font-scale, 1)) !important;
     letter-spacing: 2px !important;
     text-transform: uppercase !important;
     margin: 0 0 var(--v-space-md-lg, 10px) !important;
@@ -1483,7 +1483,7 @@ html.sim-prod .sim-side-panel { display: none !important; }
   background: transparent;
   border: 1px solid rgba(196,149,58,0.4);
   color: var(--v-gold, #c4953a);
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   padding: var(--v-space-xs, 2px) var(--v-space-md, 8px);
   border-radius: var(--v-radius-xs, 4px);
   cursor: pointer;
@@ -1516,7 +1516,7 @@ html.sim-prod .sim-side-panel { display: none !important; }
 .sim-log-line.log-error { color: #e57373; }
 .sim-log-line.log-info { color: #d4c8b0; }
 .sim-log-line.log-debug { color: #8a7e6c; }
-.sim-log-time { color: #6a5a48; margin-right: 6px; font-size: calc(10px * var(--v-font-scale, 1)); }
+.sim-log-time { color: #6a5a48; margin-right: 6px; font-size: calc(11px * var(--v-font-scale, 1)); }
 .sim-log-tag { color: var(--v-gold, #c4953a); font-weight: 700; margin-right: var(--v-space-sm, 4px); }
 
 /* X-6.5.51AE (2026-04-26 — Sub-projeto #1 Reforços): filter chips no header
@@ -1556,7 +1556,7 @@ html.sim-prod .sim-side-panel { display: none !important; }
 }
 .sim-log-chip-sep {
   color: rgba(196, 149, 58, 0.3);
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   margin: 0 var(--v-space-xs, 2px);
 }
 /* Filtragem visual: line escondida quando filter ativo */
@@ -2069,7 +2069,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   color: #ff6040;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 800;
-  font-size: 10px;
+  font-size: 11px;
   margin-left: 2px;
   opacity: 0;
   transform: translateY(-2px);
@@ -2096,7 +2096,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .dice-overlay-conds .c-cond-chip {
   padding: 1px 5px;
-  font-size: 10px;
+  font-size: 11px;
   border-radius: 4px;
   cursor: pointer;
   background: rgba(0, 0, 0, 0.55);
@@ -2166,7 +2166,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     gap: 3px;
     padding: 1px 6px;
     border-radius: 4px;
-    font-size: calc(10px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
     font-weight: 700;
     line-height: 1.35;
     letter-spacing: 0.2px;
@@ -2231,12 +2231,13 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    background: rgba(255, 255, 255, 0.06);
-    border: 1px solid rgba(196, 149, 58, 0.35);
+    background: linear-gradient(180deg, #332a22 0%, #2a2218 100%);
+    border: 1px solid var(--v-border, #4a3828);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.06);
     color: var(--v-gold, #c4953a);
-    border-radius: 4px;
+    border-radius: 6px;
     padding: 4px 10px;
-    font-size: calc(10.5px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
     font-weight: 600;
     cursor: pointer;
     margin-top: 5px;
@@ -2262,7 +2263,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     padding: 6px 8px;
     margin-top: 6px;
     text-align: left;
-    font-size: calc(10.5px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
     line-height: 1.45;
     color: var(--v-text, #d4c8b0);
 }
@@ -2502,7 +2503,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .dice-details-modal-close:hover { color: #fff; }
 .dice-details-modal-body {
-  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto;
+  padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow-y: auto; overflow-x: hidden;
 }
 .dice-details-modal-footer {
   padding: 8px 14px 12px; display: flex; justify-content: center;
@@ -2698,7 +2699,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   border: 1px solid rgba(220, 38, 38, 0.7);
   border-radius: 12px;
   padding: 3px 10px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -2921,7 +2922,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .bf-rhythm-title {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -3012,6 +3013,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   box-shadow: 0 2px 6px rgba(0,0,0,0.7), 0 0 10px rgba(196,149,58,0.38), inset 0 1px 0 rgba(255,255,255,0.28);
   pointer-events: auto;
   z-index: 5;
+  box-sizing: border-box;
   transition: transform 0.15s ease;
 }
 .cbt-help-btn:active { transform: scale(0.93); }
@@ -3132,7 +3134,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .bf-tpb-title {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   color: #f6e6bf;
   line-height: 1.2;
@@ -3206,7 +3208,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   padding: 4px 9px;
   border-radius: 6px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.3px;
   cursor: pointer;
@@ -3297,7 +3299,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .fill.fill-res-energia { background: linear-gradient(90deg, #b08a3a, #f0c060); }
 .fill.fill-res-vigor   { background: linear-gradient(90deg, #803030, #c04040); }
 .fill.fill-res-furia   { background: linear-gradient(90deg, #903030, #d04040); }
-.bar-num.res { font-size: var(--v-font-xs, 10px); }
+.bar-num.res { font-size: var(--v-font-xs, 11px); }
 /* PV temporários — badge ciano "+N" ao lado do PV (2026-06-21). */
 .bar-temphp { color: #7fd6ff; font-weight: 700; margin-left: 4px; font-size: 0.86em; text-shadow: 0 0 5px rgba(127,214,255,0.55); }
 .bar-num.res.mp      { color: #80b0e0; }
@@ -3792,7 +3794,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   color: #1a1208;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 900;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   border-radius: 5px;
   padding: 0 3px;
   line-height: 11px;
@@ -3801,7 +3803,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   border: 1px solid #0a0806;
   pointer-events: none;
 }
-.cell.v8-card .c-cond-tl--save { font-size: calc(10px * var(--v-font-scale, 1)); padding: 0 var(--v-space-xs, 2px); }
+.cell.v8-card .c-cond-tl--save { font-size: calc(11px * var(--v-font-scale, 1)); padding: 0 var(--v-space-xs, 2px); }
 
 /* Esconde markup legado que já não é mais usado */
 .cell.v8-card .v8-portrait,
@@ -3831,6 +3833,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   width: min(94vw, 340px);
   max-height: min(85vh, 480px);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
@@ -3853,7 +3856,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .v8-cond-popup-tag {
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 700;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   letter-spacing: 2.5px;
   text-transform: uppercase;
   color: var(--v-gold-light, #ffd680);
@@ -3910,7 +3913,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .v8-cond-popup-rule-head {
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 700;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--v-gold, #c4953a);
@@ -4612,7 +4615,7 @@ body.perf-lite .v-rein-precombat-overlay {
 }
 .v-rein-top-banner-more {
   text-align: center;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--v-gold, #c4953a);
   padding: var(--v-space-xs, 2px) 6px;
   background: rgba(0, 0, 0, 0.6);
@@ -5008,7 +5011,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   line-height: 1.05;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 }
 .dnd-res-pill .dnd-res-state {
   flex-shrink: 0;
@@ -5294,7 +5297,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   left: 50%;
   transform: translateX(-50%);
   padding: 1px 7px;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -5328,7 +5331,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   max-width: 280px;
   min-height: 30px;
   padding: var(--v-space-sm, 4px) var(--v-space-md-lg, 10px);
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
 }
 .dnd-resources-bar.dnd-resources-bar--compact-reaction .dnd-res-pill .dnd-res-glyph {
   font-size: calc(15px * var(--v-font-scale, 1));
@@ -5344,7 +5347,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   left: 50%;
   transform: translateX(-50%);
   padding: var(--v-space-xs, 2px) 6px;
-  font-size: calc(10.5px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -5437,7 +5440,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   border: 1px solid var(--card-accent, #c4953a);
   border-radius: 11px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--card-accent, #ffe6a0);
@@ -5668,7 +5671,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 }
 .cell-death-saves .cds-track-lbl {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: var(--v-font-micro, 9px);
+  font-size: var(--v-font-micro, 11px);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--v-text-dim, #a09484);
@@ -5689,7 +5692,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 .cds-pip--bad { background: rgba(200, 72, 64, 0.88); border-color: rgba(230, 100, 90, 0.65); box-shadow: 0 0 6px rgba(200, 72, 64, 0.35); }
 .cell-stable-tag {
   margin-top: 3px;
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(160, 190, 220, 0.95);
@@ -5854,7 +5857,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   max-width: 100%;
 }
 .cell-status-chip {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   line-height: 1.2;
   padding: var(--v-space-xs, 2px) 5px;
   border-radius: var(--v-radius-sm, 6px);
@@ -6010,7 +6013,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     border: 1px solid rgba(196, 149, 58, 0.6);
     color: #ffd700;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -6060,12 +6063,12 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     letter-spacing: 0.5px;
 }
 .ehs-cr {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--v-text-dim, #a09484);
     font-weight: 700;
 }
 .ehs-sub {
-    font-size: 10px;
+    font-size: 11px;
     color: var(--v-text-dim, #a09484);
     margin-top: -3px;
     margin-bottom: 6px;
@@ -6115,7 +6118,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     color: var(--v-text-dim, #a09484);
 }
 .ehs-attr-val {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     color: #d4c8b0;
 }
@@ -6325,7 +6328,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 
 .tam-meta-badge {
-    font-size: 10px;
+    font-size: 11px;
     padding: 2px 7px;
     border-radius: 4px;
     font-weight: 700;
@@ -6489,6 +6492,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   max-width: 360px;
   max-height: min(85vh, 520px);
   overflow-y: auto;
+  overflow-x: hidden;
   background: linear-gradient(180deg, rgba(38,30,24,.97), rgba(16,13,10,.99));
   border: 1.5px solid var(--v-gold, #c4953a);
   border-radius: var(--v-radius-lg, 12px);
@@ -6580,7 +6584,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   border: 1px solid rgba(196, 149, 58, 0.35);
   border-radius: 4px;
   padding: 2px 6px;
-  font-size: 10px;
+  font-size: 11px;
   color: #e8d8be;
 }
 .dnd-res-modal-alert {
@@ -6775,7 +6779,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .tcc-rx-trigger-label {
   display: block;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   color: var(--v-text-dim, #a09484);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -7102,7 +7106,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 .tcc-cond-pill {
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   line-height: 1.25;
   padding: 1px 6px;
   border-radius: 4px;
@@ -7275,7 +7279,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     background: #a82020;
     color: #fff;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 1px;
     padding: 2px 7px;
@@ -7550,7 +7554,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .sim-action-sheet .action-btns-grid .action-btn .action-btn-res-icon.res-action {
   margin-left: auto;
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--v-gold, #c4953a);
   opacity: 0.9;
 }
@@ -7616,7 +7620,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   content: 'BÔNUS';
   grid-column: 1 / -1;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-dim, #a09484);
   letter-spacing: 2.5px;
   text-align: center;
@@ -8020,7 +8024,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     align-items: center;
     justify-content: center;
     gap: var(--v-space-md-lg, 10px);
-    font-size: calc(10.5px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--v-gold, #c4953a);
@@ -8061,7 +8065,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     content: '✧  ◆  ✧';
     display: block;
     font-family: serif;
-    font-size: calc(10px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
     font-weight: 400;
     color: rgba(196,149,58,0.85);
     letter-spacing: 4px;
@@ -8464,7 +8468,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     border: 1px solid rgba(196,149,58,0.35);
     border-radius: var(--v-radius, 10px);
     color: var(--v-gold, #c4953a);
-    font-size: calc(10px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
     font-weight: 700;
     letter-spacing: 0;
     font-family: var(--v-font-display, 'Cinzel'), serif;
@@ -8514,7 +8518,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     color: var(--v-text-dim, #a09484);
     font-family: var(--v-font-display, 'Cinzel'), serif;
     font-weight: 700;
-    font-size: calc(10.5px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
     letter-spacing: 0.1em;
     text-transform: uppercase;
     cursor: pointer;
@@ -8556,7 +8560,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    font-size: calc(10.5px * var(--v-font-scale, 1));
+    font-size: calc(11px * var(--v-font-scale, 1));
 }
 .lp-filter-pill .lp-filter-count {
     display: inline-flex;
@@ -9051,7 +9055,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 .iop-head-batch { display: flex; flex-direction: row; align-items: flex-start; gap: var(--v-space-md, 12px); padding: var(--v-space-xs, 4px) var(--v-space-xs, 4px) var(--v-space-md, 12px); text-align: left; }
 .iop-head-batch__orn { flex-shrink: 0; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; font-size: var(--v-font-xl, 20px); line-height: 1; border-radius: var(--v-radius, 10px); border: 1px solid var(--v-gold-30, rgba(196, 149, 58, 0.3)); background: linear-gradient(165deg, var(--v-gold-08, rgba(196, 149, 58, 0.08)) 0%, rgba(42, 36, 32, 0.55) 100%); box-shadow: inset 0 1px 0 var(--v-gold-06, rgba(196, 149, 58, 0.06)), 0 2px 8px rgba(0, 0, 0, 0.35); }
 .iop-head-batch__text { flex: 1; min-width: 0; }
-.iop-head-batch__kicker { margin: 0 0 var(--v-space-xs, 4px); font-family: var(--v-font-display, 'Cinzel'), serif; font-size: var(--v-font-xs, 10px); font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--v-text-dim, #a09484); }
+.iop-head-batch__kicker { margin: 0 0 var(--v-space-xs, 4px); font-family: var(--v-font-display, 'Cinzel'), serif; font-size: var(--v-font-xs, 11px); font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--v-text-dim, #a09484); }
 .iop-head-batch__title { margin: 0 0 var(--v-space-sm, 8px); padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: var(--v-space-xs, 4px); border: none; background: none; }
 .iop-head-batch__line1 { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: clamp(15px, 4vw, 18px); letter-spacing: 0.14em; text-transform: uppercase; color: var(--v-gold-light, #dbb668); text-shadow: 0 0 14px var(--v-gold-20, rgba(196, 149, 58, 0.22)), 0 1px 2px rgba(0, 0, 0, 0.85); line-height: 1.15; }
 .iop-head-batch__line2 { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 600; font-size: var(--v-font-sm, 12px); letter-spacing: 0.16em; text-transform: uppercase; color: var(--v-text, #d4c8b0); line-height: 1.2; border-left: 2px solid var(--v-gold-30, rgba(196, 149, 58, 0.35)); padding-left: var(--v-space-sm, 8px); }
@@ -9429,7 +9433,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 
 .overhead-hp-hud-delta {
     font-weight: 800;
-    font-size: 10px;
+    font-size: 11px;
     color: #ff4757;
     text-shadow: 0 0 6px rgba(255, 71, 87, 0.7);
 }
@@ -9644,7 +9648,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .mm-vs-arrow { background: rgba(40,25,60,.6); border: 1px solid rgba(200,140,255,.55); border-radius: var(--v-radius-sm, 6px); color: #e0b0ff; font-size: calc(12px * var(--v-font-scale, 1)); line-height: 1; padding: 3px var(--v-space-md-lg, 10px); cursor: pointer; transition: all .15s ease; font-family: var(--v-font-display, 'Cinzel'), serif; }
 .mm-vs-arrow:hover { background: rgba(80,40,120,.75); border-color: rgba(230,180,255,.85); color: #f0d8ff; box-shadow: 0 0 10px rgba(200,120,255,.4); }
 .mm-vs-arrow:active { transform: translateY(1px); }
-.mm-vs-indicator { font-family: var(--v-font-display,'Cinzel'),serif; font-size: calc(10px * var(--v-font-scale, 1)); letter-spacing: 2px; color: #c0a0e0; background: rgba(25,15,40,.7); border: 1px solid rgba(160,110,220,.4); border-radius: var(--v-radius, 10px); padding: 1px var(--v-space-md, 8px); margin-top: var(--v-space-xs, 2px); }
+.mm-vs-indicator { font-family: var(--v-font-display,'Cinzel'),serif; font-size: calc(11px * var(--v-font-scale, 1)); letter-spacing: 2px; color: #c0a0e0; background: rgba(25,15,40,.7); border: 1px solid rgba(160,110,220,.4); border-radius: var(--v-radius, 10px); padding: 1px var(--v-space-md, 8px); margin-top: var(--v-space-xs, 2px); }
 
 .mm-dart-label { font-family: var(--v-font-display,'Cinzel'),serif; font-size: calc(13px * var(--v-font-scale, 1)); letter-spacing: 2px; text-transform: uppercase; color: #e0b0ff; text-shadow: 0 0 10px rgba(200,140,255,.55), 0 1px 2px rgba(0,0,0,.85); text-align: center; padding: var(--v-space-sm, 4px) var(--v-space-md-lg, 10px); animation: mmDartLabelIn 0.3s ease-out; }
 @keyframes mmDartLabelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -10969,7 +10973,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .floating-dmg .fct-type-tag {
     display: block;
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 1.2px;
     color: #f5eedc;
     opacity: 0.92;
@@ -12333,7 +12337,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 4px;
@@ -12420,7 +12424,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   gap: 3px;
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.03em;
   background: rgba(255, 255, 255, 0.08);
@@ -12561,7 +12565,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .tsh-reach-chip {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 10px;
+  font-size: 11px;
   color: #a09484;
   display: inline-flex;
   align-items: center;
@@ -12662,7 +12666,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   font-size: 15px;
 }
 .tsh-action-tag .tsh-cost {
-  font-size: 10px;
+  font-size: 11px;
   padding: 1px 6px;
   border-radius: 8px;
   background: rgba(196, 149, 58, 0.18);
@@ -12684,7 +12688,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .tsh-reach-lbl {
   color: var(--v-text-dim, #a09484);
-  font-size: 10px;
+  font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -12708,7 +12712,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   color: #e0d5c1;
 }
 .tsh-cancel-hint {
-  font-size: 10px;
+  font-size: 11px;
   color: #9c8e7d;
   font-style: italic;
 }
@@ -12897,7 +12901,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   border-radius: 6px;
   color: #f7e7be;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
   padding: 3px 9px;
@@ -14817,7 +14821,7 @@ canvas#vfxCanvas,
   border-radius: 5px;
   color: var(--v-gold-bright, #e8c45a);
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.4px;
   cursor: pointer;
@@ -14892,7 +14896,7 @@ canvas#vfxCanvas,
 }
 .dnd-crit-banner-desc {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 10px;
+  font-size: 11px;
   color: #dcd0b8;
 }
 @keyframes critBannerFlow {
@@ -14952,7 +14956,7 @@ canvas#vfxCanvas,
 }
 .dnd-fumble-banner-desc {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 10px;
+  font-size: 11px;
   color: #fecaca;
 }
 @keyframes fumbleBannerFlow {
@@ -15901,7 +15905,7 @@ canvas#vfxCanvas,
   border-radius: 7px;
   color: #d4b26a;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(10px * var(--v-font-scale, 1));
+  font-size: calc(11px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -24877,8 +24881,8 @@ function describeDeathSavePreview(u, r, postState) {
     }
 
     var trackerHtml = '<div class="death-saves-modal-tracker">' +
-        '<div class="ds-modal-group"><span style="font-size:10px;font-weight:700;color:#68d391;margin-right:2px;">Sucessos:</span>' + sPips + '</div>' +
-        '<div class="ds-modal-group"><span style="font-size:10px;font-weight:700;color:#fc8181;margin-right:2px;">Falhas:</span>' + fPips + '</div>' +
+        '<div class="ds-modal-group"><span style="font-size:11px;font-weight:700;color:#68d391;margin-right:2px;">Sucessos:</span>' + sPips + '</div>' +
+        '<div class="ds-modal-group"><span style="font-size:11px;font-weight:700;color:#fc8181;margin-right:2px;">Falhas:</span>' + fPips + '</div>' +
         '</div>';
 
     var isStableNow = (postState && postState.stable != null) ? !!postState.stable : (ns >= 3);
@@ -29537,7 +29541,7 @@ function showMoveConfirm(tCol, tRow) {
 
     if (destBenefits.length > 0) {
         html += '<div style="background:rgba(22,60,34,0.45);border:1px solid rgba(74,222,128,0.45);border-radius:6px;padding:8px 11px;margin-bottom:12px;font-size:11.5px;color:#d1fae5;line-height:1.45;">';
-        html += '<div style="font-weight:800;color:#4ade80;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;font-size:10.5px;">✦ Ganho Posicional no Destino</div>';
+        html += '<div style="font-weight:800;color:#4ade80;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;font-size:11px;">✦ Ganho Posicional no Destino</div>';
         for (var bi = 0; bi < destBenefits.length; bi++) {
             html += '<div style="margin-top:2px;">' + destBenefits[bi] + '</div>';
         }
@@ -37263,7 +37267,7 @@ function render(s) {
                     '</div>';
 
                 if (pCur && pCur.actionSpent && (typeof _simHasUsableBonusAction === 'function') && !_simHasUsableBonusAction(s, pCur)) {
-                    html += '<div class="sim-actions-spent-banner" style="background:rgba(40,30,20,0.85);border:1px solid rgba(196,149,58,0.4);border-radius:6px;padding:4px 8px;text-align:center;color:#e6dfd5;font-size:10.5px;">' +
+                    html += '<div class="sim-actions-spent-banner" style="background:rgba(40,30,20,0.85);border:1px solid rgba(196,149,58,0.4);border-radius:6px;padding:4px 8px;text-align:center;color:#e6dfd5;font-size:11px;">' +
                         '◆ <strong>Ação utilizada</strong> · Mova-se no tabuleiro ou clique em <strong>Encerrar</strong>.' +
                         '</div>';
                 }
@@ -41129,7 +41133,7 @@ function openDndResourceInfoModal(resKind, p) {
     '</div>';
 
     html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-        '<span style="font-size:10px;color:var(--v-text-dim,#a09484);font-family:var(--v-font-display,serif);text-transform:uppercase;letter-spacing:1px;">Status no Turno:</span>' +
+        '<span style="font-size:11px;color:var(--v-text-dim,#a09484);font-family:var(--v-font-display,serif);text-transform:uppercase;letter-spacing:1px;">Status no Turno:</span>' +
         '<span class="dnd-res-modal-badge ' + badgeCls + '">' + (isSpent ? '✗ ' : '✓ ') + escHtml(statusText) + '</span>' +
     '</div>';
 
@@ -52102,16 +52106,16 @@ async function playTurn(aIdx, tIdx, opts) {
     /* Badges táticos visuais para o card de resultado da rolagem de d20 */
     var _tacticalDiceBadgesHtml = '';
     if (typeof _atkFlanked !== 'undefined' && _atkFlanked) {
-        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:rgba(46,204,113,0.18);border:1px solid rgba(46,204,113,0.55);color:#a8f0c6;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">⚔️ Flanqueamento (Vantagem)</span>';
+        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:rgba(46,204,113,0.18);border:1px solid rgba(46,204,113,0.55);color:#a8f0c6;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">⚔️ Flanqueamento (Vantagem)</span>';
     }
     if (typeof _atkElev !== 'undefined' && _atkElev && _atkElev.bonus !== 0) {
         var _elCol = _atkElev.bonus > 0 ? '#90cdf4' : '#fbd38d';
         var _elBg = _atkElev.bonus > 0 ? 'rgba(66,153,225,0.18)' : 'rgba(237,137,54,0.18)';
         var _elBd = _atkElev.bonus > 0 ? 'rgba(99,179,237,0.55)' : 'rgba(237,137,54,0.55)';
-        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:' + _elBg + ';border:1px solid ' + _elBd + ';color:' + _elCol + ';font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">' + (_atkElev.bonus > 0 ? '⛰️ Terreno Elevado (+2 Atq)' : '▼ Terreno Baixo (-2 Atq)') + '</span>';
+        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:' + _elBg + ';border:1px solid ' + _elBd + ';color:' + _elCol + ';font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">' + (_atkElev.bonus > 0 ? '⛰️ Terreno Elevado (+2 Atq)' : '▼ Terreno Baixo (-2 Atq)') + '</span>';
     }
     if (typeof _atkCover !== 'undefined' && _atkCover && _atkCover.bonus > 0) {
-        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:rgba(74,144,226,0.18);border:1px solid rgba(116,185,255,0.55);color:#a5d8ff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">⛨ ' + (_atkCover.cover === 'half' ? 'Meia Cobertura (+2 CA)' : '¾ Cobertura (+5 CA)') + '</span>';
+        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:rgba(74,144,226,0.18);border:1px solid rgba(116,185,255,0.55);color:#a5d8ff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">⛨ ' + (_atkCover.cover === 'half' ? 'Meia Cobertura (+2 CA)' : '¾ Cobertura (+5 CA)') + '</span>';
     }
     if (_tacticalDiceBadgesHtml) {
         _tacticalDiceBadgesHtml = '<div style="margin-top:4px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;">' + _tacticalDiceBadgesHtml + '</div>';
@@ -52134,7 +52138,7 @@ async function playTurn(aIdx, tIdx, opts) {
             }
         } else if (atkSkill && atkSkill.save) {
             var _svCoverBadge = (typeof _svCover !== 'undefined' && _svCover && _svCover.bonus > 0)
-                ? '<div style="margin-top:4px;"><span style="display:inline-block;background:rgba(74,144,226,0.18);border:1px solid rgba(116,185,255,0.55);color:#a5d8ff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:4px;">⛨ +' + _svCover.bonus + ' Cobertura no TR de Destreza</span></div>'
+                ? '<div style="margin-top:4px;"><span style="display:inline-block;background:rgba(74,144,226,0.18);border:1px solid rgba(116,185,255,0.55);color:#a5d8ff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;">⛨ +' + _svCover.bonus + ' Cobertura no TR de Destreza</span></div>'
                 : '';
             var _svAblName = _saveAbl ? _saveAbl.toUpperCase() : 'TR';
             var _svTacticalPills = [];
@@ -57252,8 +57256,8 @@ async function __combatAnimateOneEvent(ev) {
                             var fPipsF = '';
                             for (var pj = 1; pj <= 3; pj++) fPipsF += '<span class="ds-modal-pip ds-modal-pip--fail' + (pj <= nfF ? ' active' : '') + '"></span>';
                             var trackerHtmlF = '<div class="death-saves-modal-tracker">' +
-                                '<div class="ds-modal-group"><span style="font-size:10px;font-weight:700;color:#68d391;margin-right:2px;">Sucessos:</span>' + sPipsF + '</div>' +
-                                '<div class="ds-modal-group"><span style="font-size:10px;font-weight:700;color:#fc8181;margin-right:2px;">Falhas:</span>' + fPipsF + '</div>' +
+                                '<div class="ds-modal-group"><span style="font-size:11px;font-weight:700;color:#68d391;margin-right:2px;">Sucessos:</span>' + sPipsF + '</div>' +
+                                '<div class="ds-modal-group"><span style="font-size:11px;font-weight:700;color:#fc8181;margin-right:2px;">Falhas:</span>' + fPipsF + '</div>' +
                                 '</div>';
                             return {
                                 title: isNat20 ? 'NATURAL 20' : (isNat1 ? 'NATURAL 1' : (isSuccess ? 'Sucesso no teste de morte' : 'Falha no teste de morte')),

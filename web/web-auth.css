@@ -422,7 +422,7 @@ body.wa-portal {
 
     transform: translate(-50%, -50%);
 
-    font-size: 8px;
+    font-size: 11px;
 
     color: var(--v-gold-dim, #9a7530);
 
@@ -625,7 +625,7 @@ body.wa-portal {
 
     display: block;
 
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
 
     font-weight: 400;
 
@@ -1335,7 +1335,7 @@ body.wa-portal {
 .wa-empty-corner {
     position: absolute;
     color: var(--v-gold, #c4953a);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     opacity: 0.7;
     text-shadow: 0 0 6px var(--v-gold-40, rgba(196,149,58,0.4));
 }

@@ -703,7 +703,7 @@
   z-index: 1;
   margin-top: var(--v-space-md, 8px);
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-dim, #a09484);
   letter-spacing: 1.5px;
   text-transform: uppercase;
@@ -737,7 +737,7 @@
   right: var(--v-space-md, 8px);
   z-index: 2;
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-faint, #8a7a68);
   letter-spacing: 1px;
   opacity: 0;

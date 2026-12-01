@@ -40,7 +40,7 @@
 }
 
 .tl-nm {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   color: var(--v-text-dim, #a09484);
   margin-top: var(--v-space-xs, 2px);
   max-width: 60px;
@@ -112,7 +112,7 @@
 
 /* ── Round badge ── */
 .tl-round {
-  font-size: var(--v-font-xs, 10px);
+  font-size: var(--v-font-xs, 11px);
   font-weight: 700;
   color: var(--v-gold, #c4953a);
   padding: var(--v-space-xs, 2px) 6px;

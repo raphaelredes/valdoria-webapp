@@ -330,7 +330,7 @@
 
 .arena-tier-label {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-weight: 700;
     letter-spacing: 2px;
     color: rgba(0, 0, 0, 0.55);
@@ -351,7 +351,7 @@
 
 .arena-tier-range {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     color: rgba(0, 0, 0, 0.6);
     letter-spacing: 0.5px;
     margin-top: var(--v-space-xs, 2px);
@@ -454,7 +454,7 @@
 }
 
 .arena-divider-gem {
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     color: var(--v-gold-dim, #9a7530);
     line-height: 1;
 }
@@ -489,7 +489,7 @@
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     color: var(--v-gold-dim, #9a7530);
     line-height: 1;
     opacity: 0.6;
@@ -500,7 +500,7 @@
 
 .arena-record-header {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-weight: 700;
     letter-spacing: 2px;
     color: var(--v-gold, #c4953a);
@@ -541,7 +541,7 @@
 }
 
 .arena-stat-badge .stat-label {
-    font-size: var(--v-font-micro, 10px);
+    font-size: var(--v-font-micro, 11px);
     text-transform: uppercase;
     letter-spacing: 1px;
     color: var(--v-text-dim, #a09484);
@@ -564,7 +564,7 @@
 
 /* Best streak line */
 .arena-best-streak {
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     color: var(--arena-streak);
     margin-top: var(--v-space-xs, 2px);
     font-weight: 600;
@@ -605,7 +605,7 @@
 /* Challenger label with decorative diamonds */
 .arena-challenger-label {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-weight: 700;
     letter-spacing: 2.5px;
     color: var(--v-gold, #c4953a);
@@ -748,7 +748,7 @@
 }
 
 .arena-challenger-stats .c-stat-label {
-    font-size: var(--v-font-micro, 10px);
+    font-size: var(--v-font-micro, 11px);
     color: var(--v-text-dim, var(--v-text-dim, #a09484));
     letter-spacing: 0.5px;
     line-height: 1.2;
@@ -776,7 +776,7 @@
 
 .arena-reward-header {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-weight: 700;
     letter-spacing: 1.5px;
     color: var(--v-gold-dim, #9a7530);
@@ -809,7 +809,7 @@
     align-items: center;
     justify-content: center;
     gap: var(--v-space-xs, 2px);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     color: var(--v-text-dim, #a09484);
     padding-top: var(--v-space-xs, 2px);
     border-top: 1px dashed var(--v-border, #4a3828);
@@ -976,7 +976,7 @@
 }
 
 .arena-insufficient {
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     color: var(--v-danger, #e74c3c);
     opacity: 0.85;
     padding: var(--v-space-sm, 4px);
@@ -1132,7 +1132,7 @@
 }
 
 .arena-hp-choice-text > div:last-child {
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     color: var(--v-text-dim, #a09484);
 }
 
@@ -1292,7 +1292,7 @@
 }
 
 .arena-result-opponent .opponent-label {
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     text-transform: uppercase;
     letter-spacing: 1.5px;
     color: var(--v-text-dim, #a09484);
@@ -1321,7 +1321,7 @@
 
 .arena-rewards-header {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-weight: 700;
     letter-spacing: 2px;
     color: var(--v-gold, #c4953a);
@@ -1404,7 +1404,7 @@
 }
 
 .arena-reward-bonus {
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-weight: 600;
     color: var(--v-gold, var(--v-gold, #c4953a));
     font-style: italic;
@@ -1478,7 +1478,7 @@
 }
 
 .arena-lb-date {
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     color: var(--v-text-dim, #a09484);
     letter-spacing: 0.5px;
     text-align: center;
@@ -1503,7 +1503,7 @@
 }
 
 .arena-lb-empty .empty-sub {
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-style: italic;
     margin-top: var(--v-space-xs, 2px);
 }
@@ -1548,14 +1548,14 @@
 }
 
 .arena-lb-podium-level {
-    font-size: var(--v-font-micro, 10px);
+    font-size: var(--v-font-micro, 11px);
     color: var(--v-text-dim, var(--v-text-dim, #a09484));
     letter-spacing: 0.5px;
 }
 
 .arena-lb-podium-wins {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-weight: 700;
     color: var(--v-gold-light, #dbb668);
 }
@@ -1602,7 +1602,7 @@
 /* Rest list (4-10) */
 .arena-lb-rest-header {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xs, 10px);
+    font-size: var(--v-font-xs, 11px);
     font-weight: 700;
     letter-spacing: 1.5px;
     color: var(--v-gold-dim, #9a7530);
@@ -1662,7 +1662,7 @@
 }
 
 .arena-lb-level {
-    font-size: var(--v-font-micro, 10px);
+    font-size: var(--v-font-micro, 11px);
     color: var(--v-text-dim, var(--v-text-dim, #a09484));
 }
 
@@ -1988,7 +1988,7 @@ body.perf-medium .arena-backdrop-torch .torch-flame { animation-duration: 2s; }
 }
 .arena-rules-tier-you {
     font-family: var(--v-font, serif);
-    font-size: var(--v-font-2xs, 9px);
+    font-size: var(--v-font-2xs, 11px);
     font-weight: 700;
     letter-spacing: 1px;
     color: #1a1208;
@@ -2012,7 +2012,7 @@ body.perf-medium .arena-backdrop-torch .torch-flame { animation-duration: 2s; }
     gap: 1px;
 }
 .arena-rules-stat-lbl {
-    font-size: var(--v-font-2xs, 9px);
+    font-size: var(--v-font-2xs, 11px);
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: #8a7460;
@@ -2125,7 +2125,7 @@ body.perf-medium .arena-backdrop-torch .torch-flame { animation-duration: 2s; }
     text-overflow: ellipsis;
 }
 .arena-history-meta {
-    font-size: var(--v-font-2xs, 10px);
+    font-size: var(--v-font-2xs, 11px);
     color: var(--v-text-dim, #a09484);
     margin-top: 1px;
 }
@@ -2146,7 +2146,7 @@ body.perf-medium .arena-backdrop-torch .torch-flame { animation-duration: 2s; }
     gap: var(--v-space-xs, 2px);
 }
 .arena-history-xp {
-    font-size: var(--v-font-2xs, 10px);
+    font-size: var(--v-font-2xs, 11px);
     color: #9a8470;
 }
 .arena-history-loss {
