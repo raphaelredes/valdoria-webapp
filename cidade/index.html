@@ -142291,6 +142291,135 @@ window._pickContextualAllyGreeting = _pickContextualAllyGreeting;
 
 
 
+// ── Dupla vs. grupo: adapta falas de companheiros quando só há o personagem + 1 aliado ──
+function _prepEm(phrase) {
+  var s = String(phrase == null ? '' : phrase);
+  var m = /^(os|as|o|a)\s+/i.exec(s);
+  if (!m) return 'em ' + s;
+  var art = m[1].toLowerCase();
+  return 'n' + art + ' ' + s.slice(m[0].length);
+}
+window._prepEm = _prepEm;
+
+function _countLiveAlliesInParty() {
+  var gm = (typeof window !== 'undefined' && window.GROUP_MEMBERS) || (typeof GROUP_MEMBERS !== 'undefined' ? GROUP_MEMBERS : null);
+  if (!gm || !gm.length) return 0;
+  var n = 0;
+  for (var i = 1; i < gm.length; i++) {
+    var a = gm[i];
+    if (!a) continue;
+    if (a.dead || a.isDead || a.status === 'dead') continue;
+    n++;
+  }
+  return n;
+}
+window._countLiveAlliesInParty = _countLiveAlliesInParty;
+
+function _hasOtherAlliesInParty() {
+  return _countLiveAlliesInParty() >= 2;
+}
+window._hasOtherAlliesInParty = _hasOtherAlliesInParty;
+
+var _DUO_COMPANION_PHRASES = [
+  ['ainda não contou ao grupo', 'ainda não me contou'],
+  ['Vai contar para o grupo o que', 'Vai me contar o que'],
+  ['na frente do grupo', 'na frente de ninguém'],
+  ['Antes de entrar para a comitiva', 'Antes de seguirmos estrada juntos'],
+  ['antes de entrar para a comitiva', 'antes de seguirmos estrada juntos'],
+  ['antes de se juntar ao grupo', 'antes de viajarmos juntos'],
+  ['quando o grupo parou', 'durante a nossa parada'],
+  ['temos mais um veterano da noite no grupo', 'tenho um veterano da noite ao meu lado'],
+  ['veterano da noite no grupo', 'veterano da noite ao meu lado'],
+  [', o grupo pode dormir em paz', ', podemos descansar em paz'],
+  ['garantir que o grupo volte vivo', 'garantir que nós dois voltemos vivos'],
+  ['nos combates do grupo', 'nos nossos combates'],
+  ['Perto dos outros você costuma', 'Diante de estranhos você costuma'],
+  ['tem salvado o grupo', 'tem nos salvado'],
+  ['mantém o grupo inteiro vivo', 'nos mantém vivos'],
+  ['sinto que tenho um grupo de verdade', 'sinto que tenho alguém em quem confiar de verdade'],
+  ['Você é do nosso grupo', 'Você caminha comigo'],
+  ['o grupo inteiro vira alvo', 'nós dois viramos alvo'],
+  ['a segurança da comitiva', 'a nossa segurança'],
+  ['porque confio no grupo', 'porque confio em você'],
+  ['marchar com este grupo', 'marchar ao seu lado'],
+  ['mãos que curam nosso grupo', 'mãos que cuidam de nós dois'],
+  ['faltava um grupo forte o bastante', 'faltava uma companhia forte o bastante'],
+  ['dores de todos no grupo', 'dores de quem caminha comigo'],
+  ['Na estrada com nosso grupo', 'Na estrada ao seu lado'],
+  ['sustenta o grupo quando', 'nos sustenta quando'],
+  ['elevar o moral da comitiva', 'elevar o nosso moral'],
+  ['para que nosso grupo neutralize', 'para que nós dois neutralizemos'],
+  ['acidentes táticos na comitiva', 'acidentes táticos entre nós'],
+  ['encontrará nossa comitiva pronta', 'nos encontrará prontos'],
+  ['lealdade a este grupo', 'lealdade a você'],
+  ['para que o grupo sobreviva', 'para que nós dois sobrevivamos'],
+  ['a postura de combate da comitiva', 'a nossa postura de combate'],
+  ['na nossa comitiva?', 'aqui ao meu lado?'],
+  ['Poderia abençoar nosso grupo', 'Poderia nos abençoar'],
+  ['para apoiar o grupo', 'para apoiar nossa jornada'],
+  ['Renove a determinação do nosso grupo', 'Renove a nossa determinação'],
+  ['o destino do nosso grupo', 'o nosso destino'],
+  ['Cuidar do grupo vai além', 'Cuidar de você vai além'],
+  ['quando o grupo precisa', 'quando precisamos'],
+  ['Alguma ordem para o grupo?', 'Alguma ordem para nós?'],
+  ['servir ao avanço do grupo', 'servir à nossa jornada'],
+  ['ordens para a comitiva', 'ordens para nós'],
+  ['A comitiva precisa de você', 'Eu preciso de você'],
+  ['Posso ajudar a nossa comitiva?', 'Posso ajudar em algo?'],
+  ['nossa comitiva marcha', 'nós dois marchamos'],
+  ['mantém a comitiva inteira', 'nos mantém inteiros'],
+  ['responde pelo grupo', 'responde por nós dois'],
+  ['decisões de nossa comitiva', 'nossas decisões'],
+  ['dá alma a essa comitiva', 'dá alma à nossa jornada'],
+  ['missões da comitiva', 'nossas missões'],
+  ['para nossa comitiva', 'para nós dois'],
+  ['ajuda a comitiva a manter', 'nos ajuda a manter'],
+  ['venham cobrar a comitiva', 'venham cobrar de nós dois'],
+  ['para o grupo, só trago', 'para nós dois, só trago'],
+  ['não na nossa comitiva', 'não em nós'],
+  // genéricos (por último)
+  ['contar ao grupo', 'me contar'],
+  ['ao grupo', 'a nós dois'],
+  ['para o grupo', 'para nós dois'],
+  ['pelo grupo', 'por nós dois'],
+  ['do nosso grupo', 'de nós dois'],
+  ['nosso grupo', 'nós dois'],
+  ['no grupo', 'entre nós'],
+  ['do grupo', 'de nós dois'],
+  ['da comitiva', 'de nós dois'],
+  ['para a comitiva', 'para nós dois'],
+  ['nossa comitiva', 'nós dois']
+];
+
+function _adaptDuoCompanionText(str, hasOtherAllies) {
+  if (typeof str !== 'string' || !str) return str;
+  if (hasOtherAllies === undefined) hasOtherAllies = _hasOtherAlliesInParty();
+  if (hasOtherAllies) return str;
+  var out = str;
+  for (var i = 0; i < _DUO_COMPANION_PHRASES.length; i++) {
+    var pair = _DUO_COMPANION_PHRASES[i];
+    if (out.indexOf(pair[0]) !== -1) out = out.split(pair[0]).join(pair[1]);
+  }
+  return out;
+}
+window._adaptDuoCompanionText = _adaptDuoCompanionText;
+
+function _adaptDuoDeep(val, hasOtherAllies, depth) {
+  if (hasOtherAllies === undefined) hasOtherAllies = _hasOtherAlliesInParty();
+  if (hasOtherAllies) return val;
+  depth = depth || 0;
+  if (depth > 12) return val;
+  if (typeof val === 'string') return _adaptDuoCompanionText(val, false);
+  if (Array.isArray(val)) return val.map(function(v){ return _adaptDuoDeep(v, false, depth + 1); });
+  if (val && typeof val === 'object' && Object.getPrototypeOf(val) === Object.prototype) {
+    var o = {};
+    Object.keys(val).forEach(function(k){ o[k] = _adaptDuoDeep(val[k], false, depth + 1); });
+    return o;
+  }
+  return val;
+}
+window._adaptDuoDeep = _adaptDuoDeep;
+
 function _allyRelSummary(m) {
 
   if (!m) return 'Neutro';
@@ -142593,7 +142722,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     backstoryReplyEmp: 'Tirei os noviços pelas chamas naquela noite, mas o som do teto desabando sobre o altar nunca saiu da minha memória. Sua empatia conforta meu espírito.',
 
-    backstoryReplyPrag: 'Os vivos vêm sempre antes das pedras do templo.Hoje carrego minha fé no escudo e nas mãos que curam nosso grupo.',
+    backstoryReplyPrag: 'Os vivos vêm sempre antes das pedras do templo. Hoje carrego minha fé no escudo e nas mãos que curam nosso grupo.',
 
     backstoryCheckSuccNarr: '{name} segura o símbolo sagrado de prata e compartilha a promessa que fez ao antigo mentor antes da capela ruir. A compreensão espiritual aproximou vocês (<b>+5 de Aprovação</b>).',
 
@@ -144251,7 +144380,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       cue: 'fica em silêncio olhando para a estrada vazia sempre que passamos por viajantes vindos da sua antiga região',
 
-      cueItem: 'as marcas antigas em ' + lore.campItem,
+      cueItem: 'as marcas antigas ' + _prepEm(lore.campItem),
 
       revealNarr: displayName + ' toca involuntariamente ' + lore.campItem + ' e baixa a guarda por um instante, decidindo compartilhar parte de sua origem.',
 
@@ -144339,7 +144468,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       cue: 'estava revisando o equilíbrio de ' + lore.combatWeapon + ' e medindo os ângulos da nossa formação de marcha',
 
-      cueItem: 'o desgaste de batalha em ' + lore.combatWeapon,
+      cueItem: 'o desgaste de batalha ' + _prepEm(lore.combatWeapon),
 
       revealNarr: displayName + ' apoia a mão em ' + lore.combatWeapon + ' e avalia a postura de combate da comitiva.',
 
@@ -144767,7 +144896,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
   var allProgressiveChoices = stage1Choices.concat(stage2Choices).concat(stage3Choices);
 
-  return { script: script, choices: allProgressiveChoices, contextHint: contextHint };
+  return _adaptDuoDeep({ script: script, choices: allProgressiveChoices, contextHint: contextHint });
 
 }
 
@@ -146991,7 +147120,7 @@ function _showAllyDialogue(idx, opts){
 
   var personalizedScript = _introScript.map(function(line){
 
-    var copy = { type: line.type, text: (line.text || '').replace(/\{name\}/g, displayName) };
+    var copy = { type: line.type, text: _adaptDuoCompanionText((line.text || '').replace(/\{name\}/g, displayName)) };
 
     if (line.type === 'speech') copy.speaker = displayName;
 
@@ -147009,7 +147138,7 @@ function _showAllyDialogue(idx, opts){
 
   function _personalize(s) {
 
-    return typeof s === 'string' ? s.replace(/\{name\}/g, displayName) : s;
+    return typeof s === 'string' ? _adaptDuoCompanionText(s.replace(/\{name\}/g, displayName)) : s;
 
   }
 
@@ -162852,6 +162981,7 @@ var _CITY_LOCAL_BANTERS = {
 
 
 function _renderCompanionSpontaneousBanterScene(banter, proceedAfterFn) {
+  if (banter && typeof _adaptDuoDeep === 'function') banter = _adaptDuoDeep(banter);
 
   if (!banter || !window.vEncounter || typeof window.vEncounter.render !== 'function') {
 
