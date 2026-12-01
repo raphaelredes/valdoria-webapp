@@ -3,7 +3,7 @@
  * ============================================================================
  *
  * Sincronizado com src/game/social/inter_npc_relations.py (BASE_NPC_RELATIONS).
- * 66 NPCs canonicos, 290 arestas 100% simetricas (reciprocidade bidirecional).
+ * 67 NPCs canonicos, 296 arestas 100% simetricas (reciprocidade bidirecional).
  * ============================================================================ */
 
 (function(){
@@ -75,7 +75,8 @@
       "shadow_vulto",
       "lyra_bard",
       "olmiro",
-      "eirik"
+      "eirik",
+      "unique_refugee_family"
   ];
 
   window.NPC_DISPLAY_NAMES = {
@@ -133,6 +134,7 @@
       "unique_orphan_doll": "Mina",
       "unique_painter_visionary": "Visionário Caelus",
       "unique_pilgrim_lost": "Irmão Silas",
+      "unique_refugee_family": "Famílias Refugiadas",
       "unique_sculptor": "Escultor Halveg",
       "unique_seer_blind": "Velha Tessara",
       "unique_smith_apprentice": "Jovem Ferreiro",
@@ -208,6 +210,12 @@
               "strength": 0.7,
               "reveal_threshold": 1,
               "gossip": "Aldric respeita os limites do bosque protegido por Sylthara para não atrair a ira dos guardiões silvestres."
+          },
+          "unique_refugee_family": {
+              "type": "protective_sentinel",
+              "strength": 0.75,
+              "reveal_threshold": 1,
+              "gossip": "As famílias deslocadas dos campos merecem triagem justa e segura na poterna sul, longe do abuso de especuladores."
           }
       },
       "aldwin": {
@@ -530,6 +538,12 @@
               "strength": 0.8,
               "reveal_threshold": 1,
               "gossip": "Martha fornece tortas e assados coloniais para as feiras e festejos organizados por Olmiro."
+          },
+          "unique_refugee_family": {
+              "type": "old_friend",
+              "strength": 0.75,
+              "reveal_threshold": 1,
+              "gossip": "Ninguém com crianças nos braços passa fome na minha porta. Separo pão e caldo sempre que novas famílias chegam pelos portões."
           }
       },
       "grom": {
@@ -736,6 +750,12 @@
               "strength": 0.8,
               "reveal_threshold": 1,
               "gossip": "Aldwynn e Eirik preservam os registros dos patronos divinos e as bênçãos rúnicas inscritas nos altares."
+          },
+          "unique_refugee_family": {
+              "type": "mentor",
+              "strength": 0.8,
+              "reveal_threshold": 1,
+              "gossip": "Envio nossos noviços com água lustral e bênçãos aos portões sempre que caravanas de deslocados pedem abrigo."
           }
       },
       "theron": {
@@ -2019,6 +2039,26 @@
               "reveal_threshold": 1,
               "gossip": "Eirik orienta Thumblen com calma e firmeza na caligrafia rúnica para que o rapaz recupere sua confiança."
           }
+      },
+      "unique_refugee_family": {
+          "aldric": {
+              "type": "protective_sentinel",
+              "strength": 0.75,
+              "reveal_threshold": 1,
+              "gossip": "O guarda Aldric é rigoroso nas revistas, mas jamais deixou nossas famílias à mercê de salteadores diante do rastrilho."
+          },
+          "martha": {
+              "type": "old_friend",
+              "strength": 0.75,
+              "reveal_threshold": 1,
+              "gossip": "Dona Martha nos enviou tigelas de caldo fumegante e pão fresco antes mesmo que achássemos abrigo."
+          },
+          "aldwynn": {
+              "type": "mentor",
+              "strength": 0.8,
+              "reveal_threshold": 1,
+              "gossip": "Padre Aldwynn abençoou os doentes e garantiu água limpa do templo para as crianças durante a triagem."
+          }
       }
   };
 
@@ -2179,23 +2219,36 @@
     "npc_citizen_nyssa": "apprentice_healer",
     "apprentice_healer": "apprentice_healer",
     "nyssa": "apprentice_healer",
+    "martha": "martha",
     "npc_inn_martha": "martha",
+    "elara": "elara",
     "npc_temple_elara": "elara",
+    "grom": "grom",
     "npc_tavern_grom": "grom",
+    "aldric": "aldric",
     "npc_gate_aldric": "aldric",
+    "tavira": "tavira",
     "npc_guild_tavira": "tavira",
+    "thorne": "thorne",
     "blacksmith": "thorne",
     "npc_blacksmith": "thorne",
+    "mirena": "mirena",
     "alchemist": "mirena",
     "npc_alchemist": "mirena",
+    "corvus": "corvus",
     "cartographer": "corvus",
     "npc_cartographer": "corvus",
+    "velithra": "velithra",
     "jeweler": "velithra",
     "npc_jeweler": "velithra",
+    "bjorn": "bjorn",
     "tentmaker": "bjorn",
     "npc_tentmaker": "bjorn",
+    "garrick": "garrick",
     "npc_workshop_garrick": "garrick",
+    "aldwin": "aldwin",
     "npc_bank_aldwin": "aldwin",
+    "vorhan": "vorhan",
     "npc_arena_vorhan": "vorhan",
     "npc_arena_master": "vorhan",
     "npc_rune_eirik": "eirik",
@@ -2290,7 +2343,9 @@
     "unique_wizard_failed": "unique_wizard_failed",
     "npc_unique_wizard_failed": "unique_wizard_failed",
     "unique_woodcutter": "unique_woodcutter",
-    "npc_unique_woodcutter": "unique_woodcutter"
+    "npc_unique_woodcutter": "unique_woodcutter",
+    "unique_refugee_family": "unique_refugee_family",
+    "npc_unique_refugee_family": "unique_refugee_family"
   };
 
 })();

@@ -1164,8 +1164,13 @@
       }
     });
     if (line.effect) rows.push(['effect', String(line.effect), 'Efeito']);
+    (line.extra_rows || []).forEach(function (er) {
+      if (er && er.val) {
+        rows.push([er.kind || 'effect', String(er.val), String(er.label || 'Efeito')]);
+      }
+    });
     if (!rows.length) return null;
-    var _isPurchaseBlock = !!(line.gold_cost > 0 || (line.cost > 0 && !(line.gold && line.gold > 0)));
+    var _isPurchaseBlock = !!(line.gold_cost > 0 || (line.cost > 0 && !(line.gold && line.gold > 0)) || (line.title && /adquirid/i.test(line.title)));
     var box = document.createElement('div');
     box.className = 'enc-reward';
     var title = document.createElement('div');
@@ -1194,11 +1199,132 @@
     return box;
   }
 
+  function _extractEncRewardDivs(rawText) {
+    var blocks = [];
+    var stripped = '';
+    var cursor = 0;
+    var openRe = /<div\b[^>]*class\s*=\s*["'][^"']*\benc-reward\b[^"']*["'][^>]*>/gi;
+    var m;
+    while ((m = openRe.exec(rawText)) !== null) {
+      var startIdx = m.index;
+      if (startIdx < cursor) continue;
+      stripped += rawText.slice(cursor, startIdx);
+      var tagRe = /<\/?div\b[^>]*>/gi;
+      tagRe.lastIndex = openRe.lastIndex;
+      var depth = 1;
+      var endIdx = rawText.length;
+      var tm;
+      while ((tm = tagRe.exec(rawText)) !== null) {
+        if (tm[0].charAt(1) === '/') {
+          depth -= 1;
+          if (depth === 0) {
+            endIdx = tagRe.lastIndex;
+            break;
+          }
+        } else {
+          depth += 1;
+        }
+      }
+      blocks.push(rawText.slice(startIdx, endIdx));
+      cursor = endIdx;
+      openRe.lastIndex = endIdx;
+    }
+    stripped += rawText.slice(cursor);
+    stripped = stripped
+      .replace(/^(?:\s*<br\s*\/?>\s*)+|(?:\s*<br\s*\/?>\s*)+$/gi, '')
+      .replace(/(?:<br\s*\/?>\s*){3,}/gi, '<br><br>')
+      .trim();
+    return { blocks: blocks, remainingHtml: stripped };
+  }
+
+  function _stripTagText(html) {
+    return String(html || '')
+      .replace(/<\/(?:span|b|strong|i|em|div|p)>/gi, ' ')
+      .replace(/<[^>]+>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
   function _tryParseRewardNarration(rawText) {
     if (!rawText || typeof rawText !== 'string') return null;
+
+    /* Caminho estruturado: extrai blocos <div class="enc-reward"> embutidos pelo backend
+       sem achatar tags adjacentes (corrige bug "XPEXPERIÊNCIA" / "Chave do PorãoITEM"). */
+    if (/class\s*=\s*["'][^"']*\benc-reward\b/i.test(rawText)) {
+      var ext = _extractEncRewardDivs(rawText);
+      if (ext.blocks.length > 0) {
+        var rXp = 0;
+        var rGold = 0;
+        var rGoldCost = 0;
+        var rItems = [];
+        var rQuest = '';
+        var rExtraRows = [];
+        var rTitle = '';
+
+        ext.blocks.forEach(function (blk) {
+          var tM = blk.match(/<div\b[^>]*class\s*=\s*["'][^"']*\benc-reward-title\b[^"']*["'][^>]*>([\s\S]*?)<\/div>/i);
+          if (tM && !rTitle) rTitle = _stripTagText(tM[1]);
+
+          var pairRe = /<(?:span|div)\b[^>]*class\s*=\s*["'][^"']*\benc-reward-val\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:span|div)>\s*(?:<(?:span|div)\b[^>]*class\s*=\s*["'][^"']*\benc-reward-(?:sub|lbl)\b[^"']*["'][^>]*>([\s\S]*?)<\/(?:span|div)>)?/gi;
+          var pm;
+          while ((pm = pairRe.exec(blk)) !== null) {
+            var valTxt = _stripTagText(pm[1]);
+            var subTxt = _stripTagText(pm[2] || '');
+            if (!valTxt) continue;
+
+            var xpHtmlM = valTxt.match(/^\+?\s*(\d+)\s*XP\b/i);
+            if ((/experi[eê]ncia/i.test(subTxt) || /\bXP\b/i.test(valTxt)) && xpHtmlM) {
+              rXp += parseInt(xpHtmlM[1], 10);
+              continue;
+            }
+            var goldHtmlM = valTxt.match(/^([+-])\s*(\d+)\s*(Valdoritas?|valdoritas?)\b/i);
+            if (goldHtmlM) {
+              var gAmt = parseInt(goldHtmlM[2], 10);
+              if (goldHtmlM[1] === '-' || /custo|pago/i.test(subTxt)) {
+                rGoldCost += gAmt;
+              } else {
+                rGold += gAmt;
+              }
+              continue;
+            }
+            if (/^miss[ãa]o/i.test(subTxt)) {
+              rQuest = valTxt;
+              continue;
+            }
+            if (/item|equipamento|suprimento/i.test(subTxt)) {
+              var qM = valTxt.match(/^\+?\s*(\d+)\s*x?\s+(.+)$/i);
+              if (qM) {
+                rItems.push({ qty: parseInt(qM[1], 10) || 1, name: qM[2].trim(), label: subTxt });
+              } else {
+                rItems.push({ qty: 1, name: valTxt, label: subTxt });
+              }
+              continue;
+            }
+            rExtraRows.push({ kind: 'effect', val: valTxt, label: subTxt || 'Efeito' });
+          }
+        });
+
+        if (rXp > 0 || rGold > 0 || rGoldCost > 0 || rItems.length > 0 || rQuest || rExtraRows.length > 0) {
+          return {
+            reward: {
+              type: 'reward',
+              title: rTitle || undefined,
+              xp: rXp,
+              gold: rGold,
+              gold_cost: rGoldCost,
+              items: rItems,
+              quest_accept: rQuest,
+              extra_rows: rExtraRows
+            },
+            remainingText: ext.remainingHtml
+          };
+        }
+      }
+    }
+
     var clean = rawText.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(?:p|div)>/gi, '\n');
     var lines = clean.split('\n').map(function(s) {
-      return s.replace(/<[^>]+>/g, '').trim();
+      return _stripTagText(s);
     }).filter(Boolean);
     if (!lines.length) return null;
 

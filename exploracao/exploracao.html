@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-01T12:45:36Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-01T17:17:12Z - do not edit directly, edit source -->
 
 
 
@@ -87505,10 +87505,11 @@ function applyChoiceOutcome(choice, success, total, dc) {
     var compName = (S.player && S.player.party_status && S.player.party_status[compId] && S.player.party_status[compId].name) || 'Durgan';
     var compClass = (S.player && S.player.party_status && S.player.party_status[compId] && S.player.party_status[compId].class) || 'Guerreiro';
 
+    var _isDuoDungeon = pParty.length <= 1;
     var banters = [
-      compName + " senta-se sobre uma pedra chata e limpa o fio de sua arma nas brasas: \"O calor do fogo é uma dádiva nestas profundezas. Mantenha o olhar atento, mas deixe a respiração acalmar. Seguiremos seu comando quando estiver pronto.\"",
+      compName + " senta-se sobre uma pedra chata e limpa o fio de sua arma nas brasas: \"O calor do fogo é uma dádiva nestas profundezas. Mantenha o olhar atento, mas deixe a respiração acalmar. " + (_isDuoDungeon ? "Seguirei ao seu lado" : "Seguiremos seu comando") + " quando estiver pronto.\"",
       compName + " ajeita as correias de sua mochila e sopra as cinzas das brasas: \"Não há vergonha em recuperar o fôlego antes do próximo confronto. Em combates como esse, a pressa só alimenta a sepultura.\"",
-      compName + " observa as sombras alongadas na parede da caverna e sorri com serenidade: \"Vi muitos grupos se desfazerem no primeiro sinal de escuridão. Mas esta comitiva tem fibra. Descanse; estarei na sentinela até você se levantar.\""
+      compName + " observa as sombras alongadas na parede da caverna e sorri com serenidade: \"Vi muitos grupos se desfazerem no primeiro sinal de escuridão. " + (_isDuoDungeon ? "Mas nós dois temos fibra." : "Mas esta comitiva tem fibra.") + " Descanse; estarei na sentinela até você se levantar.\""
     ];
     var chosenBanter = banters[Math.floor(Math.random() * banters.length)];
     S.event.resolved.text = chosenBanter;
@@ -113458,7 +113459,32 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
   var allyPort = ally.portrait || ally.port || null;
 
-  var allyGender = ally.gender || 'female';
+  var _campFemRe = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena)$/i;
+  var allyGender = ally.gender ? String(ally.gender).toLowerCase() : (_campFemRe.test(displayName) ? 'female' : 'male');
+  var isAllyFem = (allyGender === 'f' || allyGender === 'female' || allyGender === 'fem' || allyGender === 'feminino');
+  var isPlayerFem = Boolean(window.S && window.S.player && /^(?:f|female|fem|feminino|mulher)$/i.test(String(window.S.player.gender || '').trim()));
+  var hasOtherCampAllies = _getCampfireAlliesList().length >= 2;
+  function _adaptCampText(txt) {
+    if (typeof txt !== 'string' || !txt) return txt;
+    var s = txt;
+    if (!hasOtherCampAllies) {
+      s = s.replace(/só porque você é do meu grupo/g, isAllyFem ? 'só porque caminha comigo' : 'só porque caminha comigo')
+           .replace(/colocar a comitiva em risco/g, 'nos colocar em risco')
+           .replace(/dos meus companheiros/g, 'de quem luta ao meu lado');
+    }
+    if (isAllyFem) {
+      s = s.replace(/\bPragmático e eficiente\b/g, 'Pragmática e eficiente')
+           .replace(/\bObrigado pela observação\b/g, 'Obrigada pela observação')
+           .replace(/\bObrigado por entender\b/g, 'Obrigada por entender')
+           .replace(/\bObrigado de verdade\b/g, 'Obrigada de verdade')
+           .replace(/\bse sinta seguro de verdade\b/g, 'se sinta segura de verdade')
+           .replace(/\bCauteloso como sempre\b/g, 'Cautelosa como sempre');
+    }
+    if (isPlayerFem) {
+      s = s.replace(/\bestiver pronto\b/g, 'estiver pronta');
+    }
+    return s;
+  }
   var _rawCls = String(ally.cls || ally.class || 'guerreiro').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   var _campQuestByCls = {
     ladino: { title: 'A Marca das Sombras', action: 'invadir o depósito das docas e queimar a nota promissória forjada pela Guilda das Sombras' },
@@ -113519,11 +113545,15 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           id: 'check',
 
-          label: '[Persuasão] "Uma nova era para Valdoria, onde nenhum viajante precise temer as estradas."',
+          label: '◆ [CAR 12] "Uma nova era para Valdoria, onde nenhum viajante precise temer as estradas."',
 
-          delta: 8,
+          stat: 'cha', skill: 'persuasion', skillLabel: 'Persuasão', dc: 12,
 
-          reply: 'Você fala com tanta convicção que é impossível não acreditar. Dá esperança para continuar marchando amanhã.'
+          delta: 8, deltaFail: -2,
+
+          reply: 'Você fala com tanta convicção que é impossível não acreditar. Dá esperança para continuar marchando amanhã.',
+
+          replyFail: 'Um ideal bonito, mas as estradas de Valdoria já quebraram promessas maiores do que a nossa. Só acredito vendo.'
 
         },
 
@@ -113581,11 +113611,15 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           id: 'check',
 
-          label: '[Intuição] "Percebi que você hesita quando o flanco esquerdo fica exposto. Ajuste o passo."',
+          label: '◆ [SAB 12] "Percebi que você hesita quando o flanco esquerdo fica exposto. Ajuste o passo."',
 
-          delta: 7,
+          stat: 'wis', skill: 'insight', skillLabel: 'Intuição', dc: 12,
 
-          reply: 'Olhar afiado! Vou corrigir isso nos próximos confrontos. Obrigado pela observação.'
+          delta: 7, deltaFail: -2,
+
+          reply: 'Olhar afiado! Vou corrigir isso nos próximos confrontos. Obrigado pela observação.',
+
+          replyFail: 'Não confunda prudência com hesitação. Eu cubro o flanco do jeito que garante que nenhum dos dois caia.'
 
         },
 
@@ -113643,11 +113677,15 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           id: 'check',
 
-          label: '[Persuasão] "Cicatrizes ensinam mais do que livros. Eu respeito a sua história."',
+          label: '◆ [CAR 12] "Cicatrizes ensinam mais do que livros. Eu respeito a sua história."',
 
-          delta: 7,
+          stat: 'cha', skill: 'persuasion', skillLabel: 'Persuasão', dc: 12,
 
-          reply: 'Obrigado por entender. Talvez um dia eu conte tudo a você desde o começo.'
+          delta: 7, deltaFail: -2,
+
+          reply: 'Obrigado por entender. Talvez um dia eu conte tudo a você desde o começo.',
+
+          replyFail: 'Respeito se prova em batalha, não em frases de fogueira. Guarde a curiosidade para outro dia.'
 
         },
 
@@ -113705,11 +113743,15 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           id: 'check',
 
-          label: '[Intuição] "Acredito que há uma ordem justa esperando para ser restabelecida."',
+          label: '◆ [SAB 12] "Acredito que há uma ordem justa esperando para ser restabelecida."',
 
-          delta: 6,
+          stat: 'wis', skill: 'insight', skillLabel: 'Intuição', dc: 12,
 
-          reply: 'É reconfortante ouvir isso. Me faz querer lutar ainda com mais garra.'
+          delta: 6, deltaFail: -2,
+
+          reply: 'É reconfortante ouvir isso. Me faz querer lutar ainda com mais garra.',
+
+          replyFail: 'Ordem justa é palavra bonita de pergaminho; aqui fora sobrevive quem mantém a lâmina e o juízo em alerta.'
 
         },
 
@@ -113767,11 +113809,15 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           id: 'check',
 
-          label: '[Persuasão] "Você tem sido leal desde o primeiro dia. Me dê os detalhes de \'' + _cq.title + '\' — minha lâmina está com você para ' + _cq.action + '."',
+          label: '◆ [CAR 12] "Você tem sido leal desde o primeiro dia. Me dê os detalhes de \'' + _cq.title + '\' — minha lâmina está com você para ' + _cq.action + '."',
 
-          delta: 7,
+          stat: 'cha', skill: 'persuasion', skillLabel: 'Persuasão', dc: 12,
 
-          reply: 'Obrigado de verdade. Saber que tenho você ao meu lado para ' + _cq.action + ' me tira um peso imenso do peito.'
+          delta: 7, deltaFail: -2,
+
+          reply: 'Obrigado de verdade. Saber que tenho você ao meu lado para ' + _cq.action + ' me tira um peso imenso do peito.',
+
+          replyFail: 'Ainda não é hora de abrir todas as cartas sobre \'' + _cq.title + '\'. Quando estivermos mais preparados, conversamos.'
 
         },
 
@@ -113829,11 +113875,15 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           id: 'check',
 
-          label: '[Persuasão] "Você é especial para mim. Não consigo mais imaginar Valdoria sem você."',
+          label: '◆ [CAR 12] "Você é especial para mim. Não consigo mais imaginar Valdoria sem você."',
 
-          delta: 9,
+          stat: 'cha', skill: 'persuasion', skillLabel: 'Persuasão', dc: 12,
 
-          reply: 'Nem eu na minha. Vem cá... vamos aproveitar esse momento em silêncio juntos.'
+          delta: 9, deltaFail: -2,
+
+          reply: 'Nem eu na minha. Vem cá... vamos aproveitar esse momento em silêncio juntos.',
+
+          replyFail: 'Calma... não confunda o calor desta fogueira com promessas apressadas. Ainda precisamos nos conhecer melhor.'
 
         },
 
@@ -113891,11 +113941,15 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           id: 'check',
 
-          label: '[Atletismo] "Prepare-se: não vou pegar leve só porque você é do meu grupo!"',
+          label: '◆ [FOR 12] "Prepare-se: não vou pegar leve só porque você é do meu grupo!"',
 
-          delta: 6,
+          stat: 'str', skill: 'athletics', skillLabel: 'Atletismo', dc: 12,
 
-          reply: 'Hahaha! Era exatamente isso que eu estava esperando!'
+          delta: 6, deltaFail: -1,
+
+          reply: 'Hahaha! Era exatamente isso que eu estava esperando!',
+
+          replyFail: 'Sua guarda abriu na segunda finta! Ainda precisa de mais ritmo antes de me desafiar para valer.'
 
         },
 
@@ -113934,32 +113988,55 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
       id: 'ch_' + ch.id,
 
-      label: ch.label,
+      label: _adaptCampText(ch.label),
 
       cb: function() {
 
         ally._campfireChoicesUsed = ally._campfireChoicesUsed || {};
         ally._campfireChoicesUsed[topicKey + ':' + ch.id] = true;
 
+        var rollInfo = null;
+        var deltaApplied = ch.delta;
+        var replyText = ch.reply;
+        var rollSummaryLine = '';
+        if (ch.dc) {
+          var _pl = (window.S && window.S.player) || {};
+          var _mods = _pl.mods || {};
+          var _stMap = { cha: 'car', wis: 'sab', str: 'for', dex: 'des', con: 'con', int: 'int' };
+          var _statKey = ch.stat || 'cha';
+          var _mod = Number(_mods[_statKey] != null ? _mods[_statKey] : (_mods[_stMap[_statKey]] || 0));
+          var _d20 = 1 + Math.floor(Math.random() * 20);
+          var _total = _d20 + _mod;
+          var _succ = (_d20 === 20) ? true : ((_d20 === 1) ? false : (_total >= ch.dc));
+          rollInfo = { d20: _d20, mod: _mod, total: _total, dc: ch.dc, success: _succ };
+          var _sign = _mod >= 0 ? '+' : '-';
+          rollSummaryLine = '<b>Teste de ' + (ch.skillLabel || 'Perícia') + ' (CD ' + ch.dc + '):</b> d20 [' + _d20 + '] ' + _sign + ' ' + Math.abs(_mod) + ' = <b>' + _total + '</b> vs CD ' + ch.dc + ' — <b>' + (_succ ? 'Sucesso' : 'Falha') + '</b>';
+          if (!_succ) {
+            deltaApplied = (ch.deltaFail != null) ? ch.deltaFail : -2;
+            replyText = ch.replyFail || ch.reply;
+          }
+        }
+
         // Atualiza aprovação local
 
-        ally.approval = (ally.approval || 0) + ch.delta;
+        ally.approval = Math.max(-100, Math.min(100, (ally.approval || 0) + deltaApplied));
 
         if (typeof vToast === 'function') {
 
-          vToast('✦ ' + displayName + ': Aprovação ' + (ch.delta >= 0 ? '+' : '') + ch.delta + ' (' + ally.approval + ')');
+          vToast('✦ ' + displayName + ': Aprovação ' + (deltaApplied >= 0 ? '+' : '') + deltaApplied + ' (' + ally.approval + ')', deltaApplied >= 0 ? 'ok' : 'warn');
 
         }
 
 
 
-        // Sincroniza via API com context de fogueira
+        // Sincroniza via API autoritativa com context de fogueira
 
-        if (typeof fetch === 'function') {
+        var _apiBase = (window.__EXPLORE_API_BASE || '').replace(/\/$/, '');
+        var _apiTok = (typeof window._getExploreSessionToken === 'function' ? window._getExploreSessionToken() : '') || window.__EXPLORE_TOKEN || '';
+        var _apiUid = window.__EXPLORE_USER_ID || (window.S && window.S.player && window.S.player.user_id) || 0;
+        if (typeof fetch === 'function' && _apiBase && _apiTok && _apiUid) {
 
-          var token = (typeof _getStoredToken === 'function') ? _getStoredToken() : (localStorage.getItem('token') || '');
-
-          fetch('/api/ally/interact-choice', {
+          fetch(_apiBase + '/api/ally/interact-choice', {
 
             method: 'POST',
 
@@ -113967,11 +114044,13 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
               'Content-Type': 'application/json',
 
-              'Authorization': token ? ('Bearer ' + token) : ''
+              'Authorization': 'Bearer ' + _apiTok
 
             },
 
             body: JSON.stringify({
+
+              user_id: _apiUid,
 
               ally_id: ally.id || ('ally_' + (ally.cls || 'guerreiro')),
 
@@ -113979,9 +114058,11 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
               topic: topicKey,
 
-              choice_id: ch.id,
+              choice_id: ch.id + '_' + topicKey,
 
-              is_at_campfire: true
+              is_at_campfire: true,
+
+              dice_result: rollInfo
 
             })
 
@@ -114063,7 +114144,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
                 type: 'narration',
 
-                text: 'A fogueira crepita suavemente. O laço de companheirismo entre vocês se fortaleceu com esta conversa.'
+                text: (rollSummaryLine ? (rollSummaryLine + '<br><br>') : '') + (hasOtherCampAllies ? 'A fogueira crepita suavemente ao redor da comitiva.' : 'A fogueira crepita suavemente enquanto vocês conversam.')
 
               },
 
@@ -114073,7 +114154,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
                 speaker: displayName,
 
-                text: ch.reply
+                text: _adaptCampText(replyText)
 
               }
 
@@ -114142,7 +114223,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           type: 'narration',
 
-          text: cur.narration
+          text: _adaptCampText(cur.narration)
 
         },
 
@@ -114152,7 +114233,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           speaker: displayName,
 
-          text: cur.speech
+          text: _adaptCampText(cur.speech)
 
         }
 

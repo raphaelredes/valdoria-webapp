@@ -260,14 +260,26 @@
         } catch (_eAllyUsed) { console.warn('[DICE-SVC] mark ally check used failed', _eAllyUsed); }
       }
 
-      if (opts.ch && opts.ch.ally_source && typeof window._postAllyEffect === 'function') {
+      if (opts.ch && opts.ch.ally_source) {
         try {
-          window._postAllyEffect(opts.ch.ally_source, {
-            success: roll.success,
-            crit_success: roll.critSuccess,
-            crit_failure: roll.critFail,
-            total: roll.total,
-          });
+          if (opts.ch.ally_source.topic && typeof window._syncAllyInteractChoice === 'function') {
+            window._syncAllyInteractChoice(opts.ch.ally_source, opts.ch, {
+              d20: roll.d20,
+              mod: roll.mod,
+              total: roll.total,
+              dc: roll.dc,
+              success: roll.success,
+              crit_success: roll.critSuccess,
+              crit_failure: roll.critFail,
+            });
+          } else if (typeof window._postAllyEffect === 'function') {
+            window._postAllyEffect(opts.ch.ally_source, {
+              success: roll.success,
+              crit_success: roll.critSuccess,
+              crit_failure: roll.critFail,
+              total: roll.total,
+            });
+          }
         } catch(_e) { /* defensivo, nao bloqueia dice flow */ }
       }
 
@@ -277,8 +289,8 @@
         actions.style.opacity = '1';
         actions.querySelector('button').addEventListener('click', function() {
           // Sessão #23 v8: Toast de Renome + continuação do diálogo se houver.
-          // deltaR=0 (teto diário do servidor) → sem toast (nada mudou).
-          if (typeof window.vToast === 'function' && deltaR !== 0) {
+          // deltaR=0 ou diálogo de companheiro (usa Aprovação) → sem toast "+Renome · unknown".
+          if (typeof window.vToast === 'function' && deltaR !== 0 && faction && faction !== 'unknown' && !(opts.ch && opts.ch.ally_source && opts.ch.ally_source.topic)) {
             var facLabel = (window._SVC_CONFIG && window._SVC_CONFIG.factionLabel) || faction;
             window.vToast((deltaR>=0?'+':'')+deltaR+' Renome · '+facLabel, deltaR>=0?'gold':'warn');
           }
@@ -323,8 +335,15 @@
                 var deltaA = success ? (opts.ch.delta_approval_success || opts.ch.deltaApproval || 4) : (opts.ch.delta_approval_failure || -2);
                 var oldA = (mem.approval != null) ? mem.approval : 0;
                 mem.approval = Math.max(-100, Math.min(100, oldA + deltaA));
+                mem.affinity = Math.max(0, Math.min(100, (mem.affinity != null ? mem.affinity : oldA) + deltaA));
+                if (success && opts.ch.startPersonalQuest && typeof window._maybeInitClientCompanionQuest === 'function') {
+                  try { window._maybeInitClientCompanionQuest(mem); } catch (_eQ) {}
+                }
+                if (typeof window.renderCityGroupPanel === 'function') {
+                  try { window.renderCityGroupPanel(); } catch (_eRgp) {}
+                }
                 if (typeof window.vToast === 'function') {
-                  window.vToast(mName + ': Aprovação ' + (deltaA >= 0 ? '+' : '') + deltaA + ' (' + mem.approval + ')');
+                  window.vToast(mName + ': Aprovação ' + (deltaA >= 0 ? '+' : '') + deltaA + ' (' + mem.approval + ')', deltaA >= 0 ? 'ok' : 'warn');
                 }
               }
             });
@@ -450,11 +469,26 @@
             }
             var outcomeChoices = [];
             if (mIdx != null && typeof window._showAllyDialogue === 'function') {
+              var _gmLive = (Array.isArray(window.GROUP_MEMBERS) && window.GROUP_MEMBERS[mIdx]) || null;
+              if (_gmLive && _npcObj && typeof window._allyRelSummary === 'function' && typeof window._classLabelPT === 'function') {
+                var _tCfg = (window.ALLY_TOPIC_CONFIG && aSrc && aSrc.topic && window.ALLY_TOPIC_CONFIG[aSrc.topic]) || null;
+                _npcObj = Object.assign({}, _npcObj, {
+                  desc: window._classLabelPT(_gmLive.cls) + (_tCfg && _tCfg.title ? (' · ' + _tCfg.title) : '') + ' · ' + window._allyRelSummary(_gmLive)
+                });
+              }
               var nextStageChoices = (aSrc && aSrc.topic && typeof window._getAllyNextStageChoices === 'function')
                 ? window._getAllyNextStageChoices(mIdx, aSrc.topic)
                 : [];
               if (nextStageChoices.length > 0) {
                 outcomeChoices = outcomeChoices.concat(nextStageChoices);
+              } else if (aSrc && aSrc.topic && typeof window._showAllyTopicDialogue === 'function' && _gmLive && _gmLive.active_quest && aSrc.topic === 'personal_favor') {
+                outcomeChoices.push({
+                  id: 'more_in_topic',
+                  label: '↩ Continuar sobre este assunto',
+                  isSubmenu: true,
+                  isReturn: true,
+                  cb: function() { window._showAllyTopicDialogue(mIdx, aSrc.topic, { autoOpenChoices: true, isSubmenu: true }); }
+                });
               }
               var _remTopics = (typeof window._getAvailableAllyTopics === 'function') ? window._getAvailableAllyTopics(mIdx) : null;
               if (aSrc && aSrc.topic && typeof window._showAllyTopicsMenu === 'function' && (!_remTopics || _remTopics.length > 0)) {
@@ -829,16 +863,12 @@
    * @returns {boolean} true se interceptou; caller pode return.
    */
   window._dispatchSvcChoice = function(ch, dialogue, dialogues) {
-    if (ch && typeof ch.cb === 'function') {
-      try { ch.cb(ch, dialogue); } catch (_eCb) { console.warn('[SVC] ch.cb threw', _eCb); }
-      return true;
-    }
-    var cb = ch.cb || '';
+    var cb = (ch && ch.cb) || '';
     var ov = document.getElementById('encounter-overlay');
     /* A3.2 (#90): shape CANÔNICO de skill check em choice — check:{skill|stat,
        dc, faction?}. Substitui o encoding legado cb:'dice:<skill>:<dc>:<mod>'
        (parser mantido abaixo só por back-compat). Normalização via DndRules. */
-    if (ch.check && typeof ch.check === 'object' && ch.check.dc != null) {
+    if (ch && ch.check && typeof ch.check === 'object' && ch.check.dc != null) {
       var nck = (window.DndRules && DndRules.normalizeCheck)
         ? DndRules.normalizeCheck(ch.check)
         : { skill: ch.check.skill || null, stat: ch.check.stat || null, dc: ch.check.dc, mod: null };
@@ -853,6 +883,10 @@
         dialogue: dialogue,
         dialogues: dialogues
       });
+      return true;
+    }
+    if (ch && typeof ch.cb === 'function') {
+      try { ch.cb(ch, dialogue); } catch (_eCb) { console.warn('[SVC] ch.cb threw', _eCb); }
       return true;
     }
     /* B2.3 (#90): pergunta de LORE de aliado com resposta — renderiza a fala do

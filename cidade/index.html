@@ -33622,18 +33622,37 @@ window._resolveAllyPortraitUrl = _resolveAllyPortraitUrl;
 
 
 
+var _ALLY_FEM_FIRST_NAMES_RE = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|kira|sariyah|aria|selene|vespera|lyana|martha|elara|velithra|mirena|sylthara|greta|tessa|nyssa|berta)$/i;
+function _isAllyFemale(m) {
+  if (!m) return false;
+  var g = String(m.gender || '').trim().toLowerCase();
+  if (g === 'f' || g === 'female' || g === 'fem' || g === 'feminino' || g === 'mulher') return true;
+  if (g === 'm' || g === 'male' || g === 'masc' || g === 'masculino' || g === 'homem') return false;
+  if (m.id === 'adv_027') return true;
+  var clsLow = String(m.cls || '').toLowerCase().trim();
+  if (clsLow === 'sacerdotisa' || clsLow === 'feiticeira' || clsLow === 'ladina' || clsLow === 'guerreira' || clsLow === 'patrulheira' || clsLow === 'bruxa' || clsLow === 'druida' || clsLow === 'barda' || clsLow === 'monja') return true;
+  var first = String(m.name || '').trim().split(/\s+/)[0];
+  return _ALLY_FEM_FIRST_NAMES_RE.test(first);
+}
+window._isAllyFemale = _isAllyFemale;
+
+function _isPlayerFemale() {
+  var p = (typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) || (typeof GROUP_MEMBERS !== 'undefined' && GROUP_MEMBERS[0]) || null;
+  if (!p) return false;
+  var g = String(p.gender || '').trim().toLowerCase();
+  return g === 'f' || g === 'female' || g === 'fem' || g === 'feminino' || g === 'mulher';
+}
+window._isPlayerFemale = _isPlayerFemale;
+
 function _resolveAllyGender(m) {
-
   if (!m) return 'male';
-
-  if (m.gender) return String(m.gender).toLowerCase();
-
-  var n = String(m.name || '').toLowerCase().trim();
-
-  if (n.indexOf('wrenna') === 0 || m.id === 'adv_027') return 'female';
-
-  return 'male';
-
+  if (m.gender) {
+    var g = String(m.gender).trim().toLowerCase();
+    if (g === 'f' || g === 'fem' || g === 'feminino' || g === 'mulher') return 'female';
+    if (g === 'm' || g === 'masc' || g === 'masculino' || g === 'homem') return 'male';
+    return g;
+  }
+  return _isAllyFemale(m) ? 'female' : 'male';
 }
 
 window._resolveAllyGender = _resolveAllyGender;
@@ -40783,20 +40802,15 @@ function _showFichaRelationshipHelp(memberIdx){
       + '<p style="margin:0 0 10px 0;">Nas terras de Valdoria, cada companheiro de viagem possui personalidade, valores e motivações próprias. Suas escolhas éticas, diálogos e atitudes moldam a parceria ao longo da jornada.</p>'
 
       + '<div style="margin-bottom:10px;padding:8px 10px;background:rgba(196,149,58,0.12);border:1px solid rgba(196,149,58,0.3);border-radius:6px;">'
-
-      + '<div style="color:#ffd700;font-weight:700;font-size:calc(11.5px * var(--v-font-scale,1));margin-bottom:3px;">📊 Status Atual com ' + entityName + '</div>'
-
+      + '<div style="color:#ffd700;font-weight:700;font-size:calc(11.5px * var(--v-font-scale,1));margin-bottom:3px;">◆ Vínculo Atual com ' + entityName + '</div>'
       + '<div style="font-size:calc(11px * var(--v-font-scale,1));color:var(--v-text,#d4c8b0);">'
-
       + 'Vínculo: <b>' + curRel + '</b> · Aprovação: <b>' + (curApr >= 0 ? '+' : '') + curApr + ' / 100</b>'
-
+      + (m && m.active_quest ? ('<br>Missão Pessoal: <b>' + _hubEsc(m.active_quest.title || 'Em andamento') + '</b> (' + (m.active_quest.stage || 1) + '/' + (m.active_quest.max_stages || 3) + ')') : '')
+      + (m && Array.isArray(m.completed_quests) && m.completed_quests.length && !m.active_quest ? '<br>Missão Pessoal: <b style="color:#7bc67b;">Concluída ✓</b>' : '')
       + '</div>'
-
       + '</div>'
-
       + '<div style="margin-bottom:10px;padding:8px 10px;background:rgba(20,16,12,0.6);border:1px solid rgba(196,149,58,0.22);border-radius:6px;">'
-
-      + '<div style="color:var(--v-gold,#c4953a);font-weight:700;font-size:calc(11.5px * var(--v-font-scale,1));margin-bottom:3px;">⚖️ Níveis de Aprovação (-100 a +100)</div>'
+      + '<div style="color:var(--v-gold,#c4953a);font-weight:700;font-size:calc(11.5px * var(--v-font-scale,1));margin-bottom:3px;">◆ Níveis de Aprovação (-100 a +100)</div>'
 
       + '<div style="display:flex;flex-direction:column;gap:3px;font-size:calc(11px * var(--v-font-scale,1));">'
 
@@ -40818,7 +40832,7 @@ function _showFichaRelationshipHelp(memberIdx){
 
       + '<div style="margin-bottom:10px;padding:8px 10px;background:rgba(20,16,12,0.6);border:1px solid rgba(196,149,58,0.22);border-radius:6px;">'
 
-      + '<div style="color:var(--v-gold,#c4953a);font-weight:700;font-size:calc(11.5px * var(--v-font-scale,1));margin-bottom:3px;">⚔️ Laços Dinâmicos & Bônus de Combate</div>'
+      + '<div style="color:var(--v-gold,#c4953a);font-weight:700;font-size:calc(11.5px * var(--v-font-scale,1));margin-bottom:3px;">◆ Laços Dinâmicos & Bônus de Combate</div>'
 
       + '<div style="display:flex;flex-direction:column;gap:3px;font-size:calc(11px * var(--v-font-scale,1));">'
 
@@ -40836,7 +40850,7 @@ function _showFichaRelationshipHelp(memberIdx){
 
       + '<div style="padding:6px 10px;background:rgba(196,149,58,0.08);border:1px dashed rgba(196,149,58,0.3);border-radius:4px;font-size:calc(11px * var(--v-font-scale,1));color:var(--v-text-dim,#a09484);">'
 
-      + '💡 <b>Como interagir:</b> Toque em <i>Conversar</i> no card do aliado para interagir, discutir temas nas pausas e ao redor da fogueira, ou oferecer presentes da sua mochila.'
+      + '◆ <b>Como interagir:</b> Toque em <i>Conversar</i> no card do aliado para interagir, discutir temas nas pausas e ao redor da fogueira, ou oferecer presentes da sua mochila.'
 
       + '</div>'
 
@@ -59798,9 +59812,39 @@ function _buildRelationsMockData(player){
 
     };
 
-  }).sort(function(x, y){ return (y._aff || 0) - (x._aff || 0); });
+  });
 
-
+  if (Array.isArray(window.GROUP_MEMBERS)) {
+    window.GROUP_MEMBERS.slice(1).forEach(function(gm) {
+      if (!gm || gm.dead || gm.isPlayer) return;
+      var apr = (gm.approval != null) ? gm.approval : ((gm.apr != null) ? gm.apr : 0);
+      var eff = Math.max(0, Math.min(100, Math.round(50 + apr / 2)));
+      var tier = _relAffTier(eff);
+      var port = (typeof _resolveAllyPortraitUrl === 'function') ? _resolveAllyPortraitUrl(gm) : '';
+      var clsLbl = (typeof _classLabelPT === 'function') ? _classLabelPT(gm.cls) : (gm.cls || 'Aventureiro');
+      services.push({
+        key: 'ally_' + (gm.id || gm.name),
+        id: 'ally_' + (gm.id || gm.name),
+        name: gm.name || 'Companheiro',
+        role: clsLbl + ' · Comitiva Ativa',
+        venue: 'guild',
+        venue_label: 'Comitiva Ativa',
+        category: 'companion',
+        perk: (typeof _allyRelSummary === 'function') ? _allyRelSummary(gm) : 'Companheirismo na Estrada',
+        lore: gm.active_quest ? ('Missão pessoal ativa: ' + gm.active_quest.title + '.') : 'Membro ativo acompanhando sua jornada por Valdoria.',
+        quote: 'Seguimos juntos na mesma trilha.',
+        cb: 'rel_view_srv_ally_' + (gm.id || gm.name),
+        badge: tier.stars + ' ' + tier.label,
+        _aff: eff,
+        eff_affinity: eff,
+        reputation: apr,
+        encounters: 1,
+        tier: tier,
+        portraitImg: port || '/shared/img/adventurers/adv_001.webp'
+      });
+    });
+  }
+  services.sort(function(x, y){ return (y._aff || 0) - (x._aff || 0); });
 
   return {
 
@@ -138703,9 +138747,13 @@ function _syncPartyWithGroupMembers(partyList) {
 
         romance_stage: _a.rom != null ? _a.rom : (_a.romance_stage != null ? _a.romance_stage : 0),
 
-        active_quest: _a.aq || _a.active_quest || null,
+        active_quest: _a.aq || _a.active_quest || (window.GROUP_MEMBERS[k] && window.GROUP_MEMBERS[k].active_quest) || null,
 
-        completed_quests: _a.cq || _a.completed_quests || [],
+        completed_quests: (_a.cq && _a.cq.length) ? _a.cq : ((window.GROUP_MEMBERS[k] && window.GROUP_MEMBERS[k].completed_quests) || []),
+
+        used_choices: (_a.uc && _a.uc.length) ? _a.uc.slice() : ((window.GROUP_MEMBERS[k] && window.GROUP_MEMBERS[k].used_choices) || []),
+
+        attempted_checks: _a.ac || (window.GROUP_MEMBERS[k] && window.GROUP_MEMBERS[k].attempted_checks) || {},
 
         level: _a.l || _a.level || 1,
 
@@ -140227,7 +140275,7 @@ var ALLY_DIALOGUE_TEMPLATES = {
 
       { type: 'narration', text: '{name} descansa sobre um tronco, devorando uma porção generosa de carne assada. Olha na sua direção com um sorriso largo e desafiador.' },
 
-      { type: 'speech', text: 'Guerreiro bem alimentado é guerreiro perigoso! <i>(limpa a lâmina do machado)</i> O que manda? Se for hora de quebrar alguma coisa, já estou pronto.' }
+      { type: 'speech', text: 'Aço afiado e barriga cheia! <i>(limpa a lâmina do machado)</i> O que manda? Se for hora de enfrentar o perigo, já estou em posição.' }
 
     ],
 
@@ -140241,7 +140289,7 @@ var ALLY_DIALOGUE_TEMPLATES = {
 
         check: { skill: 'athletics', dc: 15 },
 
-        resultNarration: 'Após instantes de tensão e risadas, você consegue empurrar o braço de {name} contra a mesa. Você ganhou o respeito do companheiro e recebeu <b>+5 Valdoritas</b> da aposta amigável!',
+        resultNarration: 'Após instantes de tensão e risadas, você consegue empurrar o braço de {name} contra a mesa. Você ganhou o respeito ao derrotá-lo com honra e recebeu <b>+5 Valdoritas</b> da aposta amigável!',
 
         resultText: '"Hah! Que força bruta nos tendões! Aqui estão suas moedas, conquistadas no braço!"',
 
@@ -142087,7 +142135,7 @@ var ALLY_PERSONALITY_GREETINGS = {
 
           "type": "speech",
 
-          "text": "Tô pronto! Qual é o plano?"
+          "text": "Com as armas em mãos! Qual é o plano?"
 
         }
 
@@ -142301,6 +142349,15 @@ function _prepEm(phrase) {
 }
 window._prepEm = _prepEm;
 
+function _prepDe(phrase) {
+  var s = String(phrase == null ? '' : phrase);
+  var m = /^(os|as|o|a)\s+/i.exec(s);
+  if (!m) return 'de ' + s;
+  var art = m[1].toLowerCase();
+  return 'd' + art + ' ' + s.slice(m[0].length);
+}
+window._prepDe = _prepDe;
+
 function _countLiveAlliesInParty() {
   var gm = (typeof window !== 'undefined' && window.GROUP_MEMBERS) || (typeof GROUP_MEMBERS !== 'undefined' ? GROUP_MEMBERS : null);
   if (!gm || !gm.length) return 0;
@@ -142377,6 +142434,10 @@ var _DUO_COMPANION_PHRASES = [
   ['venham cobrar a comitiva', 'venham cobrar de nós dois'],
   ['para o grupo, só trago', 'para nós dois, só trago'],
   ['não na nossa comitiva', 'não em nós'],
+  ['pelo nosso grupo', 'por nós dois'],
+  ['para a nossa comitiva', 'para nós dois'],
+  ['desta comitiva', 'desta parceria'],
+  ['essa comitiva', 'nossa jornada'],
   // genéricos (por último)
   ['contar ao grupo', 'me contar'],
   ['ao grupo', 'a nós dois'],
@@ -142391,11 +142452,31 @@ var _DUO_COMPANION_PHRASES = [
   ['nossa comitiva', 'nós dois']
 ];
 
+function _adaptPlayerGenderText(str) {
+  if (typeof str !== 'string' || !str) return str;
+  if (!_isPlayerFemale()) return str;
+  return str
+    .replace(/\bmeu parceiro de estrada\b/g, 'minha parceira de estrada')
+    .replace(/\bmeu valoroso parceiro\b/g, 'minha valorosa parceira')
+    .replace(/\bfiel companheiro\b/g, 'fiel companheira')
+    .replace(/\bPronto para mais uma\?/g, 'Pronta para mais uma?')
+    .replace(/\bveterano da noite\b/g, 'veterana da noite')
+    .replace(/\bFui campeão invicto\b/g, 'Fui campeã invicta')
+    .replace(/\bCampeão invicto\b/g, 'Campeã invicta')
+    .replace(/\bUm campeão da modalidade\b/g, 'Uma campeã da modalidade')
+    .replace(/\bse sinta seguro para baixar\b/g, 'se sinta segura para baixar')
+    .replace(/"Convencido!/g, '"Convencida!')
+    .replace(/\bparceiro\?/g, 'parceira?')
+    .replace(/\bamigo!/g, 'amiga!')
+    .replace(/\bferido\.\.\./g, 'ferida...')
+    .replace(/\bacampei sozinho\b/g, 'acampei sozinha');
+}
+
 function _adaptDuoCompanionText(str, hasOtherAllies) {
   if (typeof str !== 'string' || !str) return str;
   if (hasOtherAllies === undefined) hasOtherAllies = _hasOtherAlliesInParty();
-  if (hasOtherAllies) return str;
-  var out = str;
+  var out = _adaptPlayerGenderText(str);
+  if (hasOtherAllies) return out;
   for (var i = 0; i < _DUO_COMPANION_PHRASES.length; i++) {
     var pair = _DUO_COMPANION_PHRASES[i];
     if (out.indexOf(pair[0]) !== -1) out = out.split(pair[0]).join(pair[1]);
@@ -142406,14 +142487,13 @@ window._adaptDuoCompanionText = _adaptDuoCompanionText;
 
 function _adaptDuoDeep(val, hasOtherAllies, depth) {
   if (hasOtherAllies === undefined) hasOtherAllies = _hasOtherAlliesInParty();
-  if (hasOtherAllies) return val;
   depth = depth || 0;
   if (depth > 12) return val;
-  if (typeof val === 'string') return _adaptDuoCompanionText(val, false);
-  if (Array.isArray(val)) return val.map(function(v){ return _adaptDuoDeep(v, false, depth + 1); });
+  if (typeof val === 'string') return _adaptDuoCompanionText(val, hasOtherAllies);
+  if (Array.isArray(val)) return val.map(function(v){ return _adaptDuoDeep(v, hasOtherAllies, depth + 1); });
   if (val && typeof val === 'object' && Object.getPrototypeOf(val) === Object.prototype) {
     var o = {};
-    Object.keys(val).forEach(function(k){ o[k] = _adaptDuoDeep(val[k], false, depth + 1); });
+    Object.keys(val).forEach(function(k){ o[k] = _adaptDuoDeep(val[k], hasOtherAllies, depth + 1); });
     return o;
   }
   return val;
@@ -142440,19 +142520,16 @@ function _allyRelSummary(m) {
 
   var relType = m.relationship_type || m.rel || 'camaradagem';
 
+  var hasBuff = apr >= 25;
+  var romStage = Number(m.romance_stage != null ? m.romance_stage : (m.rom || 0));
+  var romNames = { 1: 'Flerte', 2: 'Vínculo', 3: 'Compromisso' };
   var relLabels = {
-
-    camaradagem: 'Camaradagem (+1 CA)',
-
-    rivalidade: 'Rivalidade (+2 Dano)',
-
-    mentoria: 'Mentoria (+1 Saves Mentais)',
-
-    romance: 'Romance & Devoção'
-
+    camaradagem: hasBuff ? 'Camaradagem (+1 CA)' : 'Camaradagem',
+    rivalidade: hasBuff ? 'Rivalidade (+2 Dano)' : 'Rivalidade',
+    mentoria: hasBuff ? 'Mentoria (+1 Salvaguardas Mentais)' : 'Mentoria',
+    romance: romNames[romStage] ? ('Romance (' + romNames[romStage] + ')') : 'Romance & Devoção'
   };
-
-  var label = relLabels[relType] || 'Camaradagem (+1 CA)';
+  var label = relLabels[relType] || (hasBuff ? 'Camaradagem (+1 CA)' : 'Camaradagem');
 
   var sign = apr > 0 ? '+' : '';
 
@@ -142692,7 +142769,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     romanceTitle: 'Abaixo da Armadura · Lealdade Além do Campo de Batalha',
 
-    romanceHabit: 'manter a postura rígida de veterano de guerra atrás da couraça de aço',
+    romanceHabit: 'manter a postura rígida de combatente atrás da couraça de aço',
 
     sparringTitle: 'Treino de Vanguarda · Postura de Base e Contra-Golpe',
 
@@ -142852,7 +142929,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     favorTitle: 'As Páginas Proibidas de Istrad · Fólios Roubados no Mercado Clandestino',
 
-    favorEmp: '"Soube que três páginas prohibidas do tomo ancestral de Istrad foram vendidas no mercado clandestino. Vamos rastrear o receptador e recuperar esses fólios antes que alguém invoque uma tragédia."',
+    favorEmp: '"Soube que três páginas proibidas do tomo ancestral de Istrad foram vendidas no mercado clandestino. Vamos rastrear o receptador e recuperar esses fólios antes que alguém invoque uma tragédia."',
 
     favorEmpDesc: 'Ajudar {name} a recuperar as três páginas arrancadas do tomo de Istrad',
 
@@ -142964,7 +143041,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       favorCheckFailText: '"O vento forte apagou parte das pegadas na ravina alta; preciso verificar mais um trecho da trilha antes de subirmos."',
 
-      favorProv: '"Um patrulheiro veterano deixar caçadores ilegais envenenarem a maior fera do Pico Nevado debaixo do próprio nariz? Vamos logo consertar isso nas ravinas."',
+      favorProv: '"Um caçador experiente deixar bandidos envenenarem a maior fera do Pico Nevado debaixo do próprio nariz? Vamos logo consertar isso nas ravinas."',
 
       favorProvDesc: 'Cobrar ação rápida contra os caçadores ilegais do Pico Nevado',
 
@@ -142974,7 +143051,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       romanceHabit: 'preferir a solidão silenciosa das trilhas do que a proximidade das pessoas',
 
-      sparringTitle: 'Treino de Reflexo Silvestre · Esquiva eSaque Rápido',
+      sparringTitle: 'Treino de Reflexo Silvestre · Esquiva e Saque Rápido',
 
       sparringDrill: 'transição rápida entre arco e lâmina curta com esquiva em terreno irregular'
 
@@ -143488,11 +143565,11 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       favorTitle: 'O Preço do Juramento Oculto · O Rito da Adaga sob o Freixo Relampejado',
 
-      favorEmp: '"Sei que o seu patrono está exigindo aquele tributo à meia-noite: enterrar a adaga de ferro sob o freixo atingido por raio. Não vou deixar você encarar as sombras desse rito sozinho — irei com você."',
+      favorEmp: '"Sei que o seu patrono está exigindo aquele tributo na calada da madrugada: enterrar a adaga de ferro sob o freixo atingido por raio. Não vou deixar você encarar as sombras desse rito sozinho — irei com você."',
 
       favorEmpDesc: 'Acompanhar {name} até a colina do freixo calcinado para cumprir e conter o rito do patrono',
 
-      favorEmpReplyText: 'Poucos teriam coragem de pisar naquela colina à meia-noite quando o patrono sussurra. Ter sua lâmina guardando minhas costas durante o rito significa tudo para mim.',
+      favorEmpReplyText: 'Poucos teriam coragem de pisar naquela colina na calada da madrugada quando o patrono sussurra. Ter sua lâmina guardando minhas costas durante o rito significa tudo para mim.',
 
       favorPrag: '"Se o seu patrono continuar perturbando seu descanso até que a adaga de ferro seja enterrada sob o freixo relampejado, seu foco em combate vai cair. Vamos cumprir logo esse rito na colina e encerrar a cobrança."',
 
@@ -143504,7 +143581,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       favorCheckDesc: 'Analisar as cláusulas ocultas do rito para bloquear manifestações hostis na colina',
 
-      favorCheckSuccNarr: '{name} examina as runas do anel com você e identifica a brecha ritualística que contém as sombras do patrono. O rito de O Preço do Juramento Oculto está seguro (<b>+5 de Aprovação</b>).',
+      favorCheckSuccNarr: '{name} examina as runas do anel com você e identifica a brecha ritualística que contém as sombras do patrono. O rito do Preço do Juramento Oculto está seguro (<b>+5 de Aprovação</b>).',
 
       favorCheckSuccText: '"Astúcia brilhante! Selando as raízes do freixo calcinado com sal negro na ordem inversa, pago o tributo sem dar um polegar a mais de poder à entidade."',
 
@@ -143548,7 +143625,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     d.moralsReplyPrag = d.moralsReplyPrag || ('Concordo. Princípios firmes precisam caminhar junto com preparo e vigilância para que o grupo sobreviva.');
 
-    d.moralsCheckSuccText = d.moralsCheckSuccText || ('"Nossas escolhas na hora do perigo definem quem somos de verdade. Fico honrado em dividir a estrada com alguém de convicção tão clara."');
+    d.moralsCheckSuccText = d.moralsCheckSuccText || ('"Nossas escolhas na hora do perigo definem quem somos de verdade. É uma honra dividir a estrada com alguém de convicção tão clara."');
 
     d.favorEmpReplyNarr = d.favorEmpReplyNarr || ('{name} aperta sua mão com firmeza e visível emoção diante do seu apoio irrestrito.');
 
@@ -143568,7 +143645,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
   var skill = cfg.skill || 'persuasion';
 
-  var isFem = Boolean(m && (m.gender === 'female' || (m.name && /^(?:wrenna|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena)/i.test(String(m.name).trim()))));
+  var isFem = (typeof _isAllyFemale === 'function') ? _isAllyFemale(m) : Boolean(m && m.gender === 'female');
 
   var lore = ALLY_CLASS_TOPIC_LORE[cls] || ALLY_CLASS_TOPIC_LORE.guerreiro;
 
@@ -143608,7 +143685,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
     combat_bonds: [
 
-      { type: 'narration', text: displayName + ' confere ' + lore.combatWeapon + ' com olhar metódico, pronto para ' + lore.combatRole + '.' },
+      { type: 'narration', text: displayName + ' confere ' + lore.combatWeapon + ' com olhar metódico, ' + (isFem ? 'pronta' : 'pronto') + ' para ' + lore.combatRole + '.' },
 
       { type: 'speech', speaker: displayName, text: 'Nossa sintonia em batalha tem salvado o grupo. Quer alinhar nossas táticas para o próximo confronto?' }
 
@@ -143730,7 +143807,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
           { type: 'narration', text: displayName + ' solta uma risada desafiadora e ajeita a postura junto à fogueira.' },
 
-          { type: 'speech', speaker: displayName, text: 'Está duvidando da minha vigília? Vamos ver quem vai estar mais desperto quando o amanhecer chegar!' }
+          { type: 'speech', speaker: displayName, text: 'Está duvidando da minha vigília? Vamos ver quem vai estar mais alerta quando o amanhecer chegar!' }
 
         ]
 
@@ -143808,7 +143885,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         id: 'prov_backstory_secret',
 
-        label: '"Notei que você ainda fica tenso quando falamos de ' + lore.backstoryShadow + '. Até quando vai carregar esse fantasma nas costas?"',
+        label: '"Notei que você ainda fica ' + (isFem ? 'tensa' : 'tenso') + ' quando falamos de ' + lore.backstoryShadow + '. Até quando vai carregar esse fantasma nas costas?"',
 
         desc: 'Questionar diretamente o peso que o passado ainda exerce sobre ' + displayName,
 
@@ -144100,7 +144177,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         id: 'emp_romance_courtship',
 
-        label: '"Perto dos outros você costuma ' + lore.romanceHabit + ', mas fico feliz que comigo você se sinta seguro para baixar a guarda e sorrir."',
+        label: '"Perto dos outros você costuma ' + lore.romanceHabit + ', mas fico feliz que comigo você se sinta ' + (isFem ? 'segura' : 'seguro') + ' para baixar a guarda e sorrir."',
 
         desc: 'Demonstrar afeto sincero e acolhimento íntimo a ' + displayName,
 
@@ -144354,7 +144431,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       loreDesc: 'Teste de Investigação · Deduzir os detalhes a partir de rumores e indícios',
 
-      loreSuccNarr: displayName + ' arregala os olhos, genuinamente impressionada com sua sagacidade e leitura rápida do caso (<b>+4 de Aprovação</b>).',
+      loreSuccNarr: displayName + ' arregala os olhos, genuinamente ' + (isFem ? 'impressionada' : 'impressionado') + ' com sua sagacidade e leitura rápida do caso (<b>+4 de Aprovação</b>).',
 
       loreSuccSpeech: (cls === 'ladino')
 
@@ -144520,7 +144597,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainNarr: displayName + ' fala com uma sinceridade desarmada rara de se ver durante as marchas.',
 
-      explainSpeech: 'Não é fácil baixar a guarda em um mundo tão perigoso, mas a confiança que construímos faz eu me sentir seguro ao seu lado como há muito tempo não sentia.',
+      explainSpeech: 'Não é fácil baixar a guarda em um mundo tão perigoso, mas a confiança que construímos faz eu me sentir ' + (isFem ? 'segura' : 'seguro') + ' ao seu lado como há muito tempo não sentia.',
 
       lieLabel: '◆ [CAR 12] "Eu sabia desde o primeiro dia em que nos vimos que você não tirava os olhos de mim — nada me escapa."',
 
@@ -144544,7 +144621,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       loreFailNarr: displayName + ' desvia o olhar por um segundo com um sorriso tímido.',
 
-      loreFailSpeech: '"Talvez eu ainda seja reservado demais... mas sim, gosto muito da sua companhia."'
+      loreFailSpeech: '"Talvez eu ainda seja ' + (isFem ? 'reservada' : 'reservado') + ' demais... mas sim, gosto muito da sua companhia."'
 
     },
 
@@ -145192,6 +145269,150 @@ window._markAllyChoiceUsed = _markAllyChoiceUsed;
 
 
 
+var _CLIENT_COMPANION_QUESTS = {
+  clerigo:     { quest_id: 'quest_ally_clerigo_chalice', title: 'O Cálice da Capela Esquecida', reward_item: 'Água Benta Consagrada', reward_passive: 'Bênção Eterna dos Quatro (+1d4 de cura adicional em magias divinas)', max_stages: 3 },
+  guerreiro:   { quest_id: 'quest_ally_guerreiro_banner', title: 'O Estandarte de Karreth', reward_item: 'Pedra de Amolar Veterana', reward_passive: 'Formação Inquebrável (+1 em testes de Força e Atletismo)', max_stages: 3 },
+  mago:        { quest_id: 'quest_ally_mago_tome', title: 'As Páginas Proibidas de Istrad', reward_item: 'Pergaminho de Proteção Arcana', reward_passive: 'Mente Metódica (+1 em testes de Inteligência e Arcanismo)', max_stages: 3 },
+  ladino:      { quest_id: 'quest_ally_ladino_debt', title: 'A Marca das Sombras', reward_item: 'Ferramentas de Ladrão Aprimoradas', reward_passive: 'Passo Silencioso (+1 em testes de Destreza e Furtividade)', max_stages: 3 },
+  patrulheiro: { quest_id: 'quest_ally_patrulheiro_beast', title: 'A Fera Ferida do Pico Nevado', reward_item: 'Bálsamo Silvestre', reward_passive: 'Sentidos da Selva (+1 em Percepção e Sobrevivência)', max_stages: 3 },
+  paladino:    { quest_id: 'quest_ally_paladino_renegade', title: 'A Redenção do Desertor', reward_item: 'Emblema Sagrado Purificado', reward_passive: 'Aura de Bravura (imunidade a pânico no primeiro turno)', max_stages: 3 },
+  bardo:       { quest_id: 'quest_ally_bardo_ballad', title: 'A Balada do Rei Solitário', reward_item: 'Palheta de Marfim Encantada', reward_passive: 'Presença Cativante (+1 em Carisma e Atuação)', max_stages: 3 },
+  druida:      { quest_id: 'quest_ally_druida_grove', title: 'As Raízes Envenenadas', reward_item: 'Semente da Árvore Anciã', reward_passive: 'Sintonia Elemental (+1 em salvaguardas contra veneno e ácido)', max_stages: 3 },
+  monge:       { quest_id: 'quest_ally_monge_bell', title: 'O Sino do Monastério Perdido', reward_item: 'Contas de Meditação Serenas', reward_passive: 'Foco Interior (+1 ponto de Ki / Vigor máximo)', max_stages: 3 },
+  barbaro:     { quest_id: 'quest_ally_barbaro_totem', title: 'O Totem do Clã Esquecido', reward_item: 'Amuleto de Dente de Lobo Ancestral', reward_passive: 'Fúria dos Ancestrais (+2 PV temporários ao iniciar combate)', max_stages: 3 },
+  feiticeiro:  { quest_id: 'quest_ally_feiticeiro_spark', title: 'A Centelha Descontrolada', reward_item: 'Cristal de Ressonância Arcana', reward_passive: 'Fluxo Harmonizado (ignora a primeira falha de concentração)', max_stages: 3 },
+  bruxo:       { quest_id: 'quest_ally_bruxo_pact', title: 'O Preço do Juramento Oculto', reward_item: 'Talismã das Sombras Ocultas', reward_passive: 'Olhar no Escuro (+1 em salvaguardas contra ilusões e trevas)', max_stages: 3 }
+};
+
+function _resolveAllyApiAuth() {
+  if (typeof window === 'undefined') return null;
+  var auth = window.__CITY_AUTH;
+  if (auth && auth.api && auth.token && auth.uid) return auth;
+  try {
+    var pp = new URLSearchParams(window.location.search || '');
+    var t = pp.get('token'), a = pp.get('api'), u = pp.get('uid');
+    if (t && a && u) {
+      return { token: t, api: String(a).replace(/\/$/, ''), uid: parseInt(u, 10) };
+    }
+  } catch (_) {}
+  return null;
+}
+
+function _postAllyApi(path, bodyObj) {
+  if (typeof fetch !== 'function') return Promise.resolve(null);
+  var auth = _resolveAllyApiAuth();
+  if (!auth) return Promise.resolve(null);
+  var headers = {
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + auth.token
+  };
+  try {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) {
+      headers['X-Telegram-Init-Data'] = window.Telegram.WebApp.initData;
+    }
+  } catch (_) {}
+  var payload = Object.assign({ user_id: auth.uid }, bodyObj || {});
+  var url = String(auth.api).replace(/\/$/, '') + path;
+  return fetch(url, {
+    method: 'POST',
+    headers: headers,
+    body: JSON.stringify(payload)
+  }).then(function(resp) {
+    return resp && resp.ok ? resp.json() : null;
+  }).catch(function() { return null; });
+}
+window._postAllyApi = _postAllyApi;
+
+function _maybeInitClientCompanionQuest(m) {
+  if (!m) return null;
+  if (m.active_quest) return m.active_quest;
+  var cls = _allyTplKey(m.cls);
+  var qSpec = _CLIENT_COMPANION_QUESTS[cls];
+  if (!qSpec) return null;
+  var comp = m.completed_quests || [];
+  if (comp.indexOf(qSpec.quest_id) !== -1) return null;
+  m.active_quest = {
+    quest_id: qSpec.quest_id,
+    title: qSpec.title,
+    stage: 1,
+    max_stages: qSpec.max_stages || 3,
+    reward_item: qSpec.reward_item,
+    reward_passive: qSpec.reward_passive
+  };
+  return m.active_quest;
+}
+window._maybeInitClientCompanionQuest = _maybeInitClientCompanionQuest;
+
+function _applyServerAllyProfile(memberIdx, apiData) {
+  if (!apiData || !apiData.ok) return;
+  var prof = apiData.profile || null;
+  var res = apiData.result || null;
+  var m = (window.GROUP_MEMBERS && memberIdx != null) ? window.GROUP_MEMBERS[memberIdx] : null;
+  if (m && prof) {
+    if (typeof prof.approval === 'number') {
+      m.approval = prof.approval;
+      m.affinity = prof.approval;
+    }
+    if (prof.relationship_type) m.relationship_type = prof.relationship_type;
+    if (prof.romance_stage != null) m.romance_stage = prof.romance_stage;
+    m.active_quest = prof.active_quest || null;
+    if (Array.isArray(prof.completed_quests)) m.completed_quests = prof.completed_quests.slice();
+    if (Array.isArray(prof.used_choices)) {
+      m.used_choices = m.used_choices || [];
+      prof.used_choices.forEach(function(uc) {
+        if (m.used_choices.indexOf(uc) === -1) m.used_choices.push(uc);
+      });
+    }
+    if (prof.attempted_checks && typeof prof.attempted_checks === 'object') {
+      m.attempted_checks = Object.assign({}, m.attempted_checks || {}, prof.attempted_checks);
+    }
+  }
+  if (res && Array.isArray(res.other_reactions) && res.other_reactions.length) {
+    res.other_reactions.forEach(function(rx) {
+      if (!rx) return;
+      if (Array.isArray(window.GROUP_MEMBERS)) {
+        for (var gi = 1; gi < window.GROUP_MEMBERS.length; gi++) {
+          var om = window.GROUP_MEMBERS[gi];
+          if (om && (om.id === rx.companion_id || om.name === rx.name)) {
+            om.approval = Math.max(-100, Math.min(100, (om.approval != null ? om.approval : 0) + (rx.delta || 0)));
+          }
+        }
+      }
+      if (typeof window.vToast === 'function' && rx.label) {
+        window.vToast('✦ ' + rx.label, (rx.delta || 0) >= 0 ? 'ok' : 'warn');
+      }
+    });
+  }
+  if (res && res.quest_started && res.quest_data && typeof window.vToast === 'function') {
+    window.vToast('✦ Nova Missão de Companheiro: ' + (res.quest_data.title || 'Assunto Pessoal'), 'gold');
+  }
+  if (typeof window.renderCityGroupPanel === 'function') {
+    try { window.renderCityGroupPanel(); } catch (_) {}
+  }
+  if (typeof window._refreshRelations === 'function') {
+    try { window._refreshRelations(); } catch (_) {}
+  }
+}
+window._applyServerAllyProfile = _applyServerAllyProfile;
+
+function _syncAllyInteractChoice(allySource, ch, diceResult) {
+  var mIdx = allySource && allySource.memberIdx;
+  var m = (window.GROUP_MEMBERS && mIdx != null) ? window.GROUP_MEMBERS[mIdx] : null;
+  var topicKey = (allySource && allySource.topic) || 'combat_bonds';
+  return _postAllyApi('/api/ally/interact-choice', {
+    ally_id: (m && m.id) || (allySource && allySource.ally_id) || ('adv_' + (mIdx || 1)),
+    ally_class: (m && m.cls) || (allySource && allySource.cls) || 'guerreiro',
+    topic: topicKey,
+    choice_id: (ch && ch.id) || (allySource && allySource.choice_id) || '',
+    stage_siblings: (ch && ch.stageSiblings) || [((ch && ch.id) || '')],
+    dice_result: diceResult || null
+  }).then(function(data) {
+    if (data) _applyServerAllyProfile(mIdx, data);
+    return data;
+  });
+}
+window._syncAllyInteractChoice = _syncAllyInteractChoice;
+
 function _getAvailableAllyTopics(idx) {
 
   var m = (window.GROUP_MEMBERS || [])[idx];
@@ -145214,7 +145435,7 @@ function _getAvailableAllyTopics(idx) {
 
     { key: 'combat_bonds',       label: '◆ Táticas e laços de batalha ▸' },
 
-    { key: 'personal_favor',     label: '◆ Assunto pessoal e favor ▸' },
+    { key: 'personal_favor',     label: m.active_quest ? ('◆ Missão Pessoal: ' + m.active_quest.title + ' ▸') : '◆ Assunto pessoal e favor ▸' },
 
     { key: 'romance_courtship',  label: '◆ Confidências a dois ▸' },
 
@@ -145227,6 +145448,8 @@ function _getAvailableAllyTopics(idx) {
   return topicList.filter(function(t) {
 
     if (t.requiresCampfire && !isAtCampfire) return false;
+
+    if (t.key === 'personal_favor' && m.active_quest) return true;
 
     var tNode = _buildClientAllyTopicNode(cls, t.key, displayName, m);
 
@@ -145290,7 +145513,7 @@ function _showAllyTopicsMenu(idx, opts) {
 
     { key: 'combat_bonds',       label: '◆ Táticas e laços de batalha ▸' },
 
-    { key: 'personal_favor',     label: '◆ Assunto pessoal e favor ▸' },
+    { key: 'personal_favor',     label: m.active_quest ? ('◆ Missão Pessoal: ' + m.active_quest.title + ' ▸') : '◆ Assunto pessoal e favor ▸' },
 
     { key: 'romance_courtship',  label: '◆ Confidências a dois ▸' },
 
@@ -145301,6 +145524,11 @@ function _showAllyTopicsMenu(idx, opts) {
   allCityTopics.forEach(function(t) {
 
     if (t.requiresCampfire && !isAtCampfire) return;
+
+    if (t.key === 'personal_favor' && m.active_quest) {
+      freshTopics.push({ key: t.key, label: t.label });
+      return;
+    }
 
     var tNode = _buildClientAllyTopicNode(cls, t.key, displayName, m);
 
@@ -145504,7 +145732,64 @@ function _buildAllyStageChoices(idx, topicKey) {
 
   });
 
-  if (!allUnused.length) return [];
+  if (!allUnused.length) {
+    if (topicKey === 'personal_favor' && m.active_quest) {
+      var aq = m.active_quest;
+      var curSt = Number(aq.stage || 1);
+      var maxSt = Number(aq.max_stages || 3);
+      var qTitle = aq.title || 'Missão Pessoal';
+      var qSpec = _CLIENT_COMPANION_QUESTS[cls] || {};
+      if (curSt < maxSt) {
+        var advObj = {
+          id: 'advance_personal_quest',
+          backendId: 'advance_personal_quest',
+          stage: 4,
+          stageSiblings: [],
+          label: '◆ Prosseguir em "' + qTitle + '"',
+          desc: '',
+          _oneShot: false,
+          deltaApproval: 3,
+          _replyScript: [
+            { type: 'narration', text: 'Você e ' + displayName + ' revisam as pistas recentes de "' + qTitle + '" e definem o próximo passo em conjunto.' },
+            { type: 'speech', speaker: displayName, text: 'Estamos cada vez mais perto de resolver "' + qTitle + '". Obrigado por não deixar esta pendência esfriar.' }
+          ],
+          onLocalResolve: function() { aq.stage = Math.min(maxSt, curSt + 1); },
+          ally_source: { cls: cls, choice_id: 'advance_personal_quest', name: displayName, memberIdx: idx, topic: topicKey, renown_hint: 0 }
+        };
+        advObj.cb = function() { window._dispatchAllyTopicChoice(idx, topicKey, advObj); };
+        return [advObj];
+      }
+      var pObj = (typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) || {};
+      var xpGain = 50 * Math.max(1, Number(pObj.level || 1));
+      var rItem = aq.reward_item || qSpec.reward_item || '';
+      if (Array.isArray(rItem)) rItem = rItem[0];
+      var rPass = aq.reward_passive || qSpec.reward_passive || '+25 de Aprovação';
+      var compObj = {
+        id: 'complete_personal_quest',
+        backendId: 'complete_personal_quest',
+        stage: 5,
+        stageSiblings: [],
+        label: '◆ Concluir "' + qTitle + '"',
+        desc: '',
+        _oneShot: true,
+        deltaApproval: 25,
+        _replyScript: [
+          { type: 'narration', text: 'O fardo pessoal de ' + displayName + ' em "' + qTitle + '" é enfim cumprido lado a lado.' },
+          { type: 'speech', speaker: displayName, text: 'Devo muito mais do que palavras a você. Conte com a minha lealdade até o fim das nossas jornadas.' },
+          { type: 'reward', title: '◆ MISSÃO DE COMPANHEIRO CONCLUÍDA ◆', xp: xpGain, items: rItem ? [rItem] : [], effect: rPass }
+        ],
+        onLocalResolve: function() {
+          m.completed_quests = m.completed_quests || [];
+          if (aq.quest_id && m.completed_quests.indexOf(aq.quest_id) === -1) m.completed_quests.push(aq.quest_id);
+          m.active_quest = null;
+        },
+        ally_source: { cls: cls, choice_id: 'complete_personal_quest', name: displayName, memberIdx: idx, topic: topicKey, renown_hint: 0 }
+      };
+      compObj.cb = function() { window._dispatchAllyTopicChoice(idx, topicKey, compObj); };
+      return [compObj];
+    }
+    return [];
+  }
 
   var activeStage = (allUnused[0].stage) ? allUnused[0].stage : 1;
 
@@ -145516,7 +145801,9 @@ function _buildAllyStageChoices(idx, topicKey) {
 
   return available.map(function(c) {
 
-    return {
+    var startQ = Boolean(c.startPersonalQuest || (topicKey === 'personal_favor' && (c.stage === 3) && String(c.id).indexOf('_prov_') === -1));
+
+    var builtChoice = {
 
       id: c.id,
 
@@ -145530,25 +145817,21 @@ function _buildAllyStageChoices(idx, topicKey) {
 
       desc: '',
 
-      cb: function() {
-
-        if (typeof window._dispatchAllyTopicChoice === 'function') {
-
-          window._dispatchAllyTopicChoice(idx, topicKey, c);
-
-        }
-
-      },
-
       _oneShot: true,
 
       _replyScript: c._replyScript,
 
       deltaApproval: c.deltaApproval || 0,
 
+      delta_approval_success: c.delta_approval_success || c.deltaApproval || 6,
+
+      delta_approval_failure: c.delta_approval_failure || -3,
+
       renownDelta: c.renownDelta || 0,
 
       check: c.check,
+
+      startPersonalQuest: startQ,
 
       resultNarration: c.resultNarration,
 
@@ -145575,6 +145858,18 @@ function _buildAllyStageChoices(idx, topicKey) {
       }
 
     };
+
+    builtChoice.cb = function() {
+
+      if (typeof window._dispatchAllyTopicChoice === 'function') {
+
+        window._dispatchAllyTopicChoice(idx, topicKey, builtChoice);
+
+      }
+
+    };
+
+    return builtChoice;
 
   });
 
@@ -145704,29 +145999,38 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
 
 
-  function _handleAllyTopicChoice(ch) {
+  function _handleAllyTopicChoice(arg1, arg2, arg3) {
 
-    var allyStorageKey = _allyStorageKey(m, idx);
+    var ch = (typeof arg1 === 'number' && arg3 && typeof arg3 === 'object') ? arg3 : arg1;
+    if (!ch || typeof ch !== 'object') return;
+    var activeIdx = (typeof arg1 === 'number') ? arg1 : ((ch.ally_source && ch.ally_source.memberIdx != null) ? ch.ally_source.memberIdx : idx);
+    var activeTopic = (typeof arg2 === 'string' && arg2) ? arg2 : ((ch.ally_source && ch.ally_source.topic) || topicKey);
+    var activeMember = (window.GROUP_MEMBERS && window.GROUP_MEMBERS[activeIdx]) || m;
+    var activeName = (activeMember && activeMember.name ? String(activeMember.name).split(/\s+/)[0] : displayName);
+    var activeNpcId = 'ally_' + ((activeMember && activeMember.name) || ('idx' + activeIdx));
 
-    var idsToMark = (ch.stageSiblings && ch.stageSiblings.length) ? ch.stageSiblings : [ch.id];
+    var allyStorageKey = _allyStorageKey(activeMember, activeIdx);
 
-    if (typeof _markAllyChoiceUsed === 'function') {
+    var idsToMark = (ch.stageSiblings && ch.stageSiblings.length) ? ch.stageSiblings : (ch._oneShot === false ? [] : [ch.id]);
+
+    if (idsToMark.length && typeof _markAllyChoiceUsed === 'function') {
 
       idsToMark.forEach(function(sid) {
 
-        _markAllyChoiceUsed(allyStorageKey, topicKey, sid, null, m);
+        if (sid) _markAllyChoiceUsed(allyStorageKey, activeTopic, sid, null, activeMember);
 
       });
 
     }
 
-    if (typeof _npcMarkUsed === 'function') {
+    if (idsToMark.length && typeof _npcMarkUsed === 'function') {
 
       idsToMark.forEach(function(sid) {
 
-        _npcMarkUsed(_allyNpcId, sid);
-
-        _npcMarkUsed(_allyNpcId, topicKey + ':' + sid);
+        if (sid) {
+          _npcMarkUsed(activeNpcId, sid);
+          _npcMarkUsed(activeNpcId, activeTopic + ':' + sid);
+        }
 
       });
 
@@ -145734,7 +146038,7 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
 
 
-    // Se a escolha possui um teste de perícia (check), delega para a rolagem 3D canônica
+    // Se a escolha possui um teste de perícia (check), delega para a rolagem 3D canônica sem loop de ch.cb
 
     if (ch.check && typeof window._dispatchSvcChoice === 'function') {
 
@@ -145748,7 +146052,9 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
       } catch(_) {}
 
-      var dispatched = window._dispatchSvcChoice(ch, dlg, {});
+      var checkChoice = Object.assign({}, ch);
+      delete checkChoice.cb;
+      var dispatched = window._dispatchSvcChoice(checkChoice, dlg, {});
 
       if (dispatched) return;
 
@@ -145756,19 +146062,36 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
 
 
+    if (typeof ch.onLocalResolve === 'function') {
+      try { ch.onLocalResolve(); } catch (_eLoc) {}
+    }
+
+    if (ch.startPersonalQuest && !activeMember.active_quest) {
+      var initiatedQ = _maybeInitClientCompanionQuest(activeMember);
+      if (initiatedQ && typeof vToast === 'function') {
+        vToast('✦ Nova Missão de Companheiro: ' + initiatedQ.title, 'gold');
+      }
+    }
+
     // Aplica impacto de aprovação dinamicamente (somente escolhas sem teste)
 
     var delta = ch.deltaApproval || 0;
 
     if (delta !== 0) {
 
-      var oldApr = (m.approval != null) ? m.approval : 0;
+      var oldApr = (activeMember.approval != null) ? activeMember.approval : 0;
 
-      m.approval = Math.max(-100, Math.min(100, oldApr + delta));
+      activeMember.approval = Math.max(-100, Math.min(100, oldApr + delta));
+
+      activeMember.affinity = Math.max(0, Math.min(100, (activeMember.affinity != null ? activeMember.affinity : oldApr) + delta));
+
+      if (typeof renderCityGroupPanel === 'function') {
+        try { renderCityGroupPanel(); } catch (_) {}
+      }
 
       if (typeof vToast === 'function') {
 
-        vToast(displayName + ': Aprovação ' + (delta >= 0 ? '+' : '') + delta + ' (' + m.approval + ')');
+        vToast(activeName + ': Aprovação ' + (delta >= 0 ? '+' : '') + delta + ' (' + activeMember.approval + ')', delta >= 0 ? 'ok' : 'warn');
 
       }
 
@@ -145776,41 +146099,11 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
 
 
-    // Dispara sincronização remota via API quando online
+    // Sincronização remota autoritativa com atualização do painel do grupo
 
-    if (typeof fetch === 'function') {
+    if (typeof window._syncAllyInteractChoice === 'function') {
 
-      var token = (typeof _getStoredToken === 'function') ? _getStoredToken() : (localStorage.getItem('token') || '');
-
-      fetch('/api/ally/interact-choice', {
-
-        method: 'POST',
-
-        headers: {
-
-          'Content-Type': 'application/json',
-
-          'Authorization': token ? ('Bearer ' + token) : ''
-
-        },
-
-        body: JSON.stringify({
-
-          user_id: (window.CITY_MOCK_PLAYER && window.CITY_MOCK_PLAYER.id) || 1,
-
-          ally_id: m.id || ('adv_' + idx),
-
-          ally_class: m.cls,
-
-          topic: topicKey,
-
-          choice_id: ch.id,
-
-          stage_siblings: ch.stageSiblings || [ch.id]
-
-        })
-
-      }).catch(function() {});
+      window._syncAllyInteractChoice(ch.ally_source || { cls: cls, choice_id: ch.id, name: activeName, memberIdx: activeIdx, topic: activeTopic }, ch, null);
 
     }
 
@@ -145818,21 +146111,21 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
     if (ch._replyScript && window.vEncounter && typeof window.vEncounter.render === 'function') {
 
-      if (typeof _npcMarkUsed === 'function' && ch.id) {
+      if (idsToMark.length && typeof _npcMarkUsed === 'function' && ch.id) {
 
-        _npcMarkUsed(_allyNpcId, ch.id);
+        _npcMarkUsed(activeNpcId, ch.id);
 
-        _npcMarkUsed(_allyNpcId, topicKey + ':' + ch.id);
-
-      }
-
-      if (typeof _markAllyChoiceUsed === 'function' && ch.id) {
-
-        _markAllyChoiceUsed(displayName, 'lore', ch.id, null, m);
+        _npcMarkUsed(activeNpcId, activeTopic + ':' + ch.id);
 
       }
 
-      var nextStageChoices = _buildAllyStageChoices(idx, topicKey);
+      if (idsToMark.length && typeof _markAllyChoiceUsed === 'function' && ch.id) {
+
+        _markAllyChoiceUsed(activeName, 'lore', ch.id, null, activeMember);
+
+      }
+
+      var nextStageChoices = _buildAllyStageChoices(activeIdx, activeTopic);
 
       var remInTopic = (topicNode.choices || []).filter(function(c) {
 
@@ -145898,11 +146191,14 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
       } catch(_) {}
 
+      var _updatedNpc = Object.assign({}, dlg.npc, {
+        desc: _classLabelPT(activeMember.cls) + ' · ' + cfg.title + ' · ' + _allyRelSummary(activeMember)
+      });
       window.vEncounter.render({
 
-            npc: dlg.npc,
+            npc: _updatedNpc,
 
-            choicesTitle: displayName + ' · Conversa',
+            choicesTitle: activeName + ' · Conversa',
 
             choicesSubtitle: cfg.title,
 
@@ -146062,18 +146358,8 @@ function _markSeenCompanionRelationshipTutorial() {
 
     localStorage.setItem(charKey, '1');
 
-    if (typeof fetch === 'function') {
-
-      fetch('/api/ally/tutorial-seen', {
-
-        method: 'POST',
-
-        headers: { 'Content-Type': 'application/json' },
-
-        body: JSON.stringify({ user_id: (window.CITY_MOCK_PLAYER && window.CITY_MOCK_PLAYER.id) || 1 })
-
-      }).catch(function() {});
-
+    if (typeof window._postAllyApi === 'function') {
+      window._postAllyApi('/api/ally/tutorial-seen', {});
     }
 
   } catch (_) {}
@@ -146096,7 +146382,7 @@ function _showCompanionRelationshipTutorial(optAllyName, onDone) {
 
       desc: 'Convivência, Lealdade e Parceria na Estrada',
 
-      portraitHTML: '<div style="display:flex;align-items:center;justify-content:center;height:100%;font-size:48px;">📜</div>'
+      portrait: '/shared/img/items/pergaminho-antigo.webp'
 
     },
 
@@ -146120,17 +146406,17 @@ function _showCompanionRelationshipTutorial(optAllyName, onDone) {
 
               'Cada conversa, escolha e atitude sua influencia diretamente a <b>Aprovação</b> do aliado (de <b>-100 a +100</b>):<br>' +
 
-              '• 💢 <b>Hostil (-100 a -50):</b> Desconfiança aberta e recusa a confidências.<br>' +
+              '• ◇ <b>Hostil (-100 a -50):</b> Desconfiança aberta e recusa a confidências.<br>' +
 
-              '• ❄️ <b>Frio (-49 a -25):</b> Distância prudente e diálogo estritamente profissional.<br>' +
+              '• ◇ <b>Frio (-49 a -25):</b> Distância prudente e diálogo estritamente profissional.<br>' +
 
-              '• 😐 <b>Neutro (-24 a +24):</b> Parceria prática de armas e convivência cotidiana.<br>' +
+              '• ◆ <b>Neutro (-24 a +24):</b> Parceria prática de armas e convivência cotidiana.<br>' +
 
-              '• 😊 <b>Amigável (+25 a +49):</b> Companheirismo leal, trocas abertas e apoio sincero.<br>' +
+              '• ◆ <b>Amigável (+25 a +49):</b> Companheirismo leal, trocas abertas e apoio sincero.<br>' +
 
-              '• 💛 <b>Leal (+50 a +74):</b> Confiança incondicional, proteção mútua e missões pessoais.<br>' +
+              '• ◆ <b>Leal (+50 a +74):</b> Confiança incondicional, proteção mútua e missões pessoais.<br>' +
 
-              '• 💖 <b>Devoto (+75 a +100):</b> Ligação inquebrável, entrega total e bênçãos permanentes.'
+              '• ◆ <b>Devoto (+75 a +100):</b> Ligação inquebrável, entrega total e bênçãos permanentes.'
 
       },
 
@@ -146150,13 +146436,13 @@ function _showCompanionRelationshipTutorial(optAllyName, onDone) {
 
         text: 'Vocês podem desenvolver 4 tipos de relacionamentos:<br><br>' +
 
-              '• 🛡️ <b>Camaradagem:</b> Laço fraterno de armas. Concede <b>+1 na Classe de Armadura (CA)</b> ao grupo em formação.<br>' +
+              '• ◆ <b>Camaradagem:</b> Laço fraterno de armas. Concede <b>+1 na Classe de Armadura (CA)</b> em formação conjunta.<br>' +
 
-              '• ⚔️ <b>Rivalidade Sadia:</b> Competição de maestria. Concede <b>+2 de Dano</b> no primeiro ataque bem-sucedido de cada turno.<br>' +
+              '• ◆ <b>Rivalidade Sadia:</b> Competição de maestria. Concede <b>+2 de Dano</b> no primeiro ataque bem-sucedido de cada turno.<br>' +
 
-              '• 📜 <b>Mentoria:</b> Troca de sabedoria e conselhos táticos. Concede <b>+1 em Salvaguardas Mentais</b>.<br>' +
+              '• ◆ <b>Mentoria:</b> Troca de sabedoria e conselhos táticos. Concede <b>+1 em Salvaguardas Mentais</b>.<br>' +
 
-              '• 💖 <b>Romance & Devoção:</b> Conexão íntima que avança por 4 estágios (Flerte, Vínculo, Compromisso), trazendo imunidade a medo e inspiração quando o parceiro é ameaçado.'
+              '• ◆ <b>Romance & Devoção:</b> Conexão íntima que avança por 4 estágios (Flerte, Vínculo, Compromisso), trazendo imunidade a medo e inspiração quando o parceiro é ameaçado.'
 
       },
 
@@ -146174,11 +146460,11 @@ function _showCompanionRelationshipTutorial(optAllyName, onDone) {
 
         speaker: 'Crônica da Comitiva',
 
-        text: '• 💬 <b>Tópicos de Conversa & Testes Sociais:</b> Escolha entre diversos temas profundos (Segredos do Passado, Princípios, Laços de Batalha, Favores, Confidências, Treino, e Reflexões ao Redor da Fogueira durante acampamentos). Testes de perícia (Persuasão, Intuição, Intimidação) usam seus atributos para conquistar saltos imediatos de aprovação.<br><br>' +
+        text: '• ◆ <b>Tópicos de Conversa & Testes Sociais:</b> Escolha entre diversos temas profundos (Segredos do Passado, Princípios, Laços de Batalha, Favores, Confidências, Treino, e Reflexões ao Redor da Fogueira durante acampamentos). Testes de perícia (Persuasão, Intuição, Intimidação) usam seus atributos para conquistar saltos imediatos de aprovação.<br><br>' +
 
-              '• 📜 <b>Missões de Companheiro:</b> Em afinidade alta, o aliado confiará sua missão pessoal a você, concedendo bênçãos permanentes e relíquias raras.<br><br>' +
+              '• ◆ <b>Missões de Companheiro:</b> Em afinidade alta, o aliado confiará sua missão pessoal a você, concedendo bênçãos permanentes e relíquias raras.<br><br>' +
 
-              '• 🎁 <b>Presentes da Mochila:</b> Itens que combinam com o gosto do companheiro fortalecem o afeto e rendem lembranças raras de retribuição!'
+              '• ◆ <b>Presentes da Mochila:</b> Itens que combinam com o gosto do companheiro fortalecem o afeto e rendem lembranças raras de retribuição!'
 
       }
 
@@ -146190,7 +146476,7 @@ function _showCompanionRelationshipTutorial(optAllyName, onDone) {
 
         id: 'finish_relationship_tutorial',
 
-        label: '✔ Compreendi a dinâmica do grupo ▸',
+        label: '✓ Compreendi a dinâmica ▸',
 
         cb: function() {
 
@@ -146458,34 +146744,22 @@ function _showAllyGiftDialogue(idx, opts) {
 
         }
 
-        if (typeof fetch === 'function') {
-
-          var token = (typeof _getStoredToken === 'function') ? _getStoredToken() : (localStorage.getItem('token') || '');
-
-          fetch('/api/ally/give-gift', {
-
-            method: 'POST',
-
-            headers: {
-
-              'Content-Type': 'application/json',
-
-              'Authorization': token ? ('Bearer ' + token) : ''
-
-            },
-
-            body: JSON.stringify({
-
-              user_id: (window.CITY_MOCK_PLAYER && window.CITY_MOCK_PLAYER.id) || 1,
-
-              ally_id: m.id || ('adv_' + idx),
-
-              item_name: itemName
-
-            })
-
-          }).catch(function() {});
-
+        m.affinity = Math.max(0, Math.min(100, (m.affinity != null ? m.affinity : oldApr) + delta));
+        if (typeof renderCityGroupPanel === 'function') {
+          try { renderCityGroupPanel(); } catch (_) {}
+        }
+        if (typeof window._postAllyApi === 'function') {
+          window._postAllyApi('/api/ally/give-gift', {
+            ally_id: m.id || ('adv_' + idx),
+            item_name: itemName
+          }).then(function(data) {
+            if (data && data.ok) {
+              if (data.state && Array.isArray(data.state.inventory) && p) {
+                p.inventory = data.state.inventory;
+              }
+              _applyServerAllyProfile(idx, data);
+            }
+          });
         }
 
       },
@@ -148094,7 +148368,7 @@ function renderCityGroupPanel(){
 
       var sm = summons[sIdx];
 
-      var sIco = sm.icon || '💀';
+      var sIco = sm.icon || '◆';
 
       var sName = _hubEsc(sm.name || 'Invocação');
 
@@ -165460,6 +165734,11 @@ function _handleCityDialogueResult(venue, data, p, npc, ctx, choiceId, fromNode)
   if (data && data.allies && typeof _syncPartyWithGroupMembers === 'function') {
 
     try { _syncPartyWithGroupMembers(data.allies); } catch(_){}
+
+  }
+  if (data && (data.allies || (data.stat_changes && data.stat_changes.length)) && typeof _refreshRelations === 'function') {
+
+    try { _refreshRelations(); } catch(_){}
 
   }
 
