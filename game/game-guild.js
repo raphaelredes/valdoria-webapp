@@ -80,7 +80,8 @@ function _gldSpeech(partyCount, partyMax, available, rotationHours) {
     }
   }
   parts.push(' Em que posso ajudar você?');
-  return parts.join('');
+  var _outSpeech = parts.join('');
+  return (typeof window._adaptPlayerGenderText === 'function') ? window._adaptPlayerGenderText(_outSpeech) : _outSpeech;
 }
 
 /* === PADRAO_TAVERNA canonical SVC config (task #33, 2026-05-20) === */
@@ -230,7 +231,7 @@ function renderGuildHub(container, data) {
   if (data.fallen_count > 0) {
     var fallenBox = _gldEl('div', 'gld-fallen-warn');
     fallenBox.style.cssText = 'padding:8px 12px;background:rgba(180,40,40,0.15);border-left:3px solid #b42828;border-radius:4px;color:#e8b08c;font-size:calc(12px * var(--v-font-scale, 1));';
-    fallenBox.textContent = data.fallen_count + ' aliado(s) caído(s) em teu grupo';
+    fallenBox.textContent = data.fallen_count + ' aliado(s) caído(s) no seu grupo';
     body.appendChild(fallenBox);
   }
 
@@ -718,7 +719,7 @@ function renderGuildRecruitList(container, data) {
   var recruits = data.recruits || [];
   if (!recruits.length) {
     var empty = _gldEl('div', 'gld-recruit-empty', data.empty_text
-      || 'Nenhum aventureiro disponível por ora. A lista se renova em algumas horas.');
+      || 'Nenhum aventureiro disponível por ora. A lista se renova no próximo ciclo.');
     body.appendChild(empty);
   } else {
     var grid = _gldEl('div', 'services');

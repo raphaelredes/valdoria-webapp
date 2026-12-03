@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-03T18:17:55Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-03T18:52:49Z - do not edit directly, edit source -->
 
 
 
@@ -34736,7 +34736,7 @@ const EVENTS_POOL = {
 
       'Pequenos ossos de pássaro empilhados de modo cuidadoso sob a pedra — não foi animal, foi mão humana. Alguém faz oferendas ainda hoje, em segredo.',
 
-      'A pedra do altar é fria mesmo no calor do meio-dia. Quando você a toca, sente uma pulsação fraca como de coração distante.',
+      'A pedra do altar é fria mesmo no calor da Tarde. Quando você a toca, sente uma pulsação fraca como de coração distante.',
 
       'Gravado discretamente na lateral, em alfabeto que você não conhece: três palavras. A última delas, mesmo desconhecida, parece uma pergunta dirigida a você.',
 
@@ -35306,7 +35306,7 @@ const EVENTS_POOL = {
 
       'No pasto, ele segura nos braços o corpo de uma ovelha morta como quem segura criança. Você ouve, antes de ver, ele falando baixo para o animal: "Foi rápido, menina. Eu sei. Eu sei." Quando avista você, levanta-se devagar.',
 
-      'Sob o sol forte do meio-dia, o fazendeiro martela uma estaca com mãos que tremem de exaustão. Erra. Acerta o próprio polegar. Não solta um som — só fecha os olhos e respira. Quando os abre, vê você e força um sorriso. — Bom dia, viajante.',
+      'Sob o sol forte da Tarde, o fazendeiro martela uma estaca com mãos que tremem de exaustão. Erra. Acerta o próprio polegar. Não solta um som — só fecha os olhos e respira. Quando os abre, vê você e força um sorriso. — Bom dia, viajante.',
 
       'Uma menina de uns sete anos te chama de longe correndo: — Moço! Moço! Meu pai precisa de ajuda! Ele não dormiu desde ontem! Ela tem sangue de ovelha no avental e olhos de quem não está mais entendendo o mundo.',
 
@@ -36072,7 +36072,7 @@ const EVENTS_POOL = {
 
       '— Vem, viajante, sussurra a brisa quente, e você jura ouvir uma canção tribal vinda das palmeiras distantes. Música real ou febre solar?',
 
-      'Sob seus pés, a sombra desaparece — meio-dia exato. À frente, três imagens sobrepostas: oásis, ruína, deserto vazio. Sua alma escolhe qual ver primeiro.',
+      'Sob seus pés, a sombra encolhe ao mínimo — o sol está exatamente no zênite. À frente, três imagens sobrepostas: oásis, ruína, deserto vazio. Sua alma escolhe qual ver primeiro.',
 
       'Sua boca está tão seca que você sente os dentes na própria gengiva. À frente — promessa líquida. Sua salvação ou sua sentença, e você tem que apostar a vida para descobrir.',
 
@@ -36406,7 +36406,7 @@ const EVENTS_POOL = {
 
       'Uma cria pequena atrás — eles estão defendendo território, não caçando por esporte.',
 
-      'Pelos pelos do flanco do macho-alfa, marcas de chicote: lobo já fugiu de homem com domínio. Ele odeia humanos com memória.',
+      'Nos pelos do flanco do macho-alfa, há marcas de chicote: o lobo já fugiu de um domador e guarda rancor disso.',
 
       'Os mais jovens da alcateia têm os flancos magros — primeiro inverno deles em caça grande. A líder está testando a coragem da nova geração com o seu corpo.',
 
@@ -44928,7 +44928,7 @@ const FIXED_MAPS = {
 
       'Ossos de camelos pontilham áreas perigosas — aviso silencioso pra quem chega.',
 
-      'O sol do meio-dia queima a areia a ponto de derreter botas finas.',
+      'O sol a pino queima a areia a ponto de derreter botas finas.',
 
       'Um falcão do deserto sobrevoa em círculos — presságio para os que sabem ler.',
 
@@ -45494,7 +45494,7 @@ const FIXED_MAPS = {
     cols: 20, rows: 24, seed: 99007, spawnCol: 10, spawnRow: 23,
     music: 'graveyard', danger: 8, required_gear: 'torch',
     boss: {
-      name: 'Azanthor, o Lorde dos Tumulos Gelidos', cr: 8, xp: 3900, sugLvl: 7,
+      name: 'Azanthor, o Lorde dos Túmulos Gélidos', cr: 8, xp: 3900, sugLvl: 7,
       hp: 125, ac: 16, atk: 8,
       multiAttack: 2,
       hasBurstSkill: true,
@@ -45548,8 +45548,8 @@ const FIXED_MAPS = {
       {
         id: 'lich_hall_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Fogueira no Circulo de Sal Consagrado',
-        text: 'Em uma capela subterranea protegida por um circulo de sal milenar gravado no piso de marmore escuro, um braseiro arde com luz pura. O miasma necromantico que assola a cripta nao consegue cruzar a barreira de sal. O calor devolve a sensibilidade aos dedos congelados de sua comitiva.',
+        title: 'Fogueira no Círculo de Sal Consagrado',
+        text: 'Em uma capela subterrânea protegida por um círculo de sal milenar gravado no piso de mármore escuro, um braseiro arde com luz pura. O miasma necromântico que assola a cripta não consegue cruzar a barreira de sal. O calor devolve a sensibilidade aos dedos congelados de sua comitiva.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -45558,12 +45558,12 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce repousa apoiado na pedra fria. O calor das brasas dissipa os calafrios do além-tumulo.'
+              text: 'Você repousa apoiado na pedra fria. O calor das brasas dissipa os calafrios do além-túmulo.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Sob o círculo consagrado, a comitiva mantém vigília atenta e completa o repouso pleno, renovando suas forças e magias.'
@@ -45571,54 +45571,54 @@ const FIXED_MAPS = {
           },
           {
             id: 'camp_companion_banter', label: 'Dialogar com a Comitiva ao Redor do Fogo',
-            desc: 'Reunir os companheiros ao calor das brasas para avaliar a determinacao do grupo',
+            desc: 'Reunir os companheiros ao calor das brasas para avaliar a determinação do grupo',
             outcome_ok: {
               _companion_banter: true,
-              text: 'Voce reune seus aliados para uma conversa acolhedora junto ao fogo sagrado.'
+              text: 'Você reúne seus aliados para uma conversa acolhedora junto ao fogo sagrado.'
             }
           },
           {
             id: 'leave_camp', label: 'Sair do Acampamento',
             outcome_ok: {
-              text: 'Voce empunha suas armas e retoma a marcha pelos corredores funerarios.'
+              text: 'Você empunha suas armas e retoma a marcha pelos corredores funerários.'
             }
           }
         ]
       },
       {
         id: 'lich_hall_skeletal_guards', col: 10, row: 20, _hex: 'K21',
-        title: 'Guarda de Honra dos Sepulcros de Ebano',
-        text: 'Fileiras de sarcofagos de basalto estalam em unissono. Esqueletos com armaduras antigas de aco negro e alabardas enferrujadas erguem-se em formacao disciplinada para barrar o corredor.',
-        flavor: 'Encontro Tatico - Guarda dos Tumulos',
+        title: 'Guarda de Honra dos Sepulcros de Ébano',
+        text: 'Fileiras de sarcófagos de basalto estalam em uníssono. Esqueletos com armaduras antigas de aço negro e alabardas enferrujadas erguem-se em formação disciplinada para barrar o corredor.',
+        flavor: 'Encontro Tático - Guarda dos Túmulos',
         category: 'combat',
         choices: [
           {
-            label: 'Quebrar a formacao sepulcral com carga de impacto (Atletismo)',
+            label: 'Quebrar a formação sepulcral com carga de impacto (Atletismo)',
             skill: 'athletics', dc: 14,
-            desc: 'Forca (Atletismo) CD 14 - arremeter contra a primeira linha de escudos esqueleticos',
+            desc: 'Força (Atletismo) CD 14 - arremeter contra a primeira linha de escudos esqueléticos',
             outcome_ok: {
-              text: 'Sua investida esfacela as falanges frontais! SURPRESA e Vantagem no 1o golpe!',
+              text: 'Sua investida esfacela as falanges frontais! SURPRESA e Vantagem no 1º golpe!',
               xp: 45,
               dungeon_combat: { enemy: 'skeleton_warrior', lookup_name: 'Guerreiro Esqueleto de Ebano', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'As alabardas cruzadas travam seu avanco e os mortos-vivos cercam a comitiva!',
+              text: 'As alabardas cruzadas travam seu avanço e os mortos-vivos cercam a comitiva!',
               xp: 10,
               dungeon_combat: { enemy: 'skeleton_warrior', lookup_name: 'Guerreiro Esqueleto de Ebano', surprise: false }
             }
           },
           {
-            label: 'Conjurar comando de repulsao de mortos-vivos (Clerigo/Paladino)',
+            label: 'Conjurar comando de repulsão de mortos-vivos (Clérigo/Paladino)',
             only_class: ['clerigo', 'paladino'],
             skill: 'religion', dc: 13,
-            desc: 'Sabedoria (Religiao) CD 13 - invocar a gloria sagrada para abalar os mortos',
+            desc: 'Sabedoria (Religião) CD 13 - invocar a glória sagrada para abalar os mortos',
             outcome_ok: {
-              text: 'Um raio de luz ofuscante cega as orbitas dos esqueletos! Os guardas cambaleiam desorientados!',
+              text: 'Um raio de luz ofuscante cega as órbitas dos esqueletos! Os guardas cambaleiam desorientados!',
               xp: 50,
               dungeon_combat: { enemy: 'skeleton_warrior', lookup_name: 'Guerreiro Esqueleto de Ebano', surprise: true }
             },
             outcome_fail: {
-              text: 'A aura necromantica da cripta atenua sua prece, mas o combate se inicia!',
+              text: 'A aura necromântica da cripta atenua sua prece, mas o combate se inicia!',
               xp: 10,
               dungeon_combat: { enemy: 'skeleton_warrior', lookup_name: 'Guerreiro Esqueleto de Ebano', surprise: false }
             }
@@ -45628,21 +45628,21 @@ const FIXED_MAPS = {
       {
         id: 'lich_hall_necrotic_trap', col: 10, row: 16, _hex: 'K17',
         title: 'O Mosaico do Dreno de Vitalidade',
-        text: 'O piso a frente exibe um mosaico de marmore negro esculpido com rostos em pranto. Glifos runicos cintilam em tom violeta palido, prontos para descarregar uma onda de frio mortal sobre quem pisar em falso.',
+        text: 'O piso à frente exibe um mosaico de mármore negro esculpido com rostos em pranto. Glifos rúnicos cintilam em tom violeta pálido, prontos para descarregar uma onda de frio mortal sobre quem pisar em falso.',
         flavor: 'Perigo Necromântico',
         category: 'trap',
         choices: [
           {
-            label: 'Identificar as runas de dreno e desativar o mecanismo (Investigacao/Arcanismo)',
+            label: 'Identificar as runas de dreno e desativar o mecanismo (Investigação/Arcanismo)',
             skill: 'investigation', dc: 14,
-            desc: 'Inteligencia (Investigacao) CD 14 - localizar a pedra-chave que ancora a armadilha magica',
+            desc: 'Inteligência (Investigação) CD 14 - localizar a pedra-chave que ancora a armadilha mágica',
             outcome_ok: {
-              text: 'Com paciencia cirurgica, voce remove a runa de aterramento! O mosaico apaga seu brilho e a passagem fica segura!',
+              text: 'Com paciência cirurgica, você remove a runa de aterramento! O mosaico apaga seu brilho e a passagem fica segura!',
               xp: 40,
               _flag: 'lich_trap_disarmed'
             },
             outcome_fail: {
-              text: 'Uma onda de frio sepulcral atinge a comitiva, drenando energia vital de seus musculos!',
+              text: 'Uma onda de frio sepulcral atinge a comitiva, drenando energia vital de seus músculos!',
               xp: 8,
               hp_loss: 7
             }
@@ -45650,14 +45650,14 @@ const FIXED_MAPS = {
           {
             label: 'Saltar pelos blocos elevados contornando o mosaico (Acrobacia)',
             skill: 'acrobatics', dc: 13,
-            desc: 'Destreza (Acrobacia) CD 13 - saltar entre as muretas laterais sem tocar o chao amaldicoado',
+            desc: 'Destreza (Acrobacia) CD 13 - saltar entre as muretas laterais sem tocar o chão amaldiçoado',
             outcome_ok: {
-              text: 'Voce salta com agilidade felina e aterrissa do outro lado com equilibrio perfeito!',
+              text: 'Você salta com agilidade felina e aterrissa do outro lado com equilibrio perfeito!',
               xp: 35,
               _flag: 'lich_trap_cleared'
             },
             outcome_fail: {
-              text: 'Seu pe roca a beirada de uma runa ativa e um raio de gelo queima sua pele!',
+              text: 'Seu pé roça a beirada de uma runa ativa e um raio de gelo queima sua pele!',
               xp: 8,
               hp_loss: 5
             }
@@ -45666,31 +45666,31 @@ const FIXED_MAPS = {
       },
       {
         id: 'lich_hall_phylactery_puzzle', col: 14, row: 9, _hex: 'O10',
-        title: 'O Altar dos Tres Espelhos Umbraticos',
-        text: 'Tres espelhos de obsidiana polida refletem a camera com sutis distorcoes espectrais. Em um nicho central, repousa uma urna de prata selada com chumbo. Para abri-la sem disparar a maldicao, e preciso desvendar qual espelho revela a verdade.',
-        flavor: 'Enigma Arcano dos Tumulos',
+        title: 'O Altar dos Três Espelhos Umbráticos',
+        text: 'Três espelhos de obsidiana polida refletem a câmara com sutis distorções espectrais. Em um nicho central, repousa uma urna de prata selada com chumbo. Para abri-la sem disparar a maldição, é preciso desvendar qual espelho revela a verdade.',
+        flavor: 'Enigma Arcano dos Túmulos',
         category: 'mystery',
         choices: [
           {
-            label: 'Decifrar a refringencia das almas nos espelhos (Arcanismo)',
+            label: 'Decifrar a refringência das almas nos espelhos (Arcanismo)',
             skill: 'arcana', dc: 14,
-            desc: 'Inteligencia (Arcanismo) CD 14 - distinguir a ilusao da necromancia verdadeira',
+            desc: 'Inteligência (Arcanismo) CD 14 - distinguir a ilusão da necromancia verdadeira',
             outcome_ok: {
-              text: 'Voce gira o espelho central alinhando a luz espectral. O selo de chumbo cede com suavidade, revelando uma gema sagrada e tesouros de prata!',
+              text: 'Você gira o espelho central alinhando a luz espectral. O selo de chumbo cede com suavidade, revelando uma gema sagrada e tesouros de prata!',
               xp: 60,
               reward_gold: 45,
               _flag: 'lich_mirror_solved'
             },
             outcome_fail: {
-              text: 'O reflexo distorcido emite um zumbido psiquico que atordoa sua visao temporariamente!',
+              text: 'O reflexo distorcido emite um zumbido psíquico que atordoa sua visão temporariamente!',
               xp: 10,
               hp_loss: 4
             }
           },
           {
-            label: 'Entoar o salmo de repouso dos sepulcros (Religiao)',
+            label: 'Entoar o salmo de repouso dos sepulcros (Religião)',
             skill: 'religion', dc: 13,
-            desc: 'Sabedoria (Religiao) CD 13 - apaziguar as almas enclausuradas na urna',
+            desc: 'Sabedoria (Religião) CD 13 - apaziguar as almas enclausuradas na urna',
             outcome_ok: {
               text: 'Sua prece aquieta os ecos atormentados. A urna se destrava suavemente, recompensando sua piedade.',
               xp: 50,
@@ -45698,7 +45698,7 @@ const FIXED_MAPS = {
               _flag: 'lich_mirror_blessed'
             },
             outcome_fail: {
-              text: 'Os espiritos sussurram lamentos frios que perturbam sua concentracao.',
+              text: 'Os espíritos sussurram lamentos frios que perturbam sua concentração.',
               xp: 10,
               mp_loss: 4
             }
@@ -45708,16 +45708,16 @@ const FIXED_MAPS = {
       {
         id: 'lich_hall_boss_azanthor', col: 10, row: 3, _hex: 'K4',
         title: 'O Trono dos Ossos Eternos de Azanthor',
-        text: 'No abside da cripta monumental, cercado por colunas de gelo negro e sarcofagos abertos, ergue-se Azanthor. O arquilich veste mantos rasgados de veludo carmesim e empunha um cajado entalhado em marfim de tita. Orbitas de fogo azul fitam a comitiva com desdem milenar enquanto a temperatura cai vertiginosamente.',
+        text: 'No abside da cripta monumental, cercado por colunas de gelo negro e sarcófagos abertos, ergue-se Azanthor. O arquilich veste mantos rasgados de veludo carmesim e empunha um cajado entalhado em marfim de titã. Órbitas de fogo azul fitam a comitiva com desdém milenar enquanto a temperatura cai vertiginosamente.',
         flavor: 'Chefe de Masmorra - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
-            label: 'Resistir a Presenca Aterradora e investir com furia (Constituicao/Sabedoria)',
+            label: 'Resistir à Presença Aterradora e investir com fúria (Constituição/Sabedoria)',
             skill: 'wis', dc: 14,
-            desc: 'Sabedoria CD 14 - manter a mente inabalavel diante da aura de terror do Lich',
+            desc: 'Sabedoria CD 14 - manter a mente inabalável diante da aura de terror do Lich',
             outcome_ok: {
-              text: 'Sua determinacao quebra o calafrio magico! Voce avanca com aco firme surpreendendo o arquilich!',
+              text: 'Sua determinação quebra o calafrio mágico! Você avanca com aço firme surpreendendo o arquilich!',
               xp: 60,
               dungeon_combat: { enemy: 'frost_lich', lookup_name: 'Azanthor, Lorde dos Tumulos', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
@@ -45730,14 +45730,14 @@ const FIXED_MAPS = {
           {
             label: 'Disparar flecha consagrada mirando o amuleto no peito (Destreza)',
             skill: 'dex', dc: 14,
-            desc: 'Destreza CD 14 - tiro de precisao para atingir o foco necromantico de Azanthor',
+            desc: 'Destreza CD 14 - tiro de precisão para atingir o foco necromântico de Azanthor',
             outcome_ok: {
-              text: 'Seu disparo atinge o amuleto em cheio, provocando um claror de faiscas e rompendo sua barreira de gelo!',
+              text: 'Seu disparo atinge o amuleto em cheio, provocando um claror de faíscas e rompendo sua barreira de gelo!',
               xp: 60,
               dungeon_combat: { enemy: 'frost_lich', lookup_name: 'Azanthor, Lorde dos Tumulos', surprise: true, preCombatEffects: ['burst_disabled'] }
             },
             outcome_fail: {
-              text: 'O disparo e desviado por um escudo de vento frio que sibila ao redor do arquilich!',
+              text: 'O disparo é desviado por um escudo de vento frio que sibila ao redor do arquilich!',
               xp: 10,
               dungeon_combat: { enemy: 'frost_lich', lookup_name: 'Azanthor, Lorde dos Tumulos', surprise: false }
             }
@@ -45746,17 +45746,17 @@ const FIXED_MAPS = {
       }
     ],
     edges: [
-      { col: 10, row: 23, targetMap: 'ancient_cemetery', label: 'Sair (Cemiterio Antigo)' }
+      { col: 10, row: 23, targetMap: 'ancient_cemetery', label: 'Sair (Cemitério Antigo)' }
     ]
   },
 
   dragon_lair: {
     id: 'dragon_lair', region: 'valdoria', biome: 'dungeon', is_dungeon: true,
-    name: 'Cova do Dragao',
+    name: 'Cova do Dragão',
     cols: 20, rows: 24, seed: 99008, spawnCol: 10, spawnRow: 23,
     music: 'mountain', danger: 6,
     boss: {
-      name: 'Pyroclast, o Dragao Jovem Vermelho', cr: 6, xp: 2300, sugLvl: 6,
+      name: 'Pyroclast, o Dragão Jovem Vermelho', cr: 6, xp: 2300, sugLvl: 6,
       hp: 110, ac: 17, atk: 8,
       multiAttack: 3,
       hasBurstSkill: true,
@@ -45807,8 +45807,8 @@ const FIXED_MAPS = {
       {
         id: 'dragon_lair_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Refugio da Fenda Termica',
-        text: 'Uma cavidade natural na parede de basalto oferece abrigo do vento violento que sopra pelo desfiladeiro. O calor das rochas vulcanicas aquece o ar e permite um bivaque seguro antes do ninho draconico.',
+        title: 'Refúgio da Fenda Térmica',
+        text: 'Uma cavidade natural na parede de basalto oferece abrigo do vento violento que sopra pelo desfiladeiro. O calor das rochas vulcânicas aquece o ar e permite um bivaque seguro antes do ninho dracônico.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -45817,12 +45817,12 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce descansa as costas na rocha aquecida. O calor dissipa a tensao da marcha montanhosa.'
+              text: 'Você descansa as costas na rocha aquecida. O calor dissipa a tensão da marcha montanhosa.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com sentinelas discretas observando a fumaça, a comitiva descansa plenamente e se prepara para o fogo do dragão.'
@@ -45830,16 +45830,16 @@ const FIXED_MAPS = {
           },
           {
             id: 'camp_companion_banter', label: 'Dialogar com a Comitiva ao Redor do Fogo',
-            desc: 'Reunir os companheiros ao calor das brasas para fortalecer o animo',
+            desc: 'Reunir os companheiros ao calor das brasas para fortalecer o ânimo',
             outcome_ok: {
               _companion_banter: true,
-              text: 'Voce alinha as taticas de combate com a comitiva sob o reflexo das chamas.'
+              text: 'Você alinha as táticas de combate com a comitiva sob o reflexo das chamas.'
             }
           },
           {
             id: 'leave_camp', label: 'Sair do Acampamento',
             outcome_ok: {
-              text: 'Voce retoma a subida em direcao ao aroma denso de enxofre e ouro derretido.'
+              text: 'Você retoma a subida em direção ao aroma denso de enxofre e ouro derretido.'
             }
           }
         ]
@@ -45847,8 +45847,8 @@ const FIXED_MAPS = {
       {
         id: 'dragon_lair_kobold_sentinels', col: 10, row: 20, _hex: 'K21',
         title: 'Sentinelas Kobold Piromantes',
-        text: 'Pequenos humanoides reptilianos armados com lancas curtas e potes de enxofre rastejam entre as rochas, adorando as cinzas do dragao. Seus olhos alaranjados brilham com fanatismo flamejante.',
-        flavor: 'Encontro Tatico - Sentinelas do Dragao',
+        text: 'Pequenos humanoides reptilianos armados com lanças curtas e potes de enxofre rastejam entre as rochas, adorando as cinzas do dragão. Seus olhos alaranjados brilham com fanatismo flamejante.',
+        flavor: 'Encontro Tático - Sentinelas do Dragão',
         category: 'combat',
         choices: [
           {
@@ -45856,12 +45856,12 @@ const FIXED_MAPS = {
             skill: 'stealth', dc: 13,
             desc: 'Destreza (Furtividade) CD 13 - neutralizar os batedores sem alarde',
             outcome_ok: {
-              text: 'Voce surge nas costas dos kobolds antes que possam acender os pavios! SURPRESA!',
+              text: 'Você surge nas costas dos kobolds antes que possam acender os pavios! SURPRESA!',
               xp: 35,
               dungeon_combat: { enemy: 'kobold', lookup_name: 'Kobold Piromante', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'Um kobold derruba um pote de oleo e grita em alerta estridente!',
+              text: 'Um kobold derruba um pote de óleo e grita em alerta estridente!',
               xp: 10,
               dungeon_combat: { enemy: 'kobold', lookup_name: 'Kobold Piromante', surprise: false }
             }
@@ -45871,16 +45871,16 @@ const FIXED_MAPS = {
       {
         id: 'dragon_lair_lava_fissure_trap', col: 10, row: 16, _hex: 'K17',
         title: 'A Fenda de Magma Borbulhante',
-        text: 'Uma ruptura no leito de basalto expoe um rio subterraneo de lava incandescente. Vapores toxicos e labaredas espontaneas tornam a travessia uma prova rigorosa de equilibrio.',
+        text: 'Uma ruptura no leito de basalto expõe um rio subterrâneo de lava incandescente. Vapores tóxicos e labaredas espontâneas tornam a travessia uma prova rigorosa de equilibrio.',
         flavor: 'Perigo Térmico',
         category: 'trap',
         choices: [
           {
             label: 'Saltar pelos blocos firmes de basalto (Acrobacia)',
             skill: 'acrobatics', dc: 13,
-            desc: 'Destreza (Acrobacia) CD 13 - calcular o momento de travessia entre erupcoes de vapor',
+            desc: 'Destreza (Acrobacia) CD 13 - calcular o momento de travessia entre erupções de vapor',
             outcome_ok: {
-              text: 'Com saltos precisos sobre a rocha solida, voce atravessa a fenda sem queimar as botas!',
+              text: 'Com saltos precisos sobre a rocha sólida, você atravessa a fenda sem queimar as botas!',
               xp: 35,
               _flag: 'dragon_fissure_crossed'
             },
@@ -45894,17 +45894,17 @@ const FIXED_MAPS = {
       },
       {
         id: 'dragon_lair_draconic_puzzle', col: 14, row: 9, _hex: 'O10',
-        title: 'O Portao dos Brasoes Draconicos',
-        text: 'Uma arcada monumental esculpida com cabeças de dragoes de pedra exige a combinacao correta de tochas e pressao nas mandibulas de obsidiana para abrir o cofre dos tributos.',
+        title: 'O Portão dos Brasões Dracônicos',
+        text: 'Uma arcada monumental esculpida com cabeças de dragões de pedra exige a combinação correta de tochas e pressão nas mandíbulas de obsidiana para abrir o cofre dos tributos.',
         flavor: 'Enigma Draconico Antigo',
         category: 'mystery',
         choices: [
           {
-            label: 'Interpretar os dialetos draconicos entalhados (Historia/Arcanismo)',
+            label: 'Interpretar os dialetos dracônicos entalhados (História/Arcanismo)',
             skill: 'history', dc: 13,
-            desc: 'Inteligencia (Historia) CD 13 - reconhecer a ordem dos cinco elementos da linhagem dracocromatica',
+            desc: 'Inteligência (História) CD 13 - reconhecer a ordem dos cinco elementos da linhagem dracocromática',
             outcome_ok: {
-              text: 'As mandibulas se encaixam com som estrondoso. Um compartimento secreto revela lingotes de ouro e pedras preciosas!',
+              text: 'As mandíbulas se encaixam com som estrondoso. Um compartimento secreto revela lingotes de ouro e pedras preciosas!',
               xp: 55,
               reward_gold: 40,
               _flag: 'dragon_gate_opened'
@@ -45920,21 +45920,21 @@ const FIXED_MAPS = {
       {
         id: 'dragon_lair_boss_pyroclast', col: 10, row: 3, _hex: 'K4',
         title: 'O Ninho de Ouro e Cinzas de Pyroclast',
-        text: 'No centro de uma cratera cavernosa iluminada pelo brilho de milhares de moedas fundidas e gemas cintilantes, dormita Pyroclast. O dragao jovem vermelho estica as asas coriaceas e ergue o pescoco escamoso, com fumarolas saindo pelas presas afiadas. Seus olhos de rubi fitam a comitiva com ferocidade tirânica.',
+        text: 'No centro de uma cratera cavernosa iluminada pelo brilho de milhares de moedas fundidas e gemas cintilantes, dormita Pyroclast. O dragão jovem vermelho estica as asas coriáceas e ergue o pescoço escamoso, com fumarolas saindo pelas presas afiadas. Seus olhos de rubi fitam a comitiva com ferocidade tirânica.',
         flavor: 'Chefe de Masmorra - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
-            label: 'Manter a compostura diante do sopro e atacar com tudo (Constituicao)',
+            label: 'Manter a compostura diante do sopro e atacar com tudo (Constituição)',
             skill: 'con', dc: 14,
-            desc: 'Constituicao CD 14 - suportar a onda de calor extremo sem perder a postura de combate',
+            desc: 'Constituição CD 14 - suportar a onda de calor extremo sem perder a postura de combate',
             outcome_ok: {
-              text: 'Voce resiste a rajada de cinzas e golpeia antes que o dragao alce voo! SURPRESA!',
+              text: 'Você resiste a rajada de cinzas e golpeia antes que o dragão alce voo! SURPRESA!',
               xp: 60,
               dungeon_combat: { enemy: 'young_dragon', lookup_name: 'Pyroclast, Dragao Jovem Vermelho', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'O calor infernal atordoa seu folego enquanto o dragao ruge e avanca com as garras!',
+              text: 'O calor infernal atordoa seu fôlego enquanto o dragão ruge e avanca com as garras!',
               xp: 10,
               dungeon_combat: { enemy: 'young_dragon', lookup_name: 'Pyroclast, Dragao Jovem Vermelho', surprise: false }
             }
@@ -45943,7 +45943,7 @@ const FIXED_MAPS = {
       }
     ],
     edges: [
-      { col: 10, row: 23, targetMap: 'dragon_pass', label: 'Sair (Passo do Dragao)' }
+      { col: 10, row: 23, targetMap: 'dragon_pass', label: 'Sair (Passo do Dragão)' }
     ]
   },
 
@@ -46004,8 +46004,8 @@ const FIXED_MAPS = {
       {
         id: 'yeti_cave_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Abrigo Termico sob a Abobada de Gelo',
-        text: 'Em uma fenda protegida onde o vento cortante nao alcanca, a comitiva acende um braseiro de pinho seco. O calor dissipa a geada acumulada nas capas de la e devolve o folego para enfrentar a besta do gelo.',
+        title: 'Abrigo Térmico sob a Abóbada de Gelo',
+        text: 'Em uma fenda protegida onde o vento cortante não alcança, a comitiva acende um braseiro de pinho seco. O calor dissipa a geada acumulada nas capas de lã e devolve o fôlego para enfrentar a besta do gelo.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -46014,12 +46014,12 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce descansa envolto nas peles de viagem. O calor do braseiro renova sua energia.'
+              text: 'Você descansa envolto nas peles de viagem. O calor do braseiro renova sua energia.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com vigília atenta aos uivos da nevasca, o grupo completa o repouso pleno e se revigora plenamente.'
@@ -46027,16 +46027,16 @@ const FIXED_MAPS = {
           },
           {
             id: 'camp_companion_banter', label: 'Dialogar com a Comitiva ao Redor do Fogo',
-            desc: 'Reunir os companheiros para afastar a solidao gélida dos ermos',
+            desc: 'Reunir os companheiros para afastar a solidão gélida dos ermos',
             outcome_ok: {
               _companion_banter: true,
-              text: 'Voce compartilha racoes quentes e palavras de encorajamento com os aliados.'
+              text: 'Você compartilha rações quentes e palavras de encorajamento com os aliados.'
             }
           },
           {
             id: 'leave_camp', label: 'Sair do Acampamento',
             outcome_ok: {
-              text: 'Voce apaga a brasa e caminha sobre o assoalho de gelo azulado.'
+              text: 'Você apaga a brasa e caminha sobre o assoalho de gelo azulado.'
             }
           }
         ]
@@ -46044,14 +46044,14 @@ const FIXED_MAPS = {
       {
         id: 'yeti_cave_ice_stalkers', col: 10, row: 20, _hex: 'K21',
         title: 'Rastreadores das Geadas',
-        text: 'Lobos corpulentos de pelagem branca farejam seus rastros entre as estalagmites de gelo, avisando a presenca de invasores com rosnados abafados.',
+        text: 'Lobos corpulentos de pelagem branca farejam seus rastros entre as estalagmites de gelo, avisando a presença de invasores com rosnados abafados.',
         flavor: 'Encontro Tatico - Matilha do Gelo',
         category: 'combat',
         choices: [
           {
-            label: 'Avancar com tochas acesas intimidando os animais (Sobrevivencia)',
+            label: 'Avançar com tochas acesas intimidando os animais (Sobrevivência)',
             skill: 'nature', dc: 12,
-            desc: 'Sabedoria (Natureza/Sobrevivencia) CD 12 - usar o fogo para afugentar a investida',
+            desc: 'Sabedoria (Natureza/Sobrevivência) CD 12 - usar o fogo para afugentar a investida',
             outcome_ok: {
               text: 'O medo ancestral do fogo faz os lobos recuarem desnorteados! SURPRESA!',
               xp: 30,
@@ -46068,16 +46068,16 @@ const FIXED_MAPS = {
       {
         id: 'yeti_cave_avalanche_trap', col: 10, row: 16, _hex: 'K17',
         title: 'A Ponte de Gelo Trincado e Estalactites',
-        text: 'Estalactites gigantescas de gelo pendem da abobada como adagas de cristal. O piso de gelo fino range sob cada passo, ameacando precipitar a comitiva em uma fenda congelada.',
+        text: 'Estalactites gigantescas de gelo pendem da abóbada como adagas de cristal. O piso de gelo fino range sob cada passo, ameaçando precipitar a comitiva em uma fenda congelada.',
         flavor: 'Perigo Glacial',
         category: 'trap',
         choices: [
           {
-            label: 'Sondar a solidez do gelo com o cabo da lanca (Percepcao)',
+            label: 'Sondar a solidez do gelo com o cabo da lança (Percepção)',
             skill: 'perception', dc: 12,
-            desc: 'Sabedoria (Percepcao) CD 12 - identificar os blocos de gelo seguro para pisar',
+            desc: 'Sabedoria (Percepção) CD 12 - identificar os blocos de gelo seguro para pisar',
             outcome_ok: {
-              text: 'Voce encontra a trilha de gelo macico e guia a comitiva sem quebrar uma unica casca!',
+              text: 'Você encontra a trilha de gelo maciço e guia a comitiva sem quebrar uma única casca!',
               xp: 35,
               _flag: 'yeti_bridge_cleared'
             },
@@ -46092,22 +46092,22 @@ const FIXED_MAPS = {
       {
         id: 'yeti_cave_frozen_shrine_puzzle', col: 14, row: 9, _hex: 'O10',
         title: 'O Altar dos Prismas Glaciais',
-        text: 'Um circulo de menires de gelo esculpidos por tribos barbaras ancestrais resguarda um relicario. Para romper a camada de geada sem estragar os pertences, e preciso refratar a luz de tocha atraves dos prismas certos.',
+        text: 'Um círculo de menires de gelo esculpidos por tribos bárbaras ancestrais resguarda um relicário. Para romper a camada de geada sem estragar os pertences, é preciso refratar a luz de tocha através dos prismas certos.',
         flavor: 'Enigma dos Povos do Norte',
         category: 'mystery',
         choices: [
           {
-            label: 'Alinhar os prismas de gelo com a luz (Investigacao/Natureza)',
+            label: 'Alinhar os prismas de gelo com a luz (Investigação/Natureza)',
             skill: 'investigation', dc: 12,
-            desc: 'Inteligencia (Investigacao) CD 12 - focar os feixes no nucleo do altar',
+            desc: 'Inteligência (Investigação) CD 12 - focar os feixes no núcleo do altar',
             outcome_ok: {
-              text: 'O gelo derrete como agua morna! O relicario revela peles nobres e amuletos de ambar!',
+              text: 'O gelo derrete como água morna! O relicário revela peles nobres e amuletos de âmbar!',
               xp: 50,
               reward_gold: 35,
               _flag: 'yeti_shrine_solved'
             },
             outcome_fail: {
-              text: 'A luz quebra em direcao errada e uma rajada de geada atinge suas maos!',
+              text: 'A luz quebra em direção errada e uma rajada de geada atinge suas mãos!',
               xp: 8,
               hp_loss: 4
             }
@@ -46117,21 +46117,21 @@ const FIXED_MAPS = {
       {
         id: 'yeti_cave_boss_yeti', col: 10, row: 3, _hex: 'K4',
         title: 'O Covil do Patriarca Yeti',
-        text: 'Em uma clareira de gelo eterno rodeada de ossadas de mamute, ergue-se o Patriarca Yeti. A fera mítica atinge quase quatro metros de altura, com garras de ferro e uma pelagem alva manchada de sangue. Quando seus olhos gélidos fitam a comitiva, o proprio ar parece congelar em volta de sua respiracao.',
+        text: 'Em uma clareira de gelo eterno rodeada de ossadas de mamute, ergue-se o Patriarca Yeti. A fera mítica atinge quase quatro metros de altura, com garras de ferro e uma pelagem alva manchada de sangue. Quando seus olhos gélidos fitam a comitiva, o proprio ar parece congelar em volta de sua respiração.',
         flavor: 'Chefe de Masmorra - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
-            label: 'Fitar a criatura nos olhos e esquivar do Olhar Gelido (Constituicao)',
+            label: 'Fitar a criatura nos olhos e esquivar do Olhar Gélido (Constituição)',
             skill: 'con', dc: 13,
-            desc: 'Constituicao CD 13 - resistir a paralisia do frio sobrenatural do Yeti',
+            desc: 'Constituição CD 13 - resistir à paralisia do frio sobrenatural do Yeti',
             outcome_ok: {
-              text: 'Seu sangue queima com bravura inabalavel! Voce desvia do golpe da besta e contra-ataca! SURPRESA!',
+              text: 'Seu sangue queima com bravura inabalável! Você desvia do golpe da besta e contra-ataca! SURPRESA!',
               xp: 55,
               dungeon_combat: { enemy: 'yeti', lookup_name: 'Patriarca Yeti', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'O frio sobrenatural paralisa seus musculos por um instante enquanto a besta avanca urrando!',
+              text: 'O frio sobrenatural paralisa seus músculos por um instante enquanto a besta avanca urrando!',
               xp: 10,
               dungeon_combat: { enemy: 'yeti', lookup_name: 'Patriarca Yeti', surprise: false }
             }
@@ -46202,7 +46202,7 @@ const FIXED_MAPS = {
         id: 'troll_lair_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
         title: 'Fogueira na Fumarola Ventilada',
-        text: 'Uma saliencia rochosa ventilada por uma fenda natural dissipa o cheiro fetido da caverna principal. Aqui, o grupo pode montar guarda e descansar em relativa seguranca.',
+        text: 'Uma saliência rochosa ventilada por uma fenda natural dissipa o cheiro fetido da caverna principal. Aqui, o grupo pode montar guarda e descansar em relativa segurança.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -46211,12 +46211,12 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce descansa apoiado na parede de pedra. O calor do fogo alivia a fadiga muscular.'
+              text: 'Você descansa apoiado na parede de pedra. O calor do fogo alivia a fadiga muscular.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'A comitiva descansa plenamente sob vigília armada, pronta para o embate contra o monstro regenerativo.'
@@ -46224,38 +46224,38 @@ const FIXED_MAPS = {
           },
           {
             id: 'camp_companion_banter', label: 'Dialogar com a Comitiva ao Redor do Fogo',
-            desc: 'Reunir os companheiros para planejar o combate com fogo e acido',
+            desc: 'Reunir os companheiros para planejar o combate com fogo e ácido',
             outcome_ok: {
               _companion_banter: true,
-              text: 'Voce lembra a todos que trolls so sucumbem a fogo e acido.'
+              text: 'Você lembra a todos que trolls só sucumbem a fogo e ácido.'
             }
           },
           {
             id: 'leave_camp', label: 'Sair do Acampamento',
             outcome_ok: {
-              text: 'Voce empunha suas armas e prepara tochas acessas para a cova do troll.'
+              text: 'Você empunha suas armas e prepara tochas acesas para a cova do troll.'
             }
           }
         ]
       },
       {
         id: 'troll_lair_scavenger_pack', col: 10, row: 20, _hex: 'K21',
-        title: 'Carnicais Devoradores de Ossos',
-        text: 'Criaturas esqueleticas e famintas reviram os restos de carcaças deixados pelo troll. Ao sentirem o cheiro de carne viva, erguem suas presas babando pus paralisante.',
+        title: 'Carniçais Devoradores de Ossos',
+        text: 'Criaturas esqueléticas e famintas reviram os restos de carcaças deixados pelo troll. Ao sentirem o cheiro de carne viva, erguem suas presas babando pus paralisante.',
         flavor: 'Encontro Tatico - Necrofagos da Cova',
         category: 'combat',
         choices: [
           {
             label: 'Arremeter com espada e escudo antes que avancem (Atletismo)',
             skill: 'athletics', dc: 12,
-            desc: 'Forca (Atletismo) CD 12 - quebrar a formacao dos necrofagos com investida pesada',
+            desc: 'Força (Atletismo) CD 12 - quebrar a formação dos necrófagos com investida pesada',
             outcome_ok: {
-              text: 'Seu escudo esmaga o primeiro carnical! SURPRESA!',
+              text: 'Seu escudo esmaga o primeiro carniçal! SURPRESA!',
               xp: 30,
               dungeon_combat: { enemy: 'ghoul', lookup_name: 'Carnical Faminto', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'Um carnical salta sobre seu braco tentando morder atraves da cota de malha!',
+              text: 'Um carniçal salta sobre seu braço tentando morder através da cota de malha!',
               xp: 10,
               dungeon_combat: { enemy: 'ghoul', lookup_name: 'Carnical Faminto', surprise: false }
             }
@@ -46265,21 +46265,21 @@ const FIXED_MAPS = {
       {
         id: 'troll_lair_pit_trap', col: 10, row: 16, _hex: 'K17',
         title: 'O Fosso de Ossos Afiados e Piche',
-        text: 'Um fosso escavado no chao da galeria esta disfarcado com galhos finos e peles velhas. No fundo, estacas de osso afiadas e uma camada pegajosa de piche aguardam os incautos.',
+        text: 'Um fosso escavado no chão da galeria está disfarçado com galhos finos e peles velhas. No fundo, estacas de osso afiadas e uma camada pegajosa de piche aguardam os incautos.',
         flavor: 'Armadilha Primitiva',
         category: 'trap',
         choices: [
           {
-            label: 'Identificar as bordas do fosso e desarmar a armadilha (Investigacao)',
+            label: 'Identificar as bordas do fosso e desarmar a armadilha (Investigação)',
             skill: 'investigation', dc: 12,
-            desc: 'Inteligencia (Investigacao) CD 12 - perceber as peles frouxas cobrindo o chao',
+            desc: 'Inteligência (Investigação) CD 12 - perceber as peles frouxas cobrindo o chão',
             outcome_ok: {
-              text: 'Voce sinaliza o perigo e remove a cobertura pelas bordas seguras!',
+              text: 'Você sinaliza o perigo e remove a cobertura pelas bordas seguras!',
               xp: 35,
               _flag: 'troll_pit_disarmed'
             },
             outcome_fail: {
-              text: 'O solo cede sob seu pe e voce escorrega para o fosso raspando nas estacas de osso!',
+              text: 'O solo cede sob seu pé e você escorrega para o fosso raspando nas estacas de osso!',
               xp: 8,
               hp_loss: 5
             }
@@ -46315,16 +46315,16 @@ const FIXED_MAPS = {
       {
         id: 'troll_lair_boss_gorgar', col: 10, row: 3, _hex: 'K4',
         title: 'O Trono de Pedra de Gorgar',
-        text: 'Em uma clareira cavernosa empestada pelo fedor de carniça, ergue-se Gorgar. O troll gigante tem pele verrucosa de tom verde-musgo, musculos deformados e olhos injetados de sangue. Suas feridas antigas fecham-se visivelmente diante dos olhos da comitiva enquanto ele ruge empunhando uma clava feita de tronco arrancado.',
+        text: 'Em uma clareira cavernosa empestada pelo fedor de carniça, ergue-se Gorgar. O troll gigante tem pele verrucosa de tom verde-musgo, músculos deformados e olhos injetados de sangue. Suas feridas antigas fecham-se visivelmente diante dos olhos da comitiva enquanto ele ruge empunhando uma clava feita de tronco arrancado.',
         flavor: 'Chefe de Masmorra - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
             label: 'Acender tochas e investir sem recuar contra o monstro (Atletismo)',
             skill: 'athletics', dc: 13,
-            desc: 'Forca (Atletismo) CD 13 - empurrar o troll em direcao ao braseiro para conter sua regeneracao',
+            desc: 'Força (Atletismo) CD 13 - empurrar o troll em direção ao braseiro para conter sua regeneração',
             outcome_ok: {
-              text: 'Voce queima a pele viscosa de Gorgar, desorientando a besta e anulando sua regeneracao inicial! SURPRESA!',
+              text: 'Você queima a pele viscosa de Gorgar, desorientando a besta e anulando sua regeneração inicial! SURPRESA!',
               xp: 55,
               dungeon_combat: { enemy: 'mountain_troll', lookup_name: 'Gorgar, o Troll Carniceiro', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
@@ -46347,11 +46347,11 @@ const FIXED_MAPS = {
 
   sultan_tomb: {
     id: 'sultan_tomb', region: 'valdoria', biome: 'dungeon', is_dungeon: true,
-    name: 'Tumba do Sultao',
+    name: 'Tumba do Sultão',
     cols: 20, rows: 24, seed: 99011, spawnCol: 10, spawnRow: 23,
     music: 'desert', danger: 6, required_gear: 'torch',
     boss: {
-      name: 'Amenhotep, o Lorde Mumia das Dunas', cr: 6, xp: 2300, sugLvl: 6,
+      name: 'Amenhotep, o Lorde Múmia das Dunas', cr: 6, xp: 2300, sugLvl: 6,
       hp: 105, ac: 16, atk: 8,
       multiAttack: 2,
       hasBurstSkill: true,
@@ -46401,8 +46401,8 @@ const FIXED_MAPS = {
       {
         id: 'sultan_tomb_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Fogueira no Atrio dos Pilares Dourados',
-        text: 'Entre colunas de arenito esculpidas com hieroglifos antigos, a comitiva encontra um atrio protegido do vento sufocante do deserto. As brasas no braseiro secam o suor da marcha e iluminam os relevos de chacais vigilantes.',
+        title: 'Fogueira no Átrio dos Pilares Dourados',
+        text: 'Entre colunas de arenito esculpidas com hieróglifos antigos, a comitiva encontra um átrio protegido do vento sufocante do deserto. As brasas no braseiro secam o suor da marcha e iluminam os relevos de chacais vigilantes.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -46411,12 +46411,12 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce bebe agua fresca do cantil e descansa sobre a laje fria. O calor das brasas renova sua disposicao.'
+              text: 'Você bebe água fresca do cantil e descansa sobre a laje fria. O calor das brasas renova sua disposição.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com sentinelas discretas observando as sombras dos obeliscos, a comitiva descansa plenamente.'
@@ -46424,38 +46424,38 @@ const FIXED_MAPS = {
           },
           {
             id: 'camp_companion_banter', label: 'Dialogar com a Comitiva ao Redor do Fogo',
-            desc: 'Reunir os companheiros ao calor das brasas para afastar a tensao das podridoes das tumbas',
+            desc: 'Reunir os companheiros ao calor das brasas para afastar a tensão das podridões das tumbas',
             outcome_ok: {
               _companion_banter: true,
-              text: 'Voce conversa com os companheiros sobre as maldicoes sepulcrais.'
+              text: 'Você conversa com os companheiros sobre as maldições sepulcrais.'
             }
           },
           {
             id: 'leave_camp', label: 'Sair do Acampamento',
             outcome_ok: {
-              text: 'Voce empunha suas armas e retoma o avanco pelos corredores funerarios.'
+              text: 'Você empunha suas armas e retoma o avanço pelos corredores funerários.'
             }
           }
         ]
       },
       {
         id: 'sultan_tomb_scorpion_pack', col: 10, row: 20, _hex: 'K21',
-        title: 'Escorpioes Gigantes do Sarcofago',
-        text: 'Escorpioes de carapaca negra reluzente emergem de fendas na base de um sarcofago quebrado, erguendo ferroes venenosos que gotejam toxina paralisante.',
+        title: 'Escorpiões Gigantes do Sarcófago',
+        text: 'Escorpiões de carapaca negra reluzente emergem de fendas na base de um sarcófago quebrado, erguendo ferrões venenosos que gotejam toxina paralisante.',
         flavor: 'Encontro Tatico - Predadores das Areias',
         category: 'combat',
         choices: [
           {
-            label: 'Manter distancia e quebrar o cerco com golpes precisos (Atletismo)',
+            label: 'Manter distância e quebrar o cerco com golpes precisos (Atletismo)',
             skill: 'athletics', dc: 13,
-            desc: 'Forca (Atletismo) CD 13 - esmagar a carapaca antes que o ferrao alcance a armadura',
+            desc: 'Força (Atletismo) CD 13 - esmagar a carapaca antes que o ferrão alcance a armadura',
             outcome_ok: {
-              text: 'Seu ataque destrói o primeiro escorpiao e desorienta o enxame! SURPRESA!',
+              text: 'Seu ataque destrói o primeiro escorpião e desorienta o enxame! SURPRESA!',
               xp: 40,
               dungeon_combat: { enemy: 'giant_scorpion', lookup_name: 'Escorpiao Gigante das Areias', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'O ferrao acerta de raspao no escudo e o predador avanca com as pincas!',
+              text: 'O ferrão acerta de raspão no escudo e o predador avanca com as pinças!',
               xp: 10,
               dungeon_combat: { enemy: 'giant_scorpion', lookup_name: 'Escorpiao Gigante das Areias', surprise: false }
             }
@@ -46464,22 +46464,22 @@ const FIXED_MAPS = {
       },
       {
         id: 'sultan_tomb_quicksand_trap', col: 10, row: 16, _hex: 'K17',
-        title: 'O Poco de Areia Movedica e Lajes de Papiro',
-        text: 'O piso a frente aparenta ser de mosaicos polidos, mas e na verdade uma camada fina sustentando um fosso profundo de areia movedica voraz.',
+        title: 'O Poço de Areia Movediça e Lajes de Papiro',
+        text: 'O piso à frente aparenta ser de mosaicos polidos, mas é na verdade uma camada fina sustentando um fosso profundo de areia movediça voraz.',
         flavor: 'Armadilha do Deserto',
         category: 'trap',
         choices: [
           {
-            label: 'Sondar as lajes com o bastao de viagem (Investigacao)',
+            label: 'Sondar as lajes com o bastão de viagem (Investigação)',
             skill: 'investigation', dc: 13,
-            desc: 'Inteligencia (Investigacao) CD 13 - mapear o caminho solido pelas bordas de cantaria',
+            desc: 'Inteligência (Investigação) CD 13 - mapear o caminho sólido pelas bordas de cantaria',
             outcome_ok: {
-              text: 'Voce marca a trilha firme e guia a comitiva sem que ninguem caia no fosso!',
+              text: 'Você marca a trilha firme e guia a comitiva sem que ninguém caia no fosso!',
               xp: 35,
               _flag: 'sultan_pit_avoided'
             },
             outcome_fail: {
-              text: 'A laje quebra sob o peso do aventureiro e a areia movedica suga as pernas!',
+              text: 'A laje quebra sob o peso do aventureiro e a areia movediça suga as pernas!',
               xp: 8,
               hp_loss: 6
             }
@@ -46488,23 +46488,23 @@ const FIXED_MAPS = {
       },
       {
         id: 'sultan_tomb_canopic_puzzle', col: 14, row: 9, _hex: 'O10',
-        title: 'O Altar dos Quatro Vasos Canopicos',
-        text: 'Em um nicho de alabastro, quatro vasos canopicos com tampas em formato de falcao, babuino, chacal e humano exigem a sequencia ritual correta para destravar a porta de ouro.',
+        title: 'O Altar dos Quatro Vasos Canópicos',
+        text: 'Em um nicho de alabastro, quatro vasos canópicos com tampas em formato de falcão, babuíno, chacal e humano exigem a sequência ritual correta para destravar a porta de ouro.',
         flavor: 'Enigma dos Antigos Faraos',
         category: 'mystery',
         choices: [
           {
-            label: 'Alinhar os vasos segundo a liturgia dos pontos cardeais (Historia/Religiao)',
+            label: 'Alinhar os vasos segundo a liturgia dos pontos cardeais (História/Religião)',
             skill: 'history', dc: 13,
-            desc: 'Inteligencia (Historia) CD 13 - posicionar os quatro guardioes em suas posicoes canonicas',
+            desc: 'Inteligência (História) CD 13 - posicionar os quatro guardiões em suas posições canônicas',
             outcome_ok: {
-              text: 'As engrenagens de pedra giram com precisao. A porta se abre revelando joias e lingotes de prata!',
+              text: 'As engrenagens de pedra giram com precisão. A porta se abre revelando joias e lingotes de prata!',
               xp: 50,
               reward_gold: 40,
               _flag: 'sultan_canopic_solved'
             },
             outcome_fail: {
-              text: 'Um sopro de poeira sufocante e disparado das aberturas dos vasos!',
+              text: 'Um sopro de poeira sufocante é disparado das aberturas dos vasos!',
               xp: 8,
               hp_loss: 4
             }
@@ -46513,22 +46513,22 @@ const FIXED_MAPS = {
       },
       {
         id: 'sultan_tomb_boss_mummy', col: 10, row: 3, _hex: 'K4',
-        title: 'A Camara Sepulcral de Amenhotep',
-        text: 'No coracao da tumba, rodeado por montanhas de moedas antigas e mascaras mortuarias douradas, ergue-se Amenhotep. O lorde mumia esta envolto em bandagens rituais impregnadas de mirra e betume, segurando um cetro de ferro batido. O odor de especiarias funerarias e podredao milenar congela a respiracao.',
+        title: 'A Câmara Sepulcral de Amenhotep',
+        text: 'No coração da tumba, rodeado por montanhas de moedas antigas e mascaras mortuárias douradas, ergue-se Amenhotep. O lorde múmia está envolto em bandagens rituais impregnadas de mirra e betume, segurando um cetro de ferro batido. O odor de especiarias funerárias e podridão milenar congela a respiração.',
         flavor: 'Chefe de Masmorra - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
-            label: 'Resistir a Maldicao da Mumia e atacar com chamas (Constituicao/Atletismo)',
+            label: 'Resistir à Maldição da Múmia e atacar com chamas (Constituição/Atletismo)',
             skill: 'con', dc: 13,
-            desc: 'Constituicao CD 13 - suportar a aura de podridao e investir com fogo',
+            desc: 'Constituição CD 13 - suportar a aura de podridão e investir com fogo',
             outcome_ok: {
-              text: 'O calor da tocha inflama as bandagens secas do lorde mumia! SURPRESA!',
+              text: 'O calor da tocha inflama as bandagens secas do lorde múmia! SURPRESA!',
               xp: 60,
               dungeon_combat: { enemy: 'sand_mummy', lookup_name: 'Amenhotep, Lorde Mumia', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'O toque gelado do cetro de Amenhotep faz o ar estalar de podridao enquanto a besta avanca!',
+              text: 'O toque gelado do cetro de Amenhotep faz o ar estalar de podridão enquanto a besta avanca!',
               xp: 10,
               dungeon_combat: { enemy: 'sand_mummy', lookup_name: 'Amenhotep, Lorde Mumia', surprise: false }
             }
@@ -46543,7 +46543,7 @@ const FIXED_MAPS = {
 
   black_dragon_crypt: {
     id: 'black_dragon_crypt', region: 'valdoria', biome: 'dungeon', is_dungeon: true,
-    name: 'Cripta do Dragao Negro',
+    name: 'Cripta do Dragão Negro',
     cols: 20, rows: 24, seed: 99012, spawnCol: 10, spawnRow: 23,
     music: 'volcanic', danger: 7, required_gear: 'torch',
     boss: {
@@ -46597,8 +46597,8 @@ const FIXED_MAPS = {
       {
         id: 'black_dragon_crypt_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Refugio da Laje de Basalto Isolada',
-        text: 'Sobre uma plataforma de rocha negra cercada por poças de lama mineral resfriada, o grupo encontra uma clareira seca. O calor das brasas dissipa o cheiro acido de enxofre.',
+        title: 'Refúgio da Laje de Basalto Isolada',
+        text: 'Sobre uma plataforma de rocha negra cercada por poças de lama mineral resfriada, o grupo encontra uma clareira seca. O calor das brasas dissipa o cheiro ácido de enxofre.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -46607,12 +46607,12 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce repousa sobre a rocha lisa, recompondo o folego para a descida ao abismo.'
+              text: 'Você repousa sobre a rocha lisa, recompondo o fôlego para a descida ao abismo.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'A comitiva completa o repouso pleno em vigília contra os vapores tóxicos.'
@@ -46623,13 +46623,13 @@ const FIXED_MAPS = {
             desc: 'Reunir os companheiros ao calor das brasas para planejar o combate contra o veneno e fogo',
             outcome_ok: {
               _companion_banter: true,
-              text: 'Voce alinha as taticas contra os ataques corrosivos da cripta.'
+              text: 'Você alinha as táticas contra os ataques corrosivos da cripta.'
             }
           },
           {
             id: 'leave_camp', label: 'Sair do Acampamento',
             outcome_ok: {
-              text: 'Voce empunha suas armas e retoma o avanco pelas galerias de obsidiana.'
+              text: 'Você empunha suas armas e retoma o avanço pelas galerias de obsidiana.'
             }
           }
         ]
@@ -46637,21 +46637,21 @@ const FIXED_MAPS = {
       {
         id: 'black_dragon_crypt_salamanders', col: 10, row: 20, _hex: 'K21',
         title: 'Salamandras de Fogo da Vanguarda',
-        text: 'Serpentes draconicas incandescentes emergem de poças de lava borbulhante, sibilando enquanto gotejam magma brilhante sobre as pedras.',
+        text: 'Serpentes dracônicas incandescentes emergem de poças de lava borbulhante, sibilando enquanto gotejam magma brilhante sobre as pedras.',
         flavor: 'Encontro Tatico - Elementais de Fogo',
         category: 'combat',
         choices: [
           {
-            label: 'Atacar com lanca longa fora do alcance do calor (Atletismo)',
+            label: 'Atacar com lança longa fora do alcance do calor (Atletismo)',
             skill: 'athletics', dc: 13,
-            desc: 'Forca (Atletismo) CD 13 - perfurar o nucleo da criatura antes que cuspa labaredas',
+            desc: 'Força (Atletismo) CD 13 - perfurar o núcleo da criatura antes que cuspa labaredas',
             outcome_ok: {
-              text: 'Seu golpe atinge em cheio a cabeca da salamandra! SURPRESA!',
+              text: 'Seu golpe atinge em cheio a cabeça da salamandra! SURPRESA!',
               xp: 40,
               dungeon_combat: { enemy: 'fire_salamander', lookup_name: 'Salamandra de Fogo', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'O calor abrasador faz sua lamina fumegar enquanto a criatura ataca!',
+              text: 'O calor abrasador faz sua lâmina fumegar enquanto a criatura ataca!',
               xp: 10,
               dungeon_combat: { enemy: 'fire_salamander', lookup_name: 'Salamandra de Fogo', surprise: false }
             }
@@ -46660,22 +46660,22 @@ const FIXED_MAPS = {
       },
       {
         id: 'black_dragon_crypt_acid_pool_trap', col: 10, row: 16, _hex: 'K17',
-        title: 'A Fenda de Acido Corrosivo e Vapor Negro',
-        text: 'Um abismo estreito verte liquefeito borbulhante de cor esmeralda toxica. O vapor corroe o ferro das armaduras se a travessia nao for veloz.',
+        title: 'A Fenda de Ácido Corrosivo e Vapor Negro',
+        text: 'Um abismo estreito verte líquido borbulhante de cor esmeralda tóxica. O vapor corroe o ferro das armaduras se a travessia não for veloz.',
         flavor: 'Perigo Corrosivo',
         category: 'trap',
         choices: [
           {
-            label: 'Salto acrobatico aproveitando os pilares de obsidiana (Acrobacia)',
+            label: 'Salto acrobático aproveitando os pilares de obsidiana (Acrobacia)',
             skill: 'acrobatics', dc: 13,
-            desc: 'Destreza (Acrobacia) CD 13 - saltar entre os esteios sem tocar a lama acida',
+            desc: 'Destreza (Acrobacia) CD 13 - saltar entre os esteios sem tocar a lama ácida',
             outcome_ok: {
-              text: 'Voce salta com agilidade exemplar e aterrissa em seguranca do outro lado!',
+              text: 'Você salta com agilidade exemplar e aterrissa em segurança do outro lado!',
               xp: 35,
               _flag: 'dragon_crypt_acid_cleared'
             },
             outcome_fail: {
-              text: 'Um espirro de liquido acido atinge sua perna causando queimaduras!',
+              text: 'Um espirro de liquido ácido atinge sua perna causando queimaduras!',
               xp: 8,
               hp_loss: 6
             }
@@ -46684,23 +46684,23 @@ const FIXED_MAPS = {
       },
       {
         id: 'black_dragon_crypt_obsidian_puzzle', col: 14, row: 9, _hex: 'O10',
-        title: 'O Enigma das Runas Draconicas de Ebano',
-        text: 'Um sarcofago de dragao gravado em pedra de obsidiana pura possui cinco placas com garras que precisam ser giradas na ordem dos ventos do submundo.',
+        title: 'O Enigma das Runas Dracônicas de Ébano',
+        text: 'Um sarcófago de dragão gravado em pedra de obsidiana pura possui cinco placas com garras que precisam ser giradas na ordem dos ventos do submundo.',
         flavor: 'Enigma Arcano dos Dragoes',
         category: 'mystery',
         choices: [
           {
-            label: 'Decifrar a formula de pressao das escamas (Arcanismo)',
+            label: 'Decifrar a fórmula de pressão das escamas (Arcanismo)',
             skill: 'arcana', dc: 14,
-            desc: 'Inteligencia (Arcanismo) CD 14 - alinhar a canalizacao magica das runas',
+            desc: 'Inteligência (Arcanismo) CD 14 - alinhar a canalização mágica das runas',
             outcome_ok: {
-              text: 'A tampa de obsidiana desliza revelando um machado de aco negro e gemas de fogo!',
+              text: 'A tampa de obsidiana desliza revelando um machado de aço negro e gemas de fogo!',
               xp: 55,
               reward_gold: 45,
               _flag: 'dragon_crypt_obsidian_solved'
             },
             outcome_fail: {
-              text: 'Um choque eletrico acido estala contra seus dedos!',
+              text: 'Um choque elétrico ácido estala contra seus dedos!',
               xp: 8,
               hp_loss: 4
             }
@@ -46709,22 +46709,22 @@ const FIXED_MAPS = {
       },
       {
         id: 'black_dragon_crypt_boss_vaelok', col: 10, row: 3, _hex: 'K4',
-        title: 'O Ninho de Ossos e Acido de Vaelok',
-        text: 'No coracao da abobada de lava resfriada, cercado por esqueletos de gigantes e tesouros meio-fundidos, ergue-se Vaelok. O wyvern de magma tem asas de couro negro, mandibula que verte lodo venenoso e um ferrao com ponta de agulha pronta para injetar veneno letal.',
+        title: 'O Ninho de Ossos e Ácido de Vaelok',
+        text: 'No coração da abóbada de lava resfriada, cercado por esqueletos de gigantes e tesouros meio-fundidos, ergue-se Vaelok. O wyvern de magma tem asas de couro negro, mandibula que verte lodo venenoso e um ferrão com ponta de agulha pronto para injetar veneno letal.',
         flavor: 'Chefe de Masmorra - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
-            label: 'Aproveitar a brecha de pouso e atacar o ferrao da cauda (Destreza)',
+            label: 'Aproveitar a brecha de pouso e atacar o ferrão da cauda (Destreza)',
             skill: 'dex', dc: 14,
             desc: 'Destreza CD 14 - esquivar do ataque inicial e golpear a cauda com tudo',
             outcome_ok: {
-              text: 'Seu corte desvia o ferrao venenoso, deixando a monstruosidade vulneravel! SURPRESA!',
+              text: 'Seu corte desvia o ferrão venenoso, deixando a monstruosidade vulneravel! SURPRESA!',
               xp: 60,
               dungeon_combat: { enemy: 'wyvern', lookup_name: 'Vaelok, Wyvern de Magma', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'O wyvern bate as asas com violencia, erguendo poeira de cinzas enquanto mergulha!',
+              text: 'O wyvern bate as asas com violência, erguendo poeira de cinzas enquanto mergulha!',
               xp: 10,
               dungeon_combat: { enemy: 'wyvern', lookup_name: 'Vaelok, Wyvern de Magma', surprise: false }
             }
@@ -46743,7 +46743,7 @@ const FIXED_MAPS = {
     cols: 20, rows: 24, seed: 99013, spawnCol: 10, spawnRow: 23,
     music: 'forest', danger: 4,
     boss: {
-      name: 'O Guardiao Runico de Pedra Elfica', cr: 4, xp: 1100, sugLvl: 4,
+      name: 'O Guardião Rúnico de Pedra Élfica', cr: 4, xp: 1100, sugLvl: 4,
       hp: 80, ac: 16, atk: 7,
       multiAttack: 2,
       hasBurstSkill: true,
@@ -46793,8 +46793,8 @@ const FIXED_MAPS = {
       {
         id: 'elf_library_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Fogueira no Patio dos Tomos de Safira',
-        text: 'Entre colunas de marmore branco envoltas em hera prateada, repousa uma camara de leitura com lareira apagada. As brasas no braseiro acendem um calor sereno e acolhedor entre estantes milenares de pergaminhos.',
+        title: 'Fogueira no Pátio dos Tomos de Safira',
+        text: 'Entre colunas de mármore branco envoltas em hera prateada, repousa uma câmara de leitura com lareira apagada. As brasas no braseiro acendem um calor sereno e acolhedor entre estantes milenares de pergaminhos.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -46803,12 +46803,12 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce descansa recostado nas estantes de cedro ancestral, sentindo o poder da sabedoria elfica revigorar a mente.'
+              text: 'Você descansa recostado nas estantes de cedro ancestral, sentindo o poder da sabedoria élfica revigorar a mente.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Sob a paz do santuário arcânico, a comitiva repousa plenamente e renova seus canais mágicos.'
@@ -46819,13 +46819,13 @@ const FIXED_MAPS = {
             desc: 'Reunir os companheiros ao calor das brasas para decifrar manuscritos antigos',
             outcome_ok: {
               _companion_banter: true,
-              text: 'Voce compartilha reflexoes sobre as lendas da floresta primordial com a comitiva.'
+              text: 'Você compartilha reflexões sobre as lendas da floresta primordial com a comitiva.'
             }
           },
           {
             id: 'leave_camp', label: 'Sair do Acampamento',
             outcome_ok: {
-              text: 'Voce empunha suas armas e retoma o avanco pelos corredores de marmore.'
+              text: 'Você empunha suas armas e retoma o avanço pelos corredores de mármore.'
             }
           }
         ]
@@ -46833,21 +46833,21 @@ const FIXED_MAPS = {
       {
         id: 'elf_library_animated_scouts', col: 10, row: 20, _hex: 'K21',
         title: 'Sentinelas Arcanas de Pedra',
-        text: 'Estatuas de marmore de guerreiros elficos ganham vida com estalos de energia cerulea, brandindo alabardas encantadas para defender os tomos sagrados de intrusos.',
+        text: 'Estátuas de mármore de guerreiros élficos ganham vida com estalos de energia cerúlea, brandindo alabardas encantadas para defender os tomos sagrados de intrusos.',
         flavor: 'Encontro Tatico - Constutos Antigos',
         category: 'combat',
         choices: [
           {
             label: 'Desferir golpe de impacto nas juntas de pedra (Atletismo)',
             skill: 'athletics', dc: 13,
-            desc: 'Forca (Atletismo) CD 13 - atingir os pontos de tensao magica dos construtos',
+            desc: 'Força (Atletismo) CD 13 - atingir os pontos de tensão mágica dos construtos',
             outcome_ok: {
-              text: 'Seu golpe racha o mecanismo da primeira estatua antes que erga a lanca! SURPRESA!',
+              text: 'Seu golpe racha o mecanismo da primeira estátua antes que erga a lança! SURPRESA!',
               xp: 35,
               dungeon_combat: { enemy: 'golem_de_pedra', lookup_name: 'Guardiao de Pedra Elfica', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'A alabarda magica apara seu ataque com ressonancia de sino e contra-ataca!',
+              text: 'A alabarda mágica apara seu ataque com ressonancia de sino e contra-ataca!',
               xp: 10,
               dungeon_combat: { enemy: 'golem_de_pedra', lookup_name: 'Guardiao de Pedra Elfica', surprise: false }
             }
@@ -46856,22 +46856,22 @@ const FIXED_MAPS = {
       },
       {
         id: 'elf_library_glyph_trap', col: 10, row: 16, _hex: 'K17',
-        title: 'O Glifo de Ilusao e Paralisia Estelar',
-        text: 'Um mosaico de safiras embutidas no piso projeta uma ilusao de estrelas cadentes que atrai o olhar e ameaca paralisar a mente dos andarilhos.',
+        title: 'O Glifo de Ilusão e Paralisia Estelar',
+        text: 'Um mosaico de safiras embutidas no piso projeta uma ilusão de estrelas cadentes que atrai o olhar e ameaca paralisar a mente dos andarilhos.',
         flavor: 'Armadilha Ilusória',
         category: 'trap',
         choices: [
           {
-            label: 'Dispersar a ilusao com foco mental e contra-encanto (Arcanismo)',
+            label: 'Dispersar a ilusão com foco mental e contra-encanto (Arcanismo)',
             skill: 'arcana', dc: 13,
-            desc: 'Inteligencia (Arcanismo) CD 13 - romper o ciclo da teia ilusoria',
+            desc: 'Inteligência (Arcanismo) CD 13 - romper o ciclo da teia ilusória',
             outcome_ok: {
-              text: 'As luzes se acalmam e o mosaico revela o caminho solido! Travessia limpa!',
+              text: 'As luzes se acalmam e o mosaico revela o caminho sólido! Travessia limpa!',
               xp: 35,
               _flag: 'elf_glyph_disarmed'
             },
             outcome_fail: {
-              text: 'A ilusao faz sua visao girar, causando vertigem dolorosa!',
+              text: 'A ilusão faz sua visão girar, causando vertigem dolorosa!',
               xp: 8,
               hp_loss: 4
             }
@@ -46880,23 +46880,23 @@ const FIXED_MAPS = {
       },
       {
         id: 'elf_library_astrolabe_puzzle', col: 14, row: 9, _hex: 'O10',
-        title: 'O Astrolabio Celestial dos Arquimagos',
-        text: 'Um instrumento astronomico monumental de bronze e prata repousa sobre uma mesa circular. Ajustando as esferas conforme as constelacoes da Primeira Era, um compartimento secreto se abre.',
+        title: 'O Astrolábio Celestial dos Arquimagos',
+        text: 'Um instrumento astronômico monumental de bronze e prata repousa sobre uma mesa circular. Ajustando as esferas conforme as constelações da Primeira Era, um compartimento secreto se abre.',
         flavor: 'Enigma Astrologico Elfico',
         category: 'mystery',
         choices: [
           {
-            label: 'Calcular a posicao das constelacoes ancestrais (Historia/Arcanismo)',
+            label: 'Calcular a posição das constelações ancestrais (História/Arcanismo)',
             skill: 'history', dc: 13,
-            desc: 'Inteligencia (Historia) CD 13 - posicionar os tres aneis celestes na conjuncao correta',
+            desc: 'Inteligência (História) CD 13 - posicionar os três anéis celestes na conjuncao correta',
             outcome_ok: {
-              text: 'O mecanismo clica suavemente. Um pergaminho de feitiço e gemas de safira sao revelados!',
+              text: 'O mecanismo clica suavemente. Um pergaminho de feitiço e gemas de safira são revelados!',
               xp: 50,
               reward_gold: 35,
               _flag: 'elf_astrolabe_solved'
             },
             outcome_fail: {
-              text: 'As engrenagens travam e um estalo de energia magica atinge a mesa!',
+              text: 'As engrenagens travam e um estalo de energia mágica atinge a mesa!',
               xp: 8,
               hp_loss: 4
             }
@@ -46905,22 +46905,22 @@ const FIXED_MAPS = {
       },
       {
         id: 'elf_library_boss_golem', col: 10, row: 3, _hex: 'K4',
-        title: 'O Santuario do Guardiao Supremo da Sabedoria',
-        text: 'No altar central da biblioteca, cercado por tomos protegidos por redomas de vidro puro, desperta o Guardiao Supremo. Um colossal golem de granito branco adornado com filigranas de ouro e olhos de safira ardente empunha uma espada de duas maos com runas de luz viva.',
+        title: 'O Santuário do Guardião Supremo da Sabedoria',
+        text: 'No altar central da biblioteca, cercado por tomos protegidos por redomas de vidro puro, desperta o Guardião Supremo. Um colossal golem de granito branco adornado com filigranas de ouro e olhos de safira ardente empunha uma espada de duas mãos com runas de luz viva.',
         flavor: 'Chefe de Masmorra - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
             label: 'Identificar a runa de comando e atacar o peito do golem (Arcanismo/Atletismo)',
             skill: 'arcana', dc: 13,
-            desc: 'Inteligencia (Arcanismo) CD 13 - atingir a gema central que energiza o construto',
+            desc: 'Inteligência (Arcanismo) CD 13 - atingir a gema central que energiza o construto',
             outcome_ok: {
-              text: 'Seu ataque rompe a barreira magica do golem, desestabilizando sua armadura! SURPRESA!',
+              text: 'Seu ataque rompe a barreira mágica do golem, desestabilizando sua armadura! SURPRESA!',
               xp: 55,
               dungeon_combat: { enemy: 'golem_de_pedra', lookup_name: 'Guardiao Supremo de Pedra', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'A lamina do golem desce com forca esmagadora contra o chao de marmore!',
+              text: 'A lâmina do golem desce com força esmagadora contra o chão de mármore!',
               xp: 10,
               dungeon_combat: { enemy: 'golem_de_pedra', lookup_name: 'Guardiao Supremo de Pedra', surprise: false }
             }
@@ -46929,13 +46929,13 @@ const FIXED_MAPS = {
       }
     ],
     edges: [
-      { col: 10, row: 23, targetMap: 'elven_ruins', label: 'Sair (Ruinas Elficas)' }
+      { col: 10, row: 23, targetMap: 'elven_ruins', label: 'Sair (Ruínas Élficas)' }
     ]
   },
 
   valkrest_citadel: {
     id: 'valkrest_citadel', region: 'valdoria', biome: 'dungeon', is_dungeon: true,
-    name: 'Cidadela em Ruinas de Valkrest',
+    name: 'Cidadela em Ruínas de Valkrest',
     cols: 20, rows: 24, seed: 99015, spawnCol: 10, spawnRow: 23,
     music: 'volcanic', danger: 7, required_gear: 'torch',
     boss: {
@@ -46980,8 +46980,8 @@ const FIXED_MAPS = {
       {
         id: 'valkrest_citadel_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Fogueira no Patio das Maquinas de Guerra',
-        text: 'Entre catapultas despedacadas e escombros de ferro forjado, a comitiva encontra uma arcada abrigada das cinzas sulfurosas. As brasas no braseiro secam o suor e iluminam os estandartes rasgados da guarnicao.',
+        title: 'Fogueira no Pátio das Máquinas de Guerra',
+        text: 'Entre catapultas despedaçadas e escombros de ferro forjado, a comitiva encontra uma arcada abrigada das cinzas sulfurosas. As brasas no braseiro secam o suor e iluminam os estandartes rasgados da guarnicao.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -46990,15 +46990,15 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce come racoes secas e afia a lamina sobre a rocha basáltica. O repouso renova o folego da comitiva.'
+              text: 'Você come rações secas e afia a lâmina sobre a rocha basáltica. O repouso renova o fôlego da comitiva.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
-              text: 'Com sentinelas atentas vigiando as brechas das muralhas, a comitiva descansa profundamente e recupera suas forcas vitais.'
+              text: 'Com sentinelas atentas vigiando as brechas das muralhas, a comitiva descansa profundamente e recupera suas forças vitais.'
             }
           }
         ]
@@ -47006,7 +47006,7 @@ const FIXED_MAPS = {
       {
         id: 'valkrest_citadel_guards', col: 10, row: 9, _hex: 'K10',
         title: 'Baluarte dos Guardas Cinzentos',
-        text: 'Sentinelas com armaduras enegrecidas e alabardas afiadas bloqueiam a passagem principal para o salao do comando. Ao menor movimento, eles erguem os escudos em formacao de cerco!',
+        text: 'Sentinelas com armaduras enegrecidas e alabardas afiadas bloqueiam a passagem principal para o salão do comando. Ao menor movimento, eles erguem os escudos em formação de cerco!',
         flavor: 'Guarda - K10 - Batalha Tática',
         category: 'combat',
         choices: [
@@ -47015,38 +47015,38 @@ const FIXED_MAPS = {
             desc: 'Combate direto contra a patrulha blindada de Valkrest.',
             outcome_ok: {
               dungeon_combat: { enemy: 'veterano', enemy_count: 2, formation: 'pincer' },
-              text: 'O aco ressoa contra as pedras quando os guardas avancam em pinça travando o corredor!'
+              text: 'O aço ressoa contra as pedras quando os guardas avançam em pinça travando o corredor!'
             }
           },
           {
-            id: 'intimidate', label: '[INTIMIDACAO] Exigir passagem pelo nome de Valdoria (Carisma CD 15)',
+            id: 'intimidate', label: '[INTIMIDAÇÃO] Exigir passagem pelo nome de Valdoria (Carisma CD 15)',
             skill: 'cha', dc: 15,
-            desc: 'Sua presenca imponente pode abalar a confianca dos mercenarios.',
+            desc: 'Sua presença imponente pode abalar a confiança dos mercenários.',
             outcome_ok: {
               xp: 140, gold: 80,
-              text: 'Sua voz troveja pelo baluarte. Impressionados pela sua determinacao inabalavel, os sentinelas recuam e liberam a passagem!'
+              text: 'Sua voz troveja pelo baluarte. Impressionados pela sua determinação inabalável, os sentinelas recuam e liberam a passagem!'
             },
             outcome_fail: {
               dungeon_combat: { enemy: 'veterano', enemy_count: 2, formation: 'flank', surprise: true },
-              text: 'Eles zombam de suas palavras e contra-atacam de surpresa flanqueando suas posicoes!'
+              text: 'Eles zombam de suas palavras e contra-atacam de surpresa flanqueando suas posições!'
             }
           }
         ]
       },
       {
         id: 'valkrest_citadel_hazard', col: 8, row: 7, _hex: 'I8',
-        title: 'Fosso de Oleo Grego e Brasas',
-        text: 'Um canal esculpido no piso transborda oleo mineral fervente, com jatos intermitentes de fogo que varrem a passagem de pedra a cada pulsar de ventilacao.',
+        title: 'Fosso de Óleo Grego e Brasas',
+        text: 'Um canal esculpido no piso transborda óleo mineral fervente, com jatos intermitentes de fogo que varrem a passagem de pedra a cada pulsar de ventilação.',
         flavor: 'Perigo das Profundezas · Armadilha de Chamas',
         category: 'hazard',
         choices: [
           {
             id: 'dodge_flames', label: '[SALVAGUARDA] Esquivar-se no instante exato do jato de fogo (Destreza CD 15)',
             skill: 'dex', dc: 15,
-            desc: 'Tempo de reacao perfeito para saltar entre as rajadas ardentes.',
+            desc: 'Tempo de reação perfeito para saltar entre as rajadas ardentes.',
             outcome_ok: {
               xp: 110,
-              text: 'Com reflexos apurados, voce salta no intervalo entre as chamas e aterrissa com seguranca no outro lado.'
+              text: 'Com reflexos apurados, você salta no intervalo entre as chamas e aterrissa com segurança no outro lado.'
             },
             outcome_fail: {
               hp_loss: 8, xp: 40,
@@ -47058,48 +47058,48 @@ const FIXED_MAPS = {
       {
         id: 'valkrest_citadel_relic', col: 12, row: 7, _hex: 'M8',
         title: 'Arsenal Secreto de Valkrest',
-        text: 'Uma camara trancada com pesados ferrolhos de bronze contem suportes de armas adamantinas e arcas com o tesouro da antiga guarnicao da fortaleza.',
-        flavor: 'Reliquia - M8 - Enigma e Tesouro',
+        text: 'Uma câmara trancada com pesados ferrolhos de bronze contém suportes de armas adamantinas e arcas com o tesouro da antiga guarnicao da fortaleza.',
+        flavor: 'Relíquia - M8 - Enigma e Tesouro',
         category: 'discovery',
         choices: [
           {
-            id: 'unlock_armory', label: '[LADINAGEM] Gazetear a tranca ancestral de bronze (Destreza CD 15)',
+            id: 'unlock_armory', label: '[LADINAGEM] Forçar com gazuas a tranca ancestral de bronze (Destreza CD 15)',
             skill: 'dex', dc: 15,
             desc: 'Mecanismo engenhoso de pinos triplos forjado pelos anões da montanha.',
             outcome_ok: {
               gold: 140, xp: 130,
-              text: 'O fecho estala suavemente! No interior da arca, voce descobre pecas de aco estelar e bolsas abarrotadas de moedas de ouro.'
+              text: 'O fecho estala suavemente! No interior da arca, você descobre peças de aço estelar e bolsas abarrotadas de moedas de ouro.'
             },
             outcome_fail: {
               hp_loss: 6, xp: 35,
-              text: 'Uma lamina oculta dispara do mecanismo ao falhar, cortando a palma de sua mão!'
+              text: 'Uma lâmina oculta dispara do mecanismo ao falhar, cortando a palma de sua mão!'
             }
           },
           {
-            id: 'force_door', label: '[ATLETISMO] Arrombar a porta com alavanca de ferro (Forca CD 16)',
+            id: 'force_door', label: '[ATLETISMO] Arrombar a porta com alavanca de ferro (Força CD 16)',
             skill: 'str', dc: 16,
-            desc: 'Forca bruta contra dobradicas desgastadas pelo tempo.',
+            desc: 'Força bruta contra dobradiças desgastadas pelo tempo.',
             outcome_ok: {
               gold: 100, xp: 110,
               text: 'Com um golpe poderoso, a fechadura se parte e o arsenal cede, revelando suas riquezas.'
             },
             outcome_fail: {
               hp_loss: 4, xp: 30,
-              text: 'A madeira solida resiste ao impacto, reverberando o choque em seus musculos e ombros.'
+              text: 'A madeira sólida resiste ao impacto, reverberando o choque em seus músculos e ombros.'
             }
           }
         ]
       },
       {
         id: 'valkrest_citadel_boss', col: 10, row: 3, _hex: 'K4',
-        title: 'Salao do Trono das Cinzas',
-        text: 'No topo da cidadela, sobre um trono esculpido em carvao mineral e ferro, ergue-se o General Ignis. Empunhando uma espada flamejante de duas maos, ele convoca o fogo das muralhas para esmagar os invasores!',
+        title: 'Salão do Trono das Cinzas',
+        text: 'No topo da cidadela, sobre um trono esculpido em carvao mineral e ferro, ergue-se o General Ignis. Empunhando uma espada flamejante de duas mãos, ele convoca o fogo das muralhas para esmagar os invasores!',
         flavor: 'Chefe - K4 - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
             id: 'fight_ignis', label: 'Desafiar o General Ignis em Combate Mortal!',
-            desc: 'Batalha campal decisiva pelo dominio da cidadela vulcânica.',
+            desc: 'Batalha campal decisiva pelo domínio da cidadela vulcânica.',
             outcome_ok: {
               dungeon_combat: {
                 enemy: 'gigante_de_fogo',
@@ -47107,7 +47107,7 @@ const FIXED_MAPS = {
                 enemy_count: 1,
                 formation: 'close_quarters'
               },
-              text: 'O General desce do estrado com passos estrondosos, rugindo ordens de batalha enquanto as chamas envolvem sua lamina!'
+              text: 'O General desce do estrado com passos estrondosos, rugindo ordens de batalha enquanto as chamas envolvem sua lâmina!'
             }
           }
         ]
@@ -47120,7 +47120,7 @@ const FIXED_MAPS = {
     cols: 20, rows: 24, seed: 99016, spawnCol: 10, spawnRow: 23,
     music: 'snow', danger: 7, required_gear: 'torch',
     boss: {
-      name: 'Ymir, o Patriarca do Gelo Titanico', cr: 7, xp: 2900, sugLvl: 7,
+      name: 'Ymir, o Patriarca do Gelo Titânico', cr: 7, xp: 2900, sugLvl: 7,
       hp: 140, ac: 16, atk: 9,
       multiAttack: 2,
       hasBurstSkill: true,
@@ -47171,23 +47171,23 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce bebe caldo quente e descansa enrolado em mantas grossas de pele. A circulacao retoma o calor.'
+              text: 'Você bebe caldo quente e descansa enrolado em mantas grossas de pele. A circulação retoma o calor.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
-              text: 'Protegidos na reentrancia da fenda com vigia dobrada, todos descansam profundamente e recuperam suas forcas.'
+              text: 'Protegidos na reentrância da fenda com vigia dobrada, todos descansam profundamente e recuperam suas forças.'
             }
           }
         ]
       },
       {
         id: 'glacial_rift_guards', col: 10, row: 9, _hex: 'K10',
-        title: 'Sentinelas das Lancas Azuis',
-        text: 'Lobos do Inverno com olhos cristalinos e pelagem coberta por geada vigiam a ponte estreita de gelo. Ao notarem sua presenca, uivam em harmonia gélida e saltam em pinça!',
+        title: 'Sentinelas das Lanças Azuis',
+        text: 'Lobos do Inverno com olhos cristalinos e pelagem coberta por geada vigiam a ponte estreita de gelo. Ao notarem sua presença, uivam em harmonia gélida e saltam em pinça!',
         flavor: 'Guarda - K10 - Emboscada Polar',
         category: 'combat',
         choices: [
@@ -47196,13 +47196,13 @@ const FIXED_MAPS = {
             desc: 'Combate sobre a ponte escorregadia contra os predadores do gelo.',
             outcome_ok: {
               dungeon_combat: { enemy: 'lobo_do_inverno', enemy_count: 2, formation: 'flank' },
-              text: 'As feras avancam em flanqueamento duplo, soltando baforadas de vapor congelante!'
+              text: 'As feras avançam em flanqueamento duplo, soltando baforadas de vapor congelante!'
             }
           },
           {
             id: 'animal_handling', label: '[ADESTRAMENTO] Acalmar as feras com carne seca e postura serena (Sabedoria CD 15)',
             skill: 'wis', dc: 15,
-            desc: 'Compreensao do comportamento da matilha para evitar o confronto mortal.',
+            desc: 'Compreensão do comportamento da matilha para evitar o confronto mortal.',
             outcome_ok: {
               xp: 130, gold: 60,
               text: 'Os lobos farejam a oferenda, acalmam o rosnado e recuam para as fendas, deixando o caminho livre.'
@@ -47217,21 +47217,21 @@ const FIXED_MAPS = {
       {
         id: 'glacial_rift_hazard', col: 8, row: 7, _hex: 'I8',
         title: 'Pingentes de Gelo Negro Cadentes',
-        text: 'Tremores profundos na geleira fazem com que estalagmites macicas de gelo afiado se soltem do teto abobadado, despencando como lancas de cerco sobre a trilha.',
+        text: 'Tremores profundos na geleira fazem com que estalagmites maciças de gelo afiado se soltem do teto abobadado, despencando como lanças de cerco sobre a trilha.',
         flavor: 'Perigo das Profundezas · Desabamento Glacial',
         category: 'hazard',
         choices: [
           {
-            id: 'dodge_icicles', label: '[SALVAGUARDA] Esquivar-se dos projeteis pontiagudos de gelo (Destreza CD 15)',
+            id: 'dodge_icicles', label: '[SALVAGUARDA] Esquivar-se dos projéteis pontiagudos de gelo (Destreza CD 15)',
             skill: 'dex', dc: 15,
-            desc: 'Agilidade de reflexo para evitar ser empalado pelas lancas de gelo.',
+            desc: 'Agilidade de reflexo para evitar ser empalado pelas lanças de gelo.',
             outcome_ok: {
               xp: 110,
-              text: 'Voce rola com maestria sob uma saliência de rocha firme enquanto as lancas de gelo se estilhacam ao seu redor.'
+              text: 'Você rola com maestria sob uma saliência de rocha firme enquanto as lanças de gelo se estilhacam ao seu redor.'
             },
             outcome_fail: {
               hp_loss: 8, xp: 40,
-              text: 'Um bloco pontiagudo de gelo atinge seu ombro em cheio, cortando carne e malha de aco com frio causticante.'
+              text: 'Um bloco pontiagudo de gelo atinge seu ombro em cheio, cortando carne e malha de aço com frio causticante.'
             }
           }
         ]
@@ -47240,7 +47240,7 @@ const FIXED_MAPS = {
         id: 'glacial_rift_relic', col: 12, row: 7, _hex: 'M8',
         title: 'Cofre dos Titãs Nibelungos',
         text: 'Um bloco de gelo milenar e translúcido encerra um sarcófago rúnico talhado com runas primordiais dos gigantes do gelo.',
-        flavor: 'Reliquia - M8 - Tesouro Polar',
+        flavor: 'Relíquia - M8 - Tesouro Polar',
         category: 'discovery',
         choices: [
           {
@@ -47253,34 +47253,34 @@ const FIXED_MAPS = {
             },
             outcome_fail: {
               hp_loss: 6, xp: 35,
-              text: 'O selo rebate o calor com uma explosao de estilhacos gélidos que ferem seu rosto e bracos.'
+              text: 'O selo rebate o calor com uma explosão de estilhaços gélidos que ferem seu rosto e braços.'
             }
           },
           {
             id: 'pick_ice', label: '[SOBREVIVÊNCIA] Escavar com picareta de montanha nos pontos de fratura (Sobrevivência CD 15)',
             skill: 'wis', dc: 15,
-            desc: 'Tecnica precisa de montanhismo para quebrar o gelo sem danificar as relíquias.',
+            desc: 'Técnica precisa de montanhismo para quebrar o gelo sem danificar as relíquias.',
             outcome_ok: {
               gold: 110, xp: 120,
-              text: 'Com golpes cirurgicos nos veios naturais, o bloco cede e revela o cofre de oferendas intacto.'
+              text: 'Com golpes cirúrgicos nos veios naturais, o bloco cede e revela o cofre de oferendas intacto.'
             },
             outcome_fail: {
               hp_loss: 4, xp: 30,
-              text: 'A picareta vibra com violencia contra o gelo negro, causando caimbras e ferindo seus pulsos.'
+              text: 'A picareta vibra com violência contra o gelo negro, causando câimbras e ferindo seus pulsos.'
             }
           }
         ]
       },
       {
         id: 'glacial_rift_boss', col: 10, row: 3, _hex: 'K4',
-        title: 'Santuario do Verme Titanico',
-        text: 'No coracao da fenda colossal, a geleira se abre em uma caverna monumental. Do fundo do permafrost, ergue-se Ymir, o Remorhaz Patriarca, com centenas de pernas afiadas e placas dorsais irradiando vapor escaldante contra o gelo!',
+        title: 'Santuário do Verme Titânico',
+        text: 'No coração da fenda colossal, a geleira se abre em uma caverna monumental. Do fundo do permafrost, ergue-se Ymir, o Remorhaz Patriarca, com centenas de pernas afiadas e placas dorsais irradiando vapor escaldante contra o gelo!',
         flavor: 'Chefe - K4 - Batalha de Vida ou Morte',
         category: 'boss',
         choices: [
           {
             id: 'fight_ymir', label: 'Confrontar o Patriarca Remorhaz em Combate Mortal!',
-            desc: 'Enfrentar a forca devastadora do predador supremo dos abismos gelados.',
+            desc: 'Enfrentar a força devastadora do predador supremo dos abismos gelados.',
             outcome_ok: {
               dungeon_combat: {
                 enemy: 'remorhaz',
@@ -47288,7 +47288,7 @@ const FIXED_MAPS = {
                 enemy_count: 1,
                 formation: 'close_quarters'
               },
-              text: 'O colossal verme ruge emitindo ondas de vapor ardente, estalando suas mandibulas afiadas em um ataque impiedoso!'
+              text: 'O colossal verme ruge emitindo ondas de vapor ardente, estalando suas mandíbulas afiadas em um ataque impiedoso!'
             }
           }
         ]
@@ -47351,8 +47351,8 @@ const FIXED_MAPS = {
       {
         id: 'goblin_warren_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Bivaque na Fenda de Ventilacao',
-        text: 'Uma pequena cavidade na rocha por onde passa ar fresco da superficie oferece um ponto de bivaque protegido dos batedores goblins. As cinzas no chao permitem acender fogo rapido.',
+        title: 'Bivaque na Fenda de Ventilação',
+        text: 'Uma pequena cavidade na rocha por onde passa ar fresco da superfície oferece um ponto de bivaque protegido dos batedores goblins. As cinzas no chão permitem acender fogo rápido.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -47361,12 +47361,12 @@ const FIXED_MAPS = {
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
-              text: 'Voce come racoes e descansa recostado na parede de terra batida.'
+              text: 'Você come rações e descansa recostado na parede de terra batida.'
             }
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nivel de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com vigília armada e tochas veladas, a comitiva descansa plenamente.'
@@ -47374,16 +47374,16 @@ const FIXED_MAPS = {
           },
           {
             id: 'camp_companion_banter', label: 'Dialogar com a Comitiva ao Redor do Fogo',
-            desc: 'Reunir os companheiros para planejar o ataque a toca goblin',
+            desc: 'Reunir os companheiros para planejar o ataque à toca goblin',
             outcome_ok: {
               _companion_banter: true,
-              text: 'Voce ajusta as armas e instrui a comitiva sobre as armadilhas goblins.'
+              text: 'Você ajusta as armas e instrui a comitiva sobre as armadilhas goblins.'
             }
           },
           {
             id: 'leave_camp', label: 'Sair do Acampamento',
             outcome_ok: {
-              text: 'Voce empunha suas armas e retoma o avanco pelos tuneis estreitos.'
+              text: 'Você empunha suas armas e retoma o avanço pelos túneis estreitos.'
             }
           }
         ]
@@ -47391,21 +47391,21 @@ const FIXED_MAPS = {
       {
         id: 'goblin_warren_scouts', col: 10, row: 20, _hex: 'K21',
         title: 'Batedores Goblins com Zarabatanas',
-        text: 'Pequenos goblins de pele verde-oliva escondidos em balcoes de madeira apontam arcos curtos e zarabatanas com dardos embebidos em veneno de aranha.',
+        text: 'Pequenos goblins de pele verde-oliva escondidos em balcões de madeira apontam arcos curtos e zarabatanas com dardos embebidos em veneno de aranha.',
         flavor: 'Encontro Tatico - Batedores da Toca',
         category: 'combat',
         choices: [
           {
-            label: 'Avancar rapido com o escudo erguido (Atletismo)',
+            label: 'Avançar rápido com o escudo erguido (Atletismo)',
             skill: 'athletics', dc: 11,
-            desc: 'Forca (Atletismo) CD 11 - bloquear a salva de flechas e derrubar a plataforma de madeira',
+            desc: 'Força (Atletismo) CD 11 - bloquear a salva de flechas e derrubar a plataforma de madeira',
             outcome_ok: {
-              text: 'Seu impacto quebra os esteios de madeira e lanca os goblins no chao! SURPRESA!',
+              text: 'Seu impacto quebra os esteios de madeira e lança os goblins no chão! SURPRESA!',
               xp: 25,
               dungeon_combat: { enemy: 'goblin_archer', lookup_name: 'Batedor Goblin da Toca', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'Uma flecha atinge o ombro de raspao enquanto os goblins assobiam em alerta!',
+              text: 'Uma flecha atinge o ombro de raspão enquanto os goblins assobiam em alerta!',
               xp: 8,
               dungeon_combat: { enemy: 'goblin_archer', lookup_name: 'Batedor Goblin da Toca', surprise: false }
             }
@@ -47415,21 +47415,21 @@ const FIXED_MAPS = {
       {
         id: 'goblin_warren_tripwire_net', col: 10, row: 16, _hex: 'K17',
         title: 'A Armadilha de Rede com Espinhos de Bambu',
-        text: 'Um fio de tripa esticado na altura do tornozelo esta conectado a uma rede suspensa carregada de pedras afiadas e estacas pontiagudas.',
+        text: 'Um fio de tripa esticado na altura do tornozelo está conectado a uma rede suspensa carregada de pedras afiadas e estacas pontiagudas.',
         flavor: 'Armadilha Goblin · Perigo Físico',
         category: 'trap',
         choices: [
           {
-            label: 'Identificar o fio falso e cortar a corda mestre (Percepcao)',
+            label: 'Identificar o fio falso e cortar a corda mestre (Percepção)',
             skill: 'perception', dc: 11,
-            desc: 'Sabedoria (Percepcao) CD 11 - desarmar a armadilha sem acionar as estacas',
+            desc: 'Sabedoria (Percepção) CD 11 - desarmar a armadilha sem acionar as estacas',
             outcome_ok: {
-              text: 'Voce corta a corda e a rede despenca no vazio com estalo inofensivo!',
+              text: 'Você corta a corda e a rede despenca no vazio com estalo inofensivo!',
               xp: 25,
               _flag: 'goblin_net_disarmed'
             },
             outcome_fail: {
-              text: 'A rede despenca sobre o grupo arranhando bracos e armaduras com espinhos!',
+              text: 'A rede despenca sobre o grupo arranhando braços e armaduras com espinhos!',
               xp: 5,
               hp_loss: 4
             }
@@ -47438,17 +47438,17 @@ const FIXED_MAPS = {
       },
       {
         id: 'goblin_warren_treasure_chest', col: 14, row: 9, _hex: 'O10',
-        title: 'O Bau de Bugigangas Roubadas de Grak',
-        text: 'Um bau de madeira reforçado com aros de ferro enferrujado esta trancado com um cadeado primitivo feito de arame e ossos.',
+        title: 'O Baú de Bugigangas Roubadas de Grak',
+        text: 'Um baú de madeira reforçado com aros de ferro enferrujado está trancado com um cadeado primitivo feito de arame e ossos.',
         flavor: 'Espolio Roubado dos Ermos',
         category: 'mystery',
         choices: [
           {
-            label: 'Forcar o trinco com ferramentas de ladrao ou lâmina fina (Destreza)',
+            label: 'Forçar o trinco com ferramentas de ladrão ou lâmina fina (Destreza)',
             skill: 'dexterity', dc: 11,
             desc: 'Destreza CD 11 - abrir o cadeado sem quebrar a fechadura',
             outcome_ok: {
-              text: 'O cadeado estala e abre! O bau contem moedas de prata, pecas de cobre e uma adaga polida!',
+              text: 'O cadeado estala e abre! O baú contém moedas de prata, peças de cobre e uma adaga polida!',
               xp: 35,
               reward_gold: 25,
               _flag: 'goblin_chest_opened'
@@ -47463,22 +47463,22 @@ const FIXED_MAPS = {
       },
       {
         id: 'goblin_warren_boss_grak', col: 10, row: 3, _hex: 'K4',
-        title: 'O Salao dos Caixotes de Grak',
-        text: 'Sentado em um trono improvisado de barris de cerveja e caixotes saqueados de caravanas, surge Grak. O chefe goblin e atarracado, usa um capacete de ferro amassado com chifres de bode e empunha uma espada larga enferrujada, gritando ordens coléricas em dialeto goblin.',
+        title: 'O Salão dos Caixotes de Grak',
+        text: 'Sentado em um trono improvisado de barris de cerveja e caixotes saqueados de caravanas, surge Grak. O chefe goblin é atarracado, usa um capacete de ferro amassado com chifres de bode e empunha uma espada larga enferrujada, gritando ordens coléricas em dialeto goblin.',
         flavor: 'Chefe de Masmorra - Batalha Decisiva',
         category: 'boss',
         choices: [
           {
             label: 'Intimidar o chefe com um rugido de guerra e atacar direto (Atletismo)',
             skill: 'athletics', dc: 12,
-            desc: 'Forca (Atletismo) CD 12 - saltar sobre os barris e desarmar o chefe goblin',
+            desc: 'Força (Atletismo) CD 12 - saltar sobre os barris e desarmar o chefe goblin',
             outcome_ok: {
               text: 'Sua investida esfacela o trono de barris e faz Grak vacilar aterrorizado! SURPRESA!',
               xp: 45,
               dungeon_combat: { enemy: 'hobgoblin', lookup_name: 'Grak, Chefe dos Goblins', surprise: true, preCombatEffects: ['first_attack_adv'] }
             },
             outcome_fail: {
-              text: 'Grak atira um barril de piche no seu caminho e brande a lamina com furia!',
+              text: 'Grak atira um barril de piche no seu caminho e brande a lâmina com fúria!',
               xp: 8,
               dungeon_combat: { enemy: 'hobgoblin', lookup_name: 'Grak, Chefe dos Goblins', surprise: false }
             }
@@ -103279,25 +103279,25 @@ function updateTopBar() {
 
 const TB_BIOME_INFO = {
 
-  forest:    { ico: '', name: 'Floresta',   desc: 'Carvalhos antigos, samambaias e vida selvagem por toda parte. Visibilidade limitada pela copa.', effects: ['Encontros de animais e bandidos comuns', 'Forragear (Sobrevivência DC 12) revela ervas e cogumelos', 'Movimento mais lento em mata densa', 'Vigília (Percepção) pra detectar emboscadas'] },
+  forest:    { ico: '', name: 'Floresta',   desc: 'Carvalhos antigos, samambaias e vida selvagem por toda parte. Visibilidade limitada pela copa.', effects: ['Encontros de animais e bandidos comuns', 'Forragear (Sobrevivência CD 12) revela ervas e cogumelos', 'Movimento mais lento em mata densa', 'Vigília (Percepção) pra detectar emboscadas'] },
 
-  plains:    { ico: '', name: 'Planície',   desc: 'Campos abertos sob o céu, com trilhas suaves e fazendas dispersas.', effects: ['Visibilidade ampla — vê POIs distantes', 'Encontros aleatórios menos frequentes', 'Forragear oferece grãos e frutas (DC 10)', 'Sem cobertura — fugir de combate é mais difícil'] },
+  plains:    { ico: '', name: 'Planície',   desc: 'Campos abertos sob o céu, com trilhas suaves e fazendas dispersas.', effects: ['Visibilidade ampla — vê POIs distantes', 'Encontros aleatórios menos frequentes', 'Forragear oferece grãos e frutas (CD 10)', 'Sem cobertura — fugir de combate é mais difícil'] },
 
-  desert:    { ico: '', name: 'Deserto',    desc: 'Dunas escaldantes de dia, gélidas de noite. Água é vida.', effects: ['Exaustão (CON DC 12) a cada poucos passos sob o sol', 'Forragear (Sobrevivência DC 16) é raríssimo', 'Tempestades de areia reduzem visibilidade ao mínimo', 'Encontros: bandidos e criaturas adaptadas'] },
+  desert:    { ico: '', name: 'Deserto',    desc: 'Dunas escaldantes de dia, gélidas de noite. Água é vida.', effects: ['Exaustão (CON CD 12) a cada poucos passos sob o sol', 'Forragear (Sobrevivência CD 16) é raríssimo', 'Tempestades de areia reduzem visibilidade ao mínimo', 'Encontros: bandidos e criaturas adaptadas'] },
 
-  cave:      { ico: '', name: 'Caverna',    desc: 'Túneis úmidos onde a luz não alcança. Cuidado com o que espreita.', effects: ['Escuridão total — Tocha/Luz obrigatória', 'Encontros de criaturas das profundezas (CR maior)', 'Quedas e armadilhas frequentes (DEX saves)', 'Eco delata sua presença'] },
+  cave:      { ico: '', name: 'Caverna',    desc: 'Túneis úmidos onde a luz não alcança. Cuidado com o que espreita.', effects: ['Escuridão total — Tocha/Luz obrigatória', 'Encontros de criaturas das profundezas (CR maior)', 'Quedas e armadilhas frequentes (testes de DES)', 'Eco delata sua presença'] },
 
   dungeon:   { ico: '◆', name: 'Masmorra',   desc: 'Estrutura fortificada e confinada. Paredes de rocha, estacas e sentinelas em alerta.', effects: ['Sem céu aberto — intempéries externas não afetam o interior', 'Visibilidade restrita ao alcance de tochas e magias de luz', 'Encontros hostis e sentinelas em posições defensivas', 'Descanso longo limitado a locais seguros (fogueira central)'] },
 
-  mountain:  { ico: '', name: 'Montanha',  desc: 'Picos rochosos e penhascos. O ar fica rarefeito.', effects: ['Terreno difícil — movimento custa o dobro', 'Quedas perigosas (DEX DC 14)', 'Encontros: trolls, ogros, águias', 'Frio noturno (CON saves)'] },
+  mountain:  { ico: '', name: 'Montanha',  desc: 'Picos rochosos e penhascos. O ar fica rarefeito.', effects: ['Terreno difícil — movimento custa o dobro', 'Quedas perigosas (DES CD 14)', 'Encontros: trolls, ogros, águias', 'Frio noturno (testes de CON)'] },
 
-  swamp:     { ico: '', name: 'Pântano',    desc: 'Atoleiros e mangues onde a névoa nunca dissipa. O chão te puxa.', effects: ['Movimento severamente lento', 'Doenças (CON DC 13) ao beber água parada', 'Visibilidade reduzida pela névoa', 'Encontros: aranhas gigantes, trolls, ghouls'] },
+  swamp:     { ico: '', name: 'Pântano',    desc: 'Atoleiros e mangues onde a névoa nunca dissipa. O chão te puxa.', effects: ['Movimento severamente lento', 'Doenças (CON CD 13) ao beber água parada', 'Visibilidade reduzida pela névoa', 'Encontros: aranhas gigantes, trolls, ghouls'] },
 
-  graveyard: { ico: '', name: 'Cemitério',  desc: 'Lápides musgosas onde o véu entre mundos é fino.', effects: ['Encontros mortos-vivos frequentes', 'Saves de Sabedoria contra horror (DC 12)', 'Profanar tumbas tem consequências', 'Mais perigoso à noite'] },
+  graveyard: { ico: '', name: 'Cemitério',  desc: 'Lápides musgosas onde o véu entre mundos é fino.', effects: ['Encontros mortos-vivos frequentes', 'Salvaguardas de Sabedoria contra horror (CD 12)', 'Profanar tumbas tem consequências', 'Mais perigoso à noite'] },
 
-  snow:      { ico: '', name: 'Neve',       desc: 'Gelo e nevascas que nunca acabam. Cada passo conta.', effects: ['Exaustão por frio (CON DC 13) a cada hora', 'Movimento lento na neve profunda', 'Forragear quase impossível (DC 18)', 'Lobos atrozes e ursos polares'] },
+  snow:      { ico: '', name: 'Neve',       desc: 'Gelo e nevascas que nunca acabam. Cada passo conta.', effects: ['Exaustão por frio (CON CD 13) por ciclo de marcha', 'Movimento lento na neve profunda', 'Forragear quase impossível (CD 18)', 'Lobos atrozes e ursos polares'] },
 
-  volcanic:  { ico: '', name: 'Vulcânico',  desc: 'Cinzas no ar, lava no solo. Tudo aqui quer te queimar.', effects: ['Dano de fogo periódico', 'Visibilidade reduzida por fumaça', 'Hazards de magma (DEX DC 14)', 'Encontros: salamandras, dragões menores'] },
+  volcanic:  { ico: '', name: 'Vulcânico',  desc: 'Cinzas no ar, lava no solo. Tudo aqui quer te queimar.', effects: ['Dano de fogo periódico', 'Visibilidade reduzida por fumaça', 'Perigos de magma (DES CD 14)', 'Encontros: salamandras, dragões menores'] },
 
 };
 
@@ -103305,11 +103305,11 @@ const TB_WEATHER_INFO = {
 
   s: { ico: '', name: 'Limpo',      desc: 'Céu aberto, ventos calmos. Condições ideais.', effects: ['Visibilidade total no mapa', 'Sem penalidades de movimento', 'Cura de descanso é eficiente'] },
 
-  r: { ico: '', name: 'Chuva',      desc: 'Pingos persistentes encharcam o caminho.', effects: ['Visibilidade reduzida pra POIs distantes', 'Movimento -1 (terreno escorregadio)', 'Fogueira difícil de acender (Sobrevivência DC 13)', 'Rastros são mais fáceis de seguir'] },
+  r: { ico: '', name: 'Chuva',      desc: 'Pingos persistentes encharcam o caminho.', effects: ['Visibilidade reduzida pra POIs distantes', 'Movimento -1 (terreno escorregadio)', 'Fogueira difícil de acender (Sobrevivência CD 13)', 'Rastros são mais fáceis de seguir'] },
 
   f: { ico: '', name: 'Névoa',      desc: 'Branco leitoso engole tudo a poucos metros.', effects: ['Visibilidade severamente reduzida (1-2 hexes)', 'Inimigos podem te surpreender (Percepção desvantagem)', 'Forragear mais difícil (sem ver longe)', 'Lugares secretos podem se revelar'] },
 
-  t: { ico: '', name: 'Tempestade', desc: 'Trovões e raios. A natureza te avisa: pare.', effects: ['Movimento muito lento', 'Risco de raio (DEX DC 15) em áreas abertas', 'Visibilidade quase nula', 'Encontros aleatórios reduzidos (criaturas se escondem)'] },
+  t: { ico: '', name: 'Tempestade', desc: 'Trovões e raios. A natureza te avisa: pare.', effects: ['Movimento muito lento', 'Risco de raio (DES CD 15) em áreas abertas', 'Visibilidade quase nula', 'Encontros aleatórios reduzidos (criaturas se escondem)'] },
 
   snow:      { ico: '◆', name: 'Neve / Nevasca', desc: 'Frio congelante e rajadas brancas cortam o horizonte.', effects: ['Visibilidade reduzida a 1 hex sob nevasca', 'Terreno escorregadio e passos lentos', 'Risco de exaustão por frio sem abrigo ou agasalho (CD 10)', 'Rastreamento na neve fresca facilitado'] },
 
@@ -103321,11 +103321,11 @@ const TB_WEATHER_INFO = {
 
 const TB_PHASE_INFO = {
 
-  day:     { ico: '',  name: 'Dia',        desc: 'O sol no zênite ilumina tudo. Aventureiros estão em vantagem.', effects: ['Visibilidade total', 'Encontros mortos-vivos raros', 'NPCs amigáveis estão ativos (Persuasão DC normal)', 'Fácil descansar com segurança'] },
+  day:     { ico: '',  name: 'Dia',        desc: 'O sol no zênite ilumina tudo. Aventureiros estão em vantagem.', effects: ['Visibilidade total', 'Encontros mortos-vivos raros', 'NPCs amigáveis estão ativos (Persuasão CD padrão)', 'Fácil descansar com segurança'] },
 
   dusk:    { ico: '', name: 'Entardecer',  desc: 'O sol declina, lançando sombras longas. A transição.', effects: ['Visibilidade começa a cair', 'Encontros aumentam ligeiramente', 'Hora de buscar abrigo', 'Mortos-vivos começam a despertar'] },
 
-  night:   { ico: '', name: 'Noite',       desc: 'A escuridão domina. Caçadores noturnos estão à solta.', effects: ['Visibilidade muito reduzida (sem Tocha/Luz)', 'Encontros mortos-vivos e predadores frequentes', 'Saves de Sabedoria contra medo (DC 12)', 'Descanso requer vigília'] },
+  night:   { ico: '', name: 'Noite',       desc: 'A escuridão domina. Caçadores noturnos estão à solta.', effects: ['Visibilidade muito reduzida (sem Tocha/Luz)', 'Encontros mortos-vivos e predadores frequentes', 'Salvaguardas de Sabedoria contra medo (CD 12)', 'Descanso requer vigília'] },
 
   dawn:    { ico: '', name: 'Aurora',      desc: 'O primeiro raio dourado. Esperança renova.', effects: ['Visibilidade volta gradualmente', 'Mortos-vivos recuam', 'Bônus pra cura matinal (+1d4 HP)', 'NPCs camponeses começam o dia'] },
 
@@ -103337,7 +103337,7 @@ const TB_DANGER_INFO = {
 
   ico: '◆', name: 'Nível de Perigo',
 
-  desc: 'Mede o risco geral deste mapa: monstros, hazards, encontros aleatórios e DC dos testes.',
+  desc: 'Mede o risco geral deste mapa: monstros, perigos naturais, encontros aleatórios e CD dos testes.',
 
   effects: [
 

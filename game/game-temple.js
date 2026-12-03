@@ -93,7 +93,7 @@ var SERVICE_DIALOGUES_TEMPLE = {
       { id: 'h_mass',  label: 'Cura em Massa · 5º círculo · 80V · 3d8+4 (6 alvos)', cb: 'heal-confirm', backend_cb: 'temple_pay_mass_cure',
         resultNarration: 'Irmã Elara ergue ambas as mãos. Uma onda dourada se expande do altar — atinge todos os feridos ao alcance.',
         resultText: '"Magia de quinto círculo, dom dos Quatro." <i>(voz firme em ritual)</i> <b>+3d8+4 HP em até 6 alvos.</b> "Sejam todos restaurados — corpo, espírito, e o juramento que os trouxe aqui."' },
-      { id: 'h_pray',  label: 'Tentar prece pessoal · Religião DC 14', check: { skill: 'religion', dc: 14 },
+      { id: 'h_pray',  label: 'Tentar prece pessoal · Religião CD 14', check: { skill: 'religion', dc: 14 },
         resultNarration: 'Você se ajoelha diante do altar. As velas oscilam — e por um instante a luz dos vitrais pousa sobre seus ombros como um manto.',
         resultText: '"Os Quatro ouviram." <i>(Elara inclina a cabeça, sem surpresa)</i> "Eles não respondem em palavras — respondem em caminhos. Mantenha os olhos abertos na próxima encruzilhada, irmão."',
         resultNarrationFail: 'As palavras da prece saem truncadas, fora de ordem. As velas queimam, indiferentes.',
@@ -355,7 +355,8 @@ function _tmpBuildNpcRow(data) {
   name.textContent = 'Padre Brevon';
   info.appendChild(name);
   var quote = vCity.el('div', 'quote');
-  quote.textContent = '"Bem-vindo ao Santuário dos Quatro, irmão."';
+  var _rawQuote = '"Bem-vindo ao Santuário dos Quatro, irmão."';
+  quote.textContent = (typeof window._adaptPlayerGenderText === 'function') ? window._adaptPlayerGenderText(_rawQuote) : _rawQuote;
   info.appendChild(quote);
   row.appendChild(info);
 

@@ -94,7 +94,7 @@ var SERVICE_DIALOGUES_BANK = {
       { id: 'd_1000', label: 'Depositar 1000 V · taxa 5V', cb: 'deposit-confirm', backend_cb: 'bank_deposit_gold_1000', renownDelta: +3,
         resultNarration: 'Aldwin sai detrás do balcão pessoalmente. Olha para você com profundo respeito. Dois guardas escoltam o cofre interno.',
         resultText: '"Mil Valdoritas. Cinco de taxa. <i>(ajeita os óculos)</i> Você entra agora pro registro dos clientes principais da Casa de Tholram." <b>+3 Renome. Acesso a investimentos premium liberado.</b>' },
-      { id: 'd_persuade', label: '"Sem taxas, Aldwin?" · Persuasão DC 16', check: { skill: 'persuasion', dc: 16 },
+      { id: 'd_persuade', label: '"Sem taxas, Aldwin?" · Persuasão CD 16', check: { skill: 'persuasion', dc: 16 },
         resultNarration: 'Aldwin ergue uma sobrancelha, surpreso com o argumento. <i>(pousa a pena e cruza os dedos sobre o livro-razão)</i>',
         resultText: '"Pois bem... a Casa abre exceção desta vez. Sem taxa neste depósito — cortesia a um cliente de boa lábia." <i>(carimba o lacre com meio sorriso)</i> "Mas não comente com os outros. A balança de Tholram não costuma pesar a favor de ninguém."',
         resultNarrationFail: 'Aldwin nem ergue os olhos do livro-razão. <i>(continua anotando com caligrafia precisa)</i>',
@@ -125,7 +125,7 @@ var SERVICE_DIALOGUES_BANK = {
       { id: 'w_max',  label: 'Retirar saldo total · taxa 2%', cb: 'withdraw-confirm', backend_cb: 'bank_withdraw_gold_all', renownDelta: 0,
         resultNarration: 'Aldwin pausa um momento. <i>(olha por cima dos óculos meia-lua)</i> Fechar conta é decisão séria.',
         resultText: '"Saldo total, descontados dois por cento. <i>(empurra a bolsa cheia)</i> A conta fica suspensa por seis meses — se voltar antes, retomamos sem taxa de reabertura. Boa jornada, viajante."' },
-      { id: 'w_persuade', label: '"Taxa menor pra cliente fiel?" · Persuasão DC 15', check: { skill: 'persuasion', dc: 15 },
+      { id: 'w_persuade', label: '"Taxa menor pra cliente fiel?" · Persuasão CD 15', check: { skill: 'persuasion', dc: 15 },
         resultNarration: 'Aldwin considera por um momento, olhando para você com atenção na balança. <i>(assente devagar)</i>',
         resultText: '"Fidelidade tem seu valor, admito. Reduzo a taxa à metade desta retirada — um por cento, não dois." <i>(corrige o lance no livro)</i> "A Casa de Tholram lembra de quem volta. Que volte mais vezes."',
         resultNarrationFail: 'Aldwin pousa o carimbo e olha por cima dos óculos meia-lua. <i>(paciente, mas firme)</i>',
@@ -155,7 +155,7 @@ var SERVICE_DIALOGUES_BANK = {
       // sessão #76 FIX: choices de dado precisam de resultNarration/resultText —
       // senão svc-interactions.js fecha o encounter ao clicar "Continuar" (bug
       // reportado: rolagem → Continuar → sai do diálogo sem mostrar nada).
-      { id: 'l_insight', label: '"Quais os termos exatos?" · Intuição DC 13', check: { skill: 'insight', dc: 13 },
+      { id: 'l_insight', label: '"Quais os termos exatos?" · Intuição CD 13', check: { skill: 'insight', dc: 13 },
         resultNarration: 'Você observa os olhos de Aldwin enquanto ele fala — e percebe que ele não esconde nada. Cada cláusula está exatamente como dita.',
         resultText: '"Dez por cento ao mês, juros simples — nunca compostos. Atraso cobra vinte por cento de multa sobre o saldo. Na terceira falta, o brasão da Casa vai à sua porta com dois guardas e um oficial do Conde." <i>(bate o indicador no contrato)</i> "Está tudo aqui. Leia antes de assinar — eu insisto."',
         resultNarrationFail: 'Aldwin recosta-se e fecha o monóculo. <i>(o olhar fica ilegível)</i>',
@@ -181,7 +181,7 @@ var SERVICE_DIALOGUES_BANK = {
       { id: 's_year',  label: 'Guardar 1 ano · 200V (Honored+)', cb: 'store-confirm', renownDelta: +3,
         resultNarration: 'Aldwin curva-se levemente. Conduz você à câmara dos cofres principais, no andar de cima. Quatro guardas postados.',
         resultText: '"Trezentos e sessenta dias, duzentas Valdoritas. <i>(seleciona o cofre nobre)</i> A Casa de Tholram garante a salvaguarda. Quem deposita por um ano, recebe o anel auxiliar para acesso de emergência." <b>Item armazenado no Cofre Real. +3 Renome.</b>' },
-      { id: 's_persuade', label: '"Sou cliente antigo, dispense a primeira semana" · Persuasão DC 16', check: { skill: 'persuasion', dc: 16 },
+      { id: 's_persuade', label: '"Sou cliente antigo, dispense a primeira semana" · Persuasão CD 16', check: { skill: 'persuasion', dc: 16 },
         resultNarration: 'Aldwin ergue o monóculo e percorre o livro-razão até encontrar seu nome. O dedo para sobre uma coluna de depósitos antigos.',
         resultText: '"De fato, seu nome consta destas páginas há tempo. <i>(anota uma marca discreta ao lado do seu nome)</i> A Casa lembrará desta lealdade quando os prazos apertarem. Cortesia que vira regra deixa de ser cortesia — mas fidelidade tem peso no meu livro."',
         resultNarrationFail: 'O monóculo desce devagar. Aldwin tamborila uma única vez no balcão — o som seco de quem já ouviu esse pedido mil vezes.',
@@ -208,7 +208,7 @@ var SERVICE_DIALOGUES_BANK = {
       { id: 'r_all',    label: 'Esvaziar cofre · 2% do valor total', cb: 'retrieve-confirm', renownDelta: 0,
         resultNarration: 'Aldwin escolta você pessoalmente à câmara dos cofres. Dois guardas testemunham.',
         resultText: '"Cofre esvaziado, dois por cento do valor total como taxa final. <i>(sela o cofre vazio)</i> A Casa de Tholram lembrará desta data. Você fica livre para reabrir conta nova quando quiser." <b>Cofre desocupado.</b>' },
-      { id: 'r_insight', label: '"Você confere por dentro também?" · Intuição DC 12', check: { skill: 'insight', dc: 12 },
+      { id: 'r_insight', label: '"Você confere por dentro também?" · Intuição CD 12', check: { skill: 'insight', dc: 12 },
         resultNarration: 'Você observa as mãos de Aldwin enquanto ele destrava o cofre — três giros, uma pausa, um quarto giro que ele não anuncia. Nada escapa ao seu olhar.',
         resultText: '"Olho clínico, amigo. <i>(inclina o cofre para a luz)</i> Selo interno, forro intacto, nenhum dedo além dos meus. A Casa confere duas vezes para que o cliente não precise conferir nenhuma."',
         resultNarrationFail: 'Aldwin move as mãos rápido demais — entre um giro e outro, você perde o fio do que ele fez.',
@@ -230,11 +230,11 @@ var SERVICE_DIALOGUES_BANK = {
         resultText: '"Cem Valdoritas em Conservador, cinco por cento ao mês — pago em moeda viva, no primeiro de cada mês. <i>(arquiva o contrato)</i> Sem risco. Sem promessas de riqueza. Apenas certeza." <b>+5V/mês em renda passiva. +1 Renome.</b>' },
       { id: 'i_med',  label: 'Médio · 500V × 10% (caravana)', cb: 'invest-confirm', renownDelta: +2,
         resultNarration: 'Aldwin chama um banqueiro júnior pra preparar o contrato Médio — caravana de comércio Sul-Vale. <i>(seleciona pergaminho específico)</i>',
-        resultText: '"Quinhentas Valdoritas, dez por cento ao mês — atrelado à caravana de Marin Albert. <i>(assina junto)</i> Há risco de atraso ou perda parcial. Cinquenta Valdoritas mensais quando tudo corre bem." <b>+50V/mês expected. +2 Renome.</b>' },
+        resultText: '"Quinhentas Valdoritas, dez por cento ao mês — atrelado à caravana de Marin Albert. <i>(assina junto)</i> Há risco de atraso ou perda parcial. Cinquenta Valdoritas mensais quando tudo corre bem." <b>+50V/mês esperados. +2 Renome.</b>' },
       { id: 'i_high', label: 'Alto · 1000V × 20% (risco real)', cb: 'invest-confirm', renownDelta: +2,
         resultNarration: 'Aldwin pausa antes de pegar o contrato Alto. <i>(estuda você com calma)</i> Volta com pergaminho selado em cera vermelha-sangue.',
         resultText: '"Mil Valdoritas, vinte por cento ao mês — explora rota das Marcas, primeiro mês com expedição experimental. <i>(coloca a pena)</i> Pode duplicar capital em três meses, ou perder tudo se a expedição falhar." <b>+200V/mês potencial · risco substancial. +2 Renome.</b>' },
-      { id: 'i_persuade', label: '"Posso ter taxa preferencial?" · Persuasão DC 16', check: { skill: 'persuasion', dc: 16 },
+      { id: 'i_persuade', label: '"Posso ter taxa preferencial?" · Persuasão CD 16', check: { skill: 'persuasion', dc: 16 },
         resultNarration: 'Aldwin recosta-se. Pela primeira vez na conversa, os óculos meia-lua sobem em vez de descer.',
         resultText: '"Taxa preferencial é privilégio de quem movimenta a Casa. <i>(faz uma anotação à margem)</i> Você acaba de entrar nessa lista. No próximo contrato, os números serão... mais simpáticos."',
         resultNarrationFail: 'A pena de Aldwin nem chega a tocar o pergaminho. O silêncio dura o bastante para a resposta ficar óbvia.',
@@ -256,12 +256,12 @@ var SERVICE_DIALOGUES_BANK = {
       { id: 'in_buy', label: 'Adquirir Seguro · 50V/mês · 3 meses min.', cb: 'insurance-confirm', renownDelta: +3,
         resultNarration: 'Aldwin pega o pergaminho selado com a marca do Conde. <i>(testemunha do banqueiro júnior chamada)</i>',
         resultText: '"Seguro de Aventureiros ativado. Cinquenta Valdoritas mensais, mínimo de três meses. <i>(empurra pergaminho assinado)</i> Em caso de morte verificada por testemunha, a Casa contrata Revivify no Templo (até 300V em diamante), e o herdeiro nomeado recebe o resíduo." <b>Seguro ativo. +3 Renome da Casa.</b>' },
-      { id: 'in_test', label: '"Confio em você, não em papéis" · Engano DC 15', check: { skill: 'deception', dc: 15 },
+      { id: 'in_test', label: '"Confio em você, não em papéis" · Engano CD 15', check: { skill: 'deception', dc: 15 },
         resultNarration: 'Aldwin estuda seu rosto por um longo instante. O que quer que procurasse ali, não encontrou.',
         resultText: '"Palavras tocantes. <i>(guarda o pergaminho na gaveta)</i> Raros são os que dispensam o papel — e mais raros os que o dizem com os olhos limpos. A Casa aprecia... a intenção."',
         resultNarrationFail: 'O monóculo de Aldwin brilha. Banqueiros envelhecem ouvindo mentiras — e a sua não foi das melhores.',
         resultTextFail: '"Confiança sem papel é poesia, amigo. E a Casa de Tholram não financia poetas. <i>(empurra o contrato de volta)</i> Assine, ou a porta é aquela."' },
-      { id: 'in_insight', label: '"Já houve fraude com este Seguro?" · Intuição DC 14', check: { skill: 'insight', dc: 14 },
+      { id: 'in_insight', label: '"Já houve fraude com este Seguro?" · Intuição CD 14', check: { skill: 'insight', dc: 14 },
         resultNarration: 'A pausa de Aldwin antes de responder dura meio segundo a mais que o habitual. É resposta suficiente.',
         resultText: '"Uma vez. <i>(baixa a voz)</i> Um suposto morto que voltou a respirar quando o herdeiro veio cobrar. A Casa pagou o Revivify... e depois cobrou dele em juízo cada moeda, com juros. Não houve segunda vez."',
         resultNarrationFail: 'O rosto de Aldwin é um livro-razão fechado. Nenhuma linha se move.',
@@ -288,7 +288,7 @@ var SERVICE_DIALOGUES_BANK = {
       { id: 'e_tower',  label: 'Torre · 15000V · 100 dias', cb: 'estate-confirm', renownDelta: +3,
         resultNarration: 'Aldwin entrega plantas arquitetônicas — torre fortificada com porão de cofre, três andares, salão de audiência. <i>(prazo de cem dias de construção)</i>',
         resultText: '"Quinze mil Valdoritas, mais cem dias de construção. <i>(carimba o contrato)</i> A Casa supervisiona obras. Quando concluída, gera 1 Valdorita/dia + base de operações fortificada. <b>Tower +3 Renome da Casa.</b>"' },
-      { id: 'e_stronghold', label: 'Stronghold · 50000V · 400 dias · DC 20 Persuasão', check: { skill: 'persuasion', dc: 20 },
+      { id: 'e_stronghold', label: 'Stronghold · 50000V · 400 dias · CD 20 Persuasão', check: { skill: 'persuasion', dc: 20 },
         resultNarration: 'Aldwin desce do banco e abre um armário trancado a chave dupla. Lá dentro, plantas que poucos clientes da Casa já viram.',
         resultText: '"Cinquenta mil, quatrocentos dias, e um pedaço do mapa com seu nome. <i>(desenrola a planta da fortaleza)</i> A Casa raramente apresenta este portfólio. Reúna o capital, amigo — a papelada estará pronta quando o ouro estiver."',
         resultNarrationFail: 'Aldwin sequer se move na direção do armário. O monóculo permanece fixo no livro-razão.',
@@ -415,7 +415,8 @@ function _bnkBuildNpcRow(data) {
   name.textContent = 'Aldwin de Tholram';
   info.appendChild(name);
   var quote = vCity.el('div', 'quote');
-  quote.textContent = '"Bem-vindo, cliente. O cofre real abre ao romper do dia."';
+  var _rawQuote = '"Bem-vindo, cliente. O cofre real abre ao romper do dia."';
+  quote.textContent = (typeof window._adaptPlayerGenderText === 'function') ? window._adaptPlayerGenderText(_rawQuote) : _rawQuote;
   info.appendChild(quote);
   row.appendChild(info);
 

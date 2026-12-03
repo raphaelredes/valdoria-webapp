@@ -1389,13 +1389,13 @@ var HAZARDS_EXTRA = {
         { i: '◆', t: 'Solidariedade de protetor do povo', stat: 'cha', dc: 10,
           requires_background: ['folk_hero', 'acolyte'],
           desc: 'Tratar o homem com a dignidade devida aos cidadãos de Valdoria.',
-          sNarr: 'O ancião reconhece em você a alma de um defensor legítimo do povo simples: "O vale precisa de almas como a tua. Vá sob os bons ventos."',
+          sNarr: 'O ancião reconhece em você a alma de um defensor legítimo do povo simples: "O vale precisa de almas como a sua. Vá sob os bons ventos."',
           fNarr: 'O velho aceita o cumprimento em silêncio melancólico.', dmg: 0 }
       ] },
 
     { title: 'Ovo Caído',
       script: [
-        { type: 'narration', text: 'Um ovo grande — maior que ovo de galinha — está no meio da trilha, intacto. Você ergue os olhos: ninho de algum pássaro grande à dez metros de altura.' },
+        { type: 'narration', text: 'Um ovo grande — maior que ovo de galinha — está no meio da trilha, intacto. Você ergue os olhos: ninho de algum pássaro grande a dez metros de altura.' },
         { type: 'narration', text: 'A mãe está longe, ou caçando. Você tem a opção de tentar devolver, levar, ou ignorar.' }
       ],
       choices: [
@@ -1806,7 +1806,7 @@ var SAFE = {
   ],
   swamp: [
     'Sapos coaxam nas poças escuras. Você pisa em raízes pra evitar a lama — passo a passo, passo a passo.',
-    'Árvores retorcidas formam arcos sobre o caminho. A névoa não dissipa nem ao meio-dia. Tudo é úmido, tudo é prata.',
+    'Árvores retorcidas formam arcos sobre o caminho. A névoa não dissipa nem durante o Dia. Tudo é úmido, tudo é prata.',
     'Luzes estranhas piscam ao longe entre as árvores. Não siga, dizem os antigos. Você ignora. Sabe disso há anos.',
     'Você cruza um totem de madeira tortuosa, com penas e ossinhos. Marca de território de algo. Você passa rápido.',
     'O cheiro forte de barro e folha apodrecida fica nas roupas. Levará dias pra sair, mesmo lavando.',
@@ -1851,7 +1851,7 @@ var SAFE = {
     'O ar é frio e denso. Cheira a pedra úmida e a algo que você prefere não nomear.',
     'Você passa por inscrições antigas talhadas na parede — runas, ou apenas tentativas de quem se perdeu.',
     'Um morcego cruza voando — silencioso, rápido, único. Bom sinal: morcegos só vivem onde há saída.',
-    'Sua tocha estala. Você verifica o reservatório — ainda há óleo pra duas horas. Suficiente, talvez.',
+    'Sua tocha estala. Você verifica o reservatório — ainda há óleo para a travessia. Suficiente, talvez.',
     'O túnel se alarga numa câmara natural. Você pode até esticar os braços inteiros sem tocar parede.',
     'Você encontra uma marca de tinta antiga no chão — flecha apontando direção. Alguém marcou pra outros. Você agradece em silêncio.'
   ],
@@ -1869,11 +1869,11 @@ var SAFE = {
     'Cinzas caem como neve preta. O ar cheira a enxofre e ferro queimado.',
     'Brasas brilham no chão sob suas botas — cuidado pra não pisar errado, sola sempre molhada.',
     'O calor faz o ar tremular. Cada respiração pesa, escalda, pesa.',
-    'Você passa por uma fissura humeante. Sem lava visível, mas o calor saindo é insuportável a um metro.',
+    'Você passa por uma fissura fumegante. Sem lava visível, mas o calor saindo é insuportável a um metro.',
     'Cristais negros — obsidiana — nascem do solo aqui e ali. Cortados pela mão da terra mesma.',
-    'Um lago de lava distante brilha como uma jóia ferida. Bonito de longe, mortal de perto.',
+    'Um lago de lava distante brilha como uma joia ferida. Bonito de longe, mortal de perto.',
     'Você ouve a montanha respirar — som baixo, profundo, do peito do mundo. Ela está viva.',
-    'O céu acima é alaranjado mesmo ao meio-dia, filtrado pelas cinzas. Um eclipse permanente.'
+    'O céu acima é alaranjado mesmo durante a Tarde, filtrado pelas cinzas. Um eclipse permanente.'
   ]
 };
 
