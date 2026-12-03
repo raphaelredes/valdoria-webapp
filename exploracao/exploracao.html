@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-03T18:52:49Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-03T19:14:17Z - do not edit directly, edit source -->
 
 
 
@@ -95264,7 +95264,7 @@ const ENEMIES_DB = {
 
     desc: 'Humano encapuzado adorador de entidades ígneas. Conhece truques de fogo e invocação menor.',
 
-    attacks: 'Adaga ritual (+3) 1d4+1 + 1d4 fogo; Lança Chamas (3d6 fogo, DEX CD 13 metade)',
+    attacks: 'Adaga ritual (+3) 1d4+1 + 1d4 fogo; Lança-Chamas (3d6 fogo, DES CD 13 metade)',
 
     known_drops: ['cult_robe', 'ember_amulet'],
 
@@ -113477,11 +113477,11 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
            .replace(/\bObrigado pela observação\b/g, 'Obrigada pela observação')
            .replace(/\bObrigado por entender\b/g, 'Obrigada por entender')
            .replace(/\bObrigado de verdade\b/g, 'Obrigada de verdade')
-           .replace(/\bse sinta seguro de verdade\b/g, 'se sinta segura de verdade')
-           .replace(/\bCauteloso como sempre\b/g, 'Cautelosa como sempre');
+           .replace(/\bse sinta seguro de verdade\b/g, 'se sinta segura de verdade');
     }
     if (isPlayerFem) {
-      s = s.replace(/\bestiver pronto\b/g, 'estiver pronta');
+      s = s.replace(/\bestiver pronto\b/g, 'estiver pronta')
+           .replace(/\bCauteloso como sempre\b/g, 'Cautelosa como sempre');
     }
     return s;
   }
@@ -113855,7 +113855,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           delta: 8,
 
-          reply: 'Você não imagina o quanto é bom ouvir isso... Deixa a fogueira queimar. Fica aqui comigo esta noite.'
+          reply: 'Você não imagina o quanto é bom ouvir isso... Deixe a fogueira queimar. Fique aqui comigo esta noite.'
 
         },
 
@@ -113881,7 +113881,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           delta: 9, deltaFail: -2,
 
-          reply: 'Nem eu na minha. Vem cá... vamos aproveitar esse momento em silêncio juntos.',
+          reply: 'Nem eu sem você. Venha cá... vamos aproveitar esse momento em silêncio juntos.',
 
           replyFail: 'Calma... não confunda o calor desta fogueira com promessas apressadas. Ainda precisamos nos conhecer melhor.'
 
