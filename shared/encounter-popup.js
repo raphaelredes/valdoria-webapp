@@ -4484,6 +4484,9 @@
     _scriptIn.forEach(function (l) {
       if (!l) return;
       var copy = Object.assign({}, l);
+      if (copy.text && typeof window._adaptPlayerGenderText === 'function') {
+        copy.text = window._adaptPlayerGenderText(copy.text);
+      }
       if (copy.text && typeof _wrapMarcosLoreLinks === 'function') {
         copy.text = _wrapMarcosLoreLinks(copy.text);
       }
@@ -5464,7 +5467,19 @@
       var prevNavAction = nav.querySelector('.enc-nav-action');
       if (prevNavAction) prevNavAction.remove();
       var encNext = card.querySelector('#enc-next');
-      var choices = dialogue.choices || [];
+      var _adaptPFn = (typeof window._adaptPlayerGenderText === 'function') ? window._adaptPlayerGenderText : null;
+      var choices = (dialogue.choices || []).map(function(ch) {
+        if (!_adaptPFn || !ch || typeof ch !== 'object') return ch;
+        var c = Object.assign({}, ch);
+        if (typeof c.label === 'string') c.label = _adaptPFn(c.label);
+        if (typeof c.speech === 'string') c.speech = _adaptPFn(c.speech);
+        if (typeof c.desc === 'string') c.desc = _adaptPFn(c.desc);
+        if (typeof c.resultText === 'string') c.resultText = _adaptPFn(c.resultText);
+        if (typeof c.resultTextFail === 'string') c.resultTextFail = _adaptPFn(c.resultTextFail);
+        if (typeof c.resultNarration === 'string') c.resultNarration = _adaptPFn(c.resultNarration);
+        if (typeof c.resultNarrationFail === 'string') c.resultNarrationFail = _adaptPFn(c.resultNarrationFail);
+        return c;
+      });
       if (choices.length === 0) {
         if (opts.pendingRemote) {
           if (encNext) {

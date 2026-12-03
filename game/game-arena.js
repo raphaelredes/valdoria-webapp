@@ -252,7 +252,7 @@ function _renderArenaMain(el, d) {
     npcName.textContent = 'Mestre Vorhan';
     npcInfo.appendChild(npcName);
     var npcQuote = _div('quote');
-    npcQuote.textContent = '"Vens lutar ou tagarelar?"';
+    npcQuote.textContent = '"Veio lutar ou tagarelar?"';
     npcInfo.appendChild(npcQuote);
     npcRow.appendChild(npcInfo);
     var chev = _div('npc-chev');
@@ -1105,7 +1105,7 @@ function _renderArenaHistory(el, d) {
     hTitle.textContent = 'HISTÓRICO DE LUTAS';
     header.appendChild(hTitle);
     var hSub = _div('arena-rules-sub');
-    hSub.textContent = 'Os ecos dos teus combates mais recentes.';
+    hSub.textContent = 'Os ecos dos seus combates mais recentes.';
     header.appendChild(hSub);
     wrap.appendChild(header);
 
