@@ -229,7 +229,7 @@ var SERVICE_DIALOGUES_TEMPLE = {
         resultText: '"Vá em paz, irmão." <i>(traça o sinal sobre sua testa)</i> <b>Vantagem em salvaguardas de Sabedoria por 30 dias.</b> "Volte sempre que precisar — a porta do confessionário não se fecha para ninguém."' },
       { id: 'c_donate', label: 'Pagar 10V — Confissão + reputação', cb: 'confess-confirm', backend_cb: 'temple_pay_confess_devout', renownDelta: 3,
         resultNarration: 'Padre Brevon abre o cofrinho do Santuário e deposita as moedas com gesto cuidadoso. Depois abençoa você com prece dobrada.',
-        resultText: '"Sua oferta é lembrada, e sua alma, igual." <i>(faz o sinal duas vezes)</i> <b>Vantagem em saves WIS 30 dias + reconhecimento entre os clérigos. +3 Renome do Templo.</b> "O Sumo-Sacerdote saberá seu nome."' },
+        resultText: '"Sua oferta é lembrada, e sua alma, igual." <i>(faz o sinal duas vezes)</i> <b>Vantagem em salvaguardas de Sabedoria por 30 dias + reconhecimento entre os clérigos. +3 Renome do Templo.</b> "O Sumo-Sacerdote saberá seu nome."' },
       { id: 'back_brevon', label: '↩ "Voltar aos outros serviços do Santuário."', cb: 'return_venue_root' },
       { id: 'back',     label: '"Outra hora."', cb: 'close' }
     ]

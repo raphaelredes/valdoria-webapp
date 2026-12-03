@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-03T19:14:17Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-03T19:30:00Z - do not edit directly, edit source -->
 
 
 
@@ -34512,7 +34512,7 @@ const EVENTS_POOL = {
 
         desc: 'Pedir ao aliado pra puxar a roda enquanto você empurra — força combinada.',
 
-        outcome_ok: { text: 'Com ajuda, a carroça sai em menos de um minuto. Duas bolsas de pagamento.', text_variants: ['Com ajuda, a carroça sai em menos de um minuto. Duas bolsas de pagamento.', 'Teu companheiro firma o ombro na roda e puxa — a carroça se solta de uma vez. O dono, aliviado, conta as moedas sem pechinchar.', 'A dois, a lama cede rápido. O viajante agradece à dupla e divide o pagamento prometido.'], reward: '+25 Valdoritas' } },
+        outcome_ok: { text: 'Com ajuda, a carroça sai em menos de um minuto. Duas bolsas de pagamento.', text_variants: ['Com ajuda, a carroça sai em menos de um minuto. Duas bolsas de pagamento.', 'Seu aliado firma o ombro na roda e puxa — a carroça se solta de uma vez. O dono, aliviado, conta as moedas sem pechinchar.', 'A dois, a lama cede rápido. O viajante agradece à dupla e divide o pagamento prometido.'], reward: '+25 Valdoritas' } },
 
       { label: 'Seguir em frente',
 
@@ -35920,7 +35920,7 @@ const EVENTS_POOL = {
 
         },
 
-        outcome_fail: { text: 'Tua energia espiritual o incomoda. Ele pede gentilmente que se afaste.' } },
+        outcome_fail: { text: 'Sua energia espiritual o incomoda. Ele pede gentilmente que se afaste.' } },
 
       { label: 'Passar em silêncio',
 
@@ -42474,9 +42474,9 @@ const FIXED_MAPS = {
 
                 title: 'Conversando com os Guardas',
 
-                text: 'Os guardas estao parcialmente convencidos, mas atentos. Você pode tentar arrancar mais informacao agora — ou seguir adiante mantendo o disfarce intacto.',
+                text: 'Os guardas estão parcialmente convencidos, mas atentos. Você pode tentar arrancar mais informação agora — ou seguir adiante mantendo o disfarce intacto.',
 
-                flavor: 'Patio · estagio 2',
+                flavor: 'Pátio · estágio 2',
 
                 category: 'social',
 
@@ -42486,17 +42486,17 @@ const FIXED_MAPS = {
 
                     skill: 'cha', dc: 12,
 
-                    desc: 'Carisma (Persuasao) CD 12 — perguntar casual, sem despertar suspeita',
+                    desc: 'Carisma (Persuasão) CD 12 — perguntar casualmente, sem despertar suspeita',
 
-                    outcome_ok: { text: '"Como esta o chefe? Anda nervoso?" O guarda gunhe. "Anda. Diz que ve sombras no espelho. O xama renova as runas a cada lua nova mas... ele nao dorme." Intel valiosa sobre o estado mental do chefe.', xp: 25, _flag: 'lore_brakthar_paranoid' },
+                    outcome_ok: { text: '"Como está o chefe? Anda nervoso?" O guarda grunhe. "Anda. Diz que vê sombras no espelho. O xamã renova as runas a cada lua nova, mas... ele não dorme." Informação valiosa sobre o estado mental do chefe.', xp: 25, _flag: 'lore_brakthar_paranoid' },
 
-                    outcome_fail: { text: '"Por que se importa, mensageiro?" Eles ficam desconfiados, maos voltam aos machados. Você decide nao insistir e manter o disfarce.', xp: 8 } },
+                    outcome_fail: { text: '"Por que se importa, mensageiro?" Eles ficam desconfiados, e as mãos voltam aos machados. Você decide não insistir e manter o disfarce.', xp: 8 } },
 
                   { label: 'Seguir direto sem chamar atenção',
 
-                    desc: 'Ação sem rolagem — manter o disfarce e prosseguir norte',
+                    desc: 'Ação sem rolagem — manter o disfarce e prosseguir ao norte',
 
-                    outcome_ok: { text: 'Você assente bruscamente e continua, postura militar firme. Os guardas voltam a fogueira, alheios.', xp: 15 },
+                    outcome_ok: { text: 'Você assente bruscamente e continua, postura militar firme. Os guardas voltam à fogueira, alheios.', xp: 15 },
 
                     outcome_fail: null }
 
@@ -42506,11 +42506,11 @@ const FIXED_MAPS = {
 
             },
 
-            outcome_fail: { text: '"Brakthar nao usa mensageiros que se vestem como você." O guarda da esquerda cospe e saca o machado. Foi uma boa tentativa.', xp: 5, hp_loss: 6, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
+            outcome_fail: { text: '"Brakthar não usa mensageiros que se vestem como você." O guarda da esquerda cospe e saca o machado. Foi uma boa tentativa.', xp: 5, hp_loss: 6, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
 
           // ============ C) Esgueirar-se ate o diario (Dex) -> chain ============
 
-          { label: 'Esgueirar-se ate o diario',
+          { label: 'Esgueirar-se até o diário',
 
             skill: 'dex', dc: 14,
 
@@ -42518,7 +42518,7 @@ const FIXED_MAPS = {
 
             outcome_ok: {
 
-              text: 'Você contorna o patio pela vegetacao da esquerda, agachado. Os guardas continuam absorvidos na conversa. Você alcanca a pedra grande, ergue-a com cuidado: o caderno encadernado em couro humano esta ali. Manchas escuras, paginas amareladas. Agora precisa decidir como ler.',
+              text: 'Você contorna o pátio pela vegetação da esquerda, agachado. Os guardas continuam absorvidos na conversa. Você alcança a pedra grande, ergue-a com cuidado: o caderno encadernado em couro está ali. Manchas escuras, páginas amareladas. Agora precisa decidir como ler.',
 
               xp: 25,
 
@@ -42528,35 +42528,35 @@ const FIXED_MAPS = {
 
                 id: 'patio_diary_read',
 
-                title: 'Diario do Prisioneiro',
+                title: 'Diário do Prisioneiro',
 
-                text: 'O caderno esta nas suas maos. Você pode escanear rapido pelas palavras-chave (mais seguro mas info parcial) ou estudar com cuidado a caligrafia umida (mais tempo no patio = risco maior, mas info completa).',
+                text: 'O caderno está nas suas mãos. Você pode escanear rápido pelas palavras-chave (mais seguro, mas com informações parciais) ou estudar com cuidado a caligrafia úmida (mais tempo no pátio = risco maior, mas informação completa).',
 
-                flavor: 'Diario · estagio 2',
+                flavor: 'Diário · estágio 2',
 
                 category: 'mystery',
 
                 choices: [
 
-                  { label: 'Ler superficialmente (rapido)',
+                  { label: 'Ler superficialmente (rápido)',
 
                     skill: 'int', dc: 10,
 
-                    desc: 'Inteligencia (Investigacao) CD 10 — capturar palavras-chave e fugir logo',
+                    desc: 'Inteligência (Investigação) CD 10 — capturar palavras-chave e fugir logo',
 
-                    outcome_ok: { text: 'Você captura: "Brakthar... runas vermelhas... totens." Conhecimento parcial mas você devolve o caderno e desliza pela mata sem ser visto.', xp: 25, _flag: 'lore_brakthar_totem_secret' },
+                    outcome_ok: { text: 'Você captura: "Brakthar... runas vermelhas... totens." Conhecimento parcial, mas você devolve o caderno e desliza pela mata sem ser visto.', xp: 25, _flag: 'lore_brakthar_totem_secret' },
 
-                    outcome_fail: { text: 'Caligrafia ilegivel a primeira vista. Você capta apenas: "...sangue..." Inutil. Mas pelo menos sai sem alarme.', xp: 5 } },
+                    outcome_fail: { text: 'Caligrafia ilegível à primeira vista. Você capta apenas: "...sangue..." Inútil. Mas pelo menos sai sem alarme.', xp: 5 } },
 
                   { label: 'Estudar com cuidado (tempo extra)',
 
                     skill: 'int', dc: 14,
 
-                    desc: 'Inteligencia (Investigacao) CD 14 — leitura profunda. Tempo extra = risco de ser visto',
+                    desc: 'Inteligência (Investigação) CD 14 — leitura profunda. Tempo extra = risco de ser visto',
 
-                    outcome_ok: { text: '"Brakthar nao come carne, apenas cranios. Patrulha sozinho a noite. Marcas no peito — runas rubras renovadas a cada lua nova pelo xama. O segredo esta nos totens: quebra-los enfraquece a magia que protege o chefe." Você escapa silencioso, pleno de conhecimento.', xp: 50, _flags: ['lore_brakthar_totem_secret', 'lore_brakthar_full_diary'] },
+                    outcome_ok: { text: '"Brakthar não come carne, apenas crânios. Patrulha sozinho à noite. Marcas no peito — runas rubras renovadas a cada lua nova pelo xamã. O segredo está nos totens: quebrá-los enfraquece a magia que protege o chefe." Você escapa silencioso, pleno de conhecimento.', xp: 50, _flags: ['lore_brakthar_totem_secret', 'lore_brakthar_full_diary'] },
 
-                    outcome_fail: { text: 'Você demora demais nas paginas. Um dos guardas levanta-se pra urinar — e ve seu vulto na vegetacao. Combate inevitavel, mas você conseguiu captar fragmentos: "...runas... totens..."', xp: 12, hp_loss: 4, _flag: 'guards_alerted', _flags: ['lore_brakthar_totem_secret'], dungeon_combat: { enemy: 'orc_warrior', surprise: false } } }
+                    outcome_fail: { text: 'Você demora demais nas páginas. Um dos guardas levanta-se e vê seu vulto na vegetação. Combate inevitável, mas você conseguiu captar fragmentos: "...runas... totens..."', xp: 12, hp_loss: 4, _flag: 'guards_alerted', _flags: ['lore_brakthar_totem_secret'], dungeon_combat: { enemy: 'orc_warrior', surprise: false } } }
 
                 ]
 
@@ -42564,7 +42564,7 @@ const FIXED_MAPS = {
 
             },
 
-            outcome_fail: { text: 'Você alcanca metade do caminho quando sua bota esmaga um galho seco. O guarda gira na sua direção — vista cruzada, alarme no ato. Você mal teve tempo de notar o caderno antes do combate. Perdeu a oportunidade do diario.', xp: 8, hp_loss: 5, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
+            outcome_fail: { text: 'Você alcança metade do caminho quando sua bota esmaga um galho seco. O guarda gira na sua direção — vista cruzada, alarme no ato. Você mal teve tempo de notar o caderno antes do combate. Perdeu a oportunidade do diário.', xp: 8, hp_loss: 5, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
 
           // ============ D) D&D 5e Reactive Choices ============
 
@@ -42574,21 +42574,21 @@ const FIXED_MAPS = {
 
             skill: 'cha', dc: 11,
 
-            desc: 'Carisma (Intimidacao) CD 11 — bater no peito e invocar o rito da furia tribal',
+            desc: 'Carisma (Intimidação) CD 11 — bater no peito e invocar o rito da fúria tribal',
 
-            outcome_ok: { text: 'Você bate a manopla no peito e ruge em dialeto orc com ferocidade inquestionavel. Os guardas recuam intimidados pelo sangue dos antigos guerreiros e dao passagem.', xp: 40, _flag: 'guards_persuaded', _flags: ['lore_brakthar_totem_secret'] },
+            outcome_ok: { text: 'Você bate a manopla no peito e ruge em dialeto orc com ferocidade inquestionável. Os guardas recuam intimidados pelo sangue dos antigos guerreiros e dão passagem.', xp: 40, _flag: 'guards_persuaded', _flags: ['lore_brakthar_totem_secret'] },
 
-            outcome_fail: { text: 'Eles rosnam de volta: "Meio-sangue nao manda aqui!" Machados sao erguidos em combate.', xp: 8, hp_loss: 6, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
+            outcome_fail: { text: 'Eles rosnam de volta: "Meio-sangue não manda aqui!" Machados são erguidos em combate.', xp: 8, hp_loss: 6, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
 
-          { label: 'Rugido intimidatorio esmagador (Barbaro)',
+          { label: 'Rugido intimidatório esmagador (Bárbaro)',
 
             only_class: 'barbaro',
 
             skill: 'str', dc: 12,
 
-            desc: 'Forca (Intimidacao) CD 12 — impor dominancia fisica primal antes do golpe',
+            desc: 'Força (Intimidação) CD 12 — impor dominância física primal antes do golpe',
 
-            outcome_ok: { text: 'Você canaliza sua Furia num urro primal que faz as brasas esvoacarem. Os guardas hesitam aterrorizados — você inicia o confronto com vantagem absoluta!', xp: 35, _flag: 'guards_killed', dungeon_combat: { enemy: 'orc_warrior', surprise: true } },
+            outcome_ok: { text: 'Você canaliza sua Fúria num urro primal que faz as brasas esvoaçarem. Os guardas hesitam aterrorizados — você inicia o confronto com vantagem absoluta!', xp: 35, _flag: 'guards_killed', dungeon_combat: { enemy: 'orc_warrior', surprise: true } },
 
             outcome_fail: { text: 'Os guardas batem os machados contra os escudos, aceitando o desafio selvagem!', xp: 8, hp_loss: 6, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
 
@@ -42690,17 +42690,17 @@ const FIXED_MAPS = {
 
             },
 
-            outcome_fail: { text: 'Apenas fragmentos legiveis: "sangue... furia... eterna." Nao o suficiente para entender.', xp: 8 } },
+            outcome_fail: { text: 'Apenas fragmentos legíveis: "sangue... fúria... eterna." Não o suficiente para entender.', xp: 8 } },
 
-          { label: 'Quebrar os totens com forca',
+          { label: 'Quebrar os totens com força',
 
             skill: 'str', dc: 13,
 
-            desc: 'Forca (Atletismo) CD 13 — destruir os 3 com forca bruta',
+            desc: 'Força (Atletismo) CD 13 — destruir os 3 com força bruta',
 
             outcome_ok: {
 
-              text: 'Você racha os tres totens em sequencia. Energia rubra explode dos entalhes destruidos. O ar pesa como sangue derramado.',
+              text: 'Você racha os três totens em sequência. Energia rubra explode dos entalhes destruídos. O ar pesa como sangue derramado.',
 
               xp: 25, _flag: 'totem_broken',
 
@@ -42710,9 +42710,9 @@ const FIXED_MAPS = {
 
                 title: 'Surto de Energia Rubra',
 
-                text: 'Energia ancestral escorre dos totens destruidos. Você pode resistir ao surto ou aceitar o dano em troca de absorver fragmentos.',
+                text: 'Energia ancestral escorre dos totens destruídos. Você pode resistir ao surto ou aceitar o dano em troca de absorver fragmentos.',
 
-                flavor: 'Camara · estagio 2',
+                flavor: 'Câmara · estágio 2',
 
                 category: 'danger',
 
@@ -42722,21 +42722,21 @@ const FIXED_MAPS = {
 
                     skill: 'con', dc: 12,
 
-                    desc: 'Constituicao (save) CD 12 — segurar o impacto',
+                    desc: 'Constituição (Salvaguarda) CD 12 — segurar o impacto',
 
-                    outcome_ok: { text: 'Você cerra os dentes. A energia passa por você sem ferir. Os totens estao silenciosos agora — a magia de Brakthar foi quebrada.', xp: 20, _flag: 'totem_burst_resisted' },
+                    outcome_ok: { text: 'Você cerra os dentes. A energia passa por você sem ferir. Os totens estão silenciosos agora — a magia de Brakthar foi quebrada.', xp: 20, _flag: 'totem_burst_resisted' },
 
-                    outcome_fail: { text: 'O surto te atinge — gritos ancestrais ecoam na sua mente. Mas os totens estao destruidos.', xp: 8, hp_loss: 3 } },
+                    outcome_fail: { text: 'O surto o atinge — gritos ancestrais ecoam na sua mente. Mas os totens estão destruídos.', xp: 8, hp_loss: 3 } },
 
                   { label: 'Absorver fragmentos',
 
                     skill: 'wis', dc: 13,
 
-                    desc: 'Sabedoria (Religion) CD 13 — captar essencia enquanto se desfaz',
+                    desc: 'Sabedoria (Religião) CD 13 — captar essência enquanto se desfaz',
 
-                    outcome_ok: { text: 'Você abre a mente — uma faisca rubra entra em você. Memorias dos clas caidos. Conhecimento ao custo de presenca.', xp: 35, _flags: ['totem_essence_absorbed', 'lore_clan_picoluno_known'], hp_loss: 2 },
+                    outcome_ok: { text: 'Você abre a mente — uma faísca rubra entra em você. Memórias dos clãs caídos. Conhecimento ao custo de presença.', xp: 35, _flags: ['totem_essence_absorbed', 'lore_clan_picoluno_known'], hp_loss: 2 },
 
-                    outcome_fail: { text: 'Você tenta captar a essencia mas o impacto e demais. Você cai de joelhos.', xp: 5, hp_loss: 5 } }
+                    outcome_fail: { text: 'Você tenta captar a essência, mas o impacto é demais. Você cai de joelhos.', xp: 5, hp_loss: 5 } }
 
                 ]
 
@@ -42744,17 +42744,17 @@ const FIXED_MAPS = {
 
             },
 
-            outcome_fail: { text: 'O machado quica na madeira encantada. Você sente um zumbido nas maos. Os totens permanecem intactos.', xp: 5, hp_loss: 2 } },
+            outcome_fail: { text: 'O machado quica na madeira encantada. Você sente um zumbido nas mãos. Os totens permanecem intactos.', xp: 5, hp_loss: 2 } },
 
-          { label: 'Comungar com os espiritos',
+          { label: 'Comungar com os espíritos',
 
             skill: 'wis', dc: 14,
 
-            desc: 'Sabedoria (Religion) CD 14 — abrir-se as vozes ancestrais',
+            desc: 'Sabedoria (Religião) CD 14 — abrir-se às vozes ancestrais',
 
             outcome_ok: {
 
-              text: 'Você fecha os olhos. Vozes em uma lingua antiga sussurram ao redor. Os espiritos dos clas mortos respondem.',
+              text: 'Você fecha os olhos. Vozes em uma língua antiga sussurram ao redor. Os espíritos dos clãs mortos respondem.',
 
               xp: 25, _flag: 'totem_communed',
 
@@ -42764,33 +42764,33 @@ const FIXED_MAPS = {
 
                 title: 'Vozes Ancestrais',
 
-                text: 'Os espiritos te oferecem dois favores. Você só pode escolher um — eles desaparecerao apos a primeira escolha.',
+                text: 'Os espíritos oferecem dois favores. Você só pode escolher um — eles desaparecerão após a primeira escolha.',
 
-                flavor: 'Camara · estagio 2',
+                flavor: 'Câmara · estágio 2',
 
                 category: 'mystery',
 
                 choices: [
 
-                  { label: 'Pedir bencao dos clas caidos',
+                  { label: 'Pedir bênção dos clãs caídos',
 
                     skill: 'cha', dc: 13,
 
-                    desc: 'Carisma (Persuasao) CD 13 — convencer os espiritos',
+                    desc: 'Carisma (Persuasão) CD 13 — convencer os espíritos',
 
-                    outcome_ok: { text: 'Os espiritos consentem. No combate contra Brakthar, você sentira o peso ancestral guiando seus golpes — vantagem na primeira rodada.', xp: 35, _flag: 'spirit_blessing' },
+                    outcome_ok: { text: 'Os espíritos consentem. No combate contra Brakthar, você sentirá o peso ancestral guiando seus golpes — vantagem na primeira rodada.', xp: 35, _flag: 'spirit_blessing' },
 
-                    outcome_fail: { text: 'Os espiritos hesitam. "Você vem com armas mas sem oferenda." Apenas observam.', xp: 8 } },
+                    outcome_fail: { text: 'Os espíritos hesitam. "Você vem com armas, mas sem oferenda." Apenas observam.', xp: 8 } },
 
                   { label: 'Pedir conhecimento sobre Brakthar',
 
                     skill: 'wis', dc: 13,
 
-                    desc: 'Sabedoria (Insight) CD 13 — perceber a verdade nas vozes',
+                    desc: 'Sabedoria (Intuição) CD 13 — perceber a verdade nas vozes',
 
-                    outcome_ok: { text: 'Eles sussurram: "Ele dorme apenas quando o xama canta. Sem o cantico, sua furia consume-o por dentro. Quebre o cantico, e o caos sera dele."', xp: 40, _flags: ['lore_brakthar_full_diary', 'lore_brakthar_paranoid'] },
+                    outcome_ok: { text: 'Eles sussurram: "Ele dorme apenas quando o xamã canta. Sem o cântico, sua fúria o consome por dentro. Quebre o cântico, e o caos será dele."', xp: 40, _flags: ['lore_brakthar_full_diary', 'lore_brakthar_paranoid'] },
 
-                    outcome_fail: { text: 'Os espiritos riem. "Conhecimento sem sacrificio nao tem valor." Eles fecham as vozes.', xp: 8 } }
+                    outcome_fail: { text: 'Os espíritos riem. "Conhecimento sem sacrifício não tem valor." Eles fecham as vozes.', xp: 8 } }
 
                 ]
 
@@ -42798,33 +42798,33 @@ const FIXED_MAPS = {
 
             },
 
-            outcome_fail: { text: 'Você fecha os olhos mas a aura rubra te repele. Os espiritos estao raivosos com sua presenca.', xp: 5, hp_loss: 3 } },
+            outcome_fail: { text: 'Você fecha os olhos, mas a aura rubra o repele. Os espíritos estão raivosos com sua presença.', xp: 5, hp_loss: 3 } },
 
           // ============ D&D 5e Reactive Choices ============
 
-          { label: 'Dissipar a trama runica arcana (Mago/Bruxo/Feiticeiro)',
+          { label: 'Dissipar a trama rúnica arcana (Mago/Bruxo/Feiticeiro)',
 
             only_class: ['mago', 'bruxo', 'feiticeiro'],
 
             skill: 'int', dc: 12,
 
-            desc: 'Inteligencia (Arcanismo) CD 12 — romper o no magico que alimenta a barreira do chefe',
+            desc: 'Inteligência (Arcanismo) CD 12 — romper o nó mágico que alimenta a barreira do chefe',
 
-            outcome_ok: { text: 'Você foca sua visao magica nos veios escarlates e corta o fluxo arcano com um gesto firme de contramagica. A luz dos totens se apaga num silvo de vapor cinzento — a barreira do chefe racha completamente!', xp: 50, _flags: ['totem_broken', 'totem_runes_memorized', 'can_disrupt_brakthar_chant'] },
+            outcome_ok: { text: 'Você foca sua visão mágica nos veios escarlates e corta o fluxo arcano com um gesto firme de contramágica. A luz dos totens se apaga num silvo de vapor cinzento — a barreira do chefe racha completamente!', xp: 50, _flags: ['totem_broken', 'totem_runes_memorized', 'can_disrupt_brakthar_chant'] },
 
-            outcome_fail: { text: 'O fluxo magico rebate com um coice de estatica necrotica. A barreira persiste, mas você memorizou as frequencias.', xp: 15, hp_loss: 4, _flag: 'totem_decoded' } },
+            outcome_fail: { text: 'O fluxo mágico rebate com um coice de estática necrótica. A barreira persiste, mas você memorizou as frequências.', xp: 15, hp_loss: 4, _flag: 'totem_decoded' } },
 
-          { label: 'Purificar a profanacao com luz sagrada (Clerigo/Paladino)',
+          { label: 'Purificar a profanação com luz sagrada (Clérigo/Paladino)',
 
             only_class: ['clerigo', 'paladino'],
 
             skill: 'wis', dc: 12,
 
-            desc: 'Sabedoria (Religiao) CD 12 — banir a magia profana com prece purificadora',
+            desc: 'Sabedoria (Religião) CD 12 — banir a magia profana com prece purificadora',
 
-            outcome_ok: { text: 'Luz radiante emana de suas maos. O sangue ritual chia e se evapora em fumaca branca. As vozes atormentadas dos clas mortos agradecem e te abencoam contra o chefe!', xp: 50, _flags: ['totem_broken', 'spirit_blessing', 'lore_clan_picoluno_known'] },
+            outcome_ok: { text: 'Luz radiante emana de suas mãos. O sangue ritual chia e se evapora em fumaça branca. As vozes atormentadas dos clãs mortos agradecem e o abençoam contra o chefe!', xp: 50, _flags: ['totem_broken', 'spirit_blessing', 'lore_clan_picoluno_known'] },
 
-            outcome_fail: { text: 'O rancor entalhado na madeira resiste a luz imediata, ferindo sua palma com fagulhas rubras.', xp: 12, hp_loss: 3 } },
+            outcome_fail: { text: 'O rancor entalhado na madeira resiste à luz imediata, ferindo sua palma com fagulhas rubras.', xp: 12, hp_loss: 3 } },
 
           { label: 'Oferecer gota de sangue tribal aos ancestrais (Meio-Orc)',
 
@@ -42832,11 +42832,11 @@ const FIXED_MAPS = {
 
             skill: 'wis', dc: 11,
 
-            desc: 'Sabedoria (Intuicao) CD 11 — ressoar com o sangue dos antigos guerreiros',
+            desc: 'Sabedoria (Intuição) CD 11 — ressoar com o sangue dos antigos guerreiros',
 
-            outcome_ok: { text: 'Você toca o totem com uma gota de sangue da palma da mao. As runas vibram em harmonia com sua linhagem e revelam os segredos da armadura do chefe.', xp: 45, _flags: ['totem_communed', 'spirit_blessing', 'lore_brakthar_full_diary'] },
+            outcome_ok: { text: 'Você toca o totem com uma gota de sangue da palma da mão. As runas vibram em harmonia com sua linhagem e revelam os segredos da armadura do chefe.', xp: 45, _flags: ['totem_communed', 'spirit_blessing', 'lore_brakthar_full_diary'] },
 
-            outcome_fail: { text: 'Os espiritos ancestrais rejeitam a oferenda com um rosnar cavernoso.', xp: 10, hp_loss: 3 } }
+            outcome_fail: { text: 'Os espíritos ancestrais rejeitam a oferenda com um rosnar cavernoso.', xp: 10, hp_loss: 3 } }
 
         ]
 
@@ -42848,7 +42848,7 @@ const FIXED_MAPS = {
 
       { id: 'memorial', col: 14, row: 14, _hex: 'O15',
 
-        title: 'Memorial dos Clas Caidos',
+        title: 'Memorial dos Clãs Caídos',
 
         text: 'Sob o abrigo de uma saliência rochosa repousa uma pilha melancólica de armaduras e escudos partidos, marcados com as insígnias despedaçadas de cinco clãs vizinhos dizimados. Sobre uma pele curtida de javali, notas musicais ásperas e rascunhos de um cântico xamânico secam com tinta preta. Caído de costas contra uma pedra coberta de líquen, um jovem guerreiro orc pressiona uma ferida feia no flanco esquerdo. A respiração dele é curta, os olhos marejados de dor e traição. Ele não apanha as armas jogadas no chão — apenas te observa com exaustão e rancor pelo chefe tirano.',
 
@@ -42890,19 +42890,19 @@ const FIXED_MAPS = {
 
                     desc: 'Carisma (Persuasao) CD 12 — abordar com tom calmo',
 
-                    outcome_ok: { text: '"Brakthar matou meu pai. Ele caira hoje, com ou sem você." Ele explica: o xama esta atras da tenda, mas Brakthar esta sozinho no trono.', xp: 25, _flag: 'orc_youth_intel' },
+                    outcome_ok: { text: '"Brakthar matou meu pai. Ele cairá hoje, com ou sem você." Ele explica: o xamã está atrás da tenda, mas Brakthar está sozinho no trono.', xp: 25, _flag: 'orc_youth_intel' },
 
-                    outcome_fail: { text: 'Ele fica em silencio, lendo seu rosto. Nao confia ainda.', xp: 8 } },
+                    outcome_fail: { text: 'Ele fica em silêncio, lendo seu rosto. Não confia ainda.', xp: 8 } },
 
-                  { label: 'Curar a ferida e oferecer alianca',
+                  { label: 'Curar a ferida e oferecer aliança',
 
                     skill: 'wis', dc: 13,
 
-                    desc: 'Sabedoria (Medicina) CD 13 + persuasao implicita',
+                    desc: 'Sabedoria (Medicina) CD 13 + persuasão implícita',
 
-                    outcome_ok: { text: 'Você estanca o sangue. Ele cospe no chao, depois fala devagar: "Ele caira hoje, com ou sem você." Ele se levanta e oferece luta lado a lado. Vantagem no primeiro ataque vs Brakthar.', xp: 40, hp_gain: 5, _flag: 'orc_youth_ally' },
+                    outcome_ok: { text: 'Você estanca o sangue. Ele cospe no chão, depois fala devagar: "Ele cairá hoje, com ou sem você." Ele se levanta e oferece luta lado a lado. Vantagem no primeiro ataque vs Brakthar.', xp: 40, hp_gain: 5, _flag: 'orc_youth_ally' },
 
-                    outcome_fail: { text: 'Você cura a ferida, mas as palavras erram o tom. O orc foge mancando, sem alianca.', xp: 15 } }
+                    outcome_fail: { text: 'Você cura a ferida, mas as palavras erram o tom. O orc foge mancando, sem aliança.', xp: 15 } }
 
                 ]
 
@@ -42910,17 +42910,17 @@ const FIXED_MAPS = {
 
             },
 
-            outcome_fail: { text: 'Você reconhece um brasao antigo, mas nao sabe a historia por tras dele.', xp: 8 } },
+            outcome_fail: { text: 'Você reconhece um brasão antigo, mas não sabe a história por trás dele.', xp: 8 } },
 
-          { label: 'Estudar o cantico do xama',
+          { label: 'Estudar o cântico do xamã',
 
             skill: 'cha', dc: 13,
 
-            desc: 'Carisma (Atuacao) CD 13 — decifrar e replicar a melodia tribal',
+            desc: 'Carisma (Atuação) CD 13 — decifrar e replicar a melodia tribal',
 
             outcome_ok: {
 
-              text: 'Você ousa cantar parte do cantico. A energia rubra dos totens distantes oscila — ela responde a sua voz. Você pode interromper Brakthar 1 turno em combate.',
+              text: 'Você ousa cantar parte do cântico. A energia rubra dos totens distantes oscila — ela responde à sua voz. Você pode interromper Brakthar 1 turno em combate.',
 
               xp: 25, _flag: 'can_disrupt_brakthar_chant',
 
@@ -42928,31 +42928,31 @@ const FIXED_MAPS = {
 
                 id: 'memorial_after_chant',
 
-                title: 'O Cantico Atrai Atenção',
+                title: 'O Cântico Atrai Atenção',
 
                 text: 'Sua voz, mesmo baixa, ressoou pelo ar tribal. O orc jovem encarou você: "Você não deveria saber isso." A reação dele decide muito.',
 
-                flavor: 'Memorial · estagio 2',
+                flavor: 'Memorial · estágio 2',
 
                 category: 'social',
 
                 choices: [
 
-                  { label: 'Convencer que o cantico ajuda ambos',
+                  { label: 'Convencer que o cântico ajuda ambos',
 
                     skill: 'cha', dc: 14,
 
-                    desc: 'Carisma (Persuasao) CD 14 — explicar objetivo comum',
+                    desc: 'Carisma (Persuasão) CD 14 — explicar objetivo comum',
 
-                    outcome_ok: { text: '"Eu vou usar contra Brakthar. Posso ajudar você?" Ele encara longo, depois assente. "Entao lute comigo. Ele matou meu pai." Aliado.', xp: 35, _flag: 'orc_youth_ally', hp_gain: 3 },
+                    outcome_ok: { text: '"Eu vou usar contra Brakthar. Posso ajudar você?" Ele encara longo, depois assente. "Então lute comigo. Ele matou meu pai." Aliado.', xp: 35, _flag: 'orc_youth_ally', hp_gain: 3 },
 
-                    outcome_fail: { text: 'Ele desvia o olhar desconfiado. "Estranho aprende cantico sagrado depressa demais. Algo nao bate." Permanece neutro.', xp: 8 } },
+                    outcome_fail: { text: 'Ele desvia o olhar desconfiado. "Estranho aprende cântico sagrado depressa demais. Algo não bate." Permanece neutro.', xp: 8 } },
 
                   { label: 'Ignorar o orc e seguir',
 
-                    desc: 'Sair do memorial mantendo so o cantico',
+                    desc: 'Sair do memorial mantendo só o cântico',
 
-                    outcome_ok: { text: 'Você sai sem dialogo. O cantico esta com você mas sem alianca.', xp: 12 },
+                    outcome_ok: { text: 'Você sai sem diálogo. O cântico está com você, mas sem aliança.', xp: 12 },
 
                     outcome_fail: null }
 
@@ -42962,15 +42962,15 @@ const FIXED_MAPS = {
 
             },
 
-            outcome_fail: { text: 'Sua voz desafina. A energia cintila mas nao responde.', xp: 8 } },
+            outcome_fail: { text: 'Sua voz desafina. A energia cintila, mas não responde.', xp: 8 } },
 
-          { label: 'Aproximar do orc jovem direto',
+          { label: 'Aproximar-se do orc jovem diretamente',
 
             desc: 'Ação sem rolagem — encarar o orc ferido',
 
             outcome_ok: {
 
-              text: 'Você encara o orc. Ele ergue os olhos. "Faca o que tem que fazer."',
+              text: 'Você encara o orc. Ele ergue os olhos. "Faça o que tem que fazer."',
 
               _chainTo: {
 
@@ -42978,15 +42978,15 @@ const FIXED_MAPS = {
 
                 title: 'Cara a Cara com o Orc Jovem',
 
-                text: 'Ele esta indefeso. Você escolhe.',
+                text: 'Ele está indefeso. Você escolhe.',
 
-                flavor: 'Memorial · estagio 2',
+                flavor: 'Memorial · estágio 2',
 
                 category: 'social',
 
                 choices: [
 
-                  { label: 'Curar e oferecer alianca',
+                  { label: 'Curar e oferecer aliança',
 
                     skill: 'wis', dc: 13,
 
@@ -42994,13 +42994,13 @@ const FIXED_MAPS = {
 
                     outcome_ok: { text: 'Você estanca o sangue. "Brakthar matou meu pai." Ele se levanta. Aliado.', xp: 40, hp_gain: 5, _flag: 'orc_youth_ally' },
 
-                    outcome_fail: { text: 'Você cura mas as palavras erram. Ele foge mancando.', xp: 15 } },
+                    outcome_fail: { text: 'Você cura, mas as palavras erram. Ele foge mancando.', xp: 15 } },
 
-                  { label: 'Eliminar por seguranca',
+                  { label: 'Eliminar por segurança',
 
-                    desc: 'Ação sem rolagem — terminar o servico',
+                    desc: 'Ação sem rolagem — terminar o serviço',
 
-                    outcome_ok: { text: 'Você termina. Um lampejo cruza o rosto dele antes da queda — alivio? gratidao? Você nunca sabera.', xp: 10, _flag: 'orc_youth_killed' },
+                    outcome_ok: { text: 'Você termina. Um lampejo cruza o rosto dele antes da queda — alívio? gratidão? Você nunca saberá.', xp: 10, _flag: 'orc_youth_killed' },
 
                     outcome_fail: null },
 
@@ -43008,7 +43008,7 @@ const FIXED_MAPS = {
 
                     desc: 'Ação sem rolagem — ignorar e prosseguir',
 
-                    outcome_ok: { text: 'Você o deixa onde esta. Talvez sobreviva, talvez nao.', xp: 5, _flag: 'orc_youth_spared' },
+                    outcome_ok: { text: 'Você o deixa onde está. Talvez sobreviva, talvez não.', xp: 5, _flag: 'orc_youth_spared' },
 
                     outcome_fail: null }
 
@@ -43022,25 +43022,25 @@ const FIXED_MAPS = {
 
           // ============ D&D 5e Reactive Choices ============
 
-          { label: 'Imposicao de Maos / Cura Divina imediata (Clerigo/Paladino)',
+          { label: 'Imposição de Mãos / Cura Divina imediata (Clérigo/Paladino)',
 
             only_class: ['paladino', 'clerigo'],
 
-            desc: 'Acao divina sem rolagem — canalizar poder sagrado para fechar o corte',
+            desc: 'Ação divina sem rolagem — canalizar poder sagrado para fechar o corte',
 
-            outcome_ok: { text: 'Você se ajoelha ao lado do jovem orc. A luz sagrada fecha o talho profundo em segundos. O orc pisca atonito: "Os deuses nao esqueceram este vale... Brakthar traiu meu povo durante a paz. Ele morrera hoje, eu juro por meu sangue!" Aliado fervoroso!', xp: 55, hp_gain: 6, _flag: 'orc_youth_ally', _flags: ['orc_youth_intel', 'lore_clan_picoluno_known'] } },
+            outcome_ok: { text: 'Você se ajoelha ao lado do jovem orc. A luz sagrada fecha o talho profundo em segundos. O orc pisca atônito: "Os deuses não esqueceram este vale... Brakthar traiu meu povo durante a paz. Ele morrerá hoje, eu juro por meu sangue!" Aliado fervoroso!', xp: 55, hp_gain: 6, _flag: 'orc_youth_ally', _flags: ['orc_youth_intel', 'lore_clan_picoluno_known'] } },
 
-          { label: 'Reconhecer forja ana do Cla Picoluno (Anao)',
+          { label: 'Reconhecer forja anã do Clã Picoluno (Anão)',
 
             only_race: 'anao',
 
             skill: 'int', dc: 11,
 
-            desc: 'Inteligencia (Historia) CD 11 — identificar os brasoes dos antigos parceiros comerciais',
+            desc: 'Inteligência (História) CD 11 — identificar os brasões dos antigos parceiros comerciais',
 
-            outcome_ok: { text: 'Seus olhos de artifice anao reconhecem as marcas de forja: lâminas honestas compradas dos anões da montanha. O orc nota seu brasao: "Vocês eram nossos irmaos de comercio... Brakthar quebrou o juramento." Ele entrega o cantico e jura lutar a seu lado.', xp: 50, _flags: ['lore_clan_picoluno_known', 'can_disrupt_brakthar_chant', 'orc_youth_ally'] },
+            outcome_ok: { text: 'Seus olhos de artífice anão reconhecem as marcas de forja: lâminas honestas compradas dos anões da montanha. O orc nota seu brasão: "Vocês eram nossos irmãos de comércio... Brakthar quebrou o juramento." Ele entrega o cântico e jura lutar ao seu lado.', xp: 50, _flags: ['lore_clan_picoluno_known', 'can_disrupt_brakthar_chant', 'orc_youth_ally'] },
 
-            outcome_fail: { text: 'A ferrugem e o sangue coagulado obscurecem a herdade das pecas quebradas.', xp: 10 } },
+            outcome_fail: { text: 'A ferrugem e o sangue coagulado obscurecem a autenticidade das peças quebradas.', xp: 10 } },
 
           { label: 'Avaliar os ferimentos com olho de veterano (Soldado)',
 
@@ -43050,9 +43050,9 @@ const FIXED_MAPS = {
 
             desc: 'Sabedoria (Medicina de Campanha) CD 11 — socorrer o orc e mapear a tenda do chefe',
 
-            outcome_ok: { text: 'Como veterano de guerra, você aplica um torniquete firme. O orc reconhece um guerreiro de honra: "Brakthar esta sozinho na tenda interior. O ombro esquerdo dele nao tem guarda apos cada golpe."', xp: 45, hp_gain: 4, _flags: ['orc_youth_intel', 'orc_youth_ally'] },
+            outcome_ok: { text: 'Como veterano de guerra, você aplica um torniquete firme. O orc reconhece um guerreiro de honra: "Brakthar está sozinho na tenda interior. O ombro esquerdo dele não tem guarda após cada golpe."', xp: 45, hp_gain: 4, _flags: ['orc_youth_intel', 'orc_youth_ally'] },
 
-            outcome_fail: { text: 'O ferimento e lacerante, mas você estanca a hemorragia antes que ele desmaie.', xp: 12 } }
+            outcome_fail: { text: 'O ferimento é lacerante, mas você estanca a hemorragia antes que ele desmaie.', xp: 12 } }
 
         ]
 
@@ -49023,17 +49023,17 @@ function showGameOverModal(defeatData) {
 
     text: (
 
-      'Você caiu sob ' + bossName + '. A escuridao toma conta — ate uma luz dourada penetrar.\n\n' +
+      'Você caiu sob ' + bossName + '. A escuridão toma conta — até uma luz dourada penetrar.\n\n' +
 
-      'Sacerdotes de Valdoria carregaram seu corpo ate o templo. Atraves de cantico e bencao, ' +
+      'Sacerdotes de Valdoria carregaram seu corpo até o templo. Através de cântico e bênção, ' +
 
-      'sua alma retorna ao mundo dos vivos. O ritual cobra um preco: a maior parte das suas Valdoritas ' +
+      'sua alma retorna ao mundo dos vivos. O ritual cobra um preço: a maior parte das suas Valdoritas ' +
 
-      'foi paga pelos servicos divinos, e seu corpo esta exausto.'
+      'foi paga pelos serviços divinos, e seu corpo está exausto.'
 
     ),
 
-    flavor: 'Templo de Valdoria · Ressurreicao',
+    flavor: 'Templo de Valdoria · Ressurreição',
 
     category: 'mystery',
 
@@ -49041,11 +49041,11 @@ function showGameOverModal(defeatData) {
 
       { id: 'accept_resurrection',
 
-        label: 'Aceitar Bencao e Retornar a Valdoria',
+        label: 'Aceitar Bênção e Retornar a Valdoria',
 
-        desc: 'HP ' + p.hp + '/' + p.mhp + ' (metade) · MP cheio · Exaustao +1 · -' + goldLost + ' Valdoritas (' + S.gold + ' restante)',
+        desc: 'HP ' + p.hp + '/' + p.mhp + ' (metade) · MP cheio · Exaustão +1 · -' + goldLost + ' Valdoritas (' + S.gold + ' restante)',
 
-        outcome_ok: { text: 'Você respira fundo. O ar fresco do templo reabilita seu peito. Os sacerdotes te encaminham pra os portoes da cidade.',
+        outcome_ok: { text: 'Você respira fundo. O ar fresco do templo reabilita seu peito. Os sacerdotes o encaminham para os portões da cidade.',
 
           _game_over_to_templo: true } }
 
@@ -88108,7 +88108,7 @@ function closeEventModal() {
       // sao preservadas em S._dungeonState pra journal historico, mas a entrada
       // de masmorra fica resetada caso jogador volte e tente de novo).
       S._dungeonEncountersTriggered = {};
-      dmNarrate({ text: 'Os portoes de Valdoria se abrem. Você esta de volta — vivo, mas marcado.', type: 'event' });
+      dmNarrate({ text: 'Os portões de Valdoria se abrem. Você está de volta — vivo, mas marcado.', type: 'event' });
       boot();
     }, 350);
   }
@@ -88580,11 +88580,11 @@ function maybeRollDungeonDiscovery() {
 
         outcome_ok: { text: 'Você descobre a entrada de "' + candidate.name + '"! O caminho oculto foi revelado no mapa.' },
 
-        outcome_fail: { text: 'Você nao encontra nada de interessante. Talvez tenha sido sua imaginação.' } },
+        outcome_fail: { text: 'Você não encontra nada de interessante. Talvez tenha sido sua imaginação.' } },
 
       { label: 'Seguir em frente', desc: 'Ignorar e continuar',
 
-        outcome_ok: { text: 'Você decide nao se desviar. Sua jornada continua.' } }
+        outcome_ok: { text: 'Você decide não se desviar. Sua jornada continua.' } }
 
     ],
 
@@ -90244,51 +90244,51 @@ var LORE_FLAGS_DB = {
 
     { title: 'Runas dos Totens Memorizadas',
 
-      desc: 'Você memorizou cada simbolo. Brakthar nao sera mais protegido pelos totens — você sabe como cancelar a magia em combate.' },
+      desc: 'Você memorizou cada símbolo. Brakthar não será mais protegido pelos totens — você sabe como cancelar a magia em combate.' },
 
   'totem_broken':
 
     { title: 'Totem Quebrado',
 
-      desc: 'Você racha o totem com forca bruta. Energia rubra escapa. O ritual esta enfraquecido.' },
+      desc: 'Você racha o totem com força bruta. Energia rubra escapa. O ritual está enfraquecido.' },
 
   'totem_burst_resisted':
 
-    { title: 'Resistiu a Explosao Runica',
+    { title: 'Resistiu à Explosão Rúnica',
 
-      desc: 'Você cerrou os dentes. A energia rubra passou sem ferir. Os totens estao silenciosos agora — a magia de Brakthar foi quebrada.' },
+      desc: 'Você cerrou os dentes. A energia rubra passou sem ferir. Os totens estão silenciosos agora — a magia de Brakthar foi quebrada.' },
 
   'totem_essence_absorbed':
 
-    { title: 'Essencia Rubra Absorvida',
+    { title: 'Essência Rubra Absorvida',
 
-      desc: 'Você abriu a mente — uma faisca rubra entrou em você. Memorias dos clas caidos. Conhecimento ao custo de presenca.' },
+      desc: 'Você abriu a mente — uma faísca rubra entrou em você. Memórias dos clãs caídos. Conhecimento ao custo de presença.' },
 
   'totem_communed':
 
-    { title: 'Comunhao com os Totens',
+    { title: 'Comunhão com os Totens',
 
-      desc: 'Os espiritos ancestrais reconheceram você. As runas continuam ativas, mas nao mais hostis a sua aproximacao.' },
+      desc: 'Os espíritos ancestrais reconheceram você. As runas continuam ativas, mas não mais hostis à sua aproximação.' },
 
   'spirit_blessing':
 
-    { title: 'Bencao dos Espiritos Caidos',
+    { title: 'Bênção dos Espíritos Caídos',
 
-      desc: 'Os espiritos dos clas caidos abencoaram seu caminho. No combate contra Brakthar, você sentira o peso ancestral guiando seus golpes — vantagem na primeira rodada.' },
+      desc: 'Os espíritos dos clãs caídos abençoaram seu caminho. No combate contra Brakthar, você sentirá o peso ancestral guiando seus golpes — vantagem na primeira rodada.' },
 
   'can_disrupt_brakthar_chant':
 
-    { title: 'Você pode Cantar o Cantico',
+    { title: 'Você pode Cantar o Cântico',
 
-      desc: 'A energia rubra dos totens responde a sua voz. Cantar durante o boss fight pode fazer Brakthar hesitar (1 turno sem ataque).' },
+      desc: 'A energia rubra dos totens responde à sua voz. Cantar durante o combate contra o chefe pode fazer Brakthar hesitar (1 turno sem ataque).' },
 
-  // ── CLA PICOLUNO (memorial) ──
+  // ── CLÃ PICOLUNO (memorial) ──
 
   'lore_clan_picoluno_known':
 
-    { title: 'Cla Picoluno (Memorial)',
+    { title: 'Clã Picoluno (Memorial)',
 
-      desc: 'O lobo branco sobre montanha — emblema do Cla Picoluno. Nao foram derrotados em guerra: foram traidos durante a paz. Sobreviventes podem existir no norte.' },
+      desc: 'O lobo branco sobre montanha — emblema do Clã Picoluno. Não foram derrotados em guerra: foram traídos durante a paz. Sobreviventes podem existir no norte.' },
 
   // ── ORC JOVEM (4 outcomes) ──
 
@@ -90296,19 +90296,19 @@ var LORE_FLAGS_DB = {
 
     { title: 'Orc Jovem Aliado',
 
-      desc: '"Brakthar matou meu pai. Ele caira hoje." O orc jovem oferece lutar ao seu lado. Vantagem no 1° ataque vs Brakthar.' },
+      desc: '"Brakthar matou meu pai. Ele cairá hoje." O orc jovem oferece lutar ao seu lado. Vantagem no 1° ataque vs Brakthar.' },
 
   'orc_youth_intel':
 
-    { title: 'Intel do Orc Jovem',
+    { title: 'Informações do Orc Jovem',
 
-      desc: '"O xama esta atras da tenda, mas Brakthar esta sozinho no trono."' },
+      desc: '"O xamã está atrás da tenda, mas Brakthar está sozinho no trono."' },
 
   'orc_youth_spared':
 
     { title: 'Orc Jovem Poupado',
 
-      desc: 'Você o deixou onde estava. Pode sobreviver ou nao.' },
+      desc: 'Você o deixou onde estava. Pode sobreviver ou não.' },
 
   'orc_youth_killed':
 

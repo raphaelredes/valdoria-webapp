@@ -182,9 +182,9 @@ function renderGuildHub(container, data) {
   var vagasMsg = '';
   var vagas = Math.max(0, (data.party_max || 3) - (data.party_count || 0));
   if (vagas > 0) {
-    vagasMsg = '"Teu grupo ainda tem ' + vagas + ' vaga' + (vagas !== 1 ? 's' : '') + '."';
+    vagasMsg = '"Seu grupo ainda tem ' + vagas + ' vaga' + (vagas !== 1 ? 's' : '') + '."';
   } else {
-    vagasMsg = '"Teu grupo está completo — ' + (data.party_count || 0) + ' de ' + (data.party_max || 3) + '."';
+    vagasMsg = '"Seu grupo está completo — ' + (data.party_count || 0) + ' de ' + (data.party_max || 3) + '."';
   }
   info.appendChild(_gldEl('div', 'quote', vagasMsg));
   npcRow.appendChild(info);
