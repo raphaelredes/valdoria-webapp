@@ -142358,6 +142358,28 @@ function _prepDe(phrase) {
 }
 window._prepDe = _prepDe;
 
+function _prepA(phrase) {
+  var s = String(phrase == null ? '' : phrase);
+  var m = /^(os|as|o|a)\s+/i.exec(s);
+  if (!m) return 'a ' + s;
+  var art = m[1].toLowerCase();
+  var rest = s.slice(m[0].length);
+  if (art === 'a') return 'à ' + rest;
+  if (art === 'as') return 'às ' + rest;
+  return 'a' + art + ' ' + rest;
+}
+window._prepA = _prepA;
+
+function _prepPor(phrase) {
+  var s = String(phrase == null ? '' : phrase);
+  var m = /^(os|as|o|a)\s+/i.exec(s);
+  if (!m) return 'por ' + s;
+  var art = m[1].toLowerCase();
+  var map = { o: 'pelo ', a: 'pela ', os: 'pelos ', as: 'pelas ' };
+  return (map[art] || 'por ') + s.slice(m[0].length);
+}
+window._prepPor = _prepPor;
+
 function _countLiveAlliesInParty() {
   var gm = (typeof window !== 'undefined' && window.GROUP_MEMBERS) || (typeof GROUP_MEMBERS !== 'undefined' ? GROUP_MEMBERS : null);
   if (!gm || !gm.length) return 0;
@@ -142401,7 +142423,7 @@ var _DUO_COMPANION_PHRASES = [
   ['marchar com este grupo', 'marchar ao seu lado'],
   ['mãos que curam nosso grupo', 'mãos que cuidam de nós dois'],
   ['faltava um grupo forte o bastante', 'faltava uma companhia forte o bastante'],
-  ['dores de todos no grupo', 'dores de quem caminha comigo'],
+  ['dores de todos no grupo', 'dores de quem caminha ao seu lado'],
   ['Na estrada com nosso grupo', 'Na estrada ao seu lado'],
   ['sustenta o grupo quando', 'nos sustenta quando'],
   ['elevar o moral da comitiva', 'elevar o nosso moral'],
@@ -142603,6 +142625,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     backstorySecretEvent: 'a noite em que você queimou o carregamento do sindicato no Distrito Velho antes de abandonar os becos',
 
+    backstorySecretSelf: 'a noite em que queimei o carregamento do sindicato no Distrito Velho antes de abandonar os becos',
+
     backstoryShadow: 'as sombras do sindicato do Distrito Velho',
 
     backstoryReplyEmp: 'Crescer nos becos ensina a desconfiar até da própria sombra, mas ao seu lado finalmente sinto que tenho um grupo de verdade.',
@@ -142795,6 +142819,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     backstorySecretEvent: 'a noite em que a capela do interior foi profanada e você precisou escolher entre salvar os noviços ou guardar o altar',
 
+    backstorySecretSelf: 'a noite em que a capela do interior foi profanada e precisei escolher entre salvar os noviços ou guardar o altar',
+
     backstoryShadow: 'a culpa pelas ruínas da capela incendiada',
 
     backstoryReplyEmp: 'Tirei os noviços pelas chamas naquela noite, mas o som do teto desabando sobre o altar nunca saiu da minha memória. Sua empatia conforta meu espírito.',
@@ -142891,6 +142917,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     backstorySecretEvent: 'a noite em que a falha de contenção na Torre de Istrad quase abriu uma fenda planar e você salvou os aprendizes',
 
+    backstorySecretSelf: 'a noite em que a falha de contenção na Torre de Istrad quase abriu uma fenda planar e salvei os aprendizes',
+
     backstoryShadow: 'o exílio imposto pelo conselho de Istrad',
 
     backstoryReplyEmp: 'Ser banido da Torre de Istrad por dizer a verdade doeu, mas prefiro caminhar na lama com companheiros íntegros do que calar diante da arrogância.',
@@ -142905,7 +142933,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     moralsTitle: 'Ética Arcana · Poder com Responsabilidade',
 
-    moralsVirtue: 'Domina magias destrutivas, mas recusa usar encantamentos que quebrem o livre-arbítrio de inocentes',
+    moralsVirtue: 'domina magias destrutivas, mas recusa usar encantamentos que quebrem o livre-arbítrio de inocentes',
 
     moralsCreed: 'o rigor do saber arcano guiado pela responsabilidade sobre cada feitiço lançado',
 
@@ -142997,6 +143025,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstorySecretEvent: 'o inverno em que você rastreou os contrabandistas de peles sob a nevasca para resgatar os vigias isolados',
 
+      backstorySecretSelf: 'o inverno em que rastreei os contrabandistas de peles sob a nevasca para resgatar os vigias isolados',
+
       backstoryShadow: 'as lembranças geladas do Pico Nevado',
 
       moralsTitle: 'Lei da Mata · Caça Justa e Equilíbrio Selvagem',
@@ -143074,6 +143104,8 @@ var ALLY_CLASS_TOPIC_LORE = {
       backstoryThreat: 'os desertores que quebraram o juramento no cerco',
 
       backstorySecretEvent: 'a madrugada em que você segurou a brecha da muralha até a evacuação completa dos moradores',
+
+      backstorySecretSelf: 'a madrugada em que segurei a brecha da muralha até a evacuação completa dos moradores',
 
       backstoryShadow: 'a divisão dolorosa de sua antiga ordem de cavalaria',
 
@@ -143153,6 +143185,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstorySecretEvent: 'a noite do banquete em que você trocou a ode encomendada pela verdade sobre o sacrifício do antigo monarca',
 
+      backstorySecretSelf: 'a noite do banquete em que troquei a ode encomendada pela verdade sobre o sacrifício do antigo monarca',
+
       backstoryShadow: 'a perseguição dos nobres que tentaram silenciar sua música',
 
       moralsTitle: 'A Voz da Verdade · Memória e Liberdade',
@@ -143230,6 +143264,8 @@ var ALLY_CLASS_TOPIC_LORE = {
       backstoryThreat: 'os exploradores ilegais que envenenam os bosques',
 
       backstorySecretEvent: 'o dia em que a árvore anciã do seu círculo começou a verter seiva negra por causa dos rejeitos lançados no desfiladeiro',
+
+      backstorySecretSelf: 'o dia em que a árvore anciã do meu círculo começou a verter seiva negra por causa dos rejeitos lançados no desfiladeiro',
 
       backstoryShadow: 'o definhamento silencioso do seu bosque natal',
 
@@ -143309,6 +143345,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstorySecretEvent: 'a noite de fumaça no cume em que você carregou os pergaminhos de treino enquanto o sino de bronze despencava no desfiladeiro',
 
+      backstorySecretSelf: 'a noite de fumaça no cume em que carreguei os pergaminhos de treino enquanto o sino de bronze despencava no desfiladeiro',
+
       backstoryShadow: 'o silêncio dos mestres caídos no monastério incendiado',
 
       moralsTitle: 'O Caminho do Centro · Disciplina sem Ódio',
@@ -143359,7 +143397,7 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       favorProvReplyText: 'A paciência aguarda o instante exato do golpe, não a omissão. Agora que temos força reunida, nenhuma ravina nos deterá.',
 
-      romanceTitle: 'Quietude Compartilhada ·Dois Corações no Mesmo Ritmo',
+      romanceTitle: 'Quietude Compartilhada · Dois Corações no Mesmo Ritmo',
 
       romanceHabit: 'manter o desapego sereno e o controle absoluto sobre cada batimento cardíaco',
 
@@ -143386,6 +143424,8 @@ var ALLY_CLASS_TOPIC_LORE = {
       backstoryThreat: 'os saqueadores que profanaram os totens do seu clã',
 
       backstorySecretEvent: 'a tempestade de neve em que você enfrentou três saqueadores de mãos limpas para garantir a retirada dos anciãos da tribo',
+
+      backstorySecretSelf: 'a tempestade de neve em que enfrentei três saqueadores de mãos limpas para garantir a retirada dos anciãos da tribo',
 
       backstoryShadow: 'as piras apagadas da sua aldeia nas montanhas',
 
@@ -143465,6 +143505,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstorySecretEvent: 'a noite de trovoada em que seu poder despertou sozinho para repelir saqueadores, mas assustou aqueles que você amava',
 
+      backstorySecretSelf: 'a noite de trovoada em que meu poder despertou sozinho para repelir saqueadores, mas assustou aqueles que eu amava',
+
       backstoryShadow: 'o temor de perder o controle sobre a centelha do próprio sangue',
 
       moralsTitle: 'Dom Natural · Liberdade sem Correntes',
@@ -143542,6 +143584,8 @@ var ALLY_CLASS_TOPIC_LORE = {
       backstoryThreat: 'os cobradores ocultos e presságios do seu patrono',
 
       backstorySecretEvent: 'a meia-noite em que você aceitou a marca no anel de ferro em troca da salvação daqueles que estavam morrendo',
+
+      backstorySecretSelf: 'a meia-noite em que aceitei a marca no anel de ferro em troca da salvação daqueles que estavam morrendo',
 
       backstoryShadow: 'as cláusulas sussurradas pelo seu patrono nas horas de silêncio',
 
@@ -143649,6 +143693,8 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
   var lore = ALLY_CLASS_TOPIC_LORE[cls] || ALLY_CLASS_TOPIC_LORE.guerreiro;
 
+  var secretEventSelf = lore.backstorySecretSelf || lore.backstorySecretEvent;
+
   function _fmt(str) {
 
     return String(str || '').replace(/\{name\}/g, displayName);
@@ -143661,7 +143707,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
     camp_campfire: [
 
-      { type: 'narration', text: 'A fogueira crepita lançando centelhas douradas na penumbra enquanto ' + displayName + ' cuida de ' + lore.campItem + ' perto das brasas.' },
+      { type: 'narration', text: 'A fogueira crepita lançando centelhas douradas na penumbra enquanto ' + displayName + ' cuida ' + _prepDe(lore.campItem) + ' perto das brasas.' },
 
       { type: 'speech', speaker: displayName, text: 'A noite está fresca, mas o fogo ajuda a descansar da marcha. O que você gostaria de conversar antes da vigília?' }
 
@@ -143845,7 +143891,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         id: 'prag_backstory_secret',
 
-        label: '"O seu passado ficou para trás, mas se ' + lore.backstoryThreat + ' cruzar nossa estrada para cobrar contas antigas, responderemos com aço."',
+        label: '"O seu passado ficou para trás, mas se ' + lore.backstoryThreat + ' ' + (/^(?:os|as)\s+/i.test(lore.backstoryThreat) ? 'cruzarem' : 'cruzar') + ' nossa estrada para cobrar contas antigas, responderemos com aço."',
 
         desc: 'Garantir proteção mútua contra inimigos antigos do passado de ' + displayName,
 
@@ -143885,7 +143931,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         id: 'prov_backstory_secret',
 
-        label: '"Notei que você ainda fica ' + (isFem ? 'tensa' : 'tenso') + ' quando falamos de ' + lore.backstoryShadow + '. Até quando vai carregar esse fantasma nas costas?"',
+        label: '"Notei que você ainda fica ' + (isFem ? 'tensa' : 'tenso') + ' quando falamos ' + _prepDe(lore.backstoryShadow) + '. Até quando vai carregar esse fantasma nas costas?"',
 
         desc: 'Questionar diretamente o peso que o passado ainda exerce sobre ' + displayName,
 
@@ -143953,7 +143999,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         id: 'check_morals_faith',
 
-        label: '"Sabendo que você preza por ' + lore.moralsCreed + ', qual é a escolha mais difícil que já precisou fazer quando a lei e a justiça entraram em conflito?"',
+        label: '"Sabendo que você preza ' + _prepPor(lore.moralsCreed) + ', qual é a escolha mais difícil que já precisou fazer quando a lei e a justiça entraram em conflito?"',
 
         desc: 'Debater profundamente a filosofia e o limite ético de ' + displayName,
 
@@ -144373,7 +144419,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         ? 'aquela moeda marcada com o cunho de um corvo negro que você escondeu na bolsa'
 
-        : 'aquele selo antigo que você carrega escondido junto a ' + lore.campItem,
+        : 'aquele selo antigo que você carrega escondido junto ' + _prepA(lore.campItem),
 
       revealNarr: (cls === 'ladino')
 
@@ -144385,7 +144431,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         ? 'Você repara em detalhes demais... Mas já que marchamos juntos, merece saber. Esse cunho é da Guilda das Sombras — o sindicato clandestino que controla o contrabando nas docas. Quando deixei o bando deles, forjaram uma dívida falsa no meu nome para me chantagear. Você já ouviu falar da Guilda das Sombras ou sabe como eles operam?'
 
-        : ('Você tem olhos atentos. Trata-se de ' + lore.favorTitle.split('·')[0].trim() + ' — uma pendência ligada a ' + (lore.favorTitle.split('·')[1] || lore.favorTitle).trim().toLowerCase() + '. Você já ouviu falar sobre esse caso nas estradas de Valdoria?'),
+        : ('Você tem olhos atentos. Trata-se ' + _prepDe(lore.favorTitle.split('·')[0].trim()) + ' — uma pendência ligada ' + _prepA((lore.favorTitle.split('·')[1] || lore.favorTitle).trim().toLowerCase()) + '. Você já ouviu falar sobre esse caso nas estradas de Valdoria?'),
 
       explainNarr: (cls === 'ladino')
 
@@ -144445,7 +144491,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         ? '"Quase isso, mas a Guilda das Sombras é ainda mais calculista: eles forjaram uma nota promissória no meu nome e trancaram num cofre de ferro com armadilha de sino no depósito das docas."'
 
-        : ('"Chegou perto, mas o verdadeiro obstáculo está em ' + (lore.favorTitle.split('·')[1] || lore.favorTitle).trim().toLowerCase() + '."')
+        : ('"Chegou perto, mas o verdadeiro obstáculo está ' + _prepEm((lore.favorTitle.split('·')[1] || lore.favorTitle).trim().toLowerCase()) + '."')
 
     },
 
@@ -144465,7 +144511,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainNarr: displayName + ' respira fundo e relata o contexto daquela época para que você compreenda toda a história.',
 
-      explainSpeech: 'Naquele tempo, precisei tomar uma decisão sem volta envolvendo ' + lore.backstorySecretEvent + '. Foi o que forjou quem sou hoje, mas ainda deixou cicatrizes e inimigos atentos.',
+      explainSpeech: 'Naquele tempo, precisei tomar uma decisão sem volta envolvendo ' + secretEventSelf + '. Foi o que forjou quem sou hoje, mas ainda deixou cicatrizes e inimigos atentos.',
 
       lieLabel: '◆ [CAR 13] "Claro, a história sobre ' + lore.backstoryTitle.split('·')[0].trim() + ' corre por todas as tavernas. Eu já sabia de cada detalhe antes mesmo de viajarmos juntos."',
 
@@ -144473,11 +144519,11 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieSuccNarr: displayName + ' acredita que sua fama antiga já havia chegado aos seus ouvidos e se surpreende com sua discrição (<b>+4 de Aprovação</b>).',
 
-      lieSuccSpeech: '"E mesmo sabendo de tudo você nunca me julgou na frente do grupo... Isso mostra caráter. O momento mais tenso foi justamente ' + lore.backstorySecretEvent + '."',
+      lieSuccSpeech: '"E mesmo sabendo de tudo você nunca me julgou na frente do grupo... Isso mostra caráter. O momento mais tenso foi justamente ' + secretEventSelf + '."',
 
       lieFailNarr: displayName + ' arqueia uma sobrancelha com um meio-sorriso, percebendo na hora que você inventou aquilo.',
 
-      lieFailSpeech: '"Ninguém nas tavernas sabe dessa história porque eu nunca contei! Não precisa fingir que já sabia. A verdade é que tudo girou em torno de ' + lore.backstorySecretEvent + '."',
+      lieFailSpeech: '"Ninguém nas tavernas sabe dessa história porque eu nunca contei! Não precisa fingir que já sabia. A verdade é que tudo girou em torno ' + _prepDe(secretEventSelf) + '."',
 
       loreLabel: '◆ [INT 13] "Lembro de relatos antigos sobre ' + lore.backstoryTitle.split('·')[0].trim() + '. Você estava lá durante ' + lore.backstorySecretEvent + '?"',
 
@@ -144485,11 +144531,11 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       loreSuccNarr: displayName + ' olha para você com admiração sincera ao perceber que você conectou os fatos corretamente (<b>+4 de Aprovação</b>).',
 
-      loreSuccSpeech: '"Pouca gente liga os pontos com tanta clareza. Sim, eu estava lá durante ' + lore.backstorySecretEvent + ', e aquilo mudou minha vida para sempre."',
+      loreSuccSpeech: '"Pouca gente liga os pontos com tanta clareza. Sim, eu estava lá durante ' + secretEventSelf + ', e aquilo mudou minha vida para sempre."',
 
       loreFailNarr: displayName + ' corrige gentilmente os rumores que você ouviu na estrada.',
 
-      loreFailSpeech: '"Os boatos de taverna exageram metade e esquecem o principal. O que realmente aconteceu foi ' + lore.backstorySecretEvent + '."'
+      loreFailSpeech: '"Os boatos de taverna exageram metade e esquecem o principal. O que realmente aconteceu foi ' + secretEventSelf + '."'
 
     },
 
@@ -144509,7 +144555,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainNarr: displayName + ' explica com clareza de onde nasceu essa convicção moral.',
 
-      explainSpeech: 'Vi muita gente poderosa usar leis e discursos bonitos apenas para explorar os fracos. Por isso decidi que minhas ações seriam guiadas por ' + lore.moralsCreed + ', custe o que custar.',
+      explainSpeech: 'Vi muita gente poderosa usar leis e discursos bonitos apenas para explorar os fracos. Por isso decidi que minhas ações seriam guiadas ' + _prepPor(lore.moralsCreed) + ', custe o que custar.',
 
       lieLabel: '◆ [CAR 13] "Eu sigo exatamente o mesmo preceito de ' + lore.moralsTitle.split('·')[0].trim() + ' desde que comecei a andar por Valdoria, sem nunca ter tido uma única dúvida."',
 
@@ -144517,7 +144563,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieSuccNarr: displayName + ' sente firmeza nas suas palavras e assente com forte aprovação (<b>+4 de Aprovação</b>).',
 
-      lieSuccSpeech: '"Encontrar alguém que compartilha de ' + lore.moralsCreed + ' com tanta certeza torna nossa aliança muito mais forte."',
+      lieSuccSpeech: '"Encontrar alguém que compartilha ' + _prepDe(lore.moralsCreed) + ' com tanta certeza torna nossa aliança muito mais forte."',
 
       lieFailNarr: displayName + ' percebe o exagero no seu tom de voz e balança a cabeça com franqueza.',
 
@@ -144529,7 +144575,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       loreSuccNarr: displayName + ' sorri com respeito intelectual diante da sua compreensão sobre seus princípios (<b>+4 de Aprovação</b>).',
 
-      loreSuccSpeech: '"Você compreendeu a essência do meu código na primeira conversa. É exatamente por ' + lore.moralsCreed + ' que luto todos os dias."',
+      loreSuccSpeech: '"Você compreendeu a essência do meu código na primeira conversa. É exatamente ' + _prepPor(lore.moralsCreed) + ' que luto todos os dias."',
 
       loreFailNarr: displayName + ' esclarece a diferença entre a teoria dos livros e sua vivência prática.',
 
@@ -144587,9 +144633,17 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       subjectDetail: (lore.romanceTitle.split('·')[1] || lore.romanceTitle).trim(),
 
-      cue: 'costuma ' + lore.romanceHabit + ', mas hoje permaneceu por perto em silêncio procurando a sua companhia',
+      cue: 'costuma ' + lore.romanceHabit + ', mas hoje permaneceu por perto em silêncio procurando a minha companhia',
 
-      cueItem: 'o olhar mais demorado e sereno que ' + displayName + ' dirigiu a você quando o grupo parou',
+      cueItem: 'o olhar mais demorado e sereno que você me dirigiu quando o grupo parou',
+
+      checkQuestion: 'Há algo por trás disso que você ainda não me contou, não é?',
+
+      provQuestion: 'Vai me contar o que está acontecendo ou pretende guardar segredo?',
+
+      honestLabel: '"Confesso que não tinha certeza se era só impressão. O que mudou para você baixar a guarda assim comigo?"',
+
+      directLabel: '"Nossa jornada já é cercada de riscos. Se há algo diferente entre nós, quero entender o que isso significa para nós dois."',
 
       revealNarr: displayName + ' respira devagar, deixando de lado o hábito de ' + lore.romanceHabit + ' ao perceber que vocês estão a sós.',
 
@@ -144631,7 +144685,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       subjectDetail: (lore.sparringTitle.split('·')[1] || lore.sparringTitle).trim(),
 
-      cue: 'estava aquecendo os punhos e ombros em movimentos rápidos de sombra, procurando um parceiro de treino',
+      cue: 'estava aquecendo os punhos e ombros em movimentos rápidos de sombra, procurando alguém para treinar',
 
       cueItem: 'a postura de prontidão e o giro técnico de ' + lore.combatWeapon,
 
@@ -144675,7 +144729,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       subjectDetail: 'Hábitos de Acampamento e Sentinela',
 
-      cue: 'sentou-se perto das brasas cuidando silenciosamente de ' + lore.campItem + ' enquanto observa a escuridão além das árvores',
+      cue: 'se sentou perto das brasas cuidando silenciosamente ' + _prepDe(lore.campItem) + ' enquanto observa a escuridão além das árvores',
 
       cueItem: 'o cuidado meticuloso com ' + lore.campItem + ' à luz do fogo',
 
@@ -144791,7 +144845,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       stageSiblings: s1Ids,
 
-      label: '◆ [SAB 13] "Observei ' + tm.cueItem + '. Há uma história por trás disso que você ainda não contou ao grupo, não é?"',
+      label: '◆ [SAB 13] "Observei ' + tm.cueItem + '. ' + (tm.checkQuestion || 'Há uma história por trás disso que você ainda não contou ao grupo, não é?') + '"',
 
       desc: '',
 
@@ -144817,7 +144871,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       stageSiblings: s1Ids,
 
-      label: '"Vi que você ' + tm.cue + '. Vai contar para o grupo o que está acontecendo ou pretende guardar segredo?"',
+      label: '"Vi que você ' + tm.cue + '. ' + (tm.provQuestion || 'Vai contar para o grupo o que está acontecendo ou pretende guardar segredo?') + '"',
 
       desc: '',
 
@@ -144849,7 +144903,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       stageSiblings: s2Ids,
 
-      label: '"Confesso que eu não sabia disso. Pode me explicar melhor como funciona essa questão de ' + tm.subjectName + '?"',
+      label: tm.honestLabel || ('"Confesso que eu não sabia disso. Pode me explicar melhor como funciona essa questão sobre ' + tm.subjectName + '?"'),
 
       desc: '',
 
@@ -144927,7 +144981,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       stageSiblings: s2Ids,
 
-      label: '"Não conhecia os detalhes sobre ' + tm.subjectName + ', mas quero entender o lado prático. Como isso nos afeta?"',
+      label: tm.directLabel || ('"Não conhecia os detalhes sobre ' + tm.subjectName + ', mas quero entender o lado prático. Como isso nos afeta?"'),
 
       desc: '',
 
