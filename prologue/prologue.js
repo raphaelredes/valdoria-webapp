@@ -584,7 +584,7 @@ function _sceneAftermath() {
    direto. Fallback pra inter.text preservado pra backwards compat. */
 function _sceneGate() {
   const inter = DATA.interaction || {};
-  const title = inter.title || 'Portões de Valdória';
+  const title = inter.title || 'Portões de Valdoria';
   const options = inter.options || [];
 
   /* Prefer pre-paginated script from server (Python _split_narration_paragraphs).
@@ -631,7 +631,7 @@ function _sceneGate() {
   return {
     npc: {
       name: title.toUpperCase(),
-      desc: isLore ? ('Uma lembrança — ' + (inter.context || 'sua origem')) : 'Os portões de Valdória',
+      desc: isLore ? ('Uma lembrança — ' + (inter.context || 'sua origem')) : 'Os portões de Valdoria',
       portrait: subjectImg
     },
     script: script,

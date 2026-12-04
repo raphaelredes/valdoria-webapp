@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-04T15:06:28Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-04T18:30:15Z - do not edit directly, edit source -->
 
 
 
@@ -13082,7 +13082,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
      Mesmo padrao da cidade (index.html ~8324). -->
 
-<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261107_regional_nav_v27"><\/script>');</script>
+<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261204_text_audit_v28"><\/script>');</script>
 
 <!-- Canonical title screen + loading libs (USER REQUEST 2026-05-05) -->
 
@@ -17836,7 +17836,7 @@ window.__onIntroTap = function() {
 
     <button type="button" class="party-pace-btn pace-seg" data-pace="fast" title="Rápido — cobre 3 hexes, mas vê menos e atrai mais encontros">Rápido</button>
 
-    <button type="button" class="pace-info-btn" id="btn-pace-info" title="Formas de Viajar — Informações e Diretrizes D&D 5e" aria-label="Informações sobre formas de viajar">?</button>
+    <button type="button" class="pace-info-btn" id="btn-pace-info" title="Formas de Viajar — Informações e Diretrizes" aria-label="Informações sobre formas de viajar">?</button>
 
   </div>
 
@@ -48281,7 +48281,7 @@ var BRAKTHAR_DROPS = {
 
     type: 'weapon', slot: '1-handed', rarity: 'uncommon',
 
-    desc: 'Machado de mão simples marcado com runas tribais. Brakthar usava apenas o greataxe maior — este foi de um chefe menor que ele matou.',
+    desc: 'Machado de mão simples marcado com runas tribais. Brakthar usava apenas o machado grande maior — este foi de um chefe menor que ele matou.',
 
     bonus: '+1 ataque/dano · 1d8+1 cortante',
 
@@ -48297,7 +48297,7 @@ var BRAKTHAR_DROPS = {
 
     desc: 'Armadura de couro cru reforçada por placas de osso. Pertenceu a Brakthar — o orgulho dele agora é seu.',
 
-    bonus: '+1 CA (couro + DEX + 1)',
+    bonus: '+1 CA (couro + DES + 1)',
 
     value_gp: 175
 
@@ -48311,7 +48311,7 @@ var BRAKTHAR_DROPS = {
 
     desc: 'Cinto troféu — pequenos crânios de inimigos derrotados pendem dele.',
 
-    bonus: '+3 HP máximo',
+    bonus: '+3 PV máximo',
 
     value_gp: 175
 
@@ -74248,7 +74248,11 @@ function maybeRollWanderingMonster() {
 
     context: { source: 'wandering', biome: S.biome, dayPhase: S.dayPhase, forced: forced },
 
-    onLose: () => triggerDefeat('Morto por um(a) ' + safeEnemyId + ' vagante.')
+    onLose: () => {
+      var _plFemDef = Boolean(window.S && window.S.player && /^(?:f|female|fem|feminino|mulher)$/i.test(String(window.S.player.gender || '').trim()));
+      var _enemyDisp = (window.ENEMY_DISPLAY_NAMES && window.ENEMY_DISPLAY_NAMES[safeEnemyId]) || String(safeEnemyId || 'criatura').replace(/_/g, ' ');
+      triggerDefeat((_plFemDef ? 'Derrotada' : 'Derrotado') + ' em combate contra ' + _enemyDisp + '.');
+    }
 
   });
 
@@ -113321,7 +113325,8 @@ function _showCampfireCompanionTopics(ally, opts) {
 
   var allyPort = ally.portrait || ally.port || null;
 
-  var allyGender = ally.gender || 'female';
+  var _campFemReTop = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena)$/i;
+  var allyGender = ally.gender ? String(ally.gender).toLowerCase() : (_campFemReTop.test(displayName) ? 'female' : 'male');
 
   ally._campfireTopicsDone = ally._campfireTopicsDone || {};
 
@@ -113339,7 +113344,7 @@ function _showCampfireCompanionTopics(ally, opts) {
 
     { key: 'personal_favor',     label: '◆ Assunto pessoal e favor ▸' },
 
-    { key: 'romance_courtship',  label: '◆ Confidências a dois [Afeto] ▸' },
+    { key: 'romance_courtship',  label: '◆ Confidências a dois ▸' },
 
     { key: 'sparring_challenge', label: '◆ Desafio de treino rápido ▸' }
 
@@ -113420,7 +113425,7 @@ function _showCampfireCompanionTopics(ally, opts) {
 
           type: 'narration',
 
-          text: 'As brasas da fogueira estalam na noite calma. ' + displayName + ' senta-se próximo ao fogo, aproveitando o calor e a breve pausa na jornada.'
+          text: 'As brasas da fogueira estalam na noite calma. ' + displayName + ' senta-se junto ao fogo, aproveitando o calor e a breve pausa na jornada.'
 
         },
 
@@ -113473,33 +113478,34 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
            .replace(/dos meus companheiros/g, 'de quem luta ao meu lado');
     }
     if (isAllyFem) {
-      s = s.replace(/\bPragmático e eficiente\b/g, 'Pragmática e eficiente')
-           .replace(/\bObrigado pela observação\b/g, 'Obrigada pela observação')
+      s = s.replace(/\bObrigado pela observação\b/g, 'Obrigada pela observação')
            .replace(/\bObrigado por entender\b/g, 'Obrigada por entender')
            .replace(/\bObrigado de verdade\b/g, 'Obrigada de verdade')
            .replace(/\bse sinta seguro de verdade\b/g, 'se sinta segura de verdade');
     }
     if (isPlayerFem) {
       s = s.replace(/\bestiver pronto\b/g, 'estiver pronta')
+           .replace(/\bPragmático e eficiente\b/g, 'Pragmática e eficiente')
+           .replace(/\bvida de andarilho\b/g, 'vida de andarilha')
            .replace(/\bCauteloso como sempre\b/g, 'Cautelosa como sempre');
     }
     return s;
   }
   var _rawCls = String(ally.cls || ally.class || 'guerreiro').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   var _campQuestByCls = {
-    ladino: { title: 'A Marca das Sombras', action: 'invadir o depósito das docas e queimar a nota promissória forjada pela Guilda das Sombras' },
-    guerreiro: { title: 'O Estandarte de Karreth', action: 'rastrear o covil dos salteadores e recuperar o estandarte da sua antiga companhia' },
-    clerigo: { title: 'O Cálice da Capela Esquecida', action: 'descer às catacumbas profanadas e purificar o Cálice Sagrado dos Quatro' },
-    sacerdotisa: { title: 'O Cálice da Capela Esquecida', action: 'descer às catacumbas profanadas e purificar o Cálice Sagrado dos Quatro' },
-    mago: { title: 'As Páginas Proibidas de Istrad', action: 'recuperar os três fólios arcanos roubados antes que causem um desastre' },
-    patrulheiro: { title: 'A Fera Ferida do Pico Nevado', action: 'rastrear o predador atingido por dardos envenenados nas ravinas e curá-lo' },
-    paladino: { title: 'A Redenção do Desertor', action: 'localizar o antigo irmão de juramento na vila remota e julgar seu arrependimento' },
-    bardo: { title: 'A Balada do Rei Solitário', action: 'copiar os versos proibidos entalhados na cripta antiga e cantá-los ao povo' },
-    druida: { title: 'As Raízes Envenenadas', action: 'selar o duto de escória tóxica da forja clandestina e salvar a árvore anciã' },
-    monge: { title: 'O Sino do Monastério Perdido', action: 'recuperar o badalo de bronze no acampamento das ravinas e tocar o sino sagrado' },
-    barbaro: { title: 'O Totem do Clã Esquecido', action: 'resgatar o crânio do lobo ancestral da tenda do mercador e acender a pira no cume' },
-    feiticeiro: { title: 'A Centelha Descontrolada', action: 'buscar a gema condutora nas cavernas de cristal para estabilizar seu sangue arcano' },
-    bruxo: { title: 'O Preço do Juramento Oculto', action: 'enterrar a adaga de ferro sob o freixo atingido por raio e selar o rito com sal negro' }
+    ladino: { title: 'A Marca das Sombras', action: 'invadir o depósito das docas e queimar a nota promissória forjada pela Guilda das Sombras', actionSelf: 'invadir o depósito das docas e queimar a nota promissória forjada pela Guilda das Sombras' },
+    guerreiro: { title: 'O Estandarte de Karreth', action: 'rastrear o covil dos salteadores e recuperar o estandarte da sua antiga companhia', actionSelf: 'rastrear o covil dos salteadores e recuperar o estandarte da minha antiga companhia' },
+    clerigo: { title: 'O Cálice da Capela Esquecida', action: 'descer às catacumbas profanadas e purificar o Cálice Sagrado dos Quatro', actionSelf: 'descer às catacumbas profanadas e purificar o Cálice Sagrado dos Quatro' },
+    sacerdotisa: { title: 'O Cálice da Capela Esquecida', action: 'descer às catacumbas profanadas e purificar o Cálice Sagrado dos Quatro', actionSelf: 'descer às catacumbas profanadas e purificar o Cálice Sagrado dos Quatro' },
+    mago: { title: 'As Páginas Proibidas de Istrad', action: 'recuperar os três fólios arcanos roubados antes que causem um desastre', actionSelf: 'recuperar os três fólios arcanos roubados antes que causem um desastre' },
+    patrulheiro: { title: 'A Fera Ferida do Pico Nevado', action: 'rastrear o predador atingido por dardos envenenados nas ravinas e curá-lo', actionSelf: 'rastrear o predador atingido por dardos envenenados nas ravinas e curá-lo' },
+    paladino: { title: 'A Redenção do Desertor', action: 'localizar o antigo irmão de juramento na vila remota e julgar seu arrependimento', actionSelf: 'localizar o antigo irmão de juramento na vila remota e julgar seu arrependimento' },
+    bardo: { title: 'A Balada do Rei Solitário', action: 'copiar os versos proibidos entalhados na cripta antiga e cantá-los ao povo', actionSelf: 'copiar os versos proibidos entalhados na cripta antiga e cantá-los ao povo' },
+    druida: { title: 'As Raízes Envenenadas', action: 'selar o duto de escória tóxica da forja clandestina e salvar a árvore anciã', actionSelf: 'selar o duto de escória tóxica da forja clandestina e salvar a árvore anciã' },
+    monge: { title: 'O Sino do Monastério Perdido', action: 'recuperar o badalo de bronze no acampamento das ravinas e tocar o sino sagrado', actionSelf: 'recuperar o badalo de bronze no acampamento das ravinas e tocar o sino sagrado' },
+    barbaro: { title: 'O Totem do Clã Esquecido', action: 'resgatar o crânio do lobo ancestral da tenda do mercador e acender a pira no cume', actionSelf: 'resgatar o crânio do lobo ancestral da tenda do mercador e acender a pira no cume' },
+    feiticeiro: { title: 'A Centelha Descontrolada', action: 'buscar a gema condutora nas cavernas de cristal para estabilizar seu sangue arcano', actionSelf: 'buscar a gema condutora nas cavernas de cristal para estabilizar meu sangue arcano' },
+    bruxo: { title: 'O Preço do Juramento Oculto', action: 'enterrar a adaga de ferro sob o freixo atingido por raio e selar o rito com sal negro', actionSelf: 'enterrar a adaga de ferro sob o freixo atingido por raio e selar o rito com sal negro' }
   };
   var _cq = _campQuestByCls[_rawCls] || _campQuestByCls.guerreiro;
 
@@ -113577,7 +113583,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
       title: 'Táticas e Laços de Batalha',
 
-      narration: displayName + ' afia a lâmina com uma pedra-de-amolar enquanto as fagulhas saltam. Seus olhos examinam seus movimentos atentamente.',
+      narration: displayName + ' revisa o equipamento perto das brasas enquanto as fagulhas saltam. Seus olhos examinam seus movimentos atentamente.',
 
       speech: 'Nossa sincronia tem feito a diferença nos combates. O que você acha que devemos aprimorar na nossa guarda?',
 
@@ -113777,7 +113783,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
       narration: displayName + ' inclina-se para a frente junto às brasas, diminuindo o tom de voz para tratar de ' + _cq.title + '.',
 
-      speech: 'Há uma pendência que não posso deixar em aberto: precisamos ' + _cq.action + '. Posso contar com você quando chegar a hora?',
+      speech: 'Há uma pendência que não posso deixar em aberto: precisamos ' + (_cq.actionSelf || _cq.action) + '. Posso contar com você quando chegar a hora?',
 
       choices: [
 
@@ -113789,7 +113795,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           delta: 8,
 
-          reply: 'Eu sabia que podia contar com você para ' + _cq.action + '. Não vou esquecer essa lealdade.'
+          reply: 'Eu sabia que podia contar com você para ' + (_cq.actionSelf || _cq.action) + '. Não vou esquecer essa lealdade.'
 
         },
 
@@ -113801,7 +113807,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           delta: 4,
 
-          reply: 'Justo. Vamos planejar cada detalhe antes de ' + _cq.action + ' para evitar emboscadas.'
+          reply: 'Justo. Vamos planejar cada detalhe antes de ' + (_cq.actionSelf || _cq.action) + ' para evitar emboscadas.'
 
         },
 
@@ -113815,7 +113821,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           delta: 7, deltaFail: -2,
 
-          reply: 'Obrigado de verdade. Saber que tenho você ao meu lado para ' + _cq.action + ' me tira um peso imenso do peito.',
+          reply: 'Obrigado de verdade. Saber que tenho você ao meu lado para ' + (_cq.actionSelf || _cq.action) + ' me tira um peso imenso do peito.',
 
           replyFail: 'Ainda não é hora de abrir todas as cartas sobre \'' + _cq.title + '\'. Quando estivermos mais preparados, conversamos.'
 
@@ -113829,7 +113835,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
           delta: 3,
 
-          reply: 'Hah! Pode ter certeza de que quando formos ' + _cq.action + ', não vai faltar ação.'
+          reply: 'Hah! Pode ter certeza de que quando formos ' + (_cq.actionSelf || _cq.action) + ', não vai faltar ação.'
 
         }
 
@@ -113841,7 +113847,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
       title: 'Confidências a Dois',
 
-      narration: displayName + ' senta-se um pouco mais perto. A luz quente do fogo reflete em seus olhos, criando um instante de calma incomum entre os perigos da floresta.',
+      narration: displayName + ' senta-se um pouco mais perto. A luz quente do fogo reflete em seus olhos, criando um instante de calma incomum entre os perigos dos ermos.',
 
       speech: 'É raro encontrar alguém com quem a gente se sinta seguro de verdade no meio de tanta escuridão. Fico feliz que seja você aqui.',
 

@@ -602,7 +602,7 @@
 
 
 
-      desc: 'Árvores titânicas cujos troncos abraçam ruínas milenares anteriores à fundação de Valdória. A magia primordial vibra em cada folha prateada.' },
+      desc: 'Árvores titânicas cujos troncos abraçam ruínas milenares anteriores à fundação de Valdoria. A magia primordial vibra em cada folha prateada.' },
 
 
 
@@ -19556,7 +19556,7 @@
 
 
 
-        { label: 'Patrulha da Guarnição de Valdória', pct: '20%', desc: 'Soldados assegurando as fronteiras da capital.', icon: '◆' },
+        { label: 'Patrulha da Guarnição de Valdoria', pct: '20%', desc: 'Soldados assegurando as fronteiras da capital.', icon: '◆' },
 
 
 
@@ -31868,7 +31868,7 @@
 
 
 
-        name: 'Maravilha Geológica Natural de Valdória',
+        name: 'Maravilha Geológica Natural de Valdoria',
 
 
 
@@ -76328,7 +76328,7 @@
 
 
 
-        rescueAndStabilization: 'Recalibração imediata do rumo ao cair da noite utilizando a estrela polar de Valdória e medição de sombras com gnômon.',
+        rescueAndStabilization: 'Recalibração imediata do rumo ao cair da noite utilizando a estrela polar de Valdoria e medição de sombras com gnômon.',
 
 
 
@@ -153824,7 +153824,7 @@
 
 
 
-    var orig = _resolveNode(originInput) || { key: 'plains', name: 'Portões de Valdória', biome: 'plains' };
+    var orig = _resolveNode(originInput) || { key: 'plains', name: 'Portões de Valdoria', biome: 'plains' };
 
 
 
@@ -158856,7 +158856,7 @@
 
 
 
-      desc: 'Visão de todo o continente conhecido de Valdória e suas fronteiras.',
+      desc: 'Visão de todo o continente conhecido de Valdoria e suas fronteiras.',
 
 
 
@@ -158864,7 +158864,7 @@
 
 
 
-      terrain: 'Continente de Valdória',
+      terrain: 'Continente de Valdoria',
 
 
 

@@ -27089,7 +27089,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     // pra garantir que cidade ↔ exploracao tenham mapas IDÊNTICOS.
 
-    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261107_regional_nav_v7"><\/script>');
+    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261204_text_audit_v8"><\/script>');
 
   </script>
 
@@ -87111,7 +87111,7 @@ var CANON_LOAN_TIERS = [
 
     "name": "Adiantamento do Viajante",
 
-    "emoji": "Valdoritas",
+    "emoji": "◆",
 
     "amount": 50,
 
@@ -87961,9 +87961,9 @@ var CANON_DRINKS_DB = {
 
     "desc": "Mel puro e um soco no estômago.",
 
-    "effect": "+2 MP",
+    "effect": "+2 PM",
 
-    "chance": "20% de bochechas coradas (+1 CHA)",
+    "chance": "20% de bochechas coradas (+1 CAR)",
 
     "flavor": "Doce e quente. Você sente suas bochechas corarem.",
 
@@ -88265,7 +88265,7 @@ var CANON_BONUS_RUMORS = {
 
       "label": "+15% Valdoritas de Combate",
 
-      "icon": "Valdoritas",
+      "icon": "◆",
 
       "variants": [
 
@@ -90481,7 +90481,7 @@ var CANON_HEROES_FULL = {
 
       "label": "Mestre do Comércio",
 
-      "icon": "Valdoritas",
+      "icon": "◆",
 
       "description": "Acumulou uma fortuna de 10.000 Valdoritas",
 
@@ -90495,9 +90495,9 @@ var CANON_HEROES_FULL = {
 
       "label": "Sobrevivente",
 
-      "icon": "",
+      "icon": "◆",
 
-      "description": "Venceu uma batalha com menos de 10% de HP",
+      "description": "Venceu uma batalha com menos de 10% de PV",
 
       "check": "achievement",
 
@@ -131870,11 +131870,11 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-it-barraca'),       'Barraca',        '35 <span class="vi vi-coin sm"></span> — 5 usos LR', 'buy_bjorn_tent'],
+      [_heralIco('ic-it-barraca'),       'Barraca',        '35 <span class="vi vi-coin sm"></span> — 5 usos DL', 'buy_bjorn_tent'],
 
-      [_heralIco('ic-it-saco-dormir'),   'Saco de Dormir', '15 <span class="vi vi-coin sm"></span> — +1 HP em SR', 'buy_bjorn_sleeping'],
+      [_heralIco('ic-it-saco-dormir'),   'Saco de Dormir', '15 <span class="vi vi-coin sm"></span> — +1 PV em DC', 'buy_bjorn_sleeping'],
 
-      [_heralIco('ic-it-corda-canhamo'), 'Corda 15m',      '10 <span class="vi vi-coin sm"></span> — +2 STR/DEX', 'buy_bjorn_rope'],
+      [_heralIco('ic-it-corda-canhamo'), 'Corda 15m',      '10 <span class="vi vi-coin sm"></span> — +2 FOR/DES', 'buy_bjorn_rope'],
 
       [_heralIco('ic-it-isqueiro'),      'Pederneira',     '5 <span class="vi vi-coin sm"></span> — fazer fogo', 'buy_bjorn_flint'],
 
@@ -131914,7 +131914,7 @@ var SUBSCREEN_DATA = {
 
   'temple_npcs': {
 
-    header: 'NPCs do Templo',
+    header: 'Sacerdotes do Templo',
 
     flavor: 'Seis sacerdotes servem aos deuses. Cada um especializado num tipo de bênção.',
 
@@ -131942,7 +131942,7 @@ var SUBSCREEN_DATA = {
 
   'guild_research': {
 
-    header: 'Pesquisa (Downtime)',
+    header: 'Pesquisa na Biblioteca',
 
     flavor: 'Bibliotecas da guilda têm conhecimento de séculos. Cada tópico custa 50 <span class="vi vi-coin sm"></span> e dura 5 turnos.',
 
@@ -131954,7 +131954,7 @@ var SUBSCREEN_DATA = {
 
       [_heralIco('ic-mochila'), 'Arcana e Magia', '50 <span class="vi vi-coin sm"></span> — CD 15 — +2 vs magia', 'research_arcana'],
 
-      [_heralIco('ic-mochila'), 'Armadilhas e Mecanismos', '50 <span class="vi vi-coin sm"></span> — CD 15 — +2 dungeons', 'research_traps']
+      [_heralIco('ic-mochila'), 'Armadilhas e Mecanismos', '50 <span class="vi vi-coin sm"></span> — CD 15 — +2 masmorras', 'research_traps']
 
     ]
 
@@ -131988,7 +131988,7 @@ var SUBSCREEN_DATA = {
 
     header: 'Recrutar Aliados',
 
-    flavor: 'Mestra Tavira aponta o quadro de contratos. Aventureiros prontos para marchar com você (máx 3 no grupo · rotação 12h).',
+    flavor: 'Mestra Tavira aponta o quadro de contratos. Aventureiros prontos para marchar com você (máx. 3 no grupo · rotação periódica).',
 
     buttons: [
 
@@ -132006,7 +132006,7 @@ var SUBSCREEN_DATA = {
 
   'guild_bounties': {
 
-    header: 'Caçadas (Bounties) Ativas',
+    header: 'Contratos de Caça Ativos',
 
     flavor: 'Contratos da guilda. Recompensa varia conforme dificuldade.',
 
@@ -132014,7 +132014,7 @@ var SUBSCREEN_DATA = {
 
       [_heralIco('ic-lobo'), 'Presas de Lobo', '20 <span class="vi vi-coin sm"></span> + 35 XP — coletar 2', 'bounty_wolf_fangs'],
 
-      [_heralIco('ic-mochila'), 'Matilha Ameaçadora', '20 <span class="vi vi-coin sm"></span> + 40 XP — kill 3', 'bounty_wolf_pack'],
+      [_heralIco('ic-mochila'), 'Matilha Ameaçadora', '20 <span class="vi vi-coin sm"></span> + 40 XP — abater 3', 'bounty_wolf_pack'],
 
       [_heralIco('ic-goblin'), 'Orelhas de Goblin', '25 <span class="vi vi-coin sm"></span> + 40 XP — coletar 3', 'bounty_goblin_ears']
 
@@ -132086,11 +132086,11 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-mochila'), 'Assistir performance', 'CHA 12 — +1 morale', 'circus_watch'],
+      [_heralIco('ic-mochila'), 'Assistir apresentação', 'CAR 12 — +1 moral', 'circus_watch'],
 
       [_heralIco('ic-mochila'), 'Apostar em truque', '5 <span class="vi vi-coin sm"></span> — sorte', 'circus_bet'],
 
-      [_heralIco('ic-mochila'), 'Tentar uma performance', 'DEX 14 — 10 <span class="vi vi-coin sm"></span> + XP', 'circus_perform']
+      [_heralIco('ic-mochila'), 'Tentar uma apresentação', 'DES 14 — 10 <span class="vi vi-coin sm"></span> + XP', 'circus_perform']
 
     ]
 
@@ -132140,9 +132140,9 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-mochila'), 'Ajudar a encontrar', 'WIS 10 — 30 XP', 'lostchild_help'],
+      [_heralIco('ic-mochila'), 'Ajudar a encontrar', 'SAB 10 — 30 XP', 'lostchild_help'],
 
-      [_heralIco('ic-mochila'), 'Dar pão (1 <span class="vi vi-coin sm"></span>)', '+morale + 10 XP', 'lostchild_bread'],
+      [_heralIco('ic-mochila'), 'Dar pão (1 <span class="vi vi-coin sm"></span>)', '+moral + 10 XP', 'lostchild_bread'],
 
       [_heralIco('ic-mochila'), 'Levar à guarda', 'auto — 15 XP', 'lostchild_guard']
 
@@ -134281,11 +134281,11 @@ var ACTION_HANDLERS = {
 
       icon: _heralIco('ic-sono'), npc: 'Martha', title: 'Descanso Curto',
 
-      desc: 'Hora de descanso. Gasta 1 Hit Die para recuperar HP.<br><br>' +
+      desc: 'Breve pausa de descanso. Gasta 1 Dado de Vida para recuperar PV.<br><br>' +
 
-            '<b>Tempo:</b> 1 hora · <b>Custo:</b> Grátis<br>' +
+            '<b>Duração:</b> Pausa breve · <b>Custo:</b> Grátis<br>' +
 
-            '<b>Recuperação:</b> 1d8 + CON modifier',
+            '<b>Recuperação:</b> 1d8 + mod. CON',
 
         onConfirm: function(){
 
@@ -134301,9 +134301,9 @@ var ACTION_HANDLERS = {
 
           icon: _heralIco('ic-mochila'), npc: 'Martha',
 
-          narrative: '<i>Uma hora de descanso. Seu corpo se recupera.</i><br><br>' +
+          narrative: '<i>Uma pausa revigorante de descanso. Seu corpo se recupera.</i><br><br>' +
 
-                     'Rolou <b>1d8 + ' + modCon + ' CON = ' + heal + '</b> HP recuperado.',
+                     'Rolou <b>1d8 + ' + modCon + ' CON = ' + heal + '</b> PV recuperados.',
 
           deltas: [{ type:'hp', label:'HP', from: preHp, to: p.hp, max: preHpMax, bar: false }],
 
@@ -136557,51 +136557,51 @@ var ACTION_HANDLERS = {
 
   // Codex entries
 
-  'codex_entry_wolf':       function(p){ vToast('Lobo cinzento — CR 1/4 | HP 11 | CA 13 | Mordida 2d4+2. Ataque em matilha: vantagem se aliado adjacente.'); },
+  'codex_entry_wolf':       function(p){ vToast('Lobo cinzento — ND 1/4 | PV 11 | CA 13 | Mordida 2d4+2. Ataque em matilha: vantagem se aliado adjacente.'); },
 
-  'codex_entry_goblin':     function(p){ vToast('Goblin guerreiro — CR 1/4 | HP 7 | CA 15 | Cimitarra 1d6+2. Disengage como bonus.'); },
+  'codex_entry_goblin':     function(p){ vToast('Goblin guerreiro — ND 1/4 | PV 7 | CA 15 | Cimitarra 1d6+2. Desengajar como ação bônus.'); },
 
-  'codex_entry_scorpion':   function(p){ vToast('Escorpião gigante — ND 3 | HP 52 | CA 15 | 2 Garras 1d8+2 + Ferrão 1d10+2 (veneno CD 12).'); },
+  'codex_entry_scorpion':   function(p){ vToast('Escorpião gigante — ND 3 | PV 52 | CA 15 | 2 Garras 1d8+2 + Ferrão 1d10+2 (veneno CD 12).'); },
 
-  'codex_entry_spider':     function(p){ vToast('Aranha-cripta — CR 1/2 | HP 26 | CA 14 | Mordida 1d6+1 + poison. Agilidade aranha.'); },
+  'codex_entry_spider':     function(p){ vToast('Aranha-cripta — ND 1/2 | PV 26 | CA 14 | Mordida 1d6+1 + veneno. Agilidade aracnídea.'); },
 
-  'codex_entry_skeleton':   function(p){ vToast('Esqueleto — CR 1/4 | HP 13 | CA 13 | Espada curta 1d6+2. Imune a veneno.'); },
+  'codex_entry_skeleton':   function(p){ vToast('Esqueleto — ND 1/4 | PV 13 | CA 13 | Espada curta 1d6+2. Imune a veneno.'); },
 
-  'codex_locked':           function(p){ vToast('Não descoberto. Encontre em batalha pra desbloquear.'); },
+  'codex_locked':           function(p){ vToast('Não descoberto. Encontre em batalha para desbloquear.'); },
 
-  'codex_loc_wolf_forest':  function(p){ vToast('Floresta dos Sussurros — bioma forest, ao norte. 12 hexes explorados.'); },
+  'codex_loc_wolf_forest':  function(p){ vToast('Floresta dos Sussurros — bioma floresta, ao norte. 12 hexes explorados.'); },
 
-  'codex_loc_echo_cave':    function(p){ vToast('Passagem Subterrânea — bioma cave, a oeste. 3 visitas registradas.'); },
+  'codex_loc_echo_cave':    function(p){ vToast('Passagem Subterrânea — bioma caverna, a oeste. 3 visitas registradas.'); },
 
-  'codex_loc_karthal':      function(p){ vToast('Ruínas Élficas — bioma forest, ao norte. Resquícios de uma civilização ancestral.'); },
+  'codex_loc_karthal':      function(p){ vToast('Ruínas Élficas — bioma floresta, ao norte. Resquícios de uma civilização ancestral.'); },
 
   'codex_loc_locked':       function(p){ vToast('Local não descoberto.'); },
 
   'codex_item_sword':       function(p){ vToast('Espada longa — 1d8 corte. Comum. Custo 15 Valdoritas.'); },
 
-  'codex_item_chain':       function(p){ vToast('Cota de malha — CA 16 (+DEX max 2). Comum. 75 Valdoritas.'); },
+  'codex_item_chain':       function(p){ vToast('Cota de malha — CA 16 (+DES máx. 2). Comum. 75 Valdoritas.'); },
 
-  'codex_item_potion':      function(p){ vToast('Poção de cura — restaura 2d4+2 HP. Comum. 50 Valdoritas.'); },
+  'codex_item_potion':      function(p){ vToast('Poção de cura — restaura 2d4+2 PV. Comum. 50 Valdoritas.'); },
 
-  'codex_item_turquoise':   function(p){ vToast('Turquesa — gema +2 HP. Incomum. 75 Valdoritas.'); },
+  'codex_item_turquoise':   function(p){ vToast('Turquesa — gema +2 PV. Incomum. 75 Valdoritas.'); },
 
-  'codex_item_elven_blade': function(p){ vToast('Espada Élfica — 1d8+1 corte, vantagem vs criaturas escuras. Raro.'); },
+  'codex_item_elven_blade': function(p){ vToast('Espada Élfica — 1d8+1 corte, vantagem contra criaturas sombrias. Raro.'); },
 
-  'codex_class_fighter':    function(p){ vToast('Guerreiro — Mestre do combate. Action Surge, Second Wind.'); },
+  'codex_class_fighter':    function(p){ vToast('Guerreiro — Mestre do combate. Surto de Ação, Retomar o Fôlego.'); },
 
-  'codex_class_ranger':     function(p){ vToast('Patrulheiro — Caçador da natureza. Favored Enemy, Tracking.'); },
+  'codex_class_ranger':     function(p){ vToast('Patrulheiro — Caçador da natureza. Inimigo Favorito, Rastreamento.'); },
 
-  'codex_class_wizard':     function(p){ vToast('Mago — Estudioso arcano. Spellbook, Arcane Recovery.'); },
+  'codex_class_wizard':     function(p){ vToast('Mago — Estudioso arcano. Grimório, Recuperação Arcana.'); },
 
-  'codex_class_cleric':     function(p){ vToast(_uiIcoImg('sucesso','ui-ico-img') + ' Clérigo — Servo divino. Channel Divinity, Domains.'); },
+  'codex_class_cleric':     function(p){ vToast(_uiIcoImg('sucesso','ui-ico-img') + ' Clérigo — Servo divino. Canalizar Divindade, Domínios.'); },
 
-  'codex_class_rogue':      function(p){ vToast('Ladino — Especialista furtivo. Sneak Attack, Cunning Action.'); },
+  'codex_class_rogue':      function(p){ vToast('Ladino — Especialista furtivo. Ataque Furtivo, Ação Ardilosa.'); },
 
-  'codex_race_human':       function(p){ vToast('Humano — versátil. +1 todos atributos OU 2 atributos +1 + skill + feat.'); },
+  'codex_race_human':       function(p){ vToast('Humano — versátil. +1 em todos os atributos OU 2 atributos +1, perícia e talento.'); },
 
-  'codex_race_elf':         function(p){ vToast('Elfo — gracioso, longevo. +2 DEX. Trance (4h sleep). Darkvision. Fey ancestry.'); },
+  'codex_race_elf':         function(p){ vToast('Elfo — gracioso, longevo. +2 DES. Transe meditativo, Visão no Escuro e Ancestralidade Feérica.'); },
 
-  'codex_race_dwarf':       function(p){ vToast('Anão — robusto, leal. +2 CON. Darkvision. Resistência veneno. Stonecunning.'); },
+  'codex_race_dwarf':       function(p){ vToast('Anão — robusto, leal. +2 CON. Visão no Escuro, Resistência a Veneno e Conhecimento de Pedra.'); },
 
   'codex_search':           function(p){ vToast('Buscar no compêndio — use os filtros das abas.'); },
 
@@ -142431,6 +142431,10 @@ var _DUO_COMPANION_PHRASES = [
   ['acidentes táticos na comitiva', 'acidentes táticos entre nós'],
   ['encontrará nossa comitiva pronta', 'nos encontrará prontos'],
   ['lealdade a este grupo', 'lealdade a você'],
+  ['caminhar na lama com companheiros íntegros', 'caminhar na lama com alguém íntegro'],
+  ['afetará a todos nós', 'nos afetará'],
+  ['podemos todos ser atingidos', 'nós dois podemos ser atingidos'],
+  ['caminha ao nosso lado hoje', 'caminha ao meu lado hoje'],
   ['para que o grupo sobreviva', 'para que nós dois sobrevivamos'],
   ['a postura de combate da comitiva', 'a nossa postura de combate'],
   ['na nossa comitiva?', 'aqui ao meu lado?'],
@@ -142518,7 +142522,11 @@ function _adaptCompanionGenderText(str, isCompFem) {
     .replace(/\bo companheiro\b/g, 'a companheira')
     .replace(/\bSozinho é quase impossível\b/g, 'Sozinha é quase impossível')
     .replace(/\brito sozinho\b/g, 'rito sozinha')
-    .replace(/\bser senhor do próprio destino\b/g, 'ser senhora do próprio destino');
+    .replace(/\bser senhor do próprio destino\b/g, 'ser senhora do próprio destino')
+    .replace(/\bUm bardo que fala tanto\b/g, 'Uma barda que fala tanto')
+    .replace(/\bUm guardião da natureza\b/g, 'Uma guardiã da natureza')
+    .replace(/\bUm caçador experiente\b/g, 'Uma caçadora experiente')
+    .replace(/\bUm guerreiro sem código\b/g, 'Uma guerreira sem código');
 }
 window._adaptCompanionGenderText = _adaptCompanionGenderText;
 
@@ -142532,7 +142540,10 @@ function _adaptPlayerGenderText(str) {
     .replace(/\bfiel companheiro\b/g, 'fiel companheira')
     .replace(/\bum companheiro de jornada que\b/g, 'uma companheira de jornada que')
     .replace(/\bPronto para mais uma\?/g, 'Pronta para mais uma?')
+    .replace(/\bum veterano da noite\b/g, 'uma veterana da noite')
     .replace(/\bveterano da noite\b/g, 'veterana da noite')
+    .replace(/\bpagar de veterano do submundo\b/g, 'pagar de veterana do submundo')
+    .replace(/\bOlhar de mestre rastreador!/g, 'Olhar de mestra rastreadora!')
     .replace(/\bFui campeão invicto\b/g, 'Fui campeã invicta')
     .replace(/\bCampeão invicto\b/g, 'Campeã invicta')
     .replace(/\bUm campeão da modalidade\b/g, 'Uma campeã da modalidade')
@@ -142548,7 +142559,6 @@ function _adaptPlayerGenderText(str) {
     .replace(/\bMeu caro amigo([.,!?:—]|\s+—)/g, 'Minha cara amiga$1')
     .replace(/\bMeu irmão de fé([.,!?:—]|\s+—)/g, 'Minha irmã de fé$1')
     .replace(/\bMeu parceiro de aventuras([.,!?:—]|\s+—)/g, 'Minha parceira de aventuras$1')
-    .replace(/\bse sinta seguro para baixar\b/g, 'se sinta segura para baixar')
     .replace(/"Convencido!/g, '"Convencida!')
     .replace(/\bparceiro([.,!?:—]|\s+—)/g, 'parceira$1')
     .replace(/(["“«]\s*|\b)Parceiro([.,!?:—]|\s+—)/g, '$1Parceira$2')
@@ -142575,13 +142585,15 @@ window._adaptPlayerGenderText = _adaptPlayerGenderText;
 function _adaptDuoCompanionText(str, hasOtherAllies, isCompFem) {
   if (typeof str !== 'string' || !str) return str;
   if (hasOtherAllies === undefined) hasOtherAllies = _hasOtherAlliesInParty();
-  var out = _adaptPlayerGenderText(str);
-  if (isCompFem) out = _adaptCompanionGenderText(out, true);
-  if (hasOtherAllies) return out;
-  for (var i = 0; i < _DUO_COMPANION_PHRASES.length; i++) {
-    var pair = _DUO_COMPANION_PHRASES[i];
-    if (out.indexOf(pair[0]) !== -1) out = out.split(pair[0]).join(pair[1]);
+  var out = str;
+  if (!hasOtherAllies) {
+    for (var i = 0; i < _DUO_COMPANION_PHRASES.length; i++) {
+      var pair = _DUO_COMPANION_PHRASES[i];
+      if (out.indexOf(pair[0]) !== -1) out = out.split(pair[0]).join(pair[1]);
+    }
   }
+  out = _adaptPlayerGenderText(out);
+  if (isCompFem) out = _adaptCompanionGenderText(out, true);
   return out;
 }
 window._adaptDuoCompanionText = _adaptDuoCompanionText;
@@ -144750,7 +144762,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainSpeech: 'Vi muita gente poderosa usar leis e discursos bonitos apenas para explorar os fracos. Por isso decidi que minhas ações seriam guiadas ' + _prepPor(lore.moralsCreed) + ', custe o que custar.',
 
-      lieLabel: '◆ [CAR 13] "Eu sigo exatamente o mesmo preceito de ' + lore.moralsTitle.split('·')[0].trim() + ' desde que comecei a andar por Valdoria, sem nunca ter tido uma única dúvida."',
+      lieLabel: '◆ [CAR 13] "Eu sigo exatamente o mesmo preceito ' + _prepDe(lore.moralsTitle.split('·')[0].trim()) + ' desde que comecei a andar por Valdoria, sem nunca ter tido uma única dúvida."',
 
       lieDesc: 'Mentir (Teste de Enganação) · Fingir alinhamento moral absoluto e sem dilemas',
 
@@ -144762,7 +144774,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieFailSpeech: '"Não precisa dizer apenas o que acha que quero ouvir — todo mundo tem dilemas na estrada. O importante para mim é respeitarmos ' + lore.moralsCreed + '."',
 
-      loreLabel: '◆ [INT 13] "Essa postura lembra a tradição de ' + lore.moralsTitle.split('·')[0].trim() + ', que coloca ' + lore.moralsCreed + ' acima de interesses pessoais."',
+      loreLabel: '◆ [INT 13] "Essa postura lembra a tradição ' + _prepDe(lore.moralsTitle.split('·')[0].trim()) + ', que coloca ' + lore.moralsCreed + ' acima de interesses pessoais."',
 
       loreDesc: 'Teste de Religião/Filosofia · Reconhecer as raízes do código ético de ' + displayName,
 
@@ -154126,7 +154138,7 @@ var _CART_REGION_LORES = {
 
     ],
 
-    survivalAdvice: 'Terreno difícil (D&D 5e). Exige no mínimo 4 rações secas e água fervida. Teste de Sobrevivência CD 13 para evitar atolamento e desvios de rota.'
+    survivalAdvice: 'Terreno difícil. Exige no mínimo 4 rações secas e água fervida. Teste de Sobrevivência CD 13 para evitar atolamento e desvios de rota.'
 
   },
 
@@ -155283,7 +155295,7 @@ function _showTiborTechnicalRules() {
 
         name: 'Compêndio de Regras de Sobrevivência',
 
-        desc: 'Mecânicas de Marcha, Ração & Inanição (D&D 5e RAW)',
+        desc: 'Mecânicas de Marcha, Ração & Inanição',
 
         portrait: '/shared/img/npcs/mercador-apressado.webp'
 
@@ -167730,9 +167742,13 @@ function _marketShowColleagueGossip(p, merchant){
 
         : ('está ' + lc);  // "está na taverna" / "está no templo" / "está na praça"
 
+      var _roleLow = (c.role || '').toLowerCase();
+      var _isFemColleague = (c.gender && /^(f|fem|female|feminino|mulher)$/i.test(String(c.gender)))
+        || /^(?:lyana|martha|tavira|elara|miriel|sira|mira|wrenna|vera|clara|helena|ilda|freya|astrid|yara|brenna)$/i.test(String(c.firstName || ''))
+        || /(?:eira|ista|ora|a|ã)$/.test(_roleLow) && !/^(?:ferreiro|seleiro|joalheiro|curtidor|mercador|vendedor|armeiro)$/.test(_roleLow);
       script.push({ type: 'speech', speaker: spkName,
 
-        text: '"' + c.firstName + ', o(a) ' + (c.role || '').toLowerCase() + '? ' + where.charAt(0).toUpperCase() + where.slice(1) + '."' });
+        text: '"' + c.firstName + ', ' + (_isFemColleague ? 'a ' : 'o ') + _roleLow + '? ' + where.charAt(0).toUpperCase() + where.slice(1) + '."' });
 
     });
 
