@@ -125,7 +125,7 @@ _replaySafety=setTimeout(function(){if(!_replaySkipped)_showRollResult(roll);},D
 function _showRollResult(roll){if(_replaySkipped)return;if(_replaySafety){clearTimeout(_replaySafety);_replaySafety=null;}
 var valueEl=document.getElementById('ds2Value');var textEl=document.getElementById('ds2Text');var labelEl=document.getElementById('ds2Label');
 var cls='';var resultText='';var labelText='';
-if(roll.crit){cls='ds2-crit';resultText='CR\u00cdTICO! Voc\u00ea desperta com 1 HP!';labelText='NAT 20!';vHaptic.burst('crit');if(typeof sfxCrit==='function')sfxCrit();if(window._combatVfx)window._combatVfx.flash('rgba(255,215,0,0.4)',500);
+if(roll.crit){cls='ds2-crit';resultText='CR\u00cdTICO! Voc\u00ea desperta com 1 PV!';labelText='NAT 20!';vHaptic.burst('crit');if(typeof sfxCrit==='function')sfxCrit();if(window._combatVfx)window._combatVfx.flash('rgba(255,215,0,0.4)',500);
 }else if(roll.crit_fail){cls='ds2-crit-fail';resultText='FALHA CR\u00cdTICA! Duas falhas!';labelText='NAT 1!';vHaptic.error();if(window._combatVfx)window._combatVfx.flash('rgba(200,30,30,0.4)',500);
 }else if(roll.success){cls='ds2-success';resultText='Sucesso! (precisa 10+)';labelText='Sucesso';vHaptic.medium();
 }else{cls='ds2-failure';resultText='Falha! (precisa 10+)';labelText='Falha';vHaptic.tap();if(window._combatVfx)window._combatVfx.flash('rgba(200,30,30,0.2)',300);}

@@ -216,7 +216,7 @@
           "tavira": {
               "type": "old_friend",
               "strength": 0.85,
-              "gossip": "Tavira veio aqui antes da Guilda — uma aventureira de couro queimado e olhar de aço. Bom cliente. Pagava todas as dívidas no prazo."
+              "gossip": "Tavira veio aqui antes da Guilda — uma aventureira de couro queimado e olhar de aço. Boa cliente. Pagava todas as dívidas no prazo."
           },
           "corvus": {
               "type": "creditor",

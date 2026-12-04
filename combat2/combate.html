@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-04T15:06:37Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-04T19:22:19Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23464,7 +23464,7 @@ function simCalcHitChanceDnd5e(s, attacker, defender, skill) {
     var profVal = (attacker.prof != null) ? (attacker.prof | 0) : (typeof simProficiencyBonus === 'function' ? simProficiencyBonus(attacker.lvl || 1) : 2);
     var attrVal = baseAtk - profVal;
     var atkParts = ['Prof +' + profVal];
-    if (attrVal !== 0) atkParts.push('Atrib ' + (attrVal >= 0 ? '+' : '') + attrVal + (attacker.attr ? ' ' + attacker.attr : ''));
+    if (attrVal !== 0) atkParts.push('Atrib ' + (attrVal >= 0 ? '+' : '') + attrVal + (attacker.attr ? ' ' + simAttrLabelPt(attacker.attr) : ''));
     if (statusAtk !== 0) atkParts.push('Buffs ' + (statusAtk >= 0 ? '+' : '') + statusAtk);
     if (elevBonus !== 0) atkParts.push((elevBonus > 0 ? '▲ Elevado +' : '▼ Baixo ') + elevBonus);
 
@@ -25174,6 +25174,13 @@ function escHtml(str) {
 }
 
 /** Sanitizador diegético universal: remove citações a manuais (PHB/DMG/MM/SRD/D&D 5e) e parênteses órfãos. */
+var _SIM_ATTR_PT = { STR: 'FOR', DEX: 'DES', CON: 'CON', INT: 'INT', WIS: 'SAB', CHA: 'CAR' };
+function simAttrLabelPt(attr) {
+    if (!attr) return '';
+    var k = String(attr).trim().toUpperCase();
+    return _SIM_ATTR_PT[k] || String(attr);
+}
+
 function simCleanDiegeticText(str) {
     if (str == null) return '';
     return String(str)
@@ -25181,6 +25188,15 @@ function simCleanDiegeticText(str) {
         .replace(/\b(?:PHB|DMG|MM|XGE|XGtE|TCoE|SRD)\s+p\.\s*\d+(?:\s*[-–]\s*\d+)?\s*[—\-:]?\s*/gi, '')
         .replace(/\b(?:PHB|DMG|MM|SRD)\s+App\.?\s*A\s*[—\-:]?\s*/gi, '')
         .replace(/\bD&D\s*5e\b\s*[—\-:]?\s*/gi, '')
+        .replace(/\batk rolls E saves\b/g, 'ataques e salvaguardas')
+        .replace(/\bsaves\b/g, 'salvaguardas')
+        .replace(/\bsave\b/g, 'salvaguarda')
+        .replace(/\bSTR\b/g, 'FOR')
+        .replace(/\bDEX\b/g, 'DES')
+        .replace(/\bWIS\b/g, 'SAB')
+        .replace(/\bCHA\b/g, 'CAR')
+        .replace(/\bHP\b/g, 'PV')
+        .replace(/\bMP\b/g, 'PM')
         .replace(/\(\s*[,/—\-–]+\s*(?:p\.\s*\d+|\d+)?\s*\)/gi, '')
         .replace(/,\s*\)/g, ')')
         .replace(/\(\s*,\s*/g, '(')
@@ -44674,7 +44690,7 @@ function simTargetAttackDamagePreview(p, skill) {
         if (die < 2) die = 4;
     }
     var flat = (spec && spec.flat != null) ? (spec.flat | 0) : 0;
-    var attrLbl = p.attr ? ' (' + p.attr + ')' : '';
+    var attrLbl = p.attr ? ' (' + simAttrLabelPt(p.attr) + ')' : '';
     var flatStr = flat ? (' + ' + flat + ' (hab.)') : '';
     var modStr = mod > 0 ? (' + ' + mod + attrLbl) : (mod < 0 ? (' ' + mod + attrLbl) : '');
     var dmgFormula = n + 'd' + die + flatStr + modStr;
@@ -44715,7 +44731,7 @@ function showTargetConfirm(tgtIdx) {
     } else {
         var die = p.die;
         var mod = p.dmgMod || 0;
-        var attrLbl = p.attr ? ' (' + p.attr + ')' : '';
+        var attrLbl = p.attr ? ' (' + simAttrLabelPt(p.attr) + ')' : '';
         var baseRolls = 1;
         var modStr = mod > 0 ? ' + ' + mod + attrLbl : (mod < 0 ? ' ' + mod + attrLbl : '');
         dmgFormula = baseRolls + 'd' + die + modStr;
@@ -49826,7 +49842,7 @@ function showDamageDice(rolls, die, crit, actor, target, oldHp, newHp, dmgMod, o
                     }
                     if (rolls.length > 1 || dmgMod > 0) {
                         var isLast = i === rolls.length - 1;
-                        resultEl.innerHTML = simFormatDamagePartialHTML(rolls.slice(0, i + 1), dmgMod, actor.attr || 'bônus de dano', isLast);
+                        resultEl.innerHTML = simFormatDamagePartialHTML(rolls.slice(0, i + 1), dmgMod, simAttrLabelPt(actor.attr) || 'bônus de dano', isLast);
                         resultEl.className = 'dice-result-label drl-rollup visible';
                     }
                     if (rolls.length > 1 && skipMultiBtn && i === 0) {

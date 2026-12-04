@@ -232,7 +232,7 @@ var CHAR_CLASSES = [
         { n: 'Postura Defensiva', ico: '', cost: 1, kind: 'buff', desc: '+2 CA até o fim do próximo turno (estilo Defesa)',
             helpDnd5e: 'Referência: Estilo de Combate Defesa (PHB): +2 na CA até o início do próximo turno do guerreiro, se estiver usando armadura.\nNão exige reação; é passivo enquanto o estilo estiver ativo.\nNeste modo: bônus simplificado aplicado como mensagem de estado até o fluxo integrar turnos completos.',
             buffSim: { id: 'postura_def', vfx: 'shield', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Postura de defesa (estilo)', condRule: 'Estilo de Combate Defesa: +2 na CA com armadura. Neste modo: +2 CA até após a próxima sequência de turnos dos outros combatentes.', acBonus: 2 } },
-        { n: 'Investida', ico: '', cost: 2, kind: 'attack', desc: 'Investida: 1d10 + STR; depois −2 CA até o próximo turno (stub)',
+        { n: 'Investida', ico: '', cost: 2, kind: 'attack', desc: 'Investida: 1d10 + FOR; depois −2 CA até o próximo turno',
             damageSpec: { n: 1, d: 10 },
             afterAttackSelfDebuff: {
                 id: 'investida_exposto',
