@@ -142503,6 +142503,9 @@ function _adaptCompanionGenderText(str, isCompFem) {
     .replace(/\bPronto para o combate\./g, 'Pronta para o combate.')
     .replace(/\bPronto para a marcha!/g, 'Pronta para a marcha!')
     .replace(/\bé estar pronto para agir\b/g, 'é estar pronta para agir')
+    .replace(/\bSer banido da\b/g, 'Ser banida da')
+    .replace(/\bFico aliviado em\b/g, 'Fico aliviada em')
+    .replace(/\bmovido por raiva\b/g, 'movida por raiva')
     .replace(/\bObrigado por (confiar|acreditar|caminhar|não deixar)/g, 'Obrigada por $1')
     .replace(/\bNão sou descuidado\b/g, 'Não sou descuidada')
     .replace(/\bEle respira fundo\b/g, 'Ela respira fundo')
@@ -142697,6 +142700,10 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     backstoryOriginFem: 'cresceu órfã nos becos do Distrito Velho e rompeu com o sindicato de contrabandistas para não entregar inocentes',
 
+    backstoryOriginSelf: 'cresci órfão nos becos do Distrito Velho e rompi com o sindicato de contrabandistas para não entregar inocentes',
+
+    backstoryOriginSelfFem: 'cresci órfã nos becos do Distrito Velho e rompi com o sindicato de contrabandistas para não entregar inocentes',
+
     backstoryThreat: 'algum antigo contrabandista do Distrito Velho',
 
     backstorySecretEvent: 'a noite em que você queimou o carregamento do sindicato no Distrito Velho antes de abandonar os becos',
@@ -142719,6 +142726,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     moralsVirtue: 'desconfia das leis dos nobres, mas reparte moedas com os órfãos das docas e jamais abandona quem caminha ao seu lado',
 
+    moralsVirtueSelf: 'desconfio das leis dos nobres, mas reparto moedas com os órfãos das docas e jamais abandono quem caminha ao meu lado',
+
     moralsCreed: 'o código de honra das ruas e a proteção de quem não tem escudo',
 
     moralsReplyEmp: 'Os tribunais dos nobres só protegem quem tem brasão. Na rua, a palavra dada a um companheiro vale mais do que qualquer pergaminho.',
@@ -142730,6 +142739,8 @@ var ALLY_CLASS_TOPIC_LORE = {
     combatTitle: 'Flanqueamento nas Sombras · Sincronia de Adagas',
 
     combatWeapon: 'suas adagas gêmeas',
+
+    combatWeaponSelf: 'minhas adagas gêmeas',
 
     combatRole: 'vigiar nossas sombras e atacar pelos flancos',
 
@@ -142797,6 +142808,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     backstoryOriginFem: 'sobreviveu à emboscada que dizimou a antiga companhia mercenária de Karreth no desfiladeiro',
 
+    backstoryOriginSelf: 'sobrevivi à emboscada que dizimou a antiga companhia mercenária de Karreth no desfiladeiro',
+
     backstoryThreat: 'os salteadores que traíram a companhia de Karreth',
 
     backstorySecretEvent: 'o dia em que a companhia de Karreth foi cercada no desfiladeiro por ordens de um contratante traidor',
@@ -142817,6 +142830,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     moralsVirtue: 'mantém a disciplina de soldado, mas recusa contratos que massacrem aldeões indefesos',
 
+    moralsVirtueSelf: 'mantenho a disciplina de soldado, mas recuso contratos que massacrem aldeões indefesos',
+
     moralsCreed: 'a honra marcial de proteger quem marcha sob nossa guarda',
 
     moralsReplyEmp: 'Um guerreiro sem código não passa de um carniceiro pago. Meu escudo existe para manter os nossos de pé.',
@@ -142828,6 +142843,8 @@ var ALLY_CLASS_TOPIC_LORE = {
     combatTitle: 'Parede de Escudos · Formação de Vanguarda',
 
     combatWeapon: 'sua espada e seu escudo pesado',
+
+    combatWeaponSelf: 'minha espada e meu escudo pesado',
 
     combatRole: 'segurar o impacto da linha de frente',
 
@@ -142895,6 +142912,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     backstoryOriginFem: 'sobreviveu ao ataque noturno que incendiou a antiga capela onde recebeu sua consagração aos Quatro',
 
+    backstoryOriginSelf: 'sobrevivi ao ataque noturno que incendiou a antiga capela onde recebi minha consagração aos Quatro',
+
     backstoryThreat: 'os profanadores que saquearam sua antiga capela',
 
     backstorySecretEvent: 'a noite em que a capela do interior foi profanada e você precisou escolher entre salvar os noviços ou guardar o altar',
@@ -142917,6 +142936,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     moralsVirtue: 'oferece cura aos feridos sem cobrar tributo, mas não hesita em abater criaturas que corrompem os inocentes',
 
+    moralsVirtueSelf: 'ofereço cura aos feridos sem cobrar tributo, mas não hesito em abater criaturas que corrompem os inocentes',
+
     moralsCreed: 'a compaixão ativa dos Quatro unida à firmeza contra a corrupção',
 
     moralsReplyEmp: 'A luz que não aquece os desesperados na lama da estrada é apenas vaidade de vitral. Fico feliz que enxergue a verdadeira fé.',
@@ -142928,6 +142949,8 @@ var ALLY_CLASS_TOPIC_LORE = {
     combatTitle: 'Proteção Sagrada · Escudo da Fé e Retaguarda',
 
     combatWeapon: 'sua maça consagrada e suas preces de proteção',
+
+    combatWeaponSelf: 'minha maça consagrada e minhas preces de proteção',
 
     combatRole: 'sustentar a linha com bênçãos e fechar nossos ferimentos sob pressão',
 
@@ -142995,6 +143018,10 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     backstoryOriginFem: 'deixou o círculo arcano de Istrad após denunciar os experimentos imprudentes de sua antiga arquimaga',
 
+    backstoryOriginSelf: 'deixei o círculo arcano de Istrad após denunciar os experimentos imprudentes de meu antigo arquimago',
+
+    backstoryOriginSelfFem: 'deixei o círculo arcano de Istrad após denunciar os experimentos imprudentes de minha antiga arquimaga',
+
     backstoryThreat: 'os emissários do círculo de Istrad',
 
     backstorySecretEvent: 'a noite em que a falha de contenção na Torre de Istrad quase abriu uma fenda planar e você salvou os aprendizes',
@@ -143017,6 +143044,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
     moralsVirtue: 'domina magias destrutivas, mas recusa usar encantamentos que quebrem o livre-arbítrio de inocentes',
 
+    moralsVirtueSelf: 'domino magias destrutivas, mas recuso usar encantamentos que quebrem o livre-arbítrio de inocentes',
+
     moralsCreed: 'o rigor do saber arcano guiado pela responsabilidade sobre cada feitiço lançado',
 
     moralsReplyEmp: 'Magia sem freio ético destrói primeiro quem a conjura. Fico aliviado em viajar com quem respeita essa fronteira.',
@@ -143028,6 +143057,8 @@ var ALLY_CLASS_TOPIC_LORE = {
     combatTitle: 'Artilharia Arcana · Canalização e Cobertura',
 
     combatWeapon: 'seu cajado rúnico e suas magias de área',
+
+    combatWeaponSelf: 'meu cajado rúnico e minhas magias de área',
 
     combatRole: 'controlar o campo e dizimar formações inimigas à distância',
 
@@ -143105,6 +143136,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstoryOriginFem: 'guiou colonos pelas montanhas do norte quando uma caçada ilegal provocou uma avalanche nas ravinas',
 
+      backstoryOriginSelf: 'guiei colonos pelas montanhas do norte quando uma caçada ilegal provocou uma avalanche nas ravinas',
+
       backstoryThreat: 'os caçadores clandestinos das ravinas do norte',
 
       backstorySecretEvent: 'o inverno em que você rastreou os contrabandistas de peles sob a nevasca para resgatar os vigias isolados',
@@ -143117,11 +143150,15 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       moralsVirtue: 'abate apenas o necessário para a sobrevivência e jamais tolera caçadores que usam venenos cruéis',
 
+      moralsVirtueSelf: 'abato apenas o necessário para a sobrevivência e jamais tolero caçadores que usam venenos cruéis',
+
       moralsCreed: 'o respeito às trilhas selvagens e a proteção de quem viaja sem guia',
 
       combatTitle: 'Olhos de Falcão · Cobertura de Arco e Emboscada',
 
       combatWeapon: 'seu arco longo e suas flechas certeiras',
+
+      combatWeaponSelf: 'meu arco longo e minhas flechas certeiras',
 
       combatRole: 'abater alvos à distância e alertar sobre flanqueamentos na mata',
 
@@ -143187,6 +143224,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstoryOriginFem: 'manteve o portão de uma fortaleza sitiada quando parte de sua antiga ordem recuou diante da horda',
 
+      backstoryOriginSelf: 'mantive o portão de uma fortaleza sitiada quando parte da minha antiga ordem recuou diante da horda',
+
       backstoryThreat: 'os desertores que quebraram o juramento no cerco',
 
       backstorySecretEvent: 'a madrugada em que você segurou a brecha da muralha até a evacuação completa dos moradores',
@@ -143199,13 +143238,17 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       moralsVirtue: 'cumpre os votos sagrados com rigor, mas acredita que todo pecador arrependido merece chance de redenção',
 
+      moralsVirtueSelf: 'cumpro os votos sagrados com rigor, mas acredito que todo pecador arrependido merece chance de redenção',
+
       moralsCreed: 'a honra inabalável do juramento aliada à clemência para quem busca se reerguer',
 
       combatTitle: 'Muralha Radiante · Aura de Proteção e Golpe Divino',
 
       combatWeapon: 'sua lâmina consagrada e seu escudo reluzente',
 
-      combatRole: 'ancorar a frente de batalha com sua aura de coragem e punir os inimigos mais perigosos',
+      combatWeaponSelf: 'minha lâmina consagrada e meu escudo reluzente',
+
+      combatRole: 'ancorar a frente de batalha com a aura de coragem e punir os inimigos mais perigosos',
 
       combatTactic: 'avançarmos lado a lado dentro da minha aura protetora para que nenhum medo ou feitiço quebre nossa linha',
 
@@ -143269,6 +143312,10 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstoryOriginFem: 'foi expulsa dos salões da nobreza após cantar versos que denunciavam a traição dos conselheiros reais',
 
+      backstoryOriginSelf: 'fui expulso dos salões da nobreza após cantar versos que denunciavam a traição dos conselheiros reais',
+
+      backstoryOriginSelfFem: 'fui expulsa dos salões da nobreza após cantar versos que denunciavam a traição dos conselheiros reais',
+
       backstoryThreat: 'os censores e agentes dos nobres corruptos',
 
       backstorySecretEvent: 'a noite do banquete em que você trocou a ode encomendada pela verdade sobre o sacrifício do antigo monarca',
@@ -143281,11 +143328,15 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       moralsVirtue: 'usa o humor e a música como escudo, mas recusa distorcer a história para agradar poderosos',
 
+      moralsVirtueSelf: 'uso o humor e a música como escudo, mas recuso distorcer a história para agradar poderosos',
+
       moralsCreed: 'a preservação da verdade histórica e da esperança do povo através da arte',
 
       combatTitle: 'Cadência de Batalha · Inspiração e Lâmina Ágil',
 
       combatWeapon: 'seu florete ágil e seus acordes de inspiração',
+
+      combatWeaponSelf: 'meu florete ágil e meus acordes de inspiração',
 
       combatRole: 'inspirar nossos ataques no momento exato e desestabilizar a concentração inimiga',
 
@@ -143351,6 +143402,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstoryOriginFem: 'deixou o isolamento do círculo silvestre quando o avanço de fundições ilegais começou a secar as nascentes antigas',
 
+      backstoryOriginSelf: 'deixei o isolamento do círculo silvestre quando o avanço de fundições ilegais começou a secar as nascentes antigas',
+
       backstoryThreat: 'os exploradores ilegais que envenenam os bosques',
 
       backstorySecretEvent: 'o dia em que a árvore anciã do seu círculo começou a verter seiva negra por causa dos rejeitos lançados no desfiladeiro',
@@ -143363,11 +143416,15 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       moralsVirtue: 'compreende que mortais precisam de lenha e abrigo, mas combate sem trégua a ganância que envenena a terra',
 
+      moralsVirtueSelf: 'compreendo que mortais precisam de lenha e abrigo, mas combato sem trégua a ganância que envenena a terra',
+
       moralsCreed: 'a preservação do ciclo vital das matas e nascentes de Valdoria',
 
       combatTitle: 'Fúria da Natureza · Vinhas e Forma Selvagem',
 
       combatWeapon: 'seu cajado elemental e suas raízes constritoras',
+
+      combatWeaponSelf: 'meu cajado elemental e minhas raízes constritoras',
 
       combatRole: 'prender o avanço inimigo no solo e proteger nossos flancos com força primordial',
 
@@ -143433,6 +143490,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstoryOriginFem: 'desceu das montanhas após o incêndio que destruiu seu monastério e lançou o sino sagrado no abismo',
 
+      backstoryOriginSelf: 'desci das montanhas após o incêndio que destruiu meu monastério e lançou o sino sagrado no abismo',
+
       backstoryThreat: 'os saqueadores das ravinas que profanaram as ruínas do monastério',
 
       backstorySecretEvent: 'a noite de fumaça no cume em que você carregou os pergaminhos de treino enquanto o sino de bronze despencava no desfiladeiro',
@@ -143445,11 +143504,17 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       moralsVirtue: 'domina golpes capazes de partir rochas, mas jamais luta movido por raiva ou desejo de humilhar o oponente',
 
+      moralsVirtueSelf: 'domino golpes capazes de partir rochas, mas jamais luto movido por raiva ou desejo de humilhar o oponente',
+
+      moralsVirtueSelfFem: 'domino golpes capazes de partir rochas, mas jamais luto movida por raiva ou desejo de humilhar o oponente',
+
       moralsCreed: 'a harmonia entre mente serena e ação precisa para interromper a violência',
 
       combatTitle: 'Fluxo de Golpes · Mobilidade e Atordoamento',
 
       combatWeapon: 'seus punhos enfaixados e seu bastão ágil',
+
+      combatWeaponSelf: 'meus punhos enfaixados e meu bastão ágil',
 
       combatRole: 'atravessar a linha inimiga como o vento e atordoar os alvos mais perigosos',
 
@@ -143515,6 +143580,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstoryOriginFem: 'viu sua tribo nas cordilheiras ser dispersada após um inverno cruel seguido pelo saque de mercadores de escravos e troféus',
 
+      backstoryOriginSelf: 'vi minha tribo nas cordilheiras ser dispersada após um inverno cruel seguido pelo saque de mercadores de escravos e troféus',
+
       backstoryThreat: 'os saqueadores que profanaram os totens do seu clã',
 
       backstorySecretEvent: 'a tempestade de neve em que você enfrentou três saqueadores de mãos limpas para garantir a retirada dos anciãos da tribo',
@@ -143525,13 +143592,17 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       moralsTitle: 'Palavra de Sangue · Verdade Direta sem Falsidade Urbana',
 
-      moralsVirtue: 'despreza as mentiras educadas da cidade, mas defende até a última gota de sangue quem divide o pão e a batalha consigo',
+      moralsVirtue: 'despreza as mentiras educadas da cidade, mas defende até a última gota de sangue quem divide o pão e a batalha ao seu lado',
+
+      moralsVirtueSelf: 'desprezo as mentiras educadas da cidade, mas defendo até a última gota de sangue quem divide o pão e a batalha ao meu lado',
 
       moralsCreed: 'a lealdade feroz do clã e a honra provada em atos, não em contratos de papel',
 
       combatTitle: 'Fúria da Avalancha · Quebra de Linha com Machado',
 
       combatWeapon: 'seu machado de duas mãos e sua fúria indomável',
+
+      combatWeaponSelf: 'meu machado de duas mãos e minha fúria indomável',
 
       combatRole: 'abrir a formação inimiga ao meio e absorver os golpes mais brutais',
 
@@ -143597,6 +143668,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstoryOriginFem: 'precisou deixar sua vila natal quando a primeira tempestade arcana despertou o poder dormente em seu próprio sangue',
 
+      backstoryOriginSelf: 'precisei deixar minha vila natal quando a primeira tempestade arcana despertou o poder dormente no meu próprio sangue',
+
       backstoryThreat: 'os caçadores de conjuradores que temem magia inata',
 
       backstorySecretEvent: 'a noite de trovoada em que seu poder despertou sozinho para repelir saqueadores, mas assustou aqueles que você amava',
@@ -143609,11 +143682,15 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       moralsVirtue: 'rejeita quem trata a magia inata como maldição e usa seu dom para proteger quem é perseguido',
 
+      moralsVirtueSelf: 'rejeito quem trata a magia inata como maldição e uso meu dom para proteger quem é perseguido',
+
       moralsCreed: 'a aceitação da própria natureza sem deixar que o poder consuma a humanidade',
 
       combatTitle: 'Surto Elemental · Metamagia e Explosão',
 
       combatWeapon: 'sua centelha inata e seus feitiços moldados por metamagia',
+
+      combatWeaponSelf: 'minha centelha inata e meus feitiços moldados por metamagia',
 
       combatRole: 'descarregar rajadas elementais duplicadas quando o inimigo menos espera',
 
@@ -143679,6 +143756,8 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       backstoryOriginFem: 'selou um pacto desesperado com uma entidade ancestral para salvar sua aldeia de uma praga sombria quando ninguém mais respondeu',
 
+      backstoryOriginSelf: 'selei um pacto desesperado com uma entidade ancestral para salvar minha aldeia de uma praga sombria quando ninguém mais respondeu',
+
       backstoryThreat: 'os cobradores ocultos e presságios do seu patrono',
 
       backstorySecretEvent: 'a noite sombria em que você aceitou a marca no anel de ferro em troca da salvação daqueles que estavam morrendo',
@@ -143691,11 +143770,15 @@ var ALLY_CLASS_TOPIC_LORE = {
 
       moralsVirtue: 'carrega um poder de origem sombria, mas escolhe usá-lo para abater monstros que as ordens comuns temem enfrentar',
 
+      moralsVirtueSelf: 'carrego um poder de origem sombria, mas escolho usá-lo para abater monstros que as ordens comuns temem enfrentar',
+
       moralsCreed: 'a determinação de comandar o próprio destino apesar do preço do pacto',
 
       combatTitle: 'Rajada Oculta · Maldições e Visão nas Trevas',
 
       combatWeapon: 'sua rajada mística e suas maldições debilitantes',
+
+      combatWeaponSelf: 'minha rajada mística e minhas maldições debilitantes',
 
       combatRole: 'enfraquecer o alvo principal com maldições e atingir inimigos escondidos na escuridão',
 
@@ -143794,6 +143877,12 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
   var lore = ALLY_CLASS_TOPIC_LORE[cls] || ALLY_CLASS_TOPIC_LORE.guerreiro;
 
   var secretEventSelf = lore.backstorySecretSelf || lore.backstorySecretEvent;
+
+  var originSelf = isFem ? (lore.backstoryOriginSelfFem || lore.backstoryOriginSelf || lore.backstoryOriginFem) : (lore.backstoryOriginSelf || lore.backstoryOrigin);
+
+  var virtueSelf = isFem ? (lore.moralsVirtueSelfFem || lore.moralsVirtueSelf || lore.moralsVirtue) : (lore.moralsVirtueSelf || lore.moralsVirtue);
+
+  var weaponSelf = lore.combatWeaponSelf || lore.combatWeapon;
 
   var tacticComp = lore.combatTactic;
 
@@ -144063,7 +144152,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
         id: 'emp_morals_faith',
 
-        label: '"Admiro como você ' + lore.moralsVirtue + '. Manter esses princípios em um mundo tão duro mostra sua verdadeira grandeza."',
+        label: '"Admiro como você ' + (isFem ? lore.moralsVirtue.replace(/\bmovido por raiva\b/g, 'movida por raiva') : lore.moralsVirtue) + '. Manter esses princípios em um mundo tão duro mostra sua verdadeira grandeza."',
 
         desc: 'Valorizar o código de conduta de ' + displayName + ' (' + lore.moralsTitle.split('·')[0].trim() + ')',
 
@@ -144611,7 +144700,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       revealNarr: displayName + ' toca involuntariamente ' + lore.campItem + ' e baixa a guarda por um instante, decidindo compartilhar parte de sua origem.',
 
-      revealSpeech: 'Não costumo falar disso com estranhos, mas você conquistou meu respeito. Antes de entrar para a comitiva, vivi tempos difíceis: ' + (isFem ? lore.backstoryOriginFem : lore.backstoryOrigin) + '. Você já tinha ouvido rumores sobre ' + lore.backstoryTitle.split('·')[0].trim() + '?',
+      revealSpeech: 'Não costumo falar disso com estranhos, mas você conquistou meu respeito. Antes de entrar para a comitiva, vivi tempos difíceis: ' + originSelf + '. Você já tinha ouvido rumores sobre ' + lore.backstoryTitle.split('·')[0].trim() + '?',
 
       explainNarr: displayName + ' respira fundo e relata o contexto daquela época para que você compreenda toda a história.',
 
@@ -144655,7 +144744,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       revealNarr: displayName + ' cruza os braços com serenidade e compartilha a filosofia que guia seus passos.',
 
-      revealSpeech: 'Aqui fora, sem um código próprio, qualquer aventureiro se perde. Eu sigo ' + lore.moralsCreed + ': ' + lore.moralsVirtue + '. Você conhece essa visão ou segue outra filosofia na estrada?',
+      revealSpeech: 'Aqui fora, sem um código próprio, qualquer aventureiro se perde. Eu sigo ' + lore.moralsCreed + ': ' + virtueSelf + '. Você conhece essa visão ou segue outra filosofia na estrada?',
 
       explainNarr: displayName + ' explica com clareza de onde nasceu essa convicção moral.',
 
@@ -144699,7 +144788,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       revealNarr: displayName + ' se prepara com ' + lore.combatWeapon + ' e avalia a postura de combate da comitiva.',
 
-      revealSpeech: 'Em combate, cada segundo conta. Minha especialidade com ' + lore.combatWeapon + ' é ' + lore.combatRole + '. Você já lutou em conjunto usando a tática de ' + lore.combatTitle.split('·')[0].trim() + '?',
+      revealSpeech: 'Em combate, cada segundo conta. Minha especialidade com ' + weaponSelf + ' é ' + lore.combatRole + '. Você já lutou em conjunto usando a tática de ' + lore.combatTitle.split('·')[0].trim() + '?',
 
       explainNarr: displayName + ' demonstra com gestos curtos como funciona sua movimentação no campo de batalha.',
 
