@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-04T12:39:24Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-04T15:06:28Z - do not edit directly, edit source -->
 
 
 
@@ -87550,15 +87550,15 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
         + ')=' + hpGain + ' actualGain=' + actualGain + ' hp=' + p.hp + '/' + p.mhp + ' hd=' + p.hd);
 
-      S.event.resolved.text = 'Você gasta 1 HD: rolou 1d' + _hdSides + '+CON = ' + hdRoll + '+' + conMod
+      S.event.resolved.text = 'Você gasta 1 DV: rolou 1d' + _hdSides + '+CON = ' + hdRoll + '+' + conMod
 
-        + ' = +' + actualGain + ' HP (agora ' + p.hp + '/' + p.mhp + '). HD restantes: ' + p.hd + '/' + p.mhd + '.';
+        + ' = +' + actualGain + ' PV (agora ' + p.hp + '/' + p.mhp + '). DV restantes: ' + p.hd + '/' + p.mhd + '.';
 
     } else {
 
       LOG('DUNGEON', 'short_rest skipped — no HD available');
 
-      S.event.resolved.text = 'Você nao tem mais dados de vida pra gastar. Descanso longo e necessario.';
+      S.event.resolved.text = 'Você não tem mais dados de vida para gastar. Descanso longo é necessário.';
 
     }
 
@@ -87600,11 +87600,11 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
         + ' hd=' + hdBefore + '->' + pl.hd);
 
-      S.event.resolved.text = 'Descanso longo completo. HP cheio (' + pl.hp + '/' + pl.mhp + '), MP cheio ('
+      S.event.resolved.text = 'Descanso longo completo. PV cheio (' + pl.hp + '/' + pl.mhp + '), PM cheio ('
 
-        + pl.mp + '/' + pl.mmp + '), HD recuperados (+' + hdRecover + ' = ' + pl.hd + '/' + pl.mhd
+        + pl.mp + '/' + pl.mmp + '), DV recuperados (+' + hdRecover + ' = ' + pl.hd + '/' + pl.mhd
 
-        + '). Exaustao reduzida de ' + exhBefore + ' pra ' + pl.exh + '.';
+        + '). Exaustão reduzida de ' + exhBefore + ' para ' + pl.exh + '.';
 
     }
 
@@ -88572,11 +88572,11 @@ function maybeRollDungeonDiscovery() {
 
     title: 'Algo Estranho no Caminho',
 
-    text: 'Você nota marcas suspeitas — pegadas convergentes, vegetacao pisoteada, talvez vozes distantes. Algo importante pode estar oculto por aqui.',
+    text: 'Você nota marcas suspeitas — pegadas convergentes, vegetação pisoteada, talvez vozes distantes. Algo importante pode estar oculto por aqui.',
 
     choices: [
 
-      { label: 'Investigar com cuidado', skill: 'wis', dc: 13, desc: 'Procurar pistas (Sabedoria/Percepcao)',
+      { label: 'Investigar com cuidado', skill: 'wis', dc: 13, desc: 'Procurar pistas (Sabedoria/Percepção)',
 
         outcome_ok: { text: 'Você descobre a entrada de "' + candidate.name + '"! O caminho oculto foi revelado no mapa.' },
 
