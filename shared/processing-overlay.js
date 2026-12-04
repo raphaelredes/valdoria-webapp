@@ -57,7 +57,7 @@ function _buildOverlay() {
     var textDiv = document.createElement('div');
     textDiv.id = 'v-processing-text';
     textDiv.className = 'v-processing-text';
-    textDiv.textContent = 'Entrando em Valdória…';
+    textDiv.textContent = 'Entrando em Valdoria…';
     el.appendChild(textDiv);
 
     var subDiv = document.createElement('div');
@@ -215,7 +215,7 @@ function show(opts) {
     _clearTimers();
 
     _showTime = Date.now();
-    _originalText = opts.text || 'Entrando em Valdória…';
+    _originalText = opts.text || 'Entrando em Valdoria…';
     _onRetry = opts.onRetry || null;
     var timeoutMs = opts.timeoutMs || 8000;
     _contentCheckDesc = '';

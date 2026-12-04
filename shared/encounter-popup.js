@@ -2109,7 +2109,7 @@
     'Prof.': {
       name: 'Bônus de Proficiência (Prof.)',
       sub: 'Competência Marcial e Acadêmica',
-      desc: 'O O bônus numérico somado a todas as jogadas e testes em que o aventureiro possui treinamento.',
+      desc: 'O bônus numérico somado a todas as jogadas e testes em que o aventureiro possui treinamento.',
       travel: 'Aumenta as chances de sucesso em sobrevivência, percepção de perigos e diálogos treinados.',
       rules: 'Escala oficial por nível: +2 (níveis 1–4), +3 (níveis 5–8), +4 (níveis 9–12), +5 (níveis 13–16) e +6 (níveis 17–20). Soma-se ao Bônus de Ataque, CD de Magias e testes de perícias treinadas.'
     },

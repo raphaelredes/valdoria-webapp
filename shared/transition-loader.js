@@ -23,7 +23,7 @@
         'Preparando sua aventura…',
         'Reunindo a comitiva…',
         'Consultando os pergaminhos…',
-        'Sincronizando os caminhos de Valdória…',
+        'Sincronizando os caminhos de Valdoria…',
         'Abrindo os portões do reino…'
     ];
 
@@ -108,7 +108,7 @@
 
     function buildContentHTML(opts) {
         opts = opts || {};
-        var title = opts.title || 'Entrando em Valdória…';
+        var title = opts.title || 'Entrando em Valdoria…';
         var subtitle = opts.subtitle != null ? opts.subtitle : 'Preparando sua aventura…';
         var hint = opts.hint || '';
         var showActions = !!opts.showActions;
@@ -193,7 +193,7 @@
         if (!ld) return false;
         var tip = subtitle || _flavorTips[Math.floor(Math.random() * _flavorTips.length)];
         renderInto(ld, {
-            title: label || 'Entrando em Valdória…',
+            title: label || 'Entrando em Valdoria…',
             subtitle: tip,
             showActions: false,
             zIndex: 99995

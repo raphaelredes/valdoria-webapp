@@ -134,7 +134,7 @@ var SERVICE_DIALOGUES_TEMPLE = {
       { type: 'speech', speaker: 'Acólito Theron', text: 'B-bênção da Clareza, irmão! <i>(consulta um pergaminho dobrado, depois enrola apressado)</i> A Irmã Elara me ensinou ontem. Magia de primeiro círculo, concentração, vinte e cinco Valdoritas. Adiciona um dado de quatro aos seus ataques e às suas salvaguardas, por um minuto.' }
     ],
     choices: [
-      { id: 'b_pay',   label: 'Pagar 25V — Bênção (+1d4 atk/save 1min)', cb: 'bless-confirm', backend_cb: 'temple_pay_bless', renownDelta: 1,
+      { id: 'b_pay',   label: 'Pagar 25V — Bênção (+1d4 atq/salvaguarda 1min)', cb: 'bless-confirm', backend_cb: 'temple_pay_bless', renownDelta: 1,
         resultNarration: 'Theron sussurra a prece três vezes — uma pra cada Quatro menos o Silencioso. Uma luz pálida pousa sobre seus ombros.',
         resultText: '"P-pronto! <i>(suspira aliviado)</i> Pela primeira vez deu certo!" <b>+1d4 em ataques e salvaguardas por 1 minuto (até 3 rolagens).</b>' },
       { id: 'b_guide', label: 'Orientação · 5V · +1d4 perícia única', cb: 'bless-confirm', backend_cb: 'temple_pay_guidance', renownDelta: 1,

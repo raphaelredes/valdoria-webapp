@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-03T19:30:00Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-04T12:39:24Z - do not edit directly, edit source -->
 
 
 
@@ -13209,7 +13209,7 @@ document.write('<script src="../shared/party-client.js?v=' + _vti + '"><\/script
       <div style="position:absolute;left:46%;bottom:10px;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff;--ex:4px;animation:expEmberFloat 2.5s ease-in-out infinite 0.6s"></div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-      <div style="font-family:Cinzel,serif;color:#c4953a;font-size:14px;font-weight:700;letter-spacing:3px;text-shadow:0 0 12px rgba(196,149,58,.35);animation:expTextShimmer 3s ease-in-out infinite">Desbravando Valdória…</div>
+      <div style="font-family:Cinzel,serif;color:#c4953a;font-size:14px;font-weight:700;letter-spacing:3px;text-shadow:0 0 12px rgba(196,149,58,.35);animation:expTextShimmer 3s ease-in-out infinite">Desbravando Valdoria…</div>
       <div style="font-family:Marcellus,serif;color:rgba(196,149,58,.7);font-size:11px;letter-spacing:1.5px;font-style:italic">Preparando a expedição aos ermos…</div>
     </div>
   </div>
@@ -38500,7 +38500,7 @@ const EVENTS_POOL = {
 
           text: 'O terreno trai sua confiança — {hazard} se manifesta sem aviso, deixando frações de segundo entre instinto e preço pago. Reaja já, ou aprenda no sangue por que viajantes experientes leem cada passo da estrada.',
 
-          tech: { label: 'PERIGO', text: 'Perigo súbito — teste de reação imediato (DEX ou CON).' },
+          tech: { label: 'PERIGO', text: 'Perigo súbito — teste de reação imediato (DES ou CON).' },
 
           choices: [
 
@@ -42228,13 +42228,13 @@ const FIXED_MAPS = {
 
         text: (
 
-          'O estalar pesado de toras grossas de carvalho ressoa no centro do patio orc. ' +
+          'O estalar pesado de toras grossas de carvalho ressoa no centro do pátio orc. ' +
 
-          'O ar e espesso com cinzas quentes, fumaca de gordura queimada e o cheiro pungente de carne de caca assada. ' +
+          'O ar é espesso com cinzas quentes, fumaça de gordura queimada e o cheiro pungente de carne de caça assada. ' +
 
-          'Ao redor das brasas carmesins, ossos esbranquicados estalam sob o calor constante. ' +
+          'Ao redor das brasas carmesins, ossos esbranquiçados estalam sob o calor constante. ' +
 
-          'O fogo afasta escorpioes e feras da estepe, criando um breve santuario de descanso antes das profundezas da fortaleza orc.'
+          'O fogo afasta escorpiões e feras da estepe, criando um breve santuário de descanso antes das profundezas da fortaleza orc.'
 
         ),
 
@@ -42250,11 +42250,11 @@ const FIXED_MAPS = {
 
             outcome_ok: { _short_rest: true,
 
-              text: 'Você se senta junto as brasas e firma a respiracao. As feridas menores fecham com o calor do fogo.' } },
+              text: 'Você se senta junto às brasas e firma a respiração. As feridas menores fecham com o calor do fogo.' } },
 
           { id: 'long_rest', label: 'Descanso Longo (1× por masmorra)',
 
-            desc: 'HP/MP cheios + remove 1 nível de Exaustao. Apenas 1 vez nesta masmorra.',
+            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
 
             outcome_ok: { _long_rest: true,
 
@@ -42266,7 +42266,7 @@ const FIXED_MAPS = {
 
             desc: 'Prece Divina — abençoar o fogo com luz sagrada purificadora',
 
-            outcome_ok: { text: 'Você ergue seu simbolo sagrado e murmura uma prece solene. As chamas adquirem um brilho dourado e sereno, dissipando a atmosfera opressiva do acampamento.', hp_gain: 4, mp_gain: 2, xp: 20, _flag: 'hearth_blessed' } },
+            outcome_ok: { text: 'Você ergue seu símbolo sagrado e murmura uma prece solene. As chamas adquirem um brilho dourado e sereno, dissipando a atmosfera opressiva do acampamento.', hp_gain: 4, mp_gain: 2, xp: 20, _flag: 'hearth_blessed' } },
 
           { label: 'Interpretar as cinzas e o vento (Sobrevivência)',
 
@@ -42274,11 +42274,11 @@ const FIXED_MAPS = {
 
             skill: 'wis', dc: 11,
 
-            desc: 'Sabedoria (Sobrevivencia) CD 11 — ler a direcao da fumaca e os rastros',
+            desc: 'Sabedoria (Sobrevivência) CD 11 — ler a direção da fumaça e os rastros',
 
-            outcome_ok: { text: 'A fumaca corre para o norte, indicando os tuneis de ventilacao da tenda principal. Você deduz os pontos cegos das patrulhas orcs.', xp: 25, _flag: 'patrols_tracked' },
+            outcome_ok: { text: 'A fumaça corre para o norte, indicando os túneis de ventilação da tenda principal. Você deduz os pontos cegos das patrulhas orcs.', xp: 25, _flag: 'patrols_tracked' },
 
-            outcome_fail: { text: 'O vento gira bruscamente, soprando fagulhas em seus olhos. Você nao consegue discernir a marcha dos sentinelas.', xp: 5 } },
+            outcome_fail: { text: 'O vento gira bruscamente, soprando fagulhas em seus olhos. Você não consegue discernir a marcha dos sentinelas.', xp: 5 } },
 
           { label: 'Transe Élfico contemplativo',
 
@@ -42286,7 +42286,7 @@ const FIXED_MAPS = {
 
             desc: 'Meditação racial — transe meditativo vigilante',
 
-            outcome_ok: { text: 'Você mantem a percepcao ativa em transe silencioso. Seu espirito se recupera enquanto seus ouvidos rastreiam os passos ao redor.', hp_gain: 3, mp_gain: 3, xp: 20, _flag: 'elven_trance_refreshed' } },
+            outcome_ok: { text: 'Você mantém a percepção ativa em transe silencioso. Seu espírito se recupera enquanto seus ouvidos rastreiam os passos ao redor.', hp_gain: 3, mp_gain: 3, xp: 20, _flag: 'elven_trance_refreshed' } },
 
           { label: 'Inspecionar a forja improvisada junto ao fogo',
 
@@ -42294,15 +42294,15 @@ const FIXED_MAPS = {
 
             skill: 'int', dc: 11,
 
-            desc: 'Inteligencia (Historia / Metal) CD 11 — avaliar as ferramentas e ligas orcs',
+            desc: 'Inteligência (História / Metal) CD 11 — avaliar as ferramentas e ligas orcs',
 
-            outcome_ok: { text: 'Seus olhos de perito mineral identificam pecas roubadas de Valdoria fundidas as pressas. Você nota falhas estruturais criticas no metal das armas orcs.', xp: 25, _flag: 'orc_metal_weakness_known' },
+            outcome_ok: { text: 'Seus olhos de perito mineral identificam peças roubadas de Valdoria fundidas às pressas. Você nota falhas estruturais críticas no metal das armas orcs.', xp: 25, _flag: 'orc_metal_weakness_known' },
 
-            outcome_fail: { text: 'Apenas escória de ferro carbonizado sem informacao util.', xp: 5 } },
+            outcome_fail: { text: 'Apenas escória de ferro carbonizado sem informação útil.', xp: 5 } },
 
           { id: 'leave_camp', label: 'Sair do Acampamento',
 
-            outcome_ok: { text: 'Você se afasta da fogueira, retornando a exploracao.' } }
+            outcome_ok: { text: 'Você se afasta da fogueira, retornando à exploração.' } }
 
         ],
 
@@ -42316,55 +42316,55 @@ const FIXED_MAPS = {
 
         title: 'Sentinela Adormecida',
 
-        text: 'A trilha estreita de cascalho e sufocada por arbustos espinhosos. Poucos passos a frente, encostado em uma estaca de madeira fincada na terra, um brutamontes orc ressona pesadamente. O fedor rascante de hidromel azedo, sangue de javali e suor animal impregna o ar umido. A cada respiracao gutural, sua clava pesada de pedra oscila presa por correias de couro surrado. Seus olhos tremeluzem sob as palpebras — qualquer estalo de graveto quebrara o torpor da besta.',
+        text: 'A trilha estreita de cascalho é sufocada por arbustos espinhosos. Poucos passos à frente, encostado em uma estaca de madeira fincada na terra, um brutamontes orc ressona pesadamente. O fedor rascante de hidromel azedo, sangue de javali e suor animal impregna o ar úmido. A cada respiração gutural, sua clava pesada de pedra oscila presa por correias de couro surrado. Seus olhos tremeluzem sob as pálpebras — qualquer estalo de graveto quebrará o torpor da besta.',
 
-        flavor: 'Trilha de aproximacao · 1 de 5',
+        flavor: 'Trilha de aproximação · 1 de 5',
 
         category: 'danger',
 
         choices: [
 
-          { label: 'Avancar em silencio',
+          { label: 'Avançar em silêncio',
 
             skill: 'dex', dc: 12,
 
             desc: 'Destreza (Furtividade) CD 12 — passar sem ser notado',
 
-            outcome_ok: { text: 'Você desliza pela vegetacao sem fazer ruido. A sentinela continua dormindo. Você esta livre pra prosseguir ate o patio.', xp: 25, _flag: 'sentinel_passed' },
+            outcome_ok: { text: 'Você desliza pela vegetação sem fazer ruído. A sentinela continua dormindo. Você está livre para prosseguir até o pátio.', xp: 25, _flag: 'sentinel_passed' },
 
-            outcome_fail: { text: 'Sua bota crocheia um galho seco. A sentinela acorda gritando, lanca em punho. Combate inevitavel!', xp: 5, hp_loss: 2, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
+            outcome_fail: { text: 'Sua bota quebra um galho seco. A sentinela acorda gritando, lança em punho. Combate inevitável!', xp: 5, hp_loss: 2, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
-          { label: 'Eliminar em silencio',
+          { label: 'Eliminar em silêncio',
 
             skill: 'dex', dc: 14,
 
-            desc: 'Destreza (Furtividade) CD 14 — ataque preciso por tras',
+            desc: 'Destreza (Furtividade) CD 14 — ataque preciso por trás',
 
-            outcome_ok: { text: 'Você se aproxima por tras. Um corte limpo na garganta. A sentinela cai sem ruido. O acampamento permanece alheio. Você ganha vantagem no proximo encontro.', xp: 35, _flag: 'sentinel_killed' },
+            outcome_ok: { text: 'Você se aproxima por trás. Um corte limpo na garganta. A sentinela cai sem ruído. O acampamento permanece alheio. Você ganha vantagem no próximo encontro.', xp: 35, _flag: 'sentinel_killed' },
 
-            outcome_fail: { text: 'Ela acorda no ultimo segundo. Lanca cravando contra seu peito. Combate forcado.', xp: 8, hp_loss: 6, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
+            outcome_fail: { text: 'Ela acorda no último segundo. Lança cravando contra seu peito. Combate forçado.', xp: 8, hp_loss: 6, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
           { label: 'Contornar pelo flanco',
 
             skill: 'wis', dc: 11,
 
-            desc: 'Sabedoria (Sobrevivencia) CD 11 — rota lenta mas segura',
+            desc: 'Sabedoria (Sobrevivência) CD 11 — rota lenta, mas segura',
 
-            outcome_ok: { text: 'Você le o terreno. Uma trilha paralela contorna a sentinela. Demora mais mas evita riscos completamente.', xp: 15, _flag: 'sentinel_avoided' },
+            outcome_ok: { text: 'Você lê o terreno. Uma trilha paralela contorna a sentinela. Demora mais, mas evita riscos completamente.', xp: 15, _flag: 'sentinel_avoided' },
 
-            outcome_fail: { text: 'O caminho que parecia seguro termina num penhasco. Você volta exausto e desorientado — e nesse retorno, sua bota crocheia um galho. A sentinela acorda no ato, lanca em punho.', xp: 5, hp_loss: 2, exh_gain: 1, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
+            outcome_fail: { text: 'O caminho que parecia seguro termina num penhasco. Você volta exausto e desorientado — e nesse retorno, sua bota quebra um galho. A sentinela acorda no ato, lança em punho.', xp: 5, hp_loss: 2, exh_gain: 1, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
-          { label: 'Ataque Furtivo de precisao cirurgica (Ladino)',
+          { label: 'Ataque Furtivo de precisão cirúrgica (Ladino)',
 
             only_class: 'ladino',
 
             skill: 'dex', dc: 11,
 
-            desc: 'Destreza (Furtividade) CD 11 — alcancar a carotida sob o colar tribal',
+            desc: 'Destreza (Furtividade) CD 11 — alcançar a carótida sob o colar tribal',
 
-            outcome_ok: { text: 'Com a lamina deslizando sem reflexo, você encontra a junta desprotegida do pescoco. O orc tomba inerte em seus bracos sem emitir o menor som.', xp: 45, _flag: 'sentinel_killed' },
+            outcome_ok: { text: 'Com a lâmina deslizando sem reflexo, você encontra a junta desprotegida do pescoço. O orc tomba inerte em seus braços sem emitir o menor som.', xp: 45, _flag: 'sentinel_killed' },
 
-            outcome_fail: { text: 'A adaga esbarra no dente de urso do colar dele. O orc acorda rugindo e investe com furia!', xp: 8, hp_loss: 4, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
+            outcome_fail: { text: 'A adaga esbarra no dente de urso do colar dele. O orc acorda rugindo e investe com fúria!', xp: 8, hp_loss: 4, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
           { label: 'Murmurar troca de turno em orc gutural (Meio-Orc)',
 
@@ -42372,23 +42372,23 @@ const FIXED_MAPS = {
 
             skill: 'cha', dc: 10,
 
-            desc: 'Carisma (Engano) CD 10 — usar a entonacao aspera dos clas da estepe',
+            desc: 'Carisma (Engano) CD 10 — usar a entonação áspera dos clãs da estepe',
 
-            outcome_ok: { text: 'Você sibila em dialeto orc aspero: "Dorme, verme. Seu turno acabou." O sentinela resmunga, cospe na terra e tomba em ronco mais pesado.', xp: 35, _flag: 'sentinel_passed' },
+            outcome_ok: { text: 'Você sibila em dialeto orc áspero: "Dorme, verme. Seu turno acabou." O sentinela resmunga, cospe na terra e tomba em ronco mais pesado.', xp: 35, _flag: 'sentinel_passed' },
 
-            outcome_fail: { text: 'O orc abre os olhos amarelos e percebe suas feicoes hibridas. "Intruso!", berra em furia.', xp: 8, hp_loss: 3, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
+            outcome_fail: { text: 'O orc abre os olhos amarelos e percebe suas feições híbridas. "Intruso!", berra em fúria.', xp: 8, hp_loss: 3, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
-          { label: 'Induzir sono magico profundo (Arcano)',
+          { label: 'Induzir sono mágico profundo (Arcano)',
 
             only_class: ['mago', 'bruxo', 'feiticeiro', 'bardo'],
 
             skill: 'int', dc: 11,
 
-            desc: 'Inteligencia (Arcanismo) CD 11 — adensar o torpor com sopro de névoa hipnótica',
+            desc: 'Inteligência (Arcanismo) CD 11 — adensar o torpor com sopro de névoa hipnótica',
 
-            outcome_ok: { text: 'Um tênue aroma de alfazema e névoa cintilante envolve a cabeca do orc. O queixo dele desaba frouxo em sono magico profundo.', xp: 35, _flag: 'sentinel_passed' },
+            outcome_ok: { text: 'Um tênue aroma de alfazema e névoa cintilante envolve a cabeça do orc. O queixo dele desaba frouxo em sono mágico profundo.', xp: 35, _flag: 'sentinel_passed' },
 
-            outcome_fail: { text: 'A centelha magica estala com um estalido azulado perto da orelha dele. O sentinela acorda em sobressalto!', xp: 8, hp_loss: 3, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } }
+            outcome_fail: { text: 'A centelha mágica estala com um estalido azulado perto da orelha dele. O sentinela acorda em sobressalto!', xp: 8, hp_loss: 3, _flag: 'alarm_raised', dungeon_combat: { enemy: 'orc_raider', surprise: false } } }
 
         ]
 
@@ -42430,11 +42430,11 @@ const FIXED_MAPS = {
 
       { id: 'patio_guards', col: 11, row: 17, _hex: 'L18',
 
-        title: 'Patio Externo',
+        title: 'Pátio Externo',
 
-        text: 'O terreno se abre num patio lamacento cercado por estacas pontiagudas e peles de urso ressecadas. No centro, dois orcs guardas disputam um naco de carne crua sobre brasas crepitantes, os machados de guerra cravados no chao ao alcance do braco. Banners negros tingidos com sangue seco sustentam cranios humanoides que balancam com ranger sinistro ao vento cortante. Sob uma laje de pedra rachada a esquerda, a quina de couro de um caderno manchado escapa por entre musgos escuros.',
+        text: 'O terreno se abre num pátio lamacento cercado por estacas pontiagudas e peles de urso ressecadas. No centro, dois orcs guardas disputam um naco de carne crua sobre brasas crepitantes, os machados de guerra cravados no chão ao alcance do braço. Banners negros tingidos com sangue seco sustentam crânios humanoides que balançam com ranger sinistro ao vento cortante. Sob uma laje de pedra rachada à esquerda, a quina de couro de um caderno manchado escapa por entre musgos escuros.',
 
-        flavor: 'Patio externo · 2 de 5',
+        flavor: 'Pátio externo · 2 de 5',
 
         category: 'social',
 
@@ -42446,11 +42446,11 @@ const FIXED_MAPS = {
 
             skill: 'str', dc: 13,
 
-            desc: 'Forca (Atletismo) CD 13 — investida pesada antes que reajam',
+            desc: 'Força (Atletismo) CD 13 — investida pesada antes que reajam',
 
-            outcome_ok: { text: 'Você avanca silencioso e ataca. O machado quebra o cranio do primeiro guarda antes do grito. O segundo levanta a clava, mas você ja domina a iniciativa.', xp: 30, hp_loss: 4, _flag: 'guards_killed', dungeon_combat: { enemy: 'orc_warrior', surprise: true } },
+            outcome_ok: { text: 'Você avança silencioso e ataca. O machado quebra o crânio do primeiro guarda antes do grito. O segundo levanta a clava, mas você já domina a iniciativa.', xp: 30, hp_loss: 4, _flag: 'guards_killed', dungeon_combat: { enemy: 'orc_warrior', surprise: true } },
 
-            outcome_fail: { text: 'O som da sua bota raspa numa pedra. Os orcs reagem mais rapido — clavas no ar, você esta no contra-ataque desde o primeiro segundo.', xp: 8, hp_loss: 8, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
+            outcome_fail: { text: 'O som da sua bota raspa numa pedra. Os orcs reagem mais rápido — clavas no ar, você está no contra-ataque desde o primeiro segundo.', xp: 8, hp_loss: 8, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
 
           // ============ B) Mensageiro de Brakthar (Cha) -> chain ============
 
@@ -42462,7 +42462,7 @@ const FIXED_MAPS = {
 
             outcome_ok: {
 
-              text: '"Brakthar mandou eu trazer noticias urgentes do flanco norte." Você mantem voz dura, postura militar. Os guardas trocam olhares incertos. O da esquerda baixa a guarda parcialmente. Você tem uma janela curta agora.',
+              text: '"Brakthar mandou eu trazer notícias urgentes do flanco norte." Você mantém voz dura, postura militar. Os guardas trocam olhares incertos. O da esquerda baixa a guarda parcialmente. Você tem uma janela curta agora.',
 
               xp: 25,
 
@@ -42592,29 +42592,29 @@ const FIXED_MAPS = {
 
             outcome_fail: { text: 'Os guardas batem os machados contra os escudos, aceitando o desafio selvagem!', xp: 8, hp_loss: 6, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
 
-          { label: 'Distracao acustica e furto das notas (Ladino/Bardo)',
+          { label: 'Distração acústica e furto das notas (Ladino/Bardo)',
 
             only_class: ['bardo', 'ladino'],
 
             skill: 'dex', dc: 12,
 
-            desc: 'Destreza (Prestidigitacao) CD 12 — atirar brasas e fuligem para cegar a dupla e roubar o diario',
+            desc: 'Destreza (Prestidigitação) CD 12 — atirar brasas e fuligem para cegar a dupla e roubar o diário',
 
-            outcome_ok: { text: 'Com um giro rapido do punho, você atira pedras incandescentes na fogueira. Uma chuva de faiscas cega momentaneamente a dupla. Você apanha o diario e desliza pelas sombras sem alarme!', xp: 45, _flag: 'patio_evaded', _flags: ['lore_brakthar_totem_secret', 'lore_brakthar_full_diary'] },
+            outcome_ok: { text: 'Com um giro rápido do punho, você atira pedras incandescentes na fogueira. Uma chuva de faíscas cega momentaneamente a dupla. Você apanha o diário e desliza pelas sombras sem alarme!', xp: 45, _flag: 'patio_evaded', _flags: ['lore_brakthar_totem_secret', 'lore_brakthar_full_diary'] },
 
-            outcome_fail: { text: 'A fagulha estala perto demais. Um dos guardas protege os olhos e te localiza. Alarme soado!', xp: 8, hp_loss: 5, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
+            outcome_fail: { text: 'A fagulha estala perto demais. Um dos guardas protege os olhos e encontra você. Alarme soado!', xp: 8, hp_loss: 5, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } },
 
-          { label: 'Impor presenca sagrada intimidante (Clerigo/Paladino)',
+          { label: 'Impor presença sagrada intimidante (Clérigo/Paladino)',
 
             only_class: ['clerigo', 'paladino'],
 
             skill: 'wis', dc: 12,
 
-            desc: 'Sabedoria (Intuicao Divina) CD 12 — repreender os guardas com autoridade sagrada',
+            desc: 'Sabedoria (Intuição Divina) CD 12 — repreender os guardas com autoridade sagrada',
 
-            outcome_ok: { text: 'Seus olhos reluzem com poder divino solene. Os guardas recuam murmurando supersticoes sobre maledicoes e abrem espaco sem coragem de te atacar primeiro.', xp: 35, _flag: 'guards_persuaded' },
+            outcome_ok: { text: 'Seus olhos reluzem com poder divino solene. Os guardas recuam murmurando superstições sobre maldições e abrem espaço sem coragem de atacar primeiro.', xp: 35, _flag: 'guards_persuaded' },
 
-            outcome_fail: { text: 'Eles desafiam a fe com cusparadas na terra e avancam com as clavas!', xp: 8, hp_loss: 5, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } }
+            outcome_fail: { text: 'Eles desafiam a fé com cusparadas na terra e avançam com as clavas!', xp: 8, hp_loss: 5, _flag: 'guards_alerted', dungeon_combat: { enemy: 'orc_warrior', surprise: false } } }
 
         ]
 
@@ -42628,11 +42628,11 @@ const FIXED_MAPS = {
 
       { id: 'totem_chamber', col: 4, row: 14, _hex: 'E15',
 
-        title: 'Camara dos Totens',
+        title: 'Câmara dos Totens',
 
-        text: 'O ar aqui e sufocante, impregnado com cheiro de cobre fresco e ossos calcinados. Tres totens colossais de madeira negra entalhada erguem-se em semicirculo sobre a terra empapada de sangue ritual. Cada runa talhada pulsa com uma luminescencia escarlate nauseante, vibrando numa frequencia que faz seus dentes doerem. Fios invisiveis de energia mistica drenada da terra ligam esses monumentos diretamente a tenda interior de Brakthar.',
+        text: 'O ar aqui é sufocante, impregnado com cheiro de cobre fresco e ossos calcinados. Três totens colossais de madeira negra entalhada erguem-se em semicírculo sobre a terra empapada de sangue ritual. Cada runa talhada pulsa com uma luminescência escarlate nauseante, vibrando numa frequência que faz seus dentes doerem. Fios invisíveis de energia mística drenada da terra ligam esses monumentos diretamente à tenda interior de Brakthar.',
 
-        flavor: 'Camara dos totens · 3 de 5',
+        flavor: 'Câmara dos totens · 3 de 5',
 
         category: 'mystery',
 
@@ -42642,11 +42642,11 @@ const FIXED_MAPS = {
 
             skill: 'int', dc: 14,
 
-            desc: 'Inteligencia (Historia) CD 14 — entender o ritual gravado',
+            desc: 'Inteligência (História) CD 14 — entender o ritual gravado',
 
             outcome_ok: {
 
-              text: 'Você reconhece a estrutura: "Por sangue ergui esta tribo. Por sangue a manterei." E um ritual de fortificacao continuo. O xama renova a magia a cada lua nova.',
+              text: 'Você reconhece a estrutura: "Por sangue ergui esta tribo. Por sangue a manterei." É um ritual de fortificação contínuo. O xamã renova a magia a cada lua nova.',
 
               xp: 25, _flag: 'totem_decoded',
 
@@ -42656,33 +42656,33 @@ const FIXED_MAPS = {
 
                 title: 'Compreendendo o Ritual',
 
-                text: 'Você decifrou a estrutura geral. Pode aprofundar memorizando as variantes ou apenas captar o gesto-chave que disrupta a magia em combate.',
+                text: 'Você decifrou a estrutura geral. Pode aprofundar memorizando as variantes ou apenas captar o gesto-chave que rompe a magia em combate.',
 
-                flavor: 'Camara · estagio 2',
+                flavor: 'Câmara · estágio 2',
 
                 category: 'mystery',
 
                 choices: [
 
-                  { label: 'Memorizar as 3 variacoes completas',
+                  { label: 'Memorizar as 3 variações completas',
 
                     skill: 'int', dc: 14,
 
-                    desc: 'Inteligencia (Arcana) CD 14 — leitura profunda',
+                    desc: 'Inteligência (Arcana) CD 14 — leitura profunda',
 
-                    outcome_ok: { text: 'Você memoriza cada simbolo. Brakthar nao sera mais protegido pelos totens — você sabe como cancelar a magia em combate.', xp: 40, _flag: 'totem_runes_memorized' },
+                    outcome_ok: { text: 'Você memoriza cada símbolo. Brakthar não será mais protegido pelos totens — você sabe como cancelar a magia em combate.', xp: 40, _flag: 'totem_runes_memorized' },
 
-                    outcome_fail: { text: 'Você apreende o conceito mas as runas embaralham na sua mente. Conhecimento parcial.', xp: 15 } },
+                    outcome_fail: { text: 'Você apreende o conceito, mas as runas embaralham na sua mente. Conhecimento parcial.', xp: 15 } },
 
-                  { label: 'Apenas o gesto-chave (rapido)',
+                  { label: 'Apenas o gesto-chave (rápido)',
 
                     skill: 'cha', dc: 12,
 
-                    desc: 'Carisma (Atuacao) CD 12 — replicar o gesto',
+                    desc: 'Carisma (Atuação) CD 12 — replicar o gesto',
 
                     outcome_ok: { text: 'Você treina o gesto duas vezes. Pode replicar para interromper o ritual em combate.', xp: 25, _flag: 'can_disrupt_brakthar_chant' },
 
-                    outcome_fail: { text: 'O gesto exige forma especifica que você nao captura. Tentativas em combate vao falhar.', xp: 8 } }
+                    outcome_fail: { text: 'O gesto exige forma específica que você não captura. Tentativas em combate vão falhar.', xp: 8 } }
 
                 ]
 
@@ -42858,15 +42858,15 @@ const FIXED_MAPS = {
 
         choices: [
 
-          { label: 'Examinar as armaduras dos clas',
+          { label: 'Examinar as armaduras dos clãs',
 
             skill: 'wis', dc: 13,
 
-            desc: 'Sabedoria (Intuicao) CD 13 — reconhecer brasoes',
+            desc: 'Sabedoria (Intuição) CD 13 — reconhecer brasões',
 
             outcome_ok: {
 
-              text: 'Você reconhece o brasao do Cla Picoluno: lobo branco sobre montanha. Nao foram derrotados em guerra — foram traidos durante a paz. Brakthar invadiu sem honra.',
+              text: 'Você reconhece o brasão do Clã Picoluno: lobo branco sobre montanha. Não foram derrotados em guerra — foram traídos durante a paz. Brakthar invadiu sem honra.',
 
               xp: 25, _flag: 'lore_clan_picoluno_known',
 
@@ -42874,11 +42874,11 @@ const FIXED_MAPS = {
 
                 id: 'memorial_orc_youth_observes',
 
-                title: 'O Orc Jovem te Observa',
+                title: 'O Orc Jovem Observa Você',
 
-                text: 'Enquanto você examinava o memorial, o orc jovem ergueu a cabeca. Os olhos dele parecem... resignados. Talvez ate gratos. Ele aguarda sua proxima ação.',
+                text: 'Enquanto você examinava o memorial, o orc jovem ergueu a cabeça. Os olhos dele parecem... resignados. Talvez até gratos. Ele aguarda sua próxima ação.',
 
-                flavor: 'Memorial · estagio 2',
+                flavor: 'Memorial · estágio 2',
 
                 category: 'social',
 
@@ -43064,7 +43064,7 @@ const FIXED_MAPS = {
 
         title: 'Orc Patrulheiro',
 
-        text: 'Um orc batedor de passadas pesadas ronda o setor sul do acampamento. O rangido das placas de couro cru e o arrastar de sua maca de espigoes ecoam pela trilha pedregosa. O vento sopra a seu favor, trazendo o cheiro de cinzas e escondendo seus passos entre os arbustos densos.',
+        text: 'Um orc batedor de passadas pesadas ronda o setor sul do acampamento. O rangido das placas de couro cru e o arrastar de sua maça de espigões ecoam pela trilha pedregosa. O vento sopra a seu favor, trazendo o cheiro de cinzas e escondendo seus passos entre os arbustos densos.',
 
         flavor: 'Patrulha · zona sul',
 
@@ -43072,15 +43072,15 @@ const FIXED_MAPS = {
 
         choices: [
 
-          { label: 'Ataque furtivo por tras',
+          { label: 'Ataque furtivo por trás',
 
             skill: 'dex', dc: 12,
 
             desc: 'Destreza (Furtividade) CD 12 — surpreender com vantagem',
 
-            outcome_ok: { text: 'Você desliza pela mata e ataca por tras. Surpresa total. Combate com vantagem inicial.', xp: 20, _flag: 'patrol_south_ambushed', dungeon_combat: { enemy: 'orc_raider', surprise: true } },
+            outcome_ok: { text: 'Você desliza pela mata e ataca por trás. Surpresa total. Combate com vantagem inicial.', xp: 20, _flag: 'patrol_south_ambushed', dungeon_combat: { enemy: 'orc_raider', surprise: true } },
 
-            outcome_fail: { text: 'Galho seco crocheia. Ele gira e ataca. Combate sem vantagem.', xp: 5, hp_loss: 3, dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
+            outcome_fail: { text: 'Galho seco quebra. Ele gira e ataca. Combate sem vantagem.', xp: 5, hp_loss: 3, dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
           { label: 'Esgueirar-se ao redor',
 
@@ -43088,7 +43088,7 @@ const FIXED_MAPS = {
 
             desc: 'Destreza (Furtividade) CD 14 — evitar o encontro',
 
-            outcome_ok: { text: 'Você contorna a area pela vegetacao. O orc nem percebe sua presenca.', xp: 25, _flag: 'patrol_south_evaded' },
+            outcome_ok: { text: 'Você contorna a área pela vegetação. O orc nem percebe sua presença.', xp: 25, _flag: 'patrol_south_evaded' },
 
             outcome_fail: { text: 'Movimento desajeitado. Combate inevitavel.', xp: 5, hp_loss: 2, dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
@@ -43110,7 +43110,7 @@ const FIXED_MAPS = {
 
         title: 'Orc Patrulhando',
 
-        text: 'O sentinela da borda leste caminha lentamente rente a palicada de madeira pontiaguda. Ele mastiga raizes amargas e perscruta o horizonte escuro, parando a cada poucos passos para farejar o ar frio da noite. Uma faca curva serrilhada balanca em seu cinto.',
+        text: 'O sentinela da borda leste caminha lentamente rente à paliçada de madeira pontiaguda. Ele mastiga raízes amargas e perscruta o horizonte escuro, parando a cada poucos passos para farejar o ar frio da noite. Uma faca curva serrilhada balança em seu cinto.',
 
         flavor: 'Patrulha · zona leste',
 
@@ -43118,23 +43118,23 @@ const FIXED_MAPS = {
 
         choices: [
 
-          { label: 'Lancar pedra para distrair',
+          { label: 'Lançar pedra para distrair',
 
             skill: 'dex', dc: 11,
 
-            desc: 'Destreza (Atletismo) CD 11 — atirar pedra longe pra desviar atenção',
+            desc: 'Destreza (Atletismo) CD 11 — atirar pedra longe para desviar a atenção',
 
-            outcome_ok: { text: 'Pedra cai longe. O orc gira e investiga. Você passa pelo lado oposto.', xp: 20, _flag: 'patrol_east_distracted' },
+            outcome_ok: { text: 'A pedra cai longe. O orc gira e investiga. Você passa pelo lado oposto.', xp: 20, _flag: 'patrol_east_distracted' },
 
-            outcome_fail: { text: 'Pedra desviou. Ele localiza você imediatamente. Combate.', xp: 5, dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
+            outcome_fail: { text: 'A pedra desviou. Ele localiza você imediatamente. Combate.', xp: 5, dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
-          { label: 'Confronto frontal com forca',
+          { label: 'Confronto frontal com força',
 
             skill: 'str', dc: 13,
 
-            desc: 'Forca (Atletismo) CD 13 — investida pesada',
+            desc: 'Força (Atletismo) CD 13 — investida pesada',
 
-            outcome_ok: { text: 'Você avanca com peso. Primeiro golpe certeiro. Combate com vantagem.', xp: 18, dungeon_combat: { enemy: 'orc_raider', surprise: true } },
+            outcome_ok: { text: 'Você avança com peso. Primeiro golpe certeiro. Combate com vantagem.', xp: 18, dungeon_combat: { enemy: 'orc_raider', surprise: true } },
 
             outcome_fail: { text: 'Ele desvia do golpe inicial. Combate sem vantagem.', xp: 5, hp_loss: 3, dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
@@ -43142,11 +43142,11 @@ const FIXED_MAPS = {
 
             skill: 'wis', dc: 12,
 
-            desc: 'Sabedoria (Sobrevivencia) CD 12 — encontrar rota alternativa',
+            desc: 'Sabedoria (Sobrevivência) CD 12 — encontrar rota alternativa',
 
             outcome_ok: { text: 'Você recua silenciosamente e encontra uma trilha pela mata. O orc continua patrulhando alheio.', xp: 22, _flag: 'patrol_east_evaded' },
 
-            outcome_fail: { text: 'A trilha alternativa termina em mato denso. Você demora demais e ele te ve.', xp: 5, exh_gain: 1, dungeon_combat: { enemy: 'orc_raider', surprise: false } } }
+            outcome_fail: { text: 'A trilha alternativa termina em mato denso. Você demora demais e ele o vê.', xp: 5, exh_gain: 1, dungeon_combat: { enemy: 'orc_raider', surprise: false } } }
 
         ]
 
@@ -43158,7 +43158,7 @@ const FIXED_MAPS = {
 
         title: 'Orc Guardando o Caminho',
 
-        text: 'Proximo a entrada monumental da tenda do chefe, um guerreiro orc veterano com cicatrizes rituais cruzando a face vigia a passagem com machado em punho. O reflexo das tochas crepita em sua cota de malha remendada. Qualquer ruido aqui ecoara para dentro do trono.',
+        text: 'Próximo à entrada monumental da tenda do chefe, um guerreiro orc veterano com cicatrizes rituais cruzando a face vigia a passagem com machado em punho. O reflexo das tochas crepita em sua cota de malha remendada. Qualquer ruído aqui ecoará para dentro do trono.',
 
         flavor: 'Patrulha · zona NW',
 
@@ -43170,9 +43170,9 @@ const FIXED_MAPS = {
 
             skill: 'dex', dc: 13,
 
-            desc: 'Destreza (Furtividade) CD 13 — surpreender por tras',
+            desc: 'Destreza (Furtividade) CD 13 — surpreender por trás',
 
-            outcome_ok: { text: 'Aproximacao silenciosa pela vegetacao. Golpe certeiro. Combate com vantagem.', xp: 22, _flag: 'patrol_nw_ambushed', dungeon_combat: { enemy: 'orc_raider', surprise: true } },
+            outcome_ok: { text: 'Aproximação silenciosa pela vegetação. Golpe certeiro. Combate com vantagem.', xp: 22, _flag: 'patrol_nw_ambushed', dungeon_combat: { enemy: 'orc_raider', surprise: true } },
 
             outcome_fail: { text: 'Bota pisa em pedra solta. Ele gira e levanta o machado.', xp: 5, hp_loss: 3, dungeon_combat: { enemy: 'orc_raider', surprise: false } } },
 
@@ -43208,9 +43208,9 @@ const FIXED_MAPS = {
 
         title: 'Brakthar, Quebrador de Crânios',
 
-        text: 'Grossas cortinas de pele de mamute e couro cru bloqueiam o vento exterior. O interior da grande tenda e iluminado pelo brilho sufocante de braseiros de ferro em forma de cranio. O ar e pesado, denso com aroma de sangue coagulado, ervas amargas de xama e madeira queimada. No centro, sobre um trono macico esculpido em troncos petrificados e coroado por cranios com chifres, repousa Brakthar, Quebrador de Crânios. Seus musculos monumentais sao sulcados por cicatrizes de cem batalhas, e no peito largo, runas tribais reluzem em fogo escarlate vivo. O grande machado de duas maos descansa sobre seus joelhos. Ele encara você fixamente com olhos amarelados e predatórios, sem pressa alguma de se erguer. Um sorriso desdenhoso racha seus lábios grotescos: "Veio morrer aqui diante dos deuses da guerra... ou veio negociar com o dono deste vale?"',
+        text: 'Grossas cortinas de pele de mamute e couro cru bloqueiam o vento exterior. O interior da grande tenda é iluminado pelo brilho sufocante de braseiros de ferro em forma de crânio. O ar é pesado, denso com aroma de sangue coagulado, ervas amargas de xamã e madeira queimada. No centro, sobre um trono maciço esculpido em troncos petrificados e coroado por crânios com chifres, repousa Brakthar, Quebrador de Crânios. Seus músculos monumentais são sulcados por cicatrizes de cem batalhas, e no peito largo, runas tribais reluzem em fogo escarlate vivo. O grande machado de duas mãos descansa sobre seus joelhos. Ele encara você fixamente com olhos amarelados e predatórios, sem pressa alguma de se erguer. Um sorriso desdenhoso racha seus lábios grotescos: "Veio morrer aqui diante dos deuses da guerra... ou veio negociar com o dono deste vale?"',
 
-        flavor: 'Trono do Chefe · 5 de 5 · BOSS FIGHT',
+        flavor: 'Trono do Chefe · 5 de 5 · CHEFE',
 
         category: 'danger',
 
@@ -43222,7 +43222,7 @@ const FIXED_MAPS = {
 
             desc: 'Sem rolagem. Combate direto, honra orc.',
 
-            outcome_ok: { text: 'Você se posiciona. Brakthar levanta o greataxe lentamente. "Bom. Sem palavras inúteis." O combate começa.',
+            outcome_ok: { text: 'Você se posiciona. Brakthar levanta o machado grande lentamente. "Bom. Sem palavras inúteis." O combate começa.',
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: false } },
 
@@ -43352,75 +43352,75 @@ const FIXED_MAPS = {
 
             skill: 'cha', dc: 12,
 
-            desc: 'Carisma (Intimidacao) CD 12 — invocar o codigo sagrado do combate um-contra-um da estepe',
+            desc: 'Carisma (Intimidação) CD 12 — invocar o código sagrado do combate um-contra-um da estepe',
 
-            outcome_ok: { text: '"Eu trago o sangue dos antigos clas que você traiu, Brakthar! Desafio você pelo trono perante os espiritos!" Brakthar aceita com respeito tribal — foco mortal no 1º golpe (Vantagem no 1º ataque + SURPRESA)!',
+            outcome_ok: { text: '"Eu trago o sangue dos antigos clãs que você traiu, Brakthar! Desafio você pelo trono perante os espíritos!" Brakthar aceita com respeito tribal — foco mortal no 1º golpe (Vantagem no 1º ataque + SURPRESA)!',
 
               xp: 45,
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: true, preCombatEffects: ['first_attack_adv'] } },
 
-            outcome_fail: { text: 'Brakthar cospe na terra: "Mestico nao tem cla!" Ele ataca em furia cega.',
+            outcome_fail: { text: 'Brakthar cospe na terra: "Mestiço não tem clã!" Ele ataca em fúria cega.',
 
               xp: 8,
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: false } } },
 
-          { label: 'Cobrar o Juramento de Sangue quebrado (Anao)',
+          { label: 'Cobrar o Juramento de Sangue quebrado (Anão)',
 
             only_race: 'anao',
 
             skill: 'str', dc: 13,
 
-            desc: 'Forca (Atletismo / Vinganca) CD 13 — erguer o martelo e vingar a traicao do Cla Picoluno',
+            desc: 'Força (Atletismo / Vingança) CD 13 — erguer o martelo e vingar a traição do Clã Picoluno',
 
-            outcome_ok: { text: '"Pelo ferro forjado e pelas cinzas do Cla Picoluno, sua traicao acaba hoje!" A indignacao ana abala a postura de Brakthar — guarda desfeita (CA -2 e Vantagem no 1º ataque)!',
+            outcome_ok: { text: '"Pelo ferro forjado e pelas cinzas do Clã Picoluno, sua traição acaba hoje!" A indignação anã abala a postura de Brakthar — guarda desfeita (CA -2 e Vantagem no 1º ataque)!',
 
               xp: 50,
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: true, preCombatEffects: ['boss_ac_debuff', 'first_attack_adv'] } },
 
-            outcome_fail: { text: 'Brakthar gargalha: "Mais anoes para o monturo!" Choque direto.',
+            outcome_fail: { text: 'Brakthar gargalha: "Mais anões para o monturo!" Choque direto.',
 
               xp: 10,
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: false } } },
 
-          { label: 'Canalizar Furia Primal no olhar de predador (Barbaro)',
+          { label: 'Canalizar Fúria Primal no olhar de predador (Bárbaro)',
 
             only_class: 'barbaro',
 
             skill: 'con', dc: 12,
 
-            desc: 'Constituicao (Intimidacao Primal) CD 12 — liberar o rugido interior sem vacilar',
+            desc: 'Constituição (Intimidação Primal) CD 12 — liberar o rugido interior sem vacilar',
 
-            outcome_ok: { text: 'Seus olhos ardem com o mesmo fogo selvagem das feras do norte. Brakthar reconhece um predador alfa e hesita por um instante critico (SURPRESA + Vantagem no 1º ataque)!',
+            outcome_ok: { text: 'Seus olhos ardem com o mesmo fogo selvagem das feras do norte. Brakthar reconhece um predador alfa e hesita por um instante crítico (SURPRESA + Vantagem no 1º ataque)!',
 
               xp: 40,
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: true, preCombatEffects: ['first_attack_adv'] } },
 
-            outcome_fail: { text: 'Brakthar ruge de volta num berro ensurdecedor. Choque de forcas brutas!',
+            outcome_fail: { text: 'Brakthar ruge de volta num berro ensurdecedor. Choque de forças brutas!',
 
               xp: 8,
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: false } } },
 
-          { label: 'Sentenciar o tirano em nome da Justica Divina (Paladino/Clerigo)',
+          { label: 'Sentenciar o tirano em nome da Justiça Divina (Paladino/Clérigo)',
 
             only_class: ['paladino', 'clerigo'],
 
             skill: 'cha', dc: 13,
 
-            desc: 'Carisma (Intimidacao Sagrada) CD 13 — brandir o simbolo sagrado e quebrar o espirito profano',
+            desc: 'Carisma (Intimidação Sagrada) CD 13 — brandir o símbolo sagrado e quebrar o espírito profano',
 
-            outcome_ok: { text: 'Você proclama a sentenca de Brakthar sob a luz dos deuses. Uma aura dourada ofuscante irrompe na tenda, sufocando as runas de Gruumsh — a Investida Furiosa do chefe e paralisada (Investida cancelada + SURPRESA)!',
+            outcome_ok: { text: 'Você proclama a sentença de Brakthar sob a luz dos deuses. Uma aura dourada ofuscante irrompe na tenda, sufocando as runas de Gruumsh — a Investida Furiosa do chefe é paralisada (Investida cancelada + SURPRESA)!',
 
               xp: 45,
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: true, preCombatEffects: ['burst_disabled'] } },
 
-            outcome_fail: { text: 'Brakthar escarra na luz: "Seus deuses nao mandam no meu machado!" Combate imediato.',
+            outcome_fail: { text: 'Brakthar escarra na luz: "Seus deuses não mandam no meu machado!" Combate imediato.',
 
               xp: 8,
 
@@ -43432,9 +43432,9 @@ const FIXED_MAPS = {
 
             skill: 'wis', dc: 12,
 
-            desc: 'Sabedoria (Intuicao / Ponto Cego) CD 12 — explorar a antiga fratura mal curada',
+            desc: 'Sabedoria (Intuição / Ponto Cego) CD 12 — explorar a antiga fratura mal curada',
 
-            outcome_ok: { text: 'Você nota a inclinacao milimetrica da perna esquerda do chefe: uma ponta de lanca partida deforma a patela. Mirar ali quebra o equilibrio dele (SURPRESA + CA -2 + Vantagem no 1º ataque)!',
+            outcome_ok: { text: 'Você nota a inclinação milimétrica da perna esquerda do chefe: uma ponta de lança partida deforma a patela. Mirar ali quebra o equilíbrio dele (SURPRESA + CA -2 + Vantagem no 1º ataque)!',
 
               xp: 40,
 
@@ -43446,21 +43446,21 @@ const FIXED_MAPS = {
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: false } } },
 
-          { label: 'Disrupcao das runas peitorais com contramagica (Arcano)',
+          { label: 'Disrupção das runas peitorais com contramágica (Arcano)',
 
             only_class: ['mago', 'bruxo', 'feiticeiro'],
 
             skill: 'int', dc: 13,
 
-            desc: 'Inteligencia (Arcanismo) CD 13 — desestabilizar as runas rubras que alimentam o poder do chefe',
+            desc: 'Inteligência (Arcanismo) CD 13 — desestabilizar as runas rubras que alimentam o poder do chefe',
 
-            outcome_ok: { text: 'Você dispara um pulso de ressonancia arcana contra as runas no peito de Brakthar. O brilho escarlate engasga e estala como vidro — a Furia se esvai e a Investida Furiosa e anulada (Furia drenada + Investida cancelada + SURPRESA)!',
+            outcome_ok: { text: 'Você dispara um pulso de ressonância arcana contra as runas no peito de Brakthar. O brilho escarlate engasga e estala como vidro — a Fúria se esvai e a Investida Furiosa é anulada (Fúria drenada + Investida cancelada + SURPRESA)!',
 
               xp: 50,
 
               dungeon_combat: { enemy: 'brakthar', lookup_name: 'Brakthar', surprise: true, preCombatEffects: ['fury_drained', 'burst_disabled'] } },
 
-            outcome_fail: { text: 'A barreira runica deflete o pulso arcano, mas o brilho das runas tremeluz.',
+            outcome_fail: { text: 'A barreira rúnica deflete o pulso arcano, mas o brilho das runas tremeluz.',
 
               xp: 10,
 
@@ -90216,29 +90216,29 @@ var LORE_FLAGS_DB = {
 
   'lore_brakthar_totem_secret':
 
-    { title: 'Diario de Prisioneiro',
+    { title: 'Diário de Prisioneiro',
 
-      desc: 'Brakthar nao come carne — apenas cranios. As runas vermelhas no peito sao renovadas pelo xama a cada lua nova. O segredo esta nos totens.' },
+      desc: 'Brakthar não come carne — apenas crânios. As runas vermelhas no peito são renovadas pelo xamã a cada lua nova. O segredo está nos totens.' },
 
   'lore_brakthar_full_diary':
 
-    { title: 'Diario Completo Decifrado',
+    { title: 'Diário Completo Decifrado',
 
-      desc: 'Pagina apos pagina: "Brakthar nao come carne, apenas cranios. Patrulha sozinho a noite. Marcas no peito — runas rubras renovadas a cada lua nova pelo xama. O segredo esta nos totens: quebra-los enfraquece a magia que protege o chefe."' },
+      desc: 'Página após página: "Brakthar não come carne, apenas crânios. Patrulha sozinho à noite. Marcas no peito — runas rubras renovadas a cada lua nova pelo xamã. O segredo está nos totens: quebrá-los enfraquece a magia que protege o chefe."' },
 
   'lore_brakthar_paranoid':
 
     { title: 'Brakthar Paranoico',
 
-      desc: '"Anda nervoso. Diz que ve sombras no espelho. O xama renova as runas a cada lua nova mas... ele nao dorme." Intel valiosa do estado mental do chefe.' },
+      desc: '"Anda nervoso. Diz que vê sombras no espelho. O xamã renova as runas a cada lua nova, mas... ele não dorme." Informação valiosa do estado mental do chefe.' },
 
-  // ── TOTENS (3 outcomes possiveis) ──
+  // ── TOTENS (3 outcomes possíveis) ──
 
   'totem_decoded':
 
-    { title: 'Inscricao Tribal Decifrada',
+    { title: 'Inscrição Tribal Decifrada',
 
-      desc: '"Por sangue, eu Brakthar ergui esta tribo." Destruir os totens enfraquece o ritual de fortificacao do chefe.' },
+      desc: '"Por sangue, eu Brakthar ergui esta tribo." Destruir os totens enfraquece o ritual de fortificação do chefe.' },
 
   'totem_runes_memorized':
 
@@ -90314,7 +90314,7 @@ var LORE_FLAGS_DB = {
 
     { title: 'Orc Jovem Morto',
 
-      desc: 'Você executou o orc ferido. Um lampejo de alivio? gratidao? cruzou o rosto antes da queda.' },
+      desc: 'Você executou o orc ferido. Um lampejo de alívio? Gratidão? Cruzou o rosto antes da queda.' },
 
   // ── SENTINELA (3 outcomes) ──
 
@@ -90328,7 +90328,7 @@ var LORE_FLAGS_DB = {
 
     { title: 'Sentinela Burlada',
 
-      desc: 'Você passou pela sentinela adormecida sem fazer ruido.' },
+      desc: 'Você passou pela sentinela adormecida sem fazer ruído.' },
 
   'sentinel_avoided':
 
@@ -90336,25 +90336,25 @@ var LORE_FLAGS_DB = {
 
       desc: 'Você leu o terreno e contornou a sentinela por uma trilha paralela. Sem combate.' },
 
-  // ── GUARDAS DO PATIO ──
+  // ── GUARDAS DO PÁTIO ──
 
   'patio_evaded':
 
-    { title: 'Patio Evitado',
+    { title: 'Pátio Evitado',
 
-      desc: 'Você contornou o patio principal sem alertar os guardas.' },
+      desc: 'Você contornou o pátio principal sem alertar os guardas.' },
 
   'guards_killed':
 
     { title: 'Guardas Eliminados',
 
-      desc: 'Você avancou silencioso e abateu os guardas antes do grito. O patio esta limpo.' },
+      desc: 'Você avançou silencioso e abateu os guardas antes do grito. O pátio está limpo.' },
 
   'guards_persuaded':
 
     { title: 'Guardas Enganados',
 
-      desc: 'Você convenceu os guardas com lábia. Eles abriram passagem sem perceber a manipulacao.' },
+      desc: 'Você convenceu os guardas com lábia. Eles abriram passagem sem perceber a manipulação.' },
 
   // ── ALARME ──
 
@@ -90362,7 +90362,7 @@ var LORE_FLAGS_DB = {
 
     { title: 'Alarme Geral',
 
-      desc: 'O alarme do acampamento esta ativo. Brakthar tera reforcos.' },
+      desc: 'O alarme do acampamento está ativo. Brakthar terá reforços.' },
 
   // ── BRAKTHAR (boss outcomes) ──
 
@@ -90370,7 +90370,7 @@ var LORE_FLAGS_DB = {
 
     { title: 'Brakthar Derrotado',
 
-      desc: 'O chefe orc caiu. Os 5 clas que ele unificou pelo medo estao livres.' },
+      desc: 'O chefe orc caiu. Os 5 clãs que ele unificou pelo medo estão livres.' },
 
   'brakthar_spared':
 
@@ -96761,7 +96761,7 @@ function _resolveCurrentPointcrawlBiomeNode(explicitBiome) {
     }
   }
 
-  return (Array.isArray(allB) && allB.length) ? allB[0] : { key: 'plains', name: 'Portões de Valdória', regionalName: 'Planícies Centrais' };
+  return (Array.isArray(allB) && allB.length) ? allB[0] : { key: 'plains', name: 'Portões de Valdoria', regionalName: 'Planícies Centrais' };
 }
 
 function _getAbilityMod(p, ab) {
@@ -96802,7 +96802,7 @@ function _openCartProvincePreviewPopup(prov) {
     + '<div class="clp-body clp-prov-preview" style="overflow-x:hidden !important;max-width:100%;box-sizing:border-box;">'
     + '  <div class="clp-icon" style="font-size:42px;margin:4px 0 8px;line-height:1;">' + (prov.icon || '◆') + '</div>'
     + '  <h2 class="clp-prov-title" style="margin:2px 0 4px;">' + prov.name + '</h2>'
-    + '  <div class="clp-prov-sub" style="margin-bottom:8px;">Mapa Regional do Reino de Valdória</div>'
+    + '  <div class="clp-prov-sub" style="margin-bottom:8px;">Mapa Regional do Reino de Valdoria</div>'
     + '  <p class="clp-prov-desc" style="margin:0 0 12px;padding:0 8px;">' + (prov.desc || 'Uma vasta região com seus próprios mistérios e perigos.') + '</p>'
     + '  <div class="clp-prov-stats" style="margin:0 0 12px;display:flex;justify-content:center;overflow-x:hidden !important;">'
     + '    <div class="clp-prov-stat-pill" style="display:inline-block;white-space:nowrap;">◆ ' + knownCount + ' / ' + locKeys.length + ' locais mapeados</div>'
@@ -98086,7 +98086,7 @@ function _showDungeonDiscoveryModal(dg, biome, checkInfo) {
   var existing = document.getElementById('incursion-discovery-modal');
   if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
 
-  var locName = (biome && (biome.regionalName || biome.name)) ? (biome.regionalName || biome.name) : 'Valdória';
+  var locName = (biome && (biome.regionalName || biome.name)) ? (biome.regionalName || biome.name) : 'Valdoria';
   var rollText = (checkInfo && checkInfo.guaranteed)
     ? '◆ <b>Busca Minuciosa nos Ermos:</b> A comitiva vasculhou o perímetro com cautela até localizar a entrada oculta!'
     : ('◆ <b>Teste de Investigação / Percepção:</b> d20 (' + checkInfo.d20 + ') + mod (' + (checkInfo.mod >= 0 ? '+' : '') + checkInfo.mod + ') = <b>' + checkInfo.total + '</b> vs CD ' + checkInfo.dc + ' <b>(Sucesso!)</b>');
@@ -100632,7 +100632,7 @@ function _xcartPopulateWaypointsList(filter, query) {
   items.forEach(function(item) {
     var b = item.biome;
     var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(b.key) : null;
-    var provName = prov ? prov.name : 'Valdória';
+    var provName = prov ? prov.name : 'Valdoria';
     var marcos = (typeof b.marcos === 'number') ? b.marcos : (b.tier || 1);
     var distMilhas = Math.max(6, marcos * 8);
 
@@ -101018,7 +101018,7 @@ function _xcartFocusWaypoint(key) {
             '  <div style="width:' + pct + '%;height:100%;background:' + (pct === 100 ? '#4ade80' : '#c4953a') + ';transition:width 0.3s ease;"></div>' +
             '</div>';
           var metaHtml = (prov.id === 'world')
-            ? '<div class="cam-item-meta">◆ Mapa Geral de Valdória</div>'
+            ? '<div class="cam-item-meta">◆ Mapa Geral de Valdoria</div>'
             : '<div class="cam-item-meta">◆ ' + knownCount + ' / ' + locKeys.length + ' locais mapeados (' + pct + '%)' + compBadge + qBadge + progBarHtml + '</div>';
           var dossierHtml = (prov.id === 'world') ? '' :
             '<div class="cam-item-dossier" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0;font-size:11px;">' +
@@ -101026,7 +101026,7 @@ function _xcartFocusWaypoint(key) {
             '  <span style="background:rgba(20,30,45,0.6);border:1px solid rgba(147,197,253,0.3);color:#93c5fd;padding:1px 5px;border-radius:2px;">◆ ' + (prov.winds || 'Ventos') + '</span>' +
             '</div>';
           item.innerHTML = '<div class="cam-item-title">' + (prov.icon || '◆') + ' ' + (prov.name || prov.id) + '</div>'
-                         + '<div class="cam-item-sub">' + (prov.desc || 'Província de Valdória') + '</div>'
+                         + '<div class="cam-item-sub">' + (prov.desc || 'Província de Valdoria') + '</div>'
                          + dossierHtml
                          + metaHtml;
           item.onclick = function(ev){
