@@ -610,7 +610,7 @@ function _sceneGate() {
   /* #85 (user, #7): evento de lore com imagem do sujeito (cão/NPC/objeto). O
      server manda inter.subject_image (/shared/img/lore/<origin>.webp); usamos no
      portrait do vEncounter. Evento de lore mostra o contexto como desc; o gate
-     padrão (sem imagem) mantém "Os portões de Valdória". */
+     padrão (sem imagem) mantém "Os portões de Valdoria". */
   const isLore = (inter.type === 'lore');
   const subjectImg = inter.subject_image || '';
   /* Bug 2026-06-11 (user): vinhetas de ORIGEM têm cenário próprio (praia/mastro,
