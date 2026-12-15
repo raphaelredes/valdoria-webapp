@@ -1742,8 +1742,8 @@ var CHAR_CLASSES = [
         { n: 'Enfeitiçar Monstros', ico: '', cost: 4, kind: 'attack', minLevel: 7, dmgType: 'psychic',
             desc: 'Enchant: TR SAB ou ENCANTADO 3 rodadas (afeta qualquer criatura).',
             damageSpec: { n: 0, d: 0 }, save: { ability: 'wis' },
-            helpDnd5e: 'Enfeitiçar Monstros / Charm Monster (Bardo/Druida/Feiticeiro/Bruxo/Mago nv 4): 1 action; alvo qualquer criatura (não só humanoide como Charm Person). TR SAB; em falha ENCANTADO por 1h ou até dano. Vantagem TR se em combate.\nUpcast: +1 alvo por nível acima do 4º.\nArena: reusa pattern de Charm Person — 0 dano + debuff Charmed (cantAtkCaster + targetedAdvantage) 3 rodadas + repeatSave SAB.',
-            afterAttackEnemyDebuff: { id: 'charm_monster', turns: 3, n: 'Encantado (Monstros)', ico: '', cantAtkCaster: true, targetedAdvantage: true, repeatSave: { ability: 'wis' }, dndCondition: 'Enfeitiçado (Charm Monster)' } },
+            helpDnd5e: 'Enfeitiçar Monstros / Charm Monster (Bardo/Druida/Feiticeiro/Bruxo/Mago nv 4): 1 action; alvo qualquer criatura (não só humanoide como Charm Person). TR SAB; em falha ENCANTADO por 1h ou até dano. Vantagem TR se em combate.\nUpcast: +1 alvo por nível acima do 4º.\nArena: 0 dano + debuff Enfeitiçado (`charmed:true` + `cantAtkCaster:true`) 3 rodadas + repeatSave SAB.',
+            afterAttackEnemyDebuff: { id: 'charm_monster', turns: 3, n: 'Encantado (Monstros)', ico: '', charmed: true, cantAtkCaster: true, repeatSave: { ability: 'wis' }, dndCondition: 'Enfeitiçado (Charm Monster)' } },
         /* V1.7 Sprint-6 (2026-04-21 closeout) — Enfeitiçar Pessoa (Charm Person PHB p.226) Bardo nv 1.
            Aplica condição ENFEITIÇADO (PHB Appendix A): alvo não pode atacar o conjurador nem
            alvejá-lo com efeito hostil; conjurador tem advantage em interações sociais com alvo.
