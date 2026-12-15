@@ -173,6 +173,7 @@
             '.c2-3d-plate.token--dim-fog{opacity:.58;}',
             '.c2-3d-plate.c2-3d-plate--far{transform:scale(.76);}',
             '.c2-3d-plate.dead,.c2-3d-plate.cell--dead-perm{opacity:.42;border-color:rgba(120,113,108,.45);}',
+            '.c2-3d-plate.c2-3d-plate--corpse-underlay{display:none!important;}',
             '.c2-3d-plate-top{display:flex;align-items:center;justify-content:space-between;gap:2px;font-family:Cinzel,serif;font-size:7.5px;font-weight:700;color:#f3e6c8;line-height:1.1;white-space:nowrap;overflow:hidden;}',
             '.c2-3d-plate-name{overflow:hidden;text-overflow:ellipsis;flex:1 1 auto;text-align:left;}',
             '.c2-3d-plate-ac{flex:0 0 auto;background:rgba(30,41,59,.92);border:1px solid rgba(148,163,184,.55);color:#e2e8f0;border-radius:3px;padding:0 2px;font-size:6.8px;line-height:1.2;}',
@@ -1255,6 +1256,15 @@
         var seenIds = {};
         var visionMap = payload.partyVisionMap || {};
         var shadowsOn = !!(this._renderer && this._renderer.shadowMap.enabled);
+        var standingHexOcc = {};
+        for (var si0 = 0; si0 < units.length; si0++) {
+            var su = units[si0];
+            if (!su || !su.uid) continue;
+            var suCorpse = !!(su.isDead || (su.utype === 'enemy' && (!su.alive || su.hp <= 0) && !su.dying && !su.stable));
+            if (!suCorpse) {
+                standingHexOcc[cellKey(su.col, su.row)] = true;
+            }
+        }
 
         for (var i = 0; i < units.length; i++) {
             var u = units[i];
@@ -1267,7 +1277,11 @@
             var tz = meta ? meta.worldZ : 0;
             var groundY = meta ? meta.topY : BASE_TOP_Y;
             var flyH = (u.flyMeters && u.flyMeters > 0) ? (u.flyMeters * FLY_STEP_Y) : 0;
-            var ty = groundY + flyH;
+            var isCorpse = !!(u.isDead || (u.utype === 'enemy' && (!u.alive || u.hp <= 0) && !u.dying && !u.stable));
+            var hasStandingOccupant = isCorpse && !!standingHexOcc[posKey];
+            var drawX = hasStandingOccupant ? (tx + 0.34) : tx;
+            var drawZ = hasStandingOccupant ? (tz + 0.28) : tz;
+            var ty = isCorpse ? groundY : (groundY + flyH);
 
             var node = this._unitNodes[u.uid];
             if (!node) {
@@ -1336,8 +1350,8 @@
 
                 groundHolder.add(shDisc, haloRing, tether);
 
-                grp.position.set(tx, ty, tz);
-                groundHolder.position.set(tx, groundY, tz);
+                grp.position.set(drawX, ty, drawZ);
+                groundHolder.position.set(drawX, groundY, drawZ);
                 this._unitsGroup.add(grp, groundHolder);
 
                 node = {
@@ -1349,16 +1363,16 @@
                     haloRing: haloRing,
                     tether: tether,
                     hitMesh: hitMesh,
-                    targetPos: new THREE.Vector3(tx, ty, tz),
-                    targetGround: new THREE.Vector3(tx, groundY, tz),
+                    targetPos: new THREE.Vector3(drawX, ty, drawZ),
+                    targetGround: new THREE.Vector3(drawX, groundY, drawZ),
                     scale: sc,
                     flyHeight: flyH,
                     portraitUrl: u.portraitUrl || ''
                 };
                 this._unitNodes[u.uid] = node;
             } else {
-                node.targetPos.set(tx, ty, tz);
-                node.targetGround.set(tx, groundY, tz);
+                node.targetPos.set(drawX, ty, drawZ);
+                node.targetGround.set(drawX, groundY, drawZ);
                 node.flyHeight = flyH;
                 if (u.portraitUrl && u.portraitUrl !== node.portraitUrl) {
                     node.portraitUrl = u.portraitUrl;
@@ -1379,15 +1393,32 @@
             node.haloRing.material.opacity = isActive ? 0.85 : (u.targeted ? 0.72 : 0);
             node.haloRing.material.color.set(u.targeted ? '#fbbf24' : '#ffd54f');
 
-            if (!u.alive || u.isDead || u.hp <= 0) {
-                node.card.rotation.x = -Math.PI * 0.44;
-                node.card.material.opacity = 0.40;
-                node.hitMesh.userData.disabled = !!u.isDead;
+            if (isCorpse) {
+                var corpseSc = hasStandingOccupant ? (node.scale * 0.68) : node.scale;
+                node.ped.visible = false;
+                node.card.scale.set(corpseSc, corpseSc, corpseSc);
+                node.card.position.y = 0.04;
+                node.card.rotation.x = -Math.PI * 0.48;
+                node.card.material.opacity = hasStandingOccupant ? 0.34 : 0.42;
+                node.hitMesh.userData.disabled = true;
+            } else if (!u.alive || u.hp <= 0) {
+                node.ped.visible = true;
+                node.card.scale.set(node.scale, node.scale, node.scale);
+                node.card.position.y = 0.48 * node.scale;
+                node.card.rotation.x = -Math.PI * 0.40;
+                node.card.material.opacity = 0.72;
+                node.hitMesh.userData.disabled = false;
             } else if (u.prone) {
+                node.ped.visible = true;
+                node.card.scale.set(node.scale, node.scale, node.scale);
+                node.card.position.y = 0.65 * node.scale;
                 node.card.rotation.x = -Math.PI * 0.36;
                 node.card.material.opacity = u.hidden ? 0.65 : 1.0;
                 node.hitMesh.userData.disabled = false;
             } else {
+                node.ped.visible = true;
+                node.card.scale.set(node.scale, node.scale, node.scale);
+                node.card.position.y = 0.88 * node.scale;
                 node.card.rotation.x = 0;
                 node.card.material.opacity = u.hidden ? 0.62 : 1.0;
                 node.hitMesh.userData.disabled = false;
@@ -1400,7 +1431,7 @@
                 node.tether.visible = false;
             }
 
-            this._syncUnitHudPlate(u, shrouded, isActive);
+            this._syncUnitHudPlate(u, shrouded, isActive, hasStandingOccupant);
         }
 
         // Remove unidades removidas da lista de combate
@@ -1427,7 +1458,7 @@
         }
     };
 
-    Combat2Engine3D.prototype._syncUnitHudPlate = function (u, shrouded, isActive) {
+    Combat2Engine3D.prototype._syncUnitHudPlate = function (u, shrouded, isActive, isCorpseUnderlay) {
         var plate = this._unitPlates[u.uid];
         if (!plate) {
             plate = document.createElement('div');
@@ -1447,6 +1478,7 @@
         if (shrouded) cls += ' token--shrouded-fog';
         else if (u.dimFog) cls += ' token--dim-fog';
         if (!u.alive || u.isDead || u.hp <= 0) cls += ' dead';
+        if (isCorpseUnderlay) cls += ' c2-3d-plate--corpse-underlay';
         if (plate.className !== cls) plate.className = cls;
 
         var hpPct = u.mhp > 0 ? clampNum(Math.round((Math.max(0, u.hp) / u.mhp) * 100), 0, 100) : 0;

@@ -886,10 +886,12 @@
         return null;
     };
 
-    Tactical3DEngine.prototype.getUnitAtHex = function (col, row, excludeId) {
+    Tactical3DEngine.prototype.getUnitAtHex = function (col, row, excludeId, includeCorpse) {
         for (var i = 0; i < this.units.length; i++) {
             var u = this.units[i];
-            if (u.hp > 0 && u.id !== excludeId && u.col === col && u.row === row) return u;
+            if (u.id === excludeId || u.col !== col || u.row !== row) continue;
+            var isCorpse = !!(u.isDead || (u.team === 'enemy' && u.hp <= 0));
+            if (includeCorpse || !isCorpse) return u;
         }
         return null;
     };
@@ -1062,16 +1064,21 @@
                 var nKey = cellKey(nb.col, nb.row);
                 var nCell = sc.cells[nKey];
                 if (!nCell || nCell.blocksMove) continue;
-                if (this.getUnitAtHex(nb.col, nb.row, u.id)) continue;
+                var occU = this.getUnitAtHex(nb.col, nb.row, u.id, false);
+                var isHostileAlive = occU && occU.team !== u.team && occU.hp > 0;
+                if (isHostileAlive) continue;
 
                 // Se nao estiver voando, nao escala degrau > 1 nivel de uma vez sem salto/rampa
                 var elevDiff = nCell.elev - curCell.elev;
                 if (u.flyMeters <= 0 && elevDiff > 1) continue;
 
+                var hasCorpseHere = !!this.getUnitAtHex(nb.col, nb.row, u.id, true);
                 var stepCost = 1.5;
                 if (u.flyMeters <= 0) {
-                    if (nCell.difficult) stepCost += 1.5;
+                    if (nCell.difficult || occU || hasCorpseHere) stepCost += 1.5;
                     if (elevDiff > 0) stepCost += 1.5;
+                } else if (occU) {
+                    stepCost += 1.5;
                 }
                 var nextCost = cur.cost + stepCost;
                 if (nextCost > u.moveLeft + 0.01) continue;
@@ -1086,6 +1093,8 @@
 
         for (var k in bestCost) {
             if (k === startKey) continue;
+            var kParts = k.split(',');
+            if (this.getUnitAtHex(parseInt(kParts[0], 10), parseInt(kParts[1], 10), u.id, false)) continue;
             var path = [];
             var trace = k;
             while (trace && trace !== startKey) {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T18:00:47Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T19:15:41Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -14395,6 +14395,18 @@ canvas#vfxCanvas,
   transform: rotate(-14deg) scale(0.94);
   transition: transform 0.25s ease;
 }
+.token--corpse-underlay {
+  z-index: 3 !important;
+  opacity: 0.46 !important;
+  transform: translate(11px, 13px) scale(0.60);
+  pointer-events: none !important;
+}
+.token--corpse-underlay .token-nameplate,
+.token--corpse-underlay .token-hp-badge,
+.token--corpse-underlay .token-cond-container,
+.token--corpse-underlay .token-ac-chip {
+  display: none !important;
+}
 
 .token-prone-chip {
   position: absolute;
@@ -26714,6 +26726,119 @@ function simCheckElevationTacticalModifier(state, attacker, target, isRanged) {
  * - Minimiza custo de deslocamento e, como desempate tático, contorna Ataques de Oportunidade
  *   e perigos/superfícies elementais sempre que houver rota segura dentro do deslocamento.
  */
+var _SIM_SIZE_TIER_MAP = {
+    tiny: 0, minusculo: 0, 'minúsculo': 0,
+    small: 1, pequeno: 1, pequena: 1,
+    medium: 2, medio: 2, 'médio': 2, media: 2, 'média': 2,
+    large: 3, grande: 3,
+    huge: 4, enorme: 4,
+    gargantuan: 5, imenso: 5, colossal: 5
+};
+
+function simGetUnitSizeTier(u) {
+    if (!u) return 2;
+    var raw = String(u.size || u.tamanho || '').trim().toLowerCase();
+    if (_SIM_SIZE_TIER_MAP[raw] != null) return _SIM_SIZE_TIER_MAP[raw];
+    if (u.isLarge) return 3;
+    return 2;
+}
+
+function simIsUnitIntangibleMarker(u) {
+    return !!(u && u.noTarget && u.noInit);
+}
+
+function simIsUnitIncapacitatedForReaction(u) {
+    if (!u || !u.alive || u.isDead || u.dying || (u.hp | 0) <= 0 || u.surprised) return true;
+    return !!(typeof simHasCondition === 'function' && (
+        simHasCondition(u, 'incapacitated') ||
+        simHasCondition(u, 'paralyzed') ||
+        simHasCondition(u, 'stunned') ||
+        simHasCondition(u, 'unconscious') ||
+        simHasCondition(u, 'petrified') ||
+        simHasCondition(u, 'surprised') ||
+        simHasCondition(u, 'surpreso')
+    ));
+}
+
+function simIsUnitOccupyingCreature(u) {
+    if (!u || simIsUnitIntangibleMarker(u)) return false;
+    if (!u.pos || u.pos.col == null || u.pos.row == null) return false;
+    if (u.isDead) return false;
+    if (u.alive) return true;
+    if (u.dying || u.stable || u.knocked_out) return true;
+    return !!(typeof simHasCondition === 'function' && simHasCondition(u, 'unconscious'));
+}
+
+function simIsUnitDeadCorpse(u) {
+    if (!u || simIsUnitIntangibleMarker(u)) return false;
+    if (u.disintegrated) return false;
+    if (u.summonKind || u.conjureSpellId || u.isSummon) return false;
+    if (!u.pos || u.pos.col == null || u.pos.row == null) return false;
+    if (u.isDead) return true;
+    if (u.t === 'e' && (!u.alive || (u.hp | 0) <= 0) && !simIsUnitOccupyingCreature(u)) return true;
+    return false;
+}
+
+function simBuildHexOccupancyMaps(s, moverIdx, mover) {
+    var cannotEndMap = {};
+    var cannotTraverseMap = {};
+    var difficultSpaceMap = {};
+    var corpseMap = {};
+    var mFaction = (mover && mover.t === 'e') ? 'e' : 'party';
+    var mSize = simGetUnitSizeTier(mover);
+
+    if (s && s.battlefield && Array.isArray(s.battlefield.obstacles)) {
+        for (var oi = 0; oi < s.battlefield.obstacles.length; oi++) {
+            var ob = s.battlefield.obstacles[oi];
+            if (ob && ob.col != null && ob.row != null && ob.blocks_movement !== false) {
+                var ok = ob.col + ',' + ob.row;
+                cannotEndMap[ok] = true;
+                cannotTraverseMap[ok] = true;
+            }
+        }
+    }
+
+    if (s && Array.isArray(s.order)) {
+        for (var ui = 0; ui < s.order.length; ui++) {
+            var u = s.order[ui];
+            if (!u || u === mover || (moverIdx != null && ui === moverIdx)) continue;
+            if (!u.pos || u.pos.col == null || u.pos.row == null) continue;
+            var k = u.pos.col + ',' + u.pos.row;
+
+            if (simIsUnitDeadCorpse(u)) {
+                difficultSpaceMap[k] = u;
+                if (simGetUnitSizeTier(u) >= 3) {
+                    cannotEndMap[k] = { unit: u, idx: ui, uid: (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, ui) : null, isLargeCorpse: true };
+                    cannotTraverseMap[k] = true;
+                } else {
+                    corpseMap[k] = u;
+                }
+                continue;
+            }
+
+            if (simIsUnitOccupyingCreature(u)) {
+                cannotEndMap[k] = { unit: u, idx: ui, uid: (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, ui) : null };
+                var uFaction = (u.t === 'e') ? 'e' : 'party';
+                var sameTeam = (uFaction === mFaction);
+                var incap = simIsUnitIncapacitatedForReaction(u);
+                var sizeDiffOk = Math.abs(mSize - simGetUnitSizeTier(u)) >= 2;
+                if (sameTeam || incap || sizeDiffOk) {
+                    difficultSpaceMap[k] = u;
+                } else {
+                    cannotTraverseMap[k] = true;
+                }
+            }
+        }
+    }
+
+    return {
+        cannotEndMap: cannotEndMap,
+        cannotTraverseMap: cannotTraverseMap,
+        difficultSpaceMap: difficultSpaceMap,
+        corpseMap: corpseMap
+    };
+}
+
 function simFindOptimalHexPath(state, fromCol, fromRow, toCol, toRow, moverIdx) {
     if (fromCol == null || fromRow == null || toCol == null || toRow == null) return [];
     if (fromCol === toCol && fromRow === toRow) return [{ col: fromCol, row: fromRow }];
@@ -26725,16 +26850,6 @@ function simFindOptimalHexPath(state, fromCol, fromRow, toCol, toRow, moverIdx) 
     var bRows = state.battlefield.rows || HEX_ROWS_DEFAULT;
     var diffMap = simBuildDifficultTerrainLookup(state);
     var elevMap = simBuildElevationsLookup(state);
-
-    var obsMap = {};
-    if (Array.isArray(state.battlefield.obstacles)) {
-        for (var oi = 0; oi < state.battlefield.obstacles.length; oi++) {
-            var obs = state.battlefield.obstacles[oi];
-            if (obs && obs.col != null && obs.row != null) {
-                obsMap[obs.col + ',' + obs.row] = obs;
-            }
-        }
-    }
 
     var surfMap = {};
     if (Array.isArray(state.battlefield.surfaces)) {
@@ -26748,26 +26863,15 @@ function simFindOptimalHexPath(state, fromCol, fromRow, toCol, toRow, moverIdx) 
 
     var mIdx = (moverIdx != null) ? moverIdx : (state.p_idx || 0);
     var mover = (state.order && state.order[mIdx]) || null;
-    var moverFaction = (mover && mover.t === 'e') ? 'e' : 'party';
     var ignoreClimb = !!(mover && (mover.has_lands_stride || ((mover.feats || []).indexOf('athlete') >= 0)));
+    var ignoreDiff = !!(mover && mover.has_lands_stride);
+    var crawlMult = (mover && typeof simHasCondition === 'function' && simHasCondition(mover, 'prone')) ? 2 : 1;
 
-    var hostileOcc = {};
-    var allyOcc = {};
-    if (Array.isArray(state.order)) {
-        for (var ui = 0; ui < state.order.length; ui++) {
-            if (ui === mIdx) continue;
-            var u = state.order[ui];
-            if (!u || !u.alive || u.isDead || (u.hp != null && u.hp <= 0) || !u.pos) continue;
-            var uKey = u.pos.col + ',' + u.pos.row;
-            var uFac = (u.t === 'e') ? 'e' : 'party';
-            if (uFac !== moverFaction) hostileOcc[uKey] = u;
-            else allyOcc[uKey] = u;
-        }
-    }
+    var occMaps = simBuildHexOccupancyMaps(state, mIdx, mover);
 
     var startKey = fromCol + ',' + fromRow;
     var goalKey = toCol + ',' + toRow;
-    if (obsMap[goalKey] || hostileOcc[goalKey] || allyOcc[goalKey]) {
+    if (occMaps.cannotEndMap[goalKey]) {
         return [];
     }
 
@@ -26795,11 +26899,11 @@ function simFindOptimalHexPath(state, fromCol, fromRow, toCol, toRow, moverIdx) 
             if (nb.col < 0 || nb.col >= bCols || nb.row < 0 || nb.row >= bRows) continue;
             var nKey = nb.col + ',' + nb.row;
             if (visited[nKey]) continue;
-            if (obsMap[nKey] || hostileOcc[nKey]) continue;
+            if (occMaps.cannotTraverseMap[nKey]) continue;
 
             var dtObj = diffMap[nKey];
-            var isAllySpace = !!allyOcc[nKey];
-            var stepMoveCost = (dtObj || isAllySpace) ? 2 : 1;
+            var isDifficult = (!ignoreDiff && !!dtObj) || !!occMaps.difficultSpaceMap[nKey];
+            var stepMoveCost = isDifficult ? 2 : 1;
             if (!ignoreClimb) {
                 var nbElevObj = elevMap[nKey];
                 var nbElev = nbElevObj ? (parseInt(nbElevObj.elevation, 10) || 0) : 0;
@@ -26807,17 +26911,18 @@ function simFindOptimalHexPath(state, fromCol, fromRow, toCol, toRow, moverIdx) 
                     stepMoveCost += (nbElev - curElev);
                 }
             }
+            stepMoveCost *= crawlMult;
             var newMoveCost = cur.cost + stepMoveCost;
 
-            // Penalidade tática secundária para contornar Ataques de Oportunidade e Perigos
+            // Penalidade tática secundária para contornar Ataques de Oportunidade, cadáveres e perigos
             var penalty = 0;
+            if (occMaps.corpseMap[nKey]) penalty += 0.35;
             if (typeof simCheckOpportunityAttacks === 'function' && state === currentState) {
                 var oas = simCheckOpportunityAttacks(mIdx, cur.col, cur.row, nb.col, nb.row);
                 if (oas && oas.length > 0) penalty += oas.length * 0.45;
             }
             if (dtObj && dtObj.hazard_kind) penalty += 0.30;
             if (surfMap[nKey]) penalty += 0.25;
-            // Leve preferência pela diretriz geométrica para evitar zigue-zague desnecessário
             penalty += hexDistance(nb.col, nb.row, toCol, toRow) * 0.01;
 
             var newScore = newMoveCost + (cur.score - cur.cost) + penalty;
@@ -28215,12 +28320,15 @@ function simHasHostileAdjacent(unit, order) {
     if (!unit || !unit.pos || !order || !Array.isArray(order)) return false;
     var c1 = unit.pos.col, r1 = unit.pos.row;
     var ut = unit.t;
+    var unitInvis = !!(typeof simHasCondition === 'function' && simHasCondition(unit, 'invisible'));
     for (var i = 0; i < order.length; i++) {
         var other = order[i];
-        if (!other || !other.alive || other.isDead || (other.hp | 0) <= 0) continue;
+        if (!other || simIsUnitIncapacitatedForReaction(other)) continue;
+        if (typeof simHasCondition === 'function' && simHasCondition(other, 'blind')) continue;
         var ot = other.t;
         var isHostile = (ut === 'e' && (ot === 'p' || ot === 'a')) || ((ut === 'p' || ut === 'a') && ot === 'e');
         if (!isHostile) continue;
+        if (unitInvis && !other.blindsight && !other.truesight) continue;
         if (!other.pos) continue;
         if (typeof hexDistance === 'function' && hexDistance(c1, r1, other.pos.col, other.pos.row) === 1) {
             return true;
@@ -28273,11 +28381,8 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
         var moverAttacked = mover._attackedThisTurn || [];
         if ((mover.feats || []).indexOf('mobile') >= 0 && moverAttacked.indexOf(h.n) >= 0) continue;
 
-        // Incapacitado não pode reagir 
-        var isIncapacitated = (h.se || []).some(function (st) {
-            return st && (st.skipTurn || st.paralyzed || st.stunned || st.unconscious || st.id === 'banishment');
-        });
-        if (isIncapacitated) continue;
+        // Incapacitado ou surpreso não pode reagir 
+        if (simIsUnitIncapacitatedForReaction(h)) continue;
 
         // Reação já gasta nesta rodada
         if (h.reactionSpent || h.reaction_spent) continue;
@@ -28341,6 +28446,7 @@ function calculateHexMovementCost(fromC, fromR, toC, toR, difficultMap) {
         var moverUnit = (currentState.order && currentState.order[moverIdx]) ? currentState.order[moverIdx] : null;
         var ignoreDiff = !!(moverUnit && moverUnit.has_lands_stride);
         var ignoreClimb = !!(moverUnit && (moverUnit.has_lands_stride || ((moverUnit.feats || []).indexOf('athlete') >= 0)));
+        var crawlMult = (moverUnit && typeof simHasCondition === 'function' && simHasCondition(moverUnit, 'prone')) ? 2 : 1;
         var optPath = simFindOptimalHexPath(currentState, fromC, fromR, toC, toR, moverIdx);
         if (!optPath || optPath.length <= 1) {
             return 999;
@@ -28348,12 +28454,15 @@ function calculateHexMovementCost(fromC, fromR, toC, toR, difficultMap) {
         var dtLookup = (typeof simBuildDifficultTerrainLookup === 'function')
             ? simBuildDifficultTerrainLookup(currentState)
             : (difficultMap || {});
+        var occMaps = (typeof simBuildHexOccupancyMaps === 'function')
+            ? simBuildHexOccupancyMaps(currentState, moverIdx, moverUnit)
+            : { difficultSpaceMap: {} };
         var optCost = 0;
         for (var oi = 1; oi < optPath.length; oi++) {
             var prevStep = optPath[oi - 1];
             var curStep = optPath[oi];
             var ok = curStep.col + ',' + curStep.row;
-            var stepCost = (!ignoreDiff && dtLookup[ok]) ? 2 : 1;
+            var stepCost = ((!ignoreDiff && dtLookup[ok]) || occMaps.difficultSpaceMap[ok]) ? 2 : 1;
             if (!ignoreClimb && typeof simGetHexElevation === 'function') {
                 var ePrev = simGetHexElevation(currentState, prevStep.col, prevStep.row);
                 var eCur = simGetHexElevation(currentState, curStep.col, curStep.row);
@@ -28361,7 +28470,7 @@ function calculateHexMovementCost(fromC, fromR, toC, toR, difficultMap) {
                     stepCost += (eCur - ePrev);
                 }
             }
-            optCost += stepCost;
+            optCost += stepCost * crawlMult;
         }
         return optCost;
     }
@@ -28942,7 +29051,7 @@ function ensureProceduralBattlefield(s) {
     var biomeStr = s.biome || s.bio || 'forest';
     var unitOccupiedMap = {};
     (s.order || []).forEach(function (u) {
-        if (u && u.alive && !u.isDead && u.pos && u.pos.col != null && u.pos.row != null) {
+        if ((simIsUnitOccupyingCreature(u) || simIsUnitDeadCorpse(u)) && u.pos && u.pos.col != null && u.pos.row != null) {
             unitOccupiedMap[u.pos.col + ',' + u.pos.row] = true;
         }
     });
@@ -28985,7 +29094,7 @@ function ensureProceduralBattlefield(s) {
 
     var minC = Infinity, maxC = -Infinity, minR = Infinity, maxR = -Infinity;
     (s.order || []).forEach(function (u) {
-        if (u && u.alive && !u.isDead && u.pos && u.pos.col != null && u.pos.row != null) {
+        if ((simIsUnitOccupyingCreature(u) || simIsUnitDeadCorpse(u)) && u.pos && u.pos.col != null && u.pos.row != null) {
             if (u.pos.col < minC) minC = u.pos.col;
             if (u.pos.col > maxC) maxC = u.pos.col;
             if (u.pos.row < minR) minR = u.pos.row;
@@ -29754,8 +29863,12 @@ async function handlePlayerMoveTo(tCol, tRow) {
     var difficultMap = (typeof simBuildDifficultTerrainLookup === 'function')
         ? simBuildDifficultTerrainLookup(currentState)
         : {};
+    var occMapsPl = (typeof simBuildHexOccupancyMaps === 'function')
+        ? simBuildHexOccupancyMaps(currentState, currentState.p_idx, p)
+        : { difficultSpaceMap: {} };
     var ignoreDiff = !!p.has_lands_stride;
     var ignoreClimb = !!(p.has_lands_stride || ((p.feats || []).indexOf('athlete') >= 0));
+    var crawlMult = (typeof simHasCondition === 'function' && simHasCondition(p, 'prone')) ? 2 : 1;
 
     var validPath = [path[0]];
     var totalCost = 0;
@@ -29763,7 +29876,8 @@ async function handlePlayerMoveTo(tCol, tRow) {
     for (var i = 1; i < path.length; i++) {
         var prevCoord = path[i - 1];
         var stepCoord = path[i];
-        var stepCost = (!ignoreDiff && difficultMap[stepCoord.col + ',' + stepCoord.row]) ? 2 : 1;
+        var stepKey = stepCoord.col + ',' + stepCoord.row;
+        var stepCost = ((!ignoreDiff && difficultMap[stepKey]) || occMapsPl.difficultSpaceMap[stepKey]) ? 2 : 1;
         if (!ignoreClimb && typeof simGetHexElevation === 'function') {
             var ePrev = simGetHexElevation(currentState, prevCoord.col, prevCoord.row);
             var eCur = simGetHexElevation(currentState, stepCoord.col, stepCoord.row);
@@ -29771,6 +29885,7 @@ async function handlePlayerMoveTo(tCol, tRow) {
                 stepCost += (eCur - ePrev);
             }
         }
+        stepCost *= crawlMult;
         if (totalCost + stepCost > moveLeft) break;
         totalCost += stepCost;
         validPath.push(stepCoord);
@@ -29803,7 +29918,8 @@ async function handlePlayerMoveTo(tCol, tRow) {
         for (var sIdx = 0; sIdx < validPath.length - 1; sIdx++) {
             var curStep = validPath[sIdx];
             var nextStep = validPath[sIdx + 1];
-            var stepCost = (!ignoreDiff && difficultMap[nextStep.col + ',' + nextStep.row]) ? 2 : 1;
+            var nextKeyStep = nextStep.col + ',' + nextStep.row;
+            var stepCost = ((!ignoreDiff && difficultMap[nextKeyStep]) || occMapsPl.difficultSpaceMap[nextKeyStep]) ? 2 : 1;
             if (!ignoreClimb && typeof simGetHexElevation === 'function') {
                 var ePrev2 = simGetHexElevation(currentState, curStep.col, curStep.row);
                 var eCur2 = simGetHexElevation(currentState, nextStep.col, nextStep.row);
@@ -29811,6 +29927,7 @@ async function handlePlayerMoveTo(tCol, tRow) {
                     stepCost += (eCur2 - ePrev2);
                 }
             }
+            stepCost *= crawlMult;
 
             // D&D 5e OA ocorre antes de sair do alcance do hostil
             var oas = (typeof simCheckOpportunityAttacks === 'function')
@@ -30015,7 +30132,7 @@ function findHexPathStep(startCol, startRow, targetCol, targetRow, maxSteps, occ
     return { col: lastNode.col, row: lastNode.row, steps: stepsTaken, path: finalPath };
 }
 
-function buildHexTokenHTML(u, utype, uid, activeId, cx, cy, s, fogState) {
+function buildHexTokenHTML(u, utype, uid, activeId, cx, cy, s, fogState, extraClasses) {
     var pUnit = s && s.order && s.order[s.p_idx];
     var isPlayer = (utype === 'player');
     var isEnemy = (utype === 'enemy');
@@ -30023,7 +30140,7 @@ function buildHexTokenHTML(u, utype, uid, activeId, cx, cy, s, fogState) {
     var isActive = (uid === activeId);
     var inTargetReach = false;
 
-    var classes = 'cell occupied ' + utype + ' hex-token';
+    var classes = 'cell occupied ' + utype + ' hex-token' + (extraClasses ? ' ' + extraClasses : '');
     var heraldicSlug = _heraldicClsSlugOf(u, utype);
     if (heraldicSlug) classes += ' v8-card ' + heraldicSlug;
 
@@ -32012,8 +32129,11 @@ function _buildCombat3DPayload(s, cachedMaps) {
             mhp: u.mhp || u.hp || 1,
             ac: (typeof getEffectiveAc === 'function') ? getEffectiveAc(u) : u.ac,
             alive: u.alive !== false,
+            dying: !!u.dying,
+            stable: !!u.stable,
             isDead: !!u.isDead,
             isBoss: !!u.isBoss,
+            sizeTier: (typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(u) : 2,
             isLarge: !!(u.size === 'large' || u.size === 'huge' || u.size === 'Grande' || u.size === 'Enorme'),
             isSummon: !!u.summonKind,
             flyMeters: flyMeters,
@@ -32203,13 +32323,11 @@ function buildBattlefield(s) {
     var playerUnit = s.order[s.p_idx];
     var isPlayerActiveTurn = (s.ph === 'active' && s.active_idx === s.p_idx && playerUnit && playerUnit.alive && playerUnit.hp > 0);
 
-    // Occupied map
-    var occupiedMap = {};
-    s.order.forEach(function (c, idx) {
-        if (c && c.alive && c.pos && c.pos.col != null && c.pos.row != null) {
-            occupiedMap[c.pos.col + ',' + c.pos.row] = { unit: c, idx: idx, uid: unitUidForOrderIndex(s, idx) };
-        }
-    });
+    // Occupied map (inclui criaturas vivas e caídas/inconscientes, além de cadáveres Grandes+)
+    var occMaps = (typeof simBuildHexOccupancyMaps === 'function')
+        ? simBuildHexOccupancyMaps(s, s.p_idx, playerUnit)
+        : { cannotEndMap: {}, cannotTraverseMap: {}, difficultSpaceMap: {}, corpseMap: {} };
+    var occupiedMap = occMaps.cannotEndMap;
 
     // Difficult terrain map
     var difficultMap = {};
@@ -32243,7 +32361,8 @@ function buildBattlefield(s) {
 
     // Reachable hexes for active player movement
     var reachableMap = {};
-    if (isPlayerActiveTurn && playerUnit && playerUnit.pos && (playerUnit.movement_left || 0) > 0) {
+    var effPlayerSpd = (playerUnit && typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(playerUnit) : (playerUnit ? (playerUnit.speed || 6) : 0);
+    if (isPlayerActiveTurn && playerUnit && playerUnit.pos && effPlayerSpd > 0 && (playerUnit.movement_left || 0) > 0) {
         var pCol = playerUnit.pos.col;
         var pRow = playerUnit.pos.row;
         var moveLeft = playerUnit.movement_left;
@@ -32574,7 +32693,8 @@ function buildBattlefield(s) {
 
             var isReachable = reachableMap[hexKey] != null;
             var isInReach = inReachMap[hexKey] != null;
-            var dtTile = difficultMap[hexKey];
+            var corpseU = occMaps.corpseMap ? occMaps.corpseMap[hexKey] : null;
+            var dtTile = difficultMap[hexKey] || (corpseU ? { name: 'Cadáver (' + (corpseU.n || 'Caído') + ')', desc: 'Corpo sem vida no chão — Terreno Difícil (custa +1,5m de movimento).', cost: 2, isCorpse: true } : null);
             var obsTile = obstacleMap[hexKey];
             var elevTile = elevationMap[hexKey];
             var occInfo = occupiedMap[hexKey];
@@ -32642,7 +32762,7 @@ function buildBattlefield(s) {
             if (isReachable && !isFogged) {
                 var moveCostM = formatHexDistanceMeters(reachableMap[hexKey]);
                 var moveBadgeText = '⇥ ' + moveCostM;
-                var isDiff = !!dtTile || !!(elevTile && elevTile.elevation > 0);
+                var isDiff = !!dtTile || !!(occMaps.corpseMap && occMaps.corpseMap[hexKey]) || !!(elevTile && elevTile.elevation > 0);
                 var badgeW = moveBadgeText.length > 5 ? 44 : (moveBadgeText.length > 4 ? 38 : 32);
                 var badgeH = 16;
                 var bx = Math.round(center.cx - badgeW / 2);
@@ -32677,10 +32797,25 @@ function buildBattlefield(s) {
 
     html += '</svg>';
 
-    // Tokens Layer (Miniaturas de Mesa)
-    html += '<div class="hex-tokens-layer">';
+    // Tokens Layer (Miniaturas de Mesa — cadáveres renderizados abaixo de ocupantes vivos)
+    var livingHexOccupancy = {};
+    var corpseOrderList = [];
+    var activeOrderList = [];
     s.order.forEach(function (c, idx) {
         if (!c) return;
+        var pos = c.pos || { col: 0, row: 0 };
+        var posK = pos.col + ',' + pos.row;
+        if (typeof simIsUnitDeadCorpse === 'function' && simIsUnitDeadCorpse(c)) {
+            corpseOrderList.push({ c: c, idx: idx });
+        } else {
+            livingHexOccupancy[posK] = true;
+            activeOrderList.push({ c: c, idx: idx });
+        }
+    });
+    html += '<div class="hex-tokens-layer">';
+    corpseOrderList.concat(activeOrderList).forEach(function (entry) {
+        var c = entry.c;
+        var idx = entry.idx;
         var uid = unitUidForOrderIndex(s, idx);
         var utype = (c.t === 'p') ? 'player' : (c.t === 'a' ? 'ally' : 'enemy');
         var pos = c.pos || { col: 0, row: 0 };
@@ -32691,8 +32826,9 @@ function buildBattlefield(s) {
         var isShrouded = (c.t === 'e') && (!tokenVis || (!tokenVis.visible && !tokenVis.dim));
         var isDimToken = (c.t === 'e') && (tokenVis && tokenVis.dim);
         var fogState = isShrouded ? 'shrouded' : (isDimToken ? 'dim' : 'clear');
+        var isCorpseUnderlay = (typeof simIsUnitDeadCorpse === 'function' && simIsUnitDeadCorpse(c) && !!livingHexOccupancy[posKey]);
 
-        html += buildHexTokenHTML(c, utype, uid, activeId, center.cx, center.cy, s, fogState);
+        html += buildHexTokenHTML(c, utype, uid, activeId, center.cx, center.cy, s, fogState, isCorpseUnderlay ? 'token--corpse-underlay' : '');
     });
     html += '</div>'; // .hex-tokens-layer
 
@@ -38711,12 +38847,11 @@ function findBestApproachHex(pUnit, targetUnit, s) {
     var occupiedMap = {};
     if (s && s.order) {
         s.order.forEach(function (u) {
-            if (u && u.alive && !u.isDead && u.pos && u.pos.col != null && u.pos.row != null) {
+            if (u !== pUnit && (simIsUnitOccupyingCreature(u) || (simIsUnitDeadCorpse(u) && simGetUnitSizeTier(u) >= 3)) && u.pos && u.pos.col != null && u.pos.row != null) {
                 occupiedMap[u.pos.col + ',' + u.pos.row] = true;
             }
         });
     }
-    delete occupiedMap[pUnit.pos.col + ',' + pUnit.pos.row];
 
     var difficultMap = {};
     if (s && s.battlefield && s.battlefield.difficult_terrain) {
@@ -44692,10 +44827,9 @@ async function useSkill(skill, opts) {
                 var _tpFrom = { col: p.pos.col, row: p.pos.row };
                 var _bfCols = s.battlefield.cols || 10;
                 var _bfRows = s.battlefield.rows || 8;
-                var _occTp = {};
-                (s.order || []).forEach(function (u) {
-                    if (u && u.alive && !u.isDead && u.pos) _occTp[u.pos.col + ',' + u.pos.row] = true;
-                });
+                var _occTp = (typeof simBuildHexOccupancyMaps === 'function')
+                    ? Object.assign({}, simBuildHexOccupancyMaps(s, s.p_idx, p).cannotEndMap)
+                    : {};
                 (s.battlefield.obstacles || []).forEach(function (ob) {
                     if (ob && ob.col != null && ob.row != null && ob.blocks_movement !== false) _occTp[ob.col + ',' + ob.row] = true;
                 });
@@ -52409,18 +52543,23 @@ async function playTurn(aIdx, tIdx, opts) {
         var reach = reachInfo.reach || 1;
         var dist = hexDistance(actor.pos.col, actor.pos.row, target.pos.col, target.pos.row);
         if (dist > reach) {
-            var mLeft = (actor.movement_left != null) ? actor.movement_left : (actor.speed || 6);
+            var effActorSpd = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(actor) : (actor.speed || 6);
+            var mLeft = (actor.movement_left != null && effActorSpd > 0) ? Math.min(actor.movement_left, effActorSpd) : effActorSpd;
             if (mLeft > 0) {
+                var occMapsAi = (typeof simBuildHexOccupancyMaps === 'function')
+                    ? simBuildHexOccupancyMaps(s, aIdx, actor)
+                    : { cannotEndMap: {}, cannotTraverseMap: {}, difficultSpaceMap: {}, corpseMap: {} };
                 var occMap = {};
-                (s.order || []).forEach(function (u) {
-                    if (u && u.alive && u.pos) occMap[u.pos.col + ',' + u.pos.row] = true;
-                });
+                Object.keys(occMapsAi.cannotEndMap).forEach(function (k) { occMap[k] = true; });
                 var dtMap = {};
                 if (s.battlefield && s.battlefield.difficult_terrain) {
                     s.battlefield.difficult_terrain.forEach(function (dt) {
                         if (dt && dt.col != null && dt.row != null) dtMap[dt.col + ',' + dt.row] = dt;
                     });
                 }
+                Object.keys(occMapsAi.difficultSpaceMap).forEach(function (k) {
+                    if (!dtMap[k]) dtMap[k] = { cost: 2, isSpace: true };
+                });
                 var stepRes = findHexPathStep(actor.pos.col, actor.pos.row, target.pos.col, target.pos.row, mLeft, occMap, (s.battlefield ? s.battlefield.cols : 8), (s.battlefield ? s.battlefield.rows : 10), reach, dtMap);
                 if (stepRes.steps > 0) {
                     var stoppedByOa = false;
