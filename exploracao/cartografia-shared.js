@@ -618,7 +618,31 @@
 
 
 
-      desc: 'Uma imensa fenda de gelo azul eterno onde o frio congela o sangue em instantes. Ecos de feras colossais presas nas profundezas ressoam pelas geleiras.' }
+      desc: 'Uma imensa fenda de gelo azul eterno onde o frio congela o sangue em instantes. Ecos de feras colossais presas nas profundezas ressoam pelas geleiras.' },
+
+
+
+    { key: 'shipwreck_cove', name: 'Cala dos Naufrágios', x: 0.90, y: 0.84, biome: 'coast', tier: 3, ico: '', mapKey: 'Mapa da Costa', desc: 'Enseada rochosa cercada de cascos de caravelas naufragadas e espólios esquecidos pelas marés.' },
+
+
+
+    { key: 'lighthouse_ruins', name: 'Farol Abandonado', x: 0.92, y: 0.26, biome: 'coast', tier: 4, ico: '', mapKey: 'Mapa da Costa', desc: 'Antiga torre de pedra no alto da falésia, tomada pela maresia, harpias e saqueadores do litoral.' },
+
+
+
+    { key: 'sunken_tomb', name: 'Tumba das Areias', x: 0.70, y: 0.92, biome: 'desert', tier: 5, ico: '', mapKey: 'Mapa do Deserto', desc: 'Entrada esculpida em arenito vermelho parcialmente soterrada pelas dunas escaldantes.' },
+
+
+
+    { key: 'crypt_shadows', name: 'Cripta das Sombras', x: 0.38, y: 0.92, biome: 'graveyard', tier: 5, ico: '', mapKey: 'Mapa do Pântano', desc: 'Galerias fúnebres subterrâneas onde aparições e necromantes vigiam sarcófagos antigos.' },
+
+
+
+    { key: 'frost_cave', name: 'Caverna de Gelo', x: 0.80, y: 0.08, biome: 'snow', tier: 6, ico: '', mapKey: 'Mapa do Ermo Gelado', desc: 'Gruta azul congelada com estalactites afiadas e tocas de predadores invernais.' },
+
+
+
+    { key: 'obsidian_ridge', name: 'Crista de Obsidiana', x: 0.60, y: 0.44, biome: 'volcanic', tier: 7, ico: '', mapKey: 'Mapa Vulcânico', desc: 'Platô elevado de rocha negra afiada cercado por fendas de enxofre e criaturas ígneas.' }
 
 
 
@@ -806,7 +830,87 @@
 
 
 
-    ['elder_woods', 'glacial_rift']
+    ['elder_woods', 'glacial_rift'],
+
+
+
+    ['ancestral_graveyard', 'crypt_shadows'],
+
+
+
+    ['graveyard', 'crypt_shadows'],
+
+
+
+    ['ashen_badlands', 'orc_tribe'],
+
+
+
+    ['ashen_badlands', 'sunken_tomb'],
+
+
+
+    ['volcanic', 'obsidian_ridge'],
+
+
+
+    ['crystal_depths', 'cave'],
+
+
+
+    ['dragon_pass', 'frost_cave'],
+
+
+
+    ['elder_woods', 'forest'],
+
+
+
+    ['elven_ruins', 'goblin_nest'],
+
+
+
+    ['frost_cave', 'snow'],
+
+
+
+    ['desert', 'sunken_tomb'],
+
+
+
+    ['green_fields', 'cave'],
+
+
+
+    ['green_fields', 'forest'],
+
+
+
+    ['lighthouse_ruins', 'obsidian_ridge'],
+
+
+
+    ['lighthouse_ruins', 'salty_coast'],
+
+
+
+    ['swamp', 'orc_tribe'],
+
+
+
+    ['obsidian_ridge', 'valkrest'],
+
+
+
+    ['salty_coast', 'shipwreck_cove'],
+
+
+
+    ['shipwreck_cove', 'sunken_tomb'],
+
+
+
+    ['troll_cave', 'underground_caverns']
 
 
 

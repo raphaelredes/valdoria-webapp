@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-04T19:22:21Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-15T13:39:18Z - do not edit directly, edit source -->
 
 
 
@@ -49605,7 +49605,7 @@ function updateBossDangerBanner() {
 
   // Fora de masmorra ou sem boss configurado → comportamento original.
 
-  if (!S || !S.mapDef || !S.mapDef.dungeon || !S.mapDef.boss || !S.player) {
+  if (!S || !S.mapDef || (!S.mapDef.dungeon && !S.mapDef.is_dungeon && S.biome !== 'dungeon') || !S.mapDef.boss || !S.player) {
 
     topDanger.title = 'Nível de perigo do mapa';
 
@@ -53275,7 +53275,7 @@ function _drawDistantHaze(ctx) {
 
   // Skip em masmorra (atmosphere zonado faz seu trabalho la)
 
-  if (S.mapDef && S.mapDef.dungeon) return;
+  if (S.biome === 'dungeon' || (S.mapDef && (S.mapDef.dungeon || S.mapDef.is_dungeon))) return;
 
 
 
@@ -53283,7 +53283,7 @@ function _drawDistantHaze(ctx) {
 
   var hazeColor;
 
-  if (S.dayPhase === 'night') hazeColor = '8, 12, 20';        // azul escuro noturno
+  if (S.dayPhase === 'night' || S.dayPhase === 'late_night') hazeColor = '8, 12, 20';        // azul escuro noturno
 
   else if (S.dayPhase === 'dawn') hazeColor = '180, 130, 80'; // laranja amanhecer
 
@@ -53539,7 +53539,7 @@ function drawWindGrass(ctx) {
 
   if (window.vReducedMotion) return;
 
-  if (!S || !S.grid || !S.player || !S.fogState || S.biome === 'dungeon' || (S.mapDef && S.mapDef.dungeon)) return;
+  if (!S || !S.grid || !S.player || !S.fogState || S.biome === 'dungeon' || (S.mapDef && (S.mapDef.dungeon || S.mapDef.is_dungeon))) return;
 
   var tier = window._valdoriaPerformanceTier;
 
@@ -53625,7 +53625,7 @@ function drawForestCanopyBirdsLive(ctx) {
 
   if (tier === 'lite') return;
 
-  if (!S || !S.grid || !S.player || !S.fogState || S.biome === 'dungeon' || (S.mapDef && S.mapDef.dungeon)) return;
+  if (!S || !S.grid || !S.player || !S.fogState || S.biome === 'dungeon' || (S.mapDef && (S.mapDef.dungeon || S.mapDef.is_dungeon))) return;
 
   if (HEX_W < 22) return;
 
@@ -57623,7 +57623,7 @@ function spawnCritter() {
 
   // firefly (vaga-lume que pisca — lindo à noite/pântano). Reusa rabbit/fox/bird/butterfly.
 
-  var bi = S && S.biome, night = S && S.dayPhase === 'night';
+  var bi = S && S.biome, night = S && (S.dayPhase === 'night' || S.dayPhase === 'late_night');
 
   let types;
 
@@ -57999,13 +57999,19 @@ function drawDayNightTint(ctx) {
 
   let r, g, b, a;
 
-  if (phase === 'day') {
+  if (phase === 'day' || phase === 'afternoon') {
 
     if (S && S.isGlacimir) {
 
       // Sol de inverno de Glacimir: luz cristalina e ar gélido sutil
 
       r = 195; g = 215; b = 245; a = 0.06;
+
+    } else if (phase === 'afternoon') {
+
+      // Luz plena da tarde com leve aquecimento dourado
+
+      r = 255; g = 228; b = 175; a = 0.05;
 
     } else {
 
@@ -58017,19 +58023,19 @@ function drawDayNightTint(ctx) {
 
   }
 
-  // 2026-07-06 (user "ambientes vivos"): golden-hour um pouco mais presente — o
-
-  // amanhecer/entardecer ganham mais âmbar (midday continua neutro, noite fria).
+  // Golden-hour (amanhecer/entardecer em âmbar; tarde quente; noite/madrugada frias).
 
   else if (phase === 'dusk') { r = 206; g = 98; b = 42; a = 0.18; }
 
   else if (phase === 'dawn') { r = 255; g = 178; b = 102; a = 0.11; }
 
+  else if (phase === 'late_night') { r = 12; g = 18; b = 42; a = 0.34; }
+
   else { r = 20; g = 30; b = 60; a = 0.28; }  // night
 
   // Flicker noturno leve
 
-  if (phase === 'night') a += Math.sin(_animTime * 0.003) * 0.04;
+  if (phase === 'night' || phase === 'late_night') a += Math.sin(_animTime * 0.003) * 0.04;
 
   try {
 
@@ -70807,11 +70813,11 @@ function drawWeatherOverlay(ctx) {
 
       // Camada A: base dark overlay
 
-      var stormBaseDarkness = (S.dayPhase === 'night') ? 0.62
+      var stormBaseDarkness = (S.dayPhase === 'night' || S.dayPhase === 'late_night') ? 0.62
 
                             : (S.dayPhase === 'dusk' || S.dayPhase === 'dawn') ? 0.42
 
-                            : 0.32;  // day
+                            : 0.32;  // day / afternoon
 
       ctx.fillStyle = 'rgba(10, 12, 22, ' + stormBaseDarkness + ')';
 
@@ -71313,7 +71319,7 @@ function getVisionRange() {
 
   // diferente do overworld onde dia+limpo da 4-5 hex.
 
-  if (S.mapDef && S.mapDef.dungeon === true) {
+  if (S.mapDef && (S.mapDef.dungeon === true || S.mapDef.is_dungeon === true || S.biome === 'dungeon')) {
 
     let dBase = 1;  // sem luz: quase nada (1 hex visivel = jogador + 6 vizinhos)
 
@@ -71349,11 +71355,11 @@ function getVisionRange() {
 
   if (biome === 'cave') base = 0;
 
-  else if (phase === 'night') base = 1;
+  else if (phase === 'night' || phase === 'late_night') base = 1;
 
   else if (phase === 'dusk' || phase === 'dawn') base = 2;
 
-  else {  // day
+  else {  // day / afternoon
 
     if (weather === 'f' || weather === 't') base = 2;      // névoa/tempestade reduzem
 
@@ -71369,7 +71375,7 @@ function getVisionRange() {
 
   if (src && LIGHT_SOURCES[src]) {
 
-    const adverse = biome === 'cave' || phase === 'night' || weather === 'r' || weather === 't' || weather === 'f';
+    const adverse = biome === 'cave' || phase === 'night' || phase === 'late_night' || weather === 'r' || weather === 't' || weather === 'f';
 
     if (adverse) {
 
@@ -71411,13 +71417,15 @@ function getFogIntensity() {
 
   // V2.8: dia+limpo \u2192 fog mais sutil (mul 0.78 vs 0.95 antes) pra "horizonte limpo"
 
-  if (phase === 'day') mul = (weather === 's') ? 0.78 : 0.95;
+  if (phase === 'day' || phase === 'afternoon') mul = (weather === 's') ? 0.78 : 0.95;
 
   else if (phase === 'dawn') mul = 1.02;
 
   else if (phase === 'dusk') mul = 1.12;
 
   else if (phase === 'night') mul = 1.25;
+
+  else if (phase === 'late_night') mul = 1.30;
 
   if (weather === 'r') mul *= 1.12;
 
@@ -72227,7 +72235,7 @@ function drawCloudShadows(ctx) {
 
   if (!openBiomes.includes(S.biome)) return;
 
-  if (S.dayPhase === 'night') return;
+  if (S.dayPhase === 'night' || S.dayPhase === 'late_night') return;
 
   if (!_cloudShadows) _initCloudShadows();
 
@@ -72287,7 +72295,7 @@ function drawHeatShimmer(ctx) {
 
   if (S.biome !== 'plains' && S.biome !== 'desert' && S.biome !== 'volcanic') return;
 
-  if (S.dayPhase !== 'day' || S.weather !== 's') return;
+  if ((S.dayPhase !== 'day' && S.dayPhase !== 'afternoon') || S.weather !== 's') return;
 
   ctx.save();
 
@@ -72333,7 +72341,7 @@ function _maybeSpawnBirdFlock() {
 
   if (_birdFlock) return;
 
-  if (!S || S.biome !== 'plains' || S.dayPhase === 'night' || S.biome === 'dungeon' || (S.mapDef && S.mapDef.dungeon)) return;
+  if (!S || S.biome !== 'plains' || S.dayPhase === 'night' || S.dayPhase === 'late_night' || S.biome === 'dungeon' || (S.mapDef && (S.mapDef.dungeon || S.mapDef.is_dungeon))) return;
 
   if (Math.random() > 0.002) return;  // ~0.2% por frame a 60fps = spawn médio cada ~8-10s de gameplay
 
@@ -72413,11 +72421,11 @@ function drawSunRays(ctx) {
 
   if (!S) return;
 
-  if (S.biome === 'dungeon' || (S.mapDef && S.mapDef.dungeon)) return;
+  if (S.biome === 'dungeon' || (S.mapDef && (S.mapDef.dungeon || S.mapDef.is_dungeon))) return;
 
   if (S.biome !== 'plains' && S.biome !== 'desert') return;
 
-  if (S.dayPhase !== 'day' || S.weather !== 's') return;
+  if ((S.dayPhase !== 'day' && S.dayPhase !== 'afternoon') || S.weather !== 's') return;
 
   const cacheKey = canvasW + 'x' + canvasH;
 
@@ -73424,7 +73432,7 @@ function onMoveEnd(col, row) {
 
   // Encontros sao eventos com choices/skill checks (mesmo motor de S.event).
 
-  if (S.mapDef && S.mapDef.dungeon && S.mapDef.dungeonEncounters) {
+  if (S.mapDef && (S.mapDef.dungeon || S.mapDef.is_dungeon || S.biome === 'dungeon') && S.mapDef.dungeonEncounters) {
 
     if (!S._dungeonEncountersTriggered) S._dungeonEncountersTriggered = {};
 
@@ -74170,7 +74178,7 @@ function maybeRollWanderingMonster() {
 
   // Noite dobra (criaturas da escuridão), tempestade/fog +50%
 
-  const nightMult = (S.dayPhase === 'night') ? 2.0 : 1.0;
+  const nightMult = (S.dayPhase === 'night' || S.dayPhase === 'late_night') ? 2.0 : 1.0;
 
   const weatherMult = (S.weather === 't' || S.weather === 'f') ? 1.5 : 1.0;
 
@@ -74204,7 +74212,7 @@ function maybeRollWanderingMonster() {
 
   const biomeTable = BIOME_WANDERING_ENCOUNTERS[S.biome] || BIOME_WANDERING_ENCOUNTERS.plains;
 
-  const timeKey = (S.dayPhase === 'night') ? 'night' : 'day';
+  const timeKey = (S.dayPhase === 'night' || S.dayPhase === 'late_night') ? 'night' : 'day';
 
   const pool = biomeTable[timeKey] || biomeTable.day;
 
@@ -78495,6 +78503,30 @@ function _vinvExpEquipItem(newItem, oldItem, slotKey) {
 
   var curEq = _vinvExpGetEquippedDict();
 
+  var _dbNew = (typeof _vinvExpGetDbItem === 'function') ? _vinvExpGetDbItem(newItem.name) : null;
+
+  var _newTags = (newItem.tags || (_dbNew && _dbNew.tags) || []);
+
+  var _isTwoHanded = _newTags.indexOf('two_handed') !== -1 || !!(_dbNew && (_dbNew.twoHanded || _dbNew.two_handed));
+
+  if (targetSlot === 'main_hand' && _isTwoHanded && curEq.off_hand) {
+
+    delete curEq.off_hand;
+
+  } else if (targetSlot === 'off_hand' && curEq.main_hand) {
+
+    var _dbMain = (typeof _vinvExpGetDbItem === 'function') ? _vinvExpGetDbItem(curEq.main_hand) : null;
+
+    var _mainTags = (_dbMain && _dbMain.tags) || [];
+
+    if (_mainTags.indexOf('two_handed') !== -1 || !!(_dbMain && (_dbMain.twoHanded || _dbMain.two_handed))) {
+
+      delete curEq.main_hand;
+
+    }
+
+  }
+
   curEq[targetSlot] = newItem.name;
 
 
@@ -79255,6 +79287,20 @@ function _vinvExpBuildConfig() {
 
   var loadout = _vinvExpReadLoadout(items);
 
+  var totalWeight = 0;
+
+  for (var _wi = 0; _wi < items.length; _wi++) {
+
+    var _wit = items[_wi];
+
+    if (_wit) totalWeight += (Number(_wit.weight) || 0) * (Number(_wit.qty) || 1);
+
+  }
+
+  var strVal = Number(abilities.str || abilities.STR || abilities.strength || 10) || 10;
+
+  var maxCarry = Math.max(100, strVal * 15);
+
   return {
 
     title: 'MOCHILA',
@@ -79276,6 +79322,8 @@ function _vinvExpBuildConfig() {
       subrace: pl.subrace || '',
 
       abilities: abilities,
+
+      encumbrance: { current: Math.round(totalWeight * 10) / 10, max: maxCarry, unit: 'lb' },
 
     },
 
@@ -79989,15 +80037,13 @@ function _showWaterStatusToast(htmlMsg, duration, opts) {
 
 function tickDayPhase() {
 
-  const phases = ['day', 'dusk', 'night', 'dawn'];
-
-  // FIX V2.2: usa phase escolhida no setup como OFFSET inicial (antes resetava pra 'day' no primeiro passo)
+  const phases = ['dawn', 'day', 'afternoon', 'dusk', 'night', 'late_night'];
 
   const initialPhase = setupChoices.phase || 'day';
 
   const initialIdx = Math.max(0, phases.indexOf(initialPhase));
 
-  const phaseIdx = (initialIdx + Math.floor(S.steps / STEPS_PER_PHASE)) % 4;
+  const phaseIdx = (initialIdx + Math.floor(S.steps / STEPS_PER_PHASE)) % phases.length;
 
   const newPhase = phases[phaseIdx];
 
@@ -80007,13 +80053,17 @@ function tickDayPhase() {
 
     const narr = {
 
-      day: 'A luz do dia banha a floresta.',
+      dawn: 'A primeira luz do amanhecer dourada surge no horizonte.',
+
+      day: 'A luz da manhã banha a região.',
+
+      afternoon: 'O sol pleno da tarde aquece a paisagem e encurta as sombras.',
 
       dusk: 'As cores do céu avermelham. O entardecer se aproxima.',
 
-      night: 'A escuridão desce. As sombras se aprofundam entre as árvores.',
+      night: 'A escuridão desce. As sombras se aprofundam ao redor.',
 
-      dawn: 'A primeira luz do amanhecer dourada surge no horizonte.'
+      late_night: 'A madrugada cai em silêncio frio e breu quase absoluto.'
 
     };
 
@@ -88386,7 +88436,7 @@ function dungeonConditionMet(dg) {
 
   if (dg.reveal === 'any' || !dg.reveal) return true;
 
-  if (dg.reveal === 'night' && S.dayPhase === 'night') return true;
+  if (dg.reveal === 'night' && (S.dayPhase === 'night' || S.dayPhase === 'late_night')) return true;
 
   if (dg.reveal === 'rain' && (S.weather === 'r' || S.weather === 't')) return true;
 
@@ -88398,7 +88448,7 @@ function dungeonConditionMet(dg) {
 
   if (dg.reveal === 'dawn' && S.dayPhase === 'dawn') return true;
 
-  if (dg.reveal === 'day' && S.dayPhase === 'day') return true;
+  if (dg.reveal === 'day' && (S.dayPhase === 'day' || S.dayPhase === 'afternoon')) return true;
 
   if (dg.reveal === 'hot' && (S.biome === 'desert' || S.biome === 'volcanic' || S.weather === 't')) return true;
 
@@ -88654,7 +88704,7 @@ function closeDungeonOverlay(entered) {
 
     // setupChoices._fromMap (linha 8158-8170).
 
-    if (FIXED_MAPS[dg.id] && FIXED_MAPS[dg.id].dungeon) {
+    if (FIXED_MAPS[dg.id] && (FIXED_MAPS[dg.id].dungeon || FIXED_MAPS[dg.id].is_dungeon)) {
 
       LOG('DUNGEON', 'mvp_entry id=' + dg.id + ' — booting dungeon map from parent=' + S.mapId);
 
@@ -91608,7 +91658,7 @@ function _journeyLaunchRareCombat(resumeState) {
 
                 && (BIOME_WANDERING_ENCOUNTERS[biome] || BIOME_WANDERING_ENCOUNTERS.plains)) || {};
 
-      var pool = bt[(window.S && S.dayPhase === 'night') ? 'night' : 'day'] || bt.day || [];
+      var pool = bt[(window.S && (S.dayPhase === 'night' || S.dayPhase === 'late_night')) ? 'night' : 'day'] || bt.day || [];
 
       var picked = (typeof pickRandom === 'function') ? pickRandom(pool) : null;
 
@@ -94286,19 +94336,179 @@ function doLongRest() {
 
   const preHd = p.hd || 0;
 
-  // M8 (PHB Apêndice A): Descanso Longo é a rota de recuperação das condições
-
-  // persistentes (poisoned/frightened) infligidas por hazards. Limpa otimista
-
-  // (servidor confirma; revertido se faltar equipamento). conditions vem como
-
-  // ARRAY (state do servidor) ou DICT (OutcomeApplier LOCAL) — trata ambos.
-
-  const preConditions = p.conditions;
-
   const _hadConds = Array.isArray(p.conditions) ? p.conditions.length > 0
 
                   : (p.conditions && typeof p.conditions === 'object' && Object.keys(p.conditions).length > 0);
+
+
+
+  function _finalizeLongRestUI(healHp, healMp, hdGain, hadConds) {
+
+    const fullNote = (healHp === 0 && healMp === 0 && hdGain === 0 && preExh === 0 && !hadConds)
+
+      ? ' (já totalmente descansado)' : '';
+
+    const status = document.getElementById('camp-footer-status');
+
+    const msg = 'Descanso Longo: HP+' + healHp + ', MP+' + healMp
+
+      + ', HD+' + hdGain + ', Exaustão ' + (preExh > 0 ? '-1' : 'ok')
+
+      + (hadConds ? ', Condições curadas' : '') + fullNote;
+
+    if (status) status.textContent = msg;
+
+    const hadEffect = (healHp + healMp + hdGain) > 0 || preExh > 0 || hadConds;
+
+    if (typeof vToast === 'function') vToast(msg, hadEffect ? 'success' : 'info');
+
+    try { window.serverLog && window.serverLog('exploracao', 'info', 'camp_long_done',
+
+      { heal_hp: healHp, heal_mp: healMp, hd_gain: hdGain, exh_after: p.exh }); } catch (_) {}
+
+    _persistLocalStats();
+
+    _updateCampHud();
+
+    _updateCampDetails();
+
+    if (typeof updateHud === 'function') updateHud();
+
+    if (typeof render === 'function') render();
+
+  }
+
+
+
+  const _isRemote = (window.__EXPLORE_MODE === 'remote' && window.ExploracaoAPI && typeof window.ExploracaoAPI.restLong === 'function');
+
+  if (_isRemote && (!navigator || navigator.onLine !== false)) {
+
+    if (window.__campLongResting) return;
+
+    window.__campLongResting = true;
+
+    const statusEl = document.getElementById('camp-footer-status');
+
+    if (statusEl) statusEl.textContent = 'Confirmando acampamento...';
+
+    window.ExploracaoAPI.restLong().then(function(res){
+
+      window.__campLongResting = false;
+
+      if (res && res.ok) {
+
+        console.info('[CAMP] rest_long server ok healed_hp=' + (res.healed && res.healed.hp));
+
+        if (res.state) {
+
+          if (typeof res.state.hp === 'number') p.hp = res.state.hp;
+
+          if (typeof res.state.mp === 'number') p.mp = res.state.mp;
+
+          if (typeof res.state.hit_dice === 'number') p.hd = res.state.hit_dice;
+
+          if (typeof res.state.exhaustion === 'number') p.exh = res.state.exhaustion;
+
+        } else {
+
+          p.hp = p.mhp; p.mp = p.mmp;
+
+          p.exh = Math.max(0, preExh - 1);
+
+          p.hd = Math.min((p.mhd || 2), preHd + Math.max(1, Math.floor((p.mhd || 2) / 2)));
+
+        }
+
+        if (Array.isArray(p.conditions)) p.conditions = [];
+
+        else if (p.conditions && typeof p.conditions === 'object') p.conditions = {};
+
+        const healHp = (res.healed && typeof res.healed.hp === 'number') ? res.healed.hp : (p.hp - preHp);
+
+        const healMp = (res.healed && typeof res.healed.mp === 'number') ? res.healed.mp : (p.mp - preMp);
+
+        const hdGain = p.hd - preHd;
+
+        _finalizeLongRestUI(healHp, healMp, hdGain, _hadConds);
+
+        if (res.healed && res.healed.allies_restored && res.healed.allies_restored.length > 0) {
+
+          var aNames = res.healed.allies_restored.map(function(ar){ return ar.name; }).join(', ');
+
+          var cst = document.getElementById('camp-footer-status');
+
+          if (cst) cst.textContent = (cst.textContent || '') + ' · Comitiva recuperada: ' + aNames;
+
+        }
+
+        if (res.campfire_banter && (res.campfire_banter.speech || res.campfire_banter.narration)) {
+
+          setTimeout(function() {
+
+            if (typeof vToast === 'function') {
+
+              var bTxt = res.campfire_banter.speech ? ('◆ ' + res.campfire_banter.speaker + ': "' + res.campfire_banter.speech + '"') : ('◆ ' + res.campfire_banter.speaker + ': ' + res.campfire_banter.narration);
+
+              vToast(bTxt, 'info');
+
+            }
+
+            if (res.campfire_banter.affinity_gained) {
+
+              setTimeout(function() {
+
+                if (typeof vToast === 'function') {
+
+                  vToast('✦ ' + res.campfire_banter.speaker + ' aprova (+1 afinidade)', 'ok');
+
+                }
+
+              }, 900);
+
+            }
+
+          }, 700);
+
+        }
+
+      } else {
+
+        const refuseMsg = (res && res.message) || (res && res.reason === 'no_camp_gear'
+
+          ? 'Você precisa de uma Barraca ou Kit de Acampamento para o Descanso Longo no campo.'
+
+          : 'Não foi possível acampar agora.');
+
+        if (typeof vToast === 'function') vToast(refuseMsg, 'warn');
+
+        var _cst = document.getElementById('camp-footer-status');
+
+        if (_cst) _cst.textContent = refuseMsg;
+
+      }
+
+    }).catch(function(err){
+
+      window.__campLongResting = false;
+
+      console.warn('[CAMP] rest_long server error:', err);
+
+      const errMsg = 'Falha ao confirmar descanso longo com o servidor.';
+
+      if (typeof vToast === 'function') vToast(errMsg, 'warn');
+
+      var _cstErr = document.getElementById('camp-footer-status');
+
+      if (_cstErr) _cstErr.textContent = errMsg;
+
+    });
+
+    return;
+
+  }
+
+
 
   if (Array.isArray(p.conditions)) p.conditions = [];
 
@@ -94322,185 +94532,13 @@ function doLongRest() {
 
 
 
-  _persistLocalStats();
+  if (_isRemote && navigator && navigator.onLine === false && typeof window.__queueOfflineAction === 'function') {
 
-
-
-  /* USER REPORT 2026-05-17 FIX: doLongRest atualizava S.player localmente
-
-     mas server (state.hp via session) mantinha valor antigo → próximo
-
-     /move retornava HP velho, revertendo o restore. Fix: chamar endpoint
-
-     server /api/exploracao/rest_long pra persistir HP/MP/exhaustion na
-
-     session state também. Sem await (fire-and-forget) — UI já mostrou o
-
-     restore, server sync ocorre em background. Se falhar, log apenas. */
-
-  try {
-
-    if (window.ExploracaoAPI && typeof window.ExploracaoAPI.restLong === 'function') {
-
-      if (navigator && navigator.onLine === false) {
-
-        if (typeof window.__queueOfflineAction === 'function') {
-
-          window.__queueOfflineAction({ type: 'rest_long', ts: Date.now() });
-
-        }
-
-      } else {
-
-        window.ExploracaoAPI.restLong().then(function(res){
-
-          if (res && res.ok) {
-
-            console.info('[CAMP] rest_long server ok healed_hp=' + (res.healed && res.healed.hp));
-
-            if (res.state) {
-
-              if (typeof res.state.hp === 'number') p.hp = res.state.hp;
-
-              if (typeof res.state.mp === 'number') p.mp = res.state.mp;
-
-              if (typeof res.state.hit_dice === 'number') p.hd = res.state.hit_dice;
-
-              if (typeof res.state.exhaustion === 'number') p.exh = res.state.exhaustion;
-
-              _persistLocalStats();
-
-            }
-
-            if (res.healed && res.healed.allies_restored && res.healed.allies_restored.length > 0) {
-
-              var aNames = res.healed.allies_restored.map(function(ar){ return ar.name; }).join(', ');
-
-              var cst = document.getElementById('camp-footer-status');
-
-              if (cst) cst.textContent = (cst.textContent || '') + ' · Comitiva recuperada: ' + aNames;
-
-            }
-
-            if (res.campfire_banter && (res.campfire_banter.speech || res.campfire_banter.narration)) {
-
-              setTimeout(function() {
-
-                if (typeof vToast === 'function') {
-
-                  var bTxt = res.campfire_banter.speech ? ('◆ ' + res.campfire_banter.speaker + ': "' + res.campfire_banter.speech + '"') : ('◆ ' + res.campfire_banter.speaker + ': ' + res.campfire_banter.narration);
-
-                  vToast(bTxt, 'info');
-
-                }
-
-                if (res.campfire_banter.affinity_gained) {
-
-                  setTimeout(function() {
-
-                    if (typeof vToast === 'function') {
-
-                      vToast('✦ ' + res.campfire_banter.speaker + ' aprova (+1 afinidade)', 'ok');
-
-                    }
-
-                  }, 900);
-
-                }
-
-              }, 700);
-
-            }
-
-          } else if (res && res.reason === 'no_camp_gear') {
-
-            // 2026-06-21: servidor RECUSOU (sem Barraca/Kit) → REVERTE o heal otimista e
-
-            // avisa o motivo. O Descanso Longo no campo exige equipamento (D&D 5e).
-
-            p.hp = preHp; p.mp = preMp; p.exh = preExh; p.hd = preHd;
-
-            p.conditions = preConditions;  // M8: restaura condições no revert sem-equipamento
-
-            _persistLocalStats();
-
-            try { if (typeof updateHud === 'function') updateHud(); } catch (_eh) {}
-
-            try { if (typeof render === 'function') render(); } catch (_er) {}
-
-            if (typeof vToast === 'function') vToast(res.message || 'Você precisa de uma Barraca ou Kit de Acampamento para o Descanso Longo no campo.');
-
-            var _cst = document.getElementById('camp-footer-status');
-
-            if (_cst) _cst.textContent = 'Sem equipamento de acampamento (Barraca ou Kit).';
-
-          } else {
-
-            console.warn('[CAMP] rest_long server fail:', res);
-
-          }
-
-        }).catch(function(err){
-
-          console.warn('[CAMP] rest_long server error, queuing offline sync:', err);
-
-          if (typeof window.__queueOfflineAction === 'function') {
-
-            window.__queueOfflineAction({ type: 'rest_long', ts: Date.now() });
-
-          }
-
-        });
-
-      }
-
-    } else {
-
-      console.warn('[CAMP] ExploracaoAPI.restLong não disponível — apenas local');
-
-    }
-
-  } catch (e) {
-
-    console.error('[CAMP] doLongRest server sync throw:', e);
+    window.__queueOfflineAction({ type: 'rest_long', ts: Date.now() });
 
   }
 
-  const fullNote = (healHp === 0 && healMp === 0 && hdGain === 0 && preExh === 0 && !_hadConds)
-
-    ? ' (já totalmente descansado)' : '';
-
-  const status = document.getElementById('camp-footer-status');
-
-  const msg = 'Descanso Longo: HP+' + healHp + ', MP+' + healMp
-
-    + ', HD+' + hdGain + ', Exaustão ' + (preExh > 0 ? '-1' : 'ok')
-
-    + (_hadConds ? ', Condições curadas' : '') + fullNote;
-
-  if (status) status.textContent = msg;
-
-  // 2026-05-13 BUGBOT FIX (PR #90 cursor review): inclui preExh > 0 no check
-
-  // de "had effect" — descanso longo que so reduz exaustao tambem e success,
-
-  // nao info. Consistente com fullNote logic acima (preExh === 0 == 'já cheio').
-
-  const hadEffect = (healHp + healMp + hdGain) > 0 || preExh > 0 || _hadConds;
-
-  if (typeof vToast === 'function') vToast(msg, hadEffect ? 'success' : 'info');
-
-  try { window.serverLog && window.serverLog('exploracao', 'info', 'camp_long_done',
-
-    { heal_hp: healHp, heal_mp: healMp, hd_gain: hdGain, exh_after: p.exh }); } catch (_) {}
-
-  _persistLocalStats();
-
-  _updateCampHud();
-
-  _updateCampDetails();
-
-  if (typeof updateHud === 'function') updateHud();
+  _finalizeLongRestUI(healHp, healMp, hdGain, _hadConds);
 
 }
 

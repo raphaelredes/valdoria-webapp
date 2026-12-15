@@ -1209,7 +1209,7 @@
       encHtml = '<div class="vinv-encumbrance">'
         +   '<div class="vinv-enc-row">'
         +     '<span>Carga</span>'
-        +     '<span class="vinv-val">' + _esc(String(displayCurrent)) + ' / ' + _esc(String(enc.max)) + ' ' + _esc(enc.unit || 'kg') + '</span>'
+        +     '<span class="vinv-val">' + _esc(String(displayCurrent)) + ' / ' + _esc(String(enc.max)) + ' ' + _esc(enc.unit || 'lb') + '</span>'
         +   '</div>'
         +   '<div class="vinv-enc-bar"><div class="vinv-enc-fill' + fillCls + '" style="width:' + pct + '%"></div></div>'
         + '</div>';
@@ -1320,9 +1320,10 @@
     var conMod = _getMod(stats.con != null ? stats.con : (stats.constitution != null ? stats.constitution : 10));
     var strScore = parseInt(stats.str != null ? stats.str : (stats.strength != null ? stats.strength : 10), 10);
 
-    var hasHeavy = (cls === 'guerreiro' || cls === 'paladino' || cls === 'fighter' || cls === 'paladin');
-    var hasMedium = hasHeavy || isMountainDwarf || (cls === 'clerigo' || cls === 'druida' || cls === 'patrulheiro' || cls === 'barbaro' || cls === 'cleric' || cls === 'druid' || cls === 'ranger' || cls === 'barbarian');
-    var hasLight = hasMedium || (cls === 'bardo' || cls === 'ladino' || cls === 'bruxo' || cls === 'bard' || cls === 'rogue' || cls === 'warlock');
+    var profSet = Array.isArray(p.prof) ? p.prof : (Array.isArray(p.proficiencies) ? p.proficiencies : []);
+    var hasHeavy = !!(p.heavy_armor_proficient || (p.metadata && p.metadata.heavy_armor_proficient) || profSet.indexOf('heavy_armor') !== -1 || cls === 'guerreiro' || cls === 'paladino' || cls === 'fighter' || cls === 'paladin');
+    var hasMedium = hasHeavy || isMountainDwarf || profSet.indexOf('medium_armor') !== -1 || (cls === 'clerigo' || cls === 'druida' || cls === 'patrulheiro' || cls === 'barbaro' || cls === 'cleric' || cls === 'druid' || cls === 'ranger' || cls === 'barbarian');
+    var hasLight = hasMedium || profSet.indexOf('light_armor') !== -1 || (cls === 'bardo' || cls === 'ladino' || cls === 'bruxo' || cls === 'bard' || cls === 'rogue' || cls === 'warlock');
 
     var itTags = (item && item.tags) ? item.tags.slice() : [];
     var iName = String((item && item.name) || '').toLowerCase();
@@ -1412,9 +1413,21 @@
     else if (p.stats && typeof p.stats.ca === 'string' && parseInt(p.stats.ca, 10) > 0) currentRealAc = parseInt(p.stats.ca, 10);
     else if (typeof p.ac === 'number') currentRealAc = p.ac;
 
+    var ACCESSORY_AC_CAP = 3;
+    var accSlots = ['head', 'shoulders', 'cloak', 'hands', 'belt', 'legs', 'feet', 'necklace', 'ring_1', 'ring_2'];
+    function _accAcBeforeAfter(slotK, curIt, nextIt) {
+      var sumBefore = 0, sumAfter = 0;
+      accSlots.forEach(function (sk) {
+        var baseIt = (sk === slotK) ? curIt : loadout[sk];
+        var nextSkIt = (sk === slotK) ? nextIt : loadout[sk];
+        sumBefore += (baseIt && baseIt.ac_bonus) ? (parseInt(baseIt.ac_bonus, 10) || 0) : 0;
+        sumAfter += (nextSkIt && nextSkIt.ac_bonus) ? (parseInt(nextSkIt.ac_bonus, 10) || 0) : 0;
+      });
+      return Math.min(ACCESSORY_AC_CAP, sumAfter) - Math.min(ACCESSORY_AC_CAP, sumBefore);
+    }
     var deltaAc = (slotKey === 'chest' || slotKey === 'off_hand')
       ? (newSim.ac - currentSim.ac)
-      : ((item.ac_bonus || 0) - ((currentItem && currentItem.ac_bonus) || 0));
+      : _accAcBeforeAfter(slotKey, currentItem, item);
     var finalCurrentAc = currentRealAc != null ? currentRealAc : currentSim.ac;
     var finalProjectedAc = finalCurrentAc + deltaAc;
 
@@ -1498,11 +1511,14 @@
       }
     }
 
-    if (isHeavyArmor && strScore < 13 && !isMountainDwarf && race !== 'anao' && race !== 'dwarf') {
+    var strReq = (item.str_req != null && item.str_req > 0)
+      ? parseInt(item.str_req, 10)
+      : ((iName.indexOf('placa') !== -1 || iName.indexOf('tala') !== -1) ? 15 : (isHeavyArmor ? 13 : 0));
+    if (isHeavyArmor && strReq > 0 && strScore < strReq && !isMountainDwarf && race !== 'anao' && race !== 'dwarf') {
       warnings.push({
         title: 'Penalidade de Deslocamento',
-        text: 'Força insuficiente (< 13): reduz sua velocidade de deslocamento em 3 metros.',
-        techText: 'PENALIDADE DE VELOCIDADE: Redução de 3 metros no deslocamento.',
+        text: 'Força insuficiente (< ' + strReq + '): reduz sua velocidade de deslocamento em 3 metros.',
+        techText: 'PENALIDADE DE VELOCIDADE: Exige FOR ' + strReq + ' (redução de 3m no deslocamento).',
         shortText: '◇ Força Baixa (-3m)',
         type: 'warn'
       });
@@ -1583,7 +1599,7 @@
     if (it.heal_bonus) statsHtml += _detailStat('Cura Divina', '+' + it.heal_bonus + ' PV', 'bonus');
     if (it.heal) statsHtml += _detailStat('Cura', it.heal + ' PV');
     if (it.bonus) statsHtml += _detailStat('Ataque', '+' + it.bonus);
-    if (it.weight) statsHtml += _detailStat('Peso', it.weight + ' kg');
+    if (it.weight) statsHtml += _detailStat('Peso', it.weight + ' lb');
     if (it.value) statsHtml += _detailStat('Valor',
       '<span class="vinv-coin mini">V</span>' + it.value, 'gold');
 
@@ -1609,14 +1625,14 @@
       dndNoticeHtml = '<div class="vinv-dnd-notice">'
         + '<span class="vinv-dnd-notice-icon">◆</span>'
         + '<div class="vinv-dnd-notice-content">'
-        +   '<div class="vinv-dnd-notice-title">Vestimenta (Sem Armadura) — D&D 5e</div>'
+        +   '<div class="vinv-dnd-notice-title">Vestimenta (Sem Armadura)</div>'
         +   '<div class="vinv-dnd-notice-text">Preserva a <strong>Defesa sem Armadura</strong>, <strong>Artes Marciais</strong> e a <strong>Conjuração Livre de Magias</strong>.</div>'
         + '</div>'
         + '</div>';
     } else if (dndInfo && dndInfo.warnings && dndInfo.warnings.length) {
       var hasDanger = dndInfo.warnings.some(function (w) { return w.type === 'danger'; });
       dndNoticeHtml = '<div class="vinv-dnd-notice' + (hasDanger ? ' danger' : ' warn') + '">'
-        + '<div class="vinv-dnd-notice-title">◇ ' + (hasDanger ? 'Penalidades Graves' : 'Penalidades') + ' D&D 5e para sua classe:</div>'
+        + '<div class="vinv-dnd-notice-title">◇ ' + (hasDanger ? 'Penalidades Graves' : 'Penalidades') + ' para sua classe:</div>'
         + '<ul class="vinv-dnd-notice-list">'
         +   dndInfo.warnings.map(function (w) {
               var wHtml = _esc(w.text);
@@ -1833,7 +1849,7 @@
         });
       }
       warnBox = '<div class="vinv-confirm-warn' + (hasDanger ? ' danger' : '') + '">'
-        + '<div class="vinv-confirm-warn-title">◇ ' + (hasDanger ? 'Penalidades Graves' : 'Atenção') + ' — Regras D&D 5e (' + _esc(dndEval.className || 'sua classe') + '):</div>'
+        + '<div class="vinv-confirm-warn-title">◇ ' + (hasDanger ? 'Penalidades Graves' : 'Atenção') + ' — Regras da classe (' + _esc(dndEval.className || 'sua classe') + '):</div>'
         + '<ul class="vinv-confirm-warn-list">'
         +   wList.map(function (w) {
               var h = '';

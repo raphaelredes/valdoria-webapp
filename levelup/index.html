@@ -1552,7 +1552,7 @@
                     var old = document.getElementById('lu-guide-overlay');
                     if (old) old.remove();
                     var titleTxt = (document.getElementById('luTitle') && document.getElementById('luTitle').textContent) || 'Subida de Nível';
-                    var bodyHtml = '<b>◆ Evolução D&amp;D 5e:</b> Ao subir de nível, seus Pontos de Vida máximos aumentam (Dado de Vida da classe + modificador de Constituição) e novas capacidades são desbloqueadas.<br><br>'
+                    var bodyHtml = '<b>◆ Evolução:</b> Ao subir de nível, seus Pontos de Vida máximos aumentam (Dado de Vida da classe + modificador de Constituição) e novas capacidades são desbloqueadas.<br><br>'
                         + '<b>◆ Arquétipo / Subclasse:</b> Define sua especialização marcial ou mágica permanente.<br><br>'
                         + '<b>◆ Atributos (ASI) ou Talento:</b> Nos níveis de melhoria, você pode distribuir <b>+2 pontos em Atributos</b> (até o limite de 20) ou escolher um <b>Talento (Feat)</b> especial.<br><br>'
                         + '<b>◆ Grimório &amp; Habilidades:</b> Toque nos cards para inspecionar o efeito, alcance e custo antes de confirmar sua evolução.';
@@ -2623,7 +2623,7 @@
 
         function getAvailableFeats() {
             const result = {};
-            const nonCasters = ['WARRIOR', 'ROGUE', 'BARBARIAN'];
+            const nonCasters = ['WARRIOR', 'ROGUE', 'BARBARIAN', 'MONK'];
             for (const [fid, f] of Object.entries(FEATS)) {
                 if (P.feats.includes(fid)) continue;
                 if (f.req_spellcaster && nonCasters.includes(P.hero_class)) continue;
@@ -2778,7 +2778,7 @@
             // Texto t\u00e9cnico D&D 5e em bloco diferenciado
             if (s.tech) {
                 html += `<div class="feat-detail-block" style="background:rgba(0,0,0,0.30)">
-                    <div class="feat-detail-label">Regras D&D 5e</div>
+                    <div class="feat-detail-label">Regras &amp; Mecânica</div>
                     <div class="feat-detail-value" style="font-style:italic;color:var(--v-text-dim, #a09484)">${s.tech}</div>
                 </div>`;
             }

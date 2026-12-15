@@ -868,18 +868,12 @@ async function doDistract() {
 
 function onDistractSuccess() {
   document.getElementById('diceOverlay').classList.remove('active');
-  /* FASE C (sessão #11, 2026-05-19) — NPC Living System hooks. */
-  try {
-    if (typeof window._npcMarkVisit === 'function') {
-      window._npcMarkVisit('thorne', 'prologue_save');
-      window._npcRemember('thorne', 'rescued_from_wolves', true);
-      window._npcUnlockDialogue('thorne', 'gossip_prologue_rescue');
-    }
-    if (typeof window._applyRenownDelta === 'function') {
-      window._applyRenownDelta('market', +3);
-    }
-  } catch (e) { console.warn('[PROLOGUE] NPC living hook err:', e); }
-  _renderScene(_sceneAftermath);
+  var sc = (DATA && DATA.saved_choices) || {};
+  if (sc.brenn_choice || choices.companion_heal) {
+    _renderScene(_sceneAftermath);
+  } else {
+    _renderScene(_sceneInjuredCompanion);
+  }
 }
 
 async function onDistractFail() {

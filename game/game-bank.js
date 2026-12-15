@@ -82,23 +82,27 @@ var SERVICE_DIALOGUES_BANK = {
     choices: [
       // task #64 (2026-05-20): backend canonical bank.py:298-307 "bank_deposit_gold_<amount>"
       // task #84 (2026-05-20): resultText específico por valor (cohesão).
-      { id: 'd_50',   label: 'Depositar 50 V · taxa 0V',  cb: 'deposit-confirm', backend_cb: 'bank_deposit_gold_50', renownDelta: +1,
+      { id: 'd_50',   label: 'Depositar 50 V · taxa 0V',  cb: 'deposit-confirm',
+        backend_cb: 'bank_deposit_gold_50', backend_intent: 'service.bank_deposit', backend_payload: { amount: 50 }, renownDelta: +1,
         resultNarration: 'Aldwin pesa as cinquenta Valdoritas na balança de prato. <i>(anota o lance no livro-razão com caligrafia precisa)</i>',
-        resultText: '"Cinquenta — sem taxa, isento até cem como cortesia da Casa." <i>(carimba o lacre)</i> "Recibo emitido. <b>+1 Renome.</b>"' },
-      { id: 'd_100',  label: 'Depositar 100 V · taxa 1V', cb: 'deposit-confirm', backend_cb: 'bank_deposit_gold_100', renownDelta: +1,
-        resultNarration: 'Aldwin abre a gaveta superior e separa noventa e nove Valdoritas pra Cofre. Uma moeda fica de lado — a taxa.',
-        resultText: '"Cem depositadas, uma Valdorita de taxa. <i>(sorri ligeiro)</i> Padrão da Casa." <b>+1 Renome.</b> "Recibo selado e lacrado."' },
-      { id: 'd_500',  label: 'Depositar 500 V · taxa 3V', cb: 'deposit-confirm', backend_cb: 'bank_deposit_gold_500', renownDelta: +2,
+        resultText: '"Cinquenta depositadas sem taxa. <i>(carimba o lacre)</i> A Casa mantém o depósito gratuito para todo cidadão. <b>+1 Renome.</b>"' },
+      { id: 'd_100',  label: 'Depositar 100 V · taxa 0V', cb: 'deposit-confirm',
+        backend_cb: 'bank_deposit_gold_100', backend_intent: 'service.bank_deposit', backend_payload: { amount: 100 }, renownDelta: +1,
+        resultNarration: 'Aldwin abre a gaveta superior e deposita integralmente as cem Valdoritas no cofre.',
+        resultText: '"Cem depositadas, sem qualquer taxa na entrada. <i>(sorri ligeiro)</i> Recibo selado e lacrado."' },
+      { id: 'd_500',  label: 'Depositar 500 V · taxa 0V', cb: 'deposit-confirm',
+        backend_cb: 'bank_deposit_gold_500', backend_intent: 'service.bank_deposit', backend_payload: { amount: 500 }, renownDelta: +2,
         resultNarration: 'Aldwin chama um segundo banqueiro pra pesar quinhentas moedas. <i>(rituais maiores exigem testemunha)</i>',
-        resultText: '"Quinhentas — taxa de três Valdoritas, abaixo do meio por cento padrão. <i>(carimba duplo)</i> Cliente significativo merece tarifa privilegiada." <b>+2 Renome.</b>' },
-      { id: 'd_1000', label: 'Depositar 1000 V · taxa 5V', cb: 'deposit-confirm', backend_cb: 'bank_deposit_gold_1000', renownDelta: +3,
-        resultNarration: 'Aldwin sai detrás do balcão pessoalmente. Olha para você com profundo respeito. Dois guardas escoltam o cofre interno.',
-        resultText: '"Mil Valdoritas. Cinco de taxa. <i>(ajeita os óculos)</i> Você entra agora pro registro dos clientes principais da Casa de Tholram." <b>+3 Renome. Acesso a investimentos premium liberado.</b>' },
-      { id: 'd_persuade', label: '"Sem taxas, Aldwin?" · Persuasão CD 16', check: { skill: 'persuasion', dc: 16 },
-        resultNarration: 'Aldwin ergue uma sobrancelha, surpreso com o argumento. <i>(pousa a pena e cruza os dedos sobre o livro-razão)</i>',
-        resultText: '"Pois bem... a Casa abre exceção desta vez. Sem taxa neste depósito — cortesia a um cliente de boa lábia." <i>(carimba o lacre com meio sorriso)</i> "Mas não comente com os outros. A balança de Tholram não costuma pesar a favor de ninguém."',
+        resultText: '"Quinhentas recolhidas ao cofre, isentas de taxa no depósito. <i>(carimba duplo)</i> Só a retirada cobra dois por cento."' },
+      { id: 'd_1000', label: 'Depositar 1000 V · taxa 0V', cb: 'deposit-confirm',
+        backend_cb: 'bank_deposit_gold_1000', backend_intent: 'service.bank_deposit', backend_payload: { amount: 1000 }, renownDelta: +3,
+        resultNarration: 'Aldwin sai detrás do balcão pessoalmente. Dois guardas escoltam o cofre interno.',
+        resultText: '"Mil Valdoritas guardadas integralmente. <i>(ajeita os óculos)</i> Lembre-se apenas dos dois por cento quando vier retirá-las."' },
+      { id: 'd_persuade', label: '"Por que a retirada cobra taxa?" · Persuasão CD 14', check: { skill: 'persuasion', dc: 14 },
+        resultNarration: 'Aldwin ergue o monóculo e aponta com o dedo para as vigas reforçadas de ferro e os guardas na porta.',
+        resultText: '"Guardar não custa nada para incentivar a prudência. Mas ferro, vigília armada e pergaminho de lacre se pagam com dois por cento na saída."',
         resultNarrationFail: 'Aldwin nem ergue os olhos do livro-razão. <i>(continua anotando com caligrafia precisa)</i>',
-        resultTextFail: '"A taxa mantém o cofre selado, os guardas pagos e o ferro das portas afiado, amigo. Nem o Conde pede isenção." <i>(ajeita o monóculo)</i> "Meio por cento. Como sempre foi."' },
+        resultTextFail: '"Dois por cento na retirada é o que mantém o cofre selado e os guardas acordados, amigo. Nenhuma exceção."' },
       { id: 'back_aldwin', label: '↩ "Voltar aos outros serviços do banco."', cb: 'return_venue_root' },
       { id: 'back',   label: 'Encerrar conversa', cb: 'close' }
     ]
@@ -113,18 +117,22 @@ var SERVICE_DIALOGUES_BANK = {
     choices: [
       // task #64: backend canonical bank.py:361-372 "bank_withdraw_gold_<amount>"
       // task #84: resultText específico por valor (cohesão).
-      { id: 'w_50',   label: 'Retirar 50 V · taxa 1V',   cb: 'withdraw-confirm', backend_cb: 'bank_withdraw_gold_50', renownDelta: 0,
+      { id: 'w_50',   label: 'Retirar 50 V · taxa 1V',   cb: 'withdraw-confirm',
+        backend_cb: 'bank_withdraw_gold_50', backend_intent: 'service.bank_withdraw', backend_payload: { amount: 50 }, renownDelta: 0,
         resultNarration: 'Aldwin retira do cofre uma bolsa de couro selada com o brasão da Casa. <i>(conta 50 Valdoritas em silêncio)</i>',
-        resultText: '"Cinquenta menos uma de taxa. <i>(empurra a bolsa pelo balcão)</i> Você conferiu? A Casa não devolve depois do selo aberto."' },
-      { id: 'w_100',  label: 'Retirar 100 V · taxa 2V',  cb: 'withdraw-confirm', backend_cb: 'bank_withdraw_gold_100', renownDelta: 0,
+        resultText: '"Cinquenta menos uma de taxa. <i>(empurra a bolsa pelo balcão)</i> Confira antes de quebrar o selo."' },
+      { id: 'w_100',  label: 'Retirar 100 V · taxa 2V',  cb: 'withdraw-confirm',
+        backend_cb: 'bank_withdraw_gold_100', backend_intent: 'service.bank_withdraw', backend_payload: { amount: 100 }, renownDelta: 0,
         resultNarration: 'Aldwin conta as moedas em pilhas de dez. Anota no livro-razão com tinta sépia.',
-        resultText: '"Cem menos dois — noventa e oito Valdoritas em mão. <i>(carimba o lacre da bolsa)</i> Selo da Casa garante peso correto até a porta. Depois, é você quem confere."' },
-      { id: 'w_500',  label: 'Retirar 500 V · taxa 10V', cb: 'withdraw-confirm', backend_cb: 'bank_withdraw_gold_500', renownDelta: 0,
+        resultText: '"Cem menos dois — noventa e oito Valdoritas em mão. <i>(carimba o lacre da bolsa)</i> Selo da Casa garante o peso."' },
+      { id: 'w_500',  label: 'Retirar 500 V · taxa 10V', cb: 'withdraw-confirm',
+        backend_cb: 'bank_withdraw_gold_500', backend_intent: 'service.bank_withdraw', backend_payload: { amount: 500 }, renownDelta: 0,
         resultNarration: 'Aldwin chama o guarda da entrada e pede testemunha pra retirada. Quinhentas moedas ocupam meia gaveta interna.',
-        resultText: '"Quatrocentas e noventa nas mãos. <i>(testemunha assinada)</i> Aviso: andar com tanto no bolso atrai bandidos. Posso emprestar guarda até o portão por mais cinco?"' },
-      { id: 'w_max',  label: 'Retirar saldo total · taxa 2%', cb: 'withdraw-confirm', backend_cb: 'bank_withdraw_gold_all', renownDelta: 0,
-        resultNarration: 'Aldwin pausa um momento. <i>(olha por cima dos óculos meia-lua)</i> Fechar conta é decisão séria.',
-        resultText: '"Saldo total, descontados dois por cento. <i>(empurra a bolsa cheia)</i> A conta fica suspensa por seis meses — se voltar antes, retomamos sem taxa de reabertura. Boa jornada, viajante."' },
+        resultText: '"Quatrocentas e noventa nas mãos. <i>(testemunha assinada)</i> Cuidado na estrada com tanto ouro na bolsa."' },
+      { id: 'w_max',  label: 'Retirar saldo total · taxa 2%', cb: 'withdraw-confirm',
+        backend_cb: 'bank_withdraw_gold_all', backend_intent: 'service.bank_withdraw', backend_payload: { all: true }, renownDelta: 0,
+        resultNarration: 'Aldwin pausa um momento. <i>(olha por cima dos óculos meia-lua)</i>',
+        resultText: '"Saldo total retirado, descontados dois por cento da Casa. Boa jornada, viajante."' },
       { id: 'w_persuade', label: '"Taxa menor pra cliente fiel?" · Persuasão CD 15', check: { skill: 'persuasion', dc: 15 },
         resultNarration: 'Aldwin considera por um momento, olhando para você com atenção na balança. <i>(assente devagar)</i>',
         resultText: '"Fidelidade tem seu valor, admito. Reduzo a taxa à metade desta retirada — um por cento, não dois." <i>(corrige o lance no livro)</i> "A Casa de Tholram lembra de quem volta. Que volte mais vezes."',
@@ -138,20 +146,21 @@ var SERVICE_DIALOGUES_BANK = {
     npc: ALDWIN_DIALOGUE.npc,
     script: [
       { type: 'narration', text: 'Aldwin para, monóculo já na mão. Pousa-o lentamente sobre o livro de tarja, abre uma gaveta inferior do balcão, retira três contratos lacrados em pergaminho amarelado. Aldwin tem o olhar de quem já viu cada tipo de aventureiro entrar pela porta jurando que pagaria.' },
-      { type: 'speech', speaker: 'Aldwin de Tholram', text: 'Empréstimo é coisa séria, viajante. <i>(separa os três contratos sobre o mármore)</i> A Casa cobra dez por cento ao mês sobre o principal — juros simples, não compostos. Atraso paga vinte por cento de multa, e a terceira falta significa que o brasão da Casa vai à sua porta com dois guardas e um oficial do Conde.' }
+      { type: 'speech', speaker: 'Aldwin de Tholram', text: 'Empréstimo é coisa séria, viajante. <i>(separa os três contratos sobre o mármore)</i> Temos o Adiantamento (50 V, dez por cento por quarenta turnos), o Crédito Mercantil (200 V, quinze por cento por oitenta turnos) e o Acordo da Guilda (500 V, vinte por cento por cento e vinte turnos).' }
     ],
     choices: [
-      // task #64: backend canonical bank_loans.py:247 "bank_loan_take_<tier_id>"
-      // task #84: resultText específico por tier de empréstimo (cohesão).
-      { id: 'l_100',  label: 'Pedir 100 V · 30 dias · juros 10V',   cb: 'loan-confirm', backend_cb: 'bank_loan_take_small', renownDelta: 0,
-        resultNarration: 'Aldwin escolhe o primeiro contrato — o mais simples, dos três. <i>(carimba duas vezes)</i>',
-        resultText: '"Cem Valdoritas emprestadas, juros simples de dez por cento ao mês. <i>(empurra o contrato)</i> Trinta dias pra pagar tudo, ou principal mais juros. Atraso traz multa de vinte por cento, e a terceira falta vai à Justiça." <b>Empréstimo registrado.</b>' },
-      { id: 'l_500',  label: 'Pedir 500 V · 30 dias · juros 50V',   cb: 'loan-confirm', backend_cb: 'bank_loan_take_medium', renownDelta: 0,
-        resultNarration: 'Aldwin escolhe o segundo contrato. <i>(pede testemunha — um banqueiro júnior aparece e assina)</i>',
-        resultText: '"Quinhentas Valdoritas, cinquenta de juros. <i>(passa a pena pro contrato)</i> Você assina aqui, e aqui — duas vias. Trinta dias. <b>Empréstimo registrado.</b> Espero não ver você de volta sem o pagamento."' },
-      { id: 'l_1000', label: 'Pedir 1000 V · 60 dias · juros 200V', cb: 'loan-confirm', backend_cb: 'bank_loan_take_large', renownDelta: 0,
-        resultNarration: 'Aldwin pausa antes de pegar o terceiro contrato. <i>(estuda você por um momento longo)</i>',
-        resultText: '"Mil Valdoritas. <i>(traz o contrato selado de cera vermelha)</i> Sessenta dias, duzentos de juros. <b>Empréstimo registrado.</b> Se falhar duas vezes, o brasão da Casa vai à porta do Castelo. Eu, pessoalmente, espero não ter que enviar."' },
+      { id: 'l_100',  label: 'Adiantamento · 50 V · juros 10% (40 turnos)',   cb: 'loan-confirm',
+        backend_cb: 'bank_loan_take_pequeno', backend_intent: 'service.bank_loan_take', backend_payload: { tier_id: 'pequeno' }, renownDelta: 0,
+        resultNarration: 'Aldwin escolhe o primeiro contrato — o Adiantamento do Viajante. <i>(carimba duas vezes)</i>',
+        resultText: '"Cinquenta Valdoritas emprestadas, total de cinquenta e cinco a quitar em quarenta turnos." <b>Empréstimo registrado.</b>' },
+      { id: 'l_500',  label: 'Crédito Mercantil · 200 V · juros 15% (Nv 3+)',   cb: 'loan-confirm',
+        backend_cb: 'bank_loan_take_medio', backend_intent: 'service.bank_loan_take', backend_payload: { tier_id: 'medio' }, renownDelta: 0,
+        resultNarration: 'Aldwin escolhe o segundo contrato — o Crédito Mercantil. <i>(pede testemunha)</i>',
+        resultText: '"Duzentas Valdoritas, duzentas e trinta a quitar em oitenta turnos." <b>Empréstimo registrado.</b>' },
+      { id: 'l_1000', label: 'Acordo da Guilda · 500 V · juros 20% (Nv 5+)', cb: 'loan-confirm',
+        backend_cb: 'bank_loan_take_grande', backend_intent: 'service.bank_loan_take', backend_payload: { tier_id: 'grande' }, renownDelta: 0,
+        resultNarration: 'Aldwin traz o contrato selado em cera vermelha para o Acordo da Guilda.',
+        resultText: '"Quinhentas Valdoritas, seiscentas a quitar em cento e vinte turnos." <b>Empréstimo registrado.</b>' },
       // sessão #76 FIX: choices de dado precisam de resultNarration/resultText —
       // senão svc-interactions.js fecha o encounter ao clicar "Continuar" (bug
       // reportado: rolagem → Continuar → sai do diálogo sem mostrar nada).
@@ -249,13 +258,13 @@ var SERVICE_DIALOGUES_BANK = {
     npc: ALDWIN_DIALOGUE.npc,
     script: [
       { type: 'narration', text: 'Aldwin desenrola um pergaminho oficial selado com a marca do Conde de Valdoria. É um Seguro de Aventureiros — documento legal que garante compensação aos herdeiros, ou ressurreição patrocinada, caso o portador morra em missão.' },
-      { type: 'speech', speaker: 'Aldwin de Tholram', text: 'O Seguro de Aventureiros não é luxo — é sabedoria. <i>(toca o lacre real)</i> Cinquenta Valdoritas mensais. Em caso de morte verificada, a Casa contrata Revivify no Templo (até 300V em diamante), e o que sobra é entregue ao herdeiro nomeado. Carta selada pelo próprio Conde.' }
+      { type: 'speech', speaker: 'Aldwin de Tholram', text: 'O Seguro de Aventureiros protege seu ouro contra derrotas por cinquenta turnos. <i>(toca o lacre real)</i> Requer ao menos cinquenta Valdoritas no cofre, e o prêmio de dois por cento do saldo — mínimo de cinco — é debitado direto do próprio cofre.' }
     ],
     choices: [
-      // task #84: resultText específico (cohesão).
-      { id: 'in_buy', label: 'Adquirir Seguro · 50V/mês · 3 meses min.', cb: 'insurance-confirm', renownDelta: +3,
-        resultNarration: 'Aldwin pega o pergaminho selado com a marca do Conde. <i>(testemunha do banqueiro júnior chamada)</i>',
-        resultText: '"Seguro de Aventureiros ativado. Cinquenta Valdoritas mensais, mínimo de três meses. <i>(empurra pergaminho assinado)</i> Em caso de morte verificada por testemunha, a Casa contrata Revivify no Templo (até 300V em diamante), e o herdeiro nomeado recebe o resíduo." <b>Seguro ativo. +3 Renome da Casa.</b>' },
+      { id: 'in_buy', label: 'Ativar Seguro · 2% do cofre (mín. 5V) · 50 turnos', cb: 'insurance-confirm',
+        backend_cb: 'bank_insure_activate', backend_intent: 'service.bank_insurance_activate', backend_payload: {}, renownDelta: +3,
+        resultNarration: 'Aldwin pega o pergaminho selado com a marca da Casa e registra a apólice sobre seu saldo bancário.',
+        resultText: '"Seguro de Aventureiros ativo pelos próximos cinquenta turnos. Em caso de derrota, o cofre garante a cobertura contratada."' },
       { id: 'in_test', label: '"Confio em você, não em papéis" · Engano CD 15', check: { skill: 'deception', dc: 15 },
         resultNarration: 'Aldwin estuda seu rosto por um longo instante. O que quer que procurasse ali, não encontrou.',
         resultText: '"Palavras tocantes. <i>(guarda o pergaminho na gaveta)</i> Raros são os que dispensam o papel — e mais raros os que o dizem com os olhos limpos. A Casa aprecia... a intenção."',

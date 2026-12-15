@@ -83,29 +83,29 @@ var MERCHANT_NPCS_MARKET = {
     ]
   },
   mirena: {
-    npc: { name: 'Mirena', desc: 'Armadureira · alfaiata de couro e malha por vinte anos', portrait: '../shared/img/npcs/mirena-armadureira.webp' },
-    quote: '"Sob medida, sai pelo dobro. Mas dura o triplo."',
+    npc: { name: 'Mirena', desc: 'Alquimista · três gerações de frascos e elixires', portrait: '../shared/img/npcs/mirena-armadureira.webp' },
+    quote: '"Cuidado com os frascos! Eles são frágeis."',
     cb: 'market_interact_menu_alchemist',
     script: [
-      { type: 'narration', text: 'Mirena empilha placas de couro batido, gibões reforçados, peitorais de bronze polido. Ela mede você com o olhar — ombro, peito, braços — em silêncio, antes mesmo de cumprimentar.' },
-      { type: 'speech', speaker: 'Mirena', text: 'Couro batido, dez Valdoritas. Cota de malha, cinquenta. Peitoral de bronze, cento e cinquenta. <i>(toca seu braço pra estimar tamanho)</i> Sob medida, sai pelo dobro. Mas dura o triplo.' }
+      { type: 'narration', text: 'A barraca de Mirena é repleta de frascos borbulhantes — âmbar, esmeralda e rubi. O aroma de ervas secas e reagentes arcanos permeia o ar.' },
+      { type: 'speech', speaker: 'Mirena', text: 'Poção de Cura simples, cinquenta Valdoritas. Cura Maior, cento e cinquenta. Também preparo Fogo Alquímico, Ácido e Água Benta. <i>(acomoda um vidro na estante)</i> Cuidado com os frascos! Eles são frágeis.' }
     ],
     choices: [
-      { id: 'armor', label: 'Ver armaduras disponíveis', cb: 'market_interact_menu_alchemist' },
-      { id: 'leave', label: '"Outra hora."', cb: 'close' }
+      { id: 'potions', label: 'Ver poções e elixires', cb: 'market_interact_menu_alchemist' },
+      { id: 'leave',   label: '"Outra hora."', cb: 'close' }
     ]
   },
   velithra: {
-    npc: { name: 'Velithra', desc: 'Alquimista · três gerações de alquímia', portrait: '../shared/img/npcs/velithra-alquimista.webp' },
-    quote: '"Esta… só você sabe para que serve."',
+    npc: { name: 'Velithra', desc: 'Joalheira · gemas raras e encaixes perfeitos', portrait: '../shared/img/npcs/velithra-alquimista.webp' },
+    quote: '"Gemas raras e encaixes perfeitos. Cada pedra tem seu poder."',
     cb: 'market_interact_menu_jeweler',
     script: [
-      { type: 'narration', text: 'A barraca de Velithra é toda frascos coloridos. Estantes com vidros borbulhantes em violeta, esmeralda, rubi. Aroma denso de ervas secas, enxofre, e algo doce que faz a pele formigar.' },
-      { type: 'speech', speaker: 'Velithra', text: 'Cura simples, vinte e cinco Valdoritas. Antídoto, quarenta. Heroísmo temporário, oitenta. <i>(ergue um frasco roxo)</i> Esta… só você sabe para que serve. Cento e vinte, sem perguntas.' }
+      { type: 'narration', text: 'Sob uma lupa de joalheiro e um pano de veludo negro, Velithra alinha turquesas, quartzos, ônix e ametistas lapidadas que refletem a luz da praça.' },
+      { type: 'speech', speaker: 'Velithra', text: 'Quartzo para mana, cinquenta. Turquesa vital, setenta e cinco. Ônix e Ametista para quem precisa aguentar mais em combate. <i>(gira uma pedra na ponta dos dedos)</i> Cada pedra tem seu poder.' }
     ],
     choices: [
-      { id: 'potions', label: 'Ver poções', cb: 'market_interact_menu_jeweler' },
-      { id: 'leave',   label: '"Outra hora."', cb: 'close' }
+      { id: 'gems',  label: 'Ver gemas disponíveis', cb: 'market_interact_menu_jeweler' },
+      { id: 'leave', label: '"Outra hora."', cb: 'close' }
     ]
   },
   corvus: {
@@ -122,15 +122,15 @@ var MERCHANT_NPCS_MARKET = {
     ]
   },
   bjorn: {
-    npc: { name: 'Bjorn', desc: 'Mantimentos · padeiro e açougueiro do bairro Norte', portrait: '../shared/img/npcs/bjorn-comerciante.webp' },
-    quote: '"Prova primeiro — se não gostar, não vendo."',
+    npc: { name: 'Bjorn', desc: 'Seleiro e Artesão · equipamentos para as terras selvagens', portrait: '../shared/img/npcs/bjorn-comerciante.webp' },
+    quote: '"Nas terras selvagens, bom equipamento vale mais que ouro."',
     cb: 'market_interact_menu_tentmaker',
     script: [
-      { type: 'narration', text: 'Bjorn enche o ar com cheiro de pão recém-saído do forno e queijo curado pendurado em ganchos de cobre. Atrás dele, barris de azeitona, sacos de farinha, pirâmides de maçãs vermelhas.' },
-      { type: 'speech', speaker: 'Bjorn', text: 'Pão fresco, três cobres. Queijo curado, uma Valdorita. Ração de viagem (sete dias), cinco. <i>(corta o queijo num gesto rápido)</i> Prova primeiro — se não gostar, não vendo. Honestidade é meu único capital.' }
+      { type: 'narration', text: 'A barraca de Bjorn cheira a couro curtido, lona encerada e cânhamo trançado. Barracas dobradas, sacos de dormir, cantis, cordas e rações de viagem estão empilhados em ordem militar.' },
+      { type: 'speech', speaker: 'Bjorn', text: 'Barraca resistente por trinta e cinco Valdoritas. Saco de dormir, quinze. Rações de viagem e cantil, cinco cada. <i>(bate na lona de uma barraca armada)</i> Equipamentos para sobreviver nas terras selvagens!' }
     ],
     choices: [
-      { id: 'food',  label: 'Ver mantimentos', cb: 'market_interact_menu_tentmaker' },
+      { id: 'camp',  label: 'Ver equipamentos de viagem', cb: 'market_interact_menu_tentmaker' },
       { id: 'leave', label: '"Outra hora."', cb: 'close' }
     ]
   },

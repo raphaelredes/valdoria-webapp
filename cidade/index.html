@@ -31977,11 +31977,15 @@ function _isCTA(btn) {
 
       // o estado (forma B: receitas/ferramentas/materiais reais) via state e anima (PADRAO_DADOS).
 
-      state:  function(){ return window.vCityServer.cityAction('service.workshop_state', {}); },
+      state:       function(){ return window.vCityServer.cityAction('service.workshop_state', {}); },
 
-      gather: function(toolKey){ return window.vCityServer.cityAction('service.workshop_gather', { tool_key: toolKey }); },
+      gather:      function(toolKey){ return window.vCityServer.cityAction('service.workshop_gather', { tool_key: toolKey }); },
 
-      craft:  function(recipeId){ return window.vCityServer.cityAction('service.workshop_craft', { recipe_id: recipeId }); }
+      craft:       function(recipeId){ return window.vCityServer.cityAction('service.workshop_craft', { recipe_id: recipeId }); },
+
+      scribeState: function(){ return window.vCityServer.cityAction('service.workshop_scribe_state', {}); },
+
+      scribeExec:  function(tier, scrollIdx){ return window.vCityServer.cityAction('service.workshop_scribe_exec', { tier: tier, scroll_idx: scrollIdx }); }
 
     },
 
@@ -40619,7 +40623,9 @@ function _getFichaMember(idx){
 
   else if (cKey === 'clerigo' || cKey === 'sacerdotisa') calcAc = 15 + (m.hasShield ? 2 : 1);
 
-  else if (cKey === 'ladino' || cKey === 'patrulheiro') calcAc = 12 + Math.min(2, _mod(stats.dex));
+  else if (cKey === 'ladino') calcAc = 12 + _mod(stats.dex);
+
+  else if (cKey === 'patrulheiro') calcAc = 12 + Math.min(2, _mod(stats.dex));
 
   else if (cKey === 'monge') calcAc = 10 + _mod(stats.dex) + _mod(stats.wis);
 
@@ -58224,21 +58230,23 @@ function _buildGuildMockData(player, recruitCount){
 
 var WORKSHOP_TOOLS = [
 
-  { cb: 'workshop_smith',      emoji: _heralIco('ic-oficina'),         name: 'Forja',       npc: 'Mestre Garrick',   desc: 'Ferreiro · quarenta e quatro anos de bigorna', recipe_count: 12 },
+  { cb: 'workshop_smith',      emoji: _heralIco('ic-oficina'),         name: 'Forja',        npc: 'Mestre Garrick',   desc: 'Ferreiro · quarenta e quatro anos de bigorna', recipe_count: 7 },
 
-  { cb: 'workshop_alchemy',    emoji: _heralIco('ic-poção'),           name: 'Alquimia',    npc: 'Mestra Velina',    desc: 'Alquimista · três gerações de frascos',        recipe_count: 8 },
+  { cb: 'workshop_alchemy',    emoji: _heralIco('ic-poção'),           name: 'Alquimia',     npc: 'Mestra Velina',    desc: 'Alquimista · três gerações de frascos',        recipe_count: 6 },
 
-  { cb: 'workshop_leather',    emoji: _heralIco('ic-stat-ac'),         name: 'Curtume',     npc: 'Mestre Bram',      desc: 'Curtidor · couro batido sob medida',           recipe_count: 6 },
+  { cb: 'workshop_leather',    emoji: _heralIco('ic-stat-ac'),         name: 'Curtume',      npc: 'Mestre Bram',      desc: 'Curtidor · couro batido sob medida',           recipe_count: 5 },
 
-  { cb: 'workshop_carpentry',  emoji: _heralIco('ic-druida'),          name: 'Carpintaria', npc: 'Mestre Aldous',    desc: 'Carpinteiro · arcos, cajados e flechas',       recipe_count: 5 },
+  { cb: 'workshop_carpentry',  emoji: _heralIco('ic-druida'),          name: 'Carpintaria',  npc: 'Mestre Aldous',    desc: 'Carpinteiro · arcos, cajados e flechas',       recipe_count: 4 },
 
-  { cb: 'workshop_jeweler',    emoji: _heralIco('ic-ach-colecionador'),name: 'Joalheria',   npc: 'Mestra Seraphine', desc: 'Joalheira · prata, ouro e gemas',              recipe_count: 4 },
+  { cb: 'workshop_jeweler',    emoji: _heralIco('ic-ach-colecionador'),name: 'Joalheria',    npc: 'Mestra Seraphine', desc: 'Joalheira · prata, ouro e gemas',              recipe_count: 3 },
 
-  { cb: 'workshop_herbalism',  emoji: _heralIco('ic-cura'),            name: 'Herbalismo',  npc: 'Mestra Wynne',     desc: 'Herbalista · tônicos, bálsamos e antídotos',   recipe_count: 4 },
+  { cb: 'workshop_herbalism',  emoji: _heralIco('ic-cura'),            name: 'Herbalismo',   npc: 'Mestra Wynne',     desc: 'Herbalista · tônicos, bálsamos e antídotos',   recipe_count: 3 },
 
-  { cb: 'workshop_cook',       emoji: _heralIco('ic-cerveja'),         name: 'Culinária',   npc: 'Mestre Otho',      desc: 'Cozinheiro · ensopados, pães e banquetes',     recipe_count: 5 },
+  { cb: 'workshop_cook',       emoji: _heralIco('ic-cerveja'),         name: 'Culinária',    npc: 'Mestre Otho',      desc: 'Cozinheiro · ensopados, pães e banquetes',     recipe_count: 3 },
 
-  { cb: 'workshop_tinker',     emoji: _heralIco('ic-engrenagem'),      name: 'Engenhoca',   npc: 'Mestra Pip',       desc: 'Engenhoqueira · gazuas, armadilhas e bússolas',recipe_count: 4 }
+  { cb: 'workshop_tinker',     emoji: _heralIco('ic-engrenagem'),      name: 'Engenhoca',    npc: 'Mestra Pip',       desc: 'Engenhoqueira · gazuas, armadilhas e bússolas',recipe_count: 3 },
+
+  { cb: 'workshop_enchanter',  emoji: _heralIco('ic-mago'),            name: 'Encantamento', npc: 'Arcanista Lyra',   desc: 'Encantadora · armas e armaduras arcanas',      recipe_count: 12 }
 
 ];
 
@@ -58328,6 +58336,16 @@ var WORKSHOP_RECIPES = {
 
     { id: 'r_compass',  icon: _heralIco('ic-cartografia'),  name: 'Bússola Simples',      cost_mat: '1 ferro + 1 cristal', cost_g: 40, dc: 14 }
 
+  ],
+
+  workshop_enchanter: [
+
+    { id: 'ench_longsword_1',   icon: _heralIco('ic-mago'), name: 'Espada Longa +1',        cost_mat: 'Espada Longa + Essência Arcana', cost_g: 75,  dc: 15 },
+
+    { id: 'ench_chain_shirt_1', icon: _heralIco('ic-stat-ac'), name: 'Camisa de Malha +1',  cost_mat: 'Camisa de Malha + Essência Arcana', cost_g: 75, dc: 15 },
+
+    { id: 'ench_flame_longsword',icon:_heralIco('ic-ach-indomavel'), name: 'Espada Flamejante', cost_mat: 'Espada Longa + Cristal de Fogo', cost_g: 150, dc: 17 }
+
   ]
 
 };
@@ -58336,9 +58354,21 @@ var WORKSHOP_RECIPES = {
 
 function _buildWorkshopMockData(player){
 
-  // Total recipes: soma das 8 categorias (canonical crafting_recipes.py)
-
   var totalRecipes = WORKSHOP_TOOLS.reduce(function(sum, t){ return sum + t.recipe_count; }, 0);
+
+  var inv = (typeof window.MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY)) ? window.MOCK_PLAYER_INVENTORY : [];
+
+  var matCount = inv.reduce(function(sum, entry){
+
+    if (!entry || entry.q <= 0 || typeof getItemData !== 'function') return sum;
+
+    var tags = (getItemData(entry.n) || {}).t || [];
+
+    return tags.indexOf('material') !== -1 ? (sum + entry.q) : sum;
+
+  }, 0);
+
+  var isRemote = !!(window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote());
 
   if (typeof _annotateServicesWithQuestTurnin === 'function') {
 
@@ -58356,15 +58386,15 @@ function _buildWorkshopMockData(player){
 
       recipes_total: totalRecipes,
 
-      craftable: 12,
+      craftable: isRemote ? '…' : 0,
 
-      materials: 24
+      materials: isRemote ? '…' : matCount
 
     },
 
     tools: WORKSHOP_TOOLS,
 
-    scribe: 'Escriba Rúnico (combinar fragmentos)',
+    scribe: 'Escriba de Pergaminhos',
 
     quick_actions: [
 
@@ -95971,6 +96001,22 @@ function _bankDeposit(p, amountOrAll){
 
 function _bankShowItemDepositPopup(p){
 
+  if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()) {
+
+    _showInfoPopup({
+
+      icon: _heralIco('ic-mochila'), npc: 'Aldwin — Banqueiro', title: 'Cofre de Itens',
+
+      desc: '<i>Aldwin consulta os livros de custódia.</i><br><br>O registro remoto do cofre físico de itens está temporariamente indisponível pelo painel rápido.',
+
+      onConfirm: function(){}
+
+    });
+
+    return;
+
+  }
+
   // Filtra itens do mock inventário que NÃO estão já no cofre
 
   var inCofre = (window._bankItems || []).map(function(i){ return i.id; });
@@ -96052,6 +96098,22 @@ function _bankShowItemDepositPopup(p){
 
 
 function _bankShowItemWithdrawPopup(p){
+
+  if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()) {
+
+    _showInfoPopup({
+
+      icon: _heralIco('ic-mochila'), npc: 'Aldwin — Banqueiro', title: 'Cofre de Itens',
+
+      desc: '<i>Aldwin consulta os livros de custódia.</i><br><br>O resgate remoto do cofre físico de itens está temporariamente indisponível pelo painel rápido.',
+
+      onConfirm: function(){}
+
+    });
+
+    return;
+
+  }
 
   var items = window._bankItems || [];
 
@@ -96568,6 +96630,22 @@ function _bankShowPropertyMenu(p){
 
 
 function _bankConfirmPropertyPurchase(p, prop){
+
+  if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()) {
+
+    _showInfoPopup({
+
+      icon: prop.icon, npc: 'Aldwin — Banqueiro', title: 'Registro Imobiliário',
+
+      desc: '<i>Aldwin examina o selo do cartório real.</i><br><br>A aquisição de escrituras pelo terminal está temporariamente suspensa — nenhuma Valdorita foi cobrada.',
+
+      onConfirm: function(){}
+
+    });
+
+    return;
+
+  }
 
   _showConfirmPurchase({
 
@@ -108596,6 +108674,32 @@ function _equipItem(name, preferUiSlot) {
 
   var current = MOCK_PLAYER_EQUIPPED[slot];
 
+  var itTags = (getItemData(name) || {}).t || [];
+
+  if (slot === 'main_hand' && itTags.indexOf('two_handed') !== -1 && MOCK_PLAYER_EQUIPPED.off_hand) {
+
+    var prevOff = MOCK_PLAYER_EQUIPPED.off_hand;
+
+    delete MOCK_PLAYER_EQUIPPED.off_hand;
+
+    _vinvApplyAcDelta(prevOff, -1);
+
+  } else if (slot === 'off_hand' && MOCK_PLAYER_EQUIPPED.main_hand) {
+
+    var mhTags = (getItemData(MOCK_PLAYER_EQUIPPED.main_hand) || {}).t || [];
+
+    if (mhTags.indexOf('two_handed') !== -1) {
+
+      var prevMain = MOCK_PLAYER_EQUIPPED.main_hand;
+
+      delete MOCK_PLAYER_EQUIPPED.main_hand;
+
+      _vinvApplyAcDelta(prevMain, -1);
+
+    }
+
+  }
+
   MOCK_PLAYER_EQUIPPED[slot] = name;
 
   // 2026-06-12 (user): CA atualiza na hora. Tira o bônus do item que saiu do
@@ -110006,7 +110110,61 @@ function _vinvApplyAcDelta(name, sign) {
 
     var base = (typeof p.ac === 'number') ? p.ac : parseInt(p.ac, 10) || 0;
 
-    p.ac = base + sign * acb;
+    var slotRaw = String(it.s || '').toLowerCase();
+
+    var tags = it.t || [];
+
+    var isShield = (tags.indexOf('shield') !== -1 || slotRaw === 'off_hand');
+
+    var isChest = (slotRaw === 'chest' || slotRaw === 'armor' || tags.indexOf('armor') !== -1);
+
+    if (isShield || isChest) {
+
+      p.ac = base + sign * acb;
+
+      return;
+
+    }
+
+    var ACCESSORY_AC_CAP = 3;
+
+    if (typeof p._rawAccAc !== 'number') {
+
+      var curAcc = 0;
+
+      var eq = window.MOCK_PLAYER_EQUIPPED || {};
+
+      Object.keys(eq).forEach(function(sl) {
+
+        if (sl === 'chest' || sl === 'armor' || sl === 'off_hand' || sl === 'main_hand') return;
+
+        var nm = eq[sl];
+
+        if (!nm || (sign > 0 && nm === name)) return;
+
+        var d = getItemData(nm) || {};
+
+        if (typeof d.ac === 'number' && d.ac > 0) {
+
+          if (typeof _itemBonusActive !== 'function' || _itemBonusActive(p, nm)) curAcc += d.ac;
+
+        }
+
+      });
+
+      p._rawAccAc = curAcc;
+
+    }
+
+    var prevRaw = p._rawAccAc;
+
+    var nextRaw = Math.max(0, prevRaw + sign * acb);
+
+    p._rawAccAc = nextRaw;
+
+    var delta = Math.min(ACCESSORY_AC_CAP, nextRaw) - Math.min(ACCESSORY_AC_CAP, prevRaw);
+
+    p.ac = base + delta;
 
   } catch (e) { /* best-effort */ }
 
@@ -110068,11 +110226,23 @@ function _vinvBuildConfig() {
 
   var cp = window.CITY_MOCK_PLAYER || {};
 
+  var totalWeight = Math.round(items.reduce(function (s, it) {
+
+    return s + ((it.weight || 0) * (it.qty || 1));
+
+  }, 0) * 10) / 10;
+
+  var strScore = (cp.stats && (cp.stats.str || cp.stats.FOR)) || cp.str || 10;
+
+  var maxCarry = Math.max(100, strScore * 15);
+
   return {
 
     title: 'MOCHILA',
 
     inCity: true,
+
+    encumbrance: { current: totalWeight, max: maxCarry, unit: 'lb' },
 
     atMarket: _isPlayerAtMarket(),
 
@@ -111076,31 +111246,55 @@ function _renderInventoryPopup(){
 
 // === STAGE 7: Junk Seller (canonical inventory bulk action) ===
 
-// Items com tag 'junk' são vendidos por 60% do valor (PHB Ch.5 sell multiplier).
+// Itens descartáveis (junk/bone 30%, monster_part/trophy 40%) com taxa de 10% do mercado.
 
 function _getJunkInventory(){
 
   var count = 0, gold = 0, items = [];
 
+  var protTags = (typeof CANON_PROTECTED_SELL_TAGS !== 'undefined' && Array.isArray(CANON_PROTECTED_SELL_TAGS)) ? CANON_PROTECTED_SELL_TAGS : [];
+
   (MOCK_PLAYER_INVENTORY || []).forEach(function(inv){
 
     if (inv.q <= 0) return;
+
+    if (typeof _isItemEquipped === 'function' && _isItemEquipped(inv.n)) return;
+
+    if (typeof _isItemFav === 'function' && _isItemFav(inv.n)) return;
+
+    if (typeof _isItemLocked === 'function' && _isItemLocked(inv.n)) return;
+
+    if (typeof _allyHoldingItem === 'function' && _allyHoldingItem(inv.n)) return;
 
     var it = getItemData(inv.n);
 
     var tags = it.t || [];
 
-    if (tags.indexOf('junk') === -1) return;
+    var isJunk = tags.indexOf('junk') !== -1 || tags.indexOf('bone') !== -1;
+
+    var isPart = tags.indexOf('monster_part') !== -1 || tags.indexOf('trophy') !== -1;
+
+    if (!isJunk && !isPart) return;
 
     if (tags.indexOf('no_sell') !== -1) return;
 
-    var val = Math.max(1, Math.floor((it.v || 1) * 0.6));
+    for (var pi = 0; pi < protTags.length; pi++) {
+
+      if (tags.indexOf(protTags[pi]) !== -1) return;
+
+    }
+
+    var mult = isJunk ? 0.3 : 0.4;
+
+    var grossUnit = Math.max(1, Math.floor((it.v || 1) * mult));
+
+    var netUnit = Math.max(1, Math.floor(grossUnit * 0.9));
 
     count += inv.q;
 
-    gold += val * inv.q;
+    gold += netUnit * inv.q;
 
-    items.push({ n: inv.n, q: inv.q, gold: val * inv.q });
+    items.push({ n: inv.n, q: inv.q, gold: netUnit * inv.q });
 
   });
 
@@ -111144,7 +111338,7 @@ function _showJunkSellerModal(){
 
     + '<div class="inv-detail-name" style="color:var(--v-gold,#c4953a)">Vender Lixo</div>'
 
-    + '<div class="inv-detail-rarity">' + info.count + ' itens · 60% do valor</div>'
+    + '<div class="inv-detail-rarity">' + info.count + ' itens · valor líquido (-10% taxa)</div>'
 
     + '<div class="inv-detail-divider"></div>'
 
@@ -112128,7 +112322,49 @@ function _renderAlliesTabHtml(){
 
     window._invActiveTarget = prevTarget;
 
-    var ac = 10 + totals.ac;
+    var eqAlly = (typeof window.ALLY_EQUIPPED === 'object' && window.ALLY_EQUIPPED[a.id]) || {};
+
+    var chestIt = eqAlly.chest ? getItemData(eqAlly.chest) : null;
+
+    var chestTags = (chestIt && chestIt.t) || [];
+
+    var dexMod = (a.stats && a.stats.dex != null) ? Math.floor((a.stats.dex - 10) / 2) : 0;
+
+    var dexForAc = (chestTags.indexOf('heavy_armor') !== -1) ? 0
+
+                 : (chestTags.indexOf('medium_armor') !== -1) ? Math.min(2, dexMod)
+
+                 : dexMod;
+
+    var aCls = String(a.cls || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    var unarmoredBonus = 0;
+
+    if (!chestIt) {
+
+      if (aCls === 'barbaro' && a.stats && a.stats.con != null) unarmoredBonus = Math.floor((a.stats.con - 10) / 2);
+
+      else if (aCls === 'monge' && !eqAlly.off_hand && a.stats && a.stats.wis != null) unarmoredBonus = Math.floor((a.stats.wis - 10) / 2);
+
+    }
+
+    var basePlusShield = 0, accAc = 0;
+
+    (totals.slots || []).forEach(function(s){
+
+      if (!s.ac) return;
+
+      var sIt = getItemData(s.name) || {};
+
+      var sTags = sIt.t || [];
+
+      if (s.slot === 'chest' || s.slot === 'off_hand' || sTags.indexOf('shield') !== -1) basePlusShield += s.ac;
+
+      else accAc += s.ac;
+
+    });
+
+    var ac = 10 + dexForAc + unarmoredBonus + basePlusShield + Math.min(3, accAc);
 
     var hpBar = '<div class="ally-bar-row">'
 
@@ -118616,7 +118852,7 @@ function _guildShowRecruits(p){
 
       bannerImg: '../shared/img/guilda/guilda-banner.webp',
 
-      flavor: 'Tavira corre o dedo pela lista e fecha o livro. <i>(dá de ombros)</i> "Por ora, todo aventureiro disponível já marcha com você. Volte em 12 horas — sempre chega gente nova ao Salão."',
+      flavor: 'Tavira corre o dedo pela lista e fecha o livro. <i>(dá de ombros)</i> "Por ora, todo aventureiro disponível já marcha com você. Volte no próximo ciclo do dia — sempre chega gente nova ao Salão."',
 
       items: [], onPick: function(){}
 
@@ -119786,7 +120022,9 @@ var WORKSHOP_STATION_TO_TOOL = {
 
   'workshop_jeweler': 'jeweler_tools', 'workshop_herbalism': 'herbalism_kit',
 
-  'workshop_cook': 'cook_utensils', 'workshop_tinker': 'tinker_tools'
+  'workshop_cook': 'cook_utensils', 'workshop_tinker': 'tinker_tools',
+
+  'workshop_enchanter': 'enchanter_tools'
 
 };
 
@@ -119900,11 +120138,67 @@ function _workshopShowRecipes(p, toolKey, toolName, toolIcon){
 
 function _workshopShowMaterials(p){
 
+  if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()
+
+      && window.vCityServer.workshop && window.vCityServer.workshop.state) {
+
+    if (window.vProcessing) { try { window.vProcessing.show({ text: 'Conferindo materiais...' }); } catch(_){} }
+
+    window.vCityServer.workshop.state().then(function(st){
+
+      if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+      var mats = (st && st.materials) || {};
+
+      var keys = Object.keys(mats);
+
+      var html = keys.length
+
+        ? keys.map(function(k){ return k + ': <b>' + mats[k] + '</b>'; }).join('<br>')
+
+        : '<i>Nenhum material artesanal na mochila.</i>';
+
+      _showInfoPopup({
+
+        icon: _heralIco('ic-mochila'), npc: 'Inventário', title: 'Materiais',
+
+        desc: html + '<br><br><i>Use na Oficina para fabricar itens ou colete pelos arredores.</i>',
+
+        onConfirm: function(){}
+
+      });
+
+    }).catch(function(){
+
+      if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+      if (typeof vToast === 'function') vToast('Erro ao consultar materiais.', 'warn');
+
+    });
+
+    return;
+
+  }
+
+  var inv = (typeof window.MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY)) ? window.MOCK_PLAYER_INVENTORY : [];
+
+  var lines = [];
+
+  inv.forEach(function(e){
+
+    if (!e || e.q <= 0 || typeof getItemData !== 'function') return;
+
+    var tags = (getItemData(e.n) || {}).t || [];
+
+    if (tags.indexOf('material') !== -1) lines.push(e.n + ': <b>' + e.q + '</b>');
+
+  });
+
   _showInfoPopup({
 
     icon: _heralIco('ic-mochila'), npc: 'Inventário', title: 'Materiais',
 
-    desc: 'Madeira: 8<br>Ferro: 6<br>Ervas: 4<br>Couro: 3<br>Cristal: 1<br><br><i>Use na Oficina pra fabricar itens.</i>',
+    desc: (lines.length ? lines.join('<br>') : '<i>Nenhum material na mochila.</i>') + '<br><br><i>Use na Oficina para fabricar itens.</i>',
 
     onConfirm: function(){ /* informativo */ }
 
@@ -119958,7 +120252,7 @@ function _workshopGather(p){
 
         icon: _heralIco('ic-druida'), npc: 'Floresta',
 
-        narrative: '<i>Você passa 30 minutos coletando.</i><br><br>Encontrou: <b>' + loot + '</b>',
+        narrative: '<i>Você dedica um tempo coletando suprimentos pelos arredores.</i><br><br>Encontrou: <b>' + loot + '</b>',
 
         deltas: [], onContinue: function(){ navigateBack(); }
 
@@ -120190,11 +120484,29 @@ function _workshopDoCraftRemote(p, r){
 
     if (typeof res.gold === 'number') { p.gold = res.gold; refreshHud(); }
 
+    if (res.success && res.output_name && Array.isArray(window.MOCK_PLAYER_INVENTORY)) {
+
+      var qtyOut = res.output_qty || 1;
+
+      var exInv = window.MOCK_PLAYER_INVENTORY.find(function(i){ return i.n === res.output_name; });
+
+      if (exInv) exInv.q += qtyOut;
+
+      else window.MOCK_PLAYER_INVENTORY.push({ n: res.output_name, q: qtyOut });
+
+    }
+
+    var preservedLine = (res.preserved_items && res.preserved_items.length)
+
+      ? '<br><small style="color:#d4b46c">Peça base preservada: ' + res.preserved_items.join(', ') + '</small>'
+
+      : '';
+
     var narrative = res.success
 
       ? '<i>A peça toma forma sob mãos hábeis.</i><br><br><b>' + res.output_name + '</b>' + (res.output_qty > 1 ? ' ×' + res.output_qty : '') + ' fabricado!' + (res.is_crit ? ' <span style="color:#e8c45a">(crítico — qualidade superior!)</span>' : '')
 
-      : '<i>Os materiais se perdem no processo.</i>' + (res.is_fumble ? ' <span style="color:#c66">(falha crítica)</span>' : '') + (res.refund ? '<br><br>Reembolso parcial: <b>' + res.refund + '</b> Valdoritas.' : '');
+      : '<i>Os materiais se perdem no processo.</i>' + (res.is_fumble ? ' <span style="color:#c66">(falha crítica)</span>' : '') + preservedLine + (res.refund ? '<br><br>Reembolso parcial: <b>' + res.refund + '</b> Valdoritas.' : '');
 
     _showServiceResultPopup({
 
@@ -120211,6 +120523,268 @@ function _workshopDoCraftRemote(p, r){
     });
 
   }).catch(function(_e){ if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} } console.error('[CITY] workshop craft failed', _e); if (typeof vToast === 'function') vToast('Erro ao fabricar.', 'warn'); });
+
+}
+
+
+
+function _workshopScribeMenu(p){
+
+  if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()
+
+      && window.vCityServer.workshop && window.vCityServer.workshop.scribeState) {
+
+    if (window.vProcessing) { try { window.vProcessing.show({ text: 'Consultando escrevaninha arcana...' }); } catch(_){} }
+
+    window.vCityServer.workshop.scribeState().then(function(st){
+
+      if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+      if (!st || !st.ok) { if (typeof vToast === 'function') vToast('Erro ao abrir Escriba de Pergaminhos.', 'warn'); return; }
+
+      if (!st.eligible) {
+
+        _showInfoPopup({
+
+          icon: _heralIco('ic-escriba'), npc: 'Escriba de Pergaminhos', title: 'Apenas Conjuradores',
+
+          desc: 'Apenas conjuradores podem transcrever feitiços em pergaminhos mágicos.<br><br><i>Classes habilitadas: Mago, Feiticeiro, Clérigo, Druida, Bardo, Bruxo, Paladino, Patrulheiro.</i>',
+
+          onConfirm: function(){}
+
+        });
+
+        return;
+
+      }
+
+      if (!st.can_scribe) {
+
+        _showInfoPopup({
+
+          icon: _heralIco('ic-escriba'), npc: 'Escriba de Pergaminhos', title: 'Tinta Arcana Secando',
+
+          desc: 'A tinta arcana ainda precisa secar antes da próxima escrita.<br><br>Volte em <b>' + (st.cooldown_remaining || 1) + '</b> turno(s).',
+
+          onConfirm: function(){}
+
+        });
+
+        return;
+
+      }
+
+      var tiers = st.tiers || [];
+
+      _squareShowListPopup({
+
+        stackKey: 'workshop_scribe_tiers', icon: _heralIco('ic-escriba'), title: 'Escriba de Pergaminhos',
+
+        flavor: '<i>Escolha o círculo do pergaminho. Teste: Arcana (+' + (st.arcana_bonus || 0) + ').</i>',
+
+        items: tiers.map(function(t){ return { icon: _heralIco('ic-mago'), label: t.label, badge: t.cost_gp + 'V · CD ' + t.dc, _t: t }; }),
+
+        onPick: function(item){
+
+          var tier = item._t;
+
+          _squareShowListPopup({
+
+            stackKey: 'workshop_scribe_scrolls_' + tier.key, icon: _heralIco('ic-escriba'), title: tier.label,
+
+            flavor: '<i>Custo: <b>' + tier.cost_gp + ' Valdoritas</b> · CD ' + tier.dc + ' (Arcana).</i>',
+
+            items: (tier.scrolls || []).map(function(s){ return { icon: s.emoji || _heralIco('ic-mago'), label: s.name, badge: tier.cost_gp + 'V', _s: s }; }),
+
+            onPick: function(sItem){
+
+              var sc = sItem._s;
+
+              _showConfirmPurchase({
+
+                icon: _heralIco('ic-escriba'), npc: 'Escriba de Pergaminhos', title: 'Escrever ' + sc.name,
+
+                desc: '<b>' + sc.name + '</b><br>Círculo: ' + tier.label + '<br>Teste: 1d20 + ' + (st.arcana_bonus || 0) + ' Arcana vs CD ' + tier.dc + '<br><i>Em caso de falha, metade das Valdoritas é reembolsada.</i>',
+
+                cost: tier.cost_gp,
+
+                onConfirm: function(){
+
+                  var preGold = p.gold;
+
+                  if (window.vProcessing) { try { window.vProcessing.show({ text: 'Escrevendo pergaminho...' }); } catch(_){} }
+
+                  window.vCityServer.workshop.scribeExec(tier.key, sc.idx).then(function(res){
+
+                    if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+                    if (!res || !res.ok) {
+
+                      var emsg = (res && res.error === 'no_gold') ? 'Valdoritas insuficientes.'
+
+                               : (res && res.error === 'cooldown') ? ('Tinta arcana secando (' + (res.remaining || 1) + ' turno(s)).')
+
+                               : (res && res.error === 'not_spellcaster') ? 'Apenas conjuradores podem escrever pergaminhos.'
+
+                               : 'Não foi possível escrever o pergaminho agora.';
+
+                      vToast(emsg, 'warn');
+
+                      return;
+
+                    }
+
+                    if (typeof res.gold === 'number') { p.gold = res.gold; refreshHud(); }
+
+                    if (res.success && res.scroll_name && Array.isArray(window.MOCK_PLAYER_INVENTORY)) {
+
+                      var exS = window.MOCK_PLAYER_INVENTORY.find(function(i){ return i.n === res.scroll_name; });
+
+                      if (exS) exS.q += 1;
+
+                      else window.MOCK_PLAYER_INVENTORY.push({ n: res.scroll_name, q: 1 });
+
+                    }
+
+                    var nar = '<i>' + (res.flavor || '') + '</i><br><br>' + (res.success
+
+                      ? 'Criado: <b>' + res.scroll_name + '</b>!'
+
+                      : 'Falha na transcrição.' + (res.refund ? ' Reembolso: <b>' + res.refund + '</b> Valdoritas.' : ''));
+
+                    _showServiceResultPopup({
+
+                      icon: _heralIco('ic-escriba'), npc: 'Escriba de Pergaminhos',
+
+                      narrative: nar,
+
+                      dice: { formula: '1d20 ' + (res.bonus >= 0 ? '+' : '') + res.bonus + ' (Arcana) vs CD ' + res.dc, sides: 20, value: res.d20, total: res.total },
+
+                      deltas: [{ type: 'gold', label: 'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold, p.gold, 1), bar: false }],
+
+                      onContinue: function(){ navigateBack(); }
+
+                    });
+
+                  }).catch(function(){
+
+                    if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+                    vToast('Erro ao escrever pergaminho.', 'warn');
+
+                  });
+
+                }
+
+              });
+
+            }
+
+          });
+
+        }
+
+      });
+
+    }).catch(function(){
+
+      if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+      if (typeof vToast === 'function') vToast('Erro no Escriba de Pergaminhos.', 'warn');
+
+    });
+
+    return;
+
+  }
+
+  var cls = String((p && (p.cls || p.class_name)) || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  var casters = ['mago', 'feiticeiro', 'clerigo', 'druida', 'bardo', 'bruxo', 'paladino', 'patrulheiro'];
+
+  if (casters.indexOf(cls) === -1) {
+
+    _showInfoPopup({
+
+      icon: _heralIco('ic-escriba'), npc: 'Escriba de Pergaminhos', title: 'Apenas Conjuradores',
+
+      desc: 'Apenas conjuradores podem transcrever feitiços em pergaminhos mágicos.',
+
+      onConfirm: function(){}
+
+    });
+
+    return;
+
+  }
+
+  var localTiers = [
+
+    { label: 'Truque', cost_gp: 15, dc: 10, scroll: 'Pergaminho de Luz' },
+
+    { label: '1º Círculo', cost_gp: 25, dc: 12, scroll: 'Pergaminho de Curar Ferimentos' },
+
+    { label: '2º Círculo', cost_gp: 50, dc: 14, scroll: 'Pergaminho de Passo Nebuloso' }
+
+  ];
+
+  _squareShowListPopup({
+
+    stackKey: 'workshop_scribe_local', icon: _heralIco('ic-escriba'), title: 'Escriba de Pergaminhos',
+
+    flavor: '<i>Escolha o círculo do pergaminho para escrever (teste de Arcana).</i>',
+
+    items: localTiers.map(function(t){ return { icon: _heralIco('ic-mago'), label: t.label + ' — ' + t.scroll, badge: t.cost_gp + 'V · CD ' + t.dc, _t: t }; }),
+
+    onPick: function(item){
+
+      var t = item._t;
+
+      _showConfirmPurchase({
+
+        icon: _heralIco('ic-escriba'), npc: 'Escriba de Pergaminhos', title: 'Escrever ' + t.scroll,
+
+        desc: 'Custo: <b>' + t.cost_gp + ' Valdoritas</b> · CD ' + t.dc + ' (Arcana)',
+
+        cost: t.cost_gp,
+
+        onConfirm: function(){
+
+          var preGold = p.gold;
+
+          if (!_pay(p, t.cost_gp)) return;
+
+          var roll = 1 + Math.floor(Math.random() * 20);
+
+          var modInt = (p.stats && p.stats.int) ? Math.floor((p.stats.int - 10) / 2) : 0;
+
+          var ok = (roll + modInt) >= t.dc;
+
+          if (!ok) p.gold += Math.floor(t.cost_gp / 2);
+
+          refreshHud();
+
+          _showServiceResultPopup({
+
+            icon: _heralIco('ic-escriba'), npc: 'Escriba de Pergaminhos',
+
+            narrative: ok ? 'Pergaminho <b>' + t.scroll + '</b> criado com sucesso!' : 'Falha na escrita. Metade das Valdoritas foi devolvida.',
+
+            dice: { formula: '1d20 ' + (modInt >= 0 ? '+' : '') + modInt + ' vs CD ' + t.dc, sides: 20, value: roll, total: roll + modInt },
+
+            deltas: [{ type: 'gold', label: 'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold, p.gold, 1), bar: false }],
+
+            onContinue: function(){ navigateBack(); }
+
+          });
+
+        }
+
+      });
+
+    }
+
+  });
 
 }
 
@@ -120432,13 +121006,17 @@ function _runeInscribeSlotsRemote(p, runeName, st){
 
 function _runeInscribeConfirmRemote(p, runeName, slot, itemName, existingRune, cost){
 
-  var existingMsg = existingRune ? '<br><br><b>Atenção:</b> isso vai <b>remover</b> a <i>' + existingRune + '</i> atualmente inscrita.' : '';
+  var SLOT_LABELS = { main_hand: 'Mão Princ.', off_hand: 'Mão Sec.', chest: 'Peito', head: 'Cabeça', hands: 'Mãos', feet: 'Pés', legs: 'Pernas', cloak: 'Manto', necklace: 'Colar' };
+
+  var slotLabel = SLOT_LABELS[slot] || slot;
+
+  var existingMsg = existingRune ? '<br><br><b>Atenção:</b> a runa anterior (<i>' + existingRune + '</i>) será <b>destruída permanentemente</b> ao sobrescrever.' : '';
 
   _showConfirmPurchase({
 
     icon: _heralIco('ic-mochila'), npc: 'Eirik', title: 'Confirmar Inscrição',
 
-    desc: '<b>Runa:</b> ' + runeName + '<br><b>Equipado:</b> ' + itemName + '<br><b>Slot:</b> ' + slot + existingMsg,
+    desc: '<b>Runa:</b> ' + runeName + '<br><b>Equipado:</b> ' + itemName + '<br><b>Slot:</b> ' + slotLabel + existingMsg,
 
     cost: cost,
 
@@ -120482,7 +121060,9 @@ function _runeInscribeConfirmRemote(p, runeName, slot, itemName, existingRune, c
 
                      '<div style="font-size: var(--v-font-xs, 11px); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-sm, 4px);">inscrita em <b>' + itemName + '</b></div>' +
 
-                     '</div><small style="color: var(--v-text-dim, #a09484);">Efeito: ' + (res.effect || '') + '</small>',
+                     '</div><small style="color: var(--v-text-dim, #a09484);">Efeito: ' + (res.effect || '') + '</small>' +
+
+                     (res.old_rune ? '<br><small style="color:#d98">Runa anterior consumida: <b>' + res.old_rune + '</b></small>' : ''),
 
           deltas: [{ type: 'gold', label: 'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold, 1), bar: false }],
 
@@ -120536,11 +121116,15 @@ function _runeInscribedRemote(p){
 
 function _runeRemoveConfirmRemote(p, slot, runeName){
 
+  var SLOT_LABELS = { main_hand: 'Mão Princ.', off_hand: 'Mão Sec.', chest: 'Peito', head: 'Cabeça', hands: 'Mãos', feet: 'Pés', legs: 'Pernas', cloak: 'Manto', necklace: 'Colar' };
+
+  var slotLabel = SLOT_LABELS[slot] || slot;
+
   _showInfoPopup({
 
     icon: _heralIco('ic-mochila'), npc: 'Eirik', title: 'Remover Inscrição',
 
-    desc: 'Remove a <b>' + runeName + '</b> do slot ' + slot + '?<br><br><small style="color: var(--v-text-dim, #a09484);">A runa volta como item para o inventário (sem custo).</small>',
+    desc: 'Remove a <b>' + runeName + '</b> de <b>' + slotLabel + '</b>?<br><br><small style="color: var(--v-text-dim, #a09484);">A runa volta como item para o inventário (sem custo).</small>',
 
     onConfirm: function(){
 
@@ -129564,7 +130148,55 @@ function _renderCityPopup(key){
 
     if (titleEl) titleEl.textContent = 'Oficina de Artesanato';
 
-    renderWorkshopHub(bodyEl, _buildWorkshopMockData(window.CITY_MOCK_PLAYER));
+    var _wksBase = _buildWorkshopMockData(window.CITY_MOCK_PLAYER);
+
+    renderWorkshopHub(bodyEl, _wksBase);
+
+    if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()
+
+        && window.vCityServer.workshop && window.vCityServer.workshop.state) {
+
+      window.vCityServer.workshop.state().then(function(st){
+
+        if (!st || !st.ok) return;
+
+        var recs = st.recipes || [];
+
+        var mats = st.materials || {};
+
+        var matTotal = Object.keys(mats).reduce(function(s, k){ return s + (mats[k] || 0); }, 0);
+
+        var craftableCnt = recs.filter(function(r){ return r.has_materials && r.can_afford; }).length;
+
+        var cntByTool = {};
+
+        recs.forEach(function(r){ cntByTool[r.tool] = (cntByTool[r.tool] || 0) + 1; });
+
+        var toolMap = (typeof WORKSHOP_STATION_TO_TOOL === 'object') ? WORKSHOP_STATION_TO_TOOL : {};
+
+        var toolsHydrated = (_wksBase.tools || []).map(function(t){
+
+          var tk = toolMap[t.cb] || t.cb;
+
+          var n = (cntByTool[tk] != null) ? cntByTool[tk] : t.recipe_count;
+
+          return Object.assign({}, t, { recipe_count: n });
+
+        });
+
+        renderWorkshopHub(bodyEl, Object.assign({}, _wksBase, {
+
+          gold: (typeof st.gold === 'number') ? st.gold : _wksBase.gold,
+
+          stats: { recipes_total: recs.length || _wksBase.stats.recipes_total, craftable: craftableCnt, materials: matTotal },
+
+          tools: toolsHydrated
+
+        }));
+
+      }).catch(function(){});
+
+    }
 
     return;
 
@@ -131572,7 +132204,7 @@ var SUBSCREEN_DATA = {
 
       [_heralIco('ic-mochila'), 'Dragon Bones', '5 <span class="vi vi-coin sm"></span> aposta', 'play_dragon_bones'],
 
-      ['', 'Xgte Cards',          '10 <span class="vi vi-coin sm"></span> aposta',       'play_xgte_cards'],
+      [_heralIco('ic-cartas'), 'Cartas de Azar',          '10 <span class="vi vi-coin sm"></span> aposta',       'play_xgte_cards'],
 
       [_heralIco('ic-mochila'), 'Drinking Contest', '3 <span class="vi vi-coin sm"></span> entrada', 'play_drinking']
 
@@ -134237,6 +134869,64 @@ var ACTION_HANDLERS = {
 
         var preGold = p.gold;
 
+        if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()
+
+            && typeof window.vCityServer.svcCallback === 'function') {
+
+          if (window.vProcessing) { try { window.vProcessing.show({ text: 'Relaxando...' }); } catch(_){} }
+
+          window.vCityServer.svcCallback('inn_relaxation_execute').then(function(res){
+
+            if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+            if (!res || !res.ok) {
+
+              vToast((res && res.message) || 'Valdoritas insuficientes.', 'warn');
+
+              return;
+
+            }
+
+            if (typeof res.gold === 'number') p.gold = res.gold;
+
+            if (typeof res.hp === 'number') p.hp = res.hp;
+
+            if (typeof res.mp === 'number') p.mp = res.mp;
+
+            refreshHud();
+
+            var scr = res.inn_screen || {};
+
+            var effHtml = Array.isArray(scr.effects) && scr.effects.length
+
+              ? '<br><br>' + scr.effects.map(function(e){ return (e.icon ? e.icon + ' ' : '') + e.text; }).join('<br>')
+
+              : '';
+
+            _showServiceResultPopup({
+
+              icon: _heralIco('ic-bolsa'), npc: 'Martha',
+
+              narrative: '<i>"' + (scr.message || 'Você relaxa profundamente.') + '"</i>' + effHtml,
+
+              deltas: [{ type:'gold', label:'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold,1), bar: false }],
+
+              onContinue: function(){ navigateBack(); }
+
+            });
+
+          }).catch(function(){
+
+            if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+            vToast('Erro ao executar relaxamento.', 'warn');
+
+          });
+
+          return;
+
+        }
+
         if (!_pay(p, cost)) return;
 
         // canonical: tem condicao -> SUCCESS, senao -> NO_CONDITION
@@ -134269,7 +134959,7 @@ var ACTION_HANDLERS = {
 
   'inn_short_rest':     function(p){
 
-    // Replica canonical Short Rest — 1h, gasta Hit Dice pra recuperar HP. Grátis.
+    // Replica canonical Short Rest — pausa breve, gasta Dado de Vida pra recuperar PV. Grátis.
 
     var hpRoll = 1 + Math.floor(Math.random() * 8);  // 1d8 (mock — varia por classe)
 
@@ -134288,6 +134978,62 @@ var ACTION_HANDLERS = {
             '<b>Recuperação:</b> 1d8 + mod. CON',
 
         onConfirm: function(){
+
+        if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()
+
+            && typeof window.vCityServer.svcCallback === 'function') {
+
+          if (window.vProcessing) { try { window.vProcessing.show({ text: 'Descansando...' }); } catch(_){} }
+
+          window.vCityServer.svcCallback('inn_short_rest').then(function(res){
+
+            if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+            if (!res || !res.ok) {
+
+              vToast((res && res.message) || 'Não foi possível descansar agora.', 'warn');
+
+              return;
+
+            }
+
+            if (typeof res.hp === 'number') p.hp = res.hp;
+
+            if (typeof res.mp === 'number') p.mp = res.mp;
+
+            if (typeof res.max_hp === 'number') p.hpMax = res.max_hp;
+
+            if (typeof res.max_mp === 'number') p.mpMax = res.max_mp;
+
+            refreshHud();
+
+            var scr = res.inn_screen || {};
+
+            _showServiceResultPopup({
+
+              icon: _heralIco('ic-mochila'), npc: 'Martha',
+
+              narrative: '<i>Uma pausa revigorante de descanso. Seu corpo se recupera.</i><br><br>' +
+
+                         (scr.summary || ('PV: ' + p.hp + '/' + preHpMax)),
+
+              deltas: [{ type:'hp', label:'HP', from: preHp, to: p.hp, max: p.hpMax || preHpMax, bar: false }],
+
+              onContinue: function(){ navigateBack(); }
+
+            });
+
+          }).catch(function(){
+
+            if (window.vProcessing) { try { window.vProcessing.hide(); } catch(_){} }
+
+            vToast('Erro ao realizar descanso curto.', 'warn');
+
+          });
+
+          return;
+
+        }
 
         var modCon = (p.stats && p.stats.con) ? Math.floor((p.stats.con - 10) / 2) : 0;
 
@@ -135601,7 +136347,25 @@ var ACTION_HANDLERS = {
 
   'tavern_bard':            function(p){ vToast('O bardo entoa "A Balada de Valdrak". +1 morale por 2 horas.'); _gainXp(p, 5); },
 
-  'tavern_blackmarket':     function(p){ var hour = new Date().getHours(); if (hour < 20 && hour > 6) { vToast('Beco Sombrio fechado. O Vulto só atende à noite (20h-6h).'); return; } navigateTo('shadow_alley'); },
+  'tavern_blackmarket':     function(p){
+
+    var isRem = !!(window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote());
+
+    var period = (typeof _getGamePeriod === 'function' && typeof _getCurrentGameTime === 'function')
+
+      ? _getGamePeriod(_getCurrentGameTime().hour) : 'night';
+
+    if (!isRem && period !== 'dusk' && period !== 'night' && period !== 'late_night') {
+
+      vToast('Beco Sombrio fechado. O Vulto só atende do Entardecer à Madrugada.');
+
+      return;
+
+    }
+
+    navigateTo('shadow_alley');
+
+  },
 
 
 
@@ -136089,11 +136853,13 @@ var ACTION_HANDLERS = {
 
   'workshop_tinker':      function(p){ _workshopShowRecipes(p, 'workshop_tinker', 'Engenhoca', ''); },
 
+  'workshop_enchanter':   function(p){ _workshopShowRecipes(p, 'workshop_enchanter', 'Encantamento', ''); },
+
   'workshop_materials':   function(p){ _workshopShowMaterials(p); },
 
   'workshop_gather':      function(p){ _workshopGather(p); },
 
-  'workshop_scribe_menu': function(p){ navigateTo('runes'); },
+  'workshop_scribe_menu': function(p){ _workshopScribeMenu(p); },
 
 
 

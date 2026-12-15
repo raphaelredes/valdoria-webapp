@@ -88,7 +88,7 @@ var BESTIARY = [
       desc: 'Guerreiro reptiliano de escamas espessas e escudo espinhoso, defensor implacável dos pântanos.',
       traits: [
         { n: 'Armadura Natural (CA 15)', ico: '🛡️', desc: 'Escamas rígidas e escudo pesado oferecem alta proteção física.' },
-        { n: 'Prender a Respiração', ico: '🌊', desc: 'Capaz de emboscar submerso por até 15 minutos.' }
+        { n: 'Prender a Respiração', ico: '🌊', desc: 'Capaz de emboscar submerso por longos momentos.' }
       ] },
     { n: 'Crocodilo',                 hp: 19, ac: 12, atk: 4, die: 10, dex: 10, str: 15, con: 14, int: 2,  wis: 10, cha: 5,  cr: 0.5,  xp: 100,  dmgType: 'piercing',    ico: '', dmgMod: 2, attr: 'STR', tags: ['beast'],
       desc: 'Réptil encouraçado de mandíbulas esmagadoras que espreita nas águas turvas.',
@@ -899,7 +899,7 @@ var CHAR_CLASSES = [
             buffSim: { id: 'truque_versatil', turns: 1, versatileTrickster: true, atkAdvantage: true, dndCondition: 'Truque Versátil (vantagem vs alvo distraído)' } },
         { n: 'Ladrão de Magia', ico: '🎭', cost: 0, kind: 'buff', reactionOnly: true,
             minLevel: 17, requiresSubclass: 'arcane_trickster', spellThief: true,
-            desc: 'Ladrão de Magia: reação quando alvo de magia. Força TR de conjuração: em falha, anula a magia e rouba seu conhecimento por 8 horas.',
+            desc: 'Ladrão de Magia: reação quando alvo de magia. Força TR de conjuração: em falha, anula a magia e rouba seu conhecimento até o próximo descanso longo.',
             helpDnd5e: 'Ladrão de Magia / Spell Thief (Ladino Trapaceiro Arcano nv 17): reação após criatura lançar magia que o afete. Conjurador faz TR de conjuração vs CD de magias do ladino. Em falha, o efeito da magia é anulado contra você e você rouba o conhecimento da magia, impedindo o inimigo de conjurá-la e permitindo que você a lance gastando seus próprios espaços.' }
       ] },
     { cls: 'Clérigo',   hp: [24, 32], ac: [15, 17], atk: [4, 6], die: 8,  dex: [10, 12], ico: '', dmgMod: 2, attr: 'STR',

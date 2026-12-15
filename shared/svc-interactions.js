@@ -668,40 +668,76 @@
      real no Player server-side (charge gold, +HP, +Renown, save no DB).
      Simulador/Chrome MCP: vCity.act é no-op → so UX feedback.
      Bot DEV/PROD: vCity.act envia ação pro backend que aplica efeito. */
+  function _svcErrorText(err) {
+    var map = {
+      no_gold: 'Você não possui Valdoritas suficientes.',
+      insufficient_gold: 'Você não possui Valdoritas suficientes.',
+      insufficient_bank: 'Saldo insuficiente no cofre.',
+      hp_full: 'Seus Pontos de Vida já estão completos.',
+      no_condition: 'Nenhuma condição que exija este ritual foi encontrada.',
+      debt_block: 'Você possui dívida pendente com o Templo.',
+      npc_absent: 'Este atendente não se encontra presente hoje.',
+      loan_overdue: 'Serviços bloqueados: há um empréstimo vencido pendente.',
+      min_bank: 'Saldo mínimo no cofre necessário para ativar o seguro.',
+      already_has_loan: 'Você já possui um empréstimo ativo.',
+      level_too_low: 'Seu nível ainda não atende ao requisito deste serviço.',
+      ally_not_dead: 'Este aliado não está caído.',
+      bad_amount: 'Informe um valor válido.',
+      amount_too_low: 'Valor muito baixo para cobrir a taxa.',
+      callback_failed: 'O serviço não pôde ser concluído agora.'
+    };
+    return map[err] || 'Não foi possível concluir a operação agora.';
+  }
+
   function _dispatchBackendAction(ch) {
-    if (!ch) return;
-    var backendCb = ch.backend_cb;
-    if (!backendCb) return; // sem backend_cb declarado, apenas UX
-    /* Sessão #66 FIX (NPC compras/vendas/dados "não faziam nada"): em REMOTE,
-       aplica o EFEITO do serviço via process_callback no servidor
-       (vCityServer.svcCallback → /api/city/action intent=svc.callback) e refresca
-       o HUD com gold/hp/mp retornados — SEM navegar. ANTES: vCity.act(backendCb)
-       → doAction(backendCb) → match de prefixo ganancioso ('tavern_buy_drink_ale'
-       começa com 'tavern') → openCityPopup('tavern') → FECHAVA o resultado do
-       encounter + nunca cobrava nem aplicava o efeito. Diagnóstico ao vivo
-       (sessão #66) confirmou o close via openCityPopup. */
-    if (window.vCityServer && typeof window.vCityServer.isRemote === 'function'
-        && window.vCityServer.isRemote()
-        && typeof window.vCityServer.svcCallback === 'function') {
-      window.vCityServer.svcCallback(backendCb).then(function(r){
-        if (r && r.ok && window.CITY_MOCK_PLAYER) {
+    if (!ch || (!ch.backend_cb && !ch.backend_intent)) {
+      return Promise.resolve({ ok: true, local: true });
+    }
+    var srv = window.vCityServer;
+    var isRemote = !!(srv && typeof srv.isRemote === 'function' && srv.isRemote());
+    if (isRemote && ch.backend_intent && typeof srv.cityAction === 'function') {
+      return srv.cityAction(ch.backend_intent, ch.backend_payload || {}).then(function(r) {
+        if (r && window.CITY_MOCK_PLAYER) {
           var p = window.CITY_MOCK_PLAYER;
           if (typeof r.gold === 'number') p.gold = r.gold;
+          if (typeof r.bank_gold === 'number') window._bank = r.bank_gold;
           if (typeof r.hp === 'number') p.hp = r.hp;
           if (typeof r.mp === 'number') p.mp = r.mp;
           if (typeof r.max_hp === 'number') { p.hpMax = r.max_hp; p.maxHp = r.max_hp; }
           if (typeof r.max_mp === 'number') { p.mpMax = r.max_mp; p.maxMp = r.max_mp; }
         }
         if (typeof window.refreshHud === 'function') { try { window.refreshHud(); } catch(_e){} }
-      }).catch(function(e){ console.warn('[SVC] svcCallback failed', e); });
-      return; // NÃO cai no vCity.act (navegação) — efeito tratado server-side
+        return r || { ok: false, error: 'empty_response' };
+      }).catch(function(e) {
+        console.warn('[SVC] cityAction failed', e);
+        return { ok: false, error: 'network_error', message: 'Falha de comunicação com o servidor.' };
+      });
+    }
+    if (isRemote && ch.backend_cb && typeof srv.svcCallback === 'function') {
+      return srv.svcCallback(ch.backend_cb).then(function(r) {
+        if (r && window.CITY_MOCK_PLAYER) {
+          var p = window.CITY_MOCK_PLAYER;
+          if (typeof r.gold === 'number') p.gold = r.gold;
+          if (typeof r.bank_gold === 'number') window._bank = r.bank_gold;
+          if (typeof r.hp === 'number') p.hp = r.hp;
+          if (typeof r.mp === 'number') p.mp = r.mp;
+          if (typeof r.max_hp === 'number') { p.hpMax = r.max_hp; p.maxHp = r.max_hp; }
+          if (typeof r.max_mp === 'number') { p.mpMax = r.max_mp; p.maxMp = r.max_mp; }
+        }
+        if (typeof window.refreshHud === 'function') { try { window.refreshHud(); } catch(_e){} }
+        return r || { ok: false, error: 'empty_response' };
+      }).catch(function(e) {
+        console.warn('[SVC] svcCallback failed', e);
+        return { ok: false, error: 'network_error', message: 'Falha de comunicação com o servidor.' };
+      });
     }
     /* LOCAL/simulator (file://): path legado — no-op OU client handler do sim. */
-    if (typeof window.vCity === 'object' && typeof window.vCity.act === 'function') {
+    if (ch.backend_cb && typeof window.vCity === 'object' && typeof window.vCity.act === 'function') {
       try {
-        window.vCity.act(backendCb);
+        window.vCity.act(ch.backend_cb);
       } catch(_) { /* non-fatal: simulator/chrome-mcp sem backend */ }
     }
+    return Promise.resolve({ ok: true, local: true });
   }
 
   window._showOpinionReaction = function(npc, optionLabel, renownDelta, ch, dialogue, dialogues) {
@@ -831,17 +867,53 @@
     }
     purchaseChoices.push({ id: 'continue', label: '↩ "Até logo."', cb: 'close' });
 
-    _renderViaCanonical({
-      npc: npc,
-      script: script,
-      choices: purchaseChoices
-    }, { dialogues: dialogues, autoOpenChoices: false });
-    window._applyRenownDelta(faction, renownDelta);
-    _dispatchBackendAction(ch); /* task #62: bot DEV apply effect */
-    if (typeof window.vToast === 'function' && renownDelta !== 0) {
-      var facLabel = (window._SVC_CONFIG && window._SVC_CONFIG.factionLabel) || faction;
-      /* sessão #88: 'Renown' → 'Renome' (PT-BR, alinha com linha ~158) */
-      setTimeout(function(){ window.vToast((renownDelta>=0?'+':'')+renownDelta+' Renome · '+facLabel, renownDelta>=0?'gold':'warn'); }, 400);
+    function _finishPurchaseRender(srvRes) {
+      var scriptToShow = script;
+      var effectiveDelta = renownDelta;
+      if (srvRes && srvRes.ok === false) {
+        effectiveDelta = 0;
+        var errTxt = srvRes.message || _svcErrorText(srvRes.error);
+        scriptToShow = [
+          { type: 'narration', text: _who + ' interrompe o atendimento e examina a situação com cautela.' },
+          { type: 'speech', speaker: npc.name, text: errTxt }
+        ];
+      } else if (srvRes && !srvRes.local && srvRes.ok) {
+        var extraParts = [];
+        if (srvRes.dice && typeof srvRes.dice.total === 'number') {
+          extraParts.push('<b>Rolagem:</b> ' + (srvRes.dice.formula || '') + ' = <b>' + srvRes.dice.total + '</b>.');
+        }
+        if (typeof srvRes.hp_gained === 'number' && srvRes.hp_gained > 0) {
+          extraParts.push('<b>+' + srvRes.hp_gained + ' PV</b> recuperados.');
+        }
+        if (typeof srvRes.fee === 'number' && srvRes.fee > 0) {
+          extraParts.push('Taxa cobrada: <b>' + srvRes.fee + ' Valdoritas</b> (líquido: <b>' + srvRes.net + '</b>).');
+        }
+        if (extraParts.length > 0 && Array.isArray(scriptToShow)) {
+          scriptToShow = scriptToShow.slice();
+          scriptToShow.push({ type: 'narration', text: extraParts.join(' ') });
+        }
+      }
+      _renderViaCanonical({
+        npc: npc,
+        script: scriptToShow,
+        choices: purchaseChoices
+      }, { dialogues: dialogues, autoOpenChoices: false });
+      if (effectiveDelta) {
+        window._applyRenownDelta(faction, effectiveDelta);
+        if (typeof window.vToast === 'function') {
+          var facLabel = (window._SVC_CONFIG && window._SVC_CONFIG.factionLabel) || faction;
+          setTimeout(function(){ window.vToast((effectiveDelta>=0?'+':'')+effectiveDelta+' Renome · '+facLabel, effectiveDelta>=0?'gold':'warn'); }, 400);
+        }
+      }
+    }
+
+    var srv = window.vCityServer;
+    var hasRemoteOp = !!(srv && typeof srv.isRemote === 'function' && srv.isRemote() && ch && (ch.backend_cb || ch.backend_intent));
+    if (hasRemoteOp) {
+      _dispatchBackendAction(ch).then(_finishPurchaseRender);
+    } else {
+      _dispatchBackendAction(ch);
+      _finishPurchaseRender({ ok: true, local: true });
     }
   };
 

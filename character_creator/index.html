@@ -69,9 +69,9 @@ Busca rápida:
     <meta http-equiv="Expires" content="0">
     <style>html{background:#2a2420}</style>
     <link rel="preload" href="../shared/fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
-    <meta name="description" content="Criador de Personagens D&D 5e - Lendas de Valdoria">
+    <meta name="description" content="Criador de Personagens - Lendas de Valdoria">
     <meta property="og:title" content="Criar Personagem - Lendas de Valdoria">
-    <meta property="og:description" content="Crie seu personagem com racas, classes e habilidades do D&D 5e">
+    <meta property="og:description" content="Crie seu personagem com racas, classes e habilidades em Lendas de Valdoria">
     <meta property="og:type" content="website">
     <link rel="icon" type="image/svg+xml" href="../favicon.svg">
     <link rel="stylesheet" href="../shared/fonts.css">
@@ -1829,7 +1829,7 @@ Busca rápida:
                     </div>
                 </div>
                 <div class="onboarding-title">ROLE UM D20<br>E MUDE SEU DESTINO</div>
-                <div class="onboarding-subtitle">Um RPG D&D 5e direto no Telegram ou navegador.<br>Dados rolados de verdade. Combate tático, magia e narrativa épica.</div>
+                <div class="onboarding-subtitle">Um RPG tático de fantasia direto no Telegram ou navegador.<br>Dados rolados de verdade. Combate tático, magia e narrativa épica.</div>
             </div>
 
             <!-- ═══ SLIDE 1: World exploration / Compass ═══ -->
@@ -2753,7 +2753,7 @@ Busca rápida:
             if (old) old.remove();
             var idx = (typeof currentScreen === 'number') ? currentScreen : 0;
             var STEPS = [
-                { t: 'ESCOLHA DE RAÇA (D&D 5e)', b: '<b>◆ Herança Ancestral:</b> Cada raça (Humano, Elfo, Anão, Meio-Orc, Pequenino, Draconato, Gnomo, Meio-Elfo, Tiefling) concede bônus nos atributos, deslocamento base e traços raciais únicos (como Visão no Escuro ou Resistência a Dano).<br><br><b>◆ Dica:</b> Toque em qualquer card de raça para abrir os detalhes completos antes de confirmar.' },
+                { t: 'ESCOLHA DE RAÇA', b: '<b>◆ Herança Ancestral:</b> Cada raça (Humano, Elfo, Anão, Meio-Orc, Pequenino, Draconato, Gnomo, Meio-Elfo, Tiefling) concede bônus nos atributos, deslocamento base e traços raciais únicos (como Visão no Escuro ou Resistência a Dano).<br><br><b>◆ Dica:</b> Toque em qualquer card de raça para abrir os detalhes completos antes de confirmar.' },
                 { t: 'LINHAGEM & SUB-RAÇA', b: '<b>◆ Especialização Racial:</b> Algumas raças possuem sub-raças (ex.: Elfo da Floresta vs Alto Elfo; Anão da Colina vs Anão da Montanha) que adicionam +1 em um atributo específico e habilidades extras.' },
                 { t: 'ESCOLHA DE CLASSE', b: '<b>◆ Vocação de Combate & Magia:</b> Define seus Pontos de Vida (Dado de Vida d6 a d12), proficiências em armas/armaduras, salvaguardas e estilo tático.<br><br><b>◆ Atributo Principal:</b> Guerreiro/Bárbaro/Paladino (FOR), Ladino/Patrulheiro/Monge (DES), Mago (INT), Clérigo/Druida (SAB), Bardo/Feiticeiro/Bruxo (CAR).' },
                 { t: 'ORIGEM & ANTECEDENTE', b: '<b>◆ Passado do Aventureiro:</b> Concede 2 proficiências em perícias (ex.: Furtividade, Persuasão, Sobrevivência), equipamento inicial extra e traços de personalidade (como Acólito, Soldado, Criminoso ou Defensor do Povo).' },
@@ -3846,6 +3846,8 @@ Busca rápida:
                     const shuffled = attrs.sort(() => Math.random() - 0.5);
                     sel.subrace = shuffled[0] + '_' + shuffled[1];
                 }
+                const allSkKeys = Object.keys(SKILL_PT).sort(() => Math.random() - 0.5);
+                sel.halfElfSkills = allSkKeys.slice(0, 2);
             } else if (race.subraces) {
                 if (serverSpec && serverSpec.subrace && race.subraces[serverSpec.subrace]) {
                     sel.subrace = serverSpec.subrace;
@@ -3889,6 +3891,13 @@ Busca rápida:
                     sel.fightingStyle = pick(fsKeys);
                 }
             }
+            // 5b. Favored Enemy / Terrain (Ranger) and Draconic Ancestry (Sorcerer)
+            sel.favoredEnemy = (classKey === 'class_ranger' && typeof RANGER_FAVORED_ENEMIES !== 'undefined')
+                ? pick(Object.keys(RANGER_FAVORED_ENEMIES)) : '';
+            sel.favoredTerrain = (classKey === 'class_ranger' && typeof RANGER_FAVORED_TERRAINS !== 'undefined')
+                ? pick(Object.keys(RANGER_FAVORED_TERRAINS)) : '';
+            sel.draconicAncestry = (classKey === 'class_sorcerer' && sel.subclass === 'draconic' && typeof SORCERER_DRACONIC_ANCESTRY !== 'undefined')
+                ? pick(Object.keys(SORCERER_DRACONIC_ANCESTRY)) : '';
 
             // 6. Equipment choice — Sessão #64 (DND-B2): Warrior tem A/B/C
             // (Defense / Great Weapon / Two-Weapon), classes têm 2-3 options
@@ -3950,6 +3959,18 @@ Busca rápida:
             } else {
                 const shuffled = availableSkills.sort(() => Math.random() - 0.5);
                 sel.skillProfs = shuffled.slice(0, needed);
+            }
+
+            // 10b. Rogue Expertise (2 proficiencies)
+            sel.rogueExpertise = [];
+            if (classKey === 'class_rogue') {
+                const _roguePool = [...new Set([
+                    ...bgSkills,
+                    ...sel.skillProfs,
+                    ...(sel.halfElfSkills || []),
+                    ...(sel.variantSkill ? [sel.variantSkill] : []),
+                ])];
+                sel.rogueExpertise = _roguePool.sort(() => Math.random() - 0.5).slice(0, 2);
             }
 
             // 11. Tools — escolha REMOVIDA da criação (2026-06-12, user). NÃO popular
@@ -4070,12 +4091,14 @@ Busca rápida:
         function resetAndGoStart() {
             haptic();
             sel.race = null; sel.subrace = ''; sel.classKey = null; sel.subclass = '';
-            sel.fightingStyle = ''; sel.equipmentChoice = 'A'; sel.selectedL1Skill = '';
+            sel.fightingStyle = ''; sel.equipmentChoice = 'A'; sel.selectedL1Skill = ''; sel.selectedL1Skills = [];
             sel.bg = null; sel.personalityTrait = ''; sel.ideal = ''; sel.bond = ''; sel.flaw = '';
             sel.alignment = ''; sel.skillProfs = []; sel.toolProfs = [];
             sel.gender = null; sel.name = ''; sel.surname = '';
-            sel.languages = []; sel.statAssignment = {};
+            sel.languages = []; sel.bgLanguages = []; sel.statAssignment = {};
             sel.variantBonuses = []; sel.variantSkill = ''; sel.variantFeat = '';
+            sel.halfElfSkills = []; sel.favoredEnemy = ''; sel.favoredTerrain = '';
+            sel.rogueExpertise = []; sel.draconicAncestry = '';
             sel._wasRandom = false;
             // Reset UI grids
             buildRaceGrid();
@@ -4109,35 +4132,71 @@ Busca rápida:
             const info = CLASS_LV1[classKey];
             if (!info) return { ac: 10, detail: '10' };
             const ac = info.ac;
-            let baseAC, detail;
+            const dexMod = mod(stats.dexterity);
+            const pkgId = (classKey === sel.classKey && sel.equipmentChoice) ? sel.equipmentChoice : 'A';
+            const pkg = (typeof EQUIPMENT_PACKAGES !== 'undefined' && EQUIPMENT_PACKAGES[classKey]) ? EQUIPMENT_PACKAGES[classKey][pkgId] : null;
+            const pkgItems = (pkg && Array.isArray(pkg.items)) ? pkg.items.join(' ') : '';
+            const shield = pkg ? (/Escudo/i.test(pkgItems) ? 2 : 0) : (ac.shield || 0);
+            let baseAC, detail, wearingArmor = false;
             if (ac.unarmored === 'barbarian') {
-                baseAC = 10 + mod(stats.dexterity) + mod(stats.constitution);
-                detail = `${baseAC} (10 + DES ${mod(stats.dexterity)} + CON ${mod(stats.constitution)})`;
+                baseAC = 10 + dexMod + mod(stats.constitution);
+                detail = `${baseAC} (10 + DES ${dexMod} + CON ${mod(stats.constitution)})`;
             } else if (ac.unarmored === 'monk') {
-                baseAC = 10 + mod(stats.dexterity) + mod(stats.wisdom);
-                detail = `${baseAC} (10 + DES ${mod(stats.dexterity)} + SAB ${mod(stats.wisdom)})`;
-            } else if (ac.base === 13 && classKey === 'class_sorcerer') {
-                baseAC = 13 + mod(stats.dexterity);
-                detail = `${baseAC} (Escamas 13 + DES ${mod(stats.dexterity)})`;
-            } else if (ac.base <= 11 && ac.base >= 10) {
-                const dexMod = mod(stats.dexterity);
-                if (ac.base === 10) {
-                    baseAC = 10 + dexMod;
-                    detail = `${baseAC} (Sem armadura)`;
+                baseAC = 10 + dexMod + mod(stats.wisdom);
+                detail = `${baseAC} (10 + DES ${dexMod} + SAB ${mod(stats.wisdom)})`;
+            } else if (classKey === 'class_sorcerer') {
+                const isDraconic = !(classKey === sel.classKey && sel.subclass && sel.subclass !== 'draconic');
+                if (isDraconic) {
+                    baseAC = 13 + dexMod;
+                    detail = `${baseAC} (Escamas Dracônicas 13 + DES ${dexMod})`;
                 } else {
-                    baseAC = ac.base + dexMod;
-                    detail = `${baseAC} (Couro + DES)`;
+                    baseAC = 10 + dexMod;
+                    detail = `${baseAC} (Sem armadura 10 + DES ${dexMod})`;
                 }
-            } else if (ac.base === 14) {
-                const dexCap = Math.min(mod(stats.dexterity), 2);
+            } else if (pkg && /Cota de Malha/i.test(pkgItems)) {
+                baseAC = 16;
+                wearingArmor = true;
+                detail = '16 (Cota de Malha)';
+            } else if (pkg && /Cota de Escamas/i.test(pkgItems)) {
+                const dexCap = Math.min(dexMod, 2);
+                baseAC = 14 + dexCap;
+                wearingArmor = true;
+                detail = `${baseAC} (Cota de Escamas 14 + DES ${dexCap})`;
+            } else if (pkg && /Gib[aã]o de Peles/i.test(pkgItems)) {
+                const dexCap = Math.min(dexMod, 2);
+                baseAC = 12 + dexCap;
+                wearingArmor = true;
+                detail = `${baseAC} (Gibão de Peles 12 + DES ${dexCap})`;
+            } else if (pkg && /Peitoral de Couro/i.test(pkgItems)) {
+                baseAC = 12 + dexMod;
+                wearingArmor = true;
+                detail = `${baseAC} (Peitoral de Couro 12 + DES ${dexMod})`;
+            } else if (pkg && /Armadura de Couro/i.test(pkgItems)) {
+                baseAC = 11 + dexMod;
+                wearingArmor = true;
+                detail = `${baseAC} (Armadura de Couro 11 + DES ${dexMod})`;
+            } else if (ac.medium || ac.base === 14) {
+                const dexCap = Math.min(dexMod, 2);
                 baseAC = ac.base + dexCap;
-                detail = `${baseAC} (Escamas 14 + DES ${dexCap})`;
+                wearingArmor = true;
+                detail = `${baseAC} (${ac.detail.split('(')[0].trim()} + DES ${dexCap})`;
+            } else if (ac.base === 10) {
+                baseAC = 10 + dexMod;
+                detail = `${baseAC} (Sem armadura)`;
+            } else if (ac.base > 10 && ac.base <= 13) {
+                baseAC = ac.base + dexMod;
+                wearingArmor = true;
+                detail = `${baseAC} (${ac.detail.split('(')[0].trim()} + DES ${dexMod})`;
             } else {
                 baseAC = ac.base;
+                wearingArmor = ac.base > 10;
                 detail = `${baseAC} (${ac.detail.split('(')[0].trim()})`;
             }
-            const totalAC = baseAC + ac.shield;
-            if (ac.shield > 0) detail = `${totalAC} — ${detail} + Escudo (+${ac.shield})`;
+            const defenseBonus = (classKey === sel.classKey && sel.fightingStyle === 'fighting_style_defense' && wearingArmor) ? 1 : 0;
+            const totalAC = baseAC + shield + defenseBonus;
+            if (shield > 0) detail = `${detail} + Escudo (+${shield})`;
+            if (defenseBonus > 0) detail = `${detail} + Defesa (+1)`;
+            if (shield > 0 || defenseBonus > 0) detail = `${totalAC} — ${detail}`;
             return { ac: totalAC, detail };
         }
 
@@ -5042,8 +5101,16 @@ Busca rápida:
                     subraceKey.split('_').forEach(a => { if (base[a] !== undefined && a !== 'charisma') base[a] += 1; });
                 }
             }
+            let featHp = 0;
+            if (raceKey === 'Human' && subraceKey === 'variant') {
+                if (sel.variantFeat === 'durable') base.constitution = Math.min(20, (base.constitution || 10) + 1);
+                if (sel.variantFeat === 'actor') base.charisma = Math.min(20, (base.charisma || 10) + 1);
+                if (sel.variantFeat === 'tough') featHp += 2;
+            }
             const hitDie = parseInt(cls.hit_die.split('d')[1]);
-            const hp = hitDie + mod(base.constitution);
+            const raceHp = (raceKey === 'Dwarf' && subraceKey === 'hill') ? 1 : 0;
+            const sorcHp = (classKey === 'class_sorcerer' && sel.subclass === 'draconic') ? 1 : 0;
+            const hp = Math.max(1, hitDie + mod(base.constitution) + raceHp + sorcHp + featHp);
             let mp;
             if (cls.mp.attrs) {
                 mp = cls.mp.base;
@@ -5899,7 +5966,7 @@ Busca rápida:
             if (btn) btn.disabled = false;
             // For Half-Elf, also check bonus selections (Sessao #33: chips now)
             if (document.getElementById('heBonusOptions')) {
-                if (btn) btn.disabled = !(halfElfBonuses && halfElfBonuses.length === 2);
+                if (btn) btn.disabled = !(halfElfBonuses && halfElfBonuses.length === 2 && halfElfSkills && halfElfSkills.length === 2);
             }
         }
 
@@ -6173,6 +6240,7 @@ Busca rápida:
             sel.fightingStyle = '';
             sel.equipmentChoice = 'A';
             sel.selectedL1Skill = '';
+            sel.selectedL1Skills = [];
             sel.skillProfs = [];
             // Sessao #34 (2026-05-25): reset D&D 5e L1 choices ao trocar de classe
             sel.favoredEnemy = '';
@@ -6954,7 +7022,7 @@ Busca rápida:
                 html += `</div>`;
                 /* Subtitle narrativo */
                 html += `<div style="text-align:center; font-size:calc(13px * var(--v-font-scale, 1)); color:var(--v-text-dim,#a09484); margin: 0 var(--v-space-md, 8px) 14px; line-height:1.55; font-style:italic;">`;
-                html += `D&amp;D 5e \u2014 ${data.class_display || 'sua classe'} comeca conhecendo <b style="color:var(--v-gold,#c4953a); font-style:normal;">${quota}</b> magia${quota > 1 ? 's' : ''}.`;
+                html += `${data.class_display || 'Sua classe'} começa conhecendo <b style="color:var(--v-gold,#c4953a); font-style:normal;">${quota}</b> magia${quota > 1 ? 's' : ''}.`;
                 html += `<br>Toque em uma magia pra ver detalhes antes de escolher.`;
                 html += `</div>`;
                 /* Medalha contador dourado */
@@ -7638,11 +7706,21 @@ Busca rápida:
             }
 
             const fullName = `${sel.name} ${sel.surname}`.trim();
-            const allProfs = [...(bg ? bg.skills : []), ...sel.skillProfs];
-            // Variant Human extra skill
-            if (sel.variantSkill && !allProfs.includes(sel.variantSkill)) allProfs.push(sel.variantSkill);
+            const allProfsSet = new Set([...(bg ? bg.skills : []), ...sel.skillProfs]);
+            // Variant Human extra skill & Half-Elf & Racial & Cleric Domain
+            if (sel.variantSkill) allProfsSet.add(sel.variantSkill);
+            if (Array.isArray(sel.halfElfSkills)) sel.halfElfSkills.forEach(s => allProfsSet.add(s));
+            if (sel.race === 'Elf') allProfsSet.add('perception');
+            if (sel.race === 'HalfOrc') allProfsSet.add('intimidation');
+            if (sel.classKey === 'class_cleric' && sel.subclass === 'nature') allProfsSet.add('nature');
+            if (sel.classKey === 'class_cleric' && sel.subclass === 'knowledge') {
+                const knowPool = ['arcana', 'history', 'nature', 'religion'];
+                knowPool.filter(s => !allProfsSet.has(s)).slice(0, 2).forEach(s => allProfsSet.add(s));
+            }
+            const allProfs = [...allProfsSet];
             const acInfo = calcAC(sel.classKey, stats);
-            const speed = race.speed;
+            const speed = (sel.race === 'Elf' && sel.subrace === 'wood' && race.subraces && race.subraces.wood && race.subraces.wood.speed)
+                ? race.subraces.wood.speed : race.speed;
             const speed_m = (speed * 0.3).toFixed(1).replace('.0', '');
 
             // Helper: collapsible section wrapper
@@ -7763,7 +7841,16 @@ Busca rápida:
                     combatBody += `<div class="trait-item"><div class="trait-name"><span class="spell-tag">${sp.type}</span> ${sp.name}</div><div class="trait-desc">${sp.desc}</div></div>`;
                 });
             }
-            if (sel.selectedL1Skill && _l1SkillsCache[sel.classKey]) {
+            if (Array.isArray(sel.selectedL1Skills) && sel.selectedL1Skills.length > 0) {
+                const cacheOpts = (_l1SkillsCache[sel.classKey] && Array.isArray(_l1SkillsCache[sel.classKey].options))
+                    ? _l1SkillsCache[sel.classKey].options : [];
+                sel.selectedL1Skills.forEach(skName => {
+                    const skObj = cacheOpts.find(o => o.name === skName || o.id === skName);
+                    const costTag = skObj ? (skObj.cost > 0 ? `${skObj.cost} MP` : 'Truque') : 'Inicial';
+                    const desc = skObj ? (skObj.desc || skObj.effect || '') : '';
+                    combatBody += `<div class="trait-item"><div class="trait-name"><span class="spell-tag">${costTag}</span> ${skObj ? skObj.name : skName}</div>${desc ? `<div class="trait-desc">${desc}</div>` : ''}</div>`;
+                });
+            } else if (sel.selectedL1Skill && _l1SkillsCache[sel.classKey] && Array.isArray(_l1SkillsCache[sel.classKey].skills)) {
                 const skillData = _l1SkillsCache[sel.classKey].skills.find(s => s.id === sel.selectedL1Skill);
                 if (skillData) {
                     combatBody += `<div class="trait-item"><div class="trait-name">${skillData.effect || ''} ${skillData.name} <span style="color:var(--v-text-dim);font-size:11px">(escolhida)</span></div><div class="trait-desc">${skillData.description}</div></div>`;
@@ -7816,10 +7903,13 @@ Busca rápida:
             }
             equipBody += `<div style="margin-top:6px;font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim)"><b>Armaduras:</b> ${cls.armor.map(a => ARMOR_PT[a]).join(', ') || 'Nenhuma'}</div>`;
             equipBody += `<div class="detail-row"><b>Armas:</b> ${cls.weapons.map(w => WEAPON_PT[w] || w).join(', ')}</div>`;
-            const langList = race.langs.map(l => {
-                if (l === '+1 à escolha' && sel.languages.length > 0) return sel.languages[0];
-                return l;
-            });
+            const langList = [];
+            const _pushLang = (l) => { if (l && l !== '+1 à escolha' && !langList.includes(l)) langList.push(l); };
+            race.langs.forEach(_pushLang);
+            [...(sel.languages || []), ...(sel.bgLanguages || [])].forEach(_pushLang);
+            if (race.langs.includes('+1 à escolha') && (!sel.languages || sel.languages.length === 0)) {
+                langList.push('+1 à escolha');
+            }
             equipBody += `<div class="detail-row"><b>Idiomas:</b> ${langList.join(', ')}</div>`;
             html += cSec('', 'Equipamento & Proficiências', '', equipBody);
             html += `</div>`; // close #summarySections
@@ -7934,7 +8024,7 @@ Busca rápida:
                 alignment: sel.alignment || '',
                 stat_assignment: sel.statAssignment,
                 stat_method: _statMethod || '',  /* anti-cheat 2026-06-25: servidor valida o multiset por método */
-                languages: sel.languages || [],
+                languages: [...new Set([...(sel.languages || []), ...(sel.bgLanguages || [])])],
                 variant_bonuses: sel.variantBonuses || [],
                 variant_skill: sel.variantSkill || '',
                 variant_feat: sel.variantFeat || '',

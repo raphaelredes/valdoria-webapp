@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-04T19:22:19Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T13:39:17Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22583,16 +22583,28 @@ function _simAttackAdvDetails(actor, target, skill) {
         }
     }
 
-    // Táticas de Matilha / Pack Tactics (PHB MM p. 341)
+    // Táticas de Matilha / Pack Tactics
     if (actor.packTactics && currentState && currentState.order) {
-        var alliesAlive = 0;
+        var isEnemyActor = (actor.t === 'e');
+        var alliesAdjToTarget = 0;
         for (var pti = 0; pti < currentState.order.length; pti++) {
             var pa = currentState.order[pti];
-            if (pa && pa !== actor && pa.alive && !pa.isDead && (pa.t === 'p' || pa.t === 'a')) {
-                alliesAlive++;
+            if (!pa || pa === actor || !pa.alive || pa.isDead || (pa.hp | 0) <= 0) continue;
+            var sameSide = isEnemyActor ? (pa.t === 'e') : (pa.t === 'p' || pa.t === 'a');
+            if (!sameSide) continue;
+            var paIncap = (pa.se || []).some(function (st) {
+                return st && (st.skipTurn || st.paralyzed || st.stunned || st.unconscious || st.petrified || st.incapacitated);
+            });
+            if (paIncap) continue;
+            if (pa.pos && target && target.pos && typeof hexDistance === 'function') {
+                if (hexDistance(pa.pos.col, pa.pos.row, target.pos.col, target.pos.row) <= 1) {
+                    alliesAdjToTarget++;
+                }
+            } else if (!target || !target.pos) {
+                alliesAdjToTarget++;
             }
         }
-        if (alliesAlive >= 1) advReasons.push('Táticas de Matilha (aliado consciente adjacente)');
+        if (alliesAdjToTarget >= 1) advReasons.push('Táticas de Matilha (aliado consciente adjacente ao alvo)');
     }
 
     // Exaustão Nível 3+ 
@@ -24502,16 +24514,29 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             });
         }
     }
-    // Floating Combat Text (FCT) — número sobe acima do card.
-    // 2026-06-07: dmgMeta.deferFct adia o FCT (a animação do dano sofrido) — usado
-    // quando uma reação (ex.: Repreensão Infernal) vai abrir um popup ANTES: o
-    // chamador dispara o FCT só depois que o jogador decide.
+    // Consumo de PV temporários antes do PV real + Concentração + FCT + HUD sync
+    var _concDmgTotal = damageApplied;
+    if (damageApplied > 0 && target.tempHp > 0) {
+        var absorbed = Math.min(target.tempHp, damageApplied);
+        target.tempHp -= absorbed;
+        damageApplied -= absorbed;
+        newHp = oldHp - damageApplied;
+        if (s && s.log) s.log.push(target.n + ' absorve ' + absorbed + ' via PV temporários (restam ' + target.tempHp + ').');
+        try {
+            var _thpUid = target.id || (target.t === 'p' ? 'player' : (target.t === 'e' ? 'enemy_' + (s && s.order ? s.order.indexOf(target) : '') : ''));
+            var _thpEl = _thpUid ? document.querySelector('[data-unit-id="' + _thpUid + '"]') : null;
+            if (_thpEl && typeof spawnSkillImpactLabel === 'function') {
+                spawnSkillImpactLabel(_thpEl, '🛡 -' + absorbed + ' PV TEMP', 'buff');
+            }
+        } catch (_eThp) {}
+    }
     var _concRes = (dmgMeta && dmgMeta.concRes) || target._lastConcRes || null;
-    if (!_concRes && damageApplied > 0 && !dmgMeta.skipConcentrationCheck) {
-        _concRes = simCheckConcentrationOnDamage(target, damageApplied);
+    if (!_concRes && _concDmgTotal > 0 && !dmgMeta.skipConcentrationCheck) {
+        _concRes = simCheckConcentrationOnDamage(target, _concDmgTotal);
         target._lastConcRes = _concRes;
     }
     if ((damageApplied > 0 || _isTargetImmune) && !dmgMeta.deferFct) {
+        var _dispHp = Math.max(0, newHp);
         _spawnFloatingDmgNumber(target, damageApplied, {
             crit: !!dmgMeta.deathFailCrit,
             dmgType: dmgMeta.dmgType || '',
@@ -24526,10 +24551,10 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             summonCasterCls: dmgMeta.summonCasterCls || null
         });
         if (damageApplied > 0 && typeof _spawnOverheadImpactHealthHUD === 'function') {
-            _spawnOverheadImpactHealthHUD(target, oldHp, newHp, damageApplied, dmgMeta);
+            _spawnOverheadImpactHealthHUD(target, oldHp, _dispHp, damageApplied, dmgMeta);
         }
         if (typeof _syncTokenHpBarDom === 'function') {
-            _syncTokenHpBarDom(target, newHp);
+            _syncTokenHpBarDom(target, _dispHp);
         }
     }
     // D&D 5e Salvaguardas (TR): feedback visual tático flutuante sobre o token no tabuleiro
@@ -24547,21 +24572,6 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
                 }
             }
         } catch (_eSvLbl) {}
-    }
-    // Consumo de PV temporários (Grito de Guerra / Armadura de Agathys / Vitalidade Falsa) antes do PV real 
-    if (damageApplied > 0 && target.tempHp > 0) {
-        var absorbed = Math.min(target.tempHp, damageApplied);
-        target.tempHp -= absorbed;
-        damageApplied -= absorbed;
-        newHp = oldHp - damageApplied;
-        if (s && s.log) s.log.push(target.n + ' absorve ' + absorbed + ' via PV temporários (restam ' + target.tempHp + ').');
-        try {
-            var _thpUid = target.id || (target.t === 'p' ? 'player' : (target.t === 'e' ? 'enemy_' + (s && s.order ? s.order.indexOf(target) : '') : ''));
-            var _thpEl = _thpUid ? document.querySelector('[data-unit-id="' + _thpUid + '"]') : null;
-            if (_thpEl && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(_thpEl, '🛡 -' + absorbed + ' PV TEMP', 'buff');
-            }
-        } catch (_eThp) {}
     }
     /* FASE 8 / Forma Selvagem: se a forma bestial cairia a 0, o Druida
        REVERTE e o EXCESSO de dano carrega pro PV normal ("excess damage carries over").
@@ -24587,7 +24597,12 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         } catch (_eWsRv) {}
         if (s && s.log) s.log.push(_wsIco + ' A forma de ' + _wsName + ' se desfez!'
             + (_wsExc > 0 ? ' (' + _wsExc + ' dano excedente)' : ''));
-        if ((target.hp | 0) > 0) { target.alive = true; clearDownedMeta(target); return; }
+        if ((target.hp | 0) > 0) {
+            target.alive = true;
+            clearDownedMeta(target);
+            if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, target.hp);
+            return;
+        }
         newHp = 0;  // reverteu mas o excesso derrubou o PV normal a 0 → segue p/ queda
     }
     /* D&D 5e MM p. 316: Vigor Zumbi (Undead Fortitude) — se dano reduzir o zumbi a 0 PV,
@@ -24663,13 +24678,14 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
                 if (_rrEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_rrEl, '💥 FÚRIA IMPLACÁVEL (1 PV)!', 'boss');
                 if (typeof playBuffVfxOnCell === 'function') playBuffVfxOnCell(_rrUid, 'fury', { durationMs: 2200 });
             } catch (_eRr) {}
+            if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, target.hp);
             return;
         } else if (s && s.log) {
             s.log.push('💥 ' + target.n + ' falha no TR de Fúria Implacável (TR CON ' + _rrTotal + ' vs CD ' + _rrDc + ').');
         }
     }
 
-    /* D&D 5e Sentinela Imorredouro (Paladino dos Anciões L15+) — ao cair a 0 PV, fica com 1 PV (1x/combate). */
+    /* Sentinela Imorredouro (Paladino dos Anciões L15+) — ao cair a 0 PV, fica com 1 PV (1x/combate). */
     var _isPalL15 = (target && (target.t === 'p' || target.t === 'a') && (target.cls === 'paladino' || target.classId === 'paladino') && ((target.lvl || target.level || 1) >= 15) && (target.subclassId === 'ancient' || target.subclass === 'ancient' || target.subclassId === 'anciaos'));
     if (newHp <= 0 && _isPalL15 && !target.undyingSentinelUsed && oldHp > 0) {
         target.undyingSentinelUsed = true;
@@ -24684,16 +24700,11 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             if (_usEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_usEl, '🌿 SENTINELA IMORREDOURO (1 PV)!', 'buff');
             if (typeof playBuffVfxOnCell === 'function') playBuffVfxOnCell(_usUid, 'bless', { durationMs: 2200 });
         } catch (_eUs) {}
+        if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, target.hp);
         return;
     }
     target.hp = newHp;
-    if (damageApplied > 0 && !_concRes && !dmgMeta.skipConcentrationCheck) {
-        _concRes = simCheckConcentrationOnDamage(target, damageApplied);
-        target._lastConcRes = _concRes;
-    }
-    /* 2026-06-07: aliado ESSENCIAL (ex.: Thorne no prólogo) NUNCA cai. Se o dano o
-       levaria a 0, ele cambaleia mas resiste a 1 PV — sem dying/testes de morte.
-       Garante que a história siga até a cidade (a vitória do jogador o reergue). */
+    /* 2026-06-07: aliado ESSENCIAL (ex.: Thorne no prólogo) NUNCA cai. */
     if (newHp <= 0 && target && target.essential && (target.t === 'p' || target.t === 'a')) {
         target.hp = 1;
         target.alive = true;
@@ -24703,6 +24714,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         target.deathSaves = { s: 0, f: 0 };
         clearDownedMeta(target);
         if (s && s.log) s.log.push('' + (target.n || 'O aliado') + ' cambaleia ao golpe — mas se recusa a cair. Resta de pé por pura teimosia (1 PV).');
+        if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, target.hp);
         return;
     }
     if (newHp > 0) {
@@ -25132,7 +25144,7 @@ function computeRewards(s) {
        (setup.victoryXpExact, já capado/recomputado no /complete). Sobrescreve a soma por
        inimigo (que é só o fallback LOCAL/file://) pra a tela mostrar EXATAMENTE o que o
        servidor concede no DB — fim da divergência tela-de-vitória x XP gravado. */
-    if (s.victoryXpExact != null && s.victoryXpExact >= 0) xp = s.victoryXpExact;
+    if (s.victoryXpExact != null && s.victoryXpExact > 0) xp = s.victoryXpExact;
     /* User sessão #69: XP cumulativo D&D 5e (PHB Tabela 1-2). Usa o XP REAL do DB
        (p.xp/p.xpNext/p.xpPrev em REMOTE); fallback pra tabela canônica por nível
        (LOCAL/sim). Antes era stub level*50 → vitória mostrava "136/150" sem sentido. */
@@ -25780,7 +25792,7 @@ function buildTurnQueue(s) {
             return st && (st.prone || st.id === 'prone' || String(st.n || '').toLowerCase() === 'caído');
         }));
         if (isProne) {
-            nodeInner += '<span class="tl-prone-icon" title="Caído no Chão (/ 292)">▾</span>';
+            nodeInner += '<span class="tl-prone-icon" title="Caído no Chão">▾</span>';
         }
 
         if (tempHpVal > 0) {
@@ -30777,7 +30789,9 @@ function refreshHexSurfacesLayerLive() {
 function simCheckFlanking(actor, target, order) {
     if (!actor || !target || !order || !Array.isArray(order)) return null;
     if (!actor.pos || !target.pos) return null;
-    if (actor.t === target.t) return null;
+    var actorSide = (actor.t === 'e') ? 'e' : 'party';
+    var targetSide = (target.t === 'e') ? 'e' : 'party';
+    if (actorSide === targetSide) return null;
 
     // Flanqueamento requer combate corpo a corpo (1 hex de distância)
     if (hexDistance(actor.pos.col, actor.pos.row, target.pos.col, target.pos.row) !== 1) return null;
@@ -30785,9 +30799,14 @@ function simCheckFlanking(actor, target, order) {
     for (var i = 0; i < order.length; i++) {
         var ally = order[i];
         if (!ally || ally === actor) continue;
-        if (ally.t !== actor.t) continue;
+        var allySide = (ally.t === 'e') ? 'e' : 'party';
+        if (allySide !== actorSide) continue;
         var isAlive = (ally.alive !== false) && !ally.isDead && (typeof ally.hp !== 'number' || ally.hp > 0);
         if (!isAlive || !ally.pos) continue;
+        var allyIncap = (ally.se || []).some(function (st) {
+            return st && (st.skipTurn || st.paralyzed || st.stunned || st.unconscious || st.petrified || st.incapacitated);
+        });
+        if (allyIncap) continue;
 
         // O aliado deve estar também adjacente ao mesmo alvo
         if (hexDistance(ally.pos.col, ally.pos.row, target.pos.col, target.pos.row) === 1) {
@@ -32269,10 +32288,11 @@ function buildBattlefield(s) {
     // Battlefield HUD Header / Distance helper & Undo Move (Triangle Strategy / Tactics Ogre QoL)
     if (isPlayerActiveTurn && playerUnit) {
         var isPlayerProne = (playerUnit.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); });
-        var standCostHexes = Math.floor((playerUnit.speed || 6) / 2);
-        var standCostM = formatHexDistanceMeters(standCostHexes);
-        var canStand = (playerUnit.movement_left || 0) >= standCostHexes;
-        var canUndoMove = !!(playerUnit._undo_move_checkpoint && !playerUnit.actionSpent && !playerUnit.bonusSpent && !_actionTaken);
+        var effStandSpeed = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(playerUnit) : (playerUnit.speed | 0);
+        var standCostHexes = effStandSpeed > 0 ? Math.max(1, Math.floor(effStandSpeed / 2)) : 0;
+        var standCostM = effStandSpeed > 0 ? formatHexDistanceMeters(standCostHexes) : '0m';
+        var canStand = effStandSpeed > 0 && (playerUnit.movement_left || 0) >= standCostHexes;
+        var canUndoMove = !!(playerUnit._undo_move_checkpoint && !playerUnit.actionSpent && !playerUnit.bonusActionSpent && !_actionTaken);
 
         if (isPlayerProne || canUndoMove) {
             html += '<div class="hex-turn-hud" aria-live="polite">';
@@ -35571,12 +35591,13 @@ function _updateActionSheetState(s) {
                 btnEl.removeAttribute('title');
             }
         } else if (actName === 'stand-up') {
-            var standCost = Math.floor((p.speed || 6) / 2);
-            var canStand = (p.movement_left || 0) >= standCost;
+            var effSpd = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(p) : (p.speed | 0);
+            var standCost = effSpd > 0 ? Math.max(1, Math.floor(effSpd / 2)) : 0;
+            var canStand = effSpd > 0 && (p.movement_left || 0) >= standCost;
             btnEl.classList.toggle('spent', !canStand);
             if (!canStand) {
                 btnEl.setAttribute('aria-disabled', 'true');
-                btnEl.setAttribute('title', 'Deslocamento insuficiente para se levantar');
+                btnEl.setAttribute('title', effSpd <= 0 ? 'Deslocamento reduzido a 0 — impossível se levantar' : 'Deslocamento insuficiente para se levantar');
             } else {
                 btnEl.removeAttribute('aria-disabled');
                 btnEl.removeAttribute('title');
@@ -37238,10 +37259,11 @@ function render(s) {
                     html += '<div class="sim-tactics-drawer">';
                     var isPlayerProneSheet = pCur && (pCur.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); });
                     if (isPlayerProneSheet) {
-                        var standCostHexesSheet = Math.floor((pCur.speed || 6) / 2);
-                        var standCostMSheet = formatHexDistanceMeters(standCostHexesSheet);
-                        var canStandSheet = (pCur.movement_left || 0) >= standCostHexesSheet;
-                        html += '<button type="button" class="action-btn action-btn--stand-up primary' + (canStandSheet ? '' : ' spent') + '" style="grid-column: 1 / -1;" data-act="stand-up"' + (canStandSheet ? '' : ' aria-disabled="true" title="Deslocamento insuficiente para se levantar"') + '><span class="action-btn-label">▲ Levantar-se (' + standCostMSheet + ')</span></button>';
+                        var effSpdSheet = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(pCur) : (pCur.speed | 0);
+                        var standCostHexesSheet = effSpdSheet > 0 ? Math.max(1, Math.floor(effSpdSheet / 2)) : 0;
+                        var standCostMSheet = effSpdSheet > 0 ? formatHexDistanceMeters(standCostHexesSheet) : '0m';
+                        var canStandSheet = effSpdSheet > 0 && (pCur.movement_left || 0) >= standCostHexesSheet;
+                        html += '<button type="button" class="action-btn action-btn--stand-up primary' + (canStandSheet ? '' : ' spent') + '" style="grid-column: 1 / -1;" data-act="stand-up"' + (canStandSheet ? '' : ' aria-disabled="true" title="' + (effSpdSheet <= 0 ? 'Deslocamento 0 — impossível se levantar' : 'Deslocamento insuficiente para se levantar') + '"') + '><span class="action-btn-label">▲ Levantar-se (' + standCostMSheet + ')</span></button>';
                     }
                     var isRogueCunningSheet = pCur && (((pCur.cls || '').toLowerCase() === 'ladino' && (pCur.lvl || 1) >= 2) || (pCur.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); }));
                     var cunningGlyph = isRogueCunningSheet
@@ -39681,7 +39703,13 @@ function __combatShowErrorOverlay(title, detailsHtml) {
 /* [PIVOT 2026-04-21] POST /api/combat2/complete — aplica resultado final ao
    Player DB (HP, MP, XP, gold, loot) + retorna URL de redirect. Engine LOCAL
    já computou tudo; server só persiste. */
+var __combatCompleting = false;
 async function __combatCompleteCanonical(result, origin) {
+    if (__combatCompleting) {
+        console.info('[C-REM:PIVOT-COMPLETE] duplicate click ignored');
+        return;
+    }
+    __combatCompleting = true;
     console.info('[C-REM:PIVOT-COMPLETE] enter result=' + result + ' origin=' + origin);
     var s = currentState || {};
     var p = (s.order && s.p_idx != null) ? s.order[s.p_idx] : null;
@@ -39690,20 +39718,27 @@ async function __combatCompleteCanonical(result, origin) {
         gold: (s.rewards.gold | 0),
         items: Array.isArray(s.rewards.items) ? s.rewards.items.slice(0, 10) : []
     } : null;
+    var alliesFinal = Array.isArray(s.order) ? s.order.filter(function (u) {
+        return u && u.t === 'a' && !u.isSummon && !u.essential;
+    }).map(function (u) {
+        return {
+            name: u.n || '',
+            hp: (u.hp | 0),
+            mhp: (u.mhp | 0),
+            mp: (u.res && u.res.value != null) ? (u.res.value | 0) : null,
+            maxMp: (u.res && u.res.max != null) ? (u.res.max | 0) : null,
+            isDead: !!u.isDead
+        };
+    }) : null;
     var payload = {
         result: result,
         origin: origin,
         player_hp_final: p ? (p.hp | 0) : null,
         player_mp_final: (p && p.res) ? (p.res.value | 0) : null,
-        /* 2026-04-27: persiste wetTurns restantes do combate de volta pra
-           exploração (D&D 5e DMG p.110). Player que entrou MOLHADO sai com
-           o turno-counter atualizado pelo tick de round (combat decrementa
-           1 por round em runNpcSegmentUntilPlayerTurn). */
         player_wet_turns_final: (p && typeof p.wetTurns === 'number') ? Math.max(0, p.wetTurns | 0) : 0,
-        /* BAGCMB-01 (auditoria 2026-06-27): bag FINAL do player → o servidor desconta
-           do inventário real o que foi gasto no combate (inclusive a poção usada no
-           GOLPE FINAL, que o checkpoint debounced perdia). Anti-cheat server-side:
-           só desconta itens da bag inicial, capado ao inventory.count. */
+        player_exhaustion_final: (p && typeof _simExhaustionLevel === 'function') ? _simExhaustionLevel(p) : 0,
+        wild_shape_uses_final: (p && p.wildShapeUses != null) ? Math.max(0, p.wildShapeUses | 0) : -1,
+        allies_final: alliesFinal,
         bag_final: (p && Array.isArray(p.bag))
             ? p.bag.map(function (b) { return { n: b.n, qty: (b.qty | 0) }; })
             : null,
@@ -39721,12 +39756,9 @@ async function __combatCompleteCanonical(result, origin) {
             body: JSON.stringify(payload)
         });
         if (!r.ok) {
+            __combatCompleting = false;
             console.error('[C-REM:PIVOT-COMPLETE] status=' + r.status);
-            /* 2026-05-13 BUGBOT FIX (PR #90): esconde loader antes do error
-               overlay pra player ver a mensagem em vez de ficar preso atras
-               do full-screen magic-circle. */
             if (window._vTransitionLoader) window._vTransitionLoader.hide();
-            /* X-6.5.45: msg amigavel; status fica no console.error pra agente IA. */
             __combatShowErrorOverlay(
                 'Algo deu errado',
                 'Tente novamente em poucos segundos.'
@@ -39735,8 +39767,8 @@ async function __combatCompleteCanonical(result, origin) {
         }
         var data = await r.json();
         if (!data || !data.url) {
+            __combatCompleting = false;
             console.error('[C-REM:PIVOT-COMPLETE] no_url_in_response');
-            /* 2026-05-13 BUGBOT FIX (PR #90): same as above */
             if (window._vTransitionLoader) window._vTransitionLoader.hide();
             __combatShowErrorOverlay(
                 'Algo deu errado',
@@ -39745,28 +39777,22 @@ async function __combatCompleteCanonical(result, origin) {
             return;
         }
         var targetUrl = data.url;
-        /* Preserva hash tgWebAppData se presente (Telegram SDK initData). */
         try {
             var curHash = location.hash || '';
             if (curHash.indexOf('tgWebApp') >= 0 && targetUrl.indexOf('#') < 0) {
                 targetUrl += curHash;
             }
         } catch (_eH) {}
-        /* 2026-05-13: adiciona ?nointro=1 ao URL retornado pelo servidor pra
-           que o destino (cidade/exploracao) boote direto no magic-circle. */
         try {
             var _tu = new URL(targetUrl, location.href);
             if (!_tu.searchParams.has('nointro')) _tu.searchParams.set('nointro', '1');
             targetUrl = _tu.toString();
-        } catch (_eU) { /* parsing falhou — usa data.url original */ }
+        } catch (_eU) {}
         console.info('[C-REM:PIVOT-COMPLETE] redirecting to ' + targetUrl.slice(0, 100));
         location.replace(targetUrl);
     } catch (e) {
-        /* X-6.5.45: e.message fica no console.error pra agente IA; UI clean. */
+        __combatCompleting = false;
         console.error('[C-REM:PIVOT-COMPLETE] exception', e && e.message);
-        /* 2026-05-13 BUGBOT FIX (PR #90): esconde loader antes do error
-           overlay pra player ver mensagem em vez de ficar preso atras do
-           full-screen magic-circle. */
         if (window._vTransitionLoader) window._vTransitionLoader.hide();
         __combatShowErrorOverlay(
             'Sem conexão',
@@ -40774,7 +40800,12 @@ function onBtnClick(ev) {
         _actionSheetOpen = false;
         var pSu = currentState.order[currentState.p_idx];
         if (!pSu) return;
-        var standCost = Math.floor((pSu.speed || 6) / 2);
+        var effSpdSu = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(pSu) : (pSu.speed | 0);
+        if (effSpdSu <= 0) {
+            if (typeof showToast === 'function') showToast('Deslocamento reduzido a 0 — impossível se levantar.');
+            return;
+        }
+        var standCost = Math.max(1, Math.floor(effSpdSu / 2));
         if ((pSu.movement_left || 0) < standCost) {
             if (typeof showToast === 'function') showToast('Deslocamento insuficiente para se levantar (' + formatHexDistanceMeters(standCost) + ' necessários).');
             return;
@@ -40792,7 +40823,7 @@ function onBtnClick(ev) {
             return;
         }
         var pUm = currentState.order[currentState.p_idx];
-        if (!pUm || !pUm._undo_move_checkpoint || pUm.actionSpent || pUm.bonusSpent || _actionTaken) return;
+        if (!pUm || !pUm._undo_move_checkpoint || pUm.actionSpent || pUm.bonusActionSpent || _actionTaken) return;
         var cp = pUm._undo_move_checkpoint;
         pUm.pos = { col: cp.col, row: cp.row };
         pUm.movement_left = cp.movement_left;
@@ -43220,7 +43251,7 @@ var WILD_SHAPE_FORMS_JS = {
         minLevel: 4, desc: 'Predador aquático com mordida esmagadora.',
         speedText: '6m, nadar 9m', senses: 'Percepção passiva 10',
         abilities: [
-            { name: 'Prender a Respiração', desc: 'Pode prender a respiração por até 15 minutos — emboscadas aquáticas perfeitas.' },
+            { name: 'Prender a Respiração', desc: 'Pode prender a respiração por longos momentos — emboscadas aquáticas perfeitas.' },
             { name: 'Mordida Agarradora', desc: 'A mordida agarra o alvo, prendendo-o até que se solte (Teste de Atletismo/Acrobacia).' }
         ],
         epicDesc: 'O Crocodilo é a paciência feita predador. Imóvel na superfície, explode num bote de presas que prendem a presa e a arrastam para o fundo — sem chance de fuga até que a forma se desfaça.',
@@ -44599,6 +44630,17 @@ async function attemptFlee() {
     if (!s || s.ph !== 'active') return;
     var p = s.order[s.p_idx];
     if (!p) return;
+    if (p.actionSpent) {
+        if (typeof showToast === 'function') showToast('Ação principal já gasta neste turno.');
+        return;
+    }
+    var effFleeSpd = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(p) : (p.speed | 0);
+    if (effFleeSpd <= 0) {
+        if (typeof showToast === 'function') showToast('Deslocamento reduzido a 0 — impossível fugir.');
+        return;
+    }
+    p.actionSpent = true;
+    _actionTaken = true;
     simLogPushTurnHeader(s, p);
     var dexMod = Math.floor((p.dex - 10) / 2);
     var DC = simFleeEscapeDc(s);
@@ -44656,10 +44698,17 @@ async function attemptFlee() {
     render(s);
     await showMessage('Falha na fuga', 'miss', 'Os inimigos aproveitam a abertura (ataques de oportunidade).');
 
-    /* Cada inimigo vivo faz 1 ataque de oportunidade (PHB: sair do alcance sem Desengajar). */
+    /* Cada inimigo consciente adjacente/no alcance faz 1 ataque de oportunidade. */
     for (var i = 0; i < s.order.length; i++) {
         var e = s.order[i];
-        if (e.t === 'e' && e.alive && p.hp > 0) {
+        if (!e || e.t !== 'e' || !e.alive || e.isDead || (e.hp | 0) <= 0) continue;
+        if (typeof _hasSkipTurnStatus === 'function' && _hasSkipTurnStatus(e)) continue;
+        if (e.pos && p.pos && typeof hexDistance === 'function') {
+            var eReachInfo = (typeof simGetAttackReach === 'function') ? simGetAttackReach(e, null) : { reach: 1, isRanged: false };
+            var oaMaxReach = eReachInfo.isRanged ? 1 : (eReachInfo.reach || 1);
+            if (hexDistance(e.pos.col, e.pos.row, p.pos.col, p.pos.row) > oaMaxReach) continue;
+        }
+        if (p.hp > 0) {
             await playTurn(i, s.p_idx, { oa: true });
             if (await checkEndWithPacing(s)) return;
         }
@@ -45157,7 +45206,15 @@ function showTargetConfirm(tgtIdx) {
             if (window.__COMBAT_MODE === 'remote') {
                 try {
                     await __combatRemoteAction({ type: 'move', col: bestHex.col, row: bestHex.row });
-                    confirmAndAttack(tgtIdx);
+                    var remDist = (p.pos && u.pos && typeof hexDistance === 'function') ? hexDistance(p.pos.col, p.pos.row, u.pos.col, u.pos.row) : 0;
+                    if (remDist <= reachMeta.reachHex) {
+                        confirmAndAttack(tgtIdx);
+                    } else {
+                        _pendingSkill = null;
+                        _selectingTarget = false;
+                        if (typeof showFloatingToast === 'function') showFloatingToast('Avançou ao máximo, mas o alvo ainda está fora de alcance.', 'info');
+                        render(currentState);
+                    }
                 } catch (err) {
                     console.error('[APPROACH-ATTACK] Falha ao aproximar:', err);
                 }
@@ -45165,6 +45222,15 @@ function showTargetConfirm(tgtIdx) {
                 if (typeof handlePlayerMoveTo === 'function') {
                     handlePlayerMoveTo(bestHex.col, bestHex.row).then(function () {
                         if (currentState && currentState.ph === 'active' && p.alive && p.hp > 0) {
+                            var newDist = (p.pos && u.pos && typeof hexDistance === 'function') ? hexDistance(p.pos.col, p.pos.row, u.pos.col, u.pos.row) : 0;
+                            var postCover = (typeof simComputeCover === 'function') ? simComputeCover(currentState, p, u) : { cover: 'none', blocksLoS: false };
+                            if (newDist > reachMeta.reachHex || (reachMeta.isRanged && (postCover.cover === 'total' || postCover.blocksLoS))) {
+                                _pendingSkill = null;
+                                _selectingTarget = false;
+                                if (typeof showFloatingToast === 'function') showFloatingToast('Avançou ao máximo, mas o alvo ainda está fora de alcance.', 'info');
+                                render(currentState);
+                                return;
+                            }
                             confirmAndAttack(tgtIdx);
                         }
                     });
@@ -54064,18 +54130,25 @@ function _allyPickHealTarget(s, self) {
     return best;
 }
 
+function _simEffectiveSpeed(u) {
+    if (!u) return 0;
+    var base = (u.speed != null) ? (u.speed | 0) : 6;
+    if (base <= 0) return 0;
+    var zeroCond = (u.se || []).some(function (st) {
+        return st && (st.speedZero || st.grappled || st.restrained || st.paralyzed || st.petrified || st.stunned || st.unconscious || st.id === 'grappled' || st.id === 'restrained');
+    });
+    if (zeroCond) return 0;
+    var exLv = (typeof _simExhaustionLevel === 'function') ? _simExhaustionLevel(u) : 0;
+    if (exLv >= 5) return 0;
+    if (exLv >= 2) return Math.max(1, Math.floor(base / 2));
+    return base;
+}
+
 function _hasSkipTurnStatus(unit) {
     if (!unit || !unit.se) return false;
-    var hasSkip = unit.se.some(function (st) {
+    return unit.se.some(function (st) {
         return st && st.skipTurn && (st.turnsLeft == null || st.turnsLeft > 0);
     });
-    if (hasSkip) return true;
-    /* V1.7 Sprint-10 (2026-04-21 closeout) — Exhaustion nv 5+:
-       velocidade 0 → perde o turno (arena sem grid). */
-    if (typeof _simExhaustionLevel === 'function' && _simExhaustionLevel(unit) >= 5) {
-        return true;
-    }
-    return false;
 }
 
 /* Larian / Baldur's Gate 3 Style: Banner e avanço determinístico de rodada */
@@ -54109,7 +54182,7 @@ function simAdvanceToRound(s) {
     if (s.order && s.order.length) {
         s.order.forEach(function (_u) {
             if (_u) {
-                _u.movement_left = _u.speed || 6;
+                _u.movement_left = _simEffectiveSpeed(_u);
                 if (_u.wetTurns > 0) {
                     _u.wetTurns -= 1;
                     if (_u.wetTurns === 0 && s.log) {
@@ -54649,11 +54722,11 @@ async function runNpcSegmentUntilPlayerTurn() {
         }
         s.active_idx = nxt;
         if (s.order && s.order[nxt]) {
-            s.order[nxt].movement_left = s.order[nxt].speed || 6;
+            s.order[nxt].movement_left = _simEffectiveSpeed(s.order[nxt]);
         }
     }
     if (s.order && s.order[s.p_idx]) {
-        s.order[s.p_idx].movement_left = s.order[s.p_idx].speed || 6;
+        s.order[s.p_idx].movement_left = _simEffectiveSpeed(s.order[s.p_idx]);
     }
     tickBuffsAfterNpcPhase(s);
     render(s);
@@ -54788,7 +54861,7 @@ async function runNpcsUntilPlayer(opts) {
         } catch (_) {}
         s.active_idx = s.p_idx;
         if (s.order && s.order[s.p_idx]) {
-            s.order[s.p_idx].movement_left = s.order[s.p_idx].speed || 6;
+            s.order[s.p_idx].movement_left = _simEffectiveSpeed(s.order[s.p_idx]);
         }
     } finally {
         /* Volta ao turno do jogador: animações 3D de todos de novo até ele optar por pular só os outros na próxima sequência. */

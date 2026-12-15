@@ -87,12 +87,10 @@ var SERVICE_DIALOGUES_TEMPLE = {
     choices: [
       // task #64 (2026-05-20) — backend_cb canonical: temple_services.py:46 "temple_pay_<service>"
       // task #84 (2026-05-20): resultText específico por serviço — cohesão.
-      { id: 'h_cure',  label: 'Cura de Ferimentos · 1º círculo · 30V · 1d8+3', cb: 'heal-confirm', backend_cb: 'temple_pay_heal',
+      { id: 'h_cure',  label: 'Cura de Ferimentos · 30V · 1d8+3 PV', cb: 'heal-confirm',
+        backend_cb: 'temple_pay_heal', backend_intent: 'service.temple_service', backend_payload: { service: 'heal' },
         resultNarration: 'Irmã Elara coloca as mãos sobre seus ferimentos. Uma luz dourada e morna pulsa de suas palmas.',
-        resultText: '"Os Quatro escutam." <i>(murmura prece de cura)</i> <b>+1d8+3 HP recuperado.</b> "Que o sangue circule e a carne se feche, em nome da Mãe-Auroral."' },
-      { id: 'h_mass',  label: 'Cura em Massa · 5º círculo · 80V · 3d8+4 (6 alvos)', cb: 'heal-confirm', backend_cb: 'temple_pay_mass_cure',
-        resultNarration: 'Irmã Elara ergue ambas as mãos. Uma onda dourada se expande do altar — atinge todos os feridos ao alcance.',
-        resultText: '"Magia de quinto círculo, dom dos Quatro." <i>(voz firme em ritual)</i> <b>+3d8+4 HP em até 6 alvos.</b> "Sejam todos restaurados — corpo, espírito, e o juramento que os trouxe aqui."' },
+        resultText: '"Os Quatro escutam." <i>(murmura prece de cura)</i> "Que o sangue circule e a carne se feche, em nome da Mãe-Auroral."' },
       { id: 'h_pray',  label: 'Tentar prece pessoal · Religião CD 14', check: { skill: 'religion', dc: 14 },
         resultNarration: 'Você se ajoelha diante do altar. As velas oscilam — e por um instante a luz dos vitrais pousa sobre seus ombros como um manto.',
         resultText: '"Os Quatro ouviram." <i>(Elara inclina a cabeça, sem surpresa)</i> "Eles não respondem em palavras — respondem em caminhos. Mantenha os olhos abertos na próxima encruzilhada, irmão."',
@@ -110,9 +108,10 @@ var SERVICE_DIALOGUES_TEMPLE = {
       { type: 'speech', speaker: 'Padre Brevon', text: 'Veneno é traição da natureza — o corpo se torna inimigo de si mesmo. <i>(traça o sinal sagrado em sua testa)</i> Purificação Menor, magia de segundo círculo, quarenta Valdoritas. Em cinco minutos, o veneno se torna mais leve que a fumaça.' }
     ],
     choices: [
-      { id: 'p_pay',   label: 'Pagar 40V — purificar veneno', cb: 'cure_poison-confirm', backend_cb: 'temple_pay_cure_poison',
+      { id: 'p_pay',   label: 'Pagar 40V — purificar veneno', cb: 'cure_poison-confirm',
+        backend_cb: 'temple_pay_cure_poison', backend_intent: 'service.temple_service', backend_payload: { service: 'cure_poison' },
         resultNarration: 'Padre Brevon ergue o braseiro acima de sua cabeça. A fumaça branca encurva-se ao redor — atraída pelo veneno em seu sangue.',
-        resultText: '"Veneno purificado, em nome do Pai-da-Aurora." <i>(traça o sinal sagrado em sua testa)</i> <b>Condição Envenenado removida.</b> "Vá com cuidado — a próxima dose vai exigir mais que prata."' },
+        resultText: '"Veneno purificado, em nome do Pai-da-Aurora." <i>(traça o sinal sagrado em sua testa)</i> "Vá com cuidado — a próxima dose vai exigir mais que prata."' },
       { id: 'p_persuade', label: '"Há quem pague isso?" · Persuasão CD 15', check: { skill: 'persuasion', dc: 15 },
         resultNarration: 'Padre Brevon corre os olhos pelo salão vazio — e a postura solene cede um dedo.',
         resultText: '"Entre nós, irmão? <i>(meia voz)</i> Os nobres pagam o dobro da tabela para furar a fila das bênçãos. É desse ouro que sai o pão de quem não paga nada. Os Quatro perdoam a aritmética."',
@@ -134,12 +133,10 @@ var SERVICE_DIALOGUES_TEMPLE = {
       { type: 'speech', speaker: 'Acólito Theron', text: 'B-bênção da Clareza, irmão! <i>(consulta um pergaminho dobrado, depois enrola apressado)</i> A Irmã Elara me ensinou ontem. Magia de primeiro círculo, concentração, vinte e cinco Valdoritas. Adiciona um dado de quatro aos seus ataques e às suas salvaguardas, por um minuto.' }
     ],
     choices: [
-      { id: 'b_pay',   label: 'Pagar 25V — Bênção (+1d4 atq/salvaguarda 1min)', cb: 'bless-confirm', backend_cb: 'temple_pay_bless', renownDelta: 1,
+      { id: 'b_pay',   label: 'Pagar 25V — Bênção (+1d4 atq/salvaguarda)', cb: 'bless-confirm',
+        backend_cb: 'temple_pay_bless', backend_intent: 'service.temple_service', backend_payload: { service: 'bless' }, renownDelta: 1,
         resultNarration: 'Theron sussurra a prece três vezes — uma pra cada Quatro menos o Silencioso. Uma luz pálida pousa sobre seus ombros.',
-        resultText: '"P-pronto! <i>(suspira aliviado)</i> Pela primeira vez deu certo!" <b>+1d4 em ataques e salvaguardas por 1 minuto (até 3 rolagens).</b>' },
-      { id: 'b_guide', label: 'Orientação · 5V · +1d4 perícia única', cb: 'bless-confirm', backend_cb: 'temple_pay_guidance', renownDelta: 1,
-        resultNarration: 'Theron passa o polegar úmido sobre sua testa, deixando um sinal que reluz brevemente.',
-        resultText: '"O-orientação, irmão. <i>(pisca esperançoso)</i> Funciona uma vez só, depois passa. Mas funciona bem!" <b>+1d4 na próxima perícia que tentar.</b>' },
+        resultText: '"P-pronto! <i>(suspira aliviado)</i> Pela primeira vez deu certo!"' },
       { id: 'b_persuade', label: '"Bênção a um fiel?" · Persuasão CD 13', check: { skill: 'persuasion', dc: 13 },
         resultNarration: 'Theron olha por cima do ombro duas vezes antes de molhar o polegar no óleo sagrado.',
         resultText: '"S-só desta vez, tá? <i>(traça o sinal rápido na sua testa)</i> Se o Padre perguntar, foi treino. Os Quatro não cobram de quem chega de mãos vazias... mas eu levo bronca."',
@@ -161,9 +158,10 @@ var SERVICE_DIALOGUES_TEMPLE = {
       { type: 'speech', speaker: 'Sacerdotisa Miriel', text: 'Maldição é parasita de alma. <i>(traça runas no ar com o indicador)</i> Remover Maldição, terceiro círculo, noventa Valdoritas. Vai doer mais que o corte que a recebeu — mas em dez minutos você estará livre.' }
     ],
     choices: [
-      { id: 'rc_pay', label: 'Pagar 90V — Remover Maldição', cb: 'remove_curse-confirm', backend_cb: 'temple_pay_remove_curse', renownDelta: 2,
+      { id: 'rc_pay', label: 'Pagar 90V — Remover Maldição', cb: 'remove_curse-confirm',
+        backend_cb: 'temple_pay_remove_curse', backend_intent: 'service.temple_service', backend_payload: { service: 'remove_curse' }, renownDelta: 2,
         resultNarration: 'Miriel sela a câmara com runas douradas no chão. Sua pele formiga — depois queima. As runas pulsam em sincronia com seu coração.',
-        resultText: '"Quem amaldiçoou você foi habilidoso, mas todo nó pode ser desfeito." <i>(traça o último símbolo)</i> <b>Maldição removida.</b> "Cuide para não cruzar com quem marcou você — segunda vez a magia custa o dobro."' },
+        resultText: '"Quem amaldiçoou você foi habilidoso, mas todo nó pode ser desfeito." <i>(traça o último símbolo)</i> "Cuide para não cruzar com quem marcou você — segunda vez a magia custa o dobro."' },
       { id: 'rc_arcana', label: '"Que tipo de maldição?" · Arcana CD 15', check: { skill: 'arcana', dc: 15 },
         resultNarration: 'Os termos arcanos saem precisos da sua boca — e o olhar de Miriel muda de sacerdotisa para colega de ofício.',
         resultText: '"Você estudou as artes. <i>(baixa a voz)</i> As piores que cruzam estas portas são as de vínculo — agarram-se a um objeto querido e bebem do dono devagar. Se um dia seus pertences pesarem mais que o costume, não espere para me procurar."',
@@ -185,9 +183,10 @@ var SERVICE_DIALOGUES_TEMPLE = {
       { type: 'speech', speaker: 'Sumo-Sacerdote Varek', text: 'Restauração Maior é magia de quinto círculo. <i>(ergue o cetro contra a luz dos vitrais)</i> Quatrocentas e cinquenta Valdoritas. Remove uma condição: exaustão, petrificação, maldição, encantamento, ou redução de atributo. Os Quatro não devolvem o que jamais foi tirado — apenas restauram o que ainda pode ser.' }
     ],
     choices: [
-      { id: 'gr_pay', label: 'Pagar 450V — Restauração Maior', cb: 'greater_restoration-confirm', backend_cb: 'temple_pay_greater_restoration', renownDelta: 3,
+      { id: 'gr_pay', label: 'Pagar 450V — Restauração Maior', cb: 'greater_restoration-confirm',
+        backend_cb: 'temple_pay_greater_restoration', backend_intent: 'service.temple_service', backend_payload: { service: 'greater_restoration' }, renownDelta: 3,
         resultNarration: 'Varek ergue o cetro de prata e ônix ao alto. Os vitrais de cima da câmara reagem — luz colorida pousa sobre você como manto de seda.',
-        resultText: '"Os Quatro restauram o que ainda pode ser." <i>(toca sua fronte com o cetro)</i> <b>Uma condição removida: exaustão, petrificação, maldição, encantamento, ou redução de atributo.</b> "Vá com cautela — magia desta ordem deixa marcas no espírito."' },
+        resultText: '"Os Quatro restauram o que ainda pode ser." <i>(toca sua fronte com o cetro)</i> "Vá com cautela — magia desta ordem deixa marcas no espírito."' },
       { id: 'back_brevon', label: '↩ "Voltar a falar com o Padre Brevon."', cb: 'return_venue_root' },
       { id: 'back',   label: '"Vou ponderar."', cb: 'close' }
     ]
@@ -204,9 +203,11 @@ var SERVICE_DIALOGUES_TEMPLE = {
       { type: 'speech', speaker: 'Oráculo Orenthia', text: 'Reviver os caídos é privilégio dos Quatro, não direito dos vivos. <i>(toca sua testa com dedos gélidos)</i> Mil Valdoritas. O corpo deve estar diante de mim, e a alma ainda não dispersa. O caído retorna com penalidade de menos quatro em todas as rolagens por quatro descansos longos — o preço de cruzar a porta duas vezes.' }
     ],
     choices: [
-      { id: 'rd_pay', label: 'Pagar 1000V — Reviver os Mortos', cb: 'raise_dead-confirm', backend_cb: 'temple_pay_raise_dead', renownDelta: 5,
-        resultNarration: 'Orenthia se posiciona sobre o corpo. As velas negras dobram a intensidade — então, súbito, todas se apagam ao mesmo tempo. Silêncio absoluto. Por meio segundo eterno.',
-        resultText: '"Volte, irmão. <i>(voz dupla — a dela e algo mais)</i> O caminho ainda não terminou para você." <b>Personagem revive com 1 HP. Penalidade: -4 em todas as rolagens por 4 descansos longos.</b> "Não fale do que viu lá. Os Quatro ouvem o que se diz."' },
+      { id: 'rd_pay', label: 'Reviver Aliado Caído · 1000V', cb: function() {
+          try { if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close(); } catch(_e) {}
+          if (typeof window._openTempleRaiseDeadRemote === 'function') { window._openTempleRaiseDeadRemote(); }
+          else if (typeof window.vCity === 'object' && typeof window.vCity.act === 'function') { window.vCity.act('temple_dialogue_raise_dead'); }
+        } },
       { id: 'rd_insight', label: '"Ela voltará... a mesma?" · Intuição CD 16', check: { skill: 'insight', dc: 16 },
         resultNarration: 'Orenthia não responde de imediato. Os dedos dela apertam o medalhão — e é o gesto, não a voz, que entrega a verdade a você.',
         resultText: '"Voltam inteiros de corpo. <i>(longa pausa)</i> Mas todos trazem um silêncio novo. Alguns o perdem em semanas; outros o carregam até a segunda morte. Quem você ama saberá reencontrá-lo — dê tempo a essa alma."',
@@ -224,12 +225,7 @@ var SERVICE_DIALOGUES_TEMPLE = {
       { type: 'speech', speaker: 'Padre Brevon', text: 'Os Quatro já sabem, irmão. <i>(suspira longo)</i> Sempre souberam. A confissão não é para eles, é para você. Você vai carregar trinta dias de bênção — a alma mais leve deixa o seu corpo mais ágil. Vantagem em salvaguardas de Sabedoria. Três Valdoritas como oferta — ou dez, e o Santuário se lembrará de você. Vá em paz.' }
     ],
     choices: [
-      { id: 'c_pay',    label: 'Pagar 3V — Confissão (bênção 30 dias)', cb: 'confess-confirm', backend_cb: 'temple_pay_confess_humble', renownDelta: 1,
-        resultNarration: 'Padre Brevon abençoa três velas — uma para cada Quatro presente. Depois sopra a primeira para liberar sua alma.',
-        resultText: '"Vá em paz, irmão." <i>(traça o sinal sobre sua testa)</i> <b>Vantagem em salvaguardas de Sabedoria por 30 dias.</b> "Volte sempre que precisar — a porta do confessionário não se fecha para ninguém."' },
-      { id: 'c_donate', label: 'Pagar 10V — Confissão + reputação', cb: 'confess-confirm', backend_cb: 'temple_pay_confess_devout', renownDelta: 3,
-        resultNarration: 'Padre Brevon abre o cofrinho do Santuário e deposita as moedas com gesto cuidadoso. Depois abençoa você com prece dobrada.',
-        resultText: '"Sua oferta é lembrada, e sua alma, igual." <i>(faz o sinal duas vezes)</i> <b>Vantagem em salvaguardas de Sabedoria por 30 dias + reconhecimento entre os clérigos. +3 Renome do Templo.</b> "O Sumo-Sacerdote saberá seu nome."' },
+      { id: 'c_pray', label: '◆ Ajoelhar-se em silêncio e rezar pelos caídos', cb: 'opinion-pious', renownDelta: 1 },
       { id: 'back_brevon', label: '↩ "Voltar aos outros serviços do Santuário."', cb: 'return_venue_root' },
       { id: 'back',     label: '"Outra hora."', cb: 'close' }
     ]
@@ -238,23 +234,18 @@ var SERVICE_DIALOGUES_TEMPLE = {
   donate: {
     npc: {
       name: 'Acólito Theron',
-      desc: 'Iniciado · responsável por receber oferendas hoje',
+      desc: 'Iniciado · responsável pelas velas votivas hoje',
       portrait: '../shared/img/npcs/acolito-theron.webp'
     },
     script: [
-      { type: 'narration', text: 'Theron quase pula de empolgação quando você abre a bolsa. Ele segura um cesto de oferendas com as duas mãos, equilibrando-se pra que as moedas caiam direito. Os olhos brilham. Atrás dele, Irmã Elara sorri discretamente — é a primeira doação grande que Theron recebe sozinho.' },
-      { type: 'speech', speaker: 'Acólito Theron', text: 'D-doações vão pra alimentar os pobres do bairro e manter as velas acesas, irmão! <i>(tenta soar profissional, mas a voz trai a empolgação)</i> E sobe sua reputação com o Santuário! A Irmã Elara me ensinou — quanto mais você doa, mais os Quatro lembram do seu nome.' }
+      { type: 'narration', text: 'Theron segura o cesto de velas e pedidos votivos, tentando parecer mais solene do que sua juventude permite. Atrás dele, Irmã Elara sorri discretamente.' },
+      { type: 'speech', speaker: 'Acólito Theron', text: 'Os Quatro valorizam cada gesto sincero, irmão! Se desejar oferecer trabalho voluntário ao Santuário, fale com o Padre Brevon na sala de serviços.' }
     ],
     choices: [
-      { id: 'd_5',    label: 'Doar 5V — oferta humilde', cb: 'donate-confirm', backend_cb: 'temple_pay_donate_5', renownDelta: 1,
-        resultNarration: 'Theron coloca as cinco moedas no cesto e dá um sorriso emocionado para você. Irmã Elara observa de longe, satisfeita.',
-        resultText: '"Os pobres do bairro vão ter pão essa semana, irmão!" <i>(curva-se desajeitado)</i> <b>+1 Renome do Templo.</b> "Os Quatro lembrarão."' },
-      { id: 'd_25',   label: 'Doar 25V — oferta digna', cb: 'donate-confirm', backend_cb: 'temple_pay_donate_25', renownDelta: 2,
-        resultNarration: 'Theron quase deixa o cesto cair quando as vinte e cinco moedas tilintam dentro. Irmã Elara aproxima-se, sorrindo discreta.',
-        resultText: '"V-Vinte e cinco! <i>(emocionado)</i> Vai pagar o ferreiro de manter o sino da Capela em ordem por um ano!" <b>+2 Renome do Templo.</b>' },
-      { id: 'd_100',  label: 'Doar 100V — oferta generosa', cb: 'donate-confirm', backend_cb: 'temple_pay_donate_100', renownDelta: 5,
-        resultNarration: 'Irmã Elara intervém pessoalmente — toca o braço de Theron com gentileza e assume o cesto. As cem Valdoritas brilham como rio de prata.',
-        resultText: '"Cem Valdoritas. <i>(sorri com gratidão profunda)</i> Você honra o Santuário. Os Quatro hão de lembrar — e o Sumo-Sacerdote, também." <b>+5 Renome do Templo. Acesso a serviços de tier superior desbloqueado.</b>' },
+      { id: 'd_work', label: '◆ "Quero servir como voluntário no Templo."', cb: function() {
+          try { if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close(); } catch(_e) {}
+          if (typeof window.vCity === 'object' && typeof window.vCity.act === 'function') window.vCity.act('temple_dt_menu');
+        } },
       { id: 'back_brevon', label: '↩ "Voltar a falar com o Padre Brevon."', cb: 'return_venue_root' },
       { id: 'back',   label: '"Outra hora."', cb: 'close' }
     ]
