@@ -29,8 +29,8 @@
         var scale = 1;
         var tx = 0;
         var ty = 0;
-        var MIN = 0.40;
-        var MAX = 2.45;
+        var MIN = 0.14;
+        var MAX = 2.6;
         /* Threshold gordo pra touch (dedo wobbla no toque). Mouse usa o antigo. */
         var PAN_THRESH = 10;
         var TOUCH_PAN_THRESH = 24;

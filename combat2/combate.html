@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T13:39:17Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T17:36:46Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -17671,6 +17671,8 @@ window.__onIntroTap = function() {
     document.write('<script src="' + BASE + '/shared/clock-skew-guard.js?v=' + v + '"><\/script>');
     /* Pan/zoom: cópia local (shared/) — setPointerCapture tardio para não roubar click das .cell */
     document.write('<script src="./shared/combat-battlefield-pan-zoom.js?v=' + v + '"><\/script>');
+    /* Renderizador tático 3D Three.js instanciado (fallback automático para 2D caso WebGL indisponível) */
+    document.write('<script src="./shared/combat2-3d-renderer.js?v=' + v + '"><\/script>');
     /* DADOS canônicos extraídos (2026-04-25): BESTIARY, CHAR_NAMES, CHAR_CLASSES, CHAR_RACES.
        Single source of truth compartilhado com combate-setup-frontend-testes.html.
        MUST load BEFORE the main script block (uses these globals). */
@@ -26067,12 +26069,18 @@ function hexDistanceMeters(c1, r1, c2, r2) {
 function clearTacticalAimVector() {
     var layer = document.getElementById('hexAimingVectorLayer');
     if (layer) layer.innerHTML = '';
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.Combat2Scene3D.setAimPreview) {
+        window.Combat2Scene3D.setAimPreview(null);
+    }
     clearTacticalAoePreview();
 }
 
 function clearTacticalAoePreview() {
     var layer = document.getElementById('hexAoeVisualLayer');
     if (layer) layer.innerHTML = '';
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.Combat2Scene3D.setAoePreview) {
+        window.Combat2Scene3D.setAoePreview(null);
+    }
     var highlighted = document.querySelectorAll('.token--aoe-targeted');
     for (var i = 0; i < highlighted.length; i++) {
         highlighted[i].classList.remove('token--aoe-targeted');
@@ -26388,6 +26396,17 @@ function drawTacticalAoePreview(centerCol, centerRow, skill) {
 
     layer.innerHTML = svgParts.join('');
 
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
+        window.Combat2Scene3D.setAoePreview({
+            center: { col: centerCol, row: centerRow },
+            origin: casterPos,
+            shape: aoeShape,
+            radiusHex: radiusHex,
+            color: polyStroke,
+            affectedHexes: geo.affectedHexes
+        });
+    }
+
     var saveObj = skill.save || (skill.saveDc ? { dc: skill.saveDc, ability: skill.saveAbility } : null);
     var saveStr = '';
     if (saveObj) {
@@ -26455,10 +26474,23 @@ function spawnHexAoeExecutionBurst(actor, target, skill) {
         }
         svgParts.push('</g>');
         layer.innerHTML = svgParts.join('');
+        if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
+            window.Combat2Scene3D.setAoePreview({
+                center: { col: target.pos.col, row: target.pos.row },
+                origin: geo.casterPos,
+                shape: geo.aoeShape,
+                radiusHex: geo.radiusHex,
+                color: geo.polyStroke,
+                affectedHexes: geo.affectedHexes
+            });
+        }
         setTimeout(function () {
             var lyr = document.getElementById('hexAoeVisualLayer');
             if (lyr && lyr.querySelector('.hex-aoe-exec-burst')) {
                 lyr.innerHTML = '';
+            }
+            if (typeof window !== 'undefined' && window.Combat2Scene3D && window.Combat2Scene3D.setAoePreview) {
+                window.Combat2Scene3D.setAoePreview(null);
             }
         }, 950);
     }
@@ -26991,6 +27023,12 @@ function showBfTacticalPreviewBar(config) {
 function clearMovementTrailPreview() {
     var layer = document.getElementById('hexMovementTrailLayer');
     if (layer) layer.innerHTML = '';
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.Combat2Scene3D.setMovementPathPreview) {
+        window.Combat2Scene3D.setMovementPathPreview(null);
+        if (window.isCombat3DActive && window.isCombat3DActive() && typeof mountOrSyncCombat2Scene3D === 'function' && currentState) {
+            mountOrSyncCombat2Scene3D(currentState);
+        }
+    }
     document.querySelectorAll('.hex-tile--preview-dest').forEach(function (el) {
         el.classList.remove('hex-tile--preview-dest');
     });
@@ -27182,6 +27220,14 @@ function drawMovementPathPreview(fromCol, fromRow, toCol, toRow, options) {
     });
     var destTileEl = document.querySelector('.hex-tile[data-col="' + dest.col + '"][data-row="' + dest.row + '"]');
     if (destTileEl) destTileEl.classList.add('hex-tile--preview-dest');
+
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
+        var aoo3d = provokedAoOList.map(function (it) { return { col: it.stepCol, row: it.stepRow }; });
+        window.Combat2Scene3D.setMovementPathPreview(line, aoo3d);
+        if (typeof mountOrSyncCombat2Scene3D === 'function') {
+            mountOrSyncCombat2Scene3D(currentState);
+        }
+    }
 
     // Popula o HUD tático ancorado (#bfTacticalPreviewBar) com todos os detalhes sem poluir o mapa
     if (options.showBar !== false) {
@@ -27552,6 +27598,20 @@ function drawTacticalAimVector(fromCol, fromRow, toCol, toRow, options) {
 
     layer.innerHTML = svgHtml;
 
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
+        window.Combat2Scene3D.setAimPreview({
+            from: { col: fromCol, row: fromRow },
+            to: { col: toCol, row: toRow },
+            blocked: !!(isTotalCover || isOutOfReach),
+            advantage: !!(advState === 'advantage' || canFlank),
+            disadvantage: !!(advState === 'disadvantage'),
+            blocker: (coverEval && coverEval.cover !== 'none' && coverEval.blockerCol != null && coverEval.blockerRow != null)
+                ? { col: coverEval.blockerCol, row: coverEval.blockerRow } : null,
+            flankPartner: (canFlank && flankingInfo && flankingInfo.partner && flankingInfo.partner.pos)
+                ? { col: flankingInfo.partner.pos.col, row: flankingInfo.partner.pos.row } : null
+        });
+    }
+
     // Se a ação ou magia selecionada tiver área de efeito (Esfera, Cone, Linha ou Cubo D&D 5e), projeta a geometria
     var curSkill = options.skill || _pendingSkill;
     var curSkNameLow = curSkill ? String(curSkill.n || '').toLowerCase() : '';
@@ -27698,6 +27758,9 @@ function previewTacticalTargetOnBoard(targetIdx) {
         isShove: isShove,
         skill: _pendingSkill
     }) || {};
+    if (typeof window !== 'undefined' && window.isCombat3DActive && window.isCombat3DActive() && typeof mountOrSyncCombat2Scene3D === 'function') {
+        mountOrSyncCombat2Scene3D(currentState);
+    }
 
     var actLabel = isShove
         ? '💨 Empurrar'
@@ -29180,6 +29243,12 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
                 try {
                     window.bfCameraFocusCoord(stepCoord.col, stepCoord.row, null, Math.round(stepMs * 0.95));
                 } catch (_) {}
+            }
+
+            // Animacao sincronizada no tabuleiro 3D
+            var _uid3dStep = tokenEl && tokenEl.getAttribute ? (tokenEl.getAttribute('data-unit-id') || tokenEl.getAttribute('data-unit-id-2d')) : null;
+            if (_uid3dStep && typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
+                window.Combat2Scene3D.animateStep(_uid3dStep, stepCoord.col, stepCoord.row, stepMs);
             }
 
             // Som de passo / caminhada
@@ -30774,11 +30843,15 @@ function buildHexSurfacesLayerSvg(s, partyVisionMap) {
  */
 function refreshHexSurfacesLayerLive() {
     var layer = document.getElementById('hexSurfacesLayer');
-    if (!layer || !currentState) return;
-    var pvm = (typeof _simLastPartyVisionMap !== 'undefined') ? _simLastPartyVisionMap : null;
-    var fullSvg = buildHexSurfacesLayerSvg(currentState, pvm);
-    var m = fullSvg.match(/<g id="hexSurfacesLayer"[^>]*>([\s\S]*)<\/g>/);
-    layer.innerHTML = m ? m[1] : '';
+    if (layer && currentState) {
+        var pvm = (typeof _simLastPartyVisionMap !== 'undefined') ? _simLastPartyVisionMap : null;
+        var fullSvg = buildHexSurfacesLayerSvg(currentState, pvm);
+        var m = fullSvg.match(/<g id="hexSurfacesLayer"[^>]*>([\s\S]*)<\/g>/);
+        layer.innerHTML = m ? m[1] : '';
+    }
+    if (typeof window !== 'undefined' && window.isCombat3DActive && window.isCombat3DActive() && typeof mountOrSyncCombat2Scene3D === 'function' && currentState) {
+        mountOrSyncCombat2Scene3D(currentState);
+    }
 }
 
 /**
@@ -31785,6 +31858,222 @@ function buildHexDifficultTerrain25DSvg(cx, cy, dtTile, curBiome, isDim) {
     return svg;
 }
 
+function isCombat3DActive() {
+    if (typeof window === 'undefined' || !window.Combat2Scene3D || !window.Combat2Scene3D.isAvailable()) return false;
+    if (typeof window.__bfUse3D === 'boolean') return window.__bfUse3D;
+    try {
+        var saved = localStorage.getItem('valdoria_bf_3d');
+        window.__bfUse3D = (saved !== '0');
+    } catch (_eL3) {
+        window.__bfUse3D = true;
+    }
+    return !!window.__bfUse3D;
+}
+
+function _extractUnitPortraitFor3D(u, utype) {
+    var url = '';
+    var fallback = '';
+    try {
+        var htmlStr = _combatPortraitHTML(_heraldicIconOf(u, utype), u, utype);
+        var mSrc = htmlStr.match(/src="([^"]+)"/i);
+        if (mSrc && mSrc[1]) url = mSrc[1];
+        var mFb = htmlStr.match(/this\.src='([^']+)'/i);
+        if (mFb && mFb[1]) fallback = mFb[1];
+    } catch (_eP3) {}
+    return { url: url, fallback: fallback };
+}
+
+function _buildCombat3DPayload(s, cachedMaps) {
+    if (!s || !s.battlefield) return null;
+    var bCols = s.battlefield.cols || HEX_COLS_DEFAULT;
+    var bRows = s.battlefield.rows || HEX_ROWS_DEFAULT;
+    var maps = cachedMaps || window.__bfLast3DMaps || {};
+
+    var obsMap = maps.obstacleMap || {};
+    if (!maps.obstacleMap && Array.isArray(s.battlefield.obstacles)) {
+        for (var oi = 0; oi < s.battlefield.obstacles.length; oi++) {
+            var ob = s.battlefield.obstacles[oi];
+            if (ob && ob.col != null && ob.row != null) obsMap[ob.col + ',' + ob.row] = ob;
+        }
+    }
+    var elevMap = maps.elevationMap || {};
+    if (!maps.elevationMap && Array.isArray(s.battlefield.elevations)) {
+        for (var ei = 0; ei < s.battlefield.elevations.length; ei++) {
+            var el = s.battlefield.elevations[ei];
+            if (el && el.col != null && el.row != null && el.elevation) elevMap[el.col + ',' + el.row] = el;
+        }
+    }
+    var diffMap = maps.difficultMap || {};
+    if (!maps.difficultMap && Array.isArray(s.battlefield.difficult_terrain)) {
+        for (var di = 0; di < s.battlefield.difficult_terrain.length; di++) {
+            var dt = s.battlefield.difficult_terrain[di];
+            if (dt && dt.col != null && dt.row != null) diffMap[dt.col + ',' + dt.row] = dt;
+        }
+    }
+
+    var pUnit = (s.order && s.order[s.p_idx]) || null;
+    var active = (s.order && s.order[s.active_idx]) || null;
+    var activeUid = (active && active.alive) ? unitUidForOrderIndex(s, s.active_idx) : null;
+    var playerUid = unitUidForOrderIndex(s, s.p_idx);
+    var visionMap = maps.partyVisionMap || (typeof _simLastPartyVisionMap !== 'undefined' ? _simLastPartyVisionMap : {}) || {};
+    var reachMeta = (_selectingTarget && pUnit && typeof formatDndActionReach === 'function')
+        ? formatDndActionReach(pUnit, _pendingSkill)
+        : { reachHex: 1 };
+    var allyBuffPick = (_selectingTarget && _pendingSkill && _pendingSkill.targetAlly && (_pendingSkill.blessSpell || _pendingSkill.shieldSpell));
+    var healPick = (_selectingTarget && _pendingSkill && _pendingSkill.kind === 'heal') || (_selectingTarget && _pendingHealItem) || allyBuffPick;
+
+    var units = [];
+    for (var idx = 0; idx < (s.order || []).length; idx++) {
+        var u = s.order[idx];
+        if (!u || !u.pos || u.pos.col == null || u.pos.row == null) continue;
+        var uid = unitUidForOrderIndex(s, idx);
+        var utype = (u.t === 'p') ? 'player' : (u.t === 'a' ? 'ally' : 'enemy');
+        var pImgs = _extractUnitPortraitFor3D(u, utype);
+        var prone = (u.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); });
+        var hidden = !!(u.hidden || u.invisible || (u.se || []).some(function (st) { return st && (st.id === 'hidden' || st.id === 'invisible' || st.id === 'escondido'); }));
+        var flyMeters = Number(u.flyMeters || u.flyAltitude || (u.flying ? 3 : 0)) || 0;
+        var auraRadius = 0;
+        var auraColor = '#fbbf24';
+        var condTag = '';
+        if (u.se && u.se.length) {
+            for (var si = 0; si < u.se.length; si++) {
+                var st = u.se[si];
+                if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) continue;
+                var stId = String(st.id || '').toLowerCase();
+                var stN = String(st.n || '').toLowerCase();
+                if (stId === 'espiritos_guardioes' || stId === 'spirit_guardians' || stN.indexOf('espíritos guardiões') >= 0) {
+                    auraRadius = st.auraRadius || 3;
+                    auraColor = (u.t === 'e' || st.dmgType === 'necrotic') ? '#a855f7' : '#fde047';
+                } else if (stId === 'halo_sagrado' || stN.indexOf('halo sagrado') >= 0) {
+                    auraRadius = st.auraRadius || 6;
+                    auraColor = '#fef08a';
+                } else if (stId === 'campeao_anciao' || stId === 'aura_prot' || stId === 'aura_protecao' || st.isAura || st.auraRadius) {
+                    auraRadius = st.auraRadius || 2;
+                    auraColor = '#60a5fa';
+                } else if (!condTag && st.n && stId !== 'prone') {
+                    condTag = String(st.n).slice(0, 10);
+                }
+            }
+        }
+
+        var distBadgeText = '';
+        var distOutOfReach = false;
+        if (_selectingTarget && pUnit && pUnit.pos && uid !== playerUid && u.alive && !u.isDead) {
+            var isRel = (utype === 'enemy') ? !allyBuffPick : (healPick || allyBuffPick);
+            if (isRel) {
+                var dHex = hexDistance(pUnit.pos.col, pUnit.pos.row, u.pos.col, u.pos.row);
+                distBadgeText = formatHexDistanceMeters(dHex);
+                distOutOfReach = dHex > (reachMeta.reachHex || 1);
+            }
+        }
+
+        var uVis = visionMap[u.pos.col + ',' + u.pos.row];
+        var dimFog = (utype === 'enemy') && !!(uVis && uVis.dim);
+
+        units.push({
+            uid: uid,
+            utype: utype,
+            name: u.n || 'Combatente',
+            cls: u.cls || u.hero_class || '',
+            col: u.pos.col,
+            row: u.pos.row,
+            pos: u.pos,
+            hp: u.hp != null ? u.hp : 0,
+            mhp: u.mhp || u.hp || 1,
+            ac: (typeof getEffectiveAc === 'function') ? getEffectiveAc(u) : u.ac,
+            alive: u.alive !== false,
+            isDead: !!u.isDead,
+            isBoss: !!u.isBoss,
+            isLarge: !!(u.size === 'large' || u.size === 'huge' || u.size === 'Grande' || u.size === 'Enorme'),
+            isSummon: !!u.summonKind,
+            flyMeters: flyMeters,
+            prone: prone,
+            hidden: hidden,
+            conc: !!(u.conc || u.concentrating),
+            condTag: condTag,
+            auraRadius: auraRadius,
+            auraColor: auraColor,
+            targeted: (idx === _previewAimTargetIdx),
+            selectable: !!(_selectingTarget && utype === 'enemy' && u.alive && !allyBuffPick && !(_pendingSkill && _pendingSkill.magicMissiles)),
+            selectableHeal: !!(healPick && (utype === 'player' || utype === 'ally') && (u.alive || (u.hp != null && u.hp <= 0))),
+            selectableMm: !!(_selectingTarget && _pendingSkill && _pendingSkill.magicMissiles && utype === 'enemy' && u.alive),
+            aoeTargeted: false,
+            dimFog: dimFog,
+            distBadgeText: distBadgeText,
+            distOutOfReach: distOutOfReach,
+            portraitUrl: pImgs.url,
+            portraitFallbackUrl: pImgs.fallback
+        });
+    }
+
+    var obsSig = s.battlefield.obstacles ? s.battlefield.obstacles.length : 0;
+    var elevSig = s.battlefield.elevations ? s.battlefield.elevations.length : 0;
+    var diffSig = s.battlefield.difficult_terrain ? s.battlefield.difficult_terrain.length : 0;
+    var combatKey = String((s && (s.combat_id || s.id)) || (s.order && s.order[0] && s.order[0].n) || 'combat');
+
+    return {
+        cols: bCols,
+        rows: bRows,
+        biome: getBattlefieldBiomeKey(s),
+        weather: getBattlefieldWeatherKey(s),
+        terrainSig: obsSig + ':' + elevSig + ':' + diffSig,
+        combatKey: combatKey,
+        elevationMap: elevMap,
+        obstacleMap: obsMap,
+        difficultMap: diffMap,
+        partyVisionMap: visionMap,
+        reachableMap: maps.reachableMap || {},
+        inReachMap: maps.inReachMap || {},
+        surfaces: s.battlefield.surfaces || [],
+        previewMoveHex: _previewMoveHex || null,
+        showTacticalLayer: !!_bfTacticalLayerActive,
+        selectingTarget: !!_selectingTarget,
+        activeUid: activeUid,
+        playerUid: playerUid,
+        units: units
+    };
+}
+
+function mountOrSyncCombat2Scene3D(s) {
+    if (typeof document === 'undefined' || !window.Combat2Scene3D) return false;
+    var vp = document.querySelector('[data-bf-pan-viewport]');
+    var outer = vp && vp.closest ? vp.closest('.bf-pan-outer') : null;
+    var stage = vp ? vp.querySelector('[data-bf-pan-stage]') : null;
+    if (!vp) {
+        window.Combat2Scene3D.unmount();
+        return false;
+    }
+    if (!isCombat3DActive()) {
+        window.Combat2Scene3D.unmount();
+        if (outer) outer.classList.remove('bf-outer--3d');
+        if (stage) stage.classList.remove('bf-pan-stage--3d-hidden');
+        return false;
+    }
+
+    var payload = _buildCombat3DPayload(s || currentState);
+    if (!payload) return false;
+
+    if (!window.Combat2Scene3D.mount(vp, payload)) {
+        if (outer) outer.classList.remove('bf-outer--3d');
+        if (stage) stage.classList.remove('bf-pan-stage--3d-hidden');
+        return false;
+    }
+
+    if (outer) outer.classList.add('bf-outer--3d');
+    if (stage) {
+        stage.classList.add('bf-pan-stage--3d-hidden');
+        var oldTokens = stage.querySelectorAll('.hex-token[data-unit-id]');
+        for (var ti = 0; ti < oldTokens.length; ti++) {
+            var uid = oldTokens[ti].getAttribute('data-unit-id');
+            if (uid) {
+                oldTokens[ti].setAttribute('data-unit-id-2d', uid);
+                oldTokens[ti].removeAttribute('data-unit-id');
+            }
+        }
+    }
+    return true;
+}
+
 function buildBattlefield(s) {
     if (!s) return '';
     s.battlefield = s.battlefield || { cols: HEX_COLS_DEFAULT, rows: HEX_ROWS_DEFAULT };
@@ -31953,6 +32242,8 @@ function buildBattlefield(s) {
     html += '<button type="button" class="bf-zoom-btn" data-bf-zoom-act="focusPlayer" title="Centralizar no seu Personagem (⌖)" aria-label="Focar Personagem">⌖</button>';
     html += '<button type="button" class="bf-zoom-btn" data-bf-zoom-act="fit" title="Visão Geral do Cenário (Ajustar)" aria-label="Visão Geral">⛶</button>';
     html += '<button type="button" class="bf-zoom-btn' + (showTacticalLayer ? ' bf-zoom-btn--active' : '') + '" data-bf-zoom-act="toggleTacticalLayer" title="Camada de Alcance no Terreno: Mostrar ou ocultar a camada escura e custos de movimento no seu turno" aria-label="Camada de Alcance no Terreno" aria-pressed="' + (showTacticalLayer ? 'true' : 'false') + '">▦</button>';
+    var is3dOn = (typeof isCombat3DActive === 'function') ? isCombat3DActive() : false;
+    html += '<button type="button" class="bf-zoom-btn' + (is3dOn ? ' bf-zoom-btn--active' : '') + '" data-bf-zoom-act="toggle3d" title="' + (is3dOn ? 'Visão 3D Tática ativa — toque para alternar para Mapa 2D' : 'Mapa 2D Clássico — toque para alternar para Mesa 3D') + '" aria-label="Alternar Mesa 3D" aria-pressed="' + (is3dOn ? 'true' : 'false') + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5L20 7v10l-8 4.5-8-4.5V7l8-4.5z"/><path d="M12 12l8-5"/><path d="M12 12v9.5"/><path d="M12 12L4 7"/></svg></button>';
     html += '<button type="button" class="bf-zoom-btn' + (showHudLegends ? ' bf-zoom-btn--active' : '') + '" data-bf-zoom-act="toggleHudLegends" title="Mostrar ou ocultar as legendas no topo do mapa" aria-label="Legendas do Mapa" aria-pressed="' + (showHudLegends ? 'true' : 'false') + '">ℹ</button>';
     html += '</div>';
     html += '<div class="' + hudCls + '">';
@@ -32037,7 +32328,7 @@ function buildBattlefield(s) {
             var _cenY = (_minY - _marginBoxY + _maxY + _marginBoxY) / 2;
             var _fitX = Math.max(120, _vpEstW - 28) / _boxW;
             var _fitY = Math.max(120, _usableEstH - 28) / _boxH;
-            _initZoom = Math.max(0.25, Math.min(1.05, Math.min(_fitX, _fitY)));
+            _initZoom = Math.max(0.14, Math.min(1.05, Math.min(_fitX, _fitY)));
             _initPanX = Math.round((_vpEstW / 2) - (_cenX * _initZoom));
             _initPanY = Math.round(_usableEstCenterY - (_cenY * _initZoom));
         } else {
@@ -32045,7 +32336,7 @@ function buildBattlefield(s) {
             var _cenYAll = padPanY + arenaH / 2;
             var _fitXAll = Math.max(120, _vpEstW - 32) / Math.max(320, arenaW);
             var _fitYAll = Math.max(120, _usableEstH - 24) / Math.max(320, arenaH);
-            _initZoom = Math.max(0.25, Math.min(0.85, Math.min(_fitXAll, _fitYAll)));
+            _initZoom = Math.max(0.14, Math.min(0.85, Math.min(_fitXAll, _fitYAll)));
             _initPanX = Math.round((_vpEstW / 2) - (_cenXAll * _initZoom));
             _initPanY = Math.round(_usableEstCenterY - (_cenYAll * _initZoom));
         }
@@ -32140,6 +32431,16 @@ function buildBattlefield(s) {
         }
     });
     _simLastPartyVisionMap = partyVisionMap;
+    if (typeof window !== 'undefined') {
+        window.__bfLast3DMaps = {
+            obstacleMap: obstacleMap,
+            elevationMap: elevationMap,
+            difficultMap: difficultMap,
+            partyVisionMap: partyVisionMap,
+            reachableMap: reachableMap,
+            inReachMap: inReachMap
+        };
+    }
 
     for (var col = 0; col < bCols; col++) {
         for (var row = 0; row < bRows; row++) {
@@ -35925,12 +36226,98 @@ function mountBattlefieldPanZoom() {
     var stage = document.querySelector('[data-bf-pan-stage]');
     if (!vp || !stage) return;
 
+    var _use3dNow = (typeof isCombat3DActive === 'function' && isCombat3DActive() && typeof mountOrSyncCombat2Scene3D === 'function' && mountOrSyncCombat2Scene3D(currentState));
+    if (_use3dNow) {
+        var outer3d = vp.closest ? vp.closest('.bf-pan-outer') : vp.parentElement;
+        var zoomBtns3d = outer3d ? outer3d.querySelectorAll('[data-bf-zoom-act]') : document.querySelectorAll('[data-bf-zoom-act]');
+        zoomBtns3d.forEach(function (btn3) {
+            var lastAct3d = 0;
+            var onTrigger3d = function (ev) {
+                var now = Date.now();
+                if (now - lastAct3d < 160) return;
+                lastAct3d = now;
+                if (ev) {
+                    if (ev.cancelable) ev.preventDefault();
+                    ev.stopPropagation();
+                }
+                var act3 = btn3.getAttribute('data-bf-zoom-act');
+                if (act3 === 'zoomIn') {
+                    window.Combat2Scene3D.zoomIn();
+                } else if (act3 === 'zoomOut') {
+                    window.Combat2Scene3D.zoomOut();
+                } else if (act3 === 'focusPlayer') {
+                    window.Combat2Scene3D.focusPlayer();
+                } else if (act3 === 'fit') {
+                    window.Combat2Scene3D.fitOverview(true);
+                } else if (act3 === 'toggleTacticalLayer') {
+                    var nextTac = !window.__bfShowTacticalLayer;
+                    window.__bfShowTacticalLayer = nextTac;
+                    _bfTacticalLayerActive = !!nextTac;
+                    try { localStorage.setItem('valdoria_bf_tactical_layer', nextTac ? '1' : '0'); } catch (_eT1) {}
+                    if (outer3d) {
+                        if (nextTac) outer3d.classList.add('bf-outer--tactical-layer');
+                        else outer3d.classList.remove('bf-outer--tactical-layer');
+                    }
+                    document.querySelectorAll('[data-bf-zoom-act="toggleTacticalLayer"]').forEach(function (b) {
+                        b.setAttribute('aria-pressed', nextTac ? 'true' : 'false');
+                        if (nextTac) b.classList.add('bf-zoom-btn--active');
+                        else b.classList.remove('bf-zoom-btn--active');
+                    });
+                    mountOrSyncCombat2Scene3D(currentState);
+                } else if (act3 === 'toggleHudLegends') {
+                    var nextLeg = !window.__bfShowHudLegends;
+                    window.__bfShowHudLegends = nextLeg;
+                    try { localStorage.setItem('valdoria_bf_hud_legends', nextLeg ? '1' : '0'); } catch (_eL1) {}
+                    var hudEl3 = document.querySelector('.bf-hud-badges');
+                    if (hudEl3) {
+                        if (nextLeg) hudEl3.classList.remove('bf-hud-badges--collapsed');
+                        else hudEl3.classList.add('bf-hud-badges--collapsed');
+                    }
+                    document.querySelectorAll('[data-bf-zoom-act="toggleHudLegends"]').forEach(function (b) {
+                        if (b.classList.contains('bf-hud-toggle-btn')) {
+                            b.textContent = nextLeg ? '▴ Ocultar Legendas' : '▸ Legendas';
+                            b.setAttribute('aria-expanded', nextLeg ? 'true' : 'false');
+                        } else {
+                            b.setAttribute('aria-pressed', nextLeg ? 'true' : 'false');
+                            if (nextLeg) b.classList.add('bf-zoom-btn--active');
+                            else b.classList.remove('bf-zoom-btn--active');
+                        }
+                    });
+                } else if (act3 === 'toggle3d') {
+                    window.__bfUse3D = false;
+                    try { localStorage.setItem('valdoria_bf_3d', '0'); } catch (_eD0) {}
+                    window.Combat2Scene3D.unmount();
+                    if (currentState) render(currentState);
+                }
+            };
+            btn3.addEventListener('click', onTrigger3d);
+            btn3.addEventListener('pointerup', onTrigger3d);
+        });
+        window.bfCameraFocusOverview = async function () {
+            if (window.Combat2Scene3D) window.Combat2Scene3D.fitOverview(true);
+        };
+        window.bfCameraFocusEngagement = async function () {
+            if (window.Combat2Scene3D) window.Combat2Scene3D.fitOverview(true);
+        };
+        window.__focusCombatEngagement = window.bfCameraFocusEngagement;
+        window.bfCameraFocusCoord = async function (col, row) {
+            if (window.Combat2Scene3D && col != null && row != null) window.Combat2Scene3D.focusCoord(col, row);
+        };
+        window.bfCameraFocusUnit = async function (unit) {
+            if (window.Combat2Scene3D && unit && unit.pos) window.Combat2Scene3D.focusCoord(unit.pos.col, unit.pos.row);
+        };
+        return;
+    }
+    if (typeof window !== 'undefined' && window.Combat2Scene3D) {
+        window.Combat2Scene3D.unmount();
+    }
+
     // Reseta scroll residual nativo do viewport
     vp.scrollLeft = 0;
     vp.scrollTop = 0;
 
-    var MIN_ZOOM = 0.25;
-    var MAX_ZOOM = 1.6;
+    var MIN_ZOOM = 0.14;
+    var MAX_ZOOM = 2.0;
     var currentZoom = (window.__bfPanState && typeof window.__bfPanState.currentZoom === 'number') ? window.__bfPanState.currentZoom : 1;
     var currentPanX = (window.__bfPanState && typeof window.__bfPanState.panX === 'number') ? window.__bfPanState.panX : 0;
     var currentPanY = (window.__bfPanState && typeof window.__bfPanState.panY === 'number') ? window.__bfPanState.panY : 0;
@@ -36371,7 +36758,7 @@ function mountBattlefieldPanZoom() {
         var usableVpH = Math.max(160, vpH - dockH);
         var usableCenterY = usableVpH / 2;
         var z = targetZoom || currentZoom || 0.75;
-        z = Math.max(0.40, Math.min(1.2, z));
+        z = Math.max(0.14, Math.min(1.4, z));
         var cCenter = hexCenter(col, row);
         var unitLocalX = padPanX + cCenter.cx;
         var unitLocalY = padPanY + cCenter.cy;
@@ -36484,6 +36871,10 @@ function mountBattlefieldPanZoom() {
                         else b.classList.remove('bf-zoom-btn--active');
                     }
                 });
+            } else if (act === 'toggle3d') {
+                window.__bfUse3D = true;
+                try { localStorage.setItem('valdoria_bf_3d', '1'); } catch (_eD1) {}
+                if (currentState) render(currentState);
             }
         };
         // Suporte omnidirecional a toque, clique e caneta sem engolir gestos
@@ -36693,6 +37084,7 @@ function mountBattlefieldWeather(s) {
 
     var canvas = document.querySelector('.bf-weather-canvas');
     if (!canvas || typeof canvas.getContext !== 'function') return;
+    if (typeof isCombat3DActive === 'function' && isCombat3DActive()) return;
     if (typeof requestAnimationFrame !== 'function') return;
 
     var ctx = null;
@@ -37033,6 +37425,9 @@ function render(s) {
         }
         html += '</div>';
         setHTML(app, html);
+        if (typeof window !== 'undefined' && window.Combat2Scene3D) {
+            window.Combat2Scene3D.unmount();
+        }
         bindActions();
         /* Anima a barra de XP do 0 ate o pct calculado */
         if (ph === 'victory' && s.rewards) {
@@ -37065,6 +37460,9 @@ function render(s) {
         }
         /* ph === 'init_done': escurecimento + ordem + CTA no popup showInitiativeOrderPopup() */
         setHTML(app, html);
+        if (typeof window !== 'undefined' && window.Combat2Scene3D) {
+            window.Combat2Scene3D.unmount();
+        }
         bindActions();
         mountBattlefieldPanZoom();
         mountBattlefieldWeather(s);
@@ -37576,6 +37974,7 @@ function bindActions() {
     var btns = document.querySelectorAll('[data-act]');
     for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', onBtnClick);
     /* Cards clicaveis -> popup de ficha OU selecao de alvo durante ataque */
+    var _cardTriggerByUid = {};
     var cards = document.querySelectorAll('[data-clickable="1"]');
     for (var j = 0; j < cards.length; j++) {
         (function (card) {
@@ -37602,7 +38001,7 @@ function bindActions() {
                 if (ev && ev.cancelable && ev.type !== 'click') {
                     ev.preventDefault();
                 }
-                var uid = card.getAttribute('data-unit-id');
+                var uid = card.getAttribute('data-unit-id') || card.getAttribute('data-unit-id-2d');
                 var clickedChip = (ev && ev.target && ev.target.closest) ? ev.target.closest(
                     '.token-cond-chip, .token-conc-chip, .token-prone-chip, .token-adv-chip, .token-disadv-chip, .token-elev-chip, .token-death-saves, .token-stable-chip'
                 ) : null;
@@ -37908,8 +38307,24 @@ function bindActions() {
                 openUnitDetail(uid);
             };
             card.addEventListener('click', onCardTrigger);
+            var _cUid = card.getAttribute('data-unit-id') || card.getAttribute('data-unit-id-2d');
+            if (_cUid) {
+                _cardTriggerByUid[_cUid] = function (ptrType) {
+                    card.__pDownX = undefined;
+                    card.__pDownY = undefined;
+                    card.__pDownTs = Date.now();
+                    card.__pDownType = ptrType || '';
+                    onCardTrigger({ type: 'click', pointerType: ptrType || '' });
+                };
+            }
         })(cards[j]);
     }
+    window.__simOnCombat3DUnitTap = function (uid, ptrType) {
+        if (window.__bfIsDragging) return;
+        if (uid && _cardTriggerByUid[uid]) {
+            _cardTriggerByUid[uid](ptrType || '');
+        }
+    };
 
     /* Ao entrar em modo _selectingTarget (Ataque / Magia / Empurrão), projeta imediatamente no tabuleiro
        o arco de mira, cobertura, flanqueamento, área AoE e #bfTacticalPreviewBar no alvo primário,
@@ -37996,6 +38411,7 @@ function bindActions() {
                 drawMovementPathPreview(pUnit.pos.col, pUnit.pos.row, tCol, tRow, { showBar: true });
             };
             tile.addEventListener('click', onTileTrigger);
+            tile.__simTileTriggerFn = onTileTrigger;
         })(reachableTiles[ri]);
     }
     /* Hexágonos de obstáculos intransponíveis (clique para inspecionar cobertura e bloqueio D&D 5e) */
@@ -38007,7 +38423,7 @@ function bindActions() {
                 obsTileEl.__pDownY = ev.clientY;
                 obsTileEl.__pDownTs = Date.now();
             });
-            obsTileEl.addEventListener('click', function (ev) {
+            var onObsTrigger = function (ev) {
                 var now = Date.now();
                 if (now - _lastTileActionTime < 280) return;
                 if (window.__bfIsDragging) return;
@@ -38029,7 +38445,9 @@ function bindActions() {
                 if (foundObs && typeof showObstacleInspectModal === 'function') {
                     showObstacleInspectModal(foundObs, oCol, oRow);
                 }
-            });
+            };
+            obsTileEl.addEventListener('click', onObsTrigger);
+            obsTileEl.__simTileTriggerFn = onObsTrigger;
         })(obstacleTiles[obIdx]);
     }
     /* Hexágonos de terreno especial revelados fora do alcance imediato (elevações, terreno difícil, superfícies):
@@ -38042,7 +38460,7 @@ function bindActions() {
                 tEl.__pDownY = ev.clientY;
                 tEl.__pDownTs = Date.now();
             });
-            tEl.addEventListener('click', function (ev) {
+            var onOtherTileTrigger = function (ev) {
                 var now = Date.now();
                 if (now - _lastTileActionTime < 260) return;
                 if (window.__bfIsDragging) return;
@@ -38055,9 +38473,22 @@ function bindActions() {
                 if (inspectHexTerrainOnBar(c, r)) {
                     _lastTileActionTime = now;
                 }
-            });
+            };
+            tEl.addEventListener('click', onOtherTileTrigger);
+            tEl.__simTileTriggerFn = onOtherTileTrigger;
         })(otherRevealedTiles[oti]);
     }
+    window.__simOnCombat3DTileTap = function (col, row, ptrType) {
+        if (window.__bfIsDragging) return;
+        var tileEl = document.querySelector('.hex-tile[data-col="' + col + '"][data-row="' + row + '"]');
+        if (tileEl && typeof tileEl.__simTileTriggerFn === 'function') {
+            tileEl.__pDownX = undefined;
+            tileEl.__pDownY = undefined;
+            tileEl.__pDownTs = Date.now();
+            tileEl.__pDownType = ptrType || '';
+            tileEl.__simTileTriggerFn({ type: 'click', pointerType: ptrType || '' });
+        }
+    };
     /* Fila de Iniciativa (#turn-queue .tl-node[data-order-idx]): toque inspeciona combatente e destaca ameaça */
     var tlNodes = document.querySelectorAll('#turn-queue .tl-node[data-order-idx]');
     for (var tli = 0; tli < tlNodes.length; tli++) {
@@ -45842,6 +46273,9 @@ function playHitVFX(uid, crit, dmgType, opts) {
     if (!ranged && magicDt.indexOf(dmgType) >= 0) ranged = true;
 
     // Avanço (lunge) do token atacante em melee ou pulso em magia/longo alcance
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
+        window.Combat2Scene3D.playHit(uid, !!crit, dmgType, { fromUid: actorUid, ranged: ranged });
+    }
     if (fromEl && el && typeof animHexTokenAttack === 'function') {
         try { animHexTokenAttack(fromEl, el, ranged); } catch (_) {}
     }
@@ -57876,12 +58310,8 @@ function loadDice3dUrl(url, ondone) {
     });
 }
 var _THREE_SRC = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
-loadScript(_THREE_SRC, function (errThree) {
-    if (errThree || typeof THREE === 'undefined') {
-        console.error('[SIM] THREE.js indisponivel — combate HTML inicia sem dado 3D', errThree);
-        startSimAfterDiceBoot();
-        return;
-    }
+var _THREE_FALLBACK_SRC = (location.protocol === 'file:') ? '../shared/three.min.js' : (BASE + '/shared/three.min.js');
+function _bootAfterThreeLoaded() {
     var diceRemote = BASE + '/shared/dice-3d.js?v=' + v;
     var diceLocal = '';
     var isFile = location.protocol === 'file:';
@@ -57894,13 +58324,27 @@ loadScript(_THREE_SRC, function (errThree) {
        Fallback pro remote se o local falhar. Caso contrário (proto http ou https), usa remote normal. */
     var firstUrl = (isFile && diceLocal) ? diceLocal : diceRemote;
     var secondUrl = (isFile && diceLocal && diceLocal !== diceRemote) ? diceRemote : (diceLocal || '');
-    loadDice3dUrl(firstUrl, function (errFirst) {
+    loadDice3dUrl(firstUrl, function () {
         if (!window.Dice3D && secondUrl && secondUrl !== firstUrl) {
             console.info('[SIM] Retentando dice-3d.js fallback:', secondUrl);
             loadDice3dUrl(secondUrl, function () { startSimAfterDiceBoot(); });
         } else {
             startSimAfterDiceBoot();
         }
+    });
+}
+loadScript(_THREE_SRC, function (errThree) {
+    if (!errThree && typeof THREE !== 'undefined') {
+        _bootAfterThreeLoaded();
+        return;
+    }
+    loadScript(_THREE_FALLBACK_SRC, function (errFallback) {
+        if (errFallback || typeof THREE === 'undefined') {
+            console.error('[SIM] THREE.js indisponivel — combate HTML inicia sem motor 3D', errFallback || errThree);
+            startSimAfterDiceBoot();
+            return;
+        }
+        _bootAfterThreeLoaded();
     });
 });
 </script>

@@ -38,8 +38,8 @@
         var tx = persisted ? persisted.tx : 0;
         var ty = persisted ? persisted.ty : 0;
         var hasInitialFit = !!persisted;
-        var MIN = 0.35;
-        var MAX = 2.45;
+        var MIN = 0.14;
+        var MAX = 2.6;
         var PAN_THRESH = 10;
         var lastPanTs = 0;
 
