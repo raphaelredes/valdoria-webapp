@@ -197,6 +197,10 @@
   Cache-Control: public, max-age=31536000, immutable
   X-Content-Type-Options: nosniff
 
+/shared/combat3d-proto/*
+  Cache-Control: no-cache, must-revalidate
+  X-Content-Type-Options: nosniff
+
 # Per-zone shared data modules
 /cidade/cartografia-shared.js
   Cache-Control: public, max-age=31536000, immutable

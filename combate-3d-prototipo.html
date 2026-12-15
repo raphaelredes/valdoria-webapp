@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#2a2420">
+<title>Lendas de Valdoria — Protótipo Combate Tático 3D</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+try {
+  var _tgInit = window.Telegram && window.Telegram.WebApp;
+  if (_tgInit) {
+    _tgInit.ready();
+    _tgInit.expand();
+    if (_tgInit.disableVerticalSwipes) _tgInit.disableVerticalSwipes();
+    if (_tgInit.setHeaderColor) _tgInit.setHeaderColor('#14100c');
+    if (_tgInit.setBackgroundColor) _tgInit.setBackgroundColor('#0d0a08');
+  }
+} catch (_) {}
+</script>
+<link rel="stylesheet" href="shared/fonts.css?v=20261215">
+<link rel="stylesheet" href="valdoria-design.css?v=20261215">
+<script src="shared/three.min.js"></script>
+<script src="shared/dice-3d.js?v=20261215"></script>
+<script src="shared/combat3d-proto/portraits.js?v=20261215"></script>
+<script src="shared/combat3d-proto/scenarios.js?v=20261215"></script>
+<script src="shared/combat3d-proto/engine.js?v=20261215"></script>
+<style>
+:root {
+  --sim-frame-w: min(100vw, 384px);
+  --sim-frame-h: min(100dvh, 694px);
+}
+@media (hover: none) and (pointer: coarse) {
+  :root {
+    --sim-frame-w: min(100vw, 480px);
+    --sim-frame-h: 100dvh;
+  }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  contain: none !important;
+  display: block !important;
+  background: #0d0a08 !important;
+  color: var(--v-text, #d4c8b0);
+  font-family: var(--v-font, 'MedievalSharp', serif);
+  overflow: hidden;
+}
+body::before, body::after { display: none !important; }
+
+.proto-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+}
+
+/* Frame oficial Telegram (384x694 no desktop; fluido no celular) */
+#app {
+  width: var(--sim-frame-w);
+  height: var(--sim-frame-h);
+  max-width: 100%;
+  max-height: 100dvh;
+  background: #14100c;
+  border: 1px solid var(--v-border, #4a3828);
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(196, 149, 58, 0.18);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+@media (max-width: 500px) {
+  .proto-stage { padding: 0; }
+  #app {
+    border-radius: 0;
+    border: none;
+    width: 100vw;
+    height: 100dvh;
+  }
+}
+
+/* Padrao tatil canonico .fb-btn */
+.fb-btn {
+  background: linear-gradient(180deg, #332a22 0%, #2a2218 100%);
+  border: 1px solid var(--v-border, #4a3828);
+  border-radius: var(--v-radius-sm, 6px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  color: #ffe89e;
+  min-height: 36px;
+  padding: 5px 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 0.15s, background 0.15s, transform 0.1s, box-shadow 0.15s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.fb-btn:hover,
+.fb-btn:focus-visible {
+  border-color: var(--v-gold, #c4953a);
+  background: linear-gradient(180deg, #3a2e22 0%, #2a2218 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), 0 0 8px rgba(196, 149, 58, 0.3);
+  outline: none;
+}
+.fb-btn:active { transform: scale(0.98); }
+.fb-btn.is-active {
+  border-color: #ffe89e;
+  background: linear-gradient(180deg, #4b3822 0%, #312315 100%);
+  box-shadow: 0 0 10px rgba(196, 149, 58, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  color: #fff4cc;
+}
+.fb-btn.fb-btn--danger.is-active {
+  border-color: #f87171;
+  background: linear-gradient(180deg, #4d2020 0%, #2e1313 100%);
+  color: #fecaca;
+}
+.fb-btn.fb-btn--fire.is-active {
+  border-color: #fb923c;
+  background: linear-gradient(180deg, #4d2814 0%, #2e170c 100%);
+  color: #fed7aa;
+}
+.fb-btn.fb-btn--sky.is-active {
+  border-color: #38bdf8;
+  background: linear-gradient(180deg, #1b364a 0%, #122432 100%);
+  color: #bae6fd;
+}
+
+.fb-ico {
+  width: 15px;
+  height: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+.fb-ico svg {
+  display: block;
+  margin: auto;
+  width: 14px;
+  height: 14px;
+}
+
+/* Cabecalho superior compacto */
+.top-hud {
+  background: linear-gradient(180deg, rgba(34, 27, 21, 0.98) 0%, rgba(24, 19, 14, 0.96) 100%);
+  border-bottom: 1px solid rgba(196, 149, 58, 0.28);
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 20;
+  flex-shrink: 0;
+}
+.top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.scene-badge {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.scene-title {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--v-gold-light, #dbb668);
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scene-meta {
+  font-size: 11px;
+  color: var(--v-text-dim, #a09484);
+}
+.top-btns {
+  display: flex;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.top-btns .fb-btn {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+
+/* Strip do combatente ativo */
+.turn-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: rgba(15, 11, 8, 0.72);
+  border: 1px solid rgba(74, 56, 40, 0.8);
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+.turn-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.turn-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #c4953a;
+  box-shadow: 0 0 8px rgba(196, 149, 58, 0.85);
+  flex-shrink: 0;
+}
+.turn-dot.enemy {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+.turn-name {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffe89e;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turn-stats {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+.stat-pill {
+  background: rgba(42, 34, 24, 0.9);
+  border: 1px solid #4a3828;
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: #d4c8b0;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+.stat-pill.move { border-color: rgba(52, 211, 153, 0.5); color: #6ee7b7; }
+
+/* Viewport 3D */
+.viewport-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: #0b0908;
+  overflow: hidden;
+}
+#combat3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+#combat3d-canvas:active { cursor: grabbing; }
+
+/* HUD 2D projetado sobre as cabecas (sem bloquear eventos de mouse/toque) */
+#hud-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 10;
+}
+.unit-hud-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  will-change: transform, opacity;
+  transition: opacity 0.15s;
+}
+.unit-hud-tag.dead { filter: grayscale(0.9); }
+.uh-badges {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.uh-ac {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(15, 12, 9, 0.9);
+  border: 1px solid rgba(196, 149, 58, 0.65);
+  color: #ffe89e;
+}
+.uh-alt {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.75);
+  color: #bae6fd;
+}
+.uh-alt.elev {
+  background: rgba(34, 24, 14, 0.92);
+  border-color: rgba(251, 191, 36, 0.7);
+  color: #fde68a;
+}
+.uh-name {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #f5efe6;
+  text-shadow: 0 1px 3px #000, 0 0 6px #000;
+  white-space: nowrap;
+}
+.unit-hud-tag.active-turn .uh-name {
+  color: #ffe89e;
+  text-shadow: 0 0 8px rgba(196, 149, 58, 0.95), 0 1px 2px #000;
+}
+.uh-hpbar {
+  position: relative;
+  width: 48px;
+  height: 8px;
+  background: rgba(12, 9, 7, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.unit-hud-tag.enemy .uh-hpbar { border-color: rgba(239, 68, 68, 0.6); }
+.unit-hud-tag.ally .uh-hpbar { border-color: rgba(196, 149, 58, 0.65); }
+.uh-hpfill {
+  height: 100%;
+  transition: width 0.25s ease, background 0.25s ease;
+}
+.uh-hptxt {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 700;
+  font-family: sans-serif;
+  color: #fff;
+  text-shadow: 0 1px 2px #000;
+}
+
+.floating-3d-dmg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 14px;
+  font-weight: 900;
+  text-shadow: 0 2px 4px #000, 0 0 10px rgba(0, 0, 0, 0.9);
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* Controles de zoom com uma mao (celular) */
+.zoom-stack {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 16;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.zoom-stack .fb-btn {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+  font-size: 14px;
+  background: rgba(34, 27, 21, 0.85);
+}
+
+/* Banner de inspecao LoS / Cobertura / AoE sobre a borda inferior do palco */
+.tactical-banner {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 15;
+  background: rgba(18, 14, 10, 0.92);
+  border: 1px solid rgba(196, 149, 58, 0.48);
+  border-radius: 8px;
+  padding: 6px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+}
+.tb-text {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #e6dfd5;
+  min-width: 0;
+}
+.tb-text strong { color: #ffe89e; font-family: var(--v-font-display, 'Cinzel', serif); }
+.tb-tag-ok { color: #6ee7b7; font-weight: 700; }
+.tb-tag-warn { color: #fbbf24; font-weight: 700; }
+.tb-tag-bad { color: #f87171; font-weight: 700; }
+.tb-confirm { flex-shrink: 0; min-height: 30px; padding: 4px 10px; font-size: 10.5px; }
+
+/* Log curto + Dock tatil inferior */
+.bottom-dock {
+  background: linear-gradient(180deg, #1b1510 0%, #120e0a 100%);
+  border-top: 1px solid rgba(196, 149, 58, 0.28);
+  padding: 6px 8px calc(7px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 20;
+  flex-shrink: 0;
+}
+.log-bar {
+  font-size: 11px;
+  color: #c8bca8;
+  background: rgba(10, 8, 6, 0.7);
+  border: 1px solid rgba(74, 56, 40, 0.65);
+  border-radius: 5px;
+  padding: 4px 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.log-bar.hit { color: #fde68a; border-color: rgba(196, 149, 58, 0.55); }
+.log-bar.warn { color: #fca5a5; border-color: rgba(239, 68, 68, 0.5); }
+.log-bar.move { color: #a7f3d0; border-color: rgba(52, 211, 153, 0.45); }
+
+.dock-row {
+  display: grid;
+  gap: 5px;
+}
+.dock-row.r5 { grid-template-columns: repeat(5, 1fr); }
+.dock-row.r3 { grid-template-columns: repeat(3, 1fr); }
+.dock-row .fb-btn {
+  padding: 5px 4px;
+  font-size: 10px;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 42px;
+}
+.dock-row.r3 .fb-btn {
+  flex-direction: row;
+  min-height: 34px;
+  gap: 5px;
+}
+
+/* Gaveta interna de opcoes (para testar no mobile sem painel lateral) */
+.quick-drawer {
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 9, 7, 0.88);
+  backdrop-filter: blur(4px);
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 14px;
+  gap: 12px;
+  overflow-y: auto;
+}
+.quick-drawer.open { display: flex; }
+.qd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #4a3828;
+  padding-bottom: 8px;
+}
+.qd-title {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe89e;
+  letter-spacing: 0.8px;
+}
+.qd-section-label {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 10.5px;
+  color: var(--v-gold, #c4953a);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.qd-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.qd-grid.g3 { grid-template-columns: repeat(3, 1fr); }
+
+/* Overlay de Dado 3D dentro do frame #app */
+.dice-popup {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, rgba(32, 24, 18, 0.82), rgba(12, 9, 7, 0.92));
+  z-index: 60;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+}
+.dice-popup.open { display: flex; }
+.dice-title {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffe89e;
+}
+.dice-canvas-box {
+  position: relative;
+  width: 170px;
+  height: 170px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dice-sub {
+  font-size: 12px;
+  color: #d4c8b0;
+}
+
+/* Painel lateral desktop (fora do frame 384x694 do Telegram) */
+.side-inspector {
+  width: 340px;
+  max-height: var(--sim-frame-h);
+  overflow-y: auto;
+  background: #1a1410;
+  border: 1px solid #4a3828;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.7);
+}
+@media (max-width: 820px) {
+  .side-inspector { display: none; }
+}
+.si-h1 {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffe89e;
+  letter-spacing: 1px;
+}
+.si-lead {
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b5a795;
+}
+.si-box {
+  background: rgba(14, 10, 8, 0.55);
+  border: 1px solid rgba(74, 56, 40, 0.75);
+  border-radius: 8px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.si-label {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 10.5px;
+  color: var(--v-gold, #c4953a);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.si-btns {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+}
+.si-btns.g3 { grid-template-columns: repeat(3, 1fr); }
+.si-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+.si-metric {
+  background: rgba(34, 27, 21, 0.8);
+  border: 1px solid #3c2e22;
+  border-radius: 6px;
+  padding: 5px 4px;
+}
+.si-metric strong {
+  display: block;
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: 13px;
+  color: #6ee7b7;
+}
+.si-metric span { font-size: 10px; color: #a09484; }
+.si-tips {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #c7bba9;
+  padding-left: 16px;
+}
+.si-tips li { margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<div class="proto-stage">
+  <!-- Frame Telegram 384x694 -->
+  <div id="app">
+    <div class="top-hud">
+      <div class="top-row">
+        <div class="scene-badge">
+          <div class="scene-title" id="ui-scene-name">Ruínas da Cripta</div>
+          <div class="scene-meta" id="ui-round-meta">Rodada 1 · Escuridão (Tochas)</div>
+        </div>
+        <div class="top-btns">
+          <button type="button" class="fb-btn" id="btn-cam-toggle" title="Alternar ângulo de câmera">
+            <span class="fb-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M3 12c2.5-4 5.5-6 9-6s6.5 2 9 6c-2.5 4-5.5 6-9 6s-6.5-2-9-6Z"></path>
+              </svg>
+            </span>
+            <span>Câmera</span>
+          </button>
+          <button type="button" class="fb-btn" id="btn-open-drawer" title="Cenários e iluminação">
+            <span class="fb-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="5" y1="7" x2="19" y2="7"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <line x1="5" y1="17" x2="19" y2="17"></line>
+              </svg>
+            </span>
+            <span>Ajustes</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="turn-strip">
+        <div class="turn-who">
+          <span class="turn-dot" id="ui-turn-dot"></span>
+          <span class="turn-name" id="ui-turn-name">Thorin · Guerreiro</span>
+        </div>
+        <div class="turn-stats">
+          <span class="stat-pill" id="ui-turn-hp">PV 44/44</span>
+          <span class="stat-pill move" id="ui-turn-move">9 m</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="viewport-wrap">
+      <canvas id="combat3d-canvas"></canvas>
+      <div id="hud-overlay"></div>
+
+      <div class="zoom-stack" aria-label="Controles de zoom">
+        <button type="button" class="fb-btn" id="btn-zoom-in" title="Aproximar câmera">+</button>
+        <button type="button" class="fb-btn" id="btn-zoom-out" title="Afastar câmera">−</button>
+      </div>
+
+      <div class="tactical-banner" id="ui-banner">
+        <div class="tb-text" id="ui-banner-text">
+          Toque num hexágono verde para mover. Arraste para girar a mesa 3D.
+        </div>
+        <button type="button" class="fb-btn tb-confirm" id="btn-banner-confirm" style="display:none">Confirmar</button>
+      </div>
+    </div>
+
+    <div class="bottom-dock">
+      <div class="log-bar" id="ui-log">Protótipo 3D carregado — escolha um modo de ação abaixo.</div>
+      <div class="dock-row r5">
+        <button type="button" class="fb-btn is-active" data-tool="move">
+          <span class="fb-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path>
+            </svg>
+          </span>
+          <span>Mover</span>
+        </button>
+        <button type="button" class="fb-btn fb-btn--danger" data-tool="attack">
+          <span class="fb-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"></path><path d="M14 6h4v4"></path><path d="m5 15 4 4"></path>
+            </svg>
+          </span>
+          <span>Atacar</span>
+        </button>
+        <button type="button" class="fb-btn fb-btn--fire" data-tool="fireball">
+          <span class="fb-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="3"></circle>
+            </svg>
+          </span>
+          <span>Esfera</span>
+        </button>
+        <button type="button" class="fb-btn fb-btn--fire" data-tool="cone">
+          <span class="fb-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 19 19 12 5 5v14Z"></path>
+            </svg>
+          </span>
+          <span>Cone</span>
+        </button>
+        <button type="button" class="fb-btn" data-tool="shove">
+          <span class="fb-ico" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h11"></path><path d="m11 7 5 5-5 5"></path><path d="M19 5v14"></path>
+            </svg>
+          </span>
+          <span>Empurrar</span>
+        </button>
+      </div>
+      <div class="dock-row r3">
+        <button type="button" class="fb-btn fb-btn--sky" id="btn-fly">
+          <span>Voar +4,5m</span>
+        </button>
+        <button type="button" class="fb-btn" id="btn-prone">
+          <span>Caído</span>
+        </button>
+        <button type="button" class="fb-btn" id="btn-next-turn">
+          <span>Próx. Turno</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Drawer mobile/in-frame para cenarios, iluminacao e camera -->
+    <div class="quick-drawer" id="quick-drawer">
+      <div class="qd-head">
+        <span class="qd-title">Opções do Protótipo 3D</span>
+        <button type="button" class="fb-btn" id="btn-close-drawer">Fechar</button>
+      </div>
+      <div>
+        <div class="qd-section-label">Cenário Tático</div>
+        <div class="qd-grid g3" data-bind="scenarios"></div>
+      </div>
+      <div>
+        <div class="qd-section-label">Iluminação &amp; Visão</div>
+        <div class="qd-grid g3" data-bind="lighting"></div>
+      </div>
+      <div>
+        <div class="qd-section-label">Visão Especial &amp; Dado 3D</div>
+        <div class="qd-grid" data-bind="toggles"></div>
+      </div>
+      <div>
+        <div class="qd-section-label">Predefinições de Câmera</div>
+        <div class="qd-grid" data-bind="cameras"></div>
+      </div>
+    </div>
+
+    <!-- Overlay do Dado 3D -->
+    <div class="dice-popup" id="dice-popup">
+      <div class="dice-title" id="dice-title">Rolagem de Ataque</div>
+      <div class="dice-canvas-box" id="dice-box"></div>
+      <div class="dice-sub" id="dice-sub">Rolando d20...</div>
+    </div>
+  </div>
+
+  <!-- Painel Lateral Desktop -->
+  <aside class="side-inspector">
+    <div>
+      <div class="si-h1">Combate Tático 3D (Three.js)</div>
+      <p class="si-lead">Protótipo isolado com dimensões reais do Telegram (384×694), standees 2.5D ilustrados em bases 3D, elevação, sombras dinâmicas e raycasting real de cobertura.</p>
+    </div>
+
+    <div class="si-box">
+      <div class="si-label">Desempenho em Tempo Real</div>
+      <div class="si-metrics">
+        <div class="si-metric"><strong id="m-fps">--</strong><span>FPS</span></div>
+        <div class="si-metric"><strong id="m-calls">--</strong><span>Draw Calls</span></div>
+        <div class="si-metric"><strong id="m-tris">--</strong><span>Triângulos</span></div>
+      </div>
+    </div>
+
+    <div class="si-box">
+      <div class="si-label">1. Cenário Tático</div>
+      <div class="si-btns g3" data-bind="scenarios"></div>
+    </div>
+
+    <div class="si-box">
+      <div class="si-label">2. Luz Ambiente &amp; Visão</div>
+      <div class="si-btns g3" data-bind="lighting"></div>
+      <div class="si-btns" data-bind="toggles"></div>
+    </div>
+
+    <div class="si-box">
+      <div class="si-label">3. Ângulo de Câmera</div>
+      <div class="si-btns" data-bind="cameras"></div>
+    </div>
+
+    <div class="si-box">
+      <div class="si-label">O que testar agora</div>
+      <ul class="si-tips">
+        <li><strong>Cobertura 3D:</strong> Selecione <em>Atacar</em> e passe/toque nos inimigos atrás de pilares (Cobertura Total) ou muretas (+2 CA).</li>
+        <li><strong>Voo &amp; Altura:</strong> Ative <em>Voar +4,5m</em> no personagem ou veja a Gárgula voando no Desfiladeiro com sombra ancorada no chão.</li>
+        <li><strong>Escuridão &amp; Tochas:</strong> Alterne entre <em>Dia</em>, <em>Penumbra</em>, <em>Escuridão</em> e ligue <em>Visão no Escuro</em>.</li>
+        <li><strong>Queda de Ponte:</strong> No <em>Desfiladeiro</em>, use <em>Empurrar</em> no Orc na ponte para jogá-lo penhasco abaixo.</li>
+        <li><strong>Magias em Área:</strong> Use <em>Esfera</em> ou <em>Cone</em> para ver quais alvos estão dentro do volume 3D.</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<script>
+(function () {
+    'use strict';
+
+    var useDice3D = true;
+    var activeScenarioId = 'cripta';
+    var camCycle = ['tactical', 'low', 'top'];
+    var camCycleIdx = 0;
+
+    var canvas = document.getElementById('combat3d-canvas');
+    var hudLayer = document.getElementById('hud-overlay');
+
+    var engine = new Tactical3DEngine({
+        canvas: canvas,
+        hudLayer: hudLayer,
+        onStateChange: syncUI,
+        onLog: pushLog,
+        onInspectLos: renderBanner,
+        onStatsTick: renderStats,
+        onRollRequest: rollD20ThenRun
+    });
+
+    function rollD20ThenRun(d20Val, title, done) {
+        if (!useDice3D || typeof globalThis.Dice3D !== 'function') {
+            done();
+            return;
+        }
+        var popup = document.getElementById('dice-popup');
+        var box = document.getElementById('dice-box');
+        var titleEl = document.getElementById('dice-title');
+        var subEl = document.getElementById('dice-sub');
+        titleEl.textContent = title;
+        subEl.textContent = 'Rolando d20...';
+        box.innerHTML = '';
+        popup.classList.add('open');
+
+        var dice = new Dice3D(box, { size: 164, dieType: 'd20', duration: 900, particlesContainer: box });
+        dice.roll(d20Val, function () {
+            subEl.textContent = 'Resultado natural: ' + d20Val + (d20Val === 20 ? ' (CRÍTICO!)' : (d20Val === 1 ? ' (FALHA CRÍTICA!)' : ''));
+            setTimeout(function () {
+                dice.dispose();
+                popup.classList.remove('open');
+                done();
+            }, 520);
+        });
+    }
+
+    function pushLog(msg, kind) {
+        var el = document.getElementById('ui-log');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'log-bar' + (kind ? ' ' + kind : '');
+    }
+
+    function renderStats(st) {
+        var fpsEl = document.getElementById('m-fps');
+        var callsEl = document.getElementById('m-calls');
+        var trisEl = document.getElementById('m-tris');
+        if (fpsEl) fpsEl.textContent = String(st.fps);
+        if (callsEl) callsEl.textContent = String(st.calls);
+        if (trisEl) trisEl.textContent = st.triangles > 999 ? (st.triangles / 1000).toFixed(1) + 'k' : String(st.triangles);
+    }
+
+    function renderBanner(info) {
+        var textEl = document.getElementById('ui-banner-text');
+        var btnEl = document.getElementById('btn-banner-confirm');
+        if (!textEl || !btnEl) return;
+
+        if (!info) {
+            btnEl.style.display = 'none';
+            if (engine.activeTool === 'move') {
+                textEl.innerHTML = 'Toque num hexágono verde para mover. <strong>Arraste</strong> para girar · <strong>Roda/Pinça</strong> para zoom.';
+            } else if (engine.activeTool === 'fireball' || engine.activeTool === 'cone') {
+                textEl.innerHTML = 'Aponte no mapa 3D para visualizar a área afetada antes de lançar.';
+            } else {
+                textEl.innerHTML = 'Toque em um inimigo para medir <strong>Linha de Visão</strong> e <strong>Cobertura 3D</strong>.';
+            }
+            return;
+        }
+
+        if (info.aoe) {
+            var allies = 0;
+            var enemies = 0;
+            for (var i = 0; i < info.affected.length; i++) {
+                if (info.affected[i].team === 'ally') allies++;
+                else enemies++;
+            }
+            var label = info.tool === 'fireball' ? 'Esfera 3m' : 'Cone 4,5m';
+            var warn = allies > 0 ? ' · <span class="tb-tag-warn">Fogo amigo: ' + allies + ' aliado(s)!</span>' : '';
+            textEl.innerHTML = '<strong>' + label + ':</strong> ' + enemies + ' inimigo(s) na área' + warn;
+            btnEl.textContent = 'Lançar';
+            btnEl.style.display = engine.aimedAoeHex ? 'inline-flex' : 'none';
+            return;
+        }
+
+        var los = info.los;
+        var cls = los.status === 'blocked' ? 'tb-tag-bad' : (los.status === 'clear' ? 'tb-tag-ok' : 'tb-tag-warn');
+        var altTxt = Math.abs(los.deltaAlt) >= 0.5 ? ' (Δ ' + (los.deltaAlt > 0 ? '+' : '') + los.deltaAlt.toFixed(1).replace('.0', '') + 'm)' : '';
+        var hg = los.highGround ? ' · <span class="tb-tag-ok">Terreno Alto</span>' : '';
+        var rng = !los.inRange ? ' · <span class="tb-tag-bad">Fora do alcance</span>' : '';
+        textEl.innerHTML =
+            '<strong>' + info.target.name + '</strong> · ' + los.distMeters.toFixed(1).replace('.0', '') + 'm' + altTxt +
+            ' · <span class="' + cls + '">' + los.label + '</span>' + hg + rng;
+        btnEl.textContent = engine.activeTool === 'shove' ? 'Empurrar' : 'Atacar';
+        btnEl.style.display = 'inline-flex';
+    }
+
+    function syncUI() {
+        var sc = engine.scenario;
+        var u = engine.getActiveUnit();
+        var lightNames = { day: 'Luz Plena', dusk: 'Penumbra', dark: 'Escuridão' };
+
+        if (sc) {
+            document.getElementById('ui-scene-name').textContent = sc.name;
+            document.getElementById('ui-round-meta').textContent =
+                'Rodada ' + engine.roundNum + ' · ' + (lightNames[engine.lightingMode] || engine.lightingMode) +
+                (engine.darkvisionOn ? ' + Visão no Escuro' : '');
+        }
+        if (u) {
+            var dot = document.getElementById('ui-turn-dot');
+            dot.className = 'turn-dot' + (u.team === 'enemy' ? ' enemy' : '');
+            document.getElementById('ui-turn-name').textContent = u.name + ' · ' + u.role;
+            document.getElementById('ui-turn-hp').textContent = 'PV ' + u.hp + '/' + u.maxHp;
+            document.getElementById('ui-turn-move').textContent = u.moveLeft.toFixed(1).replace('.0', '') + 'm';
+
+            var flyBtn = document.getElementById('btn-fly');
+            flyBtn.classList.toggle('is-active', u.flyMeters > 0);
+            flyBtn.querySelector('span').textContent = u.flyMeters > 0 ? 'Pousar' : 'Voar +4,5m';
+
+            document.getElementById('btn-prone').classList.toggle('is-active', !!u.prone);
+        }
+
+        var toolBtns = document.querySelectorAll('[data-tool]');
+        for (var i = 0; i < toolBtns.length; i++) {
+            toolBtns[i].classList.toggle('is-active', toolBtns[i].getAttribute('data-tool') === engine.activeTool);
+        }
+
+        syncBoundControlGroups();
+    }
+
+    /* ── Sincroniza os grupos de controles tanto no painel lateral quanto no drawer mobile ── */
+    function buildControlGroups() {
+        var scenDefs = [
+            { id: 'cripta', label: 'Cripta' },
+            { id: 'desfiladeiro', label: 'Ponte' },
+            { id: 'dragao', label: 'Dragão' }
+        ];
+        var lightDefs = [
+            { id: 'day', label: 'Dia' },
+            { id: 'dusk', label: 'Penumbra' },
+            { id: 'dark', label: 'Escuridão' }
+        ];
+        var camDefs = [
+            { id: 'tactical', label: 'Tática 45°' },
+            { id: 'low', label: 'Imersiva' },
+            { id: 'top', label: 'Vista Topo' },
+            { id: 'focus', label: 'Focar Ativo' }
+        ];
+
+        function populate(bindName, items, onClick) {
+            var containers = document.querySelectorAll('[data-bind="' + bindName + '"]');
+            for (var c = 0; c < containers.length; c++) {
+                containers[c].innerHTML = '';
+                for (var i = 0; i < items.length; i++) {
+                    (function (item) {
+                        var btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'fb-btn';
+                        btn.setAttribute('data-group', bindName);
+                        btn.setAttribute('data-val', item.id);
+                        btn.textContent = item.label;
+                        btn.addEventListener('click', function () { onClick(item.id); });
+                        containers[c].appendChild(btn);
+                    })(items[i]);
+                }
+            }
+        }
+
+        populate('scenarios', scenDefs, function (id) {
+            activeScenarioId = id;
+            engine.loadScenario(id);
+            document.getElementById('quick-drawer').classList.remove('open');
+        });
+
+        populate('lighting', lightDefs, function (mode) {
+            engine.setLightingMode(mode);
+        });
+
+        populate('cameras', camDefs, function (preset) {
+            engine.setCameraPreset(preset);
+            document.getElementById('quick-drawer').classList.remove('open');
+        });
+
+        populate('toggles', [
+            { id: 'darkvision', label: 'Visão no Escuro' },
+            { id: 'dice3d', label: 'Dado 3D' }
+        ], function (id) {
+            if (id === 'darkvision') {
+                engine.toggleDarkvision();
+            } else if (id === 'dice3d') {
+                useDice3D = !useDice3D;
+                pushLog(useDice3D ? 'Rolagem de Dado 3D ativada.' : 'Rolagem rápida sem overlay de dado ativada.', 'info');
+                syncBoundControlGroups();
+            }
+        });
+    }
+
+    function syncBoundControlGroups() {
+        var btns = document.querySelectorAll('[data-group]');
+        for (var i = 0; i < btns.length; i++) {
+            var g = btns[i].getAttribute('data-group');
+            var v = btns[i].getAttribute('data-val');
+            var active = false;
+            if (g === 'scenarios') active = (v === activeScenarioId);
+            else if (g === 'lighting') active = (v === engine.lightingMode);
+            else if (g === 'toggles') active = (v === 'darkvision' ? engine.darkvisionOn : useDice3D);
+            btns[i].classList.toggle('is-active', active);
+        }
+    }
+
+    // Bind botoes principais
+    var toolBtns = document.querySelectorAll('[data-tool]');
+    for (var i = 0; i < toolBtns.length; i++) {
+        toolBtns[i].addEventListener('click', function () {
+            engine.setTool(this.getAttribute('data-tool'));
+        });
+    }
+
+    document.getElementById('btn-fly').addEventListener('click', function () { engine.toggleFlightActive(); });
+    document.getElementById('btn-prone').addEventListener('click', function () { engine.toggleProneActive(); });
+    document.getElementById('btn-next-turn').addEventListener('click', function () { engine.nextTurn(); });
+    document.getElementById('btn-banner-confirm').addEventListener('click', function () { engine.confirmCurrentTarget(); });
+    document.getElementById('btn-zoom-in').addEventListener('click', function () { engine.zoomBy(-2.0); });
+    document.getElementById('btn-zoom-out').addEventListener('click', function () { engine.zoomBy(2.0); });
+
+    document.getElementById('btn-cam-toggle').addEventListener('click', function () {
+        camCycleIdx = (camCycleIdx + 1) % camCycle.length;
+        engine.setCameraPreset(camCycle[camCycleIdx]);
+    });
+
+    document.getElementById('btn-open-drawer').addEventListener('click', function () {
+        document.getElementById('quick-drawer').classList.add('open');
+    });
+    document.getElementById('btn-close-drawer').addEventListener('click', function () {
+        document.getElementById('quick-drawer').classList.remove('open');
+    });
+
+    window.addEventListener('resize', function () { engine.resize(); });
+
+    buildControlGroups();
+    engine.loadScenario(activeScenarioId);
+})();
+</script>
+</body>
+</html>
