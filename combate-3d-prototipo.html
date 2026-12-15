@@ -1110,6 +1110,15 @@ body::before, body::after { display: none !important; }
     });
 
     window.addEventListener('resize', function () { engine.resize(); });
+    if (typeof ResizeObserver === 'function' && canvas && canvas.parentElement) {
+        var ro = new ResizeObserver(function () { engine.resize(); });
+        ro.observe(canvas.parentElement);
+    }
+    try {
+        if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.onEvent === 'function') {
+            window.Telegram.WebApp.onEvent('viewportChanged', function () { engine.resize(); });
+        }
+    } catch (_) {}
 
     buildControlGroups();
     engine.loadScenario(activeScenarioId);

@@ -376,6 +376,17 @@
         this._fpsTime = performance.now();
         this._lastFrame = performance.now();
         this._disposed = false;
+        this._contextLost = false;
+
+        var selfCtx = this;
+        this.canvas.addEventListener('webglcontextlost', function (e) {
+            e.preventDefault();
+            selfCtx._contextLost = true;
+        });
+        this.canvas.addEventListener('webglcontextrestored', function () {
+            selfCtx._contextLost = false;
+            selfCtx.resize();
+        });
 
         this._bindPointerEvents();
         this.resize();
@@ -2062,6 +2073,7 @@
     Tactical3DEngine.prototype._loop = function (now) {
         if (this._disposed) return;
         requestAnimationFrame(this._loop);
+        if (this._contextLost) return;
 
         var dt = Math.min(0.05, (now - this._lastFrame) / 1000);
         this._lastFrame = now;
