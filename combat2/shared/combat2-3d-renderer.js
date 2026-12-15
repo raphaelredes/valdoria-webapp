@@ -493,6 +493,10 @@
 
             this._camera = new THREE.PerspectiveCamera(42, 1.4, 0.25, 260);
             this._raycaster = new THREE.Raycaster();
+            this._projVec = new THREE.Vector3();
+            this._panRightVec = new THREE.Vector3();
+            this._panFwdVec = new THREE.Vector3();
+            this._pickNdc = new THREE.Vector2();
             this._cam.target = new THREE.Vector3(0, 0.4, 0);
             this._cam.desiredTarget = new THREE.Vector3(0, 0.4, 0);
 
@@ -627,9 +631,9 @@
         var count = tier === 'lite' ? 95 : 175;
         var pos = new Float32Array(count * 3);
         for (var i = 0; i < count; i++) {
-            pos[i * 3] = (Math.random() - 0.5) * 42;
+            pos[i * 3] = (Math.random() - 0.5) * 54;
             pos[i * 3 + 1] = 0.5 + Math.random() * 14;
-            pos[i * 3 + 2] = (Math.random() - 0.5) * 42;
+            pos[i * 3 + 2] = (Math.random() - 0.5) * 54;
         }
         var geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -779,6 +783,15 @@
 
         // Zoom out amplo e proporcional ao tamanho real do tabuleiro
         this._cam.maxRadius = Math.max(54, Math.max(cols, rows) * 3.85);
+        if (this._keyLight && this._keyLight.castShadow && this._keyLight.shadow && this._keyLight.shadow.camera) {
+            var sHalf = Math.max(20, Math.max(cols * COL_STEP, rows * ROW_STEP) * 0.62);
+            var scCam = this._keyLight.shadow.camera;
+            scCam.left = -sHalf;
+            scCam.right = sHalf;
+            scCam.top = sHalf;
+            scCam.bottom = -sHalf;
+            scCam.updateProjectionMatrix();
+        }
 
         // Diorama tabletop frame ao redor do mapa
         var tableW = cols * COL_STEP + 4.4;
@@ -1935,10 +1948,11 @@
 
         function ndcFromClient(cx, cy) {
             var rect = self._canvas.getBoundingClientRect();
-            return new THREE.Vector2(
-                ((cx - rect.left) / rect.width) * 2 - 1,
-                -((cy - rect.top) / rect.height) * 2 + 1
-            );
+            var rw = rect.width || 1;
+            var rh = rect.height || 1;
+            if (!self._pickNdc) self._pickNdc = new THREE.Vector2();
+            self._pickNdc.set(((cx - rect.left) / rw) * 2 - 1, -((cy - rect.top) / rh) * 2 + 1);
+            return self._pickNdc;
         }
 
         var evTarget = this._hostEl;
@@ -1980,10 +1994,10 @@
                         var pmx = midX - lastMid.x;
                         var pmy = midY - lastMid.y;
                         var panSpd = self._cam.desiredRadius * 0.0020;
-                        var rVec = new THREE.Vector3(Math.cos(self._cam.theta), 0, -Math.sin(self._cam.theta));
-                        var fVec = new THREE.Vector3(-Math.sin(self._cam.theta), 0, -Math.cos(self._cam.theta));
-                        self._cam.desiredTarget.addScaledVector(rVec, -pmx * panSpd);
-                        self._cam.desiredTarget.addScaledVector(fVec, pmy * panSpd);
+                        self._panRightVec.set(Math.cos(self._cam.theta), 0, -Math.sin(self._cam.theta));
+                        self._panFwdVec.set(-Math.sin(self._cam.theta), 0, -Math.cos(self._cam.theta));
+                        self._cam.desiredTarget.addScaledVector(self._panRightVec, -pmx * panSpd);
+                        self._cam.desiredTarget.addScaledVector(self._panFwdVec, pmy * panSpd);
                     }
                     lastMid = { x: midX, y: midY };
                     dragMoved = true;
@@ -2003,10 +2017,10 @@
 
                 if (e.buttons === 2 || e.shiftKey || e.ctrlKey) {
                     var panK = self._cam.desiredRadius * 0.0020;
-                    var right = new THREE.Vector3(Math.cos(self._cam.theta), 0, -Math.sin(self._cam.theta));
-                    var fwd = new THREE.Vector3(-Math.sin(self._cam.theta), 0, -Math.cos(self._cam.theta));
-                    self._cam.desiredTarget.addScaledVector(right, -dx * panK);
-                    self._cam.desiredTarget.addScaledVector(fwd, dy * panK);
+                    self._panRightVec.set(Math.cos(self._cam.theta), 0, -Math.sin(self._cam.theta));
+                    self._panFwdVec.set(-Math.sin(self._cam.theta), 0, -Math.cos(self._cam.theta));
+                    self._cam.desiredTarget.addScaledVector(self._panRightVec, -dx * panK);
+                    self._cam.desiredTarget.addScaledVector(self._panFwdVec, dy * panK);
                 } else {
                     self._cam.desiredTheta -= dx * 0.0075;
                     self._cam.desiredPhi = clampNum(self._cam.desiredPhi - dy * 0.006, 0.22, 1.34);
@@ -2099,7 +2113,7 @@
         if (!this._hudEl || !this._camera || !this._hostEl) return;
         var w = this._hostEl.clientWidth || 384;
         var h = this._hostEl.clientHeight || 280;
-        var proj = new THREE.Vector3();
+        var proj = this._projVec || (this._projVec = new THREE.Vector3());
 
         var isFarCam = this._cam && this._cam.radius > 42;
         for (var uid in this._unitNodes) {

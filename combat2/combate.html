@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T17:50:32Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T18:00:47Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -29204,6 +29204,8 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
     var _spMult = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
     var baseMs = (typeof _skipAllDiceAnim !== 'undefined' && _skipAllDiceAnim) ? 160 : 1600;
     var stepMs = stepDurationMs || Math.round(baseMs / _spMult);
+    var _in3dMove = !!(typeof window !== 'undefined' && window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive());
+    var _uid3dMove = tokenEl && tokenEl.getAttribute ? (tokenEl.getAttribute('data-unit-id') || tokenEl.getAttribute('data-unit-id-2d')) : null;
     tokenEl.style.zIndex = '60';
     tokenEl.classList.add('token--walking');
 
@@ -29219,10 +29221,14 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
         for (var p = 1; p < path.length; p++) {
             if (skipRequested) {
                 var finalStep = path[path.length - 1];
-                var finalCenter = hexCenter(finalStep.col, finalStep.row);
-                tokenEl.style.transition = 'none';
-                tokenEl.style.left = (finalCenter.cx - Math.round(HEX_W / 2)) + 'px';
-                tokenEl.style.top = (finalCenter.cy - Math.round(HEX_H / 2)) + 'px';
+                if (_in3dMove) {
+                    if (_uid3dMove) window.Combat2Scene3D.animateStep(_uid3dMove, finalStep.col, finalStep.row, 80);
+                } else {
+                    var finalCenter = hexCenter(finalStep.col, finalStep.row);
+                    tokenEl.style.transition = 'none';
+                    tokenEl.style.left = (finalCenter.cx - Math.round(HEX_W / 2)) + 'px';
+                    tokenEl.style.top = (finalCenter.cy - Math.round(HEX_H / 2)) + 'px';
+                }
                 tokenEl.style.transform = 'translateY(0px) rotate(0deg) scale(1)';
                 tokenEl.style.filter = '';
                 if (typeof window.bfCameraFocusCoord === 'function') {
@@ -29246,9 +29252,8 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
             }
 
             // Animacao sincronizada no tabuleiro 3D
-            var _uid3dStep = tokenEl && tokenEl.getAttribute ? (tokenEl.getAttribute('data-unit-id') || tokenEl.getAttribute('data-unit-id-2d')) : null;
-            if (_uid3dStep && typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
-                window.Combat2Scene3D.animateStep(_uid3dStep, stepCoord.col, stepCoord.row, stepMs);
+            if (_in3dMove && _uid3dMove) {
+                window.Combat2Scene3D.animateStep(_uid3dMove, stepCoord.col, stepCoord.row, stepMs);
             }
 
             // Som de passo / caminhada
@@ -29257,40 +29262,46 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
             }
 
             // Highlight sutil do hexágono pisado + anel de poeira tática
-            var stepTile = document.querySelector('.hex-grid-svg polygon[data-col="' + stepCoord.col + '"][data-row="' + stepCoord.row + '"]');
-            if (stepTile) {
-                stepTile.classList.add('hex-tile--stepping');
-                (function (el) {
-                    setTimeout(function () { el.classList.remove('hex-tile--stepping'); }, Math.round(stepMs * 0.9));
-                })(stepTile);
-            }
-            var moveLayerSvg = document.querySelector('.hex-movement-path-layer');
-            if (moveLayerSvg) {
-                try {
-                    var dustRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-                    dustRing.setAttribute('cx', stepCenter.cx);
-                    dustRing.setAttribute('cy', stepCenter.cy + 10);
-                    dustRing.setAttribute('r', '10');
-                    dustRing.setAttribute('fill', 'none');
-                    dustRing.setAttribute('stroke', 'rgba(235, 200, 130, 0.55)');
-                    dustRing.setAttribute('stroke-width', '1.8');
-                    dustRing.setAttribute('stroke-dasharray', '3 3');
-                    moveLayerSvg.appendChild(dustRing);
-                    setTimeout(function () {
-                        if (dustRing && dustRing.parentNode) dustRing.parentNode.removeChild(dustRing);
-                    }, Math.round(stepMs * 0.95));
-                } catch (_) {}
+            if (!_in3dMove) {
+                var stepTile = document.querySelector('.hex-grid-svg polygon[data-col="' + stepCoord.col + '"][data-row="' + stepCoord.row + '"]');
+                if (stepTile) {
+                    stepTile.classList.add('hex-tile--stepping');
+                    (function (el) {
+                        setTimeout(function () { el.classList.remove('hex-tile--stepping'); }, Math.round(stepMs * 0.9));
+                    })(stepTile);
+                }
+                var moveLayerSvg = document.querySelector('.hex-movement-path-layer');
+                if (moveLayerSvg) {
+                    try {
+                        var dustRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                        dustRing.setAttribute('cx', stepCenter.cx);
+                        dustRing.setAttribute('cy', stepCenter.cy + 10);
+                        dustRing.setAttribute('r', '10');
+                        dustRing.setAttribute('fill', 'none');
+                        dustRing.setAttribute('stroke', 'rgba(235, 200, 130, 0.55)');
+                        dustRing.setAttribute('stroke-width', '1.8');
+                        dustRing.setAttribute('stroke-dasharray', '3 3');
+                        moveLayerSvg.appendChild(dustRing);
+                        setTimeout(function () {
+                            if (dustRing && dustRing.parentNode) dustRing.parentNode.removeChild(dustRing);
+                        }, Math.round(stepMs * 0.95));
+                    } catch (_) {}
+                }
             }
 
-            // FASE 1: Translação contínua de left/top com inclinação direcional rumo ao vetor de movimento
+            // FASE 1: Translação contínua de left/top com inclinação direcional rumo ao vetor de movimento (somente 2D no left/top)
             var moveDx = stepCenter.cx - prevCenter.cx;
             var leanBias = (moveDx > 4) ? 4 : ((moveDx < -4) ? -4 : 0);
             var stepCadenceDeg = leanBias + ((p % 2 === 1) ? 2.5 : -2.5);
-            tokenEl.style.transition = 'left ' + stepMs + 'ms cubic-bezier(0.25, 0.1, 0.25, 1), top ' + stepMs + 'ms cubic-bezier(0.25, 0.1, 0.25, 1), transform ' + Math.round(stepMs * 0.5) + 'ms cubic-bezier(0.2, 0.8, 0.3, 1), filter ' + Math.round(stepMs * 0.5) + 'ms ease-out';
-            tokenEl.style.left = targetLeft;
-            tokenEl.style.top = targetTop;
+            if (_in3dMove) {
+                tokenEl.style.transition = 'transform ' + Math.round(stepMs * 0.5) + 'ms cubic-bezier(0.2, 0.8, 0.3, 1)';
+            } else {
+                tokenEl.style.transition = 'left ' + stepMs + 'ms cubic-bezier(0.25, 0.1, 0.25, 1), top ' + stepMs + 'ms cubic-bezier(0.25, 0.1, 0.25, 1), transform ' + Math.round(stepMs * 0.5) + 'ms cubic-bezier(0.2, 0.8, 0.3, 1), filter ' + Math.round(stepMs * 0.5) + 'ms ease-out';
+                tokenEl.style.left = targetLeft;
+                tokenEl.style.top = targetTop;
+            }
             tokenEl.style.transform = 'translateY(-7px) rotate(' + stepCadenceDeg + 'deg) scale(1.08)';
-            tokenEl.style.filter = 'drop-shadow(0 10px 8px rgba(0, 0, 0, 0.65))';
+            if (!_in3dMove) tokenEl.style.filter = 'drop-shadow(0 10px 8px rgba(0, 0, 0, 0.65))';
 
             var phase1Ms = Math.round(stepMs * 0.52);
             await new Promise(function (resolve) {
@@ -29302,10 +29313,14 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
 
             if (skipRequested) {
                 var finalStep2 = path[path.length - 1];
-                var finalCenter2 = hexCenter(finalStep2.col, finalStep2.row);
-                tokenEl.style.transition = 'none';
-                tokenEl.style.left = (finalCenter2.cx - Math.round(HEX_W / 2)) + 'px';
-                tokenEl.style.top = (finalCenter2.cy - Math.round(HEX_H / 2)) + 'px';
+                if (_in3dMove) {
+                    if (_uid3dMove) window.Combat2Scene3D.animateStep(_uid3dMove, finalStep2.col, finalStep2.row, 80);
+                } else {
+                    var finalCenter2 = hexCenter(finalStep2.col, finalStep2.row);
+                    tokenEl.style.transition = 'none';
+                    tokenEl.style.left = (finalCenter2.cx - Math.round(HEX_W / 2)) + 'px';
+                    tokenEl.style.top = (finalCenter2.cy - Math.round(HEX_H / 2)) + 'px';
+                }
                 tokenEl.style.transform = 'translateY(0px) rotate(0deg) scale(1)';
                 tokenEl.style.filter = '';
                 if (typeof window.bfCameraFocusCoord === 'function') {
@@ -29315,9 +29330,13 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
             }
 
             // FASE 2: Aterrissagem do passo no centro do hexágono.
-            tokenEl.style.transition = 'left ' + stepMs + 'ms cubic-bezier(0.25, 0.1, 0.25, 1), top ' + stepMs + 'ms cubic-bezier(0.25, 0.1, 0.25, 1), transform ' + Math.round(stepMs * 0.44) + 'ms cubic-bezier(0.25, 1, 0.5, 1), filter ' + Math.round(stepMs * 0.44) + 'ms ease-in';
+            if (_in3dMove) {
+                tokenEl.style.transition = 'transform ' + Math.round(stepMs * 0.44) + 'ms cubic-bezier(0.25, 1, 0.5, 1)';
+            } else {
+                tokenEl.style.transition = 'left ' + stepMs + 'ms cubic-bezier(0.25, 0.1, 0.25, 1), top ' + stepMs + 'ms cubic-bezier(0.25, 0.1, 0.25, 1), transform ' + Math.round(stepMs * 0.44) + 'ms cubic-bezier(0.25, 1, 0.5, 1), filter ' + Math.round(stepMs * 0.44) + 'ms ease-in';
+                tokenEl.style.filter = 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75))';
+            }
             tokenEl.style.transform = 'translateY(0px) rotate(0deg) scale(1)';
-            tokenEl.style.filter = 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.75))';
 
             var phase2Ms = Math.round(stepMs * 0.48);
             await new Promise(function (resolve) {
@@ -36321,6 +36340,7 @@ function mountBattlefieldPanZoom() {
     if (_use3dNow) {
         var outer3d = vp.closest ? vp.closest('.bf-pan-outer') : vp.parentElement;
         var zoomBtns3d = outer3d ? outer3d.querySelectorAll('[data-bf-zoom-act]') : document.querySelectorAll('[data-bf-zoom-act]');
+        var _bound3dHandlers = [];
         zoomBtns3d.forEach(function (btn3) {
             var lastAct3d = 0;
             var onTrigger3d = function (ev) {
@@ -36383,7 +36403,15 @@ function mountBattlefieldPanZoom() {
             };
             btn3.addEventListener('click', onTrigger3d);
             btn3.addEventListener('pointerup', onTrigger3d);
+            _bound3dHandlers.push({ el: btn3, fn: onTrigger3d });
         });
+        _bfPanZoomTeardown = function () {
+            for (var hi = 0; hi < _bound3dHandlers.length; hi++) {
+                var item = _bound3dHandlers[hi];
+                item.el.removeEventListener('click', item.fn);
+                item.el.removeEventListener('pointerup', item.fn);
+            }
+        };
         window.bfCameraFocusOverview = async function () {
             if (window.Combat2Scene3D) window.Combat2Scene3D.fitOverview(true);
         };
