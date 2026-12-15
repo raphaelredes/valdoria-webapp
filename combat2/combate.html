@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T17:36:46Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T17:50:32Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -26361,7 +26361,7 @@ function drawTacticalAoePreview(centerCol, centerRow, skill) {
             if (!tu || !tu.alive || tu.isDead || !tu.pos) continue;
             var inShape = !!affectedHexMap[tu.pos.col + ',' + tu.pos.row];
             var tuid = unitUidForOrderIndex(currentState, ti);
-            var tEl = document.querySelector('.hex-token[data-unit-id="' + tuid + '"]');
+            var tEl = document.querySelector('[data-unit-id="' + tuid + '"]');
             if (inShape) {
                 if (tEl) tEl.classList.add('token--aoe-targeted');
                 var tuCen = hexCenter(tu.pos.col, tu.pos.row);
@@ -31922,10 +31922,21 @@ function _buildCombat3DPayload(s, cachedMaps) {
     var allyBuffPick = (_selectingTarget && _pendingSkill && _pendingSkill.targetAlly && (_pendingSkill.blessSpell || _pendingSkill.shieldSpell));
     var healPick = (_selectingTarget && _pendingSkill && _pendingSkill.kind === 'heal') || (_selectingTarget && _pendingHealItem) || allyBuffPick;
 
+    var aoeAffectedMap = null;
+    if (_selectingTarget && _pendingSkill && _previewAimTargetIdx != null && pUnit) {
+        var aimT = s.order && s.order[_previewAimTargetIdx];
+        if (aimT && aimT.pos && aimT.pos.col != null && aimT.pos.row != null && typeof simComputeSkillAoeGeometry === 'function') {
+            var _aoeGeo = simComputeSkillAoeGeometry(pUnit, aimT.pos.col, aimT.pos.row, _pendingSkill);
+            if (_aoeGeo && _aoeGeo.radiusHex > 0 && _aoeGeo.affectedHexMap) {
+                aoeAffectedMap = _aoeGeo.affectedHexMap;
+            }
+        }
+    }
+
     var units = [];
     for (var idx = 0; idx < (s.order || []).length; idx++) {
         var u = s.order[idx];
-        if (!u || !u.pos || u.pos.col == null || u.pos.row == null) continue;
+        if (!u || (u._isReinforcement && u.delayedTurns > 0) || !u.pos || u.pos.col == null || u.pos.row == null) continue;
         var uid = unitUidForOrderIndex(s, idx);
         var utype = (u.t === 'p') ? 'player' : (u.t === 'a' ? 'ally' : 'enemy');
         var pImgs = _extractUnitPortraitFor3D(u, utype);
@@ -31989,7 +32000,7 @@ function _buildCombat3DPayload(s, cachedMaps) {
             flyMeters: flyMeters,
             prone: prone,
             hidden: hidden,
-            conc: !!(u.conc || u.concentrating),
+            conc: !!(u.conc || u.concentrating || u.isConcentrating || u.concentrationSpell || (u.se && u.se.some(function (cst) { return cst && (cst.concentration || cst.concentrating || cst.isConcentrating || cst.isConcentration) && (cst.turnsLeft == null || cst.turnsLeft > 0); }))),
             condTag: condTag,
             auraRadius: auraRadius,
             auraColor: auraColor,
@@ -31997,13 +32008,91 @@ function _buildCombat3DPayload(s, cachedMaps) {
             selectable: !!(_selectingTarget && utype === 'enemy' && u.alive && !allyBuffPick && !(_pendingSkill && _pendingSkill.magicMissiles)),
             selectableHeal: !!(healPick && (utype === 'player' || utype === 'ally') && (u.alive || (u.hp != null && u.hp <= 0))),
             selectableMm: !!(_selectingTarget && _pendingSkill && _pendingSkill.magicMissiles && utype === 'enemy' && u.alive),
-            aoeTargeted: false,
+            aoeTargeted: !!(aoeAffectedMap && u.alive && !u.isDead && aoeAffectedMap[u.pos.col + ',' + u.pos.row]),
             dimFog: dimFog,
             distBadgeText: distBadgeText,
             distOutOfReach: distOutOfReach,
             portraitUrl: pImgs.url,
             portraitFallbackUrl: pImgs.fallback
         });
+    }
+
+    var threatVectors = [];
+    if (_bfTacticalLayerActive && s.ph !== 'intro' && s.ph !== 'victory' && s.ph !== 'defeat') {
+        if (typeof simComputeEnemySpatialIntents === 'function') {
+            try { simComputeEnemySpatialIntents(s); } catch (_) {}
+        }
+        for (var tvi = 0; tvi < (s.order || []).length; tvi++) {
+            var te = s.order[tvi];
+            if (!te || te.t !== 'e' || (te._isReinforcement && te.delayedTurns > 0)) continue;
+            var teAlive = (te.alive !== false) && !te.isDead && (typeof te.hp !== 'number' || te.hp > 0);
+            if (!teAlive || !te.pos || te.pos.col == null || te.pos.row == null) continue;
+            var teVis = visionMap[te.pos.col + ',' + te.pos.row];
+            if (!teVis || (!teVis.visible && !teVis.dim)) continue;
+            var tit = te.it;
+            if (!tit || tit.tp === 'stun' || tit.targetCol == null || tit.targetRow == null) continue;
+            threatVectors.push({
+                fromCol: te.pos.col,
+                fromRow: te.pos.row,
+                toCol: tit.targetCol,
+                toRow: tit.targetRow,
+                isBoss: !!(te.isBoss || te.tier === 'boss')
+            });
+        }
+    }
+
+    var concTethers = [];
+    if (s.ph !== 'intro' && s.ph !== 'victory' && s.ph !== 'defeat') {
+        for (var ci = 0; ci < (s.order || []).length; ci++) {
+            var caster = s.order[ci];
+            if (!caster || (caster._isReinforcement && caster.delayedTurns > 0) || !caster.pos || caster.alive === false || caster.isDead) continue;
+            if (typeof caster.hp === 'number' && caster.hp <= 0) continue;
+            var cIsConc = !!(caster.concentrationSpell || caster.isConcentrating || caster.concentrating || caster.conc || (caster.se && caster.se.some(function (st) {
+                return st && (st.concentration || st.concentrating || st.isConcentrating || st.isConcentration) && (st.turnsLeft == null || st.turnsLeft > 0);
+            })));
+            if (!cIsConc) continue;
+            for (var cti = 0; cti < (s.order || []).length; cti++) {
+                if (cti === ci) continue;
+                var ctgt = s.order[cti];
+                if (!ctgt || (ctgt._isReinforcement && ctgt.delayedTurns > 0) || !ctgt.pos || ctgt.alive === false || ctgt.isDead) continue;
+                var linked = false;
+                if (caster.se && Array.isArray(caster.se)) {
+                    for (var csi = 0; csi < caster.se.length; csi++) {
+                        var cst = caster.se[csi];
+                        if (!cst || (cst.turnsLeft != null && cst.turnsLeft <= 0)) continue;
+                        if (cst.linkedTargetIdx === cti || (cst.markedTargetName && cst.markedTargetName === ctgt.n)) {
+                            linked = true;
+                            break;
+                        }
+                    }
+                }
+                if (!linked && (ctgt.summonedBy === ci || ctgt.conjurerIdx === ci) && (ctgt.concentrationSummon || ctgt.conjureSpellId)) {
+                    linked = true;
+                }
+                if (!linked && ctgt.se && Array.isArray(ctgt.se)) {
+                    for (var tsi = 0; tsi < ctgt.se.length; tsi++) {
+                        var tst = ctgt.se[tsi];
+                        if (!tst || (tst.turnsLeft != null && tst.turnsLeft <= 0)) continue;
+                        var tsid = String(tst.id || '').toLowerCase();
+                        var tsName = String(tst.n || tst.condName || '').toLowerCase();
+                        if (tst.sourceIdx === ci || tst.casterIdx === ci ||
+                            (caster.concentratingOn && (tsid.indexOf(caster.concentratingOn) >= 0 || tsName.indexOf(caster.concentratingOn) >= 0)) ||
+                            (tsid === 'bless' || tsid === 'shield_of_faith' || tsid === 'heroism' || tsid === 'hunters_mark' || tsid === 'bane' || tsid === 'bencao' || tsid === 'escudo_fe' || tsid === 'marca_cacador')) {
+                            linked = true;
+                            break;
+                        }
+                    }
+                }
+                if (linked) {
+                    concTethers.push({
+                        fromCol: caster.pos.col,
+                        fromRow: caster.pos.row,
+                        toCol: ctgt.pos.col,
+                        toRow: ctgt.pos.row
+                    });
+                }
+            }
+        }
     }
 
     var obsSig = s.battlefield.obstacles ? s.battlefield.obstacles.length : 0;
@@ -32030,6 +32119,8 @@ function _buildCombat3DPayload(s, cachedMaps) {
         selectingTarget: !!_selectingTarget,
         activeUid: activeUid,
         playerUid: playerUid,
+        threatVectors: threatVectors,
+        concTethers: concTethers,
         units: units
     };
 }
@@ -51019,7 +51110,7 @@ function openUnitDetail(uid) {
     for (var pi = 0; pi < prevInspected.length; pi++) {
         prevInspected[pi].classList.remove('token--inspected');
     }
-    var targetToken = document.querySelector('.hex-token[data-unit-id="' + uid + '"]');
+    var targetToken = document.querySelector('[data-unit-id="' + uid + '"]');
     if (targetToken) targetToken.classList.add('token--inspected');
 
     var removeInspected = function () {
@@ -56248,6 +56339,17 @@ async function animHexTokenAttack(fromEl, targetEl, isRanged) {
 /** Anima teletransporte tático na grade hexagonal (Passo Brumoso / Passo das Sombras — / p. 260) */
 async function animHexTokenTeleport(tokenEl, fromPos, toPos, theme) {
     if (!tokenEl || !toPos) return;
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()) {
+        var _uidTp = tokenEl.getAttribute ? (tokenEl.getAttribute('data-unit-id') || tokenEl.getAttribute('data-unit-id-2d')) : null;
+        if (_uidTp) {
+            try { window.Combat2Scene3D.playTeleport(_uidTp, toPos.col, toPos.row, theme); } catch (_) {}
+        }
+        if (typeof window.bfCameraFocusCoord === 'function') {
+            try { window.bfCameraFocusCoord(toPos.col, toPos.row, null, 280); } catch (_) {}
+        }
+        await new Promise(function (r) { setTimeout(r, 350); });
+        return;
+    }
     var isShadow = (theme === 'shadow');
     var ringColor = isShadow ? 'rgba(139, 92, 246, 0.9)' : 'rgba(186, 230, 253, 0.95)';
     var glowColor = isShadow ? 'rgba(88, 28, 135, 0.85)' : 'rgba(56, 189, 248, 0.8)';

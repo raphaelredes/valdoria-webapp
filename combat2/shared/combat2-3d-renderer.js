@@ -383,6 +383,7 @@
         this._propsGroup = null;
         this._surfaceGroup = null;
         this._auraGroup = null;
+        this._tetherGroup = null;
         this._pathGroup = null;
         this._aimGroup = null;
         this._aoeGroup = null;
@@ -528,6 +529,7 @@
             this._propsGroup = new THREE.Group();
             this._surfaceGroup = new THREE.Group();
             this._auraGroup = new THREE.Group();
+            this._tetherGroup = new THREE.Group();
             this._pathGroup = new THREE.Group();
             this._aimGroup = new THREE.Group();
             this._aoeGroup = new THREE.Group();
@@ -538,6 +540,7 @@
                 this._propsGroup,
                 this._surfaceGroup,
                 this._auraGroup,
+                this._tetherGroup,
                 this._pathGroup,
                 this._aimGroup,
                 this._aoeGroup,
@@ -580,9 +583,12 @@
             canopyLow: new THREE.DodecahedronGeometry(0.72, 0),
             canopyHigh: new THREE.ConeGeometry(0.58, 0.95, 7),
             pillar: new THREE.CylinderGeometry(0.32, 0.42, 1.85, 6),
+            spire: new THREE.ConeGeometry(0.46, 1.95, 6),
             crystal: new THREE.OctahedronGeometry(0.24, 0),
             boulder: new THREE.DodecahedronGeometry(0.56, 0),
+            sarcophagus: new THREE.BoxGeometry(0.95, 0.52, 1.45),
             barricade: new THREE.BoxGeometry(1.18, 0.42, 0.34),
+            lowWall: new THREE.BoxGeometry(1.26, 0.48, 0.36),
             spike: new THREE.ConeGeometry(0.08, 0.36, 5),
             iceShard: new THREE.ConeGeometry(0.16, 0.24, 5),
             puddle: new THREE.CylinderGeometry(0.68, 0.72, 0.03, 12),
@@ -601,9 +607,13 @@
             trunk: new THREE.MeshLambertMaterial({ color: '#56361b' }),
             canopy: new THREE.MeshLambertMaterial({ color: '#2b612a' }),
             pillar: new THREE.MeshLambertMaterial({ color: '#636b78' }),
+            spire: new THREE.MeshLambertMaterial({ color: '#4c515c' }),
+            iceWall: new THREE.MeshStandardMaterial({ color: '#bae6fd', emissive: '#0284c7', emissiveIntensity: 0.25, roughness: 0.16, transparent: true, opacity: 0.88 }),
             runeCrystal: new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#f59e0b', emissiveIntensity: 1.45, roughness: 0.25 }),
             boulder: new THREE.MeshLambertMaterial({ color: '#69645e' }),
+            sarcophagus: new THREE.MeshLambertMaterial({ color: '#524b47' }),
             barricade: new THREE.MeshLambertMaterial({ color: '#754b27' }),
+            lowWall: new THREE.MeshLambertMaterial({ color: '#68625d' }),
             thorns: new THREE.MeshLambertMaterial({ color: '#a52020', emissive: '#450a0a', emissiveIntensity: 0.35 }),
             iceHazard: new THREE.MeshStandardMaterial({ color: '#7dd3fc', emissive: '#0284c7', emissiveIntensity: 0.35, roughness: 0.12, transparent: true, opacity: 0.86 }),
             mud: new THREE.MeshLambertMaterial({ color: '#422d19' }),
@@ -728,6 +738,9 @@
             if (child.userData && child.userData.ownMat && child.material) {
                 child.material.dispose();
             }
+            if (typeof child.dispose === 'function') {
+                child.dispose();
+            }
             if (child.children && child.children.length > 0) {
                 this._disposeGroup(child);
             }
@@ -775,7 +788,12 @@
         var tableMesh = new THREE.Mesh(frameGeo, frameMat);
         tableMesh.position.set(0, -1.35, 0);
         tableMesh.userData = { ownGeo: true, ownMat: true };
-        this._terrainGroup.add(tableMesh);
+        var trimGeo = new THREE.EdgesGeometry(frameGeo);
+        var trimMat = new THREE.LineBasicMaterial({ color: '#8a692c', transparent: true, opacity: 0.48 });
+        var trimLines = new THREE.LineSegments(trimGeo, trimMat);
+        trimLines.position.set(0, -1.345, 0);
+        trimLines.userData = { ownGeo: true, ownMat: true };
+        this._terrainGroup.add(tableMesh, trimLines);
 
         var count = cols * rows;
         var tex = this._getBiomeTex(biomeKey);
@@ -914,26 +932,26 @@
         var accentSpot = null;
 
         if (cov === 'total') {
-            if (nameLow.indexOf('carvalho') >= 0 || nameLow.indexOf('cipreste') >= 0 || nameLow.indexOf('árvore') >= 0 || nameLow.indexOf('arvore') >= 0 || biomeKey === 'forest') {
-                if (nameLow.indexOf('pilar') >= 0 || nameLow.indexOf('monólito') >= 0 || nameLow.indexOf('monolito') >= 0 || nameLow.indexOf('estátua') >= 0) {
-                    var p = new THREE.Mesh(this._sharedGeos.pillar, this._sharedMats.pillar);
-                    p.position.y = 0.92;
-                    p.castShadow = shadowsOn;
-                    var cry = new THREE.Mesh(this._sharedGeos.crystal, this._sharedMats.runeCrystal);
-                    cry.position.y = 2.02;
-                    grp.add(p, cry);
-                    accentSpot = new THREE.Vector3(meta.worldX, meta.topY + 2.1, meta.worldZ);
-                } else {
-                    var tr = new THREE.Mesh(this._sharedGeos.trunk, this._sharedMats.trunk);
-                    tr.position.y = 0.46;
-                    tr.castShadow = shadowsOn;
-                    var c1 = new THREE.Mesh(this._sharedGeos.canopyLow, this._sharedMats.canopy);
-                    c1.position.set(0, 1.25, 0);
-                    c1.castShadow = shadowsOn;
-                    var c2 = new THREE.Mesh(this._sharedGeos.canopyHigh, this._sharedMats.canopy);
-                    c2.position.set(0, 1.88, 0);
-                    grp.add(tr, c1, c2);
-                }
+            if (nameLow.indexOf('glacial') >= 0 || nameLow.indexOf('gelo') >= 0) {
+                var iceSpire = new THREE.Mesh(this._sharedGeos.spire, this._sharedMats.iceWall);
+                iceSpire.position.y = 0.96;
+                iceSpire.castShadow = shadowsOn;
+                grp.add(iceSpire);
+            } else if (nameLow.indexOf('estalagmite') >= 0 || nameLow.indexOf('pináculo') >= 0 || nameLow.indexOf('pinaculo') >= 0) {
+                var rockSpire = new THREE.Mesh(this._sharedGeos.spire, this._sharedMats.spire);
+                rockSpire.position.y = 0.96;
+                rockSpire.castShadow = shadowsOn;
+                grp.add(rockSpire);
+            } else if (nameLow.indexOf('carvalho') >= 0 || nameLow.indexOf('cipreste') >= 0 || nameLow.indexOf('árvore') >= 0 || nameLow.indexOf('arvore') >= 0 || (biomeKey === 'forest' && nameLow.indexOf('pilar') < 0 && nameLow.indexOf('monólito') < 0 && nameLow.indexOf('monolito') < 0)) {
+                var tr = new THREE.Mesh(this._sharedGeos.trunk, this._sharedMats.trunk);
+                tr.position.y = 0.46;
+                tr.castShadow = shadowsOn;
+                var c1 = new THREE.Mesh(this._sharedGeos.canopyLow, this._sharedMats.canopy);
+                c1.position.set(0, 1.25, 0);
+                c1.castShadow = shadowsOn;
+                var c2 = new THREE.Mesh(this._sharedGeos.canopyHigh, this._sharedMats.canopy);
+                c2.position.set(0, 1.88, 0);
+                grp.add(tr, c1, c2);
             } else {
                 var pillar = new THREE.Mesh(this._sharedGeos.pillar, this._sharedMats.pillar);
                 pillar.position.y = 0.92;
@@ -944,12 +962,26 @@
                 accentSpot = new THREE.Vector3(meta.worldX, meta.topY + 2.1, meta.worldZ);
             }
         } else if (cov === 'three_quarters') {
-            var rock = new THREE.Mesh(this._sharedGeos.boulder, this._sharedMats.boulder);
-            rock.position.y = 0.34;
-            rock.rotation.set(seededNoise(meta.col, meta.row, 2), seededNoise(meta.col, meta.row, 3) * 3, 0);
-            rock.scale.set(1.15, 0.85, 0.95);
-            rock.castShadow = shadowsOn;
-            grp.add(rock);
+            if (nameLow.indexOf('sarcófago') >= 0 || nameLow.indexOf('sarcofago') >= 0 || nameLow.indexOf('altar') >= 0) {
+                var slab = new THREE.Mesh(this._sharedGeos.sarcophagus, this._sharedMats.sarcophagus);
+                slab.position.y = 0.26;
+                slab.rotation.y = (seededNoise(meta.col, meta.row, 4) > 0.5) ? 0.2 : -0.2;
+                slab.castShadow = shadowsOn;
+                grp.add(slab);
+            } else {
+                var rock = new THREE.Mesh(this._sharedGeos.boulder, this._sharedMats.boulder);
+                rock.position.y = 0.34;
+                rock.rotation.set(seededNoise(meta.col, meta.row, 2), seededNoise(meta.col, meta.row, 3) * 3, 0);
+                rock.scale.set(1.15, 0.85, 0.95);
+                rock.castShadow = shadowsOn;
+                grp.add(rock);
+            }
+        } else if (nameLow.indexOf('mureta') >= 0 || nameLow.indexOf('parapeito') >= 0 || nameLow.indexOf('crista') >= 0 || nameLow.indexOf('altar') >= 0 || nameLow.indexOf('afloramento') >= 0) {
+            var wall = new THREE.Mesh(this._sharedGeos.lowWall, this._sharedMats.lowWall);
+            wall.position.y = 0.24;
+            wall.rotation.y = (seededNoise(meta.col, meta.row, 5) - 0.5) * 0.9;
+            wall.castShadow = shadowsOn;
+            grp.add(wall);
         } else {
             var bar = new THREE.Mesh(this._sharedGeos.barricade, this._sharedMats.barricade);
             bar.position.y = 0.21;
@@ -1134,6 +1166,43 @@
             aMesh.position.set(uMeta.worldX, uMeta.topY + 0.04, uMeta.worldZ);
             aMesh.userData = { ownGeo: true, ownMat: true, rotateSpeed: 0.45 };
             this._auraGroup.add(aMesh);
+        }
+    };
+
+    Combat2Engine3D.prototype._syncTacticalTethers = function (payload) {
+        this._disposeGroup(this._tetherGroup);
+        var concTethers = payload.concTethers || [];
+        for (var ci = 0; ci < concTethers.length; ci++) {
+            var ct = concTethers[ci];
+            var mA = this._hexByCoord[cellKey(ct.fromCol, ct.fromRow)];
+            var mB = this._hexByCoord[cellKey(ct.toCol, ct.toRow)];
+            if (!mA || !mB) continue;
+            var pA = new THREE.Vector3(mA.worldX, mA.topY + 0.85, mA.worldZ);
+            var pB = new THREE.Vector3(mB.worldX, mB.topY + 0.85, mB.worldZ);
+            var pMid = pA.clone().lerp(pB, 0.5);
+            pMid.y += 0.7;
+            var cGeo = new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(pA, pMid, pB).getPoints(16));
+            var cMat = new THREE.LineBasicMaterial({ color: '#c084fc', transparent: true, opacity: 0.78 });
+            var cLine = new THREE.Line(cGeo, cMat);
+            cLine.userData = { ownGeo: true, ownMat: true };
+            this._tetherGroup.add(cLine);
+        }
+        if (payload.showTacticalLayer && Array.isArray(payload.threatVectors)) {
+            for (var ti = 0; ti < payload.threatVectors.length; ti++) {
+                var tv = payload.threatVectors[ti];
+                var tA = this._hexByCoord[cellKey(tv.fromCol, tv.fromRow)];
+                var tB = this._hexByCoord[cellKey(tv.toCol, tv.toRow)];
+                if (!tA || !tB) continue;
+                var tpA = new THREE.Vector3(tA.worldX, tA.topY + 0.45, tA.worldZ);
+                var tpB = new THREE.Vector3(tB.worldX, tB.topY + 0.45, tB.worldZ);
+                var tMid = tpA.clone().lerp(tpB, 0.5);
+                tMid.y += 0.55;
+                var tGeo = new THREE.BufferGeometry().setFromPoints(new THREE.QuadraticBezierCurve3(tpA, tMid, tpB).getPoints(14));
+                var tMat = new THREE.LineBasicMaterial({ color: tv.isBoss ? '#fbbf24' : '#ef4444', transparent: true, opacity: 0.65 });
+                var tLine = new THREE.Line(tGeo, tMat);
+                tLine.userData = { ownGeo: true, ownMat: true };
+                this._tetherGroup.add(tLine);
+            }
         }
     };
 
@@ -1453,6 +1522,7 @@
 
         this._syncTerrainState(payload);
         this._syncSurfacesAndAuras(payload);
+        this._syncTacticalTethers(payload);
         this._syncUnits(payload);
 
         var cKey = payload.combatKey || 'default';
@@ -1642,6 +1712,34 @@
                 this._aoeGroup.add(rMesh);
             }
         }
+    };
+
+    Combat2Engine3D.prototype.playTeleport = function (uid, toCol, toRow, theme) {
+        if (!this._initialized || !this._unitNodes[uid]) return;
+        var node = this._unitNodes[uid];
+        var meta = this._hexByCoord[cellKey(toCol, toRow)];
+        if (!meta) return;
+        var endY = meta.topY + node.flyHeight;
+        var portalCol = (theme === 'shadow') ? '#a855f7' : '#38bdf8';
+
+        this._aoeFlashLight.color.set(portalCol);
+        this._aoeFlashLight.position.set(meta.worldX, endY + 0.9, meta.worldZ);
+        this._aoeFlashLight.intensity = 5.5;
+        node.group.position.set(meta.worldX, endY + 0.5, meta.worldZ);
+        node.groundHolder.position.set(meta.worldX, meta.topY, meta.worldZ);
+        node.targetPos.set(meta.worldX, endY, meta.worldZ);
+        node.targetGround.set(meta.worldX, meta.topY, meta.worldZ);
+
+        var t0 = performance.now();
+        var self = this;
+        this._animations.push({
+            update: function (now) {
+                var p = Math.min(1, (now - t0) / 340);
+                node.group.position.y = endY + (1 - p) * 0.5;
+                self._aoeFlashLight.intensity = 5.5 * (1 - p);
+                return p >= 1;
+            }
+        });
     };
 
     /* ── Acoes e VFX 3D ── */
