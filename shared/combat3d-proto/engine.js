@@ -349,6 +349,10 @@
         this.aoeFlashLight = new THREE.PointLight('#ff7b1c', 0, 14, 1.4);
         this.scene.add(this.aoeFlashLight);
 
+        // Geometria compartilhada para particulas 3D (evita vazar GPU memory)
+        this._particleGeo = new THREE.SphereGeometry(0.065, 6, 6);
+        this._particleGeo.userData = { sharedParticleGeo: true };
+
         this.torchLights = [];
         this.flames = [];
         this.lavaTiles = [];
@@ -397,7 +401,9 @@
             group.remove(child);
             if (child.traverse) {
                 child.traverse(function (node) {
-                    if (node.geometry) node.geometry.dispose();
+                    if (node.geometry && (!node.geometry.userData || !node.geometry.userData.sharedParticleGeo)) {
+                        node.geometry.dispose();
+                    }
                     if (node.material) {
                         var mats = Array.isArray(node.material) ? node.material : [node.material];
                         for (var i = 0; i < mats.length; i++) {
@@ -431,6 +437,7 @@
         this.activeTool = 'move';
         this.lightingMode = sc.defaultLighting || 'dark';
         this.darkvisionOn = false;
+        this.aoeFlashLight.intensity = 0;
 
         this._disposeGroup(this.terrainGroup);
         this._disposeGroup(this.propsGroup);
@@ -690,7 +697,6 @@
 
     Tactical3DEngine.prototype._buildUnits = function () {
         var sc = this.scenario;
-        var self = this;
 
         for (var i = 0; i < sc.units.length; i++) {
             var u = this.units[i];
@@ -814,11 +820,13 @@
             el.className = 'unit-hud-tag ' + (u.team === 'ally' ? 'ally' : 'enemy');
             el.innerHTML =
                 '<div class="uh-badges">' +
-                '<span class="uh-ac" title="Classe de Armadura">' + u.ac + '</span>' +
+                '<span class="uh-ac" title="Classe de Armadura"></span>' +
                 '<span class="uh-alt" style="display:none"></span>' +
                 '</div>' +
-                '<div class="uh-name">' + u.name + '</div>' +
+                '<div class="uh-name"></div>' +
                 '<div class="uh-hpbar"><div class="uh-hpfill"></div><span class="uh-hptxt"></span></div>';
+            el.querySelector('.uh-ac').textContent = String(u.ac);
+            el.querySelector('.uh-name').textContent = u.name;
             this.hudLayer.appendChild(el);
             this.unitHudEls[u.id] = el;
             this._refreshUnitHud(u);
@@ -1080,7 +1088,7 @@
 
     Tactical3DEngine.prototype._syncHexHighlights = function () {
         var u = this.getActiveUnit();
-        var showMove = this.activeTool === 'move' && u && u.team === 'ally';
+        var showMove = this.activeTool === 'move' && u && u.hp > 0;
         for (var k in this.hexVisuals) {
             var hv = this.hexVisuals[k];
             var mat = hv.ring.material;
@@ -1091,7 +1099,8 @@
                 mat.color.set('#fbbf24');
                 mat.opacity = 0.55;
             } else if (showMove && this.reachableMap[k]) {
-                mat.color.set(hv.cell.hazard === 'lava' ? '#f97316' : '#34d399');
+                var moveCol = hv.cell.hazard === 'lava' ? '#f97316' : (u.team === 'enemy' ? '#f59e0b' : '#34d399');
+                mat.color.set(moveCol);
                 mat.opacity = 0.36;
             } else {
                 mat.color.set('#c4953a');
@@ -1234,7 +1243,7 @@
         var color = los.status === 'blocked' ? '#ef4444' : (los.status === 'clear' ? '#34d399' : '#f59e0b');
         var endPt = los.status === 'blocked' && los.hitPoint ? los.hitPoint : los.targetPoint;
 
-        var pts = [];
+        var pts;
         if (attacker.rangeMeters > 2 && los.status !== 'blocked') {
             var mid = los.origin.clone().lerp(endPt, 0.5);
             mid.y += Math.min(2.2, los.origin.distanceTo(endPt) * 0.2);
@@ -1480,11 +1489,16 @@
                         self._applyDamage(u, 7, 'fogo (lava)', '#fb923c');
                     }
 
-                    if (stepIdx >= waypoints.length) {
+                    if (u.hp <= 0 || stepIdx >= waypoints.length) {
                         self._refreshUnitHud(u);
                         self._recomputeReachable();
                         self._syncActiveVisuals();
-                        self.onLog(u.name + ' moveu ' + cost.toFixed(1).replace('.0', '') + ' m.', 'move');
+                        self.onLog(
+                            u.hp <= 0
+                                ? u.name + ' tombou sobre a lava!'
+                                : u.name + ' moveu ' + cost.toFixed(1).replace('.0', '') + ' m.',
+                            u.hp <= 0 ? 'warn' : 'move'
+                        );
                         self.onStateChange();
                         return true;
                     }
@@ -1874,10 +1888,9 @@
     };
 
     Tactical3DEngine.prototype._spawnImpactBurst = function (pos, color, count) {
-        var geo = new THREE.SphereGeometry(0.065, 6, 6);
         for (var i = 0; i < count; i++) {
             var mat = new THREE.MeshBasicMaterial({ color: color, transparent: true, opacity: 0.95 });
-            var m = new THREE.Mesh(geo, mat);
+            var m = new THREE.Mesh(this._particleGeo, mat);
             m.position.copy(pos);
             var ang = Math.random() * Math.PI * 2;
             var spd = 0.03 + Math.random() * 0.09;
@@ -2186,6 +2199,17 @@
 
     Tactical3DEngine.prototype.dispose = function () {
         this._disposed = true;
+        this._disposeGroup(this.terrainGroup);
+        this._disposeGroup(this.propsGroup);
+        this._disposeGroup(this.unitsGroup);
+        this._disposeGroup(this.pathGroup);
+        this._disposeGroup(this.losGroup);
+        this._disposeGroup(this.aoePreviewGroup);
+        this._disposeGroup(this.fxGroup);
+        if (this._particleGeo) this._particleGeo.dispose();
+        for (var k in this.textures) {
+            if (this.textures[k]) this.textures[k].dispose();
+        }
         this.renderer.dispose();
     };
 

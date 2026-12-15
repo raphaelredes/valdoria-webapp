@@ -18,13 +18,18 @@ try {
   }
 } catch (_) {}
 </script>
-<link rel="stylesheet" href="shared/fonts.css?v=20261215">
-<link rel="stylesheet" href="valdoria-design.css?v=20261215">
-<script src="shared/three.min.js"></script>
-<script src="shared/dice-3d.js?v=20261215"></script>
-<script src="shared/combat3d-proto/portraits.js?v=20261215"></script>
-<script src="shared/combat3d-proto/scenarios.js?v=20261215"></script>
-<script src="shared/combat3d-proto/engine.js?v=20261215"></script>
+<script>
+(function () {
+  var v = Date.now();
+  document.write('<link rel="stylesheet" href="shared/fonts.css?v=' + v + '">');
+  document.write('<link rel="stylesheet" href="valdoria-design.css?v=' + v + '">');
+  document.write('<script src="shared/three.min.js"><\/script>');
+  document.write('<script src="shared/dice-3d.js?v=' + v + '"><\/script>');
+  document.write('<script src="shared/combat3d-proto/portraits.js?v=' + v + '"><\/script>');
+  document.write('<script src="shared/combat3d-proto/scenarios.js?v=' + v + '"><\/script>');
+  document.write('<script src="shared/combat3d-proto/engine.js?v=' + v + '"><\/script>');
+})();
+</script>
 <style>
 :root {
   --sim-frame-w: min(100vw, 384px);
@@ -708,7 +713,7 @@ body::before, body::after { display: none !important; }
         <button type="button" class="fb-btn fb-btn--danger" data-tool="attack">
           <span class="fb-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 6 6 18"></path><path d="M14 6h4v4"></path><path d="m5 15 4 4"></path>
+              <path d="M19 5 5 19"></path><path d="M15 5h4v4"></path><path d="M5 14l5 5"></path>
             </svg>
           </span>
           <span>Atacar</span>
@@ -732,7 +737,7 @@ body::before, body::after { display: none !important; }
         <button type="button" class="fb-btn" data-tool="shove">
           <span class="fb-ico" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 12h11"></path><path d="m11 7 5 5-5 5"></path><path d="M19 5v14"></path>
+              <path d="M4 12h12"></path><path d="m12 7 5 5-5 5"></path><path d="M20 5v14"></path>
             </svg>
           </span>
           <span>Empurrar</span>
@@ -836,6 +841,29 @@ body::before, body::after { display: none !important; }
     var activeScenarioId = 'cripta';
     var camCycle = ['tactical', 'low', 'top'];
     var camCycleIdx = 0;
+    var activeDice = null;
+    var activeDiceTimer = null;
+
+    function escHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function cancelActiveDice() {
+        if (activeDiceTimer) {
+            clearTimeout(activeDiceTimer);
+            activeDiceTimer = null;
+        }
+        if (activeDice) {
+            try { activeDice.dispose(); } catch (_) {}
+            activeDice = null;
+        }
+        var popup = document.getElementById('dice-popup');
+        if (popup) popup.classList.remove('open');
+    }
 
     var canvas = document.getElementById('combat3d-canvas');
     var hudLayer = document.getElementById('hud-overlay');
@@ -855,6 +883,7 @@ body::before, body::after { display: none !important; }
             done();
             return;
         }
+        cancelActiveDice();
         var popup = document.getElementById('dice-popup');
         var box = document.getElementById('dice-box');
         var titleEl = document.getElementById('dice-title');
@@ -865,9 +894,13 @@ body::before, body::after { display: none !important; }
         popup.classList.add('open');
 
         var dice = new Dice3D(box, { size: 164, dieType: 'd20', duration: 900, particlesContainer: box });
+        activeDice = dice;
         dice.roll(d20Val, function () {
+            if (activeDice !== dice) return;
             subEl.textContent = 'Resultado natural: ' + d20Val + (d20Val === 20 ? ' (CRÍTICO!)' : (d20Val === 1 ? ' (FALHA CRÍTICA!)' : ''));
-            setTimeout(function () {
+            activeDiceTimer = setTimeout(function () {
+                activeDiceTimer = null;
+                if (activeDice === dice) activeDice = null;
                 dice.dispose();
                 popup.classList.remove('open');
                 done();
@@ -929,8 +962,8 @@ body::before, body::after { display: none !important; }
         var hg = los.highGround ? ' · <span class="tb-tag-ok">Terreno Alto</span>' : '';
         var rng = !los.inRange ? ' · <span class="tb-tag-bad">Fora do alcance</span>' : '';
         textEl.innerHTML =
-            '<strong>' + info.target.name + '</strong> · ' + los.distMeters.toFixed(1).replace('.0', '') + 'm' + altTxt +
-            ' · <span class="' + cls + '">' + los.label + '</span>' + hg + rng;
+            '<strong>' + escHtml(info.target.name) + '</strong> · ' + los.distMeters.toFixed(1).replace('.0', '') + 'm' + altTxt +
+            ' · <span class="' + cls + '">' + escHtml(los.label) + '</span>' + hg + rng;
         btnEl.textContent = engine.activeTool === 'shove' ? 'Empurrar' : 'Atacar';
         btnEl.style.display = 'inline-flex';
     }
@@ -1007,6 +1040,7 @@ body::before, body::after { display: none !important; }
         }
 
         populate('scenarios', scenDefs, function (id) {
+            cancelActiveDice();
             activeScenarioId = id;
             engine.loadScenario(id);
             document.getElementById('quick-drawer').classList.remove('open');
