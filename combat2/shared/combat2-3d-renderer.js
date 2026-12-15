@@ -99,7 +99,9 @@
         water: { hex: '#2563eb', emissive: '#0284c7', opacity: 0.58 },
         electrified_water: { hex: '#38bdf8', emissive: '#fde047', opacity: 0.66 },
         lightning: { hex: '#38bdf8', emissive: '#fde047', opacity: 0.66 },
-        poison: { hex: '#22c55e', emissive: '#16a34a', opacity: 0.58 }
+        poison: { hex: '#22c55e', emissive: '#16a34a', opacity: 0.58 },
+        oil: { hex: '#3b2812', emissive: '#784e12', opacity: 0.72 },
+        steam: { hex: '#e2e8f0', emissive: '#94a3b8', opacity: 0.42 }
     };
 
     function hexToWorld(col, row, cols, rows) {
@@ -160,7 +162,7 @@
             '#c2-3d-host{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;z-index:4;touch-action:none;user-select:none;-webkit-user-select:none;}',
             '#c2-3d-canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none;outline:none;}',
             '#c2-3d-hud{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:8;}',
-            '.c2-3d-plate{position:absolute;left:0;top:0;width:60px;min-height:24px;padding:2px 4px 3px;border-radius:6px;background:linear-gradient(180deg,rgba(20,16,12,.90),rgba(11,9,7,.95));border:1px solid rgba(196,149,58,.62);box-shadow:0 2px 8px rgba(0,0,0,.78);pointer-events:auto;cursor:pointer;box-sizing:border-box;transform-origin:center bottom;transition:border-color .15s,box-shadow .15s,opacity .18s;touch-action:none;}',
+            '.c2-3d-plate{position:absolute;left:0;top:0;width:60px;min-height:24px;padding:2px 4px 3px;border-radius:6px;background:linear-gradient(180deg,rgba(20,16,12,.90),rgba(11,9,7,.95));border:1px solid rgba(196,149,58,.62);box-shadow:0 2px 8px rgba(0,0,0,.78);pointer-events:auto;cursor:pointer;box-sizing:border-box;transform-origin:center center;will-change:transform;transition:border-color .15s,box-shadow .15s,opacity .18s;touch-action:none;}',
             '.c2-3d-plate.c2-plate--player{border-color:rgba(245,204,96,.9);}',
             '.c2-3d-plate.c2-plate--ally{border-color:rgba(74,222,128,.72);}',
             '.c2-3d-plate.c2-plate--enemy{border-color:rgba(239,68,68,.75);}',
@@ -171,7 +173,7 @@
             '.c2-3d-plate.token--aoe-targeted{border-color:#ff5722!important;box-shadow:0 0 12px rgba(255,87,34,.85)!important;}',
             '.c2-3d-plate.token--shrouded-fog{display:none!important;}',
             '.c2-3d-plate.token--dim-fog{opacity:.58;}',
-            '.c2-3d-plate.c2-3d-plate--far{transform:scale(.76);}',
+            '.c2-3d-plate.c2-3d-plate--far{opacity:.92;}',
             '.c2-3d-plate.dead,.c2-3d-plate.cell--dead-perm{opacity:.42;border-color:rgba(120,113,108,.45);}',
             '.c2-3d-plate.c2-3d-plate--corpse-underlay{display:none!important;}',
             '.c2-3d-plate-top{display:flex;align-items:center;justify-content:space-between;gap:2px;font-family:Cinzel,serif;font-size:7.5px;font-weight:700;color:#f3e6c8;line-height:1.1;white-space:nowrap;overflow:hidden;}',
@@ -397,6 +399,9 @@
         this._unitTexCache = {};
         this._sharedGeos = {};
         this._sharedMats = {};
+        this._weatherSpriteTex = null;
+        this._propInstances = [];
+        this._zeroMatrix = null;
 
         this._hexTopMesh = null;
         this._hexSkirtMesh = null;
@@ -407,7 +412,10 @@
         this._unitNodes = {};
         this._unitPlates = {};
         this._unitPlatePos = {};
-        this._particles = [];
+        this._sparkPool = null;
+        this._sparkData = [];
+        this._sparkMax = 48;
+        this._activeSparks = 0;
         this._animations = [];
 
         this._lastTerrainSig = '';
@@ -418,6 +426,9 @@
         this._roTarget = null;
         this._lastFrame = 0;
         this._rafId = 0;
+        this._dirty = true;
+        this._idleWaitFrames = 0;
+        this._frameTick = 0;
         this._shakeIntensity = 0;
         this._shakeUntil = 0;
 
@@ -448,8 +459,25 @@
     Combat2Engine3D.prototype._perfTier = function () {
         var t = (typeof global !== 'undefined' && global._valdoriaPerformanceTier) || '';
         if (t === 'lite' || t === 'medium' || t === 'full') return t;
-        var isTouch = typeof global !== 'undefined' && ('ontouchstart' in global || (global.navigator && global.navigator.maxTouchPoints > 0));
+        var nav = typeof global !== 'undefined' ? global.navigator : null;
+        var isTouch = typeof global !== 'undefined' && ('ontouchstart' in global || (nav && nav.maxTouchPoints > 0));
+        var cores = (nav && typeof nav.hardwareConcurrency === 'number') ? nav.hardwareConcurrency : 8;
+        var mem = (nav && typeof nav.deviceMemory === 'number') ? nav.deviceMemory : 8;
+        if ((isTouch && (cores <= 4 || mem <= 3)) || cores <= 2) return 'lite';
         return isTouch ? 'medium' : 'full';
+    };
+
+    Combat2Engine3D.prototype._isReducedMotion = function () {
+        return !!(typeof global !== 'undefined' && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    };
+
+    Combat2Engine3D.prototype._wake = function () {
+        this._dirty = true;
+        this._idleWaitFrames = 0;
+        if (this._active && this._initialized && !this._rafId && typeof document !== 'undefined' && !document.hidden) {
+            this._lastFrame = performance.now();
+            this._rafId = requestAnimationFrame(this._boundLoop);
+        }
     };
 
     Combat2Engine3D.prototype._ensureInit = function () {
@@ -470,12 +498,12 @@
             this._hostEl.appendChild(this._hudEl);
 
             var tier = this._perfTier();
-            var dprCap = tier === 'lite' ? 1.15 : (tier === 'medium' ? 1.35 : 1.75);
+            var dprCap = tier === 'lite' ? 1.0 : (tier === 'medium' ? 1.3 : 1.65);
             var shadowsEnabled = (tier === 'full');
 
             this._renderer = new THREE.WebGLRenderer({
                 canvas: this._canvas,
-                antialias: tier !== 'lite',
+                antialias: tier === 'full',
                 alpha: false,
                 powerPreference: 'high-performance'
             });
@@ -555,6 +583,7 @@
 
             this._buildSharedPrimitives();
             this._buildWeatherParticles(tier);
+            this._buildSparkPool();
             this._bindContextEvents();
             this._bindPointerEvents();
             document.addEventListener('visibilitychange', this._boundVisibility);
@@ -603,10 +632,23 @@
             haloRing: new THREE.RingGeometry(0.52, 0.65, 24),
             shadowDisc: new THREE.CircleGeometry(0.46, 16),
             cardPlane: new THREE.PlaneGeometry(1.06, 1.42),
-            hitCyl: new THREE.CylinderGeometry(0.56, 0.56, 1.62, 8)
+            hitCyl: new THREE.CylinderGeometry(0.56, 0.56, 1.62, 8),
+            barrelBody: new THREE.CylinderGeometry(0.32, 0.30, 0.66, 12),
+            barrelBand: new THREE.CylinderGeometry(0.334, 0.334, 0.11, 12),
+            crateBox: new THREE.BoxGeometry(0.68, 0.56, 0.68),
+            brazierBowl: new THREE.CylinderGeometry(0.38, 0.16, 0.42, 8),
+            brazierCoal: new THREE.CylinderGeometry(0.30, 0.24, 0.08, 8),
+            arcanePrism: new THREE.OctahedronGeometry(0.34, 0),
+            projectileBolt: new THREE.SphereGeometry(0.11, 8, 6),
+            aoeWaveRing: (function () {
+                var g = new THREE.RingGeometry(0.75, 0.98, 28);
+                g.rotateX(-Math.PI / 2);
+                return g;
+            })()
         };
         this._sharedGeos.haloRing.rotateX(-Math.PI / 2);
         this._sharedGeos.shadowDisc.rotateX(-Math.PI / 2);
+        this._zeroMatrix = new THREE.Matrix4().makeScale(0, 0, 0);
 
         this._sharedMats = {
             trunk: new THREE.MeshLambertMaterial({ color: '#56361b' }),
@@ -623,13 +665,40 @@
             iceHazard: new THREE.MeshStandardMaterial({ color: '#7dd3fc', emissive: '#0284c7', emissiveIntensity: 0.35, roughness: 0.12, transparent: true, opacity: 0.86 }),
             mud: new THREE.MeshLambertMaterial({ color: '#422d19' }),
             rubble: new THREE.MeshLambertMaterial({ color: '#827b75' }),
+            oilWood: new THREE.MeshLambertMaterial({ color: '#6b3e1d' }),
+            oilBand: new THREE.MeshLambertMaterial({ color: '#f59e0b', emissive: '#78350f', emissiveIntensity: 0.35 }),
+            waterWood: new THREE.MeshLambertMaterial({ color: '#4a3728' }),
+            waterBand: new THREE.MeshLambertMaterial({ color: '#38bdf8', emissive: '#0284c7', emissiveIntensity: 0.30 }),
+            crateWood: new THREE.MeshLambertMaterial({ color: '#78502b' }),
+            brazierIron: new THREE.MeshLambertMaterial({ color: '#374151' }),
+            brazierEmber: new THREE.MeshStandardMaterial({ color: '#ff6d24', emissive: '#ff4500', emissiveIntensity: 1.4, roughness: 0.3 }),
+            arcanePrism: new THREE.MeshStandardMaterial({ color: '#67e8f9', emissive: '#06b6d4', emissiveIntensity: 1.35, roughness: 0.18 }),
+            damagedDebris: new THREE.MeshLambertMaterial({ color: '#5c5346' }),
             shadowDisc: new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: 0.44, depthWrite: false }),
             hitInvisible: new THREE.MeshBasicMaterial({ visible: false })
         };
     };
 
+    Combat2Engine3D.prototype._getWeatherSpriteTex = function () {
+        if (this._weatherSpriteTex) return this._weatherSpriteTex;
+        var c = document.createElement('canvas');
+        c.width = 32;
+        c.height = 32;
+        var ctx = c.getContext('2d');
+        var g = ctx.createRadialGradient(16, 16, 1, 16, 16, 15);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.45, 'rgba(255,255,255,0.72)');
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 32, 32);
+        var tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        this._weatherSpriteTex = tex;
+        return tex;
+    };
+
     Combat2Engine3D.prototype._buildWeatherParticles = function (tier) {
-        var count = tier === 'lite' ? 95 : 175;
+        var count = tier === 'lite' ? 75 : 145;
         var pos = new Float32Array(count * 3);
         for (var i = 0; i < count; i++) {
             pos[i * 3] = (Math.random() - 0.5) * 54;
@@ -640,14 +709,41 @@
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
         var mat = new THREE.PointsMaterial({
             color: '#ffe082',
-            size: 0.18,
+            map: this._getWeatherSpriteTex(),
+            size: 0.24,
             transparent: true,
-            opacity: 0.68,
+            opacity: 0.72,
             depthWrite: false
         });
         this._weatherPoints = new THREE.Points(geo, mat);
-        this._weatherPoints.userData = { mode: 'fireflies', count: count };
+        this._weatherPoints.userData = { mode: 'clear', count: count };
+        this._weatherPoints.visible = false;
         this._scene.add(this._weatherPoints);
+    };
+
+    Combat2Engine3D.prototype._buildSparkPool = function () {
+        var n = this._sparkMax;
+        var pos = new Float32Array(n * 3);
+        var cols = new Float32Array(n * 3);
+        for (var i = 0; i < n; i++) {
+            pos[i * 3 + 1] = -999;
+            this._sparkData.push({ active: false, vx: 0, vy: 0, vz: 0, age: 0, life: 0.35, r: 1, g: 0.8, b: 0.3 });
+        }
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+        var mat = new THREE.PointsMaterial({
+            size: 0.26,
+            map: this._getWeatherSpriteTex(),
+            vertexColors: true,
+            transparent: true,
+            opacity: 0.92,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        this._sparkPool = new THREE.Points(geo, mat);
+        this._sparkPool.frustumCulled = false;
+        this._fxGroup.add(this._sparkPool);
     };
 
     Combat2Engine3D.prototype._bindContextEvents = function () {
@@ -666,9 +762,8 @@
     };
 
     Combat2Engine3D.prototype._onVisibilityChange = function () {
-        if (typeof document !== 'undefined' && !document.hidden && this._active && !this._rafId) {
-            this._lastFrame = performance.now();
-            this._rafId = requestAnimationFrame(this._boundLoop);
+        if (typeof document !== 'undefined' && !document.hidden && this._active) {
+            this._wake();
         }
     };
 
@@ -685,10 +780,7 @@
         this._observeResize(viewportEl);
         this.resize();
         this.syncState(payload);
-        if (!this._rafId) {
-            this._lastFrame = performance.now();
-            this._rafId = requestAnimationFrame(this._boundLoop);
-        }
+        this._wake();
         return true;
     };
 
@@ -730,6 +822,7 @@
         this._renderer.setSize(w, h, false);
         this._camera.aspect = w / h;
         this._camera.updateProjectionMatrix();
+        this._wake();
     };
 
     Combat2Engine3D.prototype._disposeGroup = function (grp) {
@@ -839,17 +932,30 @@
 
         this._hexMeta = new Array(count);
         this._hexByCoord = {};
+        this._propInstances = [];
 
         var dummy = new THREE.Object3D();
         var skirtDummy = new THREE.Object3D();
+        var propDummy = new THREE.Object3D();
         var colObj = new THREE.Color();
-        var skirtTint = new THREE.Color(cfg.skirtColor);
+        var skirtColObj = new THREE.Color();
         var elevMap = payload.elevationMap || {};
         var obsMap = payload.obstacleMap || {};
         var dtMap = payload.difficultMap || {};
 
         var idx = 0;
         var accentSpots = [];
+        var propBuckets = {};
+        function pushProp(bucketKey, geo, mat, hexKey, px, py, pz, rx, ry, rz, sx, sy, sz, castShadow) {
+            if (!propBuckets[bucketKey]) {
+                propBuckets[bucketKey] = { geo: geo, mat: mat, castShadow: !!castShadow, items: [] };
+            }
+            propDummy.position.set(px, py, pz);
+            propDummy.rotation.set(rx || 0, ry || 0, rz || 0);
+            propDummy.scale.set(sx == null ? 1 : sx, sy == null ? 1 : sy, sz == null ? 1 : sz);
+            propDummy.updateMatrix();
+            propBuckets[bucketKey].items.push({ hexKey: hexKey, matrix: propDummy.matrix.clone() });
+        }
 
         for (var col = 0; col < cols; col++) {
             for (var row = 0; row < rows; row++) {
@@ -884,7 +990,9 @@
                 else if (elev < 0) colObj.offsetHSL(0, 0, -0.05);
 
                 this._hexTopMesh.setColorAt(idx, colObj);
-                this._hexSkirtMesh.setColorAt(idx, skirtTint);
+                skirtColObj.set(cfg.skirtColor);
+                skirtColObj.offsetHSL(0, 0, Math.min(0.08, Math.max(-0.06, elev * 0.03 + (seededNoise(col, row, 17) - 0.5) * 0.04)));
+                this._hexSkirtMesh.setColorAt(idx, skirtColObj);
 
                 var meta = {
                     idx: idx,
@@ -902,16 +1010,39 @@
                 this._hexMeta[idx] = meta;
                 this._hexByCoord[key] = meta;
 
-                // Static 3D Props (obstacles & difficult terrain)
+                // Static 3D Props (obstacles & difficult terrain) batched into InstancedMeshes
                 if (obs) {
-                    var litPos = this._addObstacleProp(meta, obs, biomeKey);
+                    var litPos = this._addObstacleProp(meta, obs, biomeKey, pushProp);
                     if (litPos) accentSpots.push(litPos);
                 } else if (dt) {
-                    this._addDifficultProp(meta, dt);
+                    this._addDifficultProp(meta, dt, pushProp);
                 }
 
                 idx++;
             }
+        }
+
+        var shadowsOn = !!(this._renderer && this._renderer.shadowMap.enabled);
+        for (var bk in propBuckets) {
+            var bData = propBuckets[bk];
+            var bCount = bData.items.length;
+            if (!bCount) continue;
+            var iMesh = new THREE.InstancedMesh(bData.geo, bData.mat, bCount);
+            iMesh.castShadow = shadowsOn && bData.castShadow;
+            iMesh.receiveShadow = shadowsOn;
+            iMesh.userData = { ownGeo: false, ownMat: false };
+            for (var bi = 0; bi < bCount; bi++) {
+                iMesh.setMatrixAt(bi, bData.items[bi].matrix);
+                this._propInstances.push({
+                    mesh: iMesh,
+                    idx: bi,
+                    hexKey: bData.items[bi].hexKey,
+                    matrix: bData.items[bi].matrix,
+                    hidden: false
+                });
+            }
+            iMesh.instanceMatrix.needsUpdate = true;
+            this._propsGroup.add(iMesh);
         }
 
         this._hexTopMesh.instanceMatrix.needsUpdate = true;
@@ -935,112 +1066,101 @@
         }
     };
 
-    Combat2Engine3D.prototype._addObstacleProp = function (meta, obs, biomeKey) {
-        var grp = new THREE.Group();
-        grp.position.set(meta.worldX, meta.topY, meta.worldZ);
-        grp.userData = { hexKey: meta.key };
+    Combat2Engine3D.prototype._addObstacleProp = function (meta, obs, biomeKey, pushProp) {
+        var wx = meta.worldX;
+        var wy = meta.topY;
+        var wz = meta.worldZ;
+        var hk = meta.key;
 
         var cov = obs.cover || 'half';
+        var objKind = String(obs.obstacle_kind || obs.objKind || '').toLowerCase();
         var nameLow = String(obs.name || '').toLowerCase();
-        var shadowsOn = !!(this._renderer && this._renderer.shadowMap.enabled);
+        var isBroken = obs.hp != null && obs.hp <= 0;
         var accentSpot = null;
+
+        if (isBroken) {
+            pushProp('deb_rubble', this._sharedGeos.pebble, this._sharedMats.damagedDebris, hk, wx - 0.16, wy + 0.08, wz + 0.10, 0.3, 0.9, 0.2, 1.3, 0.55, 1.2, false);
+            pushProp('deb_plank', this._sharedGeos.barricade, this._sharedMats.damagedDebris, hk, wx + 0.12, wy + 0.06, wz - 0.08, 0.08, 0.7, 0.1, 0.65, 0.28, 0.65, false);
+            return null;
+        }
+
+        if (objKind === 'oil_barrel') {
+            pushProp('oil_body', this._sharedGeos.barrelBody, this._sharedMats.oilWood, hk, wx, wy + 0.33, wz, 0, 0, 0, 1, 1, 1, true);
+            pushProp('oil_band', this._sharedGeos.barrelBand, this._sharedMats.oilBand, hk, wx, wy + 0.36, wz, 0, 0, 0, 1, 1, 1, false);
+            return null;
+        }
+        if (objKind === 'water_cask') {
+            pushProp('water_body', this._sharedGeos.barrelBody, this._sharedMats.waterWood, hk, wx, wy + 0.33, wz, 0, 0, 0, 1.04, 0.96, 1.04, true);
+            pushProp('water_band', this._sharedGeos.barrelBand, this._sharedMats.waterBand, hk, wx, wy + 0.35, wz, 0, 0, 0, 1.04, 1, 1.04, false);
+            return null;
+        }
+        if (objKind === 'brazier') {
+            pushProp('brazier_bowl', this._sharedGeos.brazierBowl, this._sharedMats.brazierIron, hk, wx, wy + 0.21, wz, 0, 0, 0, 1, 1, 1, true);
+            pushProp('brazier_coal', this._sharedGeos.brazierCoal, this._sharedMats.brazierEmber, hk, wx, wy + 0.42, wz, 0, 0, 0, 1, 1, 1, false);
+            return new THREE.Vector3(wx, wy + 0.9, wz);
+        }
+        if (objKind === 'arcane_crystal') {
+            pushProp('boulder', this._sharedGeos.boulder, this._sharedMats.boulder, hk, wx, wy + 0.14, wz, 0, 0.5, 0, 0.85, 0.42, 0.85, true);
+            pushProp('arcane_prism', this._sharedGeos.arcanePrism, this._sharedMats.arcanePrism, hk, wx, wy + 0.72, wz, 0.08, 0.6, -0.05, 0.85, 1.85, 0.85, false);
+            return new THREE.Vector3(wx, wy + 1.25, wz);
+        }
+        if (objKind === 'crate') {
+            pushProp('crate', this._sharedGeos.crateBox, this._sharedMats.crateWood, hk, wx, wy + 0.28, wz, 0, (seededNoise(meta.col, meta.row, 5) - 0.5) * 0.65, 0, 1, 1, 1, true);
+            return null;
+        }
 
         if (cov === 'total') {
             if (nameLow.indexOf('glacial') >= 0 || nameLow.indexOf('gelo') >= 0) {
-                var iceSpire = new THREE.Mesh(this._sharedGeos.spire, this._sharedMats.iceWall);
-                iceSpire.position.y = 0.96;
-                iceSpire.castShadow = shadowsOn;
-                grp.add(iceSpire);
+                pushProp('ice_wall', this._sharedGeos.spire, this._sharedMats.iceWall, hk, wx, wy + 0.96, wz, 0, 0, 0, 1, 1, 1, true);
             } else if (nameLow.indexOf('estalagmite') >= 0 || nameLow.indexOf('pináculo') >= 0 || nameLow.indexOf('pinaculo') >= 0) {
-                var rockSpire = new THREE.Mesh(this._sharedGeos.spire, this._sharedMats.spire);
-                rockSpire.position.y = 0.96;
-                rockSpire.castShadow = shadowsOn;
-                grp.add(rockSpire);
+                pushProp('spire', this._sharedGeos.spire, this._sharedMats.spire, hk, wx, wy + 0.96, wz, 0, 0, 0, 1, 1, 1, true);
             } else if (nameLow.indexOf('carvalho') >= 0 || nameLow.indexOf('cipreste') >= 0 || nameLow.indexOf('árvore') >= 0 || nameLow.indexOf('arvore') >= 0 || (biomeKey === 'forest' && nameLow.indexOf('pilar') < 0 && nameLow.indexOf('monólito') < 0 && nameLow.indexOf('monolito') < 0)) {
-                var tr = new THREE.Mesh(this._sharedGeos.trunk, this._sharedMats.trunk);
-                tr.position.y = 0.46;
-                tr.castShadow = shadowsOn;
-                var c1 = new THREE.Mesh(this._sharedGeos.canopyLow, this._sharedMats.canopy);
-                c1.position.set(0, 1.25, 0);
-                c1.castShadow = shadowsOn;
-                var c2 = new THREE.Mesh(this._sharedGeos.canopyHigh, this._sharedMats.canopy);
-                c2.position.set(0, 1.88, 0);
-                grp.add(tr, c1, c2);
+                pushProp('trunk', this._sharedGeos.trunk, this._sharedMats.trunk, hk, wx, wy + 0.46, wz, 0, 0, 0, 1, 1, 1, true);
+                pushProp('canopy_low', this._sharedGeos.canopyLow, this._sharedMats.canopy, hk, wx, wy + 1.25, wz, 0, 0, 0, 1, 1, 1, true);
+                pushProp('canopy_high', this._sharedGeos.canopyHigh, this._sharedMats.canopy, hk, wx, wy + 1.88, wz, 0, 0, 0, 1, 1, 1, false);
             } else {
-                var pillar = new THREE.Mesh(this._sharedGeos.pillar, this._sharedMats.pillar);
-                pillar.position.y = 0.92;
-                pillar.castShadow = shadowsOn;
-                var crystal = new THREE.Mesh(this._sharedGeos.crystal, this._sharedMats.runeCrystal);
-                crystal.position.y = 2.02;
-                grp.add(pillar, crystal);
-                accentSpot = new THREE.Vector3(meta.worldX, meta.topY + 2.1, meta.worldZ);
+                pushProp('pillar', this._sharedGeos.pillar, this._sharedMats.pillar, hk, wx, wy + 0.92, wz, 0, 0, 0, 1, 1, 1, true);
+                pushProp('crystal', this._sharedGeos.crystal, this._sharedMats.runeCrystal, hk, wx, wy + 2.02, wz, 0, 0, 0, 1, 1, 1, false);
+                accentSpot = new THREE.Vector3(wx, wy + 2.1, wz);
             }
         } else if (cov === 'three_quarters') {
             if (nameLow.indexOf('sarcófago') >= 0 || nameLow.indexOf('sarcofago') >= 0 || nameLow.indexOf('altar') >= 0) {
-                var slab = new THREE.Mesh(this._sharedGeos.sarcophagus, this._sharedMats.sarcophagus);
-                slab.position.y = 0.26;
-                slab.rotation.y = (seededNoise(meta.col, meta.row, 4) > 0.5) ? 0.2 : -0.2;
-                slab.castShadow = shadowsOn;
-                grp.add(slab);
+                var sRot = (seededNoise(meta.col, meta.row, 4) > 0.5) ? 0.2 : -0.2;
+                pushProp('sarcophagus', this._sharedGeos.sarcophagus, this._sharedMats.sarcophagus, hk, wx, wy + 0.26, wz, 0, sRot, 0, 1, 1, 1, true);
             } else {
-                var rock = new THREE.Mesh(this._sharedGeos.boulder, this._sharedMats.boulder);
-                rock.position.y = 0.34;
-                rock.rotation.set(seededNoise(meta.col, meta.row, 2), seededNoise(meta.col, meta.row, 3) * 3, 0);
-                rock.scale.set(1.15, 0.85, 0.95);
-                rock.castShadow = shadowsOn;
-                grp.add(rock);
+                pushProp('boulder', this._sharedGeos.boulder, this._sharedMats.boulder, hk, wx, wy + 0.34, wz, seededNoise(meta.col, meta.row, 2), seededNoise(meta.col, meta.row, 3) * 3, 0, 1.15, 0.85, 0.95, true);
             }
-        } else if (nameLow.indexOf('mureta') >= 0 || nameLow.indexOf('parapeito') >= 0 || nameLow.indexOf('crista') >= 0 || nameLow.indexOf('altar') >= 0 || nameLow.indexOf('afloramento') >= 0) {
-            var wall = new THREE.Mesh(this._sharedGeos.lowWall, this._sharedMats.lowWall);
-            wall.position.y = 0.24;
-            wall.rotation.y = (seededNoise(meta.col, meta.row, 5) - 0.5) * 0.9;
-            wall.castShadow = shadowsOn;
-            grp.add(wall);
+        } else if (nameLow.indexOf('mureta') >= 0 || nameLow.indexOf('parapeito') >= 0 || nameLow.indexOf('crista') >= 0 || nameLow.indexOf('altar') >= 0 || nameLow.indexOf('afloramento') >= 0 || objKind === 'wall' || objKind === 'rubble') {
+            pushProp('low_wall', this._sharedGeos.lowWall, this._sharedMats.lowWall, hk, wx, wy + 0.24, wz, 0, (seededNoise(meta.col, meta.row, 5) - 0.5) * 0.9, 0, 1, 1, 1, true);
         } else {
-            var bar = new THREE.Mesh(this._sharedGeos.barricade, this._sharedMats.barricade);
-            bar.position.y = 0.21;
-            bar.rotation.y = (seededNoise(meta.col, meta.row, 5) - 0.5) * 0.9;
-            bar.castShadow = shadowsOn;
-            grp.add(bar);
+            pushProp('barricade', this._sharedGeos.barricade, this._sharedMats.barricade, hk, wx, wy + 0.21, wz, 0, (seededNoise(meta.col, meta.row, 5) - 0.5) * 0.9, 0, 1, 1, 1, true);
         }
 
-        this._propsGroup.add(grp);
         return accentSpot;
     };
 
-    Combat2Engine3D.prototype._addDifficultProp = function (meta, dt) {
-        var grp = new THREE.Group();
-        grp.position.set(meta.worldX, meta.topY, meta.worldZ);
-        grp.userData = { hexKey: meta.key };
+    Combat2Engine3D.prototype._addDifficultProp = function (meta, dt, pushProp) {
+        var wx = meta.worldX;
+        var wy = meta.topY;
+        var wz = meta.worldZ;
+        var hk = meta.key;
 
         if (dt.hazard_kind === 'damage') {
             for (var s = 0; s < 4; s++) {
                 var ang = (s / 4) * Math.PI * 2 + 0.4;
-                var sp = new THREE.Mesh(this._sharedGeos.spike, this._sharedMats.thorns);
-                sp.position.set(Math.cos(ang) * 0.34, 0.16, Math.sin(ang) * 0.34);
-                sp.rotation.z = (seededNoise(meta.col, meta.row, s + 9) - 0.5) * 0.4;
-                grp.add(sp);
+                pushProp('dt_spike', this._sharedGeos.spike, this._sharedMats.thorns, hk, wx + Math.cos(ang) * 0.34, wy + 0.16, wz + Math.sin(ang) * 0.34, 0, 0, (seededNoise(meta.col, meta.row, s + 9) - 0.5) * 0.4, 1, 1, 1, false);
             }
         } else if (dt.hazard_kind === 'save_prone') {
-            var iceP = new THREE.Mesh(this._sharedGeos.puddle, this._sharedMats.iceHazard);
-            iceP.position.y = 0.02;
-            var shard = new THREE.Mesh(this._sharedGeos.iceShard, this._sharedMats.iceHazard);
-            shard.position.set(0.22, 0.12, -0.15);
-            grp.add(iceP, shard);
+            pushProp('dt_ice_puddle', this._sharedGeos.puddle, this._sharedMats.iceHazard, hk, wx, wy + 0.02, wz, 0, 0, 0, 1, 1, 1, false);
+            pushProp('dt_ice_shard', this._sharedGeos.iceShard, this._sharedMats.iceHazard, hk, wx + 0.22, wy + 0.12, wz - 0.15, 0, 0, 0, 1, 1, 1, false);
         } else if (dt.kind === 'mud') {
-            var mud = new THREE.Mesh(this._sharedGeos.puddle, this._sharedMats.mud);
-            mud.position.y = 0.018;
-            grp.add(mud);
+            pushProp('dt_mud', this._sharedGeos.puddle, this._sharedMats.mud, hk, wx, wy + 0.018, wz, 0, 0, 0, 1, 1, 1, false);
         } else {
             for (var r = 0; r < 3; r++) {
                 var a2 = r * 2.1;
-                var peb = new THREE.Mesh(this._sharedGeos.pebble, this._sharedMats.rubble);
-                peb.position.set(Math.cos(a2) * 0.32, 0.09, Math.sin(a2) * 0.32);
-                peb.rotation.set(a2, a2 * 0.7, 0);
-                grp.add(peb);
+                pushProp('dt_pebble', this._sharedGeos.pebble, this._sharedMats.rubble, hk, wx + Math.cos(a2) * 0.32, wy + 0.09, wz + Math.sin(a2) * 0.32, a2, a2 * 0.7, 0, 1, 1, 1, false);
             }
         }
-        this._propsGroup.add(grp);
     };
 
     Combat2Engine3D.prototype._syncTerrainState = function (payload) {
@@ -1118,12 +1238,22 @@
         this._hexRingMesh.instanceMatrix.needsUpdate = true;
         if (this._hexRingMesh.instanceColor) this._hexRingMesh.instanceColor.needsUpdate = true;
 
-        // Oculta props em nevoa total
-        for (var pi = 0; pi < this._propsGroup.children.length; pi++) {
-            var pChild = this._propsGroup.children[pi];
-            var pk = pChild.userData && pChild.userData.hexKey;
-            var pv = pk ? visionMap[pk] : null;
-            pChild.visible = !!(pv && (pv.visible || pv.dim));
+        // Oculta props em nevoa total sem rebuild de malha
+        if (this._propInstances && this._propInstances.length > 0) {
+            var dirtyPropMeshes = {};
+            for (var pi = 0; pi < this._propInstances.length; pi++) {
+                var entry = this._propInstances[pi];
+                var pv = entry.hexKey ? visionMap[entry.hexKey] : null;
+                var shouldHide = !(pv && (pv.visible || pv.dim));
+                if (shouldHide !== entry.hidden) {
+                    entry.hidden = shouldHide;
+                    entry.mesh.setMatrixAt(entry.idx, shouldHide ? this._zeroMatrix : entry.matrix);
+                    dirtyPropMeshes[entry.mesh.uuid] = entry.mesh;
+                }
+            }
+            for (var mk in dirtyPropMeshes) {
+                dirtyPropMeshes[mk].instanceMatrix.needsUpdate = true;
+            }
         }
     };
 
@@ -1309,7 +1439,7 @@
                     emissiveMap: tex,
                     emissive: new THREE.Color('#ffffff'),
                     emissiveIntensity: 0.38,
-                    transparent: true,
+                    transparent: false,
                     alphaTest: 0.12,
                     side: THREE.DoubleSide,
                     roughness: 0.55
@@ -1402,6 +1532,10 @@
                 node.card.position.y = 0.04;
                 node.card.rotation.x = -Math.PI * 0.48;
                 node.card.material.opacity = hasStandingOccupant ? 0.34 : 0.42;
+                if (!node.card.material.transparent) {
+                    node.card.material.transparent = true;
+                    node.card.material.needsUpdate = true;
+                }
                 node.hitMesh.userData.disabled = true;
             } else if (!u.alive || u.hp <= 0) {
                 node.ped.visible = true;
@@ -1409,20 +1543,36 @@
                 node.card.position.y = 0.48 * node.scale;
                 node.card.rotation.x = -Math.PI * 0.40;
                 node.card.material.opacity = 0.72;
+                if (!node.card.material.transparent) {
+                    node.card.material.transparent = true;
+                    node.card.material.needsUpdate = true;
+                }
                 node.hitMesh.userData.disabled = false;
             } else if (u.prone) {
                 node.ped.visible = true;
                 node.card.scale.set(node.scale, node.scale, node.scale);
                 node.card.position.y = 0.65 * node.scale;
                 node.card.rotation.x = -Math.PI * 0.36;
-                node.card.material.opacity = u.hidden ? 0.65 : 1.0;
+                var pOp = u.hidden ? 0.65 : 1.0;
+                var wantPTrans = pOp < 0.99;
+                node.card.material.opacity = pOp;
+                if (node.card.material.transparent !== wantPTrans) {
+                    node.card.material.transparent = wantPTrans;
+                    node.card.material.needsUpdate = true;
+                }
                 node.hitMesh.userData.disabled = false;
             } else {
                 node.ped.visible = true;
                 node.card.scale.set(node.scale, node.scale, node.scale);
                 node.card.position.y = 0.88 * node.scale;
                 node.card.rotation.x = 0;
-                node.card.material.opacity = u.hidden ? 0.62 : 1.0;
+                var sOp = u.hidden ? 0.62 : 1.0;
+                var wantSTrans = sOp < 0.99;
+                node.card.material.opacity = sOp;
+                if (node.card.material.transparent !== wantSTrans) {
+                    node.card.material.transparent = wantSTrans;
+                    node.card.material.needsUpdate = true;
+                }
                 node.hitMesh.userData.disabled = false;
             }
 
@@ -1551,22 +1701,37 @@
         }
 
         if (this._weatherPoints) {
-            var wMode = payload.weather && payload.weather !== 'clear'
-                ? payload.weather
-                : ((BIOME_CONFIGS[payload.biome] || BIOME_CONFIGS.forest).weatherDefault || 'fireflies');
-            this._weatherPoints.userData.mode = wMode;
-            if (wMode === 'snow') {
-                this._weatherPoints.material.color.set('#e2f3ff');
-                this._weatherPoints.material.size = 0.22;
-            } else if (wMode === 'rain' || wMode === 'storm') {
-                this._weatherPoints.material.color.set('#93c5fd');
-                this._weatherPoints.material.size = 0.16;
-            } else if (wMode === 'embers') {
-                this._weatherPoints.material.color.set('#ff8a3d');
-                this._weatherPoints.material.size = 0.20;
-            } else {
-                this._weatherPoints.material.color.set('#ffe596');
-                this._weatherPoints.material.size = 0.16;
+            var rawW = String(payload.weather || 'clear').toLowerCase().trim();
+            var noMotion = this._isReducedMotion();
+            var wActive = !noMotion && rawW !== 'clear' && rawW !== 'none' && rawW !== '';
+            this._weatherPoints.visible = wActive;
+            this._weatherPoints.userData.mode = wActive ? rawW : 'clear';
+            if (wActive) {
+                if (rawW === 'snow') {
+                    this._weatherPoints.material.color.set('#e2f3ff');
+                    this._weatherPoints.material.size = 0.24;
+                    this._weatherPoints.material.opacity = 0.78;
+                } else if (rawW === 'rain' || rawW === 'storm') {
+                    this._weatherPoints.material.color.set('#93c5fd');
+                    this._weatherPoints.material.size = 0.20;
+                    this._weatherPoints.material.opacity = 0.72;
+                } else if (rawW === 'fog') {
+                    this._weatherPoints.material.color.set('#cbd5e1');
+                    this._weatherPoints.material.size = 0.72;
+                    this._weatherPoints.material.opacity = 0.24;
+                } else if (rawW === 'sand') {
+                    this._weatherPoints.material.color.set('#fcd34d');
+                    this._weatherPoints.material.size = 0.22;
+                    this._weatherPoints.material.opacity = 0.56;
+                } else if (rawW === 'embers') {
+                    this._weatherPoints.material.color.set('#ff8a3d');
+                    this._weatherPoints.material.size = 0.22;
+                    this._weatherPoints.material.opacity = 0.78;
+                } else {
+                    this._weatherPoints.material.color.set('#ffe596');
+                    this._weatherPoints.material.size = 0.20;
+                    this._weatherPoints.material.opacity = 0.68;
+                }
             }
         }
 
@@ -1574,6 +1739,7 @@
         this._syncSurfacesAndAuras(payload);
         this._syncTacticalTethers(payload);
         this._syncUnits(payload);
+        this._wake();
 
         var cKey = payload.combatKey || 'default';
         if (cKey !== this._lastCombatKey) {
@@ -1583,9 +1749,20 @@
     };
 
     /* ── Rotas, Mira, Flanqueamento, Empurrao e AoE 3D ── */
+    Combat2Engine3D.prototype.updateHoverPreviews = function (previewMoveHex, aoeCfg) {
+        if (!this._initialized || !this._lastState) return;
+        this._lastState.previewMoveHex = previewMoveHex || null;
+        this._syncTerrainState(this._lastState);
+        if (aoeCfg !== undefined) {
+            this.setAoePreview(aoeCfg);
+        }
+        this._wake();
+    };
+
     Combat2Engine3D.prototype.setMovementPathPreview = function (path, aooCoords) {
         if (!this._initialized) return;
         this._disposeGroup(this._pathGroup);
+        this._wake();
         if (!path || path.length < 2) return;
 
         var aooSet = {};
@@ -1637,6 +1814,7 @@
     Combat2Engine3D.prototype.setAimPreview = function (aimCfg) {
         if (!this._initialized) return;
         this._disposeGroup(this._aimGroup);
+        this._wake();
         if (!aimCfg || !aimCfg.from || !aimCfg.to) return;
 
         var mFrom = this._hexByCoord[cellKey(aimCfg.from.col, aimCfg.from.row)];
@@ -1689,6 +1867,7 @@
     Combat2Engine3D.prototype.setAoePreview = function (aoeCfg) {
         if (!this._initialized) return;
         this._disposeGroup(this._aoeGroup);
+        this._wake();
         if (!aoeCfg || !aoeCfg.center) return;
 
         var mCen = this._hexByCoord[cellKey(aoeCfg.center.col, aoeCfg.center.row)];
@@ -1774,8 +1953,8 @@
 
         this._aoeFlashLight.color.set(portalCol);
         this._aoeFlashLight.position.set(meta.worldX, endY + 0.9, meta.worldZ);
-        this._aoeFlashLight.intensity = 5.5;
-        node.group.position.set(meta.worldX, endY + 0.5, meta.worldZ);
+        this._aoeFlashLight.intensity = 4.2;
+        node.group.position.set(meta.worldX, endY + 0.42, meta.worldZ);
         node.groundHolder.position.set(meta.worldX, meta.topY, meta.worldZ);
         node.targetPos.set(meta.worldX, endY, meta.worldZ);
         node.targetGround.set(meta.worldX, meta.topY, meta.worldZ);
@@ -1784,12 +1963,13 @@
         var self = this;
         this._animations.push({
             update: function (now) {
-                var p = Math.min(1, (now - t0) / 340);
-                node.group.position.y = endY + (1 - p) * 0.5;
-                self._aoeFlashLight.intensity = 5.5 * (1 - p);
+                var p = Math.min(1, (now - t0) / 300);
+                node.group.position.y = endY + (1 - p) * 0.42;
+                self._aoeFlashLight.intensity = 4.2 * (1 - p);
                 return p >= 1;
             }
         });
+        this._wake();
     };
 
     /* ── Acoes e VFX 3D ── */
@@ -1802,7 +1982,8 @@
         var startP = node.group.position.clone();
         var startG = node.groundHolder.position.clone();
         var endY = meta.topY + node.flyHeight;
-        var dur = Math.max(80, durationMs || 380);
+        var dur = Math.max(80, durationMs || 340);
+        var noMotion = this._isReducedMotion();
         var t0 = performance.now();
 
         node.targetPos.set(meta.worldX, endY, meta.worldZ);
@@ -1810,12 +1991,12 @@
 
         this._animations.push({
             update: function (now) {
-                var p = Math.min(1, (now - t0) / dur);
-                var e = 1 - Math.pow(1 - p, 2.5);
-                var hop = Math.sin(p * Math.PI) * 0.42;
+                var p = noMotion ? 1 : Math.min(1, (now - t0) / dur);
+                var e = 1 - Math.pow(1 - p, 2.2);
+                var stride = noMotion ? 0 : Math.abs(Math.sin(p * Math.PI * 2)) * 0.06;
                 node.group.position.set(
                     startP.x + (meta.worldX - startP.x) * e,
-                    startP.y + (endY - startP.y) * e + hop,
+                    startP.y + (endY - startP.y) * e + stride,
                     startP.z + (meta.worldZ - startP.z) * e
                 );
                 node.groundHolder.position.set(
@@ -1826,6 +2007,42 @@
                 return p >= 1;
             }
         });
+        this._wake();
+    };
+
+    Combat2Engine3D.prototype._spawnSparks = function (origin, colorHex, count) {
+        if (!this._sparkPool || this._isReducedMotion() || !count) return;
+        var posAttr = this._sparkPool.geometry.getAttribute('position');
+        var colAttr = this._sparkPool.geometry.getAttribute('color');
+        var pArr = posAttr.array;
+        var cArr = colAttr.array;
+        var col = new THREE.Color(colorHex || '#fbbf24');
+        var spawned = 0;
+        for (var i = 0; i < this._sparkMax && spawned < count; i++) {
+            var sp = this._sparkData[i];
+            if (sp.active) continue;
+            var ang = Math.random() * Math.PI * 2;
+            var spd = 1.6 + Math.random() * 2.6;
+            sp.active = true;
+            sp.age = 0;
+            sp.life = 0.26 + Math.random() * 0.16;
+            sp.vx = Math.cos(ang) * spd;
+            sp.vy = 1.4 + Math.random() * 2.2;
+            sp.vz = Math.sin(ang) * spd;
+            pArr[i * 3] = origin.x;
+            pArr[i * 3 + 1] = origin.y;
+            pArr[i * 3 + 2] = origin.z;
+            cArr[i * 3] = col.r;
+            cArr[i * 3 + 1] = col.g;
+            cArr[i * 3 + 2] = col.b;
+            spawned++;
+            this._activeSparks++;
+        }
+        if (spawned > 0) {
+            posAttr.needsUpdate = true;
+            colAttr.needsUpdate = true;
+            this._sparkPool.visible = true;
+        }
     };
 
     Combat2Engine3D.prototype.playHit = function (uid, crit, dmgType, opts) {
@@ -1834,6 +2051,52 @@
         var tNode = this._unitNodes[uid];
         var fNode = opts.fromUid ? this._unitNodes[opts.fromUid] : null;
         if (!tNode) return;
+
+        var noMotion = this._isReducedMotion();
+        var isMiss = !!opts.isMiss;
+        var self = this;
+
+        // Lunge fisico do atacante em melee (acerto ou erro)
+        if (fNode && !opts.ranged && !noMotion) {
+            var fOrig = fNode.targetPos.clone();
+            var lDir = tNode.targetPos.clone().sub(fOrig);
+            lDir.y = 0;
+            if (lDir.lengthSq() > 0.001) {
+                lDir.normalize().multiplyScalar(0.42);
+                var lungeStart = performance.now();
+                this._animations.push({
+                    update: function (now) {
+                        var p = Math.min(1, (now - lungeStart) / 220);
+                        var k = Math.sin(p * Math.PI);
+                        fNode.group.position.x = fNode.targetPos.x + lDir.x * k;
+                        fNode.group.position.z = fNode.targetPos.z + lDir.z * k;
+                        return p >= 1;
+                    }
+                });
+            }
+        }
+
+        // Erro (miss): esquiva lateral discreta sem explosao nem claroes
+        if (isMiss) {
+            if (!noMotion) {
+                var dDir = fNode ? tNode.targetPos.clone().sub(fNode.targetPos) : new THREE.Vector3(1, 0, 0);
+                dDir.y = 0;
+                if (dDir.lengthSq() < 0.001) dDir.set(1, 0, 0);
+                var lat = new THREE.Vector3(-dDir.z, 0, dDir.x).normalize().multiplyScalar(0.24);
+                var dodgeStart = performance.now();
+                this._animations.push({
+                    update: function (now) {
+                        var p = Math.min(1, (now - dodgeStart) / 240);
+                        var k = Math.sin(p * Math.PI);
+                        tNode.group.position.x = tNode.targetPos.x + lat.x * k;
+                        tNode.group.position.z = tNode.targetPos.z + lat.z * k;
+                        return p >= 1;
+                    }
+                });
+            }
+            this._wake();
+            return;
+        }
 
         var impactCol = ({
             fire: '#ff6d24',
@@ -1847,73 +2110,106 @@
         })[String(dmgType || '').toLowerCase()] || (crit ? '#fde047' : '#f87171');
 
         var tPos = tNode.group.position.clone().add(new THREE.Vector3(0, 0.72 * tNode.scale, 0));
+
+        // Projetil 3D realista para ataques a distancia / magia
+        if (fNode && opts.ranged && !noMotion) {
+            var fStart = fNode.group.position.clone().add(new THREE.Vector3(0, 0.76 * fNode.scale, 0));
+            var boltMat = new THREE.MeshBasicMaterial({ color: impactCol });
+            var boltMesh = new THREE.Mesh(this._sharedGeos.projectileBolt, boltMat);
+            boltMesh.position.copy(fStart);
+            boltMesh.userData = { ownGeo: false, ownMat: true };
+            this._fxGroup.add(boltMesh);
+            var bStart = performance.now();
+            this._animations.push({
+                update: function (now) {
+                    var p = Math.min(1, (now - bStart) / 150);
+                    boltMesh.position.lerpVectors(fStart, tPos, p);
+                    boltMesh.position.y += Math.sin(p * Math.PI) * 0.35;
+                    if (p >= 1) {
+                        self._fxGroup.remove(boltMesh);
+                        boltMat.dispose();
+                        return true;
+                    }
+                    return false;
+                }
+            });
+        }
+
+        // Flash pontual contido + recuo do alvo ao impacto
         this._aoeFlashLight.color.set(impactCol);
         this._aoeFlashLight.position.copy(tPos);
-        this._aoeFlashLight.intensity = crit ? 6.5 : 4.2;
+        this._aoeFlashLight.intensity = crit ? 4.2 : 2.6;
 
         var lightStart = performance.now();
-        var self = this;
         this._animations.push({
             update: function (now) {
-                var p = Math.min(1, (now - lightStart) / 360);
-                self._aoeFlashLight.intensity = (crit ? 6.5 : 4.2) * (1 - p);
+                var p = Math.min(1, (now - lightStart) / 240);
+                self._aoeFlashLight.intensity = (crit ? 4.2 : 2.6) * (1 - p);
                 return p >= 1;
             }
         });
 
-        // Lunge fisico do atacante se melee
-        if (fNode && !opts.ranged) {
-            var fOrig = fNode.group.position.clone();
-            var dir = tNode.group.position.clone().sub(fOrig);
-            dir.y = 0;
-            if (dir.lengthSq() > 0.001) {
-                dir.normalize().multiplyScalar(0.55);
-                var lungeStart = performance.now();
-                this._animations.push({
-                    update: function (now) {
-                        var p = Math.min(1, (now - lungeStart) / 280);
-                        var k = Math.sin(p * Math.PI);
-                        fNode.group.position.x = fNode.targetPos.x + dir.x * k;
-                        fNode.group.position.z = fNode.targetPos.z + dir.z * k;
-                        return p >= 1;
-                    }
-                });
-            }
-        }
-
-        // Particulas 3D leves no impacto
-        var pCount = crit ? 18 : 10;
-        for (var i = 0; i < pCount; i++) {
-            var pMat = new THREE.MeshBasicMaterial({ color: impactCol, transparent: true, opacity: 0.92 });
-            var pm = new THREE.Mesh(this._sharedGeos.particle, pMat);
-            pm.position.copy(tPos);
-            pm.userData = { ownMat: true };
-            var ang = Math.random() * Math.PI * 2;
-            var spd = 0.025 + Math.random() * 0.06;
-            this._fxGroup.add(pm);
-            this._particles.push({
-                mesh: pm,
-                vx: Math.cos(ang) * spd,
-                vy: 0.03 + Math.random() * 0.06,
-                vz: Math.sin(ang) * spd,
-                born: performance.now(),
-                life: 360 + Math.random() * 200
+        if (!noMotion) {
+            var rDir = fNode ? tNode.targetPos.clone().sub(fNode.targetPos) : new THREE.Vector3(0, 0, -1);
+            rDir.y = 0;
+            if (rDir.lengthSq() < 0.001) rDir.set(0, 0, -1);
+            rDir.normalize().multiplyScalar(crit ? 0.24 : 0.16);
+            var recStart = performance.now();
+            this._animations.push({
+                update: function (now) {
+                    var p = Math.min(1, (now - recStart) / 200);
+                    var k = Math.sin(p * Math.PI);
+                    tNode.group.position.x = tNode.targetPos.x + rDir.x * k;
+                    tNode.group.position.z = tNode.targetPos.z + rDir.z * k;
+                    return p >= 1;
+                }
             });
         }
 
-        if (crit) {
-            this._shakeIntensity = 0.14;
-            this._shakeUntil = performance.now() + 260;
+        if (opts.aoeRadius && !noMotion) {
+            var wMat = new THREE.MeshBasicMaterial({ color: impactCol, transparent: true, opacity: 0.70, side: THREE.DoubleSide, depthWrite: false });
+            var wMesh = new THREE.Mesh(this._sharedGeos.aoeWaveRing, wMat);
+            wMesh.position.set(tNode.targetGround.x, tNode.targetGround.y + 0.06, tNode.targetGround.z);
+            var maxScale = Math.max(1.2, opts.aoeRadius * 1.3);
+            var wStart = performance.now();
+            this._fxGroup.add(wMesh);
+            this._animations.push({
+                update: function (now) {
+                    var p = Math.min(1, (now - wStart) / 300);
+                    var s = 0.35 + (maxScale - 0.35) * p;
+                    wMesh.scale.set(s, 1, s);
+                    wMat.opacity = 0.70 * (1 - p);
+                    if (p >= 1) {
+                        self._fxGroup.remove(wMesh);
+                        wMat.dispose();
+                        return true;
+                    }
+                    return false;
+                }
+            });
         }
+
+        // Faiscas agrupadas em unico Points pool (zero alocacoes por hit)
+        var tier = this._perfTier();
+        var sCount = tier === 'lite' ? 6 : (crit ? 14 : 8);
+        this._spawnSparks(tPos, impactCol, sCount);
+
+        if (crit && !noMotion) {
+            this._shakeIntensity = 0.055;
+            this._shakeUntil = performance.now() + 180;
+        }
+        this._wake();
     };
 
     /* ── Controles de Camera (Zoom Amplo + Foco + Orbita/Pan) ── */
     Combat2Engine3D.prototype.zoomIn = function () {
         this._cam.desiredRadius = clampNum(this._cam.desiredRadius * 0.74, this._cam.minRadius, this._cam.maxRadius);
+        this._wake();
     };
 
     Combat2Engine3D.prototype.zoomOut = function () {
         this._cam.desiredRadius = clampNum(this._cam.desiredRadius * 1.38, this._cam.minRadius, this._cam.maxRadius);
+        this._wake();
     };
 
     Combat2Engine3D.prototype.fitOverview = function (animate) {
@@ -1952,6 +2248,7 @@
             this._cam.phi = this._cam.desiredPhi;
             this._cam.theta = this._cam.desiredTheta;
         }
+        this._wake();
     };
 
     Combat2Engine3D.prototype.focusCoord = function (col, row, zoomRadius) {
@@ -1961,6 +2258,7 @@
         if (typeof zoomRadius === 'number') {
             this._cam.desiredRadius = clampNum(zoomRadius, this._cam.minRadius, this._cam.maxRadius);
         }
+        this._wake();
     };
 
     Combat2Engine3D.prototype.focusPlayer = function () {
@@ -1972,6 +2270,7 @@
         } else {
             this.fitOverview(true);
         }
+        this._wake();
     };
 
     Combat2Engine3D.prototype._bindPointerEvents = function () {
@@ -2038,6 +2337,7 @@
                     }
                     lastMid = { x: midX, y: midY };
                     dragMoved = true;
+                    self._wake();
                     return;
                 }
 
@@ -2062,6 +2362,7 @@
                     self._cam.desiredTheta -= dx * 0.0075;
                     self._cam.desiredPhi = clampNum(self._cam.desiredPhi - dy * 0.006, 0.22, 1.34);
                 }
+                self._wake();
                 return;
             }
 
@@ -2073,6 +2374,7 @@
                 if (changed) {
                     self._hoveredHex = nextHover;
                     self._syncTerrainState(self._lastState);
+                    self._wake();
                 }
             }
         });
@@ -2114,6 +2416,7 @@
                 self._cam.minRadius,
                 self._cam.maxRadius
             );
+            self._wake();
         }, { passive: false });
     };
 
@@ -2144,6 +2447,30 @@
             }
         }
         return null;
+    };
+
+    Combat2Engine3D.prototype.getUnitScreenRect = function (uid) {
+        if (!this._initialized || !this._camera || !this._hostEl) return null;
+        var node = this._unitNodes[uid];
+        if (!node || !node.group.visible) return null;
+        var rect = this._hostEl.getBoundingClientRect();
+        if (!rect || rect.width < 10 || rect.height < 10) return null;
+        var proj = this._projVec || (this._projVec = new THREE.Vector3());
+        proj.set(node.group.position.x, node.group.position.y + 0.72 * node.scale, node.group.position.z);
+        proj.project(this._camera);
+        if (proj.z > 1 || proj.z < -1) return null;
+        var cx = rect.left + (proj.x * 0.5 + 0.5) * rect.width;
+        var cy = rect.top + (-proj.y * 0.5 + 0.5) * rect.height;
+        var halfW = Math.max(18, Math.round(24 * node.scale));
+        var halfH = Math.max(24, Math.round(32 * node.scale));
+        return {
+            left: cx - halfW,
+            top: cy - halfH,
+            width: halfW * 2,
+            height: halfH * 2,
+            right: cx + halfW,
+            bottom: cy + halfH
+        };
     };
 
     Combat2Engine3D.prototype._projectUnitPlates = function () {
@@ -2182,38 +2509,51 @@
             if (plate.style.display === 'none') plate.style.display = '';
 
             var prev = this._unitPlatePos[uid];
-            if (!prev || Math.abs(prev.x - sx) >= 1 || Math.abs(prev.y - sy) >= 1) {
-                plate.style.left = sx + 'px';
-                plate.style.top = sy + 'px';
-                this._unitPlatePos[uid] = { x: sx, y: sy };
+            if (!prev || Math.abs(prev.x - sx) >= 1 || Math.abs(prev.y - sy) >= 1 || prev.far !== isFarCam) {
+                plate.style.transform = 'translate3d(' + sx + 'px,' + sy + 'px,0)' + (isFarCam ? ' scale(0.76)' : '');
+                this._unitPlatePos[uid] = { x: sx, y: sy, far: isFarCam };
             }
         }
     };
 
     Combat2Engine3D.prototype._loop = function (now) {
-        if (!this._active || !this._initialized) {
+        if (!this._active || !this._initialized || this._contextLost || (typeof document !== 'undefined' && document.hidden)) {
             this._rafId = 0;
             return;
         }
-        this._rafId = requestAnimationFrame(this._boundLoop);
-        if (this._contextLost || (typeof document !== 'undefined' && document.hidden)) return;
 
         var dt = Math.min(0.05, Math.max(0.001, (now - this._lastFrame) / 1000));
         this._lastFrame = now;
+        var tier = this._perfTier();
+        var noMotion = this._isReducedMotion();
 
-        // Suavizacao esferica da camera
-        var k = 1 - Math.exp(-10 * dt);
-        this._cam.theta += (this._cam.desiredTheta - this._cam.theta) * k;
-        this._cam.phi += (this._cam.desiredPhi - this._cam.phi) * k;
-        this._cam.radius += (this._cam.desiredRadius - this._cam.radius) * k;
-        this._cam.target.lerp(this._cam.desiredTarget, k);
+        // Suavizacao esferica da camera com snap ao convergir
+        var dTheta = Math.abs(this._cam.desiredTheta - this._cam.theta);
+        var dPhi = Math.abs(this._cam.desiredPhi - this._cam.phi);
+        var dRad = Math.abs(this._cam.desiredRadius - this._cam.radius);
+        var dTgt = this._cam.desiredTarget.distanceToSquared(this._cam.target);
+        var camMoving = (dTheta > 0.0005 || dPhi > 0.0005 || dRad > 0.01 || dTgt > 0.0001);
+        if (camMoving && !noMotion) {
+            var k = 1 - Math.exp(-10 * dt);
+            this._cam.theta += (this._cam.desiredTheta - this._cam.theta) * k;
+            this._cam.phi += (this._cam.desiredPhi - this._cam.phi) * k;
+            this._cam.radius += (this._cam.desiredRadius - this._cam.radius) * k;
+            this._cam.target.lerp(this._cam.desiredTarget, k);
+        } else {
+            this._cam.theta = this._cam.desiredTheta;
+            this._cam.phi = this._cam.desiredPhi;
+            this._cam.radius = this._cam.desiredRadius;
+            this._cam.target.copy(this._cam.desiredTarget);
+            camMoving = false;
+        }
 
         var sinP = Math.sin(this._cam.phi);
         var cx = this._cam.target.x + this._cam.radius * sinP * Math.sin(this._cam.theta);
         var cy = this._cam.target.y + this._cam.radius * Math.cos(this._cam.phi);
         var cz = this._cam.target.z + this._cam.radius * sinP * Math.cos(this._cam.theta);
 
-        if (now < this._shakeUntil) {
+        var shaking = !noMotion && (now < this._shakeUntil);
+        if (shaking) {
             cx += (Math.random() - 0.5) * this._shakeIntensity;
             cy += (Math.random() - 0.5) * this._shakeIntensity;
         }
@@ -2228,32 +2568,44 @@
         }
 
         // Standees sempre orientam verticalmente para camera + voo suave
+        var hasFlying = false;
         for (var uid in this._unitNodes) {
             var n = this._unitNodes[uid];
             if (!n.group.visible) continue;
             n.card.rotation.y = this._cam.theta;
-            if (n.flyHeight > 0.08 && !n.hitMesh.userData.disabled) {
+            if (n.flyHeight > 0.08 && !n.hitMesh.userData.disabled && !noMotion) {
+                hasFlying = true;
                 var bob = Math.sin(now * 0.003 + n.targetPos.x) * 0.08;
                 n.group.position.y = n.targetPos.y + bob;
             }
         }
 
-        // Pulso leve de superficies e rotacao de auras
-        for (var si = 0; si < this._surfaceGroup.children.length; si++) {
-            var sm = this._surfaceGroup.children[si];
-            if (sm.material && sm.userData.pulseBase) {
-                sm.material.opacity = sm.userData.pulseBase + Math.sin(now * 0.004 + sm.userData.phase) * 0.12;
-            }
+        // Em modo lite puramente ocioso (sem acoes/camera/faiscas), reduz para 30 FPS
+        var isActivePlay = camMoving || this._animations.length > 0 || this._activeSparks > 0 || shaking || this._dirty;
+        if (tier === 'lite' && !isActivePlay && (++this._frameTick % 2 === 1)) {
+            this._rafId = requestAnimationFrame(this._boundLoop);
+            return;
         }
-        for (var ai = 0; ai < this._auraGroup.children.length; ai++) {
-            var am = this._auraGroup.children[ai];
-            if (am.userData.rotateSpeed) {
-                am.rotation.y += am.userData.rotateSpeed * dt;
+
+        // Pulso leve de superficies e rotacao de auras
+        if (!noMotion) {
+            for (var si = 0; si < this._surfaceGroup.children.length; si++) {
+                var sm = this._surfaceGroup.children[si];
+                if (sm.material && sm.userData.pulseBase) {
+                    sm.material.opacity = sm.userData.pulseBase + Math.sin(now * 0.004 + sm.userData.phase) * 0.12;
+                }
+            }
+            for (var ai = 0; ai < this._auraGroup.children.length; ai++) {
+                var am = this._auraGroup.children[ai];
+                if (am.userData.rotateSpeed) {
+                    am.rotation.y += am.userData.rotateSpeed * dt;
+                }
             }
         }
 
-        // Particulas climaticas
-        if (this._weatherPoints) {
+        // Particulas climaticas (pausadas em 'clear' ou reduced-motion)
+        var hasWeather = !!(this._weatherPoints && this._weatherPoints.visible && !noMotion);
+        if (hasWeather) {
             var posAttr = this._weatherPoints.geometry.getAttribute('position');
             var wArr = posAttr.array;
             var mode = this._weatherPoints.userData.mode;
@@ -2272,6 +2624,14 @@
                     wArr[ix + 1] += dt * 1.4;
                     wArr[ix] += Math.cos(now * 0.002 + wi) * dt * 0.5;
                     if (wArr[ix + 1] > 14) wArr[ix + 1] = 0.2;
+                } else if (mode === 'fog') {
+                    wArr[ix] += dt * 0.45;
+                    wArr[ix + 2] += Math.sin(now * 0.0005 + wi) * dt * 0.2;
+                    if (wArr[ix] > 27) wArr[ix] = -27;
+                } else if (mode === 'sand') {
+                    wArr[ix] += dt * 3.4;
+                    wArr[ix + 1] += Math.sin(now * 0.002 + wi) * dt * 0.4;
+                    if (wArr[ix] > 27) wArr[ix] = -27;
                 } else {
                     wArr[ix + 1] += Math.sin(now * 0.0015 + wi) * dt * 0.35;
                     wArr[ix] += Math.cos(now * 0.0012 + wi * 0.5) * dt * 0.25;
@@ -2287,25 +2647,48 @@
             }
         }
 
-        // Particulas de impacto 3D
-        for (var pti = this._particles.length - 1; pti >= 0; pti--) {
-            var pt = this._particles[pti];
-            var age = now - pt.born;
-            if (age >= pt.life) {
-                this._fxGroup.remove(pt.mesh);
-                if (pt.mesh.material) pt.mesh.material.dispose();
-                this._particles.splice(pti, 1);
-            } else {
-                pt.mesh.position.x += pt.vx;
-                pt.mesh.position.y += pt.vy;
-                pt.mesh.position.z += pt.vz;
-                pt.vy -= 0.003;
-                pt.mesh.material.opacity = Math.max(0, 1 - age / pt.life);
+        // Pool unico de faiscas de impacto com fisica dependente de dt
+        if (this._sparkPool && this._activeSparks > 0) {
+            var spAttr = this._sparkPool.geometry.getAttribute('position');
+            var sArr = spAttr.array;
+            for (var spi = 0; spi < this._sparkMax; spi++) {
+                var sp = this._sparkData[spi];
+                if (!sp.active) continue;
+                sp.age += dt;
+                if (sp.age >= sp.life) {
+                    sp.active = false;
+                    sArr[spi * 3 + 1] = -999;
+                    this._activeSparks--;
+                } else {
+                    var six = spi * 3;
+                    sArr[six] += sp.vx * dt;
+                    sArr[six + 1] += sp.vy * dt;
+                    sArr[six + 2] += sp.vz * dt;
+                    sp.vy -= 8.8 * dt;
+                }
+            }
+            spAttr.needsUpdate = true;
+            if (this._activeSparks <= 0) {
+                this._activeSparks = 0;
+                this._sparkPool.visible = false;
             }
         }
 
         this._renderer.render(this._scene, this._camera);
         this._projectUnitPlates();
+
+        var hasAmbience = !noMotion && ((this._surfaceGroup && this._surfaceGroup.children.length > 0) || (this._auraGroup && this._auraGroup.children.length > 0));
+        var hasDynamic = camMoving || this._animations.length > 0 || this._activeSparks > 0 || shaking || hasFlying || hasWeather || hasAmbience || this._dirty;
+        this._dirty = false;
+        if (hasDynamic) {
+            this._idleWaitFrames = 0;
+            this._rafId = requestAnimationFrame(this._boundLoop);
+        } else if (this._idleWaitFrames < 2) {
+            this._idleWaitFrames++;
+            this._rafId = requestAnimationFrame(this._boundLoop);
+        } else {
+            this._rafId = 0;
+        }
     };
 
     global.Combat2Scene3D = new Combat2Engine3D();
