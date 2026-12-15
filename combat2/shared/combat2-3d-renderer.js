@@ -1261,6 +1261,7 @@
             var su = units[si0];
             if (!su || !su.uid) continue;
             var suCorpse = !!(su.isDead || (su.utype === 'enemy' && (!su.alive || su.hp <= 0) && !su.dying && !su.stable));
+            if ((su.isSummon && suCorpse) || (su.disintegrated && suCorpse)) continue;
             if (!suCorpse) {
                 standingHexOcc[cellKey(su.col, su.row)] = true;
             }
@@ -1269,6 +1270,8 @@
         for (var i = 0; i < units.length; i++) {
             var u = units[i];
             if (!u || !u.uid) continue;
+            var isCorpse = !!(u.isDead || (u.utype === 'enemy' && (!u.alive || u.hp <= 0) && !u.dying && !u.stable));
+            if ((u.isSummon && isCorpse) || (u.disintegrated && isCorpse)) continue;
             seenIds[u.uid] = true;
 
             var posKey = cellKey(u.col, u.row);
@@ -1277,7 +1280,6 @@
             var tz = meta ? meta.worldZ : 0;
             var groundY = meta ? meta.topY : BASE_TOP_Y;
             var flyH = (u.flyMeters && u.flyMeters > 0) ? (u.flyMeters * FLY_STEP_Y) : 0;
-            var isCorpse = !!(u.isDead || (u.utype === 'enemy' && (!u.alive || u.hp <= 0) && !u.dying && !u.stable));
             var hasStandingOccupant = isCorpse && !!standingHexOcc[posKey];
             var drawX = hasStandingOccupant ? (tx + 0.34) : tx;
             var drawZ = hasStandingOccupant ? (tz + 0.28) : tz;
@@ -1483,7 +1485,10 @@
 
         var hpPct = u.mhp > 0 ? clampNum(Math.round((Math.max(0, u.hp) / u.mhp) * 100), 0, 100) : 0;
         var fillCls = hpPct > 60 ? 'fill-hp-high' : (hpPct > 25 ? 'fill-hp-mid' : 'fill-hp-low');
-        var shortTag = u.prone ? 'Caído' : (u.flyMeters > 0 ? ('Voo ' + u.flyMeters + 'm') : (u.conc ? 'Conc.' : (u.condTag || '')));
+        var shortTag = u.dying ? 'Morrendo'
+            : (u.stable ? 'Estável'
+                : ((u.isDead || (!u.alive && (u.hp | 0) <= 0)) ? 'Abatido'
+                    : (u.prone ? 'Caído' : (u.flyMeters > 0 ? ('Voo ' + u.flyMeters + 'm') : (u.conc ? 'Conc.' : (u.condTag || ''))))));
         var distBadgeHtml = '';
         if (u.distBadgeText) {
             distBadgeHtml = '<div class="c2-3d-plate-dist' + (u.distOutOfReach ? ' c2-3d-plate-dist--out' : '') + '">' + u.distBadgeText + '</div>';

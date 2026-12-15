@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T19:15:41Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T20:12:31Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -20756,6 +20756,11 @@ function buildCharUnitFromSetup(spec, roleTag, useRandom) {
         hp: hp, mhp: mhp, ac: ac, atk: atk,
         die: (cdef.cls === 'Monge') ? _simMonkMartialDie(lvl) : cdef.die,
         dmgMod: cdef.dmgMod, attr: cdef.attr,
+        speed: (spec.speed_exact != null) ? Math.max(0, parseInt(spec.speed_exact, 10) || 0) : 6,
+        movement_left: (spec.speed_exact != null) ? Math.max(0, parseInt(spec.speed_exact, 10) || 0) : 6,
+        size: spec.size_exact || (((raceKey === 'halfling' || raceKey === 'gnome')) ? 'small' : 'medium'),
+        blindsight: (spec.blindsight_exact != null) ? (parseInt(spec.blindsight_exact, 10) || 0) : 0,
+        truesight: (spec.truesight_exact != null) ? (parseInt(spec.truesight_exact, 10) || 0) : 0,
         dex: dex, wis: wis, int: intSc, intScore: intSc, cha: cha, str: strSc, con: conSc,
         prof: (function (lv) { lv = Math.max(1, lv | 0); return 2 + Math.floor((lv - 1) / 4); })(lvl),
         saving_throw_proficiencies: Array.isArray(spec.saving_throw_proficiencies) && spec.saving_throw_proficiencies.length
@@ -20871,6 +20876,11 @@ function buildEnemyFromSetup(spec, globalDiff, useRandom, labelIdx, totalEnemies
         cha: (spec.cha_exact != null) ? parseInt(spec.cha_exact, 10) : (sc.cha != null ? sc.cha : 10),
         cr: crVal,
         prof: profVal,
+        speed: (spec.speed_exact != null) ? Math.max(0, parseInt(spec.speed_exact, 10) || 0) : (b.speed || 6),
+        movement_left: (spec.speed_exact != null) ? Math.max(0, parseInt(spec.speed_exact, 10) || 0) : (b.speed || 6),
+        size: spec.size_exact || b.size || 'medium',
+        blindsight: (spec.blindsight_exact != null) ? (parseInt(spec.blindsight_exact, 10) || 0) : (b.blindsight || 0),
+        truesight: (spec.truesight_exact != null) ? (parseInt(spec.truesight_exact, 10) || 0) : (b.truesight || 0),
         desc: (spec.desc_exact != null && String(spec.desc_exact).trim()) ? String(spec.desc_exact).trim() : (b.desc || ''),
         dmgType: (spec.dmgType_exact && String(spec.dmgType_exact).trim()) || b.dmgType || 'slashing',
         attackType: (spec.attackType_exact && String(spec.attackType_exact).trim()) || b.attackType || 'melee',
@@ -22002,14 +22012,22 @@ async function simResolveEndTurnConditions(s, unitIdx) {
                     continue;
                 }
             }
-            /* C1.5/C1.3 #90: Sortudo rerola nat-1; vantagem racial = 2º d20. */
+            /* TR de fim de turno com vantagem/desvantagem completa + cancelamento PHB. */
+            var _sd = (typeof _simSaveAdvDetails === 'function')
+                ? _simSaveAdvDetails(u, ab, { n: (st.dndCondition || '') + ' ' + (st.n || ''), dmgType: st.dmgType || '' })
+                : { mode: 'normal', reason: '' };
             var d20 = _simLuckyD20(_simIsLucky(u));
-            var _rsAdv = _simRacialSaveAdv(u, ab, (st.dndCondition || '') + ' ' + (st.n || ''));
-            if (_rsAdv.adv) {
+            if (_sd.mode === 'advantage') {
                 var _rsD2 = _simLuckyD20(_simIsLucky(u));
                 if (_rsD2 > d20) d20 = _rsD2;
-                s.log.push(name + ' — ' + _rsAdv.label + ': vantagem no teste de resistência.');
+            } else if (_sd.mode === 'disadvantage') {
+                var _rsD2Dis = _simLuckyD20(_simIsLucky(u));
+                if (_rsD2Dis < d20) d20 = _rsD2Dis;
             }
+            if (_sd.reason) {
+                s.log.push(name + ' — ' + _sd.reason + '.');
+            }
+            var _rsAdv = { adv: (_sd.mode === 'advantage'), label: _sd.reason };
             var smod = simSaveMod(u, ab);
             var total = d20 + smod;
             var ok = total >= (dc | 0);
@@ -22464,9 +22482,9 @@ function _simAttackAdvDetails(actor, target, skill) {
     // D&D 5e Tactical Hex Grid: Ataque à distância com inimigo hostil adjacente consciente
     var reachInfo = (typeof simGetAttackReach === 'function') ? simGetAttackReach(actor, skill) : null;
     var isRanged = reachInfo ? reachInfo.isRanged : (actor.is_ranged || actor.ranged);
-    if (isRanged && typeof simHasHostileAdjacent === 'function' && currentState && currentState.order) {
+    if (isRanged && (actor.feats || []).indexOf('crossbow_expert') < 0 && typeof simHasHostileAdjacent === 'function' && currentState && currentState.order) {
         if (simHasHostileAdjacent(actor, currentState.order)) {
-            disReasons.push('Inimigo hostil adjacente (ataque à distância, )');
+            disReasons.push('Inimigo hostil adjacente (ataque à distância)');
         }
     }
 
@@ -22502,23 +22520,23 @@ function _simAttackAdvDetails(actor, target, skill) {
     }
 
     // Condições D&D 5e no Atacante
-    if (simHasCondition(actor, 'invisible') && !target.blindsight && !target.truesight) {
-        advReasons.push('Atacante invisível ');
+    if (simHasCondition(actor, 'invisible') && !target.blindsight && !target.truesight && !target.seeInvisibility) {
+        advReasons.push('Atacante invisível');
     }
     if (simHasCondition(actor, 'blind')) {
-        disReasons.push('Atacante cego ');
+        disReasons.push('Atacante cego');
     }
     if (simHasCondition(actor, 'poisoned')) {
-        disReasons.push('Atacante envenenado ');
+        disReasons.push('Atacante envenenado');
     }
     if (simHasCondition(actor, 'frightened')) {
-        disReasons.push('Atacante amedrontado ');
+        disReasons.push('Atacante amedrontado');
     }
     if (simHasCondition(actor, 'restrained')) {
-        disReasons.push('Atacante contido ');
+        disReasons.push('Atacante contido');
     }
     if (simHasCondition(actor, 'prone')) {
-        disReasons.push('Atacante caído no chão ');
+        disReasons.push('Atacante caído no chão');
     }
 
     // Debuffs e condições no ALVO
@@ -22526,14 +22544,14 @@ function _simAttackAdvDetails(actor, target, skill) {
         for (var ti = 0; ti < target.se.length; ti++) {
             var tst = target.se[ti];
             if (!tst) continue;
-            if (tst.enemyAtkDisadvantage) {
+            if (tst.enemyAtkDisadvantage && tst.id !== 'esquiva') {
                 disReasons.push(tst.n ? ('Defesa do alvo: ' + tst.n) : 'Desvantagem no ataque');
             }
             if (tst.selfAtkVulnerable) {
                 advReasons.push(tst.n ? ('Vulnerabilidade do alvo: ' + tst.n) : 'Vantagem no ataque');
             }
             if (tst.targetedAdvantage || tst.targetedAdvantageByAlly || tst.id === 'help_distracted') {
-                advReasons.push('Ajudado por aliado / Distraído ');
+                advReasons.push('Ajudado por aliado / Distraído');
             }
             if (tst.attackerDisadvantage) {
                 disReasons.push(tst.n ? ('Efeito no alvo: ' + tst.n) : 'Desvantagem no ataque');
@@ -22543,38 +22561,43 @@ function _simAttackAdvDetails(actor, target, skill) {
 
     // Condições D&D 5e no Alvo
     if (simHasCondition(target, 'blind')) {
-        advReasons.push('Alvo cego ');
+        advReasons.push('Alvo cego');
     }
-    if (simHasCondition(target, 'invisible') && !actor.blindsight && !actor.truesight) {
-        disReasons.push('Alvo invisível ');
+    if (simHasCondition(target, 'invisible') && !actor.blindsight && !actor.truesight && !actor.seeInvisibility) {
+        disReasons.push('Alvo invisível');
     }
     if (simHasCondition(target, 'restrained')) {
-        advReasons.push('Alvo contido ');
+        advReasons.push('Alvo contido');
     }
     if (simHasCondition(target, 'paralyzed')) {
-        advReasons.push('Alvo paralisado ');
+        advReasons.push('Alvo paralisado');
     }
     if (simHasCondition(target, 'stunned')) {
-        advReasons.push('Alvo atordoado ');
+        advReasons.push('Alvo atordoado');
     }
     if (simHasCondition(target, 'unconscious')) {
-        advReasons.push('Alvo inconsciente ');
+        advReasons.push('Alvo inconsciente');
     }
     if (simHasCondition(target, 'petrified')) {
-        advReasons.push('Alvo petrificado ');
+        advReasons.push('Alvo petrificado');
     }
     if (simHasCondition(target, 'dodge')) {
-        disReasons.push('Alvo em esquiva ');
+        var _dodgeSpdOk = (typeof _simEffectiveSpeed !== 'function') || _simEffectiveSpeed(target) > 0;
+        var _dodgeNotIncap = !simHasCondition(target, 'incapacitated');
+        var _dodgeSeesAtk = !simHasCondition(target, 'blind') && !simHasCondition(actor, 'hidden') && (!simHasCondition(actor, 'invisible') || target.blindsight || target.truesight || target.seeInvisibility);
+        if (_dodgeSpdOk && _dodgeNotIncap && _dodgeSeesAtk) {
+            disReasons.push('Alvo em esquiva');
+        }
     }
 
-    // Alvo Caído / Prostrado (/ 292)
+    // Alvo Caído / Prostrado
     if (simHasCondition(target, 'prone')) {
         if (simDist !== null) {
-            if (simDist <= 1) advReasons.push('Alvo caído no chão (corpo a corpo ≤ 1,5m, )');
-            else disReasons.push('Alvo caído no chão (à distância > 1,5m, )');
+            if (simDist <= 1) advReasons.push('Alvo caído no chão (corpo a corpo ≤ 1,5m)');
+            else disReasons.push('Alvo caído no chão (à distância > 1,5m)');
         } else {
-            if (isRanged) disReasons.push('Alvo caído no chão (à distância, )');
-            else advReasons.push('Alvo caído no chão (corpo a corpo, )');
+            if (isRanged) disReasons.push('Alvo caído no chão (à distância)');
+            else advReasons.push('Alvo caído no chão (corpo a corpo)');
         }
     }
 
@@ -22696,8 +22719,10 @@ function _simSaveAdvDetails(defender, ability, skill) {
     if (defender.se && defender.se.length) {
         defender.se.forEach(function (st) {
             if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) return;
-            /* Restrained (PHB App.A): desvantagem em saves DES */
+            /* Restrained: desvantagem em saves DES */
             if (st.restrained && ab === 'dex') disReasons.push('◇ Contido (TR DES)');
+            /* Esquivar: vantagem em saves DES se não incapacitado e deslocamento > 0 */
+            if (st.dexSaveAdvantage && ab === 'dex' && (typeof _simEffectiveSpeed !== 'function' || _simEffectiveSpeed(defender) > 0) && !(typeof simHasCondition === 'function' && simHasCondition(defender, 'incapacitated'))) advReasons.push('Esquivar (TR DES)');
             /* magicSaveAdvantage: saves contra magia com vantagem (Contramágica, Prot Magia) */
             if (st.magicSaveAdvantage) advReasons.push('✦ Resistência à Magia');
             /* Generic flags for future use */
@@ -23466,9 +23491,6 @@ function simCalcHitChanceDnd5e(s, attacker, defender, skill) {
     var effectiveAc = baseAc + statusAc + coverAc;
 
     var advState = (typeof simPeekAttackAdvState === 'function') ? simPeekAttackAdvState(attacker, defender, skill) : 'normal';
-    if (!reachInfo.isRanged && typeof simCheckFlanking === 'function' && s && s.order && simCheckFlanking(attacker, defender, s.order)) {
-        if (advState === 'normal') advState = 'advantage';
-    }
 
     /* 1 natural sempre erra; 20 natural sempre acerta. */
     var rawNeed = effectiveAc - totalAtk;
@@ -23576,13 +23598,7 @@ function simCalcSaveFailChanceDnd5e(s, caster, defender, skill) {
         };
     }
 
-    var saveAdvState = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(defender, saveAb) : 'normal';
-    if (typeof _simRacialSaveAdv === 'function') {
-        var rAdv = _simRacialSaveAdv(defender, saveAb, (skill.n || '') + ' ' + (skill.dmgType || ''));
-        if (rAdv && rAdv.adv) {
-            saveAdvState = (saveAdvState === 'disadvantage') ? 'normal' : 'advantage';
-        }
-    }
+    var saveAdvState = (typeof _simSaveAdvDetails === 'function') ? _simSaveAdvDetails(defender, saveAb, skill).mode : 'normal';
 
     /* Alvo passa se d20 + totalSaveMod >= saveDc => d20 >= saveDc - totalSaveMod */
     var minPassD20 = Math.max(1, Math.min(21, saveDc - totalSaveMod));
@@ -23913,7 +23929,20 @@ function clearDownedMeta(u) {
     u.isDead = false;
     u.deathSaves = { s: 0, f: 0 };
     if (u.se && Array.isArray(u.se)) {
-        u.se = u.se.filter(function (st) { return !st || st.id !== 'prone_downed'; });
+        var hadProneDowned = false;
+        u.se = u.se.filter(function (st) {
+            if (st && st.id === 'prone_downed') {
+                hadProneDowned = true;
+                return false;
+            }
+            return true;
+        });
+        if (hadProneDowned && !u.se.some(function (st) { return st && (st.id === 'prone' || st.prone); })) {
+            var ci = (u.conditionImmunities || u.condition_immunities || []).map(function (x) { return String(x).toLowerCase(); });
+            if (ci.indexOf('prone') < 0 && ci.indexOf('caído') < 0) {
+                u.se.push({ id: 'prone', kind: 'debuff', n: 'Caído', ico: '🧎', prone: true, dndCondition: 'Caído' });
+            }
+        }
     }
 }
 
@@ -24857,7 +24886,18 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             s.log.push(target.n + ' cai a 0 PV sem ninguém para socorrê-lo — a morte é inevitável. Será levado ao templo.');
             return;
         }
-        simDropConcentration(s, target, target.n + ' cai a 0 PV — concentração encerrada .');
+        simDropConcentration(s, target, target.n + ' cai a 0 PV — concentração encerrada.');
+        if (s && Array.isArray(s.order)) {
+            var _dropIdx = s.order.indexOf(target);
+            for (var _gi = 0; _gi < s.order.length; _gi++) {
+                var _gu = s.order[_gi];
+                if (_gu && Array.isArray(_gu.se)) {
+                    _gu.se = _gu.se.filter(function (st) {
+                        return !(st && (st.id === 'grappled' || st.grappled) && (st.grapplerIdx === _dropIdx || (target.n && st.grapplerName === target.n)));
+                    });
+                }
+            }
+        }
         target.dying = true;
         target.stable = false;
         target.deathSaves = { s: 0, f: 0 };
@@ -24868,6 +24908,13 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             n: 'Prostrado (Inconsciente)',
             ico: '🔻',
             prone: true,
+            unconscious: true,
+            incapacitated: true,
+            skipTurn: true,
+            speed0: true,
+            autoFailStrDex: true,
+            critMelee: true,
+            targetedAdvantage: true,
             dndCondition: 'Prostrado (Inconsciente a 0 PV)',
             turnsLeft: null,
         });
@@ -24875,12 +24922,23 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         return;
     }
     if (oldHp <= 0 && newHp <= 0) {
-        if (target.stable) {
+        var _mhpCheck0 = (target.mhp | 0) || 1;
+        if (damageApplied >= _mhpCheck0) {
+            target.isDead = true;
+            target.dying = false;
+            target.stable = false;
+            target.deathSaves = { s: 0, f: 0 };
+            s.log.push(target.n + ' sofre DANO MASSIVO a 0 PV (' + damageApplied + ' ≥ ' + _mhpCheck0 + ' PV máx) — MORTE INSTANTÂNEA.');
+            return;
+        }
+        var _wasStable = !!target.stable;
+        if (_wasStable) {
             target.stable = false;
             target.dying = true;
             target.deathSaves = { s: 0, f: 0 };
             s.log.push(target.n + ' sofre dano estando estável — volta a fazer testes de morte.');
-        } else if (target.dying) {
+        }
+        if (target.dying) {
             var fails = dmgMeta.deathFailCrit ? 2 : 1;
             addDeathFailuresAndMaybeDie(s, target, fails);
         }
@@ -26903,15 +26961,16 @@ function simFindOptimalHexPath(state, fromCol, fromRow, toCol, toRow, moverIdx) 
 
             var dtObj = diffMap[nKey];
             var isDifficult = (!ignoreDiff && !!dtObj) || !!occMaps.difficultSpaceMap[nKey];
-            var stepMoveCost = isDifficult ? 2 : 1;
+            var climbExtra = 0;
             if (!ignoreClimb) {
                 var nbElevObj = elevMap[nKey];
                 var nbElev = nbElevObj ? (parseInt(nbElevObj.elevation, 10) || 0) : 0;
                 if (nbElev > curElev) {
-                    stepMoveCost += (nbElev - curElev);
+                    climbExtra = nbElev - curElev;
                 }
             }
-            stepMoveCost *= crawlMult;
+            var crawlExtra = (crawlMult > 1) ? 1 : 0;
+            var stepMoveCost = 1 + (isDifficult ? 1 : 0) + climbExtra + crawlExtra;
             var newMoveCost = cur.cost + stepMoveCost;
 
             // Penalidade tática secundária para contornar Ataques de Oportunidade, cadáveres e perigos
@@ -27759,61 +27818,38 @@ function computeTargetHitPreview(actor, target, skill) {
     if (!actor || !target) return null;
     var isSave = !!(skill && (skill.save || (skill.saveDc && !skill.damageSpec && !skill.attackRoll)));
     if (isSave) {
-        var saveObj = skill.save || {};
-        var dc = (saveObj.dc | 0) || (typeof simSpellSaveDc === 'function' ? simSpellSaveDc(actor) : 13);
-        var ab = (saveObj.ability || skill.saveAbility || 'dex').toLowerCase();
-        var svModInfo = (typeof simSaveModStatic === 'function') ? simSaveModStatic(target, ab) : { mod: 0 };
-        var tgtMod = svModInfo.mod || 0;
-        // PHB: Para passar no TR, precisa rolar d20 + tgtMod >= dc -> d20 >= dc - tgtMod
-        var needRoll = Math.max(1, Math.min(20, dc - tgtMod));
-        // Chance de falha do alvo (efeito aplica dano total / condição)
-        var failChance = Math.round(Math.max(5, Math.min(95, (needRoll - 1) * 5)));
-        var abPt = (typeof simAbilityLabelPt === 'function') ? simAbilityLabelPt(ab) : ab.toUpperCase();
-        return {
-            mode: 'save',
-            label: '~' + failChance + '% Efeito (' + abPt + ')',
-            techLabel: 'TR ' + abPt + ' vs CD ' + dc + ' (~' + failChance + '% falha)',
-            failChance: failChance,
-            dc: dc,
-            ability: ab
-        };
+        var svPreview = (typeof simCalcSaveFailChanceDnd5e === 'function')
+            ? simCalcSaveFailChanceDnd5e(currentState, actor, target, skill)
+            : null;
+        if (svPreview) {
+            return {
+                mode: 'save',
+                label: '~' + svPreview.failPct + '% Efeito (' + svPreview.saveAb + ')',
+                techLabel: 'TR ' + svPreview.saveAb + ' vs CD ' + svPreview.saveDc + ' (~' + svPreview.failPct + '% falha)',
+                failChance: svPreview.failPct,
+                dc: svPreview.saveDc,
+                ability: (skill.save && skill.save.ability) ? skill.save.ability.toLowerCase() : (skill.saveAbility || 'dex').toLowerCase()
+            };
+        }
+        return null;
     } else {
-        // Ataque com jogada de ataque 
-        var baseAtk = (actor.atk != null) ? actor.atk : (actor.dmgMod || 3);
-        var itemAtk = (actor.itemBuffs && actor.itemBuffs.luck) ? (actor.itemBuffs.luck | 0) : 0;
-        var atkTot = baseAtk + itemAtk;
-        var effAc = (typeof getEffectiveAc === 'function') ? getEffectiveAc(target) : (target.ac || 10);
-        // Avalia cobertura se aplicável
-        if (typeof simComputeCover === 'function' && actor.pos && target.pos) {
-            var cov = simComputeCover(currentState, actor, target);
-            if (cov && cov.bonus) effAc += cov.bonus;
+        var hitPreview = (typeof simCalcHitChanceDnd5e === 'function')
+            ? simCalcHitChanceDnd5e(currentState, actor, target, skill)
+            : null;
+        if (hitPreview) {
+            var sign = hitPreview.totalAtk >= 0 ? '+' : '';
+            return {
+                mode: 'attack',
+                label: hitPreview.autoHit ? 'Acerto: 100%' : ('Acerto: ~' + hitPreview.hitPct + '%'),
+                techLabel: hitPreview.autoHit
+                    ? hitPreview.breakdown
+                    : ('Acerto: ~' + hitPreview.hitPct + '% (d20' + sign + hitPreview.totalAtk + ' vs CA ' + hitPreview.effectiveAc + ')'),
+                hitChance: hitPreview.hitPct,
+                effAc: hitPreview.effectiveAc,
+                atkTot: hitPreview.totalAtk
+            };
         }
-        var targetDie = Math.max(1, Math.min(20, effAc - atkTot));
-        // Determina vantagem / desvantagem para estimativa
-        var advMode = 'normal';
-        if (typeof _simAttackAdvDetails === 'function') {
-            var advDet = _simAttackAdvDetails(actor, target, skill);
-            if (advDet) advMode = advDet.state;
-        } else if (typeof simPeekAttackAdvState === 'function') {
-            advMode = simPeekAttackAdvState(actor, target, skill);
-        }
-        var baseProb = Math.max(0.05, Math.min(0.95, (21 - targetDie) / 20));
-        var hitPct = baseProb;
-        if (advMode === 'advantage') {
-            hitPct = 1 - Math.pow(1 - baseProb, 2);
-        } else if (advMode === 'disadvantage') {
-            hitPct = Math.pow(baseProb, 2);
-        }
-        var hitPercentStr = Math.round(hitPct * 100);
-        var sign = atkTot >= 0 ? '+' : '';
-        return {
-            mode: 'attack',
-            label: 'Acerto: ~' + hitPercentStr + '%',
-            techLabel: 'Acerto: ~' + hitPercentStr + '% (d20' + sign + atkTot + ' vs CA ' + effAc + ')',
-            hitChance: hitPercentStr,
-            effAc: effAc,
-            atkTot: atkTot
-        };
+        return null;
     }
 }
 
@@ -28384,8 +28420,9 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
         // Incapacitado ou surpreso não pode reagir 
         if (simIsUnitIncapacitatedForReaction(h)) continue;
 
-        // Reação já gasta nesta rodada
-        if (h.reactionSpent || h.reaction_spent) continue;
+        // Reação já gasta ou bloqueada nesta rodada
+        if (h.reactionSpent || h.reaction_spent || h.noReactions || h.reactionDisabled) continue;
+        if ((h.se || []).some(function (st) { return st && (st.noReactions || st.reactionDisabled || st.noReaction); })) continue;
 
         // Hostil precisa ver o alvo ("that you can see")
         var isBlinded = (h.se || []).some(function (st) {
@@ -28395,11 +28432,11 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
         });
         if (isBlinded) continue;
 
-        if (moverInvisible && !h.blindsight && !h.truesight) continue;
+        if (moverInvisible && !h.blindsight && !h.truesight && !h.seeInvisibility) continue;
 
-        // Alcance de ataque
+        // Alcance corpo a corpo para Ataque de Oportunidade
         var reachInfo = (typeof simGetAttackReach === 'function') ? simGetAttackReach(h, null) : { reach: 1 };
-        var hReach = reachInfo.reach || 1;
+        var hReach = reachInfo.isRanged ? 1 : (reachInfo.reach || 1);
 
         var distBefore = hexDistance(fromCol, fromRow, h.pos.col, h.pos.row);
         var distAfter = hexDistance(toCol, toRow, h.pos.col, h.pos.row);
@@ -28458,19 +28495,21 @@ function calculateHexMovementCost(fromC, fromR, toC, toR, difficultMap) {
             ? simBuildHexOccupancyMaps(currentState, moverIdx, moverUnit)
             : { difficultSpaceMap: {} };
         var optCost = 0;
+        var crawlExtra = (crawlMult > 1) ? 1 : 0;
         for (var oi = 1; oi < optPath.length; oi++) {
             var prevStep = optPath[oi - 1];
             var curStep = optPath[oi];
             var ok = curStep.col + ',' + curStep.row;
-            var stepCost = ((!ignoreDiff && dtLookup[ok]) || occMaps.difficultSpaceMap[ok]) ? 2 : 1;
+            var isDiffStep = ((!ignoreDiff && dtLookup[ok]) || !!occMaps.difficultSpaceMap[ok]);
+            var climbExtra = 0;
             if (!ignoreClimb && typeof simGetHexElevation === 'function') {
                 var ePrev = simGetHexElevation(currentState, prevStep.col, prevStep.row);
                 var eCur = simGetHexElevation(currentState, curStep.col, curStep.row);
                 if (eCur > ePrev) {
-                    stepCost += (eCur - ePrev);
+                    climbExtra = (eCur - ePrev);
                 }
             }
-            optCost += stepCost * crawlMult;
+            optCost += 1 + (isDiffStep ? 1 : 0) + climbExtra + crawlExtra;
         }
         return optCost;
     }
@@ -32073,6 +32112,9 @@ function _buildCombat3DPayload(s, cachedMaps) {
     for (var idx = 0; idx < (s.order || []).length; idx++) {
         var u = s.order[idx];
         if (!u || (u._isReinforcement && u.delayedTurns > 0) || !u.pos || u.pos.col == null || u.pos.row == null) continue;
+        if (typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(u)) continue;
+        if ((u.summonKind || u.conjureSpellId || u.isSummon) && (u.isDead || (!u.alive && (u.hp | 0) <= 0 && !u.dying && !u.stable))) continue;
+        if (u.disintegrated && (u.isDead || !u.alive)) continue;
         var uid = unitUidForOrderIndex(s, idx);
         var utype = (u.t === 'p') ? 'player' : (u.t === 'a' ? 'ally' : 'enemy');
         var pImgs = _extractUnitPortraitFor3D(u, utype);
@@ -32134,8 +32176,8 @@ function _buildCombat3DPayload(s, cachedMaps) {
             isDead: !!u.isDead,
             isBoss: !!u.isBoss,
             sizeTier: (typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(u) : 2,
-            isLarge: !!(u.size === 'large' || u.size === 'huge' || u.size === 'Grande' || u.size === 'Enorme'),
-            isSummon: !!u.summonKind,
+            isLarge: ((typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(u) >= 3 : !!(u.size === 'large' || u.size === 'huge' || u.size === 'Grande' || u.size === 'Enorme')),
+            isSummon: !!(u.summonKind || u.conjureSpellId || u.isSummon),
             flyMeters: flyMeters,
             prone: prone,
             hidden: hidden,
@@ -32803,6 +32845,9 @@ function buildBattlefield(s) {
     var activeOrderList = [];
     s.order.forEach(function (c, idx) {
         if (!c) return;
+        if (typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(c)) return;
+        if ((c.summonKind || c.conjureSpellId || c.isSummon) && (c.isDead || (!c.alive && (c.hp | 0) <= 0 && !c.dying && !c.stable))) return;
+        if (c.disintegrated && (c.isDead || !c.alive)) return;
         var pos = c.pos || { col: 0, row: 0 };
         var posK = pos.col + ',' + pos.row;
         if (typeof simIsUnitDeadCorpse === 'function' && simIsUnitDeadCorpse(c)) {
@@ -32834,9 +32879,9 @@ function buildBattlefield(s) {
 
     // Battlefield HUD Header / Distance helper & Undo Move (Triangle Strategy / Tactics Ogre QoL)
     if (isPlayerActiveTurn && playerUnit) {
-        var isPlayerProne = (playerUnit.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); });
+        var isPlayerProne = !!(playerUnit.prone || (playerUnit.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); }));
         var effStandSpeed = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(playerUnit) : (playerUnit.speed | 0);
-        var standCostHexes = effStandSpeed > 0 ? Math.max(1, Math.floor(effStandSpeed / 2)) : 0;
+        var standCostHexes = (typeof simStandUpCost === 'function') ? simStandUpCost(playerUnit) : (effStandSpeed > 0 ? Math.ceil(effStandSpeed / 2) : 0);
         var standCostM = effStandSpeed > 0 ? formatHexDistanceMeters(standCostHexes) : '0m';
         var canStand = effStandSpeed > 0 && (playerUnit.movement_left || 0) >= standCostHexes;
         var canUndoMove = !!(playerUnit._undo_move_checkpoint && !playerUnit.actionSpent && !playerUnit.bonusActionSpent && !_actionTaken);
@@ -36139,7 +36184,7 @@ function _updateActionSheetState(s) {
             }
         } else if (actName === 'stand-up') {
             var effSpd = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(p) : (p.speed | 0);
-            var standCost = effSpd > 0 ? Math.max(1, Math.floor(effSpd / 2)) : 0;
+            var standCost = (typeof simStandUpCost === 'function') ? simStandUpCost(p) : (effSpd > 0 ? Math.ceil(effSpd / 2) : 0);
             var canStand = effSpd > 0 && (p.movement_left || 0) >= standCost;
             btnEl.classList.toggle('spent', !canStand);
             if (!canStand) {
@@ -37910,10 +37955,10 @@ function render(s) {
                     html += '<div class="sim-action-backdrop" data-act="close-action-sheet" aria-hidden="true"></div>';
                     html += '<div class="sim-tactics-drawer-wrap">';
                     html += '<div class="sim-tactics-drawer">';
-                    var isPlayerProneSheet = pCur && (pCur.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); });
+                    var isPlayerProneSheet = pCur && !!(pCur.prone || (pCur.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); }));
                     if (isPlayerProneSheet) {
                         var effSpdSheet = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(pCur) : (pCur.speed | 0);
-                        var standCostHexesSheet = effSpdSheet > 0 ? Math.max(1, Math.floor(effSpdSheet / 2)) : 0;
+                        var standCostHexesSheet = (typeof simStandUpCost === 'function') ? simStandUpCost(pCur) : (effSpdSheet > 0 ? Math.ceil(effSpdSheet / 2) : 0);
                         var standCostMSheet = effSpdSheet > 0 ? formatHexDistanceMeters(standCostHexesSheet) : '0m';
                         var canStandSheet = effSpdSheet > 0 && (pCur.movement_left || 0) >= standCostHexesSheet;
                         html += '<button type="button" class="action-btn action-btn--stand-up primary' + (canStandSheet ? '' : ' spent') + '" style="grid-column: 1 / -1;" data-act="stand-up"' + (canStandSheet ? '' : ' aria-disabled="true" title="' + (effSpdSheet <= 0 ? 'Deslocamento 0 — impossível se levantar' : 'Deslocamento insuficiente para se levantar') + '"') + '><span class="action-btn-label">▲ Levantar-se (' + standCostMSheet + ')</span></button>';
@@ -41490,12 +41535,13 @@ function onBtnClick(ev) {
             if (typeof showToast === 'function') showToast('Deslocamento reduzido a 0 — impossível se levantar.');
             return;
         }
-        var standCost = Math.max(1, Math.floor(effSpdSu / 2));
+        var standCost = (typeof simStandUpCost === 'function') ? simStandUpCost(pSu) : Math.ceil(effSpdSu / 2);
         if ((pSu.movement_left || 0) < standCost) {
             if (typeof showToast === 'function') showToast('Deslocamento insuficiente para se levantar (' + formatHexDistanceMeters(standCost) + ' necessários).');
             return;
         }
         pSu.movement_left = Math.max(0, (pSu.movement_left || 0) - standCost);
+        pSu.prone = false;
         pSu.se = (pSu.se || []).filter(function (st) { return !(st && (st.prone || st.id === 'prone')); });
         currentState.log.push(pSu.n + ' gasta ' + formatHexDistanceMeters(standCost) + ' de deslocamento e se levanta.');
         render(currentState);
@@ -49292,8 +49338,9 @@ function _showEndTurnConfirm(s, onConfirm) {
     var isProne = !!(p.prone || (p.se || []).some(function (st) {
         return st && (st.prone || st.id === 'prone' || String(st.n || '').toLowerCase() === 'caído');
     }));
-    var standCost = Math.floor((p.speed || 6) / 2);
-    var canStandUp = isProne && ((p.movement_left != null ? p.movement_left : (p.speed || 6)) >= standCost);
+    var effEndTurnSpd = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(p) : (p.speed | 0);
+    var standCost = (typeof simStandUpCost === 'function') ? simStandUpCost(p) : (effEndTurnSpd > 0 ? Math.ceil(effEndTurnSpd / 2) : 0);
+    var canStandUp = isProne && effEndTurnSpd > 0 && ((p.movement_left != null ? p.movement_left : effEndTurnSpd) >= standCost);
     var hasAvailable = actionAvail || bonusAvail || canStandUp;
 
     /* Remove overlay anterior se existir */
@@ -52586,9 +52633,22 @@ async function playTurn(aIdx, tIdx, opts) {
                                         _prov.reaction_spent = true;
                                         s.log.push(_prov.n + ' desfere um Ataque de Oportunidade contra ' + actor.n + '!');
                                         render(s);
+                                        var _preOaHp = (actor.hp | 0) + (actor.tempHp | 0);
                                         await playTurn(_provIdx, aIdx, { oa: true });
+                                        var _provSentinel = (((_prov.feats || []).indexOf('sentinel') >= 0) || !!_prov.sentinel);
+                                        var _postOaHp = (actor.hp | 0) + (actor.tempHp | 0);
                                         if (!actor.alive || actor.isDead || (actor.hp | 0) <= 0) {
                                             actor.pos = { col: _pFrom.col, row: _pFrom.row };
+                                            ensureProceduralBattlefield(s);
+                                            render(s);
+                                            stoppedByOa = true;
+                                            break;
+                                        }
+                                        if (_provSentinel && ((actor.movement_left | 0) === 0 || _postOaHp < _preOaHp)) {
+                                            actor.pos = { col: _pFrom.col, row: _pFrom.row };
+                                            actor.movement_left = 0;
+                                            mLeft = 0;
+                                            s.log.push(_prov.n + ' — Sentinela: reduz o deslocamento de ' + actor.n + ' a 0!');
                                             ensureProceduralBattlefield(s);
                                             render(s);
                                             stoppedByOa = true;
@@ -53771,14 +53831,11 @@ async function playTurn(aIdx, tIdx, opts) {
             return st && st.critMelee && (st.turnsLeft == null || st.turnsLeft > 0);
         });
         if (_hasCritMelee) {
-            var _skillDmgType = (atkSkill && atkSkill.dmgType) || '';
-            var _skillRanged = !!(atkSkill && atkSkill.ranged);
-            var _isMeleeAttack = false;
-            if (!atkSkill) {
-                _isMeleeAttack = true; /* ataque de arma comum = melee */
-            } else if (!_skillRanged && ['slashing', 'piercing', 'bludgeoning'].indexOf(_skillDmgType) >= 0) {
-                _isMeleeAttack = true;
-            }
+            var _reachCm = (typeof simGetAttackReach === 'function') ? simGetAttackReach(actor, atkSkill) : { isRanged: false };
+            var _cmDist = (actor.pos && target.pos && typeof hexDistance === 'function')
+                ? hexDistance(actor.pos.col, actor.pos.row, target.pos.col, target.pos.row)
+                : 1;
+            var _isMeleeAttack = (!_reachCm.isRanged) && (_cmDist <= 1);
             if (_isMeleeAttack) {
                 hitRes.crit = true;
                 hitRes.critMeleeAuto = true;
@@ -54824,16 +54881,24 @@ function _allyPickHealTarget(s, self) {
 
 function _simEffectiveSpeed(u) {
     if (!u) return 0;
+    if (u.grappled || u.restrained || u.paralyzed || u.stunned || u.petrified || u.unconscious) return 0;
     var base = (u.speed != null) ? (u.speed | 0) : 6;
     if (base <= 0) return 0;
     var zeroCond = (u.se || []).some(function (st) {
-        return st && (st.speedZero || st.grappled || st.restrained || st.paralyzed || st.petrified || st.stunned || st.unconscious || st.id === 'grappled' || st.id === 'restrained');
+        return st && (st.speedZero || st.speed0 || st.grappled || st.restrained || st.paralyzed || st.petrified || st.stunned || st.unconscious || st.id === 'grappled' || st.id === 'restrained');
     });
     if (zeroCond) return 0;
     var exLv = (typeof _simExhaustionLevel === 'function') ? _simExhaustionLevel(u) : 0;
     if (exLv >= 5) return 0;
     if (exLv >= 2) return Math.max(1, Math.floor(base / 2));
     return base;
+}
+
+function simStandUpCost(u) {
+    var eff = _simEffectiveSpeed(u);
+    if (eff <= 0) return 0;
+    if (u && (u.feats || []).indexOf('athlete') >= 0) return 1;
+    return Math.ceil(eff / 2);
 }
 
 function _hasSkipTurnStatus(unit) {
@@ -56701,6 +56766,7 @@ async function __combatAnimateOneEvent(ev) {
             : (suActorIdx === (currentState.p_idx || 0) ? 'player' : 'enemy_' + suActorIdx);
         var suActorUnit = (currentState && currentState.order) ? currentState.order[suActorIdx] : null;
         if (suActorUnit) {
+            suActorUnit.prone = false;
             suActorUnit.se = (suActorUnit.se || []).filter(function (st) { return !(st && (st.prone || st.id === 'prone')); });
             if (ev.movementLeft != null) suActorUnit.movement_left = ev.movementLeft;
         }

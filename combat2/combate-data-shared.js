@@ -1466,7 +1466,7 @@ var CHAR_CLASSES = [
             requiresSubclass: 'berserker', ranged: true, reach: 6, save: { ability: 'wis' },
             desc: 'Presença Intimidadora.: ação para aterrorizar criatura a 9m — TR SAB ou Amedrontada por 1 rodada.',
             helpDnd5e: 'Presença Intimidadora / Intimidating Presence (Bárbaro Berserker nv 10): escolha uma criatura que possa ver a até 9 metros. Se a criatura puder ver ou ouvir você, ela deve ser bem-sucedida em um teste de resistência de Sabedoria ou ficará Amedrontada até o fim do seu próximo turno.',
-            debuffOnSaveFail: { id: 'frightened', turns: 2, name: 'Amedrontado', dndCondition: 'amedrontado' } }
+            debuffOnSaveFail: { id: 'frightened', turns: 2, name: 'Amedrontado', dndCondition: 'amedrontado', frightened: true, atkDisadvantage: true, abilityCheckDisadv: true } }
       ] },
     { cls: 'Patrulheiro', hp: [24, 34], ac: [14, 16], atk: [4, 6], die: 8, dex: [16, 18], ico: '', dmgMod: 3, attr: 'DEX',
       /* D&D 5e PHB p.89: Patrulheiro é meio-conjurador — Marca do Caçador e
@@ -1752,8 +1752,8 @@ var CHAR_CLASSES = [
         { n: 'Enfeitiçar Pessoa', ico: '', cost: 2, kind: 'attack', dmgType: 'psychic', requiresTargetTag: ['humanoid'],
             desc: 'Encantamento: TR SAB ou ENFEITIÇADO — não pode atacar você.',
             damageSpec: { n: 0, d: 0 }, save: { ability: 'wis' },
-            helpDnd5e: 'Enfeitiçar Pessoa / Charm Person (Bardo/Mago/Feiticeiro/Bruxo/Druida nv 1): alvo humanoide faz TR SAB (com vantagem se em combate). Em falha fica ENCANTADO por 1h ou até você/aliados atacá-lo.\nEnfeitiçado (PHB Appendix A): não pode atacar/alvejar o conjurador com habilidades/magias hostis; conjurador com vantagem em testes sociais contra o alvo. NÃO incapacita (PHB-fix: old D&D tinha skip_turn — removido PHB 5e).\nArena stub: 0 dano + debuff Encantado 3 rodadas + flag `cantAtkCaster:true` + `targetedAdvantage:true` (representa aliados tirarem vantagem do estado).',
-            afterAttackEnemyDebuff: { id: 'charm_person', turns: 3, n: 'Encantado', ico: '', cantAtkCaster: true, targetedAdvantage: true, repeatSave: { ability: 'wis' }, dndCondition: 'Enfeitiçado (Charm Person)' } },
+            helpDnd5e: 'Enfeitiçar Pessoa / Charm Person (Bardo/Mago/Feiticeiro/Bruxo/Druida nv 1): alvo humanoide faz TR SAB (com vantagem se em combate). Em falha fica ENCANTADO por 1h ou até você/aliados atacá-lo.\nEnfeitiçado (PHB Appendix A): não pode atacar/alvejar o conjurador com habilidades/magias hostis; conjurador com vantagem em testes sociais contra o alvo. NÃO incapacita.\nArena stub: 0 dano + debuff Encantado 3 rodadas + flags `charmed:true` e `cantAtkCaster:true`.',
+            afterAttackEnemyDebuff: { id: 'charm_person', turns: 3, n: 'Encantado', ico: '', charmed: true, cantAtkCaster: true, repeatSave: { ability: 'wis' }, dndCondition: 'Enfeitiçado (Charm Person)' } },
         /* V1.7 NEW (2026-04-21) — Palavras Cortantes (Cutting Words PHB p.55) — REAÇÃO Bardo nv3 (Lore) */
         { n: 'Palavras Cortantes', ico: '', cost: 1, kind: 'buff', reactionOnly: true,
             desc: 'REAÇÃO (Bardo Colégio do Saber nv 3): quando inimigo rola ataque/teste, subtrai 1 dado de Inspiração (1d6/1d8/1d10/1d12 por nível) da rolagem.',
@@ -2514,7 +2514,7 @@ var CHAR_CLASSES = [
             save: { ability: 'wis' }, multiTarget: true, areaHex: 2,
             desc: 'Presença Feérica: cubo de 3m; criaturas fazem TR Sabedoria ou ficam amedrontadas por 2 rodadas.',
             helpDnd5e: 'Presença Feérica / Fey Presence (Bruxo Arquifeérico nv 1): como uma ação, projeta uma presença temível e sedutora em um cubo de 3m. Criaturas devem ter sucesso em TR Sabedoria ou ficam enfeitiçadas/amedrontadas.',
-            debuffOnSaveFail: { id: 'frightened', name: 'Amedrontado', turns: 2, dndCondition: 'amedrontado' } },
+            debuffOnSaveFail: { id: 'frightened', name: 'Amedrontado', turns: 2, dndCondition: 'amedrontado', frightened: true, atkDisadvantage: true, abilityCheckDisadv: true } },
         /* V1.28 (2026-10-21) — Atirar no Inferno / Hurl Through Hell (Bruxo Corruptor nv 14). */
         { n: 'Atirar no Inferno', ico: '🔥', cost: 0, kind: 'attack', minLevel: 14, requiresSubclass: 'fiend',
             dmgType: 'psychic', hurlThroughHell: true,
