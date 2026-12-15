@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-15T13:39:18Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-15T18:26:06Z - do not edit directly, edit source -->
 
 
 
@@ -31508,7 +31508,7 @@ window.__explFetchTO = function(url, opts, ms) {
 
         + ' prof_n=' + (snap.proficiency ? snap.proficiency.length : 0)
 
-        + ' peek_tok=' + (PEEK_TOKEN ? PEEK_TOKEN.slice(0, 8) + '...' : '(empty)'));
+        + ' peek_tok=' + (function(){ var _pt = window.__EXPLORE_TOKEN || (typeof window._getExploreSessionToken === 'function' ? window._getExploreSessionToken() : '') || ''; return _pt ? String(_pt).slice(0, 8) + '...' : '(empty)'; })());
 
       var res = await _post('/api/exploracao/init', snap, 'peek');
 
@@ -32168,7 +32168,7 @@ window.__explFetchTO = function(url, opts, ms) {
 
   console.info('[E-REM:API] ExploracaoAPI wired (init, move, eventChoice, journeyCombat, state, finish)'
 
-    + ' peek_tok=' + (PEEK_TOKEN ? PEEK_TOKEN.slice(0, 8) + '...' : '(empty)')
+    + ' peek_tok=' + (function(){ var _pt = window.__EXPLORE_TOKEN || (typeof window._getExploreSessionToken === 'function' ? window._getExploreSessionToken() : '') || ''; return _pt ? String(_pt).slice(0, 8) + '...' : '(empty)'; })()
 
     + ' api_base=' + API_BASE);
 
@@ -97022,8 +97022,8 @@ function _openCartLocationPopup(biome){
     };
   }
 
-  var noteSaveBtn = el.querySelector('#xclp-note-save-btn');
-  var noteInput = el.querySelector('#xclp-note-input');
+  var noteSaveBtn = el.querySelector('#xclp-note-save-btn') || el.querySelector('#clp-note-save-btn');
+  var noteInput = el.querySelector('#xclp-note-input') || el.querySelector('#clp-note-input');
   if (noteSaveBtn && noteInput) {
     noteSaveBtn.onclick = function(e){
       e.preventDefault();
@@ -97048,8 +97048,8 @@ function _openCartLocationPopup(biome){
       var tKey = btn.getAttribute('data-target');
       if (tKey && window.CartShared && CartShared.CART_BIOMES) {
         var tBiome = CartShared.CART_BIOMES.find(function(b){ return b.key === tKey; });
-        if (tBiome && typeof _openXCartLocPopup === 'function') {
-          _openXCartLocPopup(tBiome);
+        if (tBiome && typeof _openCartLocationPopup === 'function') {
+          _openCartLocationPopup(tBiome);
         }
       }
     };
@@ -97063,8 +97063,8 @@ function _openCartLocationPopup(biome){
       var tKey = retreatJumpBtn.getAttribute('data-target');
       if (tKey && window.CartShared && CartShared.CART_BIOMES) {
         var tBiome = CartShared.CART_BIOMES.find(function(b){ return b.key === tKey; });
-        if (tBiome && typeof _openXCartLocPopup === 'function') {
-          _openXCartLocPopup(tBiome);
+        if (tBiome && typeof _openCartLocationPopup === 'function') {
+          _openCartLocationPopup(tBiome);
         }
       }
     };
@@ -97076,91 +97076,25 @@ function _openCartLocationPopup(biome){
       e.preventDefault();
       e.stopPropagation();
       if (window.CartShared && CartShared.formatExpeditionItinerary) {
-        var startK = (typeof _xcartGetPlayerBiome === 'function' ? _xcartGetPlayerBiome() : null) || 'plains';
+        var startK = (typeof _cartGetPlayerBiomeV2 === 'function' ? _cartGetPlayerBiomeV2() : null) || 'plains';
+        var _vmMode = (_xcartEngine && typeof _xcartEngine.getViewMode === 'function') ? _xcartEngine.getViewMode() : { mode: 'world' };
+        var _isProv = (_vmMode.mode === 'province');
+        var _curProv = (_isProv && _vmMode.provinceId && CartShared.CART_PROVINCES)
+          ? CartShared.CART_PROVINCES.find(function(pr){ return pr.id === _vmMode.provinceId; })
+          : null;
+        var _edges = (_curProv && Array.isArray(_curProv.regionalPaths) && _curProv.regionalPaths.length)
+          ? _curProv.regionalPaths
+          : (CartShared.CART_PATHS || []);
+        var routeKeys = (typeof CartShared._findRoutePath === 'function' && _edges.length)
+          ? (CartShared._findRoutePath(startK, biome.key, _edges) || [startK, biome.key])
+          : [startK, biome.key];
         var text = CartShared.formatExpeditionItinerary(startK, biome, routeKeys, {
           pace: window._cartSelectedPace || 'normal',
           formation: window._cartSelectedFormation || 'standard',
           transport: window._cartSelectedTransport || 'foot',
           role: window._cartSelectedTravelRole || 'scout',
           campStance: window._cartSelectedCampStance || 'vigilant',
-          isProvince: (_xcartEngine && typeof _xcartEngine.getViewMode === 'function' && _xcartEngine.getViewMode().mode === 'province')
-        });
-
-        function notifyCopied() {
-          if (typeof ValdoriaAudio !== 'undefined' && ValdoriaAudio.playSFX) ValdoriaAudio.playSFX('sfx_scroll');
-          copyItineraryBtn.textContent = '✓ Copiado!';
-          copyItineraryBtn.style.color = '#86efac';
-          copyItineraryBtn.style.borderColor = '#86efac';
-          setTimeout(function(){
-            copyItineraryBtn.textContent = 'Copiar Rota';
-            copyItineraryBtn.style.color = '#ffd700';
-            copyItineraryBtn.style.borderColor = 'rgba(255,215,0,0.6)';
-          }, 2000);
-        }
-
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(notifyCopied).catch(function(){
-            _xcartFallbackCopy(text);
-            notifyCopied();
-          });
-        } else {
-          _xcartFallbackCopy(text);
-          notifyCopied();
-        }
-      }
-    };
-  }
-
-  var noteSaveBtn = el.querySelector('#clp-note-save-btn');
-  var noteInput = el.querySelector('#clp-note-input');
-  if (noteSaveBtn && noteInput) {
-    noteSaveBtn.onclick = function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      if (window.CartShared && CartShared.setLocNote) {
-        CartShared.setLocNote(biome.key, noteInput.value);
-        if (typeof ValdoriaAudio !== 'undefined' && ValdoriaAudio.playSFX) {
-          ValdoriaAudio.playSFX('sfx_scroll');
-        }
-        noteSaveBtn.textContent = 'Salvo!';
-        setTimeout(function(){ noteSaveBtn.textContent = 'Salvar'; }, 1200);
-        if (_xcartCtx && _xcartEngine) _xcartDraw();
-      }
-    };
-  }
-
-  var noteSaveBtn = el.querySelector('#xclp-note-save-btn');
-  var noteInput = el.querySelector('#xclp-note-input');
-  if (noteSaveBtn && noteInput) {
-    noteSaveBtn.onclick = function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      if (window.CartShared && CartShared.setLocNote) {
-        CartShared.setLocNote(biome.key, noteInput.value);
-        if (typeof ValdoriaAudio !== 'undefined' && ValdoriaAudio.playSFX) {
-          ValdoriaAudio.playSFX('sfx_scroll');
-        }
-        noteSaveBtn.textContent = 'Salvo!';
-        setTimeout(function(){ noteSaveBtn.textContent = 'Salvar'; }, 1200);
-        if (_xcartCtx && _xcartEngine) _xcartDraw();
-      }
-    };
-  }
-
-  var copyItineraryBtn = el.querySelector('#xclp-copy-itinerary-btn') || el.querySelector('#clp-copy-itinerary-btn');
-  if (copyItineraryBtn) {
-    copyItineraryBtn.onclick = function(e){
-      e.preventDefault();
-      e.stopPropagation();
-      if (window.CartShared && CartShared.formatExpeditionItinerary) {
-        var startK = (typeof _xcartGetPlayerBiome === 'function' ? _xcartGetPlayerBiome() : null) || 'plains';
-        var text = CartShared.formatExpeditionItinerary(startK, biome, routeKeys, {
-          pace: window._cartSelectedPace || 'normal',
-          formation: window._cartSelectedFormation || 'standard',
-          transport: window._cartSelectedTransport || 'foot',
-          role: window._cartSelectedTravelRole || 'scout',
-          campStance: window._cartSelectedCampStance || 'vigilant',
-          isProvince: (_xcartEngine && typeof _xcartEngine.getViewMode === 'function' && _xcartEngine.getViewMode().mode === 'province')
+          isProvince: _isProv
         });
 
         function notifyCopied() {
@@ -100554,195 +100488,6 @@ function _xcartWireEvents() {
   var atlasBack = document.getElementById('xcart-atlas-back-btn');
   if (atlasBack) atlasBack.onclick = function(){ _xcartFocusProvince('world'); };
 
-
-function _xcartOpenWaypointsModal() {
-  var modal = document.getElementById('xcart-waypoints-modal');
-  if (!modal) return;
-  var searchInput = document.getElementById('xcwm-search-input');
-  if (searchInput) searchInput.value = '';
-  _xcartPopulateWaypointsList('all', '');
-  modal.style.display = 'flex';
-}
-
-function _xcartFallbackCopy(text){
-  try {
-    var ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand('copy');
-    document.body.removeChild(ta);
-  } catch(_) {}
-}
-
-function _xcartToggleRuler(){
-  if (!_xcartEngine || typeof _xcartEngine.toggleRuler !== 'function') return;
-  var plBiomeKey = (typeof _xcartGetPlayerBiome === 'function') ? _xcartGetPlayerBiome() : null;
-  var origNode = null;
-  if (plBiomeKey && window.CartShared && CartShared.CART_BIOMES) {
-    origNode = CartShared.CART_BIOMES.find(function(b){ return b.key === plBiomeKey; });
-  }
-  var active = _xcartEngine.toggleRuler(undefined, origNode);
-  var btn = document.getElementById('xcart-ruler-btn');
-  if (btn) {
-    if (active) {
-      btn.style.borderColor = '#ffd700';
-      btn.style.color = '#ffd700';
-      btn.style.background = 'rgba(60, 42, 18, 0.95)';
-    } else {
-      btn.style.borderColor = '';
-      btn.style.color = '';
-      btn.style.background = '';
-    }
-  }
-  if (_xcartCanvas) {
-    _xcartCanvas.style.cursor = active ? 'crosshair' : 'default';
-  }
-  _xcartRedraw();
-}
-
-function _xcartOpenGuideModal() {
-  var modal = document.getElementById('xcart-guide-modal');
-  if (modal) modal.style.display = 'flex';
-}
-
-function _xcartCloseGuideModal() {
-  var modal = document.getElementById('xcart-guide-modal');
-  if (modal) modal.style.display = 'none';
-}
-
-function _xcartCloseWaypointsModal() {
-  var modal = document.getElementById('xcart-waypoints-modal');
-  if (modal) modal.style.display = 'none';
-  if (_xcartEngine && typeof _xcartEngine.setSearchQuery === 'function') {
-    _xcartEngine.setSearchQuery('');
-  }
-}
-
-function _xcartPopulateWaypointsList(filter, query) {
-  var listEl = document.getElementById('xcart-waypoints-list');
-  if (!listEl) return;
-  window._xcartCurrentWpFilter = filter || 'all';
-  var p = (typeof getPlayerObj === 'function') ? getPlayerObj() : (window.CITY_MOCK_PLAYER || {});
-  var known = p.known_locations || ['plains'];
-  var curLoc = (typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : 'plains';
-  var pinned = (window.CartShared && CartShared.getPinnedLocations) ? CartShared.getPinnedLocations() : [];
-  var q = (typeof query === 'string') ? query.toLowerCase().trim() : (document.getElementById('xcwm-search-input') ? document.getElementById('xcwm-search-input').value.toLowerCase().trim() : '');
-
-  var allBiomes = (window.CartShared && CartShared.CART_BIOMES) || [];
-  var items = [];
-
-  allBiomes.forEach(function(b) {
-    var isKnown = (known.indexOf(b.key) >= 0) || b.isOrigin;
-    if (!isKnown) return;
-    var isSettlement = !!(b.settlement || b.isOrigin);
-    var isPin = pinned.indexOf(b.key) >= 0;
-    var noteText = (window.CartShared && CartShared.getLocNote) ? CartShared.getLocNote(b.key) : '';
-    var hasNote = !!noteText;
-
-    if (filter === 'settlements' && !isSettlement) return;
-    if (filter === 'sanctuaries' && !b.isSanctuary) return;
-    if (filter === 'pinned' && !isPin) return;
-    if (filter === 'notes' && !hasNote) return;
-    if (filter === 'all' && (!isSettlement && !isPin && !hasNote && !b.isSanctuary)) return;
-
-    if (q) {
-      var matchName = (b.name || '').toLowerCase().indexOf(q) >= 0;
-      var matchReg = (b.regionalName || '').toLowerCase().indexOf(q) >= 0;
-      var matchNote = noteText.toLowerCase().indexOf(q) >= 0;
-      var matchKey = (b.key || '').toLowerCase().indexOf(q) >= 0;
-      if (!matchName && !matchReg && !matchNote && !matchKey) return;
-    }
-
-    items.push({
-      biome: b,
-      isSettlement: isSettlement,
-      isSanctuary: !!b.isSanctuary,
-      isPin: isPin,
-      isCurrent: (b.key === curLoc)
-    });
-  });
-
-  if (items.length === 0) {
-    listEl.innerHTML = '<div style="padding:16px;text-align:center;color:#a09484;font-style:italic;font-size:11px;">Nenhum marco ou santuário disponível neste filtro. Fixe locais no mapa com o botão ◆ para acessá-los rapidamente aqui!</div>';
-    return;
-  }
-
-  var html = '';
-  items.forEach(function(item) {
-    var b = item.biome;
-    var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(b.key) : null;
-    var provName = prov ? prov.name : 'Valdoria';
-    var marcos = (typeof b.marcos === 'number') ? b.marcos : (b.tier || 1);
-    var distMilhas = Math.max(6, marcos * 8);
-
-    var badge = item.isCurrent ? '<span style="font-size:11px;background:#2e7d32;color:#fff;padding:1px 6px;border-radius:10px;">Você está aqui</span>'
-      : item.isSanctuary ? '<span style="font-size:11px;background:rgba(196,149,58,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">◆ Santuário</span>'
-      : item.isPin ? '<span style="font-size:11px;background:rgba(218,165,32,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">◆ Alfinete</span>'
-      : '<span style="font-size:11px;background:rgba(196,149,58,0.2);color:#d2be90;padding:1px 6px;border-radius:10px;">◆ Marco</span>';
-
-    html += '<div class="cam-item" style="cursor:pointer;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 12px;" onclick="_xcartFocusWaypoint(\'' + b.key + '\')">'
-      + '  <div style="display:flex;align-items:center;gap:10px;">'
-      + '    <span style="font-size:22px;">' + (b.ico || '◆') + '</span>'
-      + '    <div>'
-      + '      <div style="font-family:Cinzel,serif;font-weight:700;color:#f4d49a;font-size:12px;">' + (b.regionalName || b.name) + ' ' + badge + '</div>'
-      + '      <div style="font-size:11px;color:#a09484;">' + provName + ' · ~' + distMilhas + ' milhas (<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span>)</div>'
-      + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:11.5px;color:#fcd34d;font-style:italic;margin-top:2px;">◆ "' + CartShared.getLocNote(b.key) + '"</div>' : '')
-      + '    </div>'
-      + '  </div>'
-      + '  <button class="xcart-dock-btn" type="button" style="height:26px;font-size:11.5px;padding:0 8px;">◆ Focar</button>'
-      + '</div>';
-  });
-  listEl.innerHTML = html;
-}
-
-function _xcartUpdateWpFocus(items, idx) {
-  items.forEach(function(el, i){
-    if (i === idx) {
-      el.style.outline = '2px solid #ffd700';
-      el.style.background = 'rgba(70, 48, 20, 0.95)';
-      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    } else {
-      el.style.outline = '';
-      el.style.background = '';
-    }
-  });
-}
-
-function _xcartFocusWaypoint(key) {
-  _xcartCloseWaypointsModal();
-  if (_xcartEngine && typeof _xcartEngine.setFocusPulse === 'function') {
-    _xcartEngine.setFocusPulse(key);
-  }
-  var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(key) : null;
-  if (prov && _xcartEngine && typeof _xcartEngine.openProvince === 'function') {
-    _xcartEngine.openProvince(prov.id);
-    _xcartActiveProvId = prov.id;
-    var titleEl = document.getElementById('xcart-title');
-    if (titleEl) {
-      titleEl.innerHTML = '<span class="cart-title-crumb" onclick="_xcartFocusProvince(\'world\')">Continente</span>'
-        + '<span class="cart-title-sep">›</span>'
-        + '<span>' + prov.name + '</span>';
-    }
-  }
-  setTimeout(function() {
-    var pos = (_xcartEngine && typeof _xcartEngine.getNodePos === 'function') ? _xcartEngine.getNodePos(key, _xcartW, _xcartH) : null;
-    if (pos) {
-      var targetZoom = 1.4;
-      var targetPanX = (_xcartW / 2) - (pos.x * targetZoom);
-      var targetPanY = (_xcartH / 2) - (pos.y * targetZoom);
-      _xcartSmoothPanTo(targetPanX, targetPanY, targetZoom, 280);
-    }
-    var allBiomes = (window.CartShared && CartShared.CART_BIOMES) || [];
-    var targetNode = allBiomes.find(function(b){ return b.key === key; });
-    if (targetNode) {
-      _xcartOpenLocationPopup(targetNode);
-    }
-  }, 100);
-}
-
   var xcartRulerBtn = document.getElementById('xcart-ruler-btn');
   if (xcartRulerBtn) {
     xcartRulerBtn.onclick = function(e){
@@ -101121,6 +100866,196 @@ function _xcartFocusWaypoint(key) {
   // Ativa atalhos de teclado no Telegram Desktop
   _wireXCartKeyboardNavigation();
 
+}
+
+var _xcartActiveProvId = null;
+
+function _xcartOpenWaypointsModal() {
+  var modal = document.getElementById('xcart-waypoints-modal');
+  if (!modal) return;
+  var searchInput = document.getElementById('xcwm-search-input');
+  if (searchInput) searchInput.value = '';
+  _xcartPopulateWaypointsList('all', '');
+  modal.style.display = 'flex';
+}
+
+function _xcartFallbackCopy(text){
+  try {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  } catch(_) {}
+}
+
+function _xcartToggleRuler(){
+  if (!_xcartEngine || typeof _xcartEngine.toggleRuler !== 'function') return;
+  var plBiomeKey = (typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : null;
+  var origNode = null;
+  if (plBiomeKey && window.CartShared && CartShared.CART_BIOMES) {
+    origNode = CartShared.CART_BIOMES.find(function(b){ return b.key === plBiomeKey; });
+  }
+  var active = _xcartEngine.toggleRuler(undefined, origNode);
+  var btn = document.getElementById('xcart-ruler-btn');
+  if (btn) {
+    if (active) {
+      btn.style.borderColor = '#ffd700';
+      btn.style.color = '#ffd700';
+      btn.style.background = 'rgba(60, 42, 18, 0.95)';
+    } else {
+      btn.style.borderColor = '';
+      btn.style.color = '';
+      btn.style.background = '';
+    }
+  }
+  if (_xcartCanvas) {
+    _xcartCanvas.style.cursor = active ? 'crosshair' : 'default';
+  }
+  _xcartDraw();
+}
+
+function _xcartOpenGuideModal() {
+  var modal = document.getElementById('xcart-guide-modal');
+  if (modal) modal.style.display = 'flex';
+}
+
+function _xcartCloseGuideModal() {
+  var modal = document.getElementById('xcart-guide-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+function _xcartCloseWaypointsModal() {
+  var modal = document.getElementById('xcart-waypoints-modal');
+  if (modal) modal.style.display = 'none';
+  if (_xcartEngine && typeof _xcartEngine.setSearchQuery === 'function') {
+    _xcartEngine.setSearchQuery('');
+  }
+}
+
+function _xcartPopulateWaypointsList(filter, query) {
+  var listEl = document.getElementById('xcart-waypoints-list');
+  if (!listEl) return;
+  window._xcartCurrentWpFilter = filter || 'all';
+  var p = (typeof getPlayerObj === 'function') ? getPlayerObj() : (window.CITY_MOCK_PLAYER || {});
+  var known = p.known_locations || ['plains'];
+  var curLoc = (typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : 'plains';
+  var pinned = (window.CartShared && CartShared.getPinnedLocations) ? CartShared.getPinnedLocations() : [];
+  var q = (typeof query === 'string') ? query.toLowerCase().trim() : (document.getElementById('xcwm-search-input') ? document.getElementById('xcwm-search-input').value.toLowerCase().trim() : '');
+
+  var allBiomes = (window.CartShared && CartShared.CART_BIOMES) || [];
+  var items = [];
+
+  allBiomes.forEach(function(b) {
+    var isKnown = (known.indexOf(b.key) >= 0) || b.isOrigin;
+    if (!isKnown) return;
+    var isSettlement = !!(b.settlement || b.isOrigin);
+    var isPin = pinned.indexOf(b.key) >= 0;
+    var noteText = (window.CartShared && CartShared.getLocNote) ? CartShared.getLocNote(b.key) : '';
+    var hasNote = !!noteText;
+
+    if (filter === 'settlements' && !isSettlement) return;
+    if (filter === 'sanctuaries' && !b.isSanctuary) return;
+    if (filter === 'pinned' && !isPin) return;
+    if (filter === 'notes' && !hasNote) return;
+    if (filter === 'all' && (!isSettlement && !isPin && !hasNote && !b.isSanctuary)) return;
+
+    if (q) {
+      var matchName = (b.name || '').toLowerCase().indexOf(q) >= 0;
+      var matchReg = (b.regionalName || '').toLowerCase().indexOf(q) >= 0;
+      var matchNote = noteText.toLowerCase().indexOf(q) >= 0;
+      var matchKey = (b.key || '').toLowerCase().indexOf(q) >= 0;
+      if (!matchName && !matchReg && !matchNote && !matchKey) return;
+    }
+
+    items.push({
+      biome: b,
+      isSettlement: isSettlement,
+      isSanctuary: !!b.isSanctuary,
+      isPin: isPin,
+      isCurrent: (b.key === curLoc)
+    });
+  });
+
+  if (items.length === 0) {
+    listEl.innerHTML = '<div style="padding:16px;text-align:center;color:#a09484;font-style:italic;font-size:11px;">Nenhum marco ou santuário disponível neste filtro. Fixe locais no mapa com o botão ◆ para acessá-los rapidamente aqui!</div>';
+    return;
+  }
+
+  var html = '';
+  items.forEach(function(item) {
+    var b = item.biome;
+    var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(b.key) : null;
+    var provName = prov ? prov.name : 'Valdoria';
+    var marcos = (typeof b.marcos === 'number') ? b.marcos : (b.tier || 1);
+    var distMilhas = Math.max(6, marcos * 8);
+
+    var badge = item.isCurrent ? '<span style="font-size:11px;background:#2e7d32;color:#fff;padding:1px 6px;border-radius:10px;">Você está aqui</span>'
+      : item.isSanctuary ? '<span style="font-size:11px;background:rgba(196,149,58,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">◆ Santuário</span>'
+      : item.isPin ? '<span style="font-size:11px;background:rgba(218,165,32,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">◆ Alfinete</span>'
+      : '<span style="font-size:11px;background:rgba(196,149,58,0.2);color:#d2be90;padding:1px 6px;border-radius:10px;">◆ Marco</span>';
+
+    html += '<div class="cam-item" style="cursor:pointer;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 12px;" onclick="_xcartFocusWaypoint(\'' + b.key + '\')">'
+      + '  <div style="display:flex;align-items:center;gap:10px;">'
+      + '    <span style="font-size:22px;">' + (b.ico || '◆') + '</span>'
+      + '    <div>'
+      + '      <div style="font-family:Cinzel,serif;font-weight:700;color:#f4d49a;font-size:12px;">' + (b.regionalName || b.name) + ' ' + badge + '</div>'
+      + '      <div style="font-size:11px;color:#a09484;">' + provName + ' · ~' + distMilhas + ' milhas (<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span>)</div>'
+      + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:11.5px;color:#fcd34d;font-style:italic;margin-top:2px;">◆ "' + CartShared.getLocNote(b.key) + '"</div>' : '')
+      + '    </div>'
+      + '  </div>'
+      + '  <button class="xcart-dock-btn" type="button" style="height:26px;font-size:11.5px;padding:0 8px;">◆ Focar</button>'
+      + '</div>';
+  });
+  listEl.innerHTML = html;
+}
+
+function _xcartUpdateWpFocus(items, idx) {
+  items.forEach(function(el, i){
+    if (i === idx) {
+      el.style.outline = '2px solid #ffd700';
+      el.style.background = 'rgba(70, 48, 20, 0.95)';
+      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    } else {
+      el.style.outline = '';
+      el.style.background = '';
+    }
+  });
+}
+
+function _xcartFocusWaypoint(key) {
+  _xcartCloseWaypointsModal();
+  if (_xcartEngine && typeof _xcartEngine.setFocusPulse === 'function') {
+    _xcartEngine.setFocusPulse(key);
+  }
+  var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(key) : null;
+  if (prov && _xcartEngine && typeof _xcartEngine.openProvince === 'function') {
+    _xcartEngine.openProvince(prov.id);
+    _xcartActiveProvId = prov.id;
+    var titleEl = document.getElementById('xcart-title');
+    if (titleEl) {
+      titleEl.innerHTML = '<span class="cart-title-crumb" onclick="_xcartFocusProvince(\'world\')">Continente</span>'
+        + '<span class="cart-title-sep">›</span>'
+        + '<span>' + prov.name + '</span>';
+    }
+  }
+  setTimeout(function() {
+    var pos = (_xcartEngine && typeof _xcartEngine.getNodePos === 'function') ? _xcartEngine.getNodePos(key, _xcartW, _xcartH) : null;
+    if (pos) {
+      var targetZoom = 1.4;
+      var targetPanX = (_xcartW / 2) - (pos.x * targetZoom);
+      var targetPanY = (_xcartH / 2) - (pos.y * targetZoom);
+      _xcartSmoothPanTo(targetPanX, targetPanY, targetZoom, 280);
+    }
+    var allBiomes = (window.CartShared && CartShared.CART_BIOMES) || [];
+    var targetNode = allBiomes.find(function(b){ return b.key === key; });
+    if (targetNode) {
+      _openCartLocationPopup(targetNode);
+    }
+  }, 100);
 }
 
 
@@ -101539,9 +101474,9 @@ function _xcartHandleHover(mx, my){
   _xcartHoverRaf = requestAnimationFrame(function(){
     _xcartHoverRaf = 0;
     if (_xcartEngine && typeof _xcartEngine.handleRulerMove === 'function' && _xcartEngine.isRulerActive()) {
-      var view = { w: _xcartW, h: _xcartH, panX: _xcartPanX, panY: _xcartPanY, zoom: _cartZoom };
+      var view = { w: _xcartW, h: _xcartH, panX: _cartPanX, panY: _cartPanY, zoom: _cartZoom };
       if (_xcartEngine.handleRulerMove(mx, my, view, _xcartHoverNode)) {
-        _xcartRedraw();
+        _xcartDraw();
       }
     }
     var compassX = _xcartW - 40, compassY = 40;
@@ -101583,10 +101518,10 @@ function _xcartHandleHover(mx, my){
 function _xcartHandleClick(mx, my){
   // 0. Régua Cartográfica / Astrolábio de Medição (quando ativa intercepta cliques)
   if (_xcartEngine && typeof _xcartEngine.handleRulerClick === 'function' && _xcartEngine.isRulerActive()) {
-    var view = { w: _xcartW, h: _xcartH, panX: _xcartPanX, panY: _xcartPanY, zoom: _cartZoom };
+    var view = { w: _xcartW, h: _xcartH, panX: _cartPanX, panY: _cartPanY, zoom: _cartZoom };
     if (_xcartEngine.handleRulerClick(mx, my, view, _xcartHoverNode)) {
       try { if (typeof ValdoriaAudio !== 'undefined' && ValdoriaAudio.playSFX) ValdoriaAudio.playSFX('sfx_click'); } catch(_) {}
-      _xcartRedraw();
+      _xcartDraw();
       return;
     }
   }
@@ -106093,7 +106028,7 @@ function bindQuickActions() {
 
     } else if (typeof _cartSetZoom === 'function') {
 
-      _cartSetZoom(_cartZoom * 1.2, _cartW / 2, _cartH / 2);
+      _cartSetZoom(_cartZoom * 1.2, _xcartW / 2, _xcartH / 2);
 
     }
 
@@ -106107,7 +106042,7 @@ function bindQuickActions() {
 
     } else if (typeof _cartSetZoom === 'function') {
 
-      _cartSetZoom(_cartZoom * 0.8, _cartW / 2, _xcartH / 2);
+      _cartSetZoom(_cartZoom * 0.8, _xcartW / 2, _xcartH / 2);
 
     }
 

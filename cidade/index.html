@@ -152475,382 +152475,6 @@ function _wireCartEvents(){
 
 
 
-function _cartOpenWaypointsModal() {
-
-  var modal = document.getElementById('cart-waypoints-modal');
-
-  if (!modal) return;
-
-  var searchInput = document.getElementById('cwm-search-input');
-
-  if (searchInput) searchInput.value = '';
-
-  _cartPopulateWaypointsList('all', '');
-
-  modal.style.display = 'flex';
-
-}
-
-
-
-function _cartFallbackCopy(text){
-
-  try {
-
-    var ta = document.createElement('textarea');
-
-    ta.value = text;
-
-    ta.style.position = 'fixed';
-
-    ta.style.opacity = '0';
-
-    document.body.appendChild(ta);
-
-    ta.select();
-
-    document.execCommand('copy');
-
-    document.body.removeChild(ta);
-
-  } catch(_) {}
-
-}
-
-
-
-function _cartToggleRuler(){
-
-  if (!_cartEngine || typeof _cartEngine.toggleRuler !== 'function') return;
-
-  var plBiomeKey = (typeof _cartGetPlayerBiome === 'function') ? _cartGetPlayerBiome() : null;
-
-  var origNode = null;
-
-  if (plBiomeKey && window.CartShared && CartShared.CART_BIOMES) {
-
-    origNode = CartShared.CART_BIOMES.find(function(b){ return b.key === plBiomeKey; });
-
-  }
-
-  var active = _cartEngine.toggleRuler(undefined, origNode);
-
-  var btn = document.getElementById('cart-ruler-btn');
-
-  if (btn) {
-
-    if (active) {
-
-      btn.style.borderColor = '#ffd700';
-
-      btn.style.color = '#ffd700';
-
-      btn.style.background = 'rgba(60, 42, 18, 0.95)';
-
-    } else {
-
-      btn.style.borderColor = '';
-
-      btn.style.color = '';
-
-      btn.style.background = '';
-
-    }
-
-  }
-
-  if (_cartCanvas) {
-
-    _cartCanvas.style.cursor = active ? 'crosshair' : 'default';
-
-  }
-
-  _cartRedraw();
-
-}
-
-
-
-function _cartOpenGuideModal() {
-
-  var modal = document.getElementById('cart-guide-modal');
-
-  if (modal) modal.style.display = 'flex';
-
-}
-
-
-
-function _cartCloseGuideModal() {
-
-  var modal = document.getElementById('cart-guide-modal');
-
-  if (modal) modal.style.display = 'none';
-
-}
-
-
-
-function _cartCloseWaypointsModal() {
-
-  var modal = document.getElementById('cart-waypoints-modal');
-
-  if (modal) modal.style.display = 'none';
-
-  if (_cartEngine && typeof _cartEngine.setSearchQuery === 'function') {
-
-    _cartEngine.setSearchQuery('');
-
-  }
-
-}
-
-
-
-function _cartPopulateWaypointsList(filter, query) {
-
-  var listEl = document.getElementById('cart-waypoints-list');
-
-  if (!listEl) return;
-
-  window._cartCurrentWpFilter = filter || 'all';
-
-  var p = window.CITY_MOCK_PLAYER || {};
-
-  var known = p.known_locations || ['plains'];
-
-  var curLoc = _cartGetPlayerBiome();
-
-  var pinned = (window.CartShared && CartShared.getPinnedLocations) ? CartShared.getPinnedLocations() : [];
-
-  var q = (typeof query === 'string') ? query.toLowerCase().trim() : (document.getElementById('cwm-search-input') ? document.getElementById('cwm-search-input').value.toLowerCase().trim() : '');
-
-
-
-  var allBiomes = (window.CartShared && CartShared.CART_BIOMES) || [];
-
-  var items = [];
-
-
-
-  allBiomes.forEach(function(b) {
-
-    var isKnown = (known.indexOf(b.key) >= 0) || b.isOrigin;
-
-    if (!isKnown) return;
-
-    var isSettlement = !!(b.settlement || b.isOrigin);
-
-    var isPin = pinned.indexOf(b.key) >= 0;
-
-    var noteText = (window.CartShared && CartShared.getLocNote) ? CartShared.getLocNote(b.key) : '';
-
-    var hasNote = !!noteText;
-
-
-
-    if (filter === 'settlements' && !isSettlement) return;
-
-    if (filter === 'sanctuaries' && !b.isSanctuary) return;
-
-    if (filter === 'pinned' && !isPin) return;
-
-    if (filter === 'notes' && !hasNote) return;
-
-    if (filter === 'all' && (!isSettlement && !isPin && !hasNote && !b.isSanctuary)) return;
-
-
-
-    if (q) {
-
-      var matchName = (b.name || '').toLowerCase().indexOf(q) >= 0;
-
-      var matchReg = (b.regionalName || '').toLowerCase().indexOf(q) >= 0;
-
-      var matchNote = noteText.toLowerCase().indexOf(q) >= 0;
-
-      var matchKey = (b.key || '').toLowerCase().indexOf(q) >= 0;
-
-      if (!matchName && !matchReg && !matchNote && !matchKey) return;
-
-    }
-
-
-
-    items.push({
-
-      biome: b,
-
-      isSettlement: isSettlement,
-
-      isSanctuary: !!b.isSanctuary,
-
-      isPin: isPin,
-
-      isCurrent: (b.key === curLoc)
-
-    });
-
-  });
-
-
-
-  if (items.length === 0) {
-
-    listEl.innerHTML = '<div style="padding:16px;text-align:center;color:#a09484;font-style:italic;font-size:11px;">Nenhum marco ou santuário disponível neste filtro. Fixe locais no mapa com o botão 📌 para acessá-los rapidamente aqui!</div>';
-
-    return;
-
-  }
-
-
-
-  var html = '';
-
-  items.forEach(function(item) {
-
-    var b = item.biome;
-
-    var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(b.key) : null;
-
-    var provName = prov ? prov.name : 'Valdoria';
-
-    var marcos = (typeof b.marcos === 'number') ? b.marcos : (b.tier || 1);
-
-    var distMilhas = Math.max(6, marcos * 8);
-
-
-
-    var badge = item.isCurrent ? '<span style="font-size:11px;background:#2e7d32;color:#fff;padding:1px 6px;border-radius:10px;">Você está aqui</span>'
-
-      : item.isSanctuary ? '<span style="font-size:11px;background:rgba(196,149,58,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">🏛️ Santuário</span>'
-
-      : item.isPin ? '<span style="font-size:11px;background:rgba(218,165,32,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">📍 Alfinete</span>'
-
-      : '<span style="font-size:11px;background:rgba(196,149,58,0.2);color:#d2be90;padding:1px 6px;border-radius:10px;">🌀 Marco</span>';
-
-
-
-    html += '<div class="cam-item" style="cursor:pointer;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 12px;" onclick="_cartFocusWaypoint(\'' + b.key + '\')">'
-
-      + '  <div style="display:flex;align-items:center;gap:10px;">'
-
-      + '    <span style="font-size:22px;">' + (b.ico || '📍') + '</span>'
-
-      + '    <div>'
-
-      + '      <div style="font-family:Cinzel,serif;font-weight:700;color:#f4d49a;font-size:12px;">' + (b.regionalName || b.name) + ' ' + badge + '</div>'
-
-      + '      <div style="font-size:11px;color:#a09484;">' + provName + ' · ~' + distMilhas + ' milhas (~' + marcos + ' marcos)</div>'
-
-      + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:11.5px;color:#fcd34d;font-style:italic;margin-top:2px;">📝 "' + CartShared.getLocNote(b.key) + '"</div>' : '')
-
-      + '    </div>'
-
-      + '  </div>'
-
-      + '  <button class="cart-dock-btn" type="button" style="height:26px;font-size:11.5px;padding:0 8px;">🔍 Focar</button>'
-
-      + '</div>';
-
-  });
-
-  listEl.innerHTML = html;
-
-}
-
-
-
-function _cartUpdateWpFocus(items, idx) {
-
-  items.forEach(function(el, i){
-
-    if (i === idx) {
-
-      el.style.outline = '2px solid #ffd700';
-
-      el.style.background = 'rgba(70, 48, 20, 0.95)';
-
-      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-
-    } else {
-
-      el.style.outline = '';
-
-      el.style.background = '';
-
-    }
-
-  });
-
-}
-
-
-
-function _cartFocusWaypoint(key) {
-
-  _cartCloseWaypointsModal();
-
-  if (_cartEngine && typeof _cartEngine.setFocusPulse === 'function') {
-
-    _cartEngine.setFocusPulse(key);
-
-  }
-
-  var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(key) : null;
-
-  if (prov && _cartEngine && typeof _cartEngine.openProvince === 'function') {
-
-    _cartEngine.openProvince(prov.id);
-
-    _cartActiveProvId = prov.id;
-
-    var titleEl = document.getElementById('cart-title');
-
-    if (titleEl) {
-
-      titleEl.innerHTML = '<span class="cart-title-crumb" onclick="_cartFocusProvince(\'world\')">Continente</span>'
-
-        + '<span class="cart-title-sep">›</span>'
-
-        + '<span>' + prov.name + '</span>';
-
-    }
-
-  }
-
-  setTimeout(function() {
-
-    var pos = (_cartEngine && typeof _cartEngine.getNodePos === 'function') ? _cartEngine.getNodePos(key, _cartW, _cartH) : null;
-
-    if (pos) {
-
-      var targetZoom = 1.4;
-
-      var targetPanX = (_cartW / 2) - (pos.x * targetZoom);
-
-      var targetPanY = (_cartH / 2) - (pos.y * targetZoom);
-
-      _cartSmoothPanTo(targetPanX, targetPanY, targetZoom, 280);
-
-    }
-
-    var allBiomes = (window.CartShared && CartShared.CART_BIOMES) || [];
-
-    var targetNode = allBiomes.find(function(b){ return b.key === key; });
-
-    if (targetNode) {
-
-      _openCartLocationPopup(targetNode);
-
-    }
-
-  }, 100);
-
-}
-
-
-
   var cartRulerBtn = document.getElementById('cart-ruler-btn');
 
   if (cartRulerBtn) {
@@ -153646,6 +153270,348 @@ function _cartFocusWaypoint(key) {
     _checkCartAutoDiscoveryOnOpen();
 
   }, 350);
+
+}
+
+var _cartActiveProvId = null;
+
+function _cartOpenWaypointsModal() {
+
+  var modal = document.getElementById('cart-waypoints-modal');
+
+  if (!modal) return;
+
+  var searchInput = document.getElementById('cwm-search-input');
+
+  if (searchInput) searchInput.value = '';
+
+  _cartPopulateWaypointsList('all', '');
+
+  modal.style.display = 'flex';
+
+}
+
+function _cartFallbackCopy(text){
+
+  try {
+
+    var ta = document.createElement('textarea');
+
+    ta.value = text;
+
+    ta.style.position = 'fixed';
+
+    ta.style.opacity = '0';
+
+    document.body.appendChild(ta);
+
+    ta.select();
+
+    document.execCommand('copy');
+
+    document.body.removeChild(ta);
+
+  } catch(_) {}
+
+}
+
+function _cartToggleRuler(){
+
+  if (!_cartEngine || typeof _cartEngine.toggleRuler !== 'function') return;
+
+  var plBiomeKey = (typeof _cartGetPlayerBiome === 'function') ? _cartGetPlayerBiome() : null;
+
+  var origNode = null;
+
+  if (plBiomeKey && window.CartShared && CartShared.CART_BIOMES) {
+
+    origNode = CartShared.CART_BIOMES.find(function(b){ return b.key === plBiomeKey; });
+
+  }
+
+  var active = _cartEngine.toggleRuler(undefined, origNode);
+
+  var btn = document.getElementById('cart-ruler-btn');
+
+  if (btn) {
+
+    if (active) {
+
+      btn.style.borderColor = '#ffd700';
+
+      btn.style.color = '#ffd700';
+
+      btn.style.background = 'rgba(60, 42, 18, 0.95)';
+
+    } else {
+
+      btn.style.borderColor = '';
+
+      btn.style.color = '';
+
+      btn.style.background = '';
+
+    }
+
+  }
+
+  if (_cartCanvas) {
+
+    _cartCanvas.style.cursor = active ? 'crosshair' : 'default';
+
+  }
+
+  _drawCart();
+
+}
+
+function _cartOpenGuideModal() {
+
+  var modal = document.getElementById('cart-guide-modal');
+
+  if (modal) modal.style.display = 'flex';
+
+}
+
+function _cartCloseGuideModal() {
+
+  var modal = document.getElementById('cart-guide-modal');
+
+  if (modal) modal.style.display = 'none';
+
+}
+
+function _cartCloseWaypointsModal() {
+
+  var modal = document.getElementById('cart-waypoints-modal');
+
+  if (modal) modal.style.display = 'none';
+
+  if (_cartEngine && typeof _cartEngine.setSearchQuery === 'function') {
+
+    _cartEngine.setSearchQuery('');
+
+  }
+
+}
+
+function _cartPopulateWaypointsList(filter, query) {
+
+  var listEl = document.getElementById('cart-waypoints-list');
+
+  if (!listEl) return;
+
+  window._cartCurrentWpFilter = filter || 'all';
+
+  var p = window.CITY_MOCK_PLAYER || {};
+
+  var known = p.known_locations || ['plains'];
+
+  var curLoc = _cartGetPlayerBiome();
+
+  var pinned = (window.CartShared && CartShared.getPinnedLocations) ? CartShared.getPinnedLocations() : [];
+
+  var q = (typeof query === 'string') ? query.toLowerCase().trim() : (document.getElementById('cwm-search-input') ? document.getElementById('cwm-search-input').value.toLowerCase().trim() : '');
+
+  var allBiomes = (window.CartShared && CartShared.CART_BIOMES) || [];
+
+  var items = [];
+
+  allBiomes.forEach(function(b) {
+
+    var isKnown = (known.indexOf(b.key) >= 0) || b.isOrigin;
+
+    if (!isKnown) return;
+
+    var isSettlement = !!(b.settlement || b.isOrigin);
+
+    var isPin = pinned.indexOf(b.key) >= 0;
+
+    var noteText = (window.CartShared && CartShared.getLocNote) ? CartShared.getLocNote(b.key) : '';
+
+    var hasNote = !!noteText;
+
+    if (filter === 'settlements' && !isSettlement) return;
+
+    if (filter === 'sanctuaries' && !b.isSanctuary) return;
+
+    if (filter === 'pinned' && !isPin) return;
+
+    if (filter === 'notes' && !hasNote) return;
+
+    if (filter === 'all' && (!isSettlement && !isPin && !hasNote && !b.isSanctuary)) return;
+
+    if (q) {
+
+      var matchName = (b.name || '').toLowerCase().indexOf(q) >= 0;
+
+      var matchReg = (b.regionalName || '').toLowerCase().indexOf(q) >= 0;
+
+      var matchNote = noteText.toLowerCase().indexOf(q) >= 0;
+
+      var matchKey = (b.key || '').toLowerCase().indexOf(q) >= 0;
+
+      if (!matchName && !matchReg && !matchNote && !matchKey) return;
+
+    }
+
+    items.push({
+
+      biome: b,
+
+      isSettlement: isSettlement,
+
+      isSanctuary: !!b.isSanctuary,
+
+      isPin: isPin,
+
+      isCurrent: (b.key === curLoc)
+
+    });
+
+  });
+
+  if (items.length === 0) {
+
+    listEl.innerHTML = '<div style="padding:16px;text-align:center;color:#a09484;font-style:italic;font-size:11px;">Nenhum marco ou santuário disponível neste filtro. Fixe locais no mapa com o botão 📌 para acessá-los rapidamente aqui!</div>';
+
+    return;
+
+  }
+
+  var html = '';
+
+  items.forEach(function(item) {
+
+    var b = item.biome;
+
+    var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(b.key) : null;
+
+    var provName = prov ? prov.name : 'Valdoria';
+
+    var marcos = (typeof b.marcos === 'number') ? b.marcos : (b.tier || 1);
+
+    var distMilhas = Math.max(6, marcos * 8);
+
+    var badge = item.isCurrent ? '<span style="font-size:11px;background:#2e7d32;color:#fff;padding:1px 6px;border-radius:10px;">Você está aqui</span>'
+
+      : item.isSanctuary ? '<span style="font-size:11px;background:rgba(196,149,58,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">🏛️ Santuário</span>'
+
+      : item.isPin ? '<span style="font-size:11px;background:rgba(218,165,32,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">📍 Alfinete</span>'
+
+      : '<span style="font-size:11px;background:rgba(196,149,58,0.2);color:#d2be90;padding:1px 6px;border-radius:10px;">🌀 Marco</span>';
+
+    html += '<div class="cam-item" style="cursor:pointer;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 12px;" onclick="_cartFocusWaypoint(\'' + b.key + '\')">'
+
+      + '  <div style="display:flex;align-items:center;gap:10px;">'
+
+      + '    <span style="font-size:22px;">' + (b.ico || '📍') + '</span>'
+
+      + '    <div>'
+
+      + '      <div style="font-family:Cinzel,serif;font-weight:700;color:#f4d49a;font-size:12px;">' + (b.regionalName || b.name) + ' ' + badge + '</div>'
+
+      + '      <div style="font-size:11px;color:#a09484;">' + provName + ' · ~' + distMilhas + ' milhas (~' + marcos + ' marcos)</div>'
+
+      + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:11.5px;color:#fcd34d;font-style:italic;margin-top:2px;">📝 "' + CartShared.getLocNote(b.key) + '"</div>' : '')
+
+      + '    </div>'
+
+      + '  </div>'
+
+      + '  <button class="cart-dock-btn" type="button" style="height:26px;font-size:11.5px;padding:0 8px;">🔍 Focar</button>'
+
+      + '</div>';
+
+  });
+
+  listEl.innerHTML = html;
+
+}
+
+function _cartUpdateWpFocus(items, idx) {
+
+  items.forEach(function(el, i){
+
+    if (i === idx) {
+
+      el.style.outline = '2px solid #ffd700';
+
+      el.style.background = 'rgba(70, 48, 20, 0.95)';
+
+      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+    } else {
+
+      el.style.outline = '';
+
+      el.style.background = '';
+
+    }
+
+  });
+
+}
+
+function _cartFocusWaypoint(key) {
+
+  _cartCloseWaypointsModal();
+
+  if (_cartEngine && typeof _cartEngine.setFocusPulse === 'function') {
+
+    _cartEngine.setFocusPulse(key);
+
+  }
+
+  var prov = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(key) : null;
+
+  if (prov && _cartEngine && typeof _cartEngine.openProvince === 'function') {
+
+    _cartEngine.openProvince(prov.id);
+
+    _cartActiveProvId = prov.id;
+
+    var titleEl = document.getElementById('cart-title');
+
+    if (titleEl) {
+
+      titleEl.innerHTML = '<span class="cart-title-crumb" onclick="_cartFocusProvince(\'world\')">Continente</span>'
+
+        + '<span class="cart-title-sep">›</span>'
+
+        + '<span>' + prov.name + '</span>';
+
+    }
+
+  }
+
+  setTimeout(function() {
+
+    var pos = (_cartEngine && typeof _cartEngine.getNodePos === 'function') ? _cartEngine.getNodePos(key, _cartW, _cartH) : null;
+
+    if (pos) {
+
+      var targetZoom = 1.4;
+
+      var targetPanX = (_cartW / 2) - (pos.x * targetZoom);
+
+      var targetPanY = (_cartH / 2) - (pos.y * targetZoom);
+
+      _cartSmoothPanTo(targetPanX, targetPanY, targetZoom, 280);
+
+    }
+
+    var allBiomes = (window.CartShared && CartShared.CART_BIOMES) || [];
+
+    var targetNode = allBiomes.find(function(b){ return b.key === key; });
+
+    if (targetNode) {
+
+      _openCartLocationPopup(targetNode);
+
+    }
+
+  }, 100);
 
 }
 
@@ -156705,7 +156671,7 @@ function _cartHandleHover(mx, my){
 
       if (_cartEngine.handleRulerMove(mx, my, view, _cartHoverNode)) {
 
-        _cartRedraw();
+        _drawCart();
 
       }
 
@@ -156793,7 +156759,7 @@ function _cartHandleClick(mx, my){
 
       try { if (typeof ValdoriaAudio !== 'undefined' && ValdoriaAudio.playSFX) ValdoriaAudio.playSFX('sfx_click'); } catch(_) {}
 
-      _cartRedraw();
+      _drawCart();
 
       return;
 
@@ -157819,9 +157785,9 @@ function _openCartLocationPopup(biome){
 
         var tBiome = CartShared.CART_BIOMES.find(function(b){ return b.key === tKey; });
 
-        if (tBiome && typeof _openCartLocPopup === 'function') {
+        if (tBiome && typeof _openCartLocationPopup === 'function') {
 
-          _openCartLocPopup(tBiome);
+          _openCartLocationPopup(tBiome);
 
         }
 
@@ -157849,9 +157815,9 @@ function _openCartLocationPopup(biome){
 
         var tBiome = CartShared.CART_BIOMES.find(function(b){ return b.key === tKey; });
 
-        if (tBiome && typeof _openCartLocPopup === 'function') {
+        if (tBiome && typeof _openCartLocationPopup === 'function') {
 
-          _openCartLocPopup(tBiome);
+          _openCartLocationPopup(tBiome);
 
         }
 
@@ -157877,6 +157843,28 @@ function _openCartLocationPopup(biome){
 
         var startK = (typeof _cartGetPlayerBiome === 'function' ? _cartGetPlayerBiome() : null) || 'plains';
 
+        var _vmMode = (_cartEngine && typeof _cartEngine.getViewMode === 'function') ? _cartEngine.getViewMode() : { mode: 'world' };
+
+        var _isProv = (_vmMode.mode === 'province');
+
+        var _curProv = (_isProv && _vmMode.provinceId && CartShared.CART_PROVINCES)
+
+          ? CartShared.CART_PROVINCES.find(function(pr){ return pr.id === _vmMode.provinceId; })
+
+          : null;
+
+        var _edges = (_curProv && Array.isArray(_curProv.regionalPaths) && _curProv.regionalPaths.length)
+
+          ? _curProv.regionalPaths
+
+          : (CartShared.CART_PATHS || []);
+
+        var routeKeys = (typeof CartShared._findRoutePath === 'function' && _edges.length)
+
+          ? (CartShared._findRoutePath(startK, biome.key, _edges) || [startK, biome.key])
+
+          : [startK, biome.key];
+
         var text = CartShared.formatExpeditionItinerary(startK, biome, routeKeys, {
 
           pace: window._cartSelectedPace || 'normal',
@@ -157889,7 +157877,7 @@ function _openCartLocationPopup(biome){
 
           campStance: window._cartSelectedCampStance || 'vigilant',
 
-          isProvince: (_cartEngine && typeof _cartEngine.getViewMode === 'function' && _cartEngine.getViewMode().mode === 'province')
+          isProvince: _isProv
 
         });
 
