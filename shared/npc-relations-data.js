@@ -82,7 +82,7 @@
   window.NPC_DISPLAY_NAMES = {
       "aldric": "Guarda Aldric",
       "aldwin": "Aldwin de Tholram",
-      "aldwynn": "Padre Aldwynn",
+      "aldwynn": "Padre Brevon",
       "apprentice_healer": "Nyssa",
       "baker_greta": "Greta, a Padeira",
       "bjorn": "Bjorn",
@@ -106,44 +106,14 @@
       "seamstress": "Lyra, a Costureira",
       "shadow_vulto": "O Vulto",
       "shrewd_beggar": "Kira",
-      "square_bounty_officer": "Capitão Kaelen",
+      "square_bounty_officer": "Capitão Vane",
       "street_urchin": "Pequeno Pip",
       "sylthara": "Sylthara",
       "tavira": "Mestra Tavira",
       "theron": "Acólito Theron",
       "thessil": "Escriba Thessil",
       "thorne": "Thorne",
-      "unique_alchemist_student": "Aprendiz Elgoran",
-      "unique_baker_master": "Mestre Padeiro",
-      "unique_bard_broken": "Soravel, o Triste",
-      "unique_beast_tamer": "Domador Vordek",
-      "unique_cleric_acolyte": "Acólito Theron",
-      "unique_dancer_exotic": "Bailarina Solenne",
-      "unique_farmer_lost": "Fazendeiro Tobren",
-      "unique_fisher_old": "Velho do Rio",
-      "unique_gourmet": "Korvian",
-      "unique_gravedigger": "Coveiro Nathren",
-      "unique_guard_veteran": "Capitão Draven",
-      "unique_hunter_traine": "Caçadora Novata",
-      "unique_illusionist": "Mistério",
-      "unique_juggler_fire": "Pyros",
-      "unique_librarian": "Bibliotecária Melvyn",
-      "unique_miner_gold": "Garimpeiro Brask",
-      "unique_monk_peace": "Thenlo",
-      "unique_noble_exile": "Lord Valerius",
-      "unique_orphan_doll": "Mina",
-      "unique_painter_visionary": "Visionário Caelus",
-      "unique_pilgrim_lost": "Irmão Silas",
       "unique_refugee_family": "Famílias Refugiadas",
-      "unique_sculptor": "Escultor Halveg",
-      "unique_seer_blind": "Velha Tessara",
-      "unique_smith_apprentice": "Jovem Ferreiro",
-      "unique_snake_charmer": "Encantador Sithek",
-      "unique_survivor_blizzard": "Mara das Neves",
-      "unique_survivor_wolves": "Ancião Kaelen",
-      "unique_thief_repentant": "Mão Leve",
-      "unique_wizard_failed": "Thumblen",
-      "unique_woodcutter": "Lenhador Korven",
       "velithra": "Velithra",
       "vorhan": "Mestre Vorhan",
       "wandering_troubadour": "Olen, o Trovador"
@@ -389,7 +359,7 @@
           "aldwynn": {
               "type": "old_friend",
               "strength": 0.7,
-              "gossip": "Padre Aldwynn vem aqui aos domingos. Sopa quente e silêncio reconfortante. Bom homem."
+              "gossip": "Padre Brevon vem aqui aos domingos. Sopa quente e silêncio reconfortante. Bom homem."
           },
           "aldric": {
               "type": "old_friend",
@@ -543,7 +513,7 @@
           "aldwynn": {
               "type": "mentor",
               "strength": 0.85,
-              "gossip": "Padre Aldwynn é a coluna de serenidade deste templo. Sua paciência ancora o santuário contra as tempestades do mundo."
+              "gossip": "Padre Brevon é a coluna de serenidade deste templo. Sua paciência ancora o santuário contra as tempestades do mundo."
           },
           "theron": {
               "type": "peer",
@@ -560,7 +530,7 @@
           "aldwynn": {
               "type": "mentor",
               "strength": 0.9,
-              "gossip": "Padre Aldwynn foi quem me acolheu na fé. Sua paciência ensina mais que mil sermões solenes."
+              "gossip": "Padre Brevon foi quem me acolheu na fé. Sua paciência ensina mais que mil sermões solenes."
           },
           "miriel": {
               "type": "peer",
@@ -664,7 +634,7 @@
           "aldwynn": {
               "type": "mentor",
               "strength": 0.85,
-              "gossip": "Padre Aldwynn é a coluna de serenidade deste templo. Sua paciência ancora o santuário contra as tempestades do mundo."
+              "gossip": "Padre Brevon é a coluna de serenidade deste templo. Sua paciência ancora o santuário contra as tempestades do mundo."
           },
           "miriel": {
               "type": "mentor",
@@ -998,7 +968,7 @@
           "aldwynn": {
               "type": "mentor",
               "strength": 0.85,
-              "gossip": "Padre Aldwynn me acolheu como um pai espiritual quando o deserto quase devorou minha sanidade."
+              "gossip": "Padre Brevon me acolheu como um pai espiritual quando o deserto quase devorou minha sanidade."
           },
           "elara": {
               "type": "mentor",
@@ -1051,7 +1021,7 @@
           "aldwynn": {
               "type": "mentor",
               "strength": 0.7,
-              "gossip": "Padre Aldwynn não chamou os guardas quando confessei meus roubos. Ofereceu penitência e trabalho honesto."
+              "gossip": "Padre Brevon não chamou os guardas quando confessei meus roubos. Ofereceu penitência e trabalho honesto."
           },
           "corvus": {
               "type": "rival",
@@ -1152,7 +1122,7 @@
           "aldwynn": {
               "type": "mentor",
               "strength": 0.85,
-              "gossip": "Padre Aldwynn me ensina que a devoção se constrói no serviço humilde, vela por vela."
+              "gossip": "Padre Brevon me ensina que a devoção se constrói no serviço humilde, vela por vela."
           },
           "elara": {
               "type": "mentor",
@@ -1739,7 +1709,7 @@
           "aldwynn": {
               "type": "peer",
               "strength": 0.8,
-              "gossip": "Zelo pelas inscrições sagradas em comunhão com o trabalho de fé conduzido por Aldwynn."
+              "gossip": "Zelo pelas inscrições sagradas em comunhão com o trabalho de fé conduzido por Padre Brevon."
           },
           "unique_wizard_failed": {
               "type": "mentor",
@@ -1761,7 +1731,7 @@
           "aldwynn": {
               "type": "mentor",
               "strength": 0.8,
-              "gossip": "Padre Aldwynn abençoou os doentes e garantiu água limpa do templo para as crianças durante a triagem."
+              "gossip": "Padre Brevon abençoou os doentes e garantiu água limpa do templo para as crianças durante a triagem."
           }
       }
   };

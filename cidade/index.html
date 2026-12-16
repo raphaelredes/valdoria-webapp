@@ -62357,7 +62357,7 @@ var INN_NPCS = [{
 
     { id: 'cellar', q: 'O que tem no porão?',          a: '<i>Martha hesita por um instante.</i> "Velharias. Barris vazios. Coisas que o meu falecido marido guardou e nunca mais alguém olhou. Se quiser dar uma olhada, pega a chave atrás do balcão."' },
 
-    { id: 'local',  q: 'Algum conselho pra forasteiros?', a: '<i>Ela enxuga as mãos no avental.</i> "Não bebe da fonte do Templo sem deixar um gole pros antigos. E se o capitão Aldric oferece chá, aceita — significa que confia em você."' },
+    { id: 'local',  q: 'Algum conselho pra forasteiros?', a: '<i>Ela enxuga as mãos no avental.</i> "Não bebe da fonte do Templo sem deixar um gole pros antigos. E se o Guarda Aldric oferece chá, aceita — significa que confia em você."' },
 
     { id: 'gossip', q: 'O que comentam por aí?',       a: '<i>Martha ri baixinho.</i> "Que a guilda anda pagando mal. Que o ferreiro Thorne brigou de novo com a esposa. E que o templo está procurando alguém disposto a entrar na cripta. Nada que não seja boato."' },
 
@@ -160630,7 +160630,7 @@ var MARTHA_ENCOUNTERS = {
 
       { type: 'narration', text: 'Ela enxuga as mãos no avental, ponderando.' },
 
-      { type: 'speech', speaker: 'Martha', text: '"Não bebe da fonte do Templo sem deixar um gole pros antigos. E se o capitão Aldric oferece chá, <i>aceita</i> — significa que ele confia em você."' }
+      { type: 'speech', speaker: 'Martha', text: '"Não bebe da fonte do Templo sem deixar um gole pros antigos. E se o Guarda Aldric oferece chá, <i>aceita</i> — significa que ele confia em você."' }
 
     ],
 
@@ -162068,7 +162068,7 @@ function _getCityWalkAtmosphericText(destKey, isNight, isRain) {
 
     if (isNight) {
 
-      return 'Você atravessa a praça do mercado sob a luz da vigília noturna. As bancas estão cobertas por lonas pesadas e os mercadores recolhidos, enquanto os lampiões municipais projetam sombras compridas sobre o pátio de pedra deserto.';
+      return 'Você atravessa a praça do mercado sob a vigília noturna. Lanternas de sebo penduradas nas barracas cobertas iluminam o calçamento enquanto os mercadores de plantão fecham balanços sob os toldos.';
 
     }
 
@@ -162120,7 +162120,7 @@ function _getCityWalkAtmosphericText(destKey, isNight, isRain) {
 
     return isNight
 
-      ? 'Você se aproxima do Banco de Valdoria sob a vigilância cerrada das sentinelas armadas. As pesadas grades de bronze fecham as arcas durante a noite.'
+      ? 'Você se aproxima do Banco de Valdoria sob a vigilância cerrada das sentinelas armadas. As arcas internas repousam trancadas a bronze, enquanto lampiões a óleo mantêm o balcão noturno em atendimento restrito.'
 
       : 'Você atravessa a ala administrativa até os pórticos imponentes do Banco de Valdoria, onde guardas com librés escarlates vigiam a entrada dos cofres.';
 
@@ -162302,7 +162302,7 @@ var _CITY_WALK_EVENTS = [
 
         label: 'Oferecer algumas moedas',
 
-        desc: 'Demonstrar compaixão diante da miséria das ruas (Carisma CD 10).',
+        desc: 'Demonstrar compaixão diante da miséria das ruas (Custa 1 Valdorita · Carisma CD 10).',
 
         stat: 'cha', dc: 10,
 
@@ -162802,7 +162802,9 @@ function _startCityWalk(targetKey, proceedFn, opts) {
 
   } catch(_) {}
 
-  var isNight = (typeof _getGamePeriod === 'function') ? (_getGamePeriod(hr) === 'night') : (hr < 6 || hr >= 22);
+  var _curPeriod = (typeof _getGamePeriod === 'function') ? _getGamePeriod(hr) : (hr < 5 ? 'late_night' : (hr < 8 ? 'dawn' : (hr < 12 ? 'day' : (hr < 17 ? 'afternoon' : (hr < 20 ? 'dusk' : 'night')))));
+
+  var isNight = (_curPeriod === 'night' || _curPeriod === 'late_night');
 
   var isRain = false;
 
@@ -162842,35 +162844,93 @@ function _startCityWalk(targetKey, proceedFn, opts) {
 
 
 
+  var hasVetTips = Boolean((p && p.veteran_path_tips) || (function(){ try { return sessionStorage.getItem('valdoria_veteran_path_tips') === '1'; } catch(_) { return false; } })());
+
+  var walkPool = (_CITY_WALK_EVENTS || []).filter(function(ev){
+
+    if (ev && ev.id === 'walk_veteran' && hasVetTips) return false;
+
+    return true;
+
+  });
+
+  if (walkPool.length > 1 && window._lastCityWalkEventId) {
+
+    walkPool = walkPool.filter(function(ev){ return ev && ev.id !== window._lastCityWalkEventId; });
+
+  }
+
   var rollEvent = (Math.random() < 0.40);
 
-  var chosenEvent = rollEvent ? _CITY_WALK_EVENTS[Math.floor(Math.random() * _CITY_WALK_EVENTS.length)] : null;
+  var chosenEvent = (rollEvent && walkPool.length) ? walkPool[Math.floor(Math.random() * walkPool.length)] : null;
 
 
 
   if (chosenEvent && window.vEncounter && typeof vEncounter.render === 'function') {
 
-    var encScript = [{ type: 'narration', text: walkNarr }].concat(chosenEvent.script);
+    window._lastCityWalkEventId = chosenEvent.id;
 
-    var encChoices = (chosenEvent.choices || []).map(function(ch, idx){
+    var baseScript = chosenEvent.script || [];
+
+    if (chosenEvent.id === 'walk_patrol' && !isNight) {
+
+      baseScript = [
+
+        { type: 'narration', text: 'Duas sentinelas da guarda de Valdoria com alabardas polidas e tabardos municipais cruzam a esquina de cantaria sob a luz do dia.' },
+
+        { type: 'speech', speaker: 'Sentinela da Guarda', text: '— Alto lá, viajante. Aonde se direcionam seus passos pelas vias centrais?' }
+
+      ];
+
+    }
+
+    var encScript = [{ type: 'narration', text: walkNarr }].concat(baseScript);
+
+    var playerGold = Number((p && p.gold) || 0);
+
+    var encChoices = (chosenEvent.choices || []).filter(function(ch){
+
+      if (chosenEvent.id === 'walk_urchin' && ch.id === 'urchin_mercy' && playerGold < 1) return false;
+
+      return true;
+
+    }).map(function(ch, idx){
+
+      var evCopy = ch;
+
+      if (chosenEvent.id === 'walk_patrol' && !isNight && ch.id === 'patrol_stealth') {
+
+        evCopy = Object.assign({}, ch, {
+
+          speech: 'Melhor não chamar atenção desnecessária. Contornarei pelo movimento das arcadas.',
+
+          desc: 'Aproveitar as galerias cobertas e o movimento das ruas para contornar sem ser abordado (Furtividade CD 11).',
+
+          sNarr: 'Com passadas discretas entre as pilastras e transeuntes, você contorna a ronda sem chamar a atenção das sentinelas.',
+
+          fNarr: 'O tilintar de uma fivela faz a sentinela virar o rosto por instantes com desconfiança antes de seguir a ronda.'
+
+        });
+
+      }
 
       return {
 
-        id: ch.id || ('walk_ch_' + idx),
+        id: evCopy.id || ('walk_ch_' + idx),
 
-        label: ch.label,
+        label: evCopy.label,
 
-        desc: ch.desc || '',
+        desc: evCopy.desc || '',
 
-        tag: ch.tag || null,
+        tag: evCopy.tag || null,
 
-        speech: ch.speech || null,
+        speech: evCopy.speech || null,
 
-        dc: ch.dc,
+        dc: evCopy.dc,
 
-        skill: ch.stat ? ((window.DndRules && DndRules.statLabel) ? DndRules.statLabel(ch.stat) : ch.stat.toUpperCase()) : null,
+        skill: evCopy.stat ? ((window.DndRules && DndRules.statLabel) ? DndRules.statLabel(evCopy.stat) : evCopy.stat.toUpperCase()) : null,
 
-        _ev: ch
+        _ev: evCopy
 
       };
 
@@ -162907,6 +162967,14 @@ function _startCityWalk(targetKey, proceedFn, opts) {
           p.veteran_path_tips = true;
 
           try { sessionStorage.setItem('valdoria_veteran_path_tips', '1'); } catch(_) {}
+
+        }
+
+        if (ch.id === 'urchin_mercy' && p && (p.gold || 0) >= 1) {
+
+          p.gold -= 1;
+
+          if (typeof refreshHud === 'function') refreshHud();
 
         }
 
@@ -163128,15 +163196,17 @@ function _evaluateCompanionWalkIntervention(chosenEvent, selected, player, onRes
 
 
 
+  var selId = (selected && selected.id) || '';
+
   // Chance de 45% de um companheiro intervir ativamente
 
   if (Math.random() > 0.45) return false;
 
 
 
-  // 1. Caso SURPRESA (walk_urchin): perigo repentino nas sombras
+  // 1. Caso SURPRESA (walk_urchin): perigo repentino nas sombras (nunca atropela caridade)
 
-  if (chosenEvent.id === 'walk_urchin') {
+  if (chosenEvent.id === 'walk_urchin' && selId !== 'urchin_mercy') {
 
     var comp = comps.find(function(c){ return ['guerreiro','ladino','patrulheiro','monge'].indexOf(c.cls) >= 0; }) || comps[0];
 
@@ -163182,7 +163252,7 @@ function _evaluateCompanionWalkIntervention(chosenEvent, selected, player, onRes
 
 
 
-    var sNarr = comp.name + ' intervém com reflexos admiráveis! No instante em que uma lâmina sutil cortaria a sua bolsa, a manopla de ' + comp.name + ' bloqueia o avanço das sombras. O jovem trombadinha cai de costas, aterrorizado com a vigília da comitiva: "Piedade! Não me partam ao meio!" Ele foge em disparada, deixando cair 6 Valdoritas no calçamento.';
+    var sNarr = comp.name + ' intervém com reflexos admiráveis! No instante em que uma lâmina sutil cortaria a sua bolsa, o braço ágil de ' + comp.name + ' bloqueia o avanço das sombras. O jovem trombadinha recua assustado diante da vigília da comitiva: "Desculpem! Não farei de novo!" Ele foge em disparada pelas vielas sem levar nada.';
 
     var fNarr = comp.name + ' dá um brado repentino ao pressentir um vulto nas sombras, levando a mão ao punho da arma. O barulho ecoa nas vielas e assusta o jovem trombadinha antes que ele alcançasse qualquer bolsa, fazendo-o sumir pelas sarjetas.';
 
@@ -163204,15 +163274,7 @@ function _evaluateCompanionWalkIntervention(chosenEvent, selected, player, onRes
 
           _updateCompanionApproval(comp.id, 3);
 
-          if (player) {
-
-            player.gold = (player.gold || 0) + 6;
-
-            if (typeof refreshHud === 'function') refreshHud();
-
-          }
-
-          if (typeof vToast === 'function') vToast('✦ ' + comp.name + ' protegeu o grupo! (+3 Afinidade · +6 Valdoritas)', 'ok');
+          if (typeof vToast === 'function') vToast('✦ ' + comp.name + ' protegeu o grupo! (+3 Afinidade)', 'ok');
 
         } else {
 
@@ -163232,9 +163294,9 @@ function _evaluateCompanionWalkIntervention(chosenEvent, selected, player, onRes
 
 
 
-  // 2. Caso NÃO SURPRESA (walk_patrol): abordagem da guarda
+  // 2. Caso NÃO SURPRESA (walk_patrol): abordagem diplomática da guarda (respeita furtividade/intimidação)
 
-  if (chosenEvent.id === 'walk_patrol') {
+  if (chosenEvent.id === 'walk_patrol' && selId === 'patrol_persuade') {
 
     var comp = comps.find(function(c){ return ['clerigo','paladino','bardo','guerreiro'].indexOf(c.cls) >= 0; }) || comps[0];
 
@@ -163316,9 +163378,9 @@ function _evaluateCompanionWalkIntervention(chosenEvent, selected, player, onRes
 
 
 
-  // 3. Caso Nicho Votivo (walk_shrine)
+  // 3. Caso Nicho Votivo (walk_shrine): apenas se o jogador escolheu orar
 
-  if (chosenEvent.id === 'walk_shrine') {
+  if (chosenEvent.id === 'walk_shrine' && selId === 'shrine_pray') {
 
     var comp = comps.find(function(c){ return ['clerigo','paladino','druida'].indexOf(c.cls) >= 0; });
 
@@ -163404,9 +163466,9 @@ function _evaluateCompanionWalkIntervention(chosenEvent, selected, player, onRes
 
 
 
-  // 4. Caso Melodia do Bardo (walk_bard)
+  // 4. Caso Melodia do Bardo (walk_bard): apenas se o jogador parou para ouvir
 
-  if (chosenEvent.id === 'walk_bard') {
+  if (chosenEvent.id === 'walk_bard' && selId === 'bard_listen') {
 
     var comp = comps.find(function(c){ return ['bardo','ladino'].indexOf(c.cls) >= 0; });
 
