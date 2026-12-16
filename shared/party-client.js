@@ -229,7 +229,7 @@
                     html += '</div>';
                 }
                 html += '<div class="v-party-intents-wrap">';
-                html += '  <div style="font-size:11px; font-weight:700; color:#ffd700; text-transform:uppercase;">👻 Intenções da Comitiva:</div>';
+                html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight:700; color:#ffd700; text-transform:uppercase;">👻 Intenções da Comitiva:</div>';
                 for (var ik = 0; ik < cKeys.length; ik++) {
                     var intData = cIntents[cKeys[ik]];
                     var aName = intData.actor_name || ('Membro #' + cKeys[ik]);
@@ -237,7 +237,7 @@
                     html += '  <div class="v-party-intent-row">';
                     html += '    <span><strong>' + aName + ':</strong> ' + aDesc + '</span>';
                     if (intData.target_idx != null) {
-                        html += '    <span style="font-size:11px; color:#ffb74d;">🎯 Alvo #' + intData.target_idx + '</span>';
+                        html += '    <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#ffb74d;">🎯 Alvo #' + intData.target_idx + '</span>';
                     }
                     html += '  </div>';
                 }
@@ -690,11 +690,11 @@
         html += '  <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-ghost-ai" style="padding:10px;">';
         html += '      <span>🤖 Ativar Controle por IA Tática</span>';
-        html += '      <span style="font-size:12px; opacity:0.85;">Adota postura defensiva e ações seguras</span>';
+        html += '      <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Adota postura defensiva e ações seguras</span>';
         html += '    </button>';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ghost-takeover" style="padding:10px;">';
         html += '      <span>🎮 Assumir Controle Temporário</span>';
-        html += '      <span style="font-size:12px; opacity:0.85;">Você comanda as ações até o aliado reconectar</span>';
+        html += '      <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Você comanda as ações até o aliado reconectar</span>';
         html += '    </button>';
         html += '  </div>';
         html += '</div>';
@@ -779,15 +779,15 @@
         html += '  <div class="v-party-loot-actions">';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-loot-btn-need"' + (isEligibleNeed ? '' : ' disabled title="Sua classe (' + _cfg.cls + ') não tem proficiência para Necessidade"') + '>';
         html += '      <span>⚔️ Necessidade</span>';
-        html += '      <span style="font-size:11px;">' + (isEligibleNeed ? 'Prioridade de Uso' : 'Incompatível') + '</span>';
+        html += '      <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));">' + (isEligibleNeed ? 'Prioridade de Uso' : 'Incompatível') + '</span>';
         html += '    </button>';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-loot-btn-greed">';
         html += '      <span>🎲 Ganância</span>';
-        html += '      <span style="font-size:11px;">Sorteio Aberto</span>';
+        html += '      <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));">Sorteio Aberto</span>';
         html += '    </button>';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-loot-btn-pass">';
         html += '      <span>✖ Passar</span>';
-        html += '      <span style="font-size:11px;">Abrir Mão</span>';
+        html += '      <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));">Abrir Mão</span>';
         html += '    </button>';
         html += '  </div>';
 
@@ -887,7 +887,7 @@
             html += '      <span style="font-size:18px;">' + (opt.icon || '◆') + '</span>';
             html += '      <div>';
             html += '        <div style="font-weight:700; font-size:13px;">' + opt.name + '</div>';
-            html += '        <div style="font-size:11px; color:#c7b59d;">' + opt.desc + '</div>';
+            html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#c7b59d;">' + opt.desc + '</div>';
             html += '      </div>';
             html += '    </div>';
             html += '    <span class="v-party-reaction-cost">' + (opt.cost || 'Reação') + '</span>';
@@ -977,7 +977,7 @@
             { type: 'loot', icon: '💎', label: 'Espólio Valioso' },
         ];
 
-        var html = '<div style="font-size:11px; font-weight:700; color:var(--v-gold,#c4953a); margin-bottom:4px; text-transform:uppercase;">Pings Táticos</div>';
+        var html = '<div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight:700; color:var(--v-gold,#c4953a); margin-bottom:4px; text-transform:uppercase;">Pings Táticos</div>';
         for (var i = 0; i < pings.length; i++) {
             var p = pings[i];
             html += '<button type="button" class="v-party-ping-btn" data-type="' + p.type + '">';
@@ -1119,7 +1119,7 @@
             var f = feats[i];
             html += '<div class="v-party-feat-card" style="background:rgba(30,22,16,0.85); border:1px solid rgba(196,149,58,0.3); border-radius:6px; padding:10px; margin-bottom:8px;">';
             html += '  <div style="font-size:14px; font-weight:700; color:#f3dfa2;">' + f.icon + ' ' + f.title + '</div>';
-            html += '  <div style="font-size:12px; color:#a09078; text-transform:uppercase;">' + f.subtitle + '</div>';
+            html += '  <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078; text-transform:uppercase;">' + f.subtitle + '</div>';
             html += '  <div style="margin-top:6px; font-size:13px; line-height:1.5; color:#e0d2c0;"><strong>O Que Está Sendo Escolhido:</strong> ' + f.explanation + '</div>';
             html += '  <div style="margin-top:4px; font-size:13px; line-height:1.5; color:#c4953a;"><strong>Benefícios & Consequências:</strong> ' + f.consequences + '</div>';
             html += '  <div style="display:flex; gap:8px; margin-top:8px;">';
@@ -1191,9 +1191,9 @@
                 html += '<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(30,22,16,0.8); border:1px solid rgba(196,149,58,0.25); border-radius:5px; padding:6px 10px;">';
                 html += '  <div>';
                 html += '    <div style="font-size:13px; font-weight:700; color:#f3dfa2;">' + it.name + ' <span style="color:#aaa;">(x' + it.quantity + ')</span></div>';
-                html += '    <div style="font-size:12px; color:#888;">' + it.item_type + '</div>';
+                html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#888;">' + it.item_type + '</div>';
                 html += '  </div>';
-                html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-take-stash" data-item-id="' + it.item_id + '" style="padding:5px 10px; font-size:12px;">Pegar 1</button>';
+                html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-take-stash" data-item-id="' + it.item_id + '" style="padding:5px 10px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">Pegar 1</button>';
                 html += '</div>';
             }
             html += '  </div>';
@@ -1347,7 +1347,7 @@
 
         // Seletor de Papel do Proponente
         html += '      <div style="margin-top:8px;">';
-        html += '        <div style="font-size:12px; font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Sua Função no Acampamento:</div>';
+        html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Sua Função no Acampamento:</div>';
         html += '        <div class="v-party-camp-roles-grid" id="v-camp-propose-roles">';
         html += '          <div class="v-party-camp-role-card is-selected" data-role="sentinel"><span class="r-icon">👁️</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
         html += '          <div class="v-party-camp-role-card" data-role="cook"><span class="r-icon">🍲</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
@@ -1453,7 +1453,7 @@
         if (isLong) {
             html += '    <p style="font-size:13.5px; line-height:1.55; color:#e0d0b8;">✔ <strong>Efeito:</strong> Recuperação de 100% dos PV e Mana para todos, remoção de exaustão e resolução de tarefas de vigília.</p>';
             html += '    <div style="margin-top:8px;">';
-            html += '      <div style="font-size:12px; font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Escolha sua Tarefa na Noite:</div>';
+            html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Escolha sua Tarefa na Noite:</div>';
             html += '      <div class="v-party-camp-roles-grid" id="v-camp-vote-roles">';
             html += '        <div class="v-party-camp-role-card is-selected" data-role="sentinel"><span class="r-icon">👁️</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
             html += '        <div class="v-party-camp-role-card" data-role="cook"><span class="r-icon">🍲</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
@@ -1576,7 +1576,7 @@
 
         var results = outcome.role_results || [];
         if (results.length > 0) {
-            html += '<div style="margin-top:10px; font-size:11px; font-weight:700; color:#c4953a; text-transform:uppercase;">Tarefas de Acampamento:</div>';
+            html += '<div style="margin-top:10px; font-size:max(11.5px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#c4953a; text-transform:uppercase;">Tarefas de Acampamento:</div>';
             html += '<div class="v-party-camp-results-list">';
             for (var i = 0; i < results.length; i++) {
                 var r = results[i];
@@ -1641,9 +1641,9 @@
             html += '  <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">';
             html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-party-create-btn" style="padding:12px;">';
             html += '      <span>⚔️ Criar Nova Comitiva</span>';
-            html += '      <span style="font-size:11px; opacity:0.85;">Você será o líder da sala</span>';
+            html += '      <span style="font-size:max(11.5px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Você será o líder da sala</span>';
             html += '    </button>';
-            html += '    <div style="text-align:center; color:#888; font-size:11px;">— OU —</div>';
+            html += '    <div style="text-align:center; color:#888; font-size:max(11px, calc(11.5px * var(--v-font-scale, 1)));">— OU —</div>';
             html += '    <div style="display:flex; gap:8px;">';
             html += '      <input type="text" id="v-party-join-input" placeholder="Código da sala (ex: a1b2c3d4)" style="flex:1; background:#18120d; border:1px solid rgba(196,149,58,0.4); border-radius:5px; color:#fff; padding:8px 10px; font-family:monospace; text-transform:lowercase;" />';
             html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-party-join-btn" style="padding:8px 14px;">Ingressar</button>';
@@ -1659,7 +1659,7 @@
 
             html += '  <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); border-radius:6px; padding:8px 10px;">';
             html += '    <div>';
-            html += '      <div style="font-size:12px; color:#a89880;">Código da Comitiva:</div>';
+            html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a89880;">Código da Comitiva:</div>';
             html += '      <div style="font-family:monospace; font-size:15px; font-weight:700; color:var(--v-gold,#c4953a);">#' + _partyState.session_id + '</div>';
             html += '    </div>';
             html += '    <button type="button" class="v-party-icon-btn" id="v-lobby-share">📋 Compartilhar</button>';
@@ -1674,14 +1674,14 @@
                 html += '      <span>' + (mem.icon || '⚔️') + '</span>';
                 html += '      <div>';
                 html += '        <div style="font-size:13px; font-weight:700; color:#f0e6d2;">' + mem.name + (mem.uid === _partyState.leader_uid ? ' 👑' : '') + '</div>';
-                html += '        <div style="font-size:12px; color:#a09078;">Nv.' + mem.level + ' ' + mem.character_class + '</div>';
+                html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078;">Nv.' + mem.level + ' ' + mem.character_class + '</div>';
                 html += '      </div>';
                 html += '    </div>';
                 html += '    <div style="display:flex; align-items:center; gap:6px;">';
                 if (mem.uid !== _cfg.uid) {
                     html += '      <button type="button" class="v-party-trade-init-btn" data-trade-uid="' + mem.uid + '" title="Trocar Itens e Moedas">⚖️ Negociar</button>';
                 }
-                html += '      <span style="font-size:11.5px; color:' + (mem.ready ? '#4caf50' : '#ffa000') + ';">' + (mem.ready ? '✓ Pronto' : '⏳ Aguardando') + '</span>';
+                html += '      <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:' + (mem.ready ? '#4caf50' : '#ffa000') + ';">' + (mem.ready ? '✓ Pronto' : '⏳ Aguardando') + '</span>';
                 html += '    </div>';
                 html += '  </div>';
             }
@@ -1721,7 +1721,7 @@
                 var curData = FORMATIONS_DICT[currentFormation] || FORMATIONS_DICT.line;
                 html += '    <div style="font-size:13px; line-height:1.45; color:#c7b59d; margin-top:2px;">';
                 html += '      <strong>' + curData.icon + ' ' + curData.name + ':</strong> ' + curData.benefit;
-                html += '      <div style="font-size:12px; color:#888; margin-top:2px;">(Definido pelo líder da comitiva)</div>';
+                html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#888; margin-top:2px;">(Definido pelo líder da comitiva)</div>';
                 html += '    </div>';
             }
             html += '  </div>';
@@ -1734,10 +1734,10 @@
                 html += '      <span style="font-size:13px; font-weight:700; color:#f0e6d2;">🤝 Cumplicidade & Entrosamento</span>';
                 html += '      <span class="v-party-synergy-tier-badge">' + (syn.tier_icon || '🤝') + ' ' + (syn.tier_name || 'Companheiros') + '</span>';
                 html += '    </div>';
-                html += '    <div style="font-size:12.5px; color:#c7b59d; margin-top:4px;">';
+                html += '    <div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#c7b59d; margin-top:4px;">';
                 html += '      <strong>Vínculo:</strong> ' + (syn.points || 0) + ' pts ' + (syn.next_threshold ? '(Próximo tier em ' + syn.next_threshold + ' pts)' : '(Tier Máximo)');
                 html += '    </div>';
-                html += '    <div style="font-size:12.5px; line-height:1.45; color:#ffd54f; margin-top:2px;">';
+                html += '    <div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#ffd54f; margin-top:2px;">';
                 html += '      <strong>Efeito Ativo:</strong> ' + (syn.benefit || 'Laços de camaradagem fortalecidos.');
                 html += '    </div>';
                 html += '  </div>';
@@ -1984,7 +1984,7 @@
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <p style="color:#f0e6d2; font-size:13px;">O companheiro <strong>' + (trade.p1_name || 'Aventureiro') + '</strong> convidou você para negociar itens e moedas de ouro diretamente.</p>';
-        html += '  <p style="font-size:11px; color:#c7b59d;">As ofertas são bloqueadas em duas fases protegidas antes da confirmação mútua, prevenindo perdas ou trocas desonestas.</p>';
+        html += '  <p style="font-size:max(12px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#c7b59d;">As ofertas são bloqueadas em duas fases protegidas antes da confirmação mútua, prevenindo perdas ou trocas desonestas.</p>';
         html += '  <div style="display:flex; gap:8px; margin-top:12px;">';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-inv-accept" style="flex:1; padding:10px;">✔ Aceitar Negociação</button>';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-inv-decline" style="flex:1; padding:10px;">✖ Recusar</button>';
@@ -2085,22 +2085,22 @@
         html += '    <div class="v-party-trade-col">';
         html += '      <div class="v-party-trade-col-header">';
         html += '        <span>Sua Oferta</span>';
-        html += '        <span style="font-size:12px; color:#beb09b;">(' + _cfg.name + ')</span>';
+        html += '        <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#beb09b;">(' + _cfg.name + ')</span>';
         html += '      </div>';
         html += '      <div class="v-party-trade-lock-badge ' + (myLocked ? 'locked' : 'unlocked') + '">';
         html += '        ' + (myLocked ? '🔒 OFERTA TRAVADA' : '🔓 AJUSTANDO OFERTA');
         html += '      </div>';
-        html += '      <div style="font-size:12px; color:#a09078; font-weight:700;">Itens Ofertados:</div>';
+        html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078; font-weight:700;">Itens Ofertados:</div>';
         html += '      <div class="v-party-trade-items" id="v-trade-my-items">';
         if (myItems.length === 0) {
-            html += '      <div style="font-size:12.5px; color:#777; text-align:center; padding:10px;">Nenhum item ofertado</div>';
+            html += '      <div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#777; text-align:center; padding:10px;">Nenhum item ofertado</div>';
         } else {
             for (var i = 0; i < myItems.length; i++) {
                 var itm = myItems[i];
                 html += '    <div class="v-party-trade-item-pill">';
                 html += '      <span>' + (itm.name || itm.item_id) + ' x' + (itm.quantity || 1) + '</span>';
                 if (!myLocked) {
-                    html += '  <button type="button" class="v-party-icon-btn v-trade-remove-item" data-idx="' + i + '" style="font-size:12px; padding:2px 6px;">✕</button>';
+                    html += '  <button type="button" class="v-party-icon-btn v-trade-remove-item" data-idx="' + i + '" style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); padding:2px 6px;">✕</button>';
                 }
                 html += '    </div>';
             }
@@ -2118,11 +2118,11 @@
 
         if (!myLocked) {
             html += '    <div style="display:flex; gap:6px;">';
-            html += '      <button type="button" class="v-party-loot-btn" id="v-trade-add-item-btn" style="flex:1; padding:7px; font-size:12px;">+ Item da Mochila</button>';
-            html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-lock-btn" style="flex:1; padding:7px; font-size:12px;">🔒 Travar Oferta</button>';
+            html += '      <button type="button" class="v-party-loot-btn" id="v-trade-add-item-btn" style="flex:1; padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">+ Item da Mochila</button>';
+            html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-lock-btn" style="flex:1; padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">🔒 Travar Oferta</button>';
             html += '    </div>';
         } else {
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-unlock-btn" style="padding:7px; font-size:12px;">🔓 Destravar e Modificar</button>';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-unlock-btn" style="padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">🔓 Destravar e Modificar</button>';
         }
         html += '    </div>';
 
@@ -2130,15 +2130,15 @@
         html += '    <div class="v-party-trade-col">';
         html += '      <div class="v-party-trade-col-header">';
         html += '        <span>Oferta do Companheiro</span>';
-        html += '        <span style="font-size:12px; color:#beb09b;">(' + partnerName + ')</span>';
+        html += '        <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#beb09b;">(' + partnerName + ')</span>';
         html += '      </div>';
         html += '      <div class="v-party-trade-lock-badge ' + (partnerLocked ? 'locked' : 'unlocked') + '">';
         html += '        ' + (partnerLocked ? '🔒 OFERTA TRAVADA' : '⏳ AJUSTANDO OFERTA');
         html += '      </div>';
-        html += '      <div style="font-size:12px; color:#a09078; font-weight:700;">Itens Ofertados:</div>';
+        html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078; font-weight:700;">Itens Ofertados:</div>';
         html += '      <div class="v-party-trade-items">';
         if (partnerItems.length === 0) {
-            html += '      <div style="font-size:12.5px; color:#777; text-align:center; padding:10px;">Nenhum item ofertado</div>';
+            html += '      <div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#777; text-align:center; padding:10px;">Nenhum item ofertado</div>';
         } else {
             for (var j = 0; j < partnerItems.length; j++) {
                 var pItm = partnerItems[j];
@@ -2154,7 +2154,7 @@
         html += '        <strong style="color:#ffd700;">' + partnerGold + ' PO</strong>';
         html += '      </div>';
 
-        html += '      <div style="font-size:12px; color:#888; text-align:center; margin-top:auto; padding:4px;">';
+        html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#888; text-align:center; margin-top:auto; padding:4px;">';
         html += '        ' + (partnerLocked ? '✔ Parceiro pronto para confirmar' : 'Aguardando o parceiro travar');
         html += '      </div>';
         html += '    </div>';
@@ -2168,7 +2168,7 @@
             html += '    ' + (myConfirmed ? '⏳ Aguardando confirmação de ' + partnerName : '✔ Confirmar Troca Bilateral');
             html += '  </button>';
         } else {
-            html += '  <div style="flex:2; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:12.5px; line-height:1.45; color:#a09078; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px;">';
+            html += '  <div style="flex:2; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#a09078; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px;">';
             html += '    Ambos os aventureiros devem travar suas ofertas antes de confirmar a troca.';
             html += '  </div>';
         }
@@ -2313,7 +2313,7 @@
         html += '  <div class="v-party-camp-block">';
         html += '    <div class="v-party-camp-block-title">O Que Está Sendo Escolhido:</div>';
         html += '    <div class="v-party-camp-block-desc">Você está prestes a concluir a troca atômica definitiva com <strong>' + partnerName + '</strong>.</div>';
-        html += '    <div style="font-size:11px; color:#e0d0b8; margin:6px 0;">';
+        html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); line-height:1.45; color:#e0d0b8; margin:6px 0;">';
         html += '      <div>📤 <strong>Você Entrega:</strong> ' + myItems.length + ' item(ns) e ' + myGold + ' PO.</div>';
         html += '      <div>📥 <strong>Você Recebe:</strong> ' + partnerItems.length + ' item(ns) e ' + partnerGold + ' PO.</div>';
         html += '    </div>';
@@ -2377,7 +2377,7 @@
             var itm = inv[j];
             html += '<button type="button" class="v-party-loot-btn v-trade-pick-btn" data-id="' + itm.item_id + '" data-name="' + (itm.name || itm.item_id) + '" style="padding:8px 10px; text-align:left; align-items:flex-start;">';
             html += '  <div style="font-weight:700;">' + (itm.name || itm.item_id) + '</div>';
-            html += '  <div style="font-size:11px; color:#c7b59d;">Quantidade disponível: ' + (itm.quantity || 1) + '</div>';
+            html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#c7b59d;">Quantidade disponível: ' + (itm.quantity || 1) + '</div>';
             html += '</button>';
         }
         html += '</div></div>';
@@ -2475,8 +2475,8 @@
         }
 
         html += '  <div style="display:flex; gap:8px; margin-top:10px;">';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ds-ping-help" style="flex:1; padding:9px; font-size:12px;">🆘 Sinalizar Socorro</button>';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-ds-spectate-btn" style="flex:1; padding:9px; font-size:12px;">👁️ Ver Campo</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ds-ping-help" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">🆘 Sinalizar Socorro</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-ds-spectate-btn" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">👁️ Ver Campo</button>';
         html += '  </div>';
 
         html += '</div>';
@@ -2569,20 +2569,20 @@
         // Relógio de Progresso da Comitiva (Progress Clocks)
         html += '  <div class="v-challenge-clock-banner">';
         html += '    <div class="v-challenge-track">';
-        html += '      <span style="font-size:12px; font-weight:700; color:#81c784;">Sucessos:</span>';
+        html += '      <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#81c784;">Sucessos:</span>';
         for (var s = 1; s <= sReq; s++) {
             html += '    <div class="v-ch-pip-s ' + (s <= sCur ? 'active' : '') + '"></div>';
         }
         html += '    </div>';
 
         html += '    <div class="v-challenge-track">';
-        html += '      <span style="font-size:12px; font-weight:700; color:#e57373;">Falhas:</span>';
+        html += '      <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#e57373;">Falhas:</span>';
         for (var f = 1; f <= fMax; f++) {
             html += '    <div class="v-ch-pip-f ' + (f <= fCur ? 'active' : '') + '"></div>';
         }
         html += '    </div>';
 
-        html += '    <div style="font-size:12px; font-weight:700; color:#ffe082;">⏱️ ' + timeLeft + 's</div>';
+        html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#ffe082;">⏱️ ' + timeLeft + 's</div>';
         html += '  </div>';
 
         // Desfechos do Desafio
@@ -2605,14 +2605,14 @@
 
         // Grade de Perícias Aplicáveis
         if (!isDone) {
-            html += '  <div style="font-size:12px; font-weight:700; color:var(--v-gold,#c4953a); margin-top:6px; text-transform:uppercase;">Escolha sua Perícia:</div>';
+            html += '  <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:var(--v-gold,#c4953a); margin-top:6px; text-transform:uppercase;">Escolha sua Perícia:</div>';
             html += '  <div class="v-challenge-skills-grid">';
             var skills = challenge.skills || [];
             for (var i = 0; i < skills.length; i++) {
                 var sk = skills[i];
                 html += '    <button type="button" class="v-challenge-skill-btn" data-key="' + sk.skill_key + '">';
                 html += '      <div style="display:flex; flex-direction:column; gap:2px;">';
-                html += '        <div style="font-weight:700; font-size:13px; color:#ffe082;">🎲 ' + sk.skill_name + ' <span style="font-size:12px; color:#a1887f;">(CD ' + sk.dc + ' | ' + sk.attr.toUpperCase() + ')</span></div>';
+                html += '        <div style="font-weight:700; font-size:13px; color:#ffe082;">🎲 ' + sk.skill_name + ' <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a1887f;">(CD ' + sk.dc + ' | ' + sk.attr.toUpperCase() + ')</span></div>';
                 html += '        <div style="font-size:13px; line-height:1.45; color:#ded1be;">' + sk.description + '</div>';
                 html += '      </div>';
                 html += '      <div style="font-size:16px;">▸</div>';
@@ -2621,14 +2621,14 @@
             html += '  </div>';
 
             html += '  <div style="display:flex; gap:8px; margin-top:8px;">';
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ch-assist-btn" style="flex:1; padding:9px; font-size:12px;">🤝 Ajudar Companheiro (Conceder Vantagem)</button>';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ch-assist-btn" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">🤝 Ajudar Companheiro (Conceder Vantagem)</button>';
             html += '  </div>';
         }
 
         // Histórico de Ações da Comitiva
         var contribs = challenge.contributions || [];
         if (contribs.length > 0) {
-            html += '  <div style="font-size:12px; font-weight:700; color:#a1887f; margin:8px 0 4px 0; text-transform:uppercase;">Últimas Ações da Comitiva:</div>';
+            html += '  <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#a1887f; margin:8px 0 4px 0; text-transform:uppercase;">Últimas Ações da Comitiva:</div>';
             html += '  <div class="v-challenge-log-box">';
             for (var c = contribs.length - 1; c >= 0; c--) {
                 var ev = contribs[c];
@@ -2797,7 +2797,7 @@
         html += '<div class="v-party-modal-body">';
         html += '  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(196,149,58,0.25); padding-bottom:6px; margin-bottom:8px;">';
         html += '    <div style="font-size:13px; color:#ded1be;"><strong>Cenário:</strong> ' + (summary.biome || 'Masmorra') + ' | <strong>Duração:</strong> ' + (summary.rounds || 1) + ' Rodadas</div>';
-        html += '    <div style="font-size:12px; font-weight:700; color:' + phaseColor + ';">' + phaseLabel + '</div>';
+        html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:' + phaseColor + ';">' + phaseLabel + '</div>';
         html += '  </div>';
 
         // Grid com os membros da comitiva e honrarias MVP
@@ -2808,7 +2808,7 @@
             html += '    <div class="v-summary-member-card">';
             html += '      <div style="display:flex; justify-content:space-between; align-items:center;">';
             html += '        <div style="font-size:13px; font-weight:700; color:#ffe082;">' + (m.icon || '⚔️') + ' ' + (m.name || 'Aventureiro') + '</div>';
-            html += '        <div style="font-size:11px; color:#a1887f;">' + (m.character_class || 'Classe') + '</div>';
+            html += '        <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#a1887f;">' + (m.character_class || 'Classe') + '</div>';
             html += '      </div>';
 
             if (m.honors && m.honors.length > 0) {
@@ -2836,8 +2836,8 @@
 
         // Botões de Ação
         html += '  <div style="display:flex; gap:8px; margin-top:10px;">';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-sum-copy-telegram" style="flex:2; padding:10px; font-size:12.5px;">📋 Copiar Relatório para o Telegram</button>';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-sum-done-btn" style="flex:1; padding:10px; font-size:12.5px;">← Continuar Viagem</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-sum-copy-telegram" style="flex:2; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));">📋 Copiar Relatório para o Telegram</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-sum-done-btn" style="flex:1; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));">← Continuar Viagem</button>';
         html += '  </div>';
 
         html += '</div>';

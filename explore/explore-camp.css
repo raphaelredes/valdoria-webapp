@@ -63,7 +63,7 @@
 .camp-hud-hp { background: linear-gradient(90deg, #b82525, #ef4444); }
 .camp-hud-mp { background: linear-gradient(90deg, #2563eb, #60a5fa); }
 .camp-hud-val {
-  font-size: 11.5px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-family: var(--v-font, 'Marcellus', serif);
   min-width: 48px;
   font-weight: 600;
@@ -81,7 +81,7 @@
   border: 1px solid rgba(196, 149, 58, 0.35);
   border-radius: 6px;
   color: var(--v-gold, #c4953a);
-  font-size: 11.5px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 600;
   font-family: var(--v-font, 'Marcellus', serif);
   white-space: nowrap;
@@ -97,7 +97,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 12px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   line-height: 1;
   transition: all 0.15s ease;
   margin-left: 2px;
@@ -779,7 +779,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   font-weight: 700;
 }
 .camp-title-biome {
-  font-size: 11.5px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-family: var(--v-font, 'Marcellus', serif);
   color: #a09484;
   margin-top: 3px;
@@ -898,7 +898,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
 .camp-card-t-chat { color: #fb923c; }
 
 .camp-pill {
-  font-size: 11.5px;
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 10px;
@@ -936,7 +936,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   margin-top: 6px;
 }
 .camp-chip {
-  font-size: 11.5px;
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   padding: 2px 7px;
   border-radius: 5px;
   font-family: var(--v-font, 'Marcellus', serif);
@@ -1001,7 +1001,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   text-align: center;
   padding: 7px 10px;
   margin-top: 6px;
-  font-size: 12.5px;
+  font-size: max(12.5px, calc(12.5px * var(--v-font-scale, 1)));
   color: #a09484;
   font-family: var(--v-font, 'Marcellus', serif);
   line-height: 1.5;
@@ -1075,7 +1075,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   letter-spacing: 0.5px;
 }
 .camp-confirm-duration {
-  font-size: 12px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   color: #a09484;
   font-family: var(--v-font, 'Marcellus', serif);
   margin-top: 2px;

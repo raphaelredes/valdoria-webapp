@@ -191,21 +191,21 @@
         '<div class="enc-cd-subtitle" style="font-size:13px; color:#c8b89a;">Medida Tradicional de Distância das Estradas</div>' +
         '<div class="enc-cd-divider"></div>' +
         '<div class="enc-cd-section">' +
-          '<div class="enc-cd-section-title" style="font-size:12.5px; color:#ffd685;">O Que é um Marco?</div>' +
+          '<div class="enc-cd-section-title" style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#ffd685;">O Que é um Marco?</div>' +
           '<div class="enc-cd-box" style="font-size:13.5px; line-height:1.58; color:#e0d4bc;">' +
             'Em Valdoria e nas terras ermas, as distâncias entre povoados, ruínas e refúgios não são medidas em milhas frias ou léguas distantes, mas em <b>Marcos de Marcha</b>. ' +
             'Cada marco corresponde à distância média coberta em aproximadamente <b>uma hora de marcha contínua e resoluta</b> a pé em terreno padrão (~3 milhas / ~4,8 km no D&D 5e).' +
           '</div>' +
         '</div>' +
         '<div class="enc-cd-section">' +
-          '<div class="enc-cd-section-title" style="font-size:12.5px; color:#ffd685;">Origem Histórica</div>' +
+          '<div class="enc-cd-section-title" style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#ffd685;">Origem Histórica</div>' +
           '<div class="enc-cd-flavor" style="font-size:13.5px; line-height:1.58; color:#c4b69c;">' +
             'A tradição remonta aos pioneiros da fundação, que erguiam monólitos talhados de basalto escuro ao longo das trilhas para balizar o avanço das caravanas. ' +
             'Em terras distantes é comum medir jornadas por milhas ou léguas exatas, mas o relevo imprevisível de Valdoria consagrou o marco como a medida viva dos aventureiros.' +
           '</div>' +
         '</div>' +
         '<div class="enc-cd-section">' +
-          '<div class="enc-cd-section-title" style="font-size:12.5px; color:#ffd685;">Por Que é uma Estimativa?</div>' +
+          '<div class="enc-cd-section-title" style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#ffd685;">Por Que é uma Estimativa?</div>' +
           '<div class="enc-cd-flavor" style="font-size:13.5px; line-height:1.58; color:#c4b69c; display:flex; flex-direction:column; gap:6px;">' +
             '<div><b>• Monólitos Esquecidos:</b> Com o passar dos anos, muitos marcos tombaram, foram soterrados por enxurradas ou partidos por feras. Toda distância informada é uma <i>estimativa calculada pela comitiva</i>.</div>' +
             '<div><b>• Desvios e Relevo:</b> Pântanos intransponíveis, pontes quebradas ou ameaças forçam contornos, adicionando marcos à viagem (<b>+1d4 a +1d6 marcos</b>).</div>' +

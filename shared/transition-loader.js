@@ -67,7 +67,7 @@
             '.vld-std-hint{margin-top:8px;font-family:"Marcellus",Georgia,serif;font-size:13px;color:#d4a843;letter-spacing:0.6px;font-style:italic;line-height:1.5;max-width:300px;}',
             '.vld-std-actions{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px;width:100%;max-width:220px;}',
             '.vld-std-btn-primary{width:100%;padding:10px 20px;border-radius:6px;border:1px solid rgba(196,149,58,.45);background:linear-gradient(180deg,rgba(196,149,58,.2) 0%,rgba(196,149,58,.08) 100%);color:#e8c868;font-family:"Cinzel",Georgia,serif;font-size:13px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;cursor:pointer;}',
-            '.vld-std-btn-secondary{width:100%;padding:8px 18px;border-radius:6px;border:1px solid rgba(196,149,58,.22);background:transparent;color:#a89880;font-family:"Cinzel",Georgia,serif;font-size:12px;font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}'
+            '.vld-std-btn-secondary{width:100%;padding:8px 18px;border-radius:6px;border:1px solid rgba(196,149,58,.22);background:transparent;color:#a89880;font-family:"Cinzel",Georgia,serif;font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));font-weight:600;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}'
         ].join('\n');
         document.head.appendChild(st);
     }

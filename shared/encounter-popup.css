@@ -451,6 +451,7 @@ body.perf-lite #encounter-overlay.active .enc-card {
   letter-spacing: 3px;
   text-transform: uppercase;
   color: var(--v-gold, #c4953a);
+  text-align: center;
   margin-bottom: 5px;
 }
 .enc-reward-val {
@@ -497,8 +498,10 @@ body.perf-lite #encounter-overlay.active .enc-card {
   justify-content: flex-start;
   gap: var(--v-space-md, 8px);
   margin: var(--v-space-sm, 4px) auto;
+  padding: 0 10px;
+  box-sizing: border-box;
   width: 100%;
-  max-width: 280px;
+  max-width: 340px;
 }
 .enc-reward-col { flex: 1; text-align: left; min-width: 0; }
 .enc-reward-icon {
@@ -1535,7 +1538,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   animation: encVoterFadeIn 0.25s ease-out;
 }
 .enc-cho-voter-ico {
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   line-height: 1;
 }
 .enc-cho-voter-name {
@@ -1890,7 +1893,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   transform: scale(0.98);
 }
 .enc-cho-guide-orn {
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   color: var(--v-gold-55);
 }
 

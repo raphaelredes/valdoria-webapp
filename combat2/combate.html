@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T01:20:18Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T02:49:36Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -766,7 +766,7 @@ html body .va-backdrop {
     box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
     transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, color .18s ease;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: 11.5px;
+    font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
     font-weight: 800;
     letter-spacing: 0.5px;
     -webkit-tap-highlight-color: transparent;
@@ -849,7 +849,7 @@ html body .va-backdrop {
 }
 /* Tela muito estreita: mantém alinhamento na barra lateral direita */
 @media (max-height: 600px) {
-    #sim-speed-btn { width: 32px !important; height: 32px !important; right: 8px !important; font-size: 11px; }
+    #sim-speed-btn { width: 32px !important; height: 32px !important; right: 8px !important; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
     #sim-vol-btn { width: 32px !important; height: 32px !important; right: 8px !important; }
     #sim-vol-btn svg { width: 15px; height: 15px; }
 }
@@ -1996,7 +1996,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   color: #ff6040;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 800;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   margin-left: 2px;
   opacity: 0;
   transform: translateY(-2px);
@@ -2023,7 +2023,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .dice-overlay-conds .c-cond-chip {
   padding: 1px 5px;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   border-radius: 4px;
   cursor: pointer;
   background: rgba(0, 0, 0, 0.55);
@@ -2040,7 +2040,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   color: #fca5a5;
 }
 .c-cond-more {
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: var(--v-text-dim, #a09484);
   background: rgba(0, 0, 0, 0.45);
@@ -2254,8 +2254,8 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     background: rgba(20, 16, 12, 0.95);
     border: 1px solid var(--v-gold, #c4953a);
     border-radius: 6px;
-    font-size: 11px;
-    line-height: 1.4;
+    font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
+    line-height: 1.45;
     color: var(--v-text, #d4c8b0);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
     animation: fadeIn 0.2s ease;
@@ -2378,17 +2378,17 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .dmg-dice-summary .drl-paren-mod { font-weight: 400; font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); }
 .drl-sub--structured { width: 100%; max-width: 320px; margin: auto auto 2px; }
 .drl-structured-card { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; background: rgba(15, 12, 8, 0.88); border: 1px solid rgba(196, 149, 58, 0.45); border-radius: 8px; box-shadow: 0 4px 14px rgba(0,0,0,0.6); }
-.drl-structured-kicker { font-family: var(--v-font-display, 'Cinzel'), serif; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--v-gold, #c4953a); text-transform: uppercase; text-align: center; border-bottom: 1px solid rgba(196, 149, 58, 0.2); padding-bottom: 3px; }
+.drl-structured-kicker { font-family: var(--v-font-display, 'Cinzel'), serif; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700; letter-spacing: 1px; color: var(--v-gold, #c4953a); text-transform: uppercase; text-align: center; border-bottom: 1px solid rgba(196, 149, 58, 0.2); padding-bottom: 3px; }
 .drl-structured-metrics { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; margin: 2px 0; }
-.drl-structured-cell { display: inline-flex; align-items: center; gap: 4px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(196, 149, 58, 0.25); border-radius: 4px; padding: 2px 6px; font-size: 11px; }
-.drl-structured-lbl { color: var(--v-text-dim, #a09484); text-transform: uppercase; letter-spacing: 0.5px; font-size: 11px; }
+.drl-structured-cell { display: inline-flex; align-items: center; gap: 4px; background: rgba(0, 0, 0, 0.5); border: 1px solid rgba(196, 149, 58, 0.25); border-radius: 4px; padding: 2px 6px; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
+.drl-structured-lbl { color: var(--v-text-dim, #a09484); text-transform: uppercase; letter-spacing: 0.5px; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
 .drl-structured-val { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; color: var(--v-text, #f0e6d2); }
 .dice-result-label.hit .drl-structured-val { color: #b8e888; }
 .dice-result-label.crit .drl-structured-val { color: #ffd700; }
 .dice-result-label.miss .drl-structured-val { color: #d4c8b0; }
 .dice-result-label.save-pass .drl-structured-val { color: #70d8f0; }
 .dice-result-label.save-fail .drl-structured-val { color: #f07050; }
-.drl-structured-note { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: 11.5px; color: #e4d8c8; text-align: center; margin-top: 2px; }
+.drl-structured-note { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: max(12px, calc(12.5px * var(--v-font-scale, 1))); color: #e4d8c8; text-align: center; margin-top: 2px; }
 .dice-result-label.hit .drl-structured-note { color: #a8d898; font-weight: 600; }
 .dice-result-label.miss .drl-structured-note { color: #c06a3a; font-style: italic; }
 .dice-result-label.save-pass .drl-structured-note { color: #90e0f0; font-weight: 600; }
@@ -2396,11 +2396,11 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .drl-structured-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin: 3px 0; }
 .drl-structured-tracker { display: flex; justify-content: center; margin: 4px 0 2px; }
 .drl-step-pips { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; background: rgba(0,0,0,0.45); border: 1px solid rgba(196,149,58,0.35); border-radius: 12px; }
-.drl-step-pip { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 700; font-family: var(--v-font-display, 'Cinzel'), serif; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: var(--v-text-dim, #a09484); }
+.drl-step-pip { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700; font-family: var(--v-font-display, 'Cinzel'), serif; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: var(--v-text-dim, #a09484); }
 .drl-step-pip.is-done { background: rgba(46,204,113,0.22); border-color: rgba(46,204,113,0.7); color: #a8f0c6; }
 .drl-step-pip.is-current { background: rgba(243,156,18,0.32); border-color: rgba(243,156,18,0.9); color: #ffd680; box-shadow: 0 0 8px rgba(243,156,18,0.6); }
-.drl-step-pip-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--v-gold, #c4953a); margin-right: 3px; }
-.drl-structured-toggle-btn { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: 11px; color: var(--v-gold, #c4953a); background: rgba(196, 149, 58, 0.1); border: 1px solid rgba(196, 149, 58, 0.3); border-radius: 4px; padding: 2px 8px; margin: 4px auto 0; cursor: pointer; transition: background 0.2s, border-color 0.2s; display: inline-flex; align-items: center; gap: 4px; }
+.drl-step-pip-label { font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--v-gold, #c4953a); margin-right: 3px; }
+.drl-structured-toggle-btn { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); color: var(--v-gold, #c4953a); background: rgba(196, 149, 58, 0.1); border: 1px solid rgba(196, 149, 58, 0.3); border-radius: 4px; padding: 2px 8px; margin: 4px auto 0; cursor: pointer; transition: background 0.2s, border-color 0.2s; display: inline-flex; align-items: center; gap: 4px; }
 .drl-structured-toggle-btn:hover { background: rgba(196, 149, 58, 0.22); border-color: rgba(196, 149, 58, 0.5); }
 .drl-structured-details-body { display: none; flex-direction: column; gap: 2px; background: rgba(0, 0, 0, 0.65); border: 1px solid rgba(196, 149, 58, 0.2); border-radius: 4px; padding: 4px 8px; margin-top: 4px; text-align: left; animation: ctFade 0.2s ease; width: 100%; box-sizing: border-box; max-height: 160px; overflow-y: auto; overscroll-behavior: contain; }
 .drl-structured-details-body.is-open { display: flex; }
@@ -2436,7 +2436,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   padding: 8px 14px 12px; display: flex; justify-content: center;
 }
 .dice-details-modal-btn {
-  padding: 6px 22px; font-family: var(--v-font-display, 'Cinzel'), serif; font-size: 12px; font-weight: 700;
+  padding: 6px 22px; font-family: var(--v-font-display, 'Cinzel'), serif; font-size: max(12.5px, calc(12.5px * var(--v-font-scale, 1))); font-weight: 700;
   letter-spacing: 1px; text-transform: uppercase; color: var(--v-gold, #c4953a);
   background: rgba(196, 149, 58, 0.12); border: 1px solid rgba(196, 149, 58, 0.4); border-radius: 6px; cursor: pointer;
 }
@@ -2471,7 +2471,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   color: var(--v-gold, #c4953a) !important;
   text-shadow: 0 0 14px rgba(196, 149, 58, 0.6), 0 1px 2px rgba(0, 0, 0, 0.9) !important;
 }
-.drl-details-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; word-break: break-word; font-size: 11px; font-family: var(--v-font, 'MedievalSharp'), serif; color: var(--v-text-dim, #a09484); }
+.drl-details-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; word-break: break-word; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); font-family: var(--v-font, 'MedievalSharp'), serif; color: var(--v-text-dim, #a09484); }
 .drl-details-row span { color: var(--v-text-dim, #a09484); }
 .drl-details-row strong { color: var(--v-text, #f0e6d2); font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; text-align: right; margin-left: auto; }
 .dice-heal-result-stack { display: flex; flex-direction: column; align-items: center; gap: var(--v-space-sm, 8px); width: 100%; max-width: min(100%, 320px); }
@@ -2626,7 +2626,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   border: 1px solid rgba(220, 38, 38, 0.7);
   border-radius: 12px;
   padding: 3px 10px;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 1px;
 }
@@ -2672,7 +2672,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   align-items: center;
   gap: 8px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   color: #fca5a5;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
   pointer-events: none;
@@ -2760,7 +2760,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 
 .hex-friendly-fire-badge {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   fill: #ffebee;
   text-anchor: middle;
@@ -2784,7 +2784,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 
 .hex-intent-reticle-label {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   fill: #ff8a80;
   text-anchor: middle;
@@ -2803,7 +2803,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 
 .hex-intent-ghost-label {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   fill: #ffd54f;
   text-anchor: middle;
@@ -2849,7 +2849,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .bf-rhythm-title {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.8px;
   text-transform: uppercase;
@@ -2861,7 +2861,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .bf-rhythm-sub {
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   color: var(--v-text-dim, #a09484);
   letter-spacing: 0.3px;
 }
@@ -2872,7 +2872,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .bf-rhythm-timer-text {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 12px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 800;
   color: #fff8e1;
   letter-spacing: 0.5px;
@@ -2905,7 +2905,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   top: -14px;
   right: 12px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 800;
   color: #69f0ae;
   text-shadow: 0 0 6px rgba(105, 240, 174, 0.7);
@@ -3061,7 +3061,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .bf-tpb-title {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 800;
   color: #f6e6bf;
   line-height: 1.2;
@@ -3074,7 +3074,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .bf-tpb-sub {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   color: #d4c8b0;
   line-height: 1.25;
 }
@@ -3094,7 +3094,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   align-items: center;
   gap: 3px;
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 4px;
@@ -3135,7 +3135,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   padding: 4px 9px;
   border-radius: 6px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 800;
   letter-spacing: 0.3px;
   cursor: pointer;
@@ -5016,7 +5016,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   margin: 4px auto 6px auto;
   max-width: 360px;
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 12px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   color: #e6dfd5;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
   flex-wrap: wrap;
@@ -5040,7 +5040,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 .dnd-mov-icon svg, .dnd-mov-svg { display: block; }
 .dnd-mov-label {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 0.8px;
   font-weight: 700;
   color: #c4953a;
@@ -5051,7 +5051,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 }
 .dnd-mov-hexes {
   color: rgba(230, 223, 213, 0.65);
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 }
 .dnd-mov-track {
   width: 100%;
@@ -5073,7 +5073,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   padding: 1px 6px;
   border-radius: 4px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.4px;
   text-transform: uppercase;
@@ -5102,7 +5102,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   gap: 4px;
   justify-content: center;
   padding: 3px 6px 1px;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 }
 .dnd-tac-chip {
   display: inline-flex;
@@ -5113,7 +5113,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   background: rgba(30, 24, 18, 0.88);
   border: 1px solid rgba(196, 149, 58, 0.35);
   color: #d4c8b0;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 600;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -5876,12 +5876,12 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 .udc-section-title { font-family: var(--v-font-display, 'Cinzel'), serif; font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); letter-spacing: 2.5px; text-transform: uppercase; margin-bottom: 6px; padding-left: var(--v-space-xs, 2px); }
 details.udc-section--collapsible summary.udc-section-title { cursor: pointer; display: flex; align-items: center; justify-content: space-between; user-select: none; list-style: none; }
 details.udc-section--collapsible summary.udc-section-title::-webkit-details-marker { display: none; }
-details.udc-section--collapsible summary.udc-section-title::after { content: '▾'; font-size: 11px; color: var(--v-gold, #c4953a); transition: transform .15s ease; }
+details.udc-section--collapsible summary.udc-section-title::after { content: '▾'; font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); color: var(--v-gold, #c4953a); transition: transform .15s ease; }
 details.udc-section--collapsible:not([open]) summary.udc-section-title::after { content: '▸'; }
 .udc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px var(--v-space-md-lg, 10px); }
-.udc-stat { display: flex; justify-content: space-between; align-items: baseline; padding: 5px var(--v-space-md, 8px); background: rgba(15,12,8,.4); border: 1px solid var(--v-border, #4a3828); border-radius: var(--v-radius-sm, 6px); font-family: var(--v-font, 'MedievalSharp'), serif; }
-.udc-stat-lbl { font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); letter-spacing: 1px; text-transform: uppercase; }
-.udc-stat-val { font-size: calc(13px * var(--v-font-scale, 1)); color: var(--v-text, #d4c8b0); font-weight: 700; }
+.udc-stat { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 5px var(--v-space-md, 8px); background: rgba(15,12,8,.4); border: 1px solid var(--v-border, #4a3828); border-radius: var(--v-radius-sm, 6px); font-family: var(--v-font, 'MedievalSharp'), serif; }
+.udc-stat-lbl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); letter-spacing: 0.6px; text-transform: uppercase; }
+.udc-stat-val { flex-shrink: 0; font-size: calc(13px * var(--v-font-scale, 1)); color: var(--v-text, #d4c8b0); font-weight: 700; }
 .udc-stat-val.hp-high { color: #7ec060; }
 .udc-stat-val.hp-mid  { color: #e0b040; }
 .udc-stat-val.hp-low  { color: #e06050; }
@@ -5918,7 +5918,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     border: 1px solid rgba(196, 149, 58, 0.6);
     color: #ffd700;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     display: flex;
     align-items: center;
@@ -5968,12 +5968,12 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     letter-spacing: 0.5px;
 }
 .ehs-cr {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
     font-weight: 700;
 }
 .ehs-sub {
-    font-size: 11px;
+    font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
     margin-top: -3px;
     margin-bottom: 6px;
@@ -5996,12 +5996,12 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     line-height: 1.1;
 }
 .ehs-vital-lbl {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
     text-transform: uppercase;
 }
 .ehs-vital-val {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     color: #ffd700;
 }
@@ -6019,16 +6019,16 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     padding: 2px 1px;
 }
 .ehs-attr-lbl {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
 }
 .ehs-attr-val {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     color: #d4c8b0;
 }
 .ehs-tag-row {
-    font-size: 11px;
+    font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
     line-height: 1.3;
     margin-top: 3px;
 }
@@ -6126,6 +6126,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .tam-info {
     flex: 1 1 auto;
     min-width: 0;
+    padding-right: 38px;
 }
 
 .tam-title-row {
@@ -6147,7 +6148,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 
 .tam-cr {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
     font-weight: 700;
     flex-shrink: 0;
@@ -6155,7 +6156,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 
 .tam-sub {
     font-family: var(--v-font, 'MedievalSharp'), serif;
-    font-size: 11px;
+    font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
     margin-top: 1px;
     margin-bottom: 4px;
@@ -6172,7 +6173,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 
 .tam-vital-chip {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     padding: 2px 6px;
     border-radius: 4px;
     background: rgba(15, 12, 8, 0.6);
@@ -6183,7 +6184,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 
 .tam-vital-lbl {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
     text-transform: uppercase;
 }
@@ -6233,7 +6234,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 
 .tam-meta-badge {
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     padding: 2px 7px;
     border-radius: 4px;
     font-weight: 700;
@@ -6330,9 +6331,9 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 
 .tam-act-desc {
     font-family: var(--v-font, 'MedievalSharp'), serif;
-    font-size: 11px;
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
-    line-height: 1.25;
+    line-height: 1.3;
     margin-top: 2px;
 }
 
@@ -6442,7 +6443,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   gap: 4px;
   padding: 3px 8px;
   border-radius: 4px;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   letter-spacing: 0.5px;
@@ -6464,12 +6465,12 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   border: 1px solid rgba(196, 149, 58, 0.22);
   border-radius: 6px;
   padding: 8px 10px;
-  font-size: 11px;
-  line-height: 1.4;
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
+  line-height: 1.45;
 }
 .dnd-res-modal-sec-title {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #ffd700;
   margin-bottom: 4px;
@@ -6489,7 +6490,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   border: 1px solid rgba(196, 149, 58, 0.35);
   border-radius: 4px;
   padding: 2px 6px;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   color: #e8d8be;
 }
 .dnd-res-modal-alert {
@@ -6497,8 +6498,8 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   border: 1px solid rgba(234, 179, 8, 0.55);
   border-radius: 6px;
   padding: 8px 10px;
-  font-size: 11px;
-  line-height: 1.35;
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
+  line-height: 1.45;
 }
 .dnd-res-modal-btn {
   background: linear-gradient(180deg, #3d2d1e 0%, #261a10 100%);
@@ -6507,7 +6508,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   padding: 7px 14px;
   color: #ffd700;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 12px;
+  font-size: max(12.5px, calc(12.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   cursor: pointer;
   text-align: center;
@@ -7055,7 +7056,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   min-height: 38px;
   padding: 8px 14px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 12px;
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.04em;
   color: #fde68a;
@@ -7211,7 +7212,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     background: #a82020;
     color: #fff;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     letter-spacing: 1px;
     padding: 2px 7px;
@@ -7221,7 +7222,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 .tcc-oa-title {
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: 12px;
+    font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
     font-weight: 700;
     color: #ffb4b4;
     letter-spacing: 0.8px;
@@ -7229,8 +7230,8 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 .tcc-oa-summary {
     font-family: var(--v-font, 'MedievalSharp'), serif;
-    font-size: 11.5px;
-    line-height: 1.35;
+    font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
+    line-height: 1.45;
     color: #fbd2d2;
     margin: 2px 0;
 }
@@ -7252,7 +7253,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     border: 1px solid rgba(255, 180, 80, 0.65);
     color: #ffe082;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: 11px;
+    font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
     font-weight: 700;
     letter-spacing: 0.6px;
     padding: 6px 10px;
@@ -7273,7 +7274,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 .tcc-oa-details-btn .tcc-oa-btn-ico {
     color: #ffca28;
-    font-size: 12px;
+    font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 }
 
 /* Modal de Ajuda / Regras D&D 5e de Ataque de Oportunidade */
@@ -7343,7 +7344,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 .oa-help-subtitle {
     font-family: var(--v-font, 'MedievalSharp'), serif;
-    font-size: 11px;
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
     margin-top: 2px;
 }
@@ -7358,8 +7359,8 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     border-radius: 8px;
     padding: 9px 11px;
     font-family: var(--v-font, 'MedievalSharp'), serif;
-    font-size: 12px;
-    line-height: 1.45;
+    font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
+    line-height: 1.5;
     color: var(--v-text, #d4c8b0);
 }
 .oa-help-section--alert {
@@ -7373,7 +7374,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .oa-help-sec-title {
     font-family: var(--v-font-display, 'Cinzel'), serif;
     font-weight: 700;
-    font-size: 11px;
+    font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
     color: var(--v-gold, #c4953a);
     letter-spacing: 0.8px;
     text-transform: uppercase;
@@ -7402,7 +7403,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     display: inline-block;
     font-family: var(--v-font-display, 'Cinzel'), serif;
     font-weight: 700;
-    font-size: 11px;
+    font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
     color: #ffd54f;
     letter-spacing: 0.5px;
     margin-bottom: 2px;
@@ -7415,7 +7416,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .oa-help-close-btn {
     width: 100%;
     min-height: 40px;
-    font-size: 12px;
+    font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
 }
 
 /* Folha "Escolha uma acao": 2 botoes simetricos por linha, altura ergonomica uniforme */
@@ -7486,7 +7487,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .sim-action-sheet .action-btns-grid .action-btn .action-btn-res-icon.res-action {
   margin-left: auto;
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   color: var(--v-gold, #c4953a);
   opacity: 0.9;
 }
@@ -7513,7 +7514,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   display: inline-block;
   margin-left: 3px;
   padding: 1px 4px;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: var(--v-text-dim, #a09484);
   background: rgba(196, 149, 58, 0.14);
@@ -9340,7 +9341,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 
 .overhead-hp-hud-name {
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     color: #e6d3a3;
     white-space: nowrap;
@@ -9353,7 +9354,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     display: flex;
     align-items: center;
     gap: 4px;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
 }
 
@@ -9365,7 +9366,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 
 .overhead-hp-hud-delta {
     font-weight: 800;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     color: #ff4757;
     text-shadow: 0 0 6px rgba(255, 71, 87, 0.7);
 }
@@ -10847,7 +10848,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 /* Tipos de Dano D&D 5e e Modificadores no Floating Combat Text */
 .floating-dmg .fct-crit-tag {
     display: block;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     letter-spacing: 2px;
     color: #ffd700;
     text-shadow: 0 0 8px rgba(255, 215, 0, 0.95);
@@ -10856,7 +10857,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .floating-dmg .fct-type-tag {
     display: block;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     letter-spacing: 1.2px;
     color: #f5eedc;
     opacity: 0.92;
@@ -10867,7 +10868,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .floating-dmg .fct-mod-tag {
     display: inline-block;
-    font-size: 11px;
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     padding: 1px 5px;
     border-radius: 4px;
     margin-top: 2px;
@@ -12220,7 +12221,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 600;
   padding: 2px 7px;
   border-radius: 4px;
@@ -12301,7 +12302,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   gap: 3px;
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 600;
   letter-spacing: 0.03em;
   background: rgba(255, 255, 255, 0.08);
@@ -12375,7 +12376,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   background: rgba(20, 16, 12, 0.92);
   border: 1px solid rgba(196, 149, 58, 0.45);
   color: #dfd5c6;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   white-space: nowrap;
   pointer-events: none;
@@ -12421,7 +12422,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .tsh-badge-action {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 800;
   letter-spacing: 0.5px;
   padding: 1px 6px;
@@ -12433,7 +12434,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .tsh-title {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 12px;
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #fff;
   display: inline-flex;
@@ -12442,7 +12443,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .tsh-reach-chip {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   color: #a09484;
   display: inline-flex;
   align-items: center;
@@ -12450,9 +12451,9 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .tsh-instruction {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   color: #d4c8b0;
-  line-height: 1.35;
+  line-height: 1.4;
 }
 .tsh-default-view {
   display: flex;
@@ -12495,7 +12496,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .tsh-preview-title {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 800;
   color: #f6e6bf;
   line-height: 1.25;
@@ -12543,7 +12544,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   font-size: 15px;
 }
 .tsh-action-tag .tsh-cost {
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   padding: 1px 6px;
   border-radius: 8px;
   background: rgba(196, 149, 58, 0.18);
@@ -12561,11 +12562,11 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   padding: 2px 8px;
   border-radius: 6px;
   border: 1px solid rgba(196, 149, 58, 0.35);
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 }
 .tsh-reach-lbl {
   color: var(--v-text-dim, #a09484);
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   text-transform: uppercase;
   letter-spacing: 0.4px;
 }
@@ -12573,13 +12574,13 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   color: #86efac;
   font-weight: 700;
   font-family: monospace;
-  font-size: 11.5px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 }
 .tsh-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   color: var(--v-text-dim, #b8ab97);
 }
 .tsh-subhint {
@@ -12589,7 +12590,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   color: #e0d5c1;
 }
 .tsh-cancel-hint {
-  font-size: 11px;
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   color: #9c8e7d;
   font-style: italic;
 }
@@ -12778,7 +12779,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   border-radius: 6px;
   color: #f7e7be;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.5px;
   padding: 3px 9px;
@@ -12799,7 +12800,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   transform: translateY(0);
 }
 .top-end-turn-btn .tet-icon {
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   line-height: 1;
 }
 
@@ -12836,7 +12837,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   border-radius: 4px;
   color: #ebd6a7;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -12854,7 +12855,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   border: 1px solid rgba(196, 149, 58, 0.45);
   border-radius: 6px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #ebd6a7;
   text-align: center;
@@ -13015,7 +13016,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   letter-spacing: -0.5px;
 }
 .lp-qb-cost-ico {
-  font-size: 11.5px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   opacity: 0.95;
   margin-left: 1px;
 }
@@ -13031,7 +13032,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   background: rgba(15, 12, 8, 0.85);
   border: 0.5px solid rgba(196, 149, 58, 0.5);
   color: #c4953a;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   line-height: 14px;
   padding: 0;
@@ -13053,7 +13054,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 
 .battlefield-hex-arena .hex-coord {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   fill: rgba(212, 175, 55, 0.35);
   text-anchor: middle;
   pointer-events: none;
@@ -13083,7 +13084,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 
 .battlefield-hex-arena .hex-badge-text {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   fill: #f6e6bf;
   text-anchor: middle;
@@ -13098,7 +13099,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 
 .battlefield-hex-arena .hex-move-cost {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   fill: #f6e6bf;
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
@@ -13145,7 +13146,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   border-radius: 6px;
   color: #ebd6a7;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.4px;
   cursor: pointer;
@@ -13183,15 +13184,15 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
   pointer-events: auto;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   color: #ebd6a7;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
-.bf-scale-badge .bf-scale-icon { font-size: 11px; }
+.bf-scale-badge .bf-scale-icon { font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
 .bf-scale-badge strong { color: #f59e0b; font-weight: 700; }
 .bf-scale-badge .bf-scale-sub {
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   color: rgba(235, 214, 167, 0.65);
   letter-spacing: 0.8px;
   border-left: 1px solid rgba(196, 149, 58, 0.4);
@@ -13211,15 +13212,15 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
   pointer-events: auto;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   color: #dbeafe;
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
 }
-.bf-vision-badge .bf-vision-icon { font-size: 11px; }
+.bf-vision-badge .bf-vision-icon { font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
 .bf-vision-badge strong { color: #60a5fa; font-weight: 700; }
 .bf-vision-badge .bf-vision-sub {
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   color: rgba(191, 219, 254, 0.75);
   letter-spacing: 0.8px;
   border-left: 1px solid rgba(100, 150, 220, 0.4);
@@ -13242,7 +13243,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 
 .battlefield-hex-arena .hex-diff-label {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   fill: rgba(240, 165, 75, 0.85);
   text-anchor: middle;
@@ -13315,7 +13316,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 
 .battlefield-hex-arena .hex-elev-badge-text {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 800;
   fill: #fde68a;
   text-anchor: middle;
@@ -13342,7 +13343,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 
 .battlefield-hex-arena .hex-obstacle-label {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 800;
   fill: #f8fafc;
   text-anchor: middle;
@@ -13354,7 +13355,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 
 .battlefield-hex-arena .hex-obstacle-sub {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 800;
   fill: #fca5a5;
   text-anchor: middle;
@@ -13372,7 +13373,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   border: 1px solid #fbbf24;
   color: #fde68a;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 800;
   padding: 1px 5px;
   border-radius: 6px;
@@ -13402,7 +13403,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 
 .battlefield-hex-arena .hex-hazard-badge {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   fill: #fbbf24;
   text-anchor: middle;
@@ -13419,7 +13420,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   border: 1px solid #f59e0b;
   border-radius: 4px;
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-family: var(--v-font-ui, sans-serif);
   font-weight: 700;
   cursor: pointer;
@@ -13807,7 +13808,7 @@ canvas#vfxCanvas,
 
 .token-hp-text {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   white-space: nowrap;
   letter-spacing: 0.3px;
@@ -13829,7 +13830,7 @@ canvas#vfxCanvas,
   justify-content: center;
   gap: 2px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #f7e7b4;
   z-index: 25;
@@ -13839,7 +13840,7 @@ canvas#vfxCanvas,
 }
 
 .token-ac-chip span {
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   line-height: 1;
   display: inline-block;
 }
@@ -13854,7 +13855,7 @@ canvas#vfxCanvas,
   border-radius: 6px;
   padding: 1px 5px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #f7e7b4;
   z-index: 28;
@@ -13886,7 +13887,7 @@ canvas#vfxCanvas,
   border-radius: 6px;
   padding: 1px 5px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #e5c9f5;
   z-index: 28;
@@ -13973,7 +13974,7 @@ canvas#vfxCanvas,
 .hex-aim-badge-text {
   fill: #ffd54f;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14041,7 +14042,7 @@ canvas#vfxCanvas,
 .hex-threat-badge-text {
   fill: #ffb8b8;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14109,7 +14110,7 @@ canvas#vfxCanvas,
 .hex-surface-badge {
   pointer-events: none;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14164,7 +14165,7 @@ canvas#vfxCanvas,
 .hex-flanking-badge-text {
   fill: #fff176;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14227,7 +14228,7 @@ canvas#vfxCanvas,
 .hex-shove-badge-text {
   fill: #80deea;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14263,7 +14264,7 @@ canvas#vfxCanvas,
   border-radius: 5px;
   padding: 1px 5px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #cbe9ff;
   z-index: 28;
@@ -14313,7 +14314,7 @@ canvas#vfxCanvas,
   border-radius: 5px;
   padding: 1px 4px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #ffdfba;
   z-index: 29;
@@ -14332,7 +14333,7 @@ canvas#vfxCanvas,
   border-radius: 5px;
   padding: 1px 4px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #ebd6a7;
   z-index: 29;
@@ -14620,7 +14621,7 @@ canvas#vfxCanvas,
 .hex-conc-label {
   fill: #cbe9ff;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14634,7 +14635,7 @@ canvas#vfxCanvas,
 }
 .token-temphp-pill {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 800;
   color: #7dd3fc;
   background: rgba(14, 116, 144, 0.45);
@@ -14713,7 +14714,7 @@ canvas#vfxCanvas,
 .hex-active-aura-label {
   fill: #fef08a;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14729,7 +14730,7 @@ canvas#vfxCanvas,
   border-radius: 5px;
   color: var(--v-gold-bright, #e8c45a);
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.4px;
   cursor: pointer;
@@ -14780,7 +14781,7 @@ canvas#vfxCanvas,
 }
 .dnd-crit-banner-kicker {
   font-family: var(--v-font-mono, monospace);
-  font-size: 11px;
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 1.5px;
   color: #e5c158;
   text-transform: uppercase;
@@ -14804,7 +14805,7 @@ canvas#vfxCanvas,
 }
 .dnd-crit-banner-desc {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
   color: #dcd0b8;
 }
 @keyframes critBannerFlow {
@@ -14840,7 +14841,7 @@ canvas#vfxCanvas,
 }
 .dnd-fumble-banner-kicker {
   font-family: var(--v-font-mono, monospace);
-  font-size: 11px;
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 1.5px;
   color: #fca5a5;
   text-transform: uppercase;
@@ -14864,7 +14865,7 @@ canvas#vfxCanvas,
 }
 .dnd-fumble-banner-desc {
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
   color: #fecaca;
 }
 @keyframes fumbleBannerFlow {
@@ -14910,7 +14911,7 @@ canvas#vfxCanvas,
 .hex-move-node-label {
   fill: #ffd54f;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14938,7 +14939,7 @@ canvas#vfxCanvas,
 .hex-hazard-badge-text {
   fill: #ff7675;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14956,7 +14957,7 @@ canvas#vfxCanvas,
 .hex-dest-badge-text {
   fill: #ffd54f;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -14977,7 +14978,7 @@ canvas#vfxCanvas,
 .hex-dest-cover-text {
   fill: #81d4fa;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -15016,7 +15017,7 @@ canvas#vfxCanvas,
 .hex-aoe-badge-text {
   fill: #ffe082;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
@@ -15065,7 +15066,7 @@ canvas#vfxCanvas,
   align-items: center;
   justify-content: center;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #e5c387;
   z-index: 25;
@@ -15083,7 +15084,7 @@ canvas#vfxCanvas,
   border: 1px solid rgba(212, 175, 55, 0.55);
   border-radius: 4px;
   font-family: var(--v-font-ui, sans-serif);
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   color: #eed5a1;
   padding: 1px 5px;
   white-space: nowrap;
@@ -15098,7 +15099,7 @@ canvas#vfxCanvas,
   left: 50%;
   transform: translateX(-50%);
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #f0deb4;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95), 0 0 8px rgba(0, 0, 0, 0.9);
@@ -15122,7 +15123,7 @@ canvas#vfxCanvas,
   margin: 8px auto 4px auto;
   max-width: 520px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   color: #eed5a1;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
 }
@@ -15134,7 +15135,7 @@ canvas#vfxCanvas,
 }
 
 .hex-turn-hud .hth-hint {
-  font-size: 11px;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   color: #86efac;
   font-family: var(--v-font-ui, sans-serif);
 }
@@ -15243,7 +15244,7 @@ canvas#vfxCanvas,
   border-radius: 6px;
   padding: 4px 7px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: var(--v-gold, #c4953a);
   display: flex;
@@ -15258,7 +15259,7 @@ canvas#vfxCanvas,
   letter-spacing: 0.5px;
 }
 .tl-unified-badge .tl-ub-weather {
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 }
 
 /* Nodes da fila: moldura única limpa, sem círculo-dentro-de-quadrado */
@@ -15406,7 +15407,7 @@ canvas#vfxCanvas,
 /* Separadores da fila cronológica (AGORA ▸ PRÓXIMOS | R+1) */
 .tl-queue-arrow {
   color: rgba(196, 149, 58, 0.75);
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   padding: 0 1px;
   flex-shrink: 0;
@@ -15556,11 +15557,17 @@ canvas#vfxCanvas,
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  letter-spacing: -0.2px;
 }
 .action-dock-primary-grid {
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1fr 1fr 0.95fr;
-  gap: 5px;
+  grid-template-columns: 0.85fr 1.32fr 0.96fr 1.02fr 1.05fr;
+  gap: 3px;
+}
+.action-dock-primary-grid > .opt-btn {
+  min-width: 0;
+  overflow: hidden;
+  padding-inline: 2px;
 }
 .opt-btn {
   background: linear-gradient(180deg, #2d2218, #1c150e);
@@ -15758,7 +15765,7 @@ canvas#vfxCanvas,
   padding: 6px 10px;
   border-radius: 6px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: 11px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 700;
   cursor: pointer;
 }
@@ -15820,13 +15827,13 @@ canvas#vfxCanvas,
   border-bottom-right-radius: 0;
 }
 .v-adv-toggle-ico {
-  font-size: 12px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   line-height: 1;
   opacity: 0.92;
 }
 .v-adv-toggle-chev {
   margin-left: auto;
-  font-size: 11px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   line-height: 1;
   transition: transform 0.22s ease;
   color: var(--v-gold, #c4953a);
@@ -16043,8 +16050,8 @@ document.write('<script src="../shared/items-db-generated.js?v=' + _vti + '"><\/
         '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(ellipse at center,#261c14 0%,#1a1510 60%,#0d0a08 100%);pointer-events:none">'
         + '<div style="position:relative;width:68px;height:68px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,rgba(196,149,58,.15) 0%,transparent 70%);pointer-events:none"></div><div style="position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(196,149,58,.22);border-top-color:#c4953a;border-bottom-color:rgba(212,170,74,.6);box-shadow:0 0 16px rgba(196,149,58,.2);animation:cityRingCW 7s linear infinite"></div><div style="position:absolute;inset:10px;border-radius:50%;border:1px dashed rgba(220,180,80,.5);border-left-color:#f0c050;border-right-color:#f0c050;animation:cityRingCCW 4.5s linear infinite"></div><div style="position:relative;width:28px;height:28px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(220,180,50,0.18) 0%,rgba(160,120,30,0.3) 40%,rgba(90,60,15,0.45) 100%);box-shadow:0 0 16px rgba(232,196,58,0.5),0 0 30px rgba(232,196,58,0.2),inset 0 0 8px rgba(255,244,160,0.15),inset 0 -5px 8px rgba(0,0,0,0.5),inset 0 3px 6px rgba(255,248,180,0.2),0 0 0 1px rgba(255,244,208,0.15);animation:cityOrbBreathe 3s ease-in-out infinite;flex-shrink:0"><div style="position:absolute;inset:0;border-radius:50%;animation:cityOrbNebulaRot 24s linear infinite"><div style="position:absolute;inset:8%;border-radius:50%;background:radial-gradient(ellipse at 30% 40%,rgba(255,220,60,0.6) 0%,rgba(232,196,58,0.35) 30%,transparent 70%);filter:blur(1.5px)"></div><div style="position:absolute;inset:12%;border-radius:50%;background:radial-gradient(ellipse at 70% 60%,rgba(255,210,50,0.5) 0%,rgba(220,160,30,0.25) 40%,transparent 70%);filter:blur(2px)"></div></div><div style="position:absolute;top:25%;left:25%;width:50%;height:50%;border-radius:50%;background:radial-gradient(circle,rgba(255,248,180,0.95) 0%,rgba(255,235,100,0.5) 40%,transparent 75%);filter:blur(1px);animation:cityOrbCorePulse 3.5s ease-in-out infinite"></div><div style="position:absolute;top:28%;left:28%;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,220,0.7) 0%,transparent 70%);filter:blur(0.8px);animation:cityOrbCoreFlare 6s ease-in-out infinite"></div><div style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,transparent 0%,transparent 45%,rgba(0,0,0,0.25) 65%,rgba(0,0,0,0.45) 100%);z-index:5;pointer-events:none"></div><div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 60%,rgba(255,244,208,0.08) 75%,rgba(255,244,208,0.2) 90%,rgba(255,244,208,0.1) 100%);z-index:6;pointer-events:none"></div><div style="position:absolute;top:6%;left:10%;width:48%;height:34%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,0.65) 0%,rgba(255,255,255,0.2) 45%,transparent 100%);filter:blur(0.5px);transform:rotate(-15deg);z-index:7"></div><div style="position:absolute;top:15%;left:22%;width:2.5px;height:1.5px;border-radius:50%;background:#ffffff;box-shadow:0 0 3px #ffffff;z-index:8"></div></div><div style="position:absolute;left:28%;bottom:8px;width:3px;height:3px;border-radius:50%;background:#f3d17a;box-shadow:0 0 5px #f3d17a;--ex:-10px;animation:cityEmberFloat 3s ease-in-out infinite"></div><div style="position:absolute;left:64%;bottom:6px;width:2.5px;height:2.5px;border-radius:50%;background:#c4953a;box-shadow:0 0 5px #c4953a;--ex:12px;animation:cityEmberFloat 3.8s ease-in-out infinite 1.2s"></div><div style="position:absolute;left:46%;bottom:10px;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff;--ex:4px;animation:cityEmberFloat 2.5s ease-in-out infinite 0.6s"></div></div>'
         + '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
-        + '<div style="font-family:Cinzel,serif;color:#c4953a;font-size:14px;font-weight:700;letter-spacing:3px;text-shadow:0 0 12px rgba(196,149,58,.35);animation:cityTextShimmer 3s ease-in-out infinite">Preparando combate…</div>'
-        + '<div style="font-family:Marcellus,serif;color:rgba(196,149,58,.75);font-size:12px;letter-spacing:1.5px;font-style:italic">Posicionando combatentes…</div>'
+        + '<div style="font-family:Cinzel,serif;color:#c4953a;font-size:max(14px,calc(14px * var(--v-font-scale,1)));font-weight:700;letter-spacing:3px;text-shadow:0 0 12px rgba(196,149,58,.35);animation:cityTextShimmer 3s ease-in-out infinite">Preparando combate…</div>'
+        + '<div style="font-family:Marcellus,serif;color:rgba(196,149,58,.75);font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));letter-spacing:1.5px;font-style:italic">Posicionando combatentes…</div>'
         + '</div></div>';
       ld.style.position = 'fixed'; ld.style.inset = '0'; ld.style.zIndex = '99999';
       ld.style.display = 'flex'; ld.style.alignItems = 'center'; ld.style.justifyContent = 'center';
@@ -16096,8 +16103,8 @@ window.__onIntroTap = function() {
       '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(ellipse at center,#261c14 0%,#1a1510 60%,#0d0a08 100%);pointer-events:none">'
       + '<div style="position:relative;width:68px;height:68px;display:flex;align-items:center;justify-content:center;flex-shrink:0"><div style="position:absolute;inset:-16px;border-radius:50%;background:radial-gradient(circle,rgba(196,149,58,.15) 0%,transparent 70%);pointer-events:none"></div><div style="position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(196,149,58,.22);border-top-color:#c4953a;border-bottom-color:rgba(212,170,74,.6);box-shadow:0 0 16px rgba(196,149,58,.2);animation:cityRingCW 7s linear infinite"></div><div style="position:absolute;inset:10px;border-radius:50%;border:1px dashed rgba(220,180,80,.5);border-left-color:#f0c050;border-right-color:#f0c050;animation:cityRingCCW 4.5s linear infinite"></div><div style="position:relative;width:28px;height:28px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 50%,rgba(220,180,50,0.18) 0%,rgba(160,120,30,0.3) 40%,rgba(90,60,15,0.45) 100%);box-shadow:0 0 16px rgba(232,196,58,0.5),0 0 30px rgba(232,196,58,0.2),inset 0 0 8px rgba(255,244,160,0.15),inset 0 -5px 8px rgba(0,0,0,0.5),inset 0 3px 6px rgba(255,248,180,0.2),0 0 0 1px rgba(255,244,208,0.15);animation:cityOrbBreathe 3s ease-in-out infinite;flex-shrink:0"><div style="position:absolute;inset:0;border-radius:50%;animation:cityOrbNebulaRot 24s linear infinite"><div style="position:absolute;inset:8%;border-radius:50%;background:radial-gradient(ellipse at 30% 40%,rgba(255,220,60,0.6) 0%,rgba(232,196,58,0.35) 30%,transparent 70%);filter:blur(1.5px)"></div><div style="position:absolute;inset:12%;border-radius:50%;background:radial-gradient(ellipse at 70% 60%,rgba(255,210,50,0.5) 0%,rgba(220,160,30,0.25) 40%,transparent 70%);filter:blur(2px)"></div></div><div style="position:absolute;top:25%;left:25%;width:50%;height:50%;border-radius:50%;background:radial-gradient(circle,rgba(255,248,180,0.95) 0%,rgba(255,235,100,0.5) 40%,transparent 75%);filter:blur(1px);animation:cityOrbCorePulse 3.5s ease-in-out infinite"></div><div style="position:absolute;top:28%;left:28%;width:44%;height:44%;border-radius:50%;background:radial-gradient(circle,rgba(255,255,220,0.7) 0%,transparent 70%);filter:blur(0.8px);animation:cityOrbCoreFlare 6s ease-in-out infinite"></div><div style="position:absolute;inset:0;border-radius:50%;background:linear-gradient(135deg,transparent 0%,transparent 45%,rgba(0,0,0,0.25) 65%,rgba(0,0,0,0.45) 100%);z-index:5;pointer-events:none"></div><div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,transparent 60%,rgba(255,244,208,0.08) 75%,rgba(255,244,208,0.2) 90%,rgba(255,244,208,0.1) 100%);z-index:6;pointer-events:none"></div><div style="position:absolute;top:6%;left:10%;width:48%;height:34%;border-radius:50%;background:linear-gradient(180deg,rgba(255,255,255,0.65) 0%,rgba(255,255,255,0.2) 45%,transparent 100%);filter:blur(0.5px);transform:rotate(-15deg);z-index:7"></div><div style="position:absolute;top:15%;left:22%;width:2.5px;height:1.5px;border-radius:50%;background:#ffffff;box-shadow:0 0 3px #ffffff;z-index:8"></div></div><div style="position:absolute;left:28%;bottom:8px;width:3px;height:3px;border-radius:50%;background:#f3d17a;box-shadow:0 0 5px #f3d17a;--ex:-10px;animation:cityEmberFloat 3s ease-in-out infinite"></div><div style="position:absolute;left:64%;bottom:6px;width:2.5px;height:2.5px;border-radius:50%;background:#c4953a;box-shadow:0 0 5px #c4953a;--ex:12px;animation:cityEmberFloat 3.8s ease-in-out infinite 1.2s"></div><div style="position:absolute;left:46%;bottom:10px;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff;--ex:4px;animation:cityEmberFloat 2.5s ease-in-out infinite 0.6s"></div></div>'
       + '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
-      + '<div style="font-family:Cinzel,serif;color:#c4953a;font-size:14px;font-weight:700;letter-spacing:3px;text-shadow:0 0 12px rgba(196,149,58,.35);animation:cityTextShimmer 3s ease-in-out infinite">Preparando combate…</div>'
-      + '<div style="font-family:Marcellus,serif;color:rgba(196,149,58,.75);font-size:12px;letter-spacing:1.5px;font-style:italic">Posicionando combatentes…</div>'
+      + '<div style="font-family:Cinzel,serif;color:#c4953a;font-size:max(14px,calc(14px * var(--v-font-scale,1)));font-weight:700;letter-spacing:3px;text-shadow:0 0 12px rgba(196,149,58,.35);animation:cityTextShimmer 3s ease-in-out infinite">Preparando combate…</div>'
+      + '<div style="font-family:Marcellus,serif;color:rgba(196,149,58,.75);font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));letter-spacing:1.5px;font-style:italic">Posicionando combatentes…</div>'
       + '</div></div>';
     loadingEl.style.display = 'flex';
   }
@@ -24809,8 +24816,8 @@ function describeDeathSavePreview(u, r, postState) {
     }
 
     var trackerHtml = '<div class="death-saves-modal-tracker">' +
-        '<div class="ds-modal-group"><span style="font-size:11px;font-weight:700;color:#68d391;margin-right:2px;">Sucessos:</span>' + sPips + '</div>' +
-        '<div class="ds-modal-group"><span style="font-size:11px;font-weight:700;color:#fc8181;margin-right:2px;">Falhas:</span>' + fPips + '</div>' +
+        '<div class="ds-modal-group"><span style="font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;color:#68d391;margin-right:2px;">Sucessos:</span>' + sPips + '</div>' +
+        '<div class="ds-modal-group"><span style="font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;color:#fc8181;margin-right:2px;">Falhas:</span>' + fPips + '</div>' +
         '</div>';
 
     var isStableNow = (postState && postState.stable != null) ? !!postState.stable : (ns >= 3);
@@ -25213,25 +25220,25 @@ function simLogPushTurnHeader(s, unit) {
 function simClassifyLogLineDnd5e(ln) {
     if (!ln || typeof ln !== 'string') return { cat: 'other', badge: '' };
     if (/CRITA|CRÍTICO|NAT 20/i.test(ln)) {
-        return { cat: 'atk', badge: '<span style="background:rgba(212,175,55,0.22);border:1px solid #ffd700;color:#ffd700;border-radius:3px;padding:1px 5px;font-size:11px;font-weight:700;margin-right:4px;">CRÍTICO</span>' };
+        return { cat: 'atk', badge: '<span style="background:rgba(212,175,55,0.22);border:1px solid #ffd700;color:#ffd700;border-radius:3px;padding:1px 5px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:700;margin-right:4px;">CRÍTICO</span>' };
     }
     if (/AÇÃO LENDÁRIA|RESISTÊNCIA LENDÁRIA/i.test(ln)) {
-        return { cat: 'cond', badge: '<span style="background:rgba(255,165,0,0.22);border:1px solid #ffa500;color:#ffd700;border-radius:3px;padding:1px 5px;font-size:11px;font-weight:700;margin-right:4px;">👑 LENDÁRIO</span>' };
+        return { cat: 'cond', badge: '<span style="background:rgba(255,165,0,0.22);border:1px solid #ffa500;color:#ffd700;border-radius:3px;padding:1px 5px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:700;margin-right:4px;">👑 LENDÁRIO</span>' };
     }
     if (/Sentinela|Resposta|Retaliação|Oportunidade|Reação/i.test(ln)) {
-        return { cat: 'cond', badge: '<span style="background:rgba(52,152,219,0.22);border:1px solid #3498db;color:#85c1e9;border-radius:3px;padding:1px 5px;font-size:11px;font-weight:700;margin-right:4px;">REAÇÃO</span>' };
+        return { cat: 'cond', badge: '<span style="background:rgba(52,152,219,0.22);border:1px solid #3498db;color:#85c1e9;border-radius:3px;padding:1px 5px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:700;margin-right:4px;">REAÇÃO</span>' };
     }
     if (/acerta|ataca|golpeia|dispara|morde|arranha|dano/i.test(ln) && !/cura|recupera/i.test(ln)) {
-        return { cat: 'atk', badge: '<span style="background:rgba(231,76,60,0.18);border:1px solid rgba(231,76,60,0.45);color:#ff8a80;border-radius:3px;padding:1px 5px;font-size:11px;font-weight:700;margin-right:4px;">⚔ ATQ</span>' };
+        return { cat: 'atk', badge: '<span style="background:rgba(231,76,60,0.18);border:1px solid rgba(231,76,60,0.45);color:#ff8a80;border-radius:3px;padding:1px 5px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:700;margin-right:4px;">⚔ ATQ</span>' };
     }
     if (/\berra\b|NAT 1|errou/i.test(ln)) {
-        return { cat: 'atk', badge: '<span style="background:rgba(140,140,140,0.18);border:1px solid rgba(160,160,160,0.4);color:#b0a89e;border-radius:3px;padding:1px 5px;font-size:11px;font-weight:700;margin-right:4px;">✕ ERRO</span>' };
+        return { cat: 'atk', badge: '<span style="background:rgba(140,140,140,0.18);border:1px solid rgba(160,160,160,0.4);color:#b0a89e;border-radius:3px;padding:1px 5px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:700;margin-right:4px;">✕ ERRO</span>' };
     }
     if (/cura|recupera|Poção|Retomar o Fôlego|Cura Pelas Mãos/i.test(ln)) {
-        return { cat: 'heal', badge: '<span style="background:rgba(46,204,113,0.18);border:1px solid rgba(46,204,113,0.45);color:#7cdb7c;border-radius:3px;padding:1px 5px;font-size:11px;font-weight:700;margin-right:4px;">✚ CURA</span>' };
+        return { cat: 'heal', badge: '<span style="background:rgba(46,204,113,0.18);border:1px solid rgba(46,204,113,0.45);color:#7cdb7c;border-radius:3px;padding:1px 5px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:700;margin-right:4px;">✚ CURA</span>' };
     }
     if (/\bTR\b|\bCD\b|Salvaguarda|Concentração|Caído|Amedrontad|Envenenad|Cego|Atordoad|Paralisad|Oculto|Esquivar|Desengajar/i.test(ln)) {
-        return { cat: 'cond', badge: '<span style="background:rgba(162,155,254,0.18);border:1px solid rgba(162,155,254,0.45);color:#c3b8ff;border-radius:3px;padding:1px 5px;font-size:11px;font-weight:700;margin-right:4px;">◈ REGRA</span>' };
+        return { cat: 'cond', badge: '<span style="background:rgba(162,155,254,0.18);border:1px solid rgba(162,155,254,0.45);color:#c3b8ff;border-radius:3px;padding:1px 5px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:700;margin-right:4px;">◈ REGRA</span>' };
     }
     return { cat: 'other', badge: '' };
 }
@@ -25808,27 +25815,27 @@ function showCombatScreenGuide(explicitTopic) {
         ['init', '🎲 Iniciativa']
     ].map(function (p) {
         var act = (p[0] === topic);
-        return '<button type="button" data-cguide-tab="' + p[0] + '" style="padding:4px 9px;border-radius:12px;border:1px solid ' + (act ? '#d4a54a' : 'rgba(196,149,58,0.25)') + ';background:' + (act ? 'radial-gradient(circle, rgba(196,149,58,0.32), rgba(36,24,14,0.9))' : 'rgba(20,15,10,0.75)') + ';color:' + (act ? '#ffd875' : '#bfaea0') + ';font-family:\'Cinzel\',serif;font-size:11px;font-weight:700;cursor:pointer;box-shadow:' + (act ? '0 1px 4px rgba(0,0,0,0.4)' : 'none') + ';">' + p[1] + '</button>';
+        return '<button type="button" data-cguide-tab="' + p[0] + '" style="padding:4px 9px;border-radius:12px;border:1px solid ' + (act ? '#d4a54a' : 'rgba(196,149,58,0.25)') + ';background:' + (act ? 'radial-gradient(circle, rgba(196,149,58,0.32), rgba(36,24,14,0.9))' : 'rgba(20,15,10,0.75)') + ';color:' + (act ? '#ffd875' : '#bfaea0') + ';font-family:\'Cinzel\',serif;font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));font-weight:700;cursor:pointer;box-shadow:' + (act ? '0 1px 4px rgba(0,0,0,0.4)' : 'none') + ';">' + p[1] + '</button>';
     }).join('');
 
     var itemsHtml = cur.items.map(function (it) {
-        return '<div style="background:linear-gradient(135deg, rgba(42, 32, 22, 0.8) 0%, rgba(22, 16, 12, 0.94) 100%);border:1px solid rgba(196, 149, 58, 0.28);border-left:3.5px solid #d4a54a;border-radius:8px;padding:10px 13px;font-size:12.5px;line-height:1.55;color:#dcd0bc;box-shadow:0 3px 10px rgba(0,0,0,0.45);">' + it + '</div>';
+        return '<div style="background:linear-gradient(135deg, rgba(42, 32, 22, 0.8) 0%, rgba(22, 16, 12, 0.94) 100%);border:1px solid rgba(196, 149, 58, 0.28);border-left:3.5px solid #d4a54a;border-radius:8px;padding:10px 13px;font-size:max(12.5px,calc(13px * var(--v-font-scale,1)));line-height:1.55;color:#dcd0bc;box-shadow:0 3px 10px rgba(0,0,0,0.45);">' + it + '</div>';
     }).join('');
 
     ov.innerHTML = ''
         + '<div style="width:100%;max-width:min(calc(100vw - 20px), 430px);max-height:min(92vh, 680px);display:flex;flex-direction:column;background-color:#241a12;background-image:radial-gradient(ellipse at 50% 12%, rgba(68, 50, 32, 0.65) 0%, rgba(20, 15, 10, 0.98) 75%);border:1.5px solid #c4953a;outline:1px solid rgba(196, 149, 58, 0.28);outline-offset:-5px;border-radius:12px;box-shadow:inset 0 0 45px rgba(8, 5, 2, 0.9), 0 0 0 1px rgba(196, 149, 58, 0.25), 0 18px 50px rgba(0, 0, 0, 0.9);overflow:hidden;">'
         +   '<div style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid rgba(196, 149, 58, 0.35);background:linear-gradient(180deg, rgba(196, 149, 58, 0.18) 0%, rgba(28, 20, 14, 0.88) 100%);">'
         +     '<div>'
-        +       '<div style="font-family:\'Cinzel\',serif;font-size:11px;letter-spacing:2px;color:#d4a54a;font-weight:700;">⚜ GUIA DA TELA ATUAL — COMBATE</div>'
-        +       '<div style="font-family:\'Cinzel\',serif;font-size:15.5px;color:#fff2c4;font-weight:800;letter-spacing:1px;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,0.95), 0 0 12px rgba(232,196,90,0.4);">' + cur.title + '</div>'
-        +       '<div style="font-size:12px;color:#bfaea0;font-style:italic;margin-top:2px;">' + cur.sub + '</div>'
+        +       '<div style="font-family:\'Cinzel\',serif;font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));letter-spacing:2px;color:#d4a54a;font-weight:700;">⚜ GUIA DA TELA ATUAL — COMBATE</div>'
+        +       '<div style="font-family:\'Cinzel\',serif;font-size:max(15px,calc(15.5px * var(--v-font-scale,1)));color:#fff2c4;font-weight:800;letter-spacing:1px;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,0.95), 0 0 12px rgba(232,196,90,0.4);">' + cur.title + '</div>'
+        +       '<div style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#bfaea0;font-style:italic;margin-top:2px;">' + cur.sub + '</div>'
         +     '</div>'
         +     '<button type="button" id="cguide-close-x" style="width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(196,149,58,0.6);background:radial-gradient(circle, rgba(45, 32, 20, 0.95), rgba(20, 15, 10, 0.98));color:#e8c45a;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,0.5);">✕</button>'
         +   '</div>'
         +   '<div style="display:flex;flex-wrap:wrap;gap:5px;padding:8px 14px;border-bottom:1px solid rgba(196,149,58,0.2);background:rgba(14,10,7,0.6);">' + pillsHtml + '</div>'
         +   '<div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;flex:1;">' + itemsHtml + '</div>'
         +   '<div style="padding:12px 16px 14px;border-top:1px solid rgba(196,149,58,0.28);background:rgba(16,12,8,0.85);">'
-        +     '<button type="button" id="cguide-close-btn" style="width:100%;padding:10px;border-radius:8px;border:1.5px solid rgba(196,149,58,0.45);background:linear-gradient(180deg,rgba(62,48,34,0.9),rgba(38,28,20,0.95));color:#e4d8c2;font-family:\'Cinzel\',serif;font-size:13px;font-weight:700;letter-spacing:0.8px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);">Entendido</button>'
+        +     '<button type="button" id="cguide-close-btn" style="width:100%;padding:10px;border-radius:8px;border:1.5px solid rgba(196,149,58,0.45);background:linear-gradient(180deg,rgba(62,48,34,0.9),rgba(38,28,20,0.95));color:#e4d8c2;font-family:\'Cinzel\',serif;font-size:max(13px,calc(13px * var(--v-font-scale,1)));font-weight:700;letter-spacing:0.8px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);">Entendido</button>'
         +   '</div>'
         + '</div>';
 
@@ -29693,7 +29700,7 @@ function showObstacleInspectModal(obs, col, row) {
 
     var infoDesc = obs.interactDesc || obs.desc;
     if (infoDesc) {
-        html += '<div style="background:rgba(30,24,18,0.65);border-left:3px solid ' + covColor + ';padding:8px 11px;margin-bottom:12px;font-size:11.5px;color:#e7e5e4;line-height:1.45;">';
+        html += '<div style="background:rgba(30,24,18,0.65);border-left:3px solid ' + covColor + ';padding:8px 11px;margin-bottom:12px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#e7e5e4;line-height:1.5;">';
         html += escHtml(infoDesc);
         html += '</div>';
     }
@@ -29948,9 +29955,9 @@ function showMoveConfirm(tCol, tRow) {
     var destCoordStr = colLetter + (tRow + 1);
 
     var costExtraTag = '';
-    if (hasDifficult && hasClimbCost) costExtraTag = ' <span style="color:#f59e0b;font-size:11px;">(Terreno Difícil + Aclive)</span>';
-    else if (hasDifficult) costExtraTag = ' <span style="color:#f59e0b;font-size:11px;">(Terreno Difícil)</span>';
-    else if (hasClimbCost) costExtraTag = ' <span style="color:#fde68a;font-size:11px;">(Subida de Elevação)</span>';
+    if (hasDifficult && hasClimbCost) costExtraTag = ' <span style="color:#f59e0b;font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));">(Terreno Difícil + Aclive)</span>';
+    else if (hasDifficult) costExtraTag = ' <span style="color:#f59e0b;font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));">(Terreno Difícil)</span>';
+    else if (hasClimbCost) costExtraTag = ' <span style="color:#fde68a;font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));">(Subida de Elevação)</span>';
 
     var html = '';
     html += '<div class="tcc-title">Confirmar Movimento</div>';
@@ -29970,8 +29977,8 @@ function showMoveConfirm(tCol, tRow) {
     html += buildAdvancedViewDrawerHtml('Visualização Avançada (Custo & Regras)', advMoveHtml, { style: 'margin-bottom:10px;' });
 
     if (destBenefits.length > 0) {
-        html += '<div style="background:rgba(22,60,34,0.45);border:1px solid rgba(74,222,128,0.45);border-radius:6px;padding:8px 11px;margin-bottom:12px;font-size:11.5px;color:#d1fae5;line-height:1.45;">';
-        html += '<div style="font-weight:800;color:#4ade80;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;font-size:11px;">✦ Ganho Posicional no Destino</div>';
+        html += '<div style="background:rgba(22,60,34,0.45);border:1px solid rgba(74,222,128,0.45);border-radius:6px;padding:8px 11px;margin-bottom:12px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#d1fae5;line-height:1.45;">';
+        html += '<div style="font-weight:800;color:#4ade80;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));">✦ Ganho Posicional no Destino</div>';
         for (var bi = 0; bi < destBenefits.length; bi++) {
             html += '<div style="margin-top:2px;">' + destBenefits[bi] + '</div>';
         }
@@ -38645,7 +38652,7 @@ function render(s) {
                     '</div>';
 
                 if (pCur && pCur.actionSpent && (typeof _simHasUsableBonusAction === 'function') && !_simHasUsableBonusAction(s, pCur)) {
-                    html += '<div class="sim-actions-spent-banner" style="background:rgba(40,30,20,0.85);border:1px solid rgba(196,149,58,0.4);border-radius:6px;padding:4px 8px;text-align:center;color:#e6dfd5;font-size:11px;">' +
+                    html += '<div class="sim-actions-spent-banner" style="background:rgba(40,30,20,0.85);border:1px solid rgba(196,149,58,0.4);border-radius:6px;padding:4px 8px;text-align:center;color:#e6dfd5;font-size:max(12px,calc(12px * var(--v-font-scale,1)));">' +
                         '◆ <strong>Ação utilizada</strong> · Mova-se no tabuleiro ou clique em <strong>Encerrar</strong>.' +
                         '</div>';
                 }
@@ -39806,7 +39813,7 @@ function showTargetActionMenu(targetIdx, uid) {
     html += '<button type="button" class="tam-act-btn tam-act--attack' + (atkDisabled ? ' is-disabled' : '') + '" data-tam-act="attack">';
     html +=   '<div class="tam-act-ico">⚔</div>';
     html +=   '<div class="tam-act-text">';
-    html +=     '<div class="tam-act-label" style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>Atacar com ' + escHtml(atkWeapon) + '</span><span style="font-size:11px;font-weight:800;color:' + hitCol + ';background:rgba(0,0,0,0.45);border:1px solid ' + hitCol + ';border-radius:4px;padding:1px 6px;">🎯 ' + hitCalc.hitPct + '%</span></div>';
+    html +=     '<div class="tam-act-label" style="display:flex;align-items:center;justify-content:space-between;gap:6px;"><span>Atacar com ' + escHtml(atkWeapon) + '</span><span style="font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));font-weight:800;color:' + hitCol + ';background:rgba(0,0,0,0.45);border:1px solid ' + hitCol + ';border-radius:4px;padding:1px 6px;">🎯 ' + hitCalc.hitPct + '%</span></div>';
     html +=     '<div class="tam-act-desc">Dano estimado ' + dmgRangeTam + extraTagTam + ' · ' + atkReason + '</div>';
     html +=   '</div>';
     html +=   '<div class="tam-act-chev">▸</div>';
@@ -39898,7 +39905,7 @@ function showTargetActionMenu(targetIdx, uid) {
     tamAdvHtml += '<div class="v-adv-row"><span class="v-adv-k">Ataque vs Defesa</span><span class="v-adv-v">' + atkMod + ' vs CA ' + hitCalc.effectiveAc + ' (Crítico: ' + (hitCalc.critPct || 5) + '%)</span></div>';
     tamAdvHtml += '<div class="v-adv-row"><span class="v-adv-k">Fórmula de Dano</span><span class="v-adv-v">' + escHtml(atkDie) + extraTagTam + '</span></div>';
     tamAdvHtml += '<div class="v-adv-row"><span class="v-adv-k">Manobras (Empurrar/Agarrar)</span><span class="v-adv-v">Atletismo (' + strModStr + ') vs Atletismo/Acrobacia do Alvo</span></div>';
-    tamAdvHtml += '<div class="v-adv-row"><span class="v-adv-k">Distância no Tabuleiro</span><span class="v-adv-v">' + distM + ' (' + distHex + (distHex === 1 ? ' hexágono' : ' hexágonos') + ')</span></div>';
+    tamAdvHtml += '<div class="v-adv-row"><span class="v-adv-k">Distância no Tabuleiro</span><span class="v-adv-v">' + distM + ' (' + dist + (dist === 1 ? ' hexágono' : ' hexágonos') + ')</span></div>';
     html += buildAdvancedViewDrawerHtml('Visualização Avançada (Cálculos & CDs)', tamAdvHtml);
 
     html += '</div>'; // .tam-actions-list
@@ -42647,7 +42654,7 @@ function openDndResourceInfoModal(resKind, p) {
     '</div>';
 
     html += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
-        '<span style="font-size:11px;color:var(--v-text-dim,#a09484);font-family:var(--v-font-display,serif);text-transform:uppercase;letter-spacing:1px;">Status no Turno:</span>' +
+        '<span style="font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:var(--v-text-dim,#a09484);font-family:var(--v-font-display,serif);text-transform:uppercase;letter-spacing:1px;">Status no Turno:</span>' +
         '<span class="dnd-res-modal-badge ' + badgeCls + '">' + (isSpent ? '✗ ' : '✓ ') + escHtml(statusText) + '</span>' +
     '</div>';
 
@@ -43409,10 +43416,10 @@ function openCombatLog() {
     var html = '<div class="lp-title">Diário de Combate</div>';
     html += '<div class="lp-sub">Rodada ' + (s.rn || 1) + ' · ' + cntAtk + ' ataques' + (cntCrit ? ' (' + cntCrit + ' crít.)' : '') + ' · ' + cntCond + ' eventos táticos</div>';
     html += '<div style="display:flex;gap:4px;flex-wrap:wrap;justify-content:center;margin:4px 0 4px 0;" data-log-filters>';
-    html += '<button type="button" data-log-filter="all" style="background:rgba(212,175,55,0.25);border:1px solid #d4af37;color:#ffd700;border-radius:4px;padding:3px 8px;font-size:11.5px;font-weight:700;cursor:pointer;">Todos</button>';
-    html += '<button type="button" data-log-filter="atk" style="background:rgba(25,20,16,0.75);border:1px solid rgba(196,149,58,0.35);color:#d4c8b0;border-radius:4px;padding:3px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">⚔ Ataques (' + cntAtk + ')</button>';
-    html += '<button type="button" data-log-filter="heal" style="background:rgba(25,20,16,0.75);border:1px solid rgba(196,149,58,0.35);color:#d4c8b0;border-radius:4px;padding:3px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">✚ Curas (' + cntHeal + ')</button>';
-    html += '<button type="button" data-log-filter="cond" style="background:rgba(25,20,16,0.75);border:1px solid rgba(196,149,58,0.35);color:#d4c8b0;border-radius:4px;padding:3px 8px;font-size:11.5px;font-weight:600;cursor:pointer;">◈ Condições (' + cntCond + ')</button>';
+    html += '<button type="button" data-log-filter="all" style="background:rgba(212,175,55,0.25);border:1px solid #d4af37;color:#ffd700;border-radius:4px;padding:3px 8px;font-size:max(12px,calc(12px * var(--v-font-scale,1)));font-weight:700;cursor:pointer;">Todos</button>';
+    html += '<button type="button" data-log-filter="atk" style="background:rgba(25,20,16,0.75);border:1px solid rgba(196,149,58,0.35);color:#d4c8b0;border-radius:4px;padding:3px 8px;font-size:max(12px,calc(12px * var(--v-font-scale,1)));font-weight:600;cursor:pointer;">⚔ Ataques (' + cntAtk + ')</button>';
+    html += '<button type="button" data-log-filter="heal" style="background:rgba(25,20,16,0.75);border:1px solid rgba(196,149,58,0.35);color:#d4c8b0;border-radius:4px;padding:3px 8px;font-size:max(12px,calc(12px * var(--v-font-scale,1)));font-weight:600;cursor:pointer;">✚ Curas (' + cntHeal + ')</button>';
+    html += '<button type="button" data-log-filter="cond" style="background:rgba(25,20,16,0.75);border:1px solid rgba(196,149,58,0.35);color:#d4c8b0;border-radius:4px;padding:3px 8px;font-size:max(12px,calc(12px * var(--v-font-scale,1)));font-weight:600;cursor:pointer;">◈ Condições (' + cntCond + ')</button>';
     html += '</div>';
     html += '<div class="lp-log-adv-bar">' +
         '<button type="button" class="v-adv-toggle-btn' + (showAdv ? ' is-open' : '') + '" data-log-adv-toggle="1" aria-pressed="' + (showAdv ? 'true' : 'false') + '">' +
@@ -44256,7 +44263,7 @@ function _buildSkillListHtml(skills, filter, resIco, resValue, page, pageSize) {
             tacMetaParts.push('<span style="color:#80deea;font-weight:700;" title="Pode ser conjurada como Ritual ">📜 Ritual</span>');
         }
         var tacLineHtml = tacMetaParts.length
-            ? '<div class="lp-item-dnd-meta" style="font-size: 11px;color:var(--v-text-dim,#b5a692);display:flex;flex-wrap:wrap;gap:6px;margin-top:1px;line-height:1.2;">' + tacMetaParts.join('<span style="opacity:0.45;">·</span>') + '</div>'
+            ? '<div class="lp-item-dnd-meta" style="font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));color:var(--v-text-dim,#b5a692);display:flex;flex-wrap:wrap;gap:6px;margin-top:1px;line-height:1.25;">' + tacMetaParts.join('<span style="opacity:0.45;">·</span>') + '</div>'
             : '';
         html += '<div class="lp-item-wrap" data-cat="' + cat + '">';
         html += '<button type="button" class="lp-item lp-item--' + theme + (canUse ? '' : ' disabled') + '" data-skill="' + i + '"' + (canUse ? '' : ' disabled') + (blockReason ? ' title="' + escHtml(blockReason) + '"' : '') + '>';
@@ -44664,7 +44671,7 @@ function showSkillUseConfirmPopup(skill) {
         /* Resumo Tático Limpo (Camada Primária) + Gaveta de Visualização Avançada */
         var dndBox = document.createElement('div');
         dndBox.className = 'mm-confirm-dnd-box';
-        dndBox.style.cssText = 'background:rgba(12,10,8,0.68);border:1px solid rgba(196,149,58,0.35);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:11px;line-height:1.45;text-align:left;display:flex;flex-direction:column;gap:4px;';
+        dndBox.style.cssText = 'background:rgba(12,10,8,0.68);border:1px solid rgba(196,149,58,0.35);border-radius:8px;padding:7px 10px;margin:6px 0;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));line-height:1.45;text-align:left;display:flex;flex-direction:column;gap:4px;';
         var primaryRows = [];
         var advSkillRows = [];
         if (window._preselectedTargetIdx != null && currentState && currentState.order && currentState.order[window._preselectedTargetIdx]) {
@@ -46375,12 +46382,12 @@ function showTargetConfirm(tgtIdx) {
     /* 2026-06-07: retrato WebP (OpenAI) do alvo no popup de confirmação — antes era
        SVG cru (o "lobo tosco"). _combatPortraitHTML resolve a imagem (fallback SVG). */
     var _tccIconHtml = _combatPortraitHTML(_tccIconId, u, _tccUtype) || escHtml(u.ico || '?');
-    var _tccCrBadge = (u.cr != null) ? ' · <span style="color:#d4af37;font-size:11px;">ND ' + escHtml(String(u.cr)) + '</span>' : '';
+    var _tccCrBadge = (u.cr != null) ? ' · <span style="color:#d4af37;font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));">ND ' + escHtml(String(u.cr)) + '</span>' : '';
     html += '<div class="tcc-preview">';
     html += '<div class="tcc-ico tcc-ico--svg">' + _tccIconHtml + '</div>';
     html += '<div class="tcc-info">';
     html += '<div class="tcc-name">' + escHtml(u.n) + '</div>';
-    html += '<div class="tcc-stats"><span class="tcc-n-ca">CA ' + u.ac + '</span> · <span class="' + hpCls + '">' + u.hp + '/' + u.mhp + ' HP</span>' + _tccCrBadge + '</div>';
+    html += '<div class="tcc-stats"><span class="tcc-n-ca">CA ' + u.ac + '</span> · <span class="' + hpCls + '">' + u.hp + '/' + u.mhp + ' PV</span>' + _tccCrBadge + '</div>';
     html += simFormatTargetConditionPills(u);
     html += '</div></div>';
 
@@ -46399,24 +46406,24 @@ function showTargetConfirm(tgtIdx) {
         : { bonus: 0, label: null };
     var advBadge = '';
     if (advDetails.state === 'cancelled') {
-        advBadge = ' <span class="badge" style="background:#2d3748;color:#e2e8f0;border:1px solid #718096;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:0.5px;" title="Vantagem e Desvantagem ativas se anulam mutuamente">⚖️ VANT & DESV ANULADAS</span>';
+        advBadge = ' <span class="badge" style="background:#2d3748;color:#e2e8f0;border:1px solid #718096;padding:1px 6px;border-radius:3px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:bold;letter-spacing:0.5px;" title="Vantagem e Desvantagem ativas se anulam mutuamente">⚖️ VANT & DESV ANULADAS</span>';
     } else if (isFlanked) {
-        advBadge = ' <span class="badge adv" style="background:#1b4d24;color:#c6f6d5;border:1px solid #2ecc71;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:0.5px;" title="Flanqueamento: Aliado em posição oposta">▲ FLANQUEADO (VANT)</span>';
+        advBadge = ' <span class="badge adv" style="background:#1b4d24;color:#c6f6d5;border:1px solid #2ecc71;padding:1px 6px;border-radius:3px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:bold;letter-spacing:0.5px;" title="Flanqueamento: Aliado em posição oposta">▲ FLANQUEADO (VANT)</span>';
     } else if (advMode === 'advantage') {
         var _advShort = (advDetails.advReasons && advDetails.advReasons[0])
             ? (' (' + advDetails.advReasons[0].replace(/ \(PHB.*\)/, '') + ')')
             : '';
-        advBadge = ' <span class="badge adv" style="background:#1b4d24;color:#c6f6d5;border:1px solid #2ecc71;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:0.5px;" title="' + escHtml((advDetails.advReasons || []).join('; ') || 'Vantagem') + '">▲ VANTAGEM' + escHtml(_advShort) + '</span>';
+        advBadge = ' <span class="badge adv" style="background:#1b4d24;color:#c6f6d5;border:1px solid #2ecc71;padding:1px 6px;border-radius:3px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:bold;letter-spacing:0.5px;" title="' + escHtml((advDetails.advReasons || []).join('; ') || 'Vantagem') + '">▲ VANTAGEM' + escHtml(_advShort) + '</span>';
     } else if (advMode === 'disadvantage') {
         var _disShort = (advDetails.disReasons && advDetails.disReasons[0])
             ? (' (' + advDetails.disReasons[0].replace(/ \(PHB.*\)/, '') + ')')
             : '';
-        advBadge = ' <span class="badge dis" style="background:#4a1515;color:#fecaca;border:1px solid #e74c3c;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:0.5px;" title="' + escHtml((advDetails.disReasons || []).join('; ') || 'Desvantagem') + '">▼ DESVANTAGEM' + escHtml(_disShort) + '</span>';
+        advBadge = ' <span class="badge dis" style="background:#4a1515;color:#fecaca;border:1px solid #e74c3c;padding:1px 6px;border-radius:3px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:bold;letter-spacing:0.5px;" title="' + escHtml((advDetails.disReasons || []).join('; ') || 'Desvantagem') + '">▼ DESVANTAGEM' + escHtml(_disShort) + '</span>';
     }
     if (elevMod.bonus > 0) {
-        advBadge += ' <span class="badge adv" style="background:#1b3a4d;color:#bee3f8;border:1px solid #63b3ed;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:0.5px;" title="Terreno Elevado (+2 no ataque à distância)">⛰️ +' + elevMod.bonus + ' ELEV.</span>';
+        advBadge += ' <span class="badge adv" style="background:#1b3a4d;color:#bee3f8;border:1px solid #63b3ed;padding:1px 6px;border-radius:3px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:bold;letter-spacing:0.5px;" title="Terreno Elevado (+2 no ataque à distância)">⛰️ +' + elevMod.bonus + ' ELEV.</span>';
     } else if (elevMod.bonus < 0) {
-        advBadge += ' <span class="badge dis" style="background:#4a2515;color:#fbd38d;border:1px solid #ed8936;padding:1px 6px;border-radius:3px;font-size:11px;font-weight:bold;letter-spacing:0.5px;" title="Terreno Baixo (-2 no ataque à distância)">▼ ' + elevMod.bonus + ' ELEV.</span>';
+        advBadge += ' <span class="badge dis" style="background:#4a2515;color:#fbd38d;border:1px solid #ed8936;padding:1px 6px;border-radius:3px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:bold;letter-spacing:0.5px;" title="Terreno Baixo (-2 no ataque à distância)">▼ ' + elevMod.bonus + ' ELEV.</span>';
     }
 
     var coverInfo = (typeof simComputeCover === 'function') ? simComputeCover(s, p, u) : { cover: 'none', bonus: 0, blocksLoS: false };
@@ -46460,10 +46467,10 @@ function showTargetConfirm(tgtIdx) {
                 : '';
             html += '<div style="background:linear-gradient(90deg, rgba(234,88,12,0.22), rgba(20,16,12,0.85));border:1px solid rgba(251,146,60,0.6);border-radius:6px;padding:6px 10px;margin-bottom:6px;">'
                 + '<div style="display:flex;justify-content:space-between;align-items:center;">'
-                + '<span style="font-family:Cinzel,serif;font-size:12px;font-weight:800;color:#fdba74;">💥 ' + aoeShapePt.toUpperCase() + ' DE ' + aoeRadiusM + '</span>'
-                + '<span style="font-size:11px;color:#fed7aa;background:rgba(0,0,0,0.4);border:1px solid rgba(251,146,60,0.4);padding:1px 6px;border-radius:4px;">🎯 ' + nEnemies + ' Alvo(s) Hostil(is)</span>'
+                + '<span style="font-family:Cinzel,serif;font-size:max(12.5px,calc(13px * var(--v-font-scale,1)));font-weight:800;color:#fdba74;">💥 ' + aoeShapePt.toUpperCase() + ' DE ' + aoeRadiusM + '</span>'
+                + '<span style="font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));color:#fed7aa;background:rgba(0,0,0,0.4);border:1px solid rgba(251,146,60,0.4);padding:1px 6px;border-radius:4px;">🎯 ' + nEnemies + ' Alvo(s) Hostil(is)</span>'
                 + '</div>'
-                + '<div style="font-size:11px;color:#fdba74;opacity:0.9;margin-top:2px;">Afeta todas as criaturas na área a partir do ponto de mira.</div>'
+                + '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:#fdba74;opacity:0.95;margin-top:2px;">Afeta todas as criaturas na área a partir do ponto de mira.</div>'
                 + ffWarning
                 + '</div>';
             preAdvMathHtml += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Geometria de Área</span><span class="tcc-dmg-val">' + aoeShapePt + ' de ' + aoeRadiusM + ' (' + aoeGeo.radiusHex + ' hexágonos)</span></div>';
@@ -46474,39 +46481,39 @@ function showTargetConfirm(tgtIdx) {
     if (skill && skill.powerWordKill) {
         var _pwkLethal = (u.hp <= 100);
         html += '<div style="background:linear-gradient(90deg, rgba(' + (_pwkLethal ? '46,204,113,0.22' : '231,76,60,0.22') + '), rgba(20,16,12,0.75));border:1px solid ' + (_pwkLethal ? '#2ecc71' : '#e74c3c') + ';border-radius:6px;padding:6px 10px;margin-bottom:6px;">'
-            + '<div style="font-family:Cinzel,serif;font-size:13px;font-weight:800;color:' + (_pwkLethal ? '#7cdb7c' : '#ff8585') + ';">'
+            + '<div style="font-family:Cinzel,serif;font-size:max(13px,calc(13.5px * var(--v-font-scale,1)));font-weight:800;color:' + (_pwkLethal ? '#7cdb7c' : '#ff8585') + ';">'
             + (_pwkLethal ? '☠️ MORTE INSTANTÂNEA (≤ 100 PV)' : '🛡️ ACIMA DO LIMIAR (> 100 PV)') + '</div>'
-            + '<div style="font-size:11.5px;color:#c9b896;">'
+            + '<div style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#c9b896;">'
             + (_pwkLethal ? 'Alvo com ' + u.hp + ' PV morre imediatamente sem resistência.' : 'Alvo tem ' + u.hp + ' PV — a magia não surte efeito acima de 100 PV.')
             + '</div></div>';
     } else if (skill && skill.hpThreshold) {
         var _thrOk = (u.hp <= skill.hpThreshold);
         html += '<div style="background:linear-gradient(90deg, rgba(' + (_thrOk ? '46,204,113,0.22' : '231,76,60,0.22') + '), rgba(20,16,12,0.75));border:1px solid ' + (_thrOk ? '#2ecc71' : '#e74c3c') + ';border-radius:6px;padding:6px 10px;margin-bottom:6px;">'
-            + '<div style="font-family:Cinzel,serif;font-size:13px;font-weight:800;color:' + (_thrOk ? '#7cdb7c' : '#ff8585') + ';">'
+            + '<div style="font-family:Cinzel,serif;font-size:max(13px,calc(13.5px * var(--v-font-scale,1)));font-weight:800;color:' + (_thrOk ? '#7cdb7c' : '#ff8585') + ';">'
             + (_thrOk ? 'LIMIAR ATINGIDO (≤ ' + skill.hpThreshold + ' PV)' : '🛡️ ACIMA DO LIMIAR (> ' + skill.hpThreshold + ' PV)') + '</div>'
-            + '<div style="font-size:11.5px;color:#c9b896;">Alvo está com ' + u.hp + ' PV (limiar da magia: ' + skill.hpThreshold + ' PV).</div></div>';
+            + '<div style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#c9b896;">Alvo está com ' + u.hp + ' PV (limiar da magia: ' + skill.hpThreshold + ' PV).</div></div>';
     } else if (skill && skill.sleepHpPool) {
         html += '<div style="background:linear-gradient(90deg, rgba(129,140,248,0.22), rgba(20,16,12,0.75));border:1px solid rgba(129,140,248,0.55);border-radius:6px;padding:6px 10px;margin-bottom:6px;">'
-            + '<div style="font-family:Cinzel,serif;font-size:13px;font-weight:800;color:#c7d2fe;">💤 SONO ARCANO (Alvo com ' + u.hp + ' PV)</div>'
-            + '<div style="font-size:11.5px;color:#b8a9c9;">Adormece se o poder do feitiço igualar ou superar os PV atuais.</div></div>';
+            + '<div style="font-family:Cinzel,serif;font-size:max(13px,calc(13.5px * var(--v-font-scale,1)));font-weight:800;color:#c7d2fe;">💤 SONO ARCANO (Alvo com ' + u.hp + ' PV)</div>'
+            + '<div style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#b8a9c9;">Adormece se o poder do feitiço igualar ou superar os PV atuais.</div></div>';
         preAdvMathHtml += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Piscina de Dados</span><span class="tcc-dmg-val">' + skill.sleepHpPool.n + 'd' + skill.sleepHpPool.d + ' vs ' + u.hp + ' PV atuais (Sem Salvaguarda)</span></div>';
     } else if (skill && skill.mazeBanish) {
         html += '<div style="background:linear-gradient(90deg, rgba(162,155,254,0.22), rgba(20,16,12,0.75));border:1px solid rgba(162,155,254,0.55);border-radius:6px;padding:6px 10px;margin-bottom:6px;">'
-            + '<div style="font-family:Cinzel,serif;font-size:13px;font-weight:800;color:#d6bcfa;">🌀 BANIMENTO AUTOMÁTICO</div>'
-            + '<div style="font-size:11.5px;color:#b8a9c9;">Alvo banido para um semiplano labiríntico.</div></div>';
+            + '<div style="font-family:Cinzel,serif;font-size:max(13px,calc(13.5px * var(--v-font-scale,1)));font-weight:800;color:#d6bcfa;">🌀 BANIMENTO AUTOMÁTICO</div>'
+            + '<div style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#b8a9c9;">Alvo banido para um semiplano labiríntico.</div></div>';
         preAdvMathHtml += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Regra de Fuga</span><span class="tcc-dmg-val">Sem salvaguarda inicial; exige teste de Inteligência CD 20 para escapar</span></div>';
     } else if (isAutoHitSpell) {
         html += '<div style="background:linear-gradient(90deg, rgba(162,155,254,0.22), rgba(20,16,12,0.75));border:1px solid rgba(162,155,254,0.55);border-radius:6px;padding:6px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;">'
-            + '<div><div style="font-family:Cinzel,serif;font-size:13px;font-weight:800;color:#d6bcfa;">✦ 100% ACERTO AUTOMÁTICO</div>'
-            + '<div style="font-size:11.5px;color:#b8a9c9;">Projéteis teleguiados — atingem o alvo infalivelmente</div></div>'
+            + '<div><div style="font-family:Cinzel,serif;font-size:max(13px,calc(13.5px * var(--v-font-scale,1)));font-weight:800;color:#d6bcfa;">✦ 100% ACERTO AUTOMÁTICO</div>'
+            + '<div style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#b8a9c9;">Projéteis teleguiados — atingem o alvo infalivelmente</div></div>'
             + '</div>';
     } else if (isSaveSpell && typeof simCalcSaveFailChanceDnd5e === 'function') {
         var svProb = simCalcSaveFailChanceDnd5e(s, p, u, skill);
         var svCol = svProb.failPct >= 65 ? '#7cdb7c' : (svProb.failPct >= 40 ? '#ffd54f' : '#ff8585');
         html += '<div style="background:linear-gradient(90deg, rgba(40,32,20,0.85), rgba(20,16,12,0.75));border:1px solid rgba(212,175,55,0.45);border-radius:6px;padding:6px 10px;margin-bottom:6px;">'
             + '<div style="display:flex;justify-content:space-between;align-items:baseline;">'
-            + '<span style="font-family:Cinzel,serif;font-size:13px;font-weight:800;color:' + svCol + ';">🎯 ' + svProb.failPct + '% CHANCE DE SUCESSO</span>'
-            + '<span style="font-size:11.5px;color:#c9b896;">Chance de superar a resistência do alvo</span>'
+            + '<span style="font-family:Cinzel,serif;font-size:max(13px,calc(13.5px * var(--v-font-scale,1)));font-weight:800;color:' + svCol + ';">🎯 ' + svProb.failPct + '% CHANCE DE SUCESSO</span>'
+            + '<span style="font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:#c9b896;">Chance de superar a resistência do alvo</span>'
             + '</div>'
             + '<div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;margin:4px 0;">'
             + '<div style="height:100%;width:' + svProb.failPct + '%;background:' + svCol + ';"></div>'
@@ -46518,8 +46525,8 @@ function showTargetConfirm(tgtIdx) {
         var hitCol = hitProb.pct >= 65 ? '#7cdb7c' : (hitProb.pct >= 40 ? '#ffd54f' : '#ff8585');
         html += '<div style="background:linear-gradient(90deg, rgba(40,32,20,0.85), rgba(20,16,12,0.75));border:1px solid rgba(212,175,55,0.45);border-radius:6px;padding:6px 10px;margin-bottom:6px;">'
             + '<div style="display:flex;justify-content:space-between;align-items:baseline;">'
-            + '<span style="font-family:Cinzel,serif;font-size:13px;font-weight:800;color:' + hitCol + ';">🎯 ' + hitProb.pct + '% CHANCE DE ACERTO</span>'
-            + '<span style="font-size:11.5px;color:#ffd700;">Crítico: ' + hitProb.critPct + '%</span>'
+            + '<span style="font-family:Cinzel,serif;font-size:max(13px,calc(13.5px * var(--v-font-scale,1)));font-weight:800;color:' + hitCol + ';">🎯 ' + hitProb.pct + '% CHANCE DE ACERTO</span>'
+            + '<span style="font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:#ffd700;">Crítico: ' + hitProb.critPct + '%</span>'
             + '</div>'
             + '<div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;margin:4px 0;">'
             + '<div style="height:100%;width:' + hitProb.pct + '%;background:' + hitCol + ';"></div>'
@@ -46534,38 +46541,38 @@ function showTargetConfirm(tgtIdx) {
     var _hasDirectDmg = (!isSaveSpell ? true : (minDmg > 0 || maxDmg > 0)) && (!pr || !pr.noDamage);
     if (_canonRawDt && _hasDirectDmg) {
         if (immunities.some(function (im) { return String(im).toLowerCase().trim() === _canonRawDt; })) {
-            html += '<div style="background:rgba(180,30,30,0.28);border:1px solid #ff6b6b;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:11.5px;color:#fecaca;font-weight:700;text-align:center;">🚫 ALVO IMUNE A ' + escHtml(dmgTypeInfo.pt.toUpperCase()) + ' — Causará 0 de dano</div>';
+            html += '<div style="background:rgba(180,30,30,0.28);border:1px solid #ff6b6b;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#fecaca;font-weight:700;text-align:center;">🚫 ALVO IMUNE A ' + escHtml(dmgTypeInfo.pt.toUpperCase()) + ' — Causará 0 de dano</div>';
         } else if (vulnerabilities.some(function (vl) { return String(vl).toLowerCase().trim() === _canonRawDt; })) {
-            html += '<div style="background:rgba(30,130,60,0.26);border:1px solid #4ade80;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:11.5px;color:#bbf7d0;font-weight:700;text-align:center;">🔥 ALVO VULNERÁVEL A ' + escHtml(dmgTypeInfo.pt.toUpperCase()) + ' — Causará 2× dano</div>';
+            html += '<div style="background:rgba(30,130,60,0.26);border:1px solid #4ade80;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#bbf7d0;font-weight:700;text-align:center;">🔥 ALVO VULNERÁVEL A ' + escHtml(dmgTypeInfo.pt.toUpperCase()) + ' — Causará 2× dano</div>';
         } else if (reductions.some(function (rs) { return String(rs).toLowerCase().trim() === _canonRawDt; }) || (typeof _simRacialResists === 'function' && _simRacialResists(u, _canonRawDt))) {
-            html += '<div style="background:rgba(180,120,20,0.22);border:1px solid #fbbf24;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:11.5px;color:#fde68a;font-weight:700;text-align:center;">🛡️ ALVO RESISTENTE A ' + escHtml(dmgTypeInfo.pt.toUpperCase()) + ' — Causará ½ dano</div>';
+            html += '<div style="background:rgba(180,120,20,0.22);border:1px solid #fbbf24;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#fde68a;font-weight:700;text-align:center;">🛡️ ALVO RESISTENTE A ' + escHtml(dmgTypeInfo.pt.toUpperCase()) + ' — Causará ½ dano</div>';
         }
     }
     var _condCheckObj = (skill && skill.save && skill.save.onFailApply) || (skill && skill.afterAttackEnemyDebuff) || null;
     if (_condCheckObj && typeof simIsImmuneToCondition === 'function' && simIsImmuneToCondition(u, _condCheckObj)) {
-        html += '<div style="background:rgba(180,30,30,0.28);border:1px solid #ff6b6b;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:11.5px;color:#fecaca;font-weight:700;text-align:center;">🚫 IMUNE À CONDIÇÃO (' + escHtml((_condCheckObj.n || 'Controle').toUpperCase()) + ') — Criatura imune ao efeito</div>';
+        html += '<div style="background:rgba(180,30,30,0.28);border:1px solid #ff6b6b;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#fecaca;font-weight:700;text-align:center;">🚫 IMUNE À CONDIÇÃO (' + escHtml((_condCheckObj.n || 'Controle').toUpperCase()) + ') — Criatura imune ao efeito</div>';
     }
     if (skill && skill.requiresTargetTag) {
         var _reqTag = String(skill.requiresTargetTag).toLowerCase();
         var _uTags = [].concat(u.tags || [], u.creatureType ? [u.creatureType] : [], u.type ? [u.type] : []).map(function (t) { return String(t).toLowerCase(); });
         if (_uTags.length > 0 && _uTags.indexOf(_reqTag) === -1) {
-            html += '<div style="background:rgba(180,30,30,0.28);border:1px solid #ff6b6b;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:11.5px;color:#fecaca;font-weight:700;text-align:center;">🚫 TIPO DE CRIATURA INVÁLIDO: Exige alvo ' + escHtml(_reqTag.toUpperCase()) + '</div>';
+            html += '<div style="background:rgba(180,30,30,0.28);border:1px solid #ff6b6b;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#fecaca;font-weight:700;text-align:center;">🚫 TIPO DE CRIATURA INVÁLIDO: Exige alvo ' + escHtml(_reqTag.toUpperCase()) + '</div>';
         }
     }
     if (skill && skill.concentration && (p.concentrationSpell || p.concentrating)) {
         var _prevConc = p.concentrationSpell || (p.concentrating && (p.concentrating.spellName || p.concentrating.n)) || 'magia ativa';
-        html += '<div style="background:rgba(30,90,140,0.24);border:1px solid #38bdf8;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:11.5px;color:#bae6fd;text-align:center;">◈ <strong>Concentração:</strong> Conjurar encerrará <em>' + escHtml(_prevConc) + '</em>.</div>';
+        html += '<div style="background:rgba(30,90,140,0.24);border:1px solid #38bdf8;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#bae6fd;text-align:center;">◈ <strong>Concentração:</strong> Conjurar encerrará <em>' + escHtml(_prevConc) + '</em>.</div>';
     }
     if (isSaveSpell && legRes > 0) {
         var _legRem = Math.max(0, legRes - legResUsed);
         if (_legRem > 0) {
-            html += '<div style="background:rgba(217,119,6,0.22);border:1px solid #f59e0b;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:11.5px;color:#fde68a;font-weight:700;text-align:center;">◈ RESISTÊNCIA LENDÁRIA: ' + _legRem + '/' + legRes + ' restantes — O alvo pode escolher resistir</div>';
+            html += '<div style="background:rgba(217,119,6,0.22);border:1px solid #f59e0b;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#fde68a;font-weight:700;text-align:center;">◈ RESISTÊNCIA LENDÁRIA: ' + _legRem + '/' + legRes + ' restantes — O alvo pode escolher resistir</div>';
         } else {
-            html += '<div style="background:rgba(30,130,60,0.22);border:1px solid #4ade80;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:11.5px;color:#bbf7d0;text-align:center;">👑 Resistências Lendárias Esgotadas (0/' + legRes + ') — O alvo sofrerá o efeito se falhar!</div>';
+            html += '<div style="background:rgba(30,130,60,0.22);border:1px solid #4ade80;border-radius:4px;padding:4px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#bbf7d0;text-align:center;">👑 Resistências Lendárias Esgotadas (0/' + legRes + ') — O alvo sofrerá o efeito se falhar!</div>';
         }
     }
     if (u.reactionSpent || u.reaction_spent) {
-        html += '<div style="background:rgba(59,130,246,0.18);border:1px solid rgba(96,165,250,0.5);border-radius:4px;padding:3px 8px;margin-bottom:5px;font-size:11.5px;color:#bfdbfe;text-align:center;"><strong>Reação Gasta:</strong> Este alvo não pode reagir neste turno.</div>';
+        html += '<div style="background:rgba(59,130,246,0.18);border:1px solid rgba(96,165,250,0.5);border-radius:4px;padding:3px 8px;margin-bottom:5px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#bfdbfe;text-align:center;"><strong>Reação Gasta:</strong> Este alvo não pode reagir neste turno.</div>';
     }
 
     /* Linhas Essenciais Compactas (Sempre Visíveis) */
@@ -46580,7 +46587,7 @@ function showTargetConfirm(tgtIdx) {
         html += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Resistência Exigida</span><span class="tcc-dmg-val"><span class="tcc-n-key">' + saveAb + dexCoverNote + '</span></span></div>';
         preAdvMathHtml += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Classe de Dificuldade</span><span class="tcc-dmg-val">TR ' + saveAb + ' vs CD ' + saveDc + '</span></div>';
         if (minDmg > 0 || maxDmg > 0) {
-            html += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Impacto (' + escHtml(dmgTypeInfo.pt) + ')</span><span class="tcc-dmg-val"><span class="tcc-n-key">' + minDmg + '–' + maxDmg + '</span> <span style="color:' + dmgTypeInfo.col + ';font-size:11.5px;">' + dmgTypeInfo.ico + '</span></span></div>';
+            html += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Impacto (' + escHtml(dmgTypeInfo.pt) + ')</span><span class="tcc-dmg-val"><span class="tcc-n-key">' + minDmg + '–' + maxDmg + '</span> <span style="color:' + dmgTypeInfo.col + ';font-size:max(12px,calc(12px * var(--v-font-scale,1)));">' + dmgTypeInfo.ico + '</span></span></div>';
             preAdvMathHtml += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Fórmula de Dano</span><span class="tcc-dmg-val">' + dmgFormula + ' (' + escHtml(dmgTypeInfo.pt) + ')</span></div>';
         } else if (skill.afterAttackEnemyDebuff || (skill.save && skill.save.onFailApply)) {
             var _effObj = skill.afterAttackEnemyDebuff || skill.save.onFailApply;
@@ -46591,13 +46598,13 @@ function showTargetConfirm(tgtIdx) {
     } else {
         var acDisplay = '<span class="tcc-n-ca">CA ' + effectiveAc + '</span>';
         if (coverInfo.bonus > 0) {
-            acDisplay += ' <span style="font-size:11px;opacity:0.85;">(' + u.ac + ' + ' + coverInfo.bonus + ' ' + (coverInfo.cover === 'half' ? '½ Cobertura' : '¾ Cobertura') + ')</span>';
+            acDisplay += ' <span style="font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));opacity:0.85;">(' + u.ac + ' + ' + coverInfo.bonus + ' ' + (coverInfo.cover === 'half' ? '½ Cobertura' : '¾ Cobertura') + ')</span>';
         }
         var effAtkVal = (p.atk | 0) + (elevMod.bonus | 0);
         if (advBadge) {
             html += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Condição Tática</span><span class="tcc-dmg-val">' + advBadge + '</span></div>';
         }
-        html += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Impacto (' + escHtml(dmgTypeInfo.pt) + ')</span><span class="tcc-dmg-val"><span class="tcc-n-key">' + minDmg + '–' + maxDmg + '</span> <span style="color:' + dmgTypeInfo.col + ';font-size:11.5px;">' + dmgTypeInfo.ico + '</span></span></div>';
+        html += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Impacto (' + escHtml(dmgTypeInfo.pt) + ')</span><span class="tcc-dmg-val"><span class="tcc-n-key">' + minDmg + '–' + maxDmg + '</span> <span style="color:' + dmgTypeInfo.col + ';font-size:max(12px,calc(12px * var(--v-font-scale,1)));">' + dmgTypeInfo.ico + '</span></span></div>';
         preAdvMathHtml += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Fórmula de Ataque</span><span class="tcc-dmg-val">d20 + ' + effAtkVal + ' vs ' + acDisplay + '</span></div>';
         preAdvMathHtml += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Fórmula de Dano</span><span class="tcc-dmg-val">' + dmgFormula + ' (' + minDmg + '–' + maxDmg + ')</span></div>';
     }
@@ -46666,44 +46673,44 @@ function showTargetConfirm(tgtIdx) {
         var blockerSuffix = coverInfo.blockerName ? ' (via ' + escHtml(coverInfo.blockerName) + ')' : '';
         if (isTotalCover) {
             html += '<div class="tcc-dmg-row" style="background:rgba(180,40,30,0.22);border:1px solid rgba(255,100,100,0.45);border-radius:4px;padding:4px 8px;margin-top:4px;">' +
-                '<span style="color:#ff8585;font-size:11px;line-height:1.3;text-align:center;width:100%;">✕ <strong>Cobertura Total' + blockerSuffix + ':</strong> Obstáculo opaco bloqueia inteiramente a linha de visão até o alvo.</span>' +
+                '<span style="color:#ff8585;font-size:max(12px,calc(12px * var(--v-font-scale,1)));line-height:1.4;text-align:center;width:100%;">✕ <strong>Cobertura Total' + blockerSuffix + ':</strong> Obstáculo opaco bloqueia inteiramente a linha de visão até o alvo.</span>' +
                 '</div>';
         } else {
             var covLbl = coverInfo.cover === 'half' ? 'Meia Cobertura (+2 CA / TR Dex)' : 'Três Quartos de Cobertura (+5 CA / TR Dex)';
             var covDesc = coverInfo.cover === 'half' ? 'Criaturas ou obstáculos intermediários protegem o alvo.' : 'Grande barreira física ou fresta protege quase todo o corpo do alvo.';
             drawerHtml += '<div class="tcc-dmg-row" style="background:rgba(40,65,95,0.25);border:1px solid rgba(90,145,210,0.35);border-radius:4px;padding:4px 8px;margin-top:4px;">' +
-                '<span style="color:#a5d8ff;font-size:11px;line-height:1.3;text-align:center;width:100%;">⛨ <strong>' + covLbl + blockerSuffix + ':</strong> ' + covDesc + '</span>' +
+                '<span style="color:#a5d8ff;font-size:max(12px,calc(12px * var(--v-font-scale,1)));line-height:1.4;text-align:center;width:100%;">⛨ <strong>' + covLbl + blockerSuffix + ':</strong> ' + covDesc + '</span>' +
                 '</div>';
         }
     }
 
     if (hasAdjacentSeeingHostile && reachMeta.isRanged && !isSaveSpell) {
         html += '<div class="tcc-dmg-row" style="background:rgba(180,40,40,0.18);border:1px solid rgba(255,100,100,0.35);border-radius:4px;padding:4px 8px;margin-top:4px;">' +
-            '<span style="color:#ff8585;font-size:11px;line-height:1.3;text-align:center;width:100%;">▲ <strong>Desvantagem por Proximidade:</strong> Hostil adjacente impõe Desvantagem em ataques à distância.</span>' +
+            '<span style="color:#ff8585;font-size:max(12px,calc(12px * var(--v-font-scale,1)));line-height:1.4;text-align:center;width:100%;">▲ <strong>Desvantagem por Proximidade:</strong> Hostil adjacente impõe Desvantagem em ataques à distância.</span>' +
             '</div>';
     } else if (hasAdjacentSeeingHostile && reachMeta.isRanged && isSaveSpell) {
         drawerHtml += '<div class="tcc-dmg-row" style="background:rgba(210,160,30,0.15);border:1px solid rgba(230,170,40,0.35);border-radius:4px;padding:4px 8px;margin-top:4px;">' +
-            '<span style="color:#fcd34d;font-size:11px;line-height:1.3;text-align:center;width:100%;">◈ <strong>Mecânica Tática:</strong> Magias de Salvaguarda (TR) não sofrem desvantagem por proximidade.</span>' +
+            '<span style="color:#fcd34d;font-size:max(12px,calc(12px * var(--v-font-scale,1)));line-height:1.4;text-align:center;width:100%;">◈ <strong>Mecânica Tática:</strong> Magias de Salvaguarda (TR) não sofrem desvantagem por proximidade.</span>' +
             '</div>';
     }
 
     if (!inReach) {
         if ((p.movement_left || 0) > 0) {
             html += '<div class="tcc-dmg-row" style="background:rgba(40,120,200,0.18);border:1px solid rgba(80,180,255,0.4);border-radius:4px;padding:6px 8px;margin-top:4px;">' +
-                '<span style="color:#90cdf4;font-size:11.5px;line-height:1.35;text-align:center;width:100%;">🏃 <strong>Alvo além do alcance atual (' + reachMeta.label + '):</strong> Você possui <strong>' + formatHexDistanceMeters(p.movement_left) + '</strong> de deslocamento para avançar e atacar.</span>' +
+                '<span style="color:#90cdf4;font-size:max(12px,calc(12px * var(--v-font-scale,1)));line-height:1.4;text-align:center;width:100%;">🏃 <strong>Alvo além do alcance atual (' + reachMeta.label + '):</strong> Você possui <strong>' + formatHexDistanceMeters(p.movement_left) + '</strong> de deslocamento para avançar e atacar.</span>' +
                 '</div>';
         } else {
             html += '<div class="tcc-dmg-row" style="background:rgba(180,40,30,0.18);border:1px solid rgba(255,100,100,0.35);border-radius:4px;padding:4px 8px;margin-top:4px;">' +
-                '<span style="color:#ff8585;font-size:11px;line-height:1.3;text-align:center;width:100%;">▲ Alvo além do alcance máximo de ' + reachMeta.label + '. Deslocamento esgotado neste turno.</span>' +
+                '<span style="color:#ff8585;font-size:max(12px,calc(12px * var(--v-font-scale,1)));line-height:1.4;text-align:center;width:100%;">▲ Alvo além do alcance máximo de ' + reachMeta.label + '. Deslocamento esgotado neste turno.</span>' +
                 '</div>';
         }
     }
 
     if (advDetails.state === 'cancelled') {
         drawerHtml += '<div class="tcc-dmg-row" style="background:rgba(45,55,72,0.35);border:1px solid rgba(113,128,150,0.5);border-radius:4px;padding:5px 8px;margin-top:4px;display:flex;flex-direction:column;gap:3px;">'
-            + '<div style="font-size:11.5px;color:#e2e8f0;font-weight:700;">◆ Anulação Mútua:</div>'
-            + '<div style="font-size:11px;color:#86efac;">▲ <strong>Vantagem:</strong> ' + escHtml(advDetails.advReasons.join('; ')) + '</div>'
-            + '<div style="font-size:11px;color:#fca5a5;">▼ <strong>Desvantagem:</strong> ' + escHtml(advDetails.disReasons.join('; ')) + '</div>'
+            + '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:#e2e8f0;font-weight:700;">◆ Anulação Mútua:</div>'
+            + '<div style="font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:#86efac;">▲ <strong>Vantagem:</strong> ' + escHtml(advDetails.advReasons.join('; ')) + '</div>'
+            + '<div style="font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:#fca5a5;">▼ <strong>Desvantagem:</strong> ' + escHtml(advDetails.disReasons.join('; ')) + '</div>'
             + '</div>';
     } else if (advDetails.state === 'advantage' && advDetails.advReasons.length > 0) {
         drawerHtml += '<div class="tcc-dmg-row" style="color:#86efac;"><span class="tcc-dmg-lbl">▲ Razão Vantagem</span><span class="tcc-dmg-val">' + escHtml(advDetails.advReasons.join('; ')) + '</span></div>';
@@ -46848,13 +46855,13 @@ function showShoveChoiceModal(targetIdx) {
         titleEl.textContent = 'Empurrar / Derrubar';
 
         var subEl = document.createElement('div');
-        subEl.style.cssText = 'font-size:11px;color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
+        subEl.style.cssText = 'font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
         subEl.textContent = 'Manobra Tática Corpo a Corpo · Alvo: ' + (u.n || 'Inimigo');
 
         var msgEl = document.createElement('div');
         msgEl.className = 'sim-skip-confirm-msg';
         msgEl.style.textAlign = 'left';
-        msgEl.style.fontSize = '12px';
+        msgEl.style.fontSize = 'max(12.5px,calc(13px * var(--v-font-scale,1)))';
         msgEl.style.lineHeight = '1.45';
         var shoveAdvHtml =
             '<div class="v-adv-row"><span class="v-adv-k">Teste Oposto</span><span class="v-adv-v">Força (Atletismo) vs Atletismo/Acrobacia do Alvo</span></div>' +
@@ -46890,14 +46897,14 @@ function showShoveChoiceModal(targetIdx) {
         var pushSubtitleHtml = '';
         if (shDest) {
             if (shDest.isBlocked) {
-                pushSubtitleHtml = '<span style="display:block;font-size:11px;color:#e74c3c;font-weight:normal;margin-top:2px;">✕ Recuo bloqueado por ' + escHtml(shDest.collisionReason || 'obstáculo') + '</span>';
+                pushSubtitleHtml = '<span style="display:block;font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:#e74c3c;font-weight:normal;margin-top:2px;">✕ Recuo bloqueado por ' + escHtml(shDest.collisionReason || 'obstáculo') + '</span>';
             } else if (shDest.surface) {
                 var sType = String(shDest.surface.type || shDest.surface.surface_type || 'superfície').toUpperCase();
-                pushSubtitleHtml = '<span style="display:block;font-size:11px;color:#ffd54f;font-weight:normal;margin-top:2px;">▲ Alvo será projetado em Superfície (' + escHtml(sType) + ')!</span>';
+                pushSubtitleHtml = '<span style="display:block;font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:#ffd54f;font-weight:normal;margin-top:2px;">▲ Alvo será projetado em Superfície (' + escHtml(sType) + ')!</span>';
             } else if (shDest.hazard) {
-                pushSubtitleHtml = '<span style="display:block;font-size:11px;color:#ffd54f;font-weight:normal;margin-top:2px;">▲ Alvo será projetado em ' + escHtml(shDest.hazard.name || 'Terreno Perigoso') + '!</span>';
+                pushSubtitleHtml = '<span style="display:block;font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:#ffd54f;font-weight:normal;margin-top:2px;">▲ Alvo será projetado em ' + escHtml(shDest.hazard.name || 'Terreno Perigoso') + '!</span>';
             } else {
-                pushSubtitleHtml = '<span style="display:block;font-size:11px;color:#80deea;font-weight:normal;margin-top:2px;">⇥ Trajetória livre (recuo de 1 hexágono)</span>';
+                pushSubtitleHtml = '<span style="display:block;font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:#80deea;font-weight:normal;margin-top:2px;">⇥ Trajetória livre (recuo de 1 hexágono)</span>';
             }
         }
         btnPush.innerHTML = '✔ Empurrar 1,5m para Trás' + pushSubtitleHtml;
@@ -46952,13 +46959,13 @@ function showGrappleConfirmModal(targetIdx) {
         titleEl.textContent = 'Agarrar Inimigo';
 
         var subEl = document.createElement('div');
-        subEl.style.cssText = 'font-size:11px;color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
+        subEl.style.cssText = 'font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
         subEl.textContent = 'Manobra Especial de Ataque · Alvo: ' + (u.n || 'Inimigo');
 
         var msgEl = document.createElement('div');
         msgEl.className = 'sim-skip-confirm-msg';
         msgEl.style.textAlign = 'left';
-        msgEl.style.fontSize = '12px';
+        msgEl.style.fontSize = 'max(12.5px,calc(13px * var(--v-font-scale,1)))';
         msgEl.style.lineHeight = '1.45';
         var grappleAdvHtml =
             '<div class="v-adv-row"><span class="v-adv-k">Teste Oposto</span><span class="v-adv-v">Força (Atletismo) vs Atletismo/Acrobacia do Alvo</span></div>' +
@@ -47026,13 +47033,13 @@ function showHelpChoiceModal(targetIdx) {
         titleEl.textContent = 'Ajudar Aliado';
 
         var subEl = document.createElement('div');
-        subEl.style.cssText = 'font-size:11px;color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
+        subEl.style.cssText = 'font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
         subEl.textContent = (isAllyHelpTarget ? 'Apoiar Companheiro · Aliado: ' : 'Distrair Inimigo em Combate · Alvo: ') + (u.n || 'Alvo');
 
         var msgEl = document.createElement('div');
         msgEl.className = 'sim-skip-confirm-msg';
         msgEl.style.textAlign = 'left';
-        msgEl.style.fontSize = '12px';
+        msgEl.style.fontSize = 'max(12.5px,calc(13px * var(--v-font-scale,1)))';
         msgEl.style.lineHeight = '1.45';
         var helpAdvHtml =
             '<div class="v-adv-row"><span class="v-adv-k">Efeito Mecânico</span><span class="v-adv-v">Vantagem (2d20, escolhe o maior) no 1º ataque aliado</span></div>' +
@@ -47102,7 +47109,7 @@ function showHideConfirmModal() {
         titleEl.textContent = 'Esconder-se';
 
         var subEl = document.createElement('div');
-        subEl.style.cssText = 'font-size:11px;color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
+        subEl.style.cssText = 'font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
         subEl.textContent = 'Furtividade e Cobertura no Combate';
 
         var costText = isRogue
@@ -47112,7 +47119,7 @@ function showHideConfirmModal() {
         var msgEl = document.createElement('div');
         msgEl.className = 'sim-skip-confirm-msg';
         msgEl.style.textAlign = 'left';
-        msgEl.style.fontSize = '12px';
+        msgEl.style.fontSize = 'max(12.5px,calc(13px * var(--v-font-scale,1)))';
         msgEl.style.lineHeight = '1.45';
         var hideAdvHtml =
             '<div class="v-adv-row"><span class="v-adv-k">Teste de Perícia</span><span class="v-adv-v">Destreza (Furtividade) vs Percepção Passiva inimiga</span></div>' +
@@ -52094,16 +52101,16 @@ function openUnitDetail(uid) {
             html += '<div class="udc-badge-fow" style="background:linear-gradient(90deg,rgba(48,36,24,0.92),rgba(26,18,12,0.96)); border:1px solid rgba(196,149,58,0.45); border-radius:6px; padding:6px 10px; margin:6px 0 8px; display:flex; align-items:center; gap:8px;">'
                 + '<span style="font-size:14px;">🔒</span>'
                 + '<div style="line-height:1.25;">'
-                + '<div style="font-family:Cinzel,serif; font-size:11.5px; font-weight:700; color:#ffd700;">Criatura Desconhecida • Névoa de Batalha</div>'
-                + '<div style="font-size:11px; color:var(--v-text-dim,#a09484);">Sem registro de vitórias no Bestiário. Avaliação física baseada em percepção visual. Derrote-a para revelar suas estatísticas completas.</div>'
+                + '<div style="font-family:Cinzel,serif; font-size:max(12px,calc(12.5px * var(--v-font-scale,1))); font-weight:700; color:#ffd700;">Criatura Desconhecida • Névoa de Batalha</div>'
+                + '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1))); line-height:1.4; color:var(--v-text-dim,#a09484);">Sem registro de vitórias no Bestiário. Avaliação física baseada em percepção visual. Derrote-a para revelar suas estatísticas completas.</div>'
                 + '</div>'
                 + '</div>';
         } else {
             html += '<div class="udc-badge-known" style="background:linear-gradient(90deg,rgba(26,44,22,0.92),rgba(14,26,12,0.96)); border:1px solid rgba(120,200,80,0.45); border-radius:6px; padding:6px 10px; margin:6px 0 8px; display:flex; align-items:center; gap:8px;">'
                 + '<span style="font-size:14px; color:#86efac;">✦</span>'
                 + '<div style="line-height:1.25;">'
-                + '<div style="font-family:Cinzel,serif; font-size:11.5px; font-weight:700; color:#86efac;">Conhecimento Empírico de Batalha</div>'
-                + '<div style="font-size:11px; color:#a7f3d0;">Espécie catalogada no Bestiário (' + knowInfo.kills + ' ' + (knowInfo.kills === 1 ? 'vitória registrada' : 'vitórias registradas') + '). Estatísticas completas visíveis.</div>'
+                + '<div style="font-family:Cinzel,serif; font-size:max(12px,calc(12.5px * var(--v-font-scale,1))); font-weight:700; color:#86efac;">Conhecimento Empírico de Batalha</div>'
+                + '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1))); line-height:1.4; color:#a7f3d0;">Espécie catalogada no Bestiário (' + knowInfo.kills + ' ' + (knowInfo.kills === 1 ? 'vitória registrada' : 'vitórias registradas') + '). Estatísticas completas visíveis.</div>'
                 + '</div>'
                 + '</div>';
         }
@@ -52134,14 +52141,14 @@ function openUnitDetail(uid) {
         else if (hpPct >= 25) vitalLabel = 'Gravemente Ferido (Ensanguentado)';
         else vitalLabel = 'À Beira da Morte (Crítico)';
 
-        html += '<div class="udc-stat"><span class="udc-stat-lbl">Condição Vital</span><span class="udc-stat-val ' + hpCls + '" style="font-size:11.5px;">' + vitalLabel + '</span></div>';
+        html += '<div class="udc-stat"><span class="udc-stat-lbl">Condição Vital</span><span class="udc-stat-val ' + hpCls + '" style="font-size:max(12px,calc(12px * var(--v-font-scale,1)));">' + vitalLabel + '</span></div>';
         
         var acEstimate;
         if (u.ac >= 18) acEstimate = 'Armadura Pesada (~18+)';
         else if (u.ac >= 15) acEstimate = 'Proteção Média (~15–17)';
         else if (u.ac >= 12) acEstimate = 'Proteção Leve (~12–14)';
         else acEstimate = 'Sem Armadura (~10–11)';
-        html += '<div class="udc-stat"><span class="udc-stat-lbl">Proteção</span><span class="udc-stat-val" style="color:#d4c8b0; font-size:11px;">' + acEstimate + '</span></div>';
+        html += '<div class="udc-stat"><span class="udc-stat-lbl">Proteção</span><span class="udc-stat-val" style="color:#d4c8b0; font-size:max(12px,calc(12px * var(--v-font-scale,1)));">' + acEstimate + '</span></div>';
         html += '<div class="udc-stat"><span class="udc-stat-lbl">Postura</span><span class="udc-stat-val" style="color:#ffb090;">Agressiva</span></div>';
         if (uAtksPerTurn > 1) {
             html += '<div class="udc-stat"><span class="udc-stat-lbl">Ataques/Turno</span><span class="udc-stat-val" style="color:#7cdb7c;">' + uAtksPerTurn + '×</span></div>';
@@ -52163,7 +52170,7 @@ function openUnitDetail(uid) {
         var atkB = getAtkFlatFromStatuses(u);
         var minU = u.die ? Math.max(1, 1 + uDmgMod) : 1;
         var maxU = u.die ? Math.max(1, u.die + uDmgMod) : 4;
-        html += '<div class="udc-stat"><span class="udc-stat-lbl">Dano Estimado</span><span class="udc-stat-val">' + (u.die ? (minU + '–' + maxU) : 'Arma') + (uDmgTypeInfo ? ' <span style="font-size: 11px;color:' + uDmgTypeInfo.col + ';">(' + escHtml(uDmgTypeInfo.pt) + ')</span>' : '') + '</span></div>';
+        html += '<div class="udc-stat"><span class="udc-stat-lbl">Dano Estimado</span><span class="udc-stat-val">' + (u.die ? (minU + '–' + maxU) : 'Arma') + (uDmgTypeInfo ? ' <span style="font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));color:' + uDmgTypeInfo.col + ';">(' + escHtml(uDmgTypeInfo.pt) + ')</span>' : '') + '</span></div>';
         if (uAtksPerTurn > 1) {
             html += '<div class="udc-stat"><span class="udc-stat-lbl">Ataques/Turno</span><span class="udc-stat-val" style="color:#7cdb7c;">' + uAtksPerTurn + '×</span></div>';
         }
@@ -52203,11 +52210,11 @@ function openUnitDetail(uid) {
     /* Bestiário & Lore */
     if (u.t === 'e' && !isKnown) {
         html += '<div class="udc-section"><div class="udc-section-title">Bestiário & Lore</div>';
-        html += '<div style="font-size:11px; color:#d8cbb3; font-style:italic; line-height:1.45; background:rgba(20,16,12,0.55); border-left:2px solid rgba(196,149,58,0.5); padding:6px 9px; border-radius:0 4px 4px 0;">Você ainda não possui anotações empíricas sobre os hábitos e pontos fracos desta criatura. Derrote-a para catalogar seu registro completo no Bestiário.</div>';
+        html += '<div style="font-size:max(12.5px,calc(13px * var(--v-font-scale,1))); color:#d8cbb3; font-style:italic; line-height:1.5; background:rgba(20,16,12,0.55); border-left:2px solid rgba(196,149,58,0.5); padding:6px 9px; border-radius:0 4px 4px 0;">Você ainda não possui anotações empíricas sobre os hábitos e pontos fracos desta criatura. Derrote-a para catalogar seu registro completo no Bestiário.</div>';
         html += '</div>';
     } else if (u.desc) {
         html += '<div class="udc-section"><div class="udc-section-title">Bestiário & Lore</div>';
-        html += '<div style="font-size:11px; color:#d8cbb3; font-style:italic; line-height:1.4; background:rgba(20,16,12,0.55); border-left:2px solid #d4af37; padding:5px 8px; border-radius:0 4px 4px 0;">' + escHtml(simCleanDiegeticText(u.desc)) + '</div>';
+        html += '<div style="font-size:max(12.5px,calc(13px * var(--v-font-scale,1))); color:#d8cbb3; font-style:italic; line-height:1.5; background:rgba(20,16,12,0.55); border-left:2px solid #d4af37; padding:5px 8px; border-radius:0 4px 4px 0;">' + escHtml(simCleanDiegeticText(u.desc)) + '</div>';
         html += '</div>';
     }
 
@@ -52232,7 +52239,7 @@ function openUnitDetail(uid) {
         udcTechDrawerHtml += '<div style="display:flex; align-items:center; gap:5px; background:rgba(15,12,8,.55); border:1px solid var(--v-border,#4a3828); border-radius:6px; padding:4px 6px;">'
             + '<img src="' + _attrBase + sObj.png + '" alt="" style="width:22px; height:22px; object-fit:contain; flex-shrink:0;" onerror="this.style.display=\'none\';" />'
             + '<div style="flex:1; min-width:0; line-height:1.1;">'
-            + '<div style="font-size: 11px; color:var(--v-text-dim,#a09484);">' + sObj.lb + '</div>';
+            + '<div style="font-size:max(11px,calc(11.5px * var(--v-font-scale,1))); color:var(--v-text-dim,#a09484);">' + sObj.lb + '</div>';
 
         if (u.t === 'e' && !isKnown) {
             var qualVal = '? (Oculto)';
@@ -52247,12 +52254,12 @@ function openUnitDetail(uid) {
                 qualVal = sObj.v >= 16 ? 'Muito Robusto' : (sObj.v >= 14 ? 'Robusto' : (sObj.v <= 8 ? 'Frágil' : 'Padrão'));
                 qualCol = sObj.v >= 14 ? '#ffd700' : '#d4c8b0';
             }
-            udcTechDrawerHtml += '<div style="font-family:Cinzel,serif; font-size:11px; font-weight:700; color:' + qualCol + ';">' + qualVal + '</div>';
+            udcTechDrawerHtml += '<div style="font-family:Cinzel,serif; font-size:max(11.5px,calc(12px * var(--v-font-scale,1))); font-weight:700; color:' + qualCol + ';">' + qualVal + '</div>';
         } else {
             var sMod = Math.floor((sObj.v - 10) / 2);
             var sModStr = (sMod >= 0 ? '+' : '') + sMod;
             var sModCol = sMod > 0 ? '#7cdb7c' : (sMod < 0 ? '#e07c7c' : '#a09484');
-            udcTechDrawerHtml += '<div style="font-family:Cinzel,serif; font-size:13px; font-weight:700; color:#ffd700;">' + sObj.v + ' <span style="font-size: 11px; color:' + sModCol + '; font-weight:600;">' + sModStr + '</span></div>';
+            udcTechDrawerHtml += '<div style="font-family:Cinzel,serif; font-size:max(13px,calc(13.5px * var(--v-font-scale,1))); font-weight:700; color:#ffd700;">' + sObj.v + ' <span style="font-size:max(11.5px,calc(12px * var(--v-font-scale,1))); color:' + sModCol + '; font-weight:600;">' + sModStr + '</span></div>';
         }
 
         udcTechDrawerHtml += '</div></div>';
@@ -52262,7 +52269,7 @@ function openUnitDetail(uid) {
     /* Salvaguardas */
     if (u.t === 'e' && !isKnown) {
         udcTechDrawerHtml += '<div class="udc-section-title">Salvaguardas</div>';
-        udcTechDrawerHtml += '<div style="font-size:11px; color:#c4b49c; font-style:italic; padding:6px 8px; margin-bottom:6px; background:rgba(20,14,10,0.5); border:1px solid rgba(196,149,58,0.2); border-radius:4px; line-height:1.4;">'
+        udcTechDrawerHtml += '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1))); color:#c4b49c; font-style:italic; padding:6px 8px; margin-bottom:6px; background:rgba(20,14,10,0.5); border:1px solid rgba(196,149,58,0.2); border-radius:4px; line-height:1.45;">'
             + 'Salvaguardas e bônus permanecem ocultos sob névoa de guerra até serem testados durante o combate ou catalogados após a vitória.'
             + '</div>';
     } else {
@@ -52275,8 +52282,8 @@ function openUnitDetail(uid) {
             var baseSaveMod = Math.floor((sObj2.v - 10) / 2);
             var totalSave = isSaveProf ? (baseSaveMod + profBonus) : baseSaveMod;
             var saveStr = (totalSave >= 0 ? '+' : '') + totalSave;
-            udcTechDrawerHtml += '<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(20,16,12,0.6); border:1px solid ' + (isSaveProf ? 'rgba(196,149,58,0.5)' : 'rgba(74,56,40,0.4)') + '; border-radius:4px; padding:2px 6px; font-size:11px;">'
-                + '<span style="color:' + (isSaveProf ? '#ffd700' : 'rgba(160,148,132,0.5)') + '; font-size: 11px; margin-right:3px;">' + (isSaveProf ? '●' : '○') + '</span>'
+            udcTechDrawerHtml += '<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(20,16,12,0.6); border:1px solid ' + (isSaveProf ? 'rgba(196,149,58,0.5)' : 'rgba(74,56,40,0.4)') + '; border-radius:4px; padding:2px 6px; font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));">'
+                + '<span style="color:' + (isSaveProf ? '#ffd700' : 'rgba(160,148,132,0.5)') + '; font-size:max(11px,calc(11.5px * var(--v-font-scale,1))); margin-right:3px;">' + (isSaveProf ? '●' : '○') + '</span>'
                 + '<span style="color:var(--v-text-dim,#a09484); font-weight:700;">' + sObj2.lb + '</span>'
                 + '<span style="color:' + (isSaveProf ? '#ffd700' : '#d4c8b0') + '; font-weight:700;">' + saveStr + '</span>'
                 + '</div>';
@@ -52287,7 +52294,7 @@ function openUnitDetail(uid) {
     /* Defesas, Resistências e Imunidades */
     if (u.t === 'e' && !isKnown) {
         udcTechDrawerHtml += '<div class="udc-section-title">Propriedades & Defesas</div>';
-        udcTechDrawerHtml += '<div style="font-size:11px; color:#c4b49c; font-style:italic; padding:6px 8px; background:rgba(20,14,10,0.5); border:1px solid rgba(196,149,58,0.2); border-radius:4px; line-height:1.4;">'
+        udcTechDrawerHtml += '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1))); color:#c4b49c; font-style:italic; padding:6px 8px; background:rgba(20,14,10,0.5); border:1px solid rgba(196,149,58,0.2); border-radius:4px; line-height:1.45;">'
             + 'Vulnerabilidades e resistências serão reveladas conforme forem testadas com seus ataques ou após registrar a vitória.'
             + '</div>';
     } else {
@@ -52303,7 +52310,7 @@ function openUnitDetail(uid) {
         var hasCondImm = (u.condition_immunities && u.condition_immunities.length);
         if (hasRes || hasVuln || hasImm || hasCondImm) {
             udcTechDrawerHtml += '<div class="udc-section-title">Propriedades & Defesas</div>';
-            udcTechDrawerHtml += '<div style="display:flex; flex-direction:column; gap:3px; font-size:11px; line-height:1.3;">';
+            udcTechDrawerHtml += '<div style="display:flex; flex-direction:column; gap:3px; font-size:max(12px,calc(12.5px * var(--v-font-scale,1))); line-height:1.45;">';
             if (hasVuln) udcTechDrawerHtml += '<div style="color:#ff8a4a;"><b>▲ Vulnerável (2× dano):</b> ' + escHtml(_udcFmtDmgList(u.vulnerabilities)) + '</div>';
             if (hasRes) udcTechDrawerHtml += '<div style="color:#ffd700;"><b>⛨ Resistências (½ dano):</b> ' + escHtml(_udcFmtDmgList(u.resistances)) + '</div>';
             if (hasImm) udcTechDrawerHtml += '<div style="color:#7cdb7c;"><b>✦ Imunidades a Dano (0 dano):</b> ' + escHtml(_udcFmtDmgList(u.immunities)) + '</div>';
@@ -52320,9 +52327,9 @@ function openUnitDetail(uid) {
         for (var ti = 0; ti < uTraits.length; ti++) {
             var trObj = uTraits[ti];
             if (!trObj || !trObj.n) continue;
-            html += '<div style="background:rgba(22,18,14,0.72); border:1px solid rgba(196,149,58,0.38); border-radius:5px; padding:4px 8px; font-size:11px; line-height:1.35;">'
+            html += '<div style="background:rgba(22,18,14,0.72); border:1px solid rgba(196,149,58,0.38); border-radius:5px; padding:4px 8px; font-size:max(12px,calc(12.5px * var(--v-font-scale,1))); line-height:1.45;">'
                 + '<div style="color:#ffd700; font-weight:700;">' + escHtml(trObj.ico || '✦') + ' ' + escHtml(simCleanDiegeticText(trObj.n)) + '</div>'
-                + (trObj.desc ? '<div style="color:#d4c8b0; font-size: 11px; margin-top:1px;">' + escHtml(simCleanDiegeticText(trObj.desc)) + '</div>' : '')
+                + (trObj.desc ? '<div style="color:#d4c8b0; font-size:max(12px,calc(12px * var(--v-font-scale,1))); margin-top:2px;">' + escHtml(simCleanDiegeticText(trObj.desc)) + '</div>' : '')
                 + '</div>';
         }
         html += '</div></details>';
@@ -52363,14 +52370,14 @@ function openUnitDetail(uid) {
         var it = u.it;
         var itIcon = (it.tp === 'skill') ? '✦' : (it.isRanged ? '⌖' : (it.tp === 'stun' ? '◈' : '▲'));
         html += '<div class="udc-section udc-section-intent"><div class="udc-section-title">Intenção Tática</div>';
-        html += '<div style="background:rgba(231,76,60,0.14); border:1px solid rgba(231,76,60,0.55); border-radius:6px; padding:6px 10px; font-size:11px; line-height:1.4;">';
+        html += '<div style="background:rgba(231,76,60,0.14); border:1px solid rgba(231,76,60,0.55); border-radius:6px; padding:6px 10px; font-size:max(12px,calc(12.5px * var(--v-font-scale,1))); line-height:1.45;">';
         if (it.tp === 'stun') {
             html += '<div style="color:#e07c7c; font-weight:700;">◈ ' + escHtml(it.lb || 'Incapacitado') + '</div>';
-            html += '<div style="color:var(--v-text-dim,#a09484); font-size:11px;">Esta criatura está impedida de agir ou reagir neste turno.</div>';
+            html += '<div style="color:var(--v-text-dim,#a09484); font-size:max(12px,calc(12px * var(--v-font-scale,1)));">Esta criatura está impedida de agir ou reagir neste turno.</div>';
         } else {
             var tgtText = it.targetName ? escHtml(it.targetName) : 'Alvo Próximo';
-            html += '<div style="color:#ffd54f; font-weight:700;">' + itIcon + ' ' + escHtml(it.lb || 'Atacar') + (isKnown ? (' <span style="color:#ff6b6b; font-size:11px;">(~' + (it.dmg || 1) + ' dano projetado)</span>') : '') + '</div>';
-            html += '<div style="color:var(--v-text-dim,#a09484); font-size:11px;">Alvo Previsto: <strong style="color:#fff;">' + tgtText + '</strong></div>';
+            html += '<div style="color:#ffd54f; font-weight:700;">' + itIcon + ' ' + escHtml(it.lb || 'Atacar') + (isKnown ? (' <span style="color:#ff6b6b; font-size:max(11.5px,calc(12px * var(--v-font-scale,1)));">(~' + (it.dmg || 1) + ' dano projetado)</span>') : '') + '</div>';
+            html += '<div style="color:var(--v-text-dim,#a09484); font-size:max(12px,calc(12px * var(--v-font-scale,1)));">Alvo Previsto: <strong style="color:#fff;">' + tgtText + '</strong></div>';
         }
         html += '</div></div>';
     }
@@ -52390,12 +52397,12 @@ function openUnitDetail(uid) {
     if ((!u.alive || (u.hp != null && u.hp <= 0) || u.dying) && (u.t === 'p' || u.t === 'a')) {
         var dsSucc = (u.death_saves && u.death_saves.successes) || 0;
         var dsFail = (u.death_saves && u.death_saves.failures) || 0;
-        html += '<div style="margin-top:6px; background:rgba(20,16,12,0.65); border:1px solid rgba(224,124,124,0.45); border-radius:6px; padding:6px 8px; font-size:11px;">';
+        html += '<div style="margin-top:6px; background:rgba(20,16,12,0.65); border:1px solid rgba(224,124,124,0.45); border-radius:6px; padding:6px 8px; font-size:max(12px,calc(12px * var(--v-font-scale,1)));">';
         html += '<div style="display:flex; justify-content:space-between; align-items:center;">';
         html += '<span style="font-weight:700; color:#ffd700;">Salvaguardas de Morte</span>';
         html += '<span><span style="color:#7cdb7c;">' + dsSucc + '/3 ✔</span> <span style="color:#666;margin:0 3px;">|</span> <span style="color:#e07c7c;">' + dsFail + '/3 ✖</span></span>';
         html += '</div>';
-        html += '<div style="color:var(--v-text-dim,#a09484); font-size: 11px; margin-top:2px;">3 sucessos estabilizam; 3 falhas causam óbito. 1 natural = 2 falhas; 20 natural recupera 1 PV.</div>';
+        html += '<div style="color:var(--v-text-dim,#a09484); font-size:max(11.5px,calc(12px * var(--v-font-scale,1))); margin-top:3px; line-height:1.4;">3 sucessos estabilizam; 3 falhas causam óbito. 1 natural = 2 falhas; 20 natural recupera 1 PV.</div>';
         html += '</div>';
     }
 
@@ -52557,7 +52564,7 @@ function openUnitDetail(uid) {
         });
         html += '</div>';
     } else {
-        html += '<div class="udc-empty" style="padding:6px 0 2px;font-size:11px;color:var(--v-text-dim,#a09484);">— sem condições ou efeitos ativos —</div>';
+        html += '<div class="udc-empty" style="padding:6px 0 2px;font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:var(--v-text-dim,#a09484);">— sem condições ou efeitos ativos —</div>';
     }
     html += '</details>';
     html += buildAdvancedViewDrawerHtml('Visualização Avançada (Atributos, Salvaguardas & Defesas)', udcTechDrawerHtml);
@@ -52868,7 +52875,7 @@ function showInitiativeOrderPopup() {
             /* Fallback pro emoji legado se helper indisponível */
             parts.push('<span class="iop-ico">' + (c.ico || '') + '</span>');
         }
-        var surprisedBadge = c.surprised ? ' <span class="dmg-pill dmg-pill--surprised" style="font-size: 11px;padding:1px 5px;vertical-align:middle;margin-left:4px;">Surpreso</span>' : '';
+        var surprisedBadge = c.surprised ? ' <span class="dmg-pill dmg-pill--surprised" style="font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));padding:1px 5px;vertical-align:middle;margin-left:4px;">Surpreso</span>' : '';
         parts.push('<span class="iop-name">' + escHtml(c.n) + surprisedBadge + '</span>');
         parts.push('<span class="iop-roll">' + c.init + '</span>');
         parts.push('</div>');
@@ -53686,16 +53693,16 @@ async function playTurn(aIdx, tIdx, opts) {
     /* Badges táticos visuais para o card de resultado da rolagem de d20 */
     var _tacticalDiceBadgesHtml = '';
     if (typeof _atkFlanked !== 'undefined' && _atkFlanked) {
-        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:rgba(46,204,113,0.18);border:1px solid rgba(46,204,113,0.55);color:#a8f0c6;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">⚔️ Flanqueamento (Vantagem)</span>';
+        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:rgba(46,204,113,0.18);border:1px solid rgba(46,204,113,0.55);color:#a8f0c6;font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">⚔️ Flanqueamento (Vantagem)</span>';
     }
     if (typeof _atkElev !== 'undefined' && _atkElev && _atkElev.bonus !== 0) {
         var _elCol = _atkElev.bonus > 0 ? '#90cdf4' : '#fbd38d';
         var _elBg = _atkElev.bonus > 0 ? 'rgba(66,153,225,0.18)' : 'rgba(237,137,54,0.18)';
         var _elBd = _atkElev.bonus > 0 ? 'rgba(99,179,237,0.55)' : 'rgba(237,137,54,0.55)';
-        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:' + _elBg + ';border:1px solid ' + _elBd + ';color:' + _elCol + ';font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">' + (_atkElev.bonus > 0 ? '⛰️ Terreno Elevado (+2 Atq)' : '▼ Terreno Baixo (-2 Atq)') + '</span>';
+        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:' + _elBg + ';border:1px solid ' + _elBd + ';color:' + _elCol + ';font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">' + (_atkElev.bonus > 0 ? '⛰️ Terreno Elevado (+2 Atq)' : '▼ Terreno Baixo (-2 Atq)') + '</span>';
     }
     if (typeof _atkCover !== 'undefined' && _atkCover && _atkCover.bonus > 0) {
-        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:rgba(74,144,226,0.18);border:1px solid rgba(116,185,255,0.55);color:#a5d8ff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">⛨ ' + (_atkCover.cover === 'half' ? 'Meia Cobertura (+2 CA)' : '¾ Cobertura (+5 CA)') + '</span>';
+        _tacticalDiceBadgesHtml += '<span style="display:inline-block;background:rgba(74,144,226,0.18);border:1px solid rgba(116,185,255,0.55);color:#a5d8ff;font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;padding:1px 6px;border-radius:4px;margin:2px 3px 0 0;">⛨ ' + (_atkCover.cover === 'half' ? 'Meia Cobertura (+2 CA)' : '¾ Cobertura (+5 CA)') + '</span>';
     }
     if (_tacticalDiceBadgesHtml) {
         _tacticalDiceBadgesHtml = '<div style="margin-top:4px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px;">' + _tacticalDiceBadgesHtml + '</div>';
@@ -53718,7 +53725,7 @@ async function playTurn(aIdx, tIdx, opts) {
             }
         } else if (atkSkill && atkSkill.save) {
             var _svCoverBadge = (typeof _svCover !== 'undefined' && _svCover && _svCover.bonus > 0)
-                ? '<div style="margin-top:4px;"><span style="display:inline-block;background:rgba(74,144,226,0.18);border:1px solid rgba(116,185,255,0.55);color:#a5d8ff;font-size:11px;font-weight:700;padding:1px 6px;border-radius:4px;">⛨ +' + _svCover.bonus + ' Cobertura no TR de Destreza</span></div>'
+                ? '<div style="margin-top:4px;"><span style="display:inline-block;background:rgba(74,144,226,0.18);border:1px solid rgba(116,185,255,0.55);color:#a5d8ff;font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;padding:1px 6px;border-radius:4px;">⛨ +' + _svCover.bonus + ' Cobertura no TR de Destreza</span></div>'
                 : '';
             var _svAblName = _saveAbl ? _saveAbl.toUpperCase() : 'TR';
             var _svTacticalPills = [];
@@ -58968,8 +58975,8 @@ async function __combatAnimateOneEvent(ev) {
                             var fPipsF = '';
                             for (var pj = 1; pj <= 3; pj++) fPipsF += '<span class="ds-modal-pip ds-modal-pip--fail' + (pj <= nfF ? ' active' : '') + '"></span>';
                             var trackerHtmlF = '<div class="death-saves-modal-tracker">' +
-                                '<div class="ds-modal-group"><span style="font-size:11px;font-weight:700;color:#68d391;margin-right:2px;">Sucessos:</span>' + sPipsF + '</div>' +
-                                '<div class="ds-modal-group"><span style="font-size:11px;font-weight:700;color:#fc8181;margin-right:2px;">Falhas:</span>' + fPipsF + '</div>' +
+                                '<div class="ds-modal-group"><span style="font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;color:#68d391;margin-right:2px;">Sucessos:</span>' + sPipsF + '</div>' +
+                                '<div class="ds-modal-group"><span style="font-size:max(11.5px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;color:#fc8181;margin-right:2px;">Falhas:</span>' + fPipsF + '</div>' +
                                 '</div>';
                             return {
                                 title: isNat20 ? 'NATURAL 20' : (isNat1 ? 'NATURAL 1' : (isSuccess ? 'Sucesso no teste de morte' : 'Falha no teste de morte')),

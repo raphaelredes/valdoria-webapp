@@ -92,7 +92,7 @@
     content: '◆';
     display: block;
     text-align: center;
-    font-size: 11px;
+    font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
     color: var(--v-gold-30, rgba(196, 149, 58, 0.3));
     letter-spacing: 8px;
     margin-top: var(--v-space-md, 8px);

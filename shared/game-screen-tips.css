@@ -15,9 +15,15 @@
   position: fixed;
   left: 0;
   top: 135px;
-  z-index: 9999;
+  z-index: 450;
   pointer-events: auto;
   max-width: 90%;
+  transition: opacity 0.15s ease;
+}
+
+body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-overlay, .combat-msg-overlay, .v-popup-overlay, #city-subscreen-popup.active, #directional-road-modal, dialog[open]) .vld-screen-tip-anchor {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .vld-tip-pill {
@@ -93,7 +99,7 @@
 }
 
 .vld-tip-badge {
-  font-size: 11px;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #c9a050;
   text-transform: uppercase;
@@ -105,7 +111,7 @@
 
 .vld-tip-headline {
   font-family: 'Cinzel', serif, system-ui;
-  font-size: 12.5px;
+  font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #ffffff;
   line-height: 1.2;
@@ -115,7 +121,7 @@
 }
 
 .vld-tip-cta-pill {
-  font-size: 11px;
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #1a1306;
   background: #f3d489;
@@ -225,7 +231,7 @@
   text-overflow: ellipsis;
 }
 .vld-tip-modal-sub {
-  font-size: 11px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   color: #a69e92;
   white-space: nowrap;
   overflow: hidden;
@@ -265,15 +271,15 @@
   padding: 9px 12px;
 }
 .vld-tip-card-title {
-  font-size: 12px;
+  font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: #f3d489;
   margin-bottom: 3px;
 }
 .vld-tip-card-desc {
-  font-size: 11.5px;
+  font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
   color: #e8e4dc;
-  line-height: 1.45;
+  line-height: 1.5;
 }
 .vld-tip-card-desc strong {
   color: #c9a050;
@@ -291,7 +297,7 @@
   border: 1px solid #f3d489;
   color: #1a1306;
   font-family: 'Cinzel', serif, system-ui;
-  font-size: 12.5px;
+  font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.5px;
   padding: 9px 0;

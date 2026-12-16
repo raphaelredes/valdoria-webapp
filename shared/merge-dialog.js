@@ -167,7 +167,7 @@
             bold.style.cssText = 'color:#ffd700;display:block;margin-bottom:2px;font-size:13.5px';
             bold.textContent = opt.label || '';
             var span = document.createElement('span');
-            span.style.cssText = 'opacity:.85;font-size:12.5px;line-height:1.45;color:var(--v-text-dim,#a09484);display:block';
+            span.style.cssText = 'opacity:.85;font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));line-height:1.45;color:var(--v-text-dim,#a09484);display:block';
             span.textContent = opt.result || '';
             btn.appendChild(bold);
             btn.appendChild(span);

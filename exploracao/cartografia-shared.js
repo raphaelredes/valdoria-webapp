@@ -163486,7 +163486,7 @@
 
 
 
-      + '.cfm-pin-badge { font-family: "Cinzel", serif; background: rgba(14, 10, 8, 0.94); border: 1px solid rgba(196, 149, 58, 0.5); color: #f5eedf; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-top: 4px; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); letter-spacing: 0.3px; }'
+      + '.cfm-pin-badge { font-family: "Cinzel", serif; background: rgba(14, 10, 8, 0.94); border: 1px solid rgba(196, 149, 58, 0.5); color: #f5eedf; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-top: 4px; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); letter-spacing: 0.3px; }'
 
 
 
@@ -163640,7 +163640,7 @@
 
       kicker = document.createElement('div');
 
-      kicker.style.cssText = 'font-family:"Cinzel", Georgia, serif; font-size:12px; letter-spacing:2px; color:#ffd685; font-weight:700; text-transform:uppercase; margin-bottom:4px; text-shadow:0 1px 3px rgba(0,0,0,0.8); flex-shrink:0;';
+      kicker.style.cssText = 'font-family:"Cinzel", Georgia, serif; font-size:max(12px, calc(12px * var(--v-font-scale, 1))); letter-spacing:2px; color:#ffd685; font-weight:700; text-transform:uppercase; margin-bottom:4px; text-shadow:0 1px 3px rgba(0,0,0,0.8); flex-shrink:0;';
 
       kicker.textContent = opts.kicker.toUpperCase();
 
@@ -163672,7 +163672,7 @@
 
         var chip = document.createElement('div');
 
-        chip.style.cssText = 'background:rgba(28,21,14,0.9); border:1px solid rgba(196,149,58,0.45); border-radius:6px; padding:4px 9px; font-size:12px; color:#e2d6c2; box-shadow:0 2px 6px rgba(0,0,0,0.5);';
+        chip.style.cssText = 'background:rgba(28,21,14,0.9); border:1px solid rgba(196,149,58,0.45); border-radius:6px; padding:4px 9px; font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#e2d6c2; box-shadow:0 2px 6px rgba(0,0,0,0.5);';
 
         chip.innerHTML = (c.label ? '<span style="color:#c4953a; font-family:\'Cinzel\',serif; font-weight:700; letter-spacing:0.03em;">' + c.label + ':</span> ' : '')
 
@@ -165187,7 +165187,7 @@
 
 
 
-        + 'style="width:100%;margin-top:6px;background:linear-gradient(180deg,#2c1a16,#1a100d);border:1px solid rgba(196,100,80,0.55);color:#fca5a5;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">'
+        + 'style="width:100%;margin-top:6px;background:linear-gradient(180deg,#2c1a16,#1a100d);border:1px solid rgba(196,100,80,0.55);color:#fca5a5;font-family:Cinzel,serif;font-size:max(12.5px, calc(13px * var(--v-font-scale, 1)));font-weight:700;padding:9px 12px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">'
 
 
 
@@ -165195,7 +165195,7 @@
 
 
 
-        + '<span style="font-size:11.5px;background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:3px;color:#ffd685;">' + (isAaa ? '5 Câmaras' : 'Explorar') + '</span>'
+        + '<span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:3px;color:#ffd685;">' + (isAaa ? '5 Câmaras' : 'Explorar') + '</span>'
 
 
 
@@ -165215,7 +165215,7 @@
 
 
 
-      + '<div style="font-family:Cinzel,serif;font-size:12.5px;font-weight:700;color:#ffd685;letter-spacing:0.8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">'
+      + '<div style="font-family:Cinzel,serif;font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));font-weight:700;color:#ffd685;letter-spacing:0.8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">'
 
 
 
@@ -165223,7 +165223,7 @@
 
 
 
-      + '  <span style="font-size:11.5px;color:#d2be90;font-weight:600;">Posição Atual</span>'
+      + '  <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));color:#d2be90;font-weight:600;">Posição Atual</span>'
 
 
 
@@ -165235,19 +165235,19 @@
 
 
 
-      + '  <button type="button" class="clp-node-act-btn" data-clp="explore-poi" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Explorar</button>'
+      + '  <button type="button" class="clp-node-act-btn" data-clp="explore-poi" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:max(12.5px, calc(13px * var(--v-font-scale, 1)));font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Explorar</button>'
 
 
 
-      + '  <button type="button" class="clp-node-act-btn" data-clp="open-camp" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Acampar</button>'
+      + '  <button type="button" class="clp-node-act-btn" data-clp="open-camp" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:max(12.5px, calc(13px * var(--v-font-scale, 1)));font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Acampar</button>'
 
 
 
-      + '  <button type="button" class="clp-node-act-btn" data-clp="forage-here" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Forragear</button>'
+      + '  <button type="button" class="clp-node-act-btn" data-clp="forage-here" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:max(12.5px, calc(13px * var(--v-font-scale, 1)));font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Forragear</button>'
 
 
 
-      + '  <button type="button" class="clp-node-act-btn" data-clp="open-party" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Comitiva</button>'
+      + '  <button type="button" class="clp-node-act-btn" data-clp="open-party" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:max(12.5px, calc(13px * var(--v-font-scale, 1)));font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Comitiva</button>'
 
 
 

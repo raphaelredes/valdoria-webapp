@@ -295,7 +295,7 @@ function _injectCSS(){const style=document.createElement('style');style.textCont
             /* ── Row label ── */
             .va-popup-label {
                 font-family: var(--v-font, 'Marcellus', serif);
-                font-size: 12px;
+                font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
                 color: var(--v-text-faint, #8a7a68);
                 min-width: 44px;
                 text-align: center;
@@ -305,7 +305,7 @@ function _injectCSS(){const style=document.createElement('style');style.textCont
             /* ── Track indicator ── */
             .va-popup-track {
                 font-family: var(--v-font, 'Marcellus', serif);
-                font-size: 12px;
+                font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
                 color: var(--v-text-faint, #8a7a68);
                 text-align: center;
                 padding: 0 4px 2px;

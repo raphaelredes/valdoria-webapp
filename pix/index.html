@@ -65,7 +65,7 @@
         }
 
         .header .subtitle {
-            font-size: 12px;
+            font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
             color: var(--v-text-dim);
             margin-top: var(--v-space-sm, 4px);
         }
@@ -134,7 +134,7 @@
         }
 
         .info-label {
-            font-size: 12px;
+            font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
             color: var(--v-text-dim);
         }
 
@@ -150,7 +150,7 @@
         }
 
         .copy-label {
-            font-size: 11.5px;
+            font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
             color: var(--v-text-dim);
             text-align: center;
             margin-bottom: 6px;
@@ -165,7 +165,7 @@
             border-radius: var(--v-radius-sm);
             padding: var(--v-space-md-lg, 10px);
             font-family: var(--v-font-mono);
-            font-size: 11.5px;
+            font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
             color: var(--v-text-dim);
             word-break: break-all;
             line-height: 1.4;
@@ -222,7 +222,7 @@
 
         /* Scan instruction */
         .scan-hint {
-            font-size: 12px;
+            font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
             color: var(--v-text-dim);
             text-align: center;
             font-style: italic;
@@ -337,7 +337,7 @@
             } catch (e) {
                 console.error('[PIX] Erro ao gerar QR Code', e);
                 document.getElementById('qr-container').innerHTML =
-                    '<div style="color:var(--v-danger);font-size:12px;text-align:center;padding:20px;">' +
+                    '<div style="color:var(--v-danger);font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));text-align:center;padding:20px;">' +
                     'Erro ao gerar QR Code.<br>Use o codigo abaixo.</div>';
             }
 

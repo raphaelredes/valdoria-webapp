@@ -213,7 +213,7 @@ async function generatePix() {
         resultDiv.style.display = 'block';
         resultDiv.innerHTML = '<div class="ap-qr-result" style="border-color:var(--v-danger,#e05555)">' +
             '<div style="color:#e05555;font-size:14px;margin-bottom:8px">' + vEsc(e.message) + '</div>' +
-            '<div style="font-size:12px;color:var(--v-text-dim,#a09484)">Verifique sua conexão e tente novamente.</div>' +
+            '<div style="font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));color:var(--v-text-dim,#a09484)">Verifique sua conexão e tente novamente.</div>' +
             '</div>';
     } finally {
         btn.disabled = false;
@@ -229,7 +229,7 @@ function showQrResult(data) {
         '<div class="ap-qr-title">✦ QR Code PIX Gerado</div>' +
         '<div class="ap-qr-amount">' + vEsc(data.amount_display) + '</div>' +
         '<div class="ap-qr-wrapper"><div id="qr-container"></div></div>' +
-        '<div style="font-size:12px;color:var(--v-text-dim,#a09484);margin:8px 0;text-align:center">' +
+        '<div style="font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));color:var(--v-text-dim,#a09484);margin:8px 0;text-align:center">' +
         'Aponte a câmera do app do banco para o QR acima' +
         '</div>';
 
@@ -250,14 +250,14 @@ function showQrResult(data) {
         var tgLink = 'https://t.me/' + BOT_USERNAME + '?start=apoiar_' + encodeURIComponent(data.txid);
         html += '<div class="ap-qr-note ap-qr-note-link">' +
             '<div style="margin-bottom:8px"><b>Quer vincular esta doacao ao seu personagem?</b></div>' +
-            '<div style="font-size:12px;color:var(--v-text-dim,#a09484);margin-bottom:10px">' +
+            '<div style="font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));color:var(--v-text-dim,#a09484);margin-bottom:10px">' +
             'Apos pagar o PIX, abra o bot e confirme — recompensas no jogo em ate 24h.' +
             '</div>' +
             '<a class="ap-btn-tg-link" href="' + tgLink + '" target="_blank" rel="noopener">' +
             '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:-3px;margin-right:6px"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>' +
             'Abrir bot e vincular agora' +
             '</a>' +
-            '<div style="font-size:12px;color:var(--v-text-dim,#a09484);margin-top:8px">' +
+            '<div style="font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));color:var(--v-text-dim,#a09484);margin-top:8px">' +
             'Ou no bot, envie: <code>/apoiar ' + vEsc(data.txid) + '</code>' +
             '</div></div>';
     }
@@ -280,7 +280,7 @@ function showQrResult(data) {
     } catch (e) {
         console.error('[APOIE] Erro QR', e);
         document.getElementById('qr-container').innerHTML =
-            '<div style="color:#e05555;font-size:12px;padding:20px">Erro ao gerar QR. Use o código abaixo.</div>';
+            '<div style="color:#e05555;font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));padding:20px">Erro ao gerar QR. Use o código abaixo.</div>';
     }
 
     window._currentBrcode = data.brcode;

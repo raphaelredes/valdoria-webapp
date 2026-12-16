@@ -629,7 +629,7 @@
       + '<div class="vinv-confirm-card" style="max-width:400px;text-align:left;padding:16px;">'
       +   '<div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(196,149,58,0.35);padding-bottom:10px;margin-bottom:12px;">'
       +     '<div>'
-      +       '<div style="font-family:\'Cinzel\',serif;font-size:12px;color:#c4953a;letter-spacing:1.5px;font-weight:700;">GUIA DA TELA ATUAL</div>'
+      +       '<div style="font-family:\'Cinzel\',serif;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:#c4953a;letter-spacing:1.5px;font-weight:700;">GUIA DA TELA ATUAL</div>'
       +       '<div style="font-family:\'Cinzel\',serif;font-size:16px;color:#f4e5b8;font-weight:700;margin-top:2px;">MOCHILA &amp; EQUIPAMENTOS</div>'
       +     '</div>'
       +     '<button type="button" class="vinv-help-close" style="width:28px;height:28px;border-radius:50%;border:1px solid rgba(196,149,58,0.45);background:rgba(0,0,0,0.4);color:#d4c8b0;font-size:13px;cursor:pointer;">✕</button>'

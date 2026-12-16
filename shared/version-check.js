@@ -171,7 +171,7 @@
         + '.v-update-banner-btn{'
         +   'padding:6px 12px;background:rgba(196,149,58,0.25);'
         +   'border:1px solid #c4953a;border-radius:5px;'
-        +   'color:#c4953a;font-family:inherit;font-size:12px;font-weight:700;'
+        +   'color:#c4953a;font-family:inherit;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));font-weight:700;'
         +   'cursor:pointer;letter-spacing:0.8px;text-transform:uppercase'
         + '}'
         + '.v-update-banner-btn:hover{background:rgba(196,149,58,0.45);color:#fff4d0}'
