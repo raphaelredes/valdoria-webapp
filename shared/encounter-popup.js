@@ -4409,10 +4409,54 @@
   }
   if (typeof window !== 'undefined') window.wrapMarcosLoreLinks = _wrapMarcosLoreLinks;
 
+  function _filterReturnScript(scriptArr) {
+    if (!Array.isArray(scriptArr)) return [];
+    var filtered = scriptArr.filter(function(n) {
+      if (!n) return false;
+      if (
+        n.type === 'speech' || n.type === 'dialogue' ||
+        n.type === 'player_speech' || n.is_player ||
+        n.type === 'reward' || n.type === 'quest_contract' ||
+        n.type === 'character_sheet' || n.type === 'player_impact'
+      ) {
+        return true;
+      }
+      var nTxt = String(n.text || '');
+      return /class\s*=\s*["'][^"']*\benc-reward\b|\bTeste de\b/i.test(nTxt);
+    });
+    return filtered.length > 0 ? filtered : scriptArr.slice();
+  }
+
+  function _hasUnreadOutcomeOrMultiVoice(scriptArr, pagesArr) {
+    if (Array.isArray(pagesArr) && pagesArr.length > 1) return true;
+    if (!Array.isArray(scriptArr) || !scriptArr.length) return false;
+    var speechCount = 0;
+    for (var i = 0; i < scriptArr.length; i++) {
+      var st = scriptArr[i];
+      if (!st) continue;
+      if (
+        st.type === 'player_speech' || st.is_player ||
+        st.type === 'reward' || st.type === 'quest_contract' ||
+        st.type === 'player_impact' || st.is_interjection
+      ) {
+        return true;
+      }
+      var tx = String(st.text || '');
+      if (/class\s*=\s*["'][^"']*\benc-reward\b|\bTeste de\b/i.test(tx)) {
+        return true;
+      }
+      if (st.type === 'speech' || st.type === 'dialogue') {
+        speechCount++;
+        if (speechCount > 1) return true;
+      }
+    }
+    return false;
+  }
+
   function render(dialogue, opts) {
     opts = opts || {};
     var _renderIsExplicitNo = Boolean((opts && opts.autoOpenChoices === false) || (dialogue && dialogue.autoOpenChoices === false));
-    var _renderWantsNav = !_renderIsExplicitNo && Boolean(
+    var _renderWantsNav = !_renderIsExplicitNo && !_hasUnreadOutcomeOrMultiVoice(dialogue && dialogue.script, null) && Boolean(
       (opts && opts.autoOpenChoices === true) ||
       (dialogue && dialogue.autoOpenChoices === true)
     );
@@ -4597,12 +4641,7 @@
       (dialogue && (dialogue.isReturn || dialogue.is_return))
     );
     if (_isReturnMode) {
-      var speechOnlyScript = _script.filter(function(n) {
-        return n && (n.type === 'speech' || n.type === 'dialogue');
-      });
-      if (speechOnlyScript.length > 0) {
-        _script = speechOnlyScript;
-      }
+      _script = _filterReturnScript(_script);
     }
     var pages = _groupScriptIntoPages(_script);
     var currentPage = 0;
@@ -5468,8 +5507,9 @@
       (dialogue && dialogue.autoOpenChoices === false)
     );
     var _hasMultiPages = Array.isArray(pages) && pages.length > 1;
+    var _hasProtectedStory = _hasUnreadOutcomeOrMultiVoice(_script, pages);
     var _isNavContext = Boolean(
-      !_isExplicitNoAutoOpen && !_hasMultiPages && (
+      !_isExplicitNoAutoOpen && !_hasMultiPages && !_hasProtectedStory && (
         (opts && opts.autoOpenChoices === true) ||
         (dialogue && dialogue.autoOpenChoices === true)
       )
@@ -5876,12 +5916,9 @@
     var combinedScript;
 
     if (isReturn) {
-      // REGRA SOBERANA: Em visitas de retorno, NUNCA mantém a narração teatral de aproximação.
-      // O script é estritamente a fala curta e viva de retorno do NPC.
-      combinedScript = incomingScript.filter(function(n) {
-        return n && (n.type === 'speech' || n.type === 'dialogue');
-      });
-      if (combinedScript.length === 0) combinedScript = incomingScript.slice();
+      // REGRA SOBERANA: Em visitas de retorno, NUNCA mantém a narração teatral de aproximação,
+      // mas preserva falas, falas da ficha do personagem, testes de dados e blocos estruturados de recompensa.
+      combinedScript = _filterReturnScript(incomingScript);
     } else {
       combinedScript = existingScript.slice();
       incomingScript.forEach(function(incLine) {
@@ -5912,8 +5949,9 @@
       (data && data.autoOpenChoices === false)
     );
     var _hasMultiAttachPages = Array.isArray(newPages) && newPages.length > 1;
+    var _hasAttachProtectedStory = _hasUnreadOutcomeOrMultiVoice(combinedScript, newPages);
     var wantAutoOpen = Boolean(
-      !_isAttachExplicitNo && !_hasMultiAttachPages && (
+      !_isAttachExplicitNo && !_hasMultiAttachPages && !_hasAttachProtectedStory && (
         (newOpts && newOpts.autoOpenChoices === true) ||
         (data && data.autoOpenChoices === true) ||
         (inst.opts && inst.opts.autoOpenChoices === true)

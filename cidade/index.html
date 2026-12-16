@@ -31571,9 +31571,20 @@ function _isCTA(btn) {
 
     if (idemKey) headers['X-Idempotency-Key'] = idemKey;  // SESS-ISO-01 follow-up
 
-    return fetch(a.api + path, { method: 'POST', headers: headers, body: JSON.stringify(payload) })
+    var _ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var _tOut = _ctrl ? setTimeout(function(){ try { _ctrl.abort(); } catch(_){} }, 12000) : null;
+    var _fetchOpts = { method: 'POST', headers: headers, body: JSON.stringify(payload) };
+    if (_ctrl) _fetchOpts.signal = _ctrl.signal;
 
-      .then(function(r){ return r.json().catch(function(){ return { ok: false, error: 'http_' + r.status }; }); });
+    return fetch(a.api + path, _fetchOpts)
+      .then(function(r){
+        if (_tOut) clearTimeout(_tOut);
+        return r.json().catch(function(){ return { ok: false, error: 'http_' + r.status }; });
+      })
+      .catch(function(err){
+        if (_tOut) clearTimeout(_tOut);
+        throw err;
+      });
 
   }
 
@@ -85625,7 +85636,7 @@ function _renderEncounterOutcome(player, choice, data) {
 
       player: player,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onChoice: function(ch) {
 
@@ -165335,7 +165346,27 @@ function _openCityDialogue(venue, node, p, opts){
 
 
 
-  window.vCityServer.cityAction('dialogue.get', { venue: venue, node: node }).then(function(data){
+  var _fetchDialogue = function(attempt){
+    return window.vCityServer.cityAction('dialogue.get', { venue: venue, node: node }).then(function(data){
+      if (_dlgSeq !== window._cityDlgSeq || _pendingClosedByUser) return data;
+      if ((!data || !data.ok) && attempt < 1 && (!data || !data.error || String(data.error).indexOf('http_5') === 0)) {
+        return new Promise(function(resolve){
+          setTimeout(function(){ resolve(_fetchDialogue(attempt + 1)); }, 250);
+        });
+      }
+      return data;
+    }).catch(function(err){
+      if (_dlgSeq !== window._cityDlgSeq || _pendingClosedByUser) throw err;
+      if (attempt < 1) {
+        return new Promise(function(resolve){
+          setTimeout(function(){ resolve(_fetchDialogue(attempt + 1)); }, 250);
+        });
+      }
+      throw err;
+    });
+  };
+
+  _fetchDialogue(0).then(function(data){
 
     if (_dlgSeq !== window._cityDlgSeq || _pendingClosedByUser) return;
 
@@ -165350,8 +165381,9 @@ function _openCityDialogue(venue, node, p, opts){
     }
 
     var resolvedRoot = (node && node !== 'greeting') ? node : _getVenueRootNode(venue, data, initCtx);
-
-    var dlgCtx = { rootNode: resolvedRoot, autoOpenChoices: autoOpen };
+    var _hasFreshNarrative = Boolean(!data.is_return || (Array.isArray(data.script) && data.script.length > 1));
+    var effectiveAutoOpen = autoOpen && !_hasFreshNarrative;
+    var dlgCtx = { rootNode: resolvedRoot, autoOpenChoices: effectiveAutoOpen };
 
 
 
@@ -165431,7 +165463,12 @@ function _openCityDialogue(venue, node, p, opts){
 
     if (window.vEncounter && typeof window.vEncounter.attachData === 'function') {
 
-      attached = window.vEncounter.attachData(data, { onChoice: choiceHandler, autoOpenChoices: autoOpen });
+      try {
+        attached = window.vEncounter.attachData(data, { onChoice: choiceHandler, autoOpenChoices: effectiveAutoOpen });
+      } catch (attErr) {
+        console.warn('[CITY-DIALOGUE] attachData fallback render:', attErr);
+        attached = false;
+      }
 
     }
 
