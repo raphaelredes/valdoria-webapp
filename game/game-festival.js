@@ -213,7 +213,7 @@ function renderFestivalHub(container, data) {
   /* Intro do festival ativo */
   if (data.fest_intro) {
     var intro = vCity.el('div', 'fst-flavor');
-    intro.style.cssText = 'font-style:italic;font-size:calc(12px * var(--v-font-scale, 1));color:#a09484;padding:6px 10px;border-left:2px solid rgba(196,149,58,0.3);background:rgba(0,0,0,0.18);border-radius:4px';
+    intro.style.cssText = 'font-style:italic;font-size:calc(13px * var(--v-font-scale, 1));color:#a09484;padding:6px 10px;border-left:2px solid rgba(196,149,58,0.3);background:rgba(0,0,0,0.18);border-radius:4px;line-height:1.5';
     intro.textContent = vCity.stripTags(data.fest_intro);
     body.appendChild(intro);
   }

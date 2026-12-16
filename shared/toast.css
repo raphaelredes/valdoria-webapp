@@ -52,7 +52,7 @@
 
     color: var(--v-text, #d4c8b0);
     font-family: var(--v-font, 'Marcellus', serif);
-    font-size: calc(14px * var(--v-font-scale, 1));
+    font-size: clamp(13.5px, calc(14px * var(--v-font-scale, 1)), 17px);
     text-align: center;
 
     /* 2026-06-12 (user): PADRAO_NOTIFICACOES — toast ACIMA DE TUDO. Antes era

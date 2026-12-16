@@ -185,7 +185,7 @@ function renderInnHub(container, data) {
   /* === 2c. Flavor === */
   if (data.flavor) {
     var flavor = vCity.el('div', 'inn-flavor');
-    flavor.style.cssText = 'font-style:italic;font-size:calc(12px * var(--v-font-scale, 1));color:#a09484;padding:6px 10px;border-left:2px solid rgba(196,149,58,0.3);background:rgba(0,0,0,0.18);border-radius:4px;';
+    flavor.style.cssText = 'font-style:italic;font-size:calc(13px * var(--v-font-scale, 1));color:#a09484;padding:6px 10px;border-left:2px solid rgba(196,149,58,0.3);background:rgba(0,0,0,0.18);border-radius:4px;line-height:1.5;';
     flavor.innerHTML = data.flavor;
     body.appendChild(flavor);
   }

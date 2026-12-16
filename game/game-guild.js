@@ -230,7 +230,7 @@ function renderGuildHub(container, data) {
   /* === 2c. Fallen ally warning === */
   if (data.fallen_count > 0) {
     var fallenBox = _gldEl('div', 'gld-fallen-warn');
-    fallenBox.style.cssText = 'padding:8px 12px;background:rgba(180,40,40,0.15);border-left:3px solid #b42828;border-radius:4px;color:#e8b08c;font-size:calc(12px * var(--v-font-scale, 1));';
+    fallenBox.style.cssText = 'padding:8px 12px;background:rgba(180,40,40,0.15);border-left:3px solid #b42828;border-radius:4px;color:#e8b08c;font-size:calc(12.5px * var(--v-font-scale, 1));';
     fallenBox.textContent = data.fallen_count + ' aliado(s) caído(s) no seu grupo';
     body.appendChild(fallenBox);
   }
@@ -296,7 +296,7 @@ function renderGuildHub(container, data) {
   /* === 2g. Recruit info (extras) === */
   if (data.recruit_available && data.recruit_available > 0) {
     var rec = _gldEl('div', 'gld-recruit-info');
-    rec.style.cssText = 'text-align:center;padding:6px;color:#c4953a;font-size:calc(11px * var(--v-font-scale, 1));font-style:italic;';
+    rec.style.cssText = 'text-align:center;padding:6px;color:#c4953a;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));font-style:italic;';
     rec.textContent = data.recruit_available + ' aventureiro(s) disponível(eis) hoje';
     body.appendChild(rec);
   }

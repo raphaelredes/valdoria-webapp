@@ -500,15 +500,15 @@ window.renderQuestDetail = function (el, qd) {
         + 'color:var(--v-gold,#c4953a);font-weight:700;letter-spacing:1.5px;text-transform:uppercase;'
         + 'text-shadow:0 0 8px rgba(196,149,58,0.35);line-height:1.2;">'
         + qd.title + '</div>'
-        + '<div style="margin-top:4px;font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim,#a09484);'
+        + '<div style="margin-top:4px;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:var(--v-text-dim,#a09484);'
         + 'letter-spacing:0.8px;">'
         + qd.diff + ' ' + catLabel + (qd.chain ? ' \u00b7 Parte ' + qd.chain.part + '/' + qd.chain.total : '')
         + '</div></div>';
 
     // DESCRICAO
     if (qd.desc) {
-        html += '<div class="qdt-desc" style="font-size:calc(12px * var(--v-font-scale, 1));'
-            + 'color:var(--v-text,#d4c8b0);line-height:1.5;font-style:italic;'
+        html += '<div class="qdt-desc" style="font-size:max(13.5px, calc(13.5px * var(--v-font-scale, 1)));'
+            + 'color:var(--v-text,#d4c8b0);line-height:1.55;font-style:italic;'
             + 'padding:8px 10px;background:rgba(0,0,0,0.2);border-radius:4px;'
             + 'border-left:2px solid var(--v-gold-30, rgba(196,149,58,0.3));">'
             + qd.desc + '</div>';
@@ -516,7 +516,7 @@ window.renderQuestDetail = function (el, qd) {
 
     // NPC
     if (qd.npc) {
-        html += '<div class="qdt-npc" style="font-size:calc(11px * var(--v-font-scale, 1));'
+        html += '<div class="qdt-npc" style="font-size:max(12px, calc(12px * var(--v-font-scale, 1)));'
             + 'color:var(--v-text-dim,#a09484);text-align:center;">'
             + '<span style="opacity:0.7;">Miss\u00e3o dada por </span>'
             + '<b style="color:var(--v-gold,#c4953a);font-style:italic;">' + qd.npc + '</b>'
@@ -526,7 +526,8 @@ window.renderQuestDetail = function (el, qd) {
     // OBJETIVOS
     if (qd.objectives && qd.objectives.length > 0) {
         html += '<div class="qdt-section" style="margin-top:4px;">'
-            + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));'
+            + '+ '
+            + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:max(11.5px, calc(12px * var(--v-font-scale, 1)));'
             + 'color:var(--v-gold,#c4953a);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;'
             + 'padding-bottom:3px;border-bottom:1px solid var(--v-gold-20, rgba(196,149,58,0.2));">'
             + 'Etapas da Miss\u00e3o</div>';
@@ -546,8 +547,8 @@ window.renderQuestDetail = function (el, qd) {
                 + 'border-left:2px solid ' + (obj.state === 'current' ? color : 'transparent') + ';'
                 + 'border-radius:0 3px 3px 0;opacity:' + opacity + ';">'
                 + '<span style="flex-shrink:0;color:' + color + ';font-weight:700;width:14px;">' + icon + '</span>'
-                + '<span style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text,#d4c8b0);'
-                + 'line-height:1.4;font-weight:' + weight + ';">' + obj.text + '</span>'
+                + '<span style="font-size:max(12.5px, calc(13px * var(--v-font-scale, 1)));color:var(--v-text,#d4c8b0);'
+                + 'line-height:1.45;font-weight:' + weight + ';">' + obj.text + '</span>'
                 + '</div>';
         }
         html += '</div>';
@@ -557,7 +558,7 @@ window.renderQuestDetail = function (el, qd) {
     if (qd.total > 0) {
         var pct = qd.pct || 0;
         html += '<div class="qdt-progress" style="margin-top:2px;">'
-            + '<div style="display:flex;justify-content:space-between;font-size:calc(11px * var(--v-font-scale, 1));'
+            + '<div style="display:flex;justify-content:space-between;font-size:max(11.5px, calc(12px * var(--v-font-scale, 1)));'
             + 'color:var(--v-text-dim,#a09484);margin-bottom:3px;letter-spacing:0.6px;text-transform:uppercase;">'
             + '<span>Progresso</span>'
             + '<span style="color:var(--v-gold,#c4953a);font-weight:700;">' + qd.stage + ' / ' + qd.total + '</span>'
@@ -572,7 +573,7 @@ window.renderQuestDetail = function (el, qd) {
 
     // HINT
     if (qd.hint) {
-        html += '<div class="qdt-hint" style="font-size:calc(11px * var(--v-font-scale, 1));'
+        html += '<div class="qdt-hint" style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));'
             + 'color:var(--v-gold-dim,#8f7338);text-align:center;font-style:italic;'
             + 'padding:6px 10px;border-top:1px dotted var(--v-gold-20, rgba(196,149,58,0.2));'
             + 'border-bottom:1px dotted var(--v-gold-20, rgba(196,149,58,0.2));">'
@@ -583,7 +584,7 @@ window.renderQuestDetail = function (el, qd) {
     var hasRewards = (qd.xp > 0) || (qd.gold > 0) || (qd.items && qd.items.length > 0);
     if (hasRewards) {
         html += '<div class="qdt-rewards" style="margin-top:2px;">'
-            + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:calc(11px * var(--v-font-scale, 1));'
+            + '<div style="font-family:var(--v-font-display,Cinzel,serif);font-size:max(11.5px, calc(12px * var(--v-font-scale, 1)));'
             + 'color:var(--v-gold,#c4953a);letter-spacing:1.2px;text-transform:uppercase;margin-bottom:6px;'
             + 'padding-bottom:3px;border-bottom:1px solid var(--v-gold-20, rgba(196,149,58,0.2));">'
             + 'Recompensas</div>'
@@ -593,14 +594,14 @@ window.renderQuestDetail = function (el, qd) {
             html += '<span style="display:inline-flex;align-items:center;gap:3px;padding:4px 8px;'
                 + 'background:rgba(196,149,58,0.12);border:1px solid rgba(196,149,58,0.30);'
                 + 'border-radius:12px;color:var(--v-gold,#c4953a);font-weight:700;'
-                + 'font-size:calc(11px * var(--v-font-scale, 1));">'
+                + 'font-size:max(11.5px, calc(12px * var(--v-font-scale, 1)));">'
                 + '\u2726 ' + qd.xp + ' XP</span>';
         }
         if (qd.gold > 0) {
             html += '<span style="display:inline-flex;align-items:center;gap:3px;padding:4px 8px;'
                 + 'background:rgba(196,149,58,0.12);border:1px solid rgba(196,149,58,0.30);'
                 + 'border-radius:12px;color:var(--v-gold,#c4953a);font-weight:700;'
-                + 'font-size:calc(11px * var(--v-font-scale, 1));">'
+                + 'font-size:max(11.5px, calc(12px * var(--v-font-scale, 1)));">'
                 + qd.gold + ' <span class="vi vi-coin sm"></span></span>';
         }
         if (qd.items && qd.items.length > 0) {
@@ -608,7 +609,7 @@ window.renderQuestDetail = function (el, qd) {
                 html += '<span style="display:inline-flex;align-items:center;gap:3px;padding:4px 8px;'
                     + 'background:rgba(124,180,219,0.10);border:1px solid rgba(124,180,219,0.30);'
                     + 'border-radius:12px;color:#7cb4db;font-weight:600;'
-                    + 'font-size:calc(11px * var(--v-font-scale, 1));">'
+                    + 'font-size:max(11.5px, calc(12px * var(--v-font-scale, 1)));">'
                     + '' + qd.items[k] + '</span>';
             }
         }
@@ -621,7 +622,7 @@ window.renderQuestDetail = function (el, qd) {
         completed: '\u2713 Conclu\u00edda', failed: '\u2717 Falhou'
     }[qd.status] || qd.status;
     html += '<div class="qdt-status" style="text-align:center;padding:6px;'
-        + 'font-size:calc(11px * var(--v-font-scale, 1));color:' + statusColor + ';'
+        + 'font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:' + statusColor + ';'
         + 'font-weight:600;letter-spacing:0.6px;">' + statusLabel + '</div>';
 
     // BOTOES

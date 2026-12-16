@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-15T18:26:06Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T01:20:09Z - do not edit directly, edit source -->
 
 
 
@@ -2007,15 +2007,17 @@ html, body {
 
 :root {
 
+  --v-font-scale: 1;
+
   --v-font-micro: 11px;     /* timer/badge denso APENAS */
 
-  --v-font-xs:    11px;     /* labels mínimos legíveis */
+  --v-font-xs:    11.5px;   /* chips/micro badges */
 
   --v-font-sm:    12px;     /* secondary text */
 
-  --v-font-md:    12px;     /* labels */
+  --v-font-md:    12.5px;   /* labels */
 
-  --v-font-base:  13px;     /* data, atributos */
+  --v-font-base:  13px;     /* data, atributos, botões */
 
   --v-font-body:  14px;     /* body DEFAULT */
 
@@ -2041,6 +2043,28 @@ html, body {
 
   --v-space-md-lg: 10px; --v-space-lg: 12px; --v-space-xl: 16px;
 
+}
+
+body[data-font-size="small"] {
+  --v-font-scale: 0.90;
+  --v-font-micro: 11px;  --v-font-xs: 11px;   --v-font-sm: 12px;
+  --v-font-md:    12px;  --v-font-base: 12.5px; --v-font-body: 13.5px;
+  --v-font-lg:    15px;  --v-font-xl: 16px;   --v-font-2xl: 17px;
+}
+
+body[data-font-size="normal"] {
+  --v-font-scale: 1.08;
+  --v-font-micro: 11.5px; --v-font-xs: 12px;  --v-font-sm: 12.5px;
+  --v-font-md:    13px;   --v-font-base: 13.5px; --v-font-body: 14.5px;
+  --v-font-lg:    16px;   --v-font-xl: 17px;  --v-font-2xl: 18px;
+}
+
+body[data-font-size="large"],
+body[data-font-size="xlarge"] {
+  --v-font-scale: 1.22;
+  --v-font-micro: 12px;  --v-font-xs: 13px;  --v-font-sm: 13.5px;
+  --v-font-md:    14px;  --v-font-base: 14.5px; --v-font-body: 17px;
+  --v-font-lg:    18px;  --v-font-xl: 19px;  --v-font-2xl: 20px;
 }
 
 
@@ -2569,7 +2593,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-family: ui-monospace, Consolas, 'Courier New', monospace;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   color: #d4c8b0;
 
@@ -2591,7 +2615,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -2633,7 +2657,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   color: var(--v-gold, #c4953a);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   padding: var(--v-space-xs, 2px) var(--v-space-md, 8px);
 
@@ -2679,7 +2703,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   padding: var(--v-space-xs, 2px) 6px;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   cursor: pointer;
 
@@ -2723,7 +2747,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   gap: var(--v-space-sm, 4px);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 0;
 
@@ -2751,7 +2775,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   color: var(--v-text-dim, #a09484);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 0.5px;
 
@@ -3045,7 +3069,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-family: 'Cinzel', serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -3087,7 +3111,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   letter-spacing: 0.5px;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
 }
 
@@ -3097,7 +3121,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-weight: 700;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
 }
 
@@ -3163,7 +3187,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   text-align: center;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   color: rgba(196, 149, 58, 0.4);
 
@@ -3443,7 +3467,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
 .stub-popup-meta {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   color: rgba(196, 149, 58, 0.7);
 
@@ -3493,7 +3517,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-family: ui-monospace, 'SF Mono', Monaco, monospace;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   line-height: 1.5;
 
@@ -3519,7 +3543,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   content: '';
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   line-height: 1;
 
@@ -3537,7 +3561,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   text-transform: uppercase;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.2px;
 
@@ -3565,7 +3589,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   color: var(--v-text, #d4c8b0);
 
-  font: 600 calc(12px * var(--v-font-scale, 1)) 'Cinzel', serif;
+  font: 600 max(12px, calc(12.5px * var(--v-font-scale, 1))) 'Cinzel', serif;
 
   letter-spacing: 0.6px;
 
@@ -3611,7 +3635,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-family: ui-monospace, monospace;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   color: rgba(196, 149, 58, 0.55);
 
@@ -3751,7 +3775,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-family: 'Cinzel', serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -3815,7 +3839,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-family: ui-monospace, Consolas, 'Courier New', monospace;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 0.5px;
 
@@ -3851,7 +3875,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   color: var(--v-text-dim, #a09484);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -3945,7 +3969,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -4013,7 +4037,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   white-space: pre-wrap;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   line-height: 1.35;
 
@@ -4025,7 +4049,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
 .sim-log-line.log-info { color: #d4c8b0; }
 
-.sim-log-time { color: #6a5a48; margin-right: 6px; font-size: calc(11px * var(--v-font-scale, 1)); }
+.sim-log-time { color: #6a5a48; margin-right: 6px; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
 
 .sim-log-tag { color: var(--v-gold, #c4953a); font-weight: 700; margin-right: var(--v-space-sm, 4px); }
 
@@ -4033,7 +4057,7 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
 #sim-log-panel-list-verbose .sim-log-line {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   line-height: 1.3;
 
@@ -4325,7 +4349,7 @@ html body .camp-screen {
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -4357,7 +4381,7 @@ html body .camp-screen {
 
 .tb-biome, .tb-weather, .tb-phase {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 0.6px;
 
@@ -4535,7 +4559,7 @@ html body .camp-screen {
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-text-dim, #a09484);
 
@@ -4587,7 +4611,7 @@ html body .camp-screen {
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-gold, #c4953a);
 
@@ -4599,7 +4623,7 @@ html body .camp-screen {
 
 .tb-cp-section-body {
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
   line-height: 1.55;
 
@@ -4643,7 +4667,7 @@ html body .camp-screen {
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -4689,7 +4713,7 @@ html body .camp-screen {
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -5211,7 +5235,7 @@ body.perf-lite .boss-intro-ember { animation-duration: 1500ms !important; }
 
   font-family: 'Cinzel', serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
 
   letter-spacing: 1px;
 
@@ -5481,7 +5505,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
 .bdp-flavor {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
 
   color: var(--v-text-dim, #a09484);
 
@@ -5575,7 +5599,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
   border-radius: var(--v-radius-xs, 4px);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
   line-height: 1.5;
 
@@ -5607,7 +5631,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -5751,7 +5775,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
 .bdtp-flavor {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   color: var(--v-text-dim, #a09484);
 
@@ -5761,7 +5785,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
 .bdtp-body {
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
 
   line-height: 1.7;
 
@@ -5863,7 +5887,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
   color: var(--v-gold, #c4953a);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -5953,7 +5977,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-text-dim, #a09484); text-transform: uppercase;
 
@@ -5967,7 +5991,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-text-dim, #a09484);
 
@@ -6027,7 +6051,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: var(--v-font-xs, 11px);
+  font-size: max(11.5px, var(--v-font-xs, 11.5px));
 
   cursor: pointer;
 
@@ -6075,7 +6099,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
 }
 
-.fb-btn span:not(.fb-ico):not(.fb-heraldic) { font-size: calc(11px * var(--v-font-scale, 1)); }
+.fb-btn span:not(.fb-ico):not(.fb-heraldic) { font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); }
 
 /* Toggle (·) FORA do panel — flutua acima do bottom-panel */
 
@@ -6263,7 +6287,7 @@ body.footer-collapsed #footer-restore { display: block; }
 
 .explore-modal-overlay .em-section {
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: clamp(12px, calc(12.5px * var(--v-font-scale, 1)), 14px);
   font-weight: 800;
   color: #ffd700;
   letter-spacing: 1.5px;
@@ -6274,27 +6298,27 @@ body.footer-collapsed #footer-restore { display: block; }
   display: flex; align-items: center; gap: 5px;
 }
 
-.explore-modal-overlay .em-section::before { content: '⚜'; font-size: 11px; color: #e8c45a; }
+.explore-modal-overlay .em-section::before { content: '⚜'; font-size: 12px; color: #e8c45a; }
 
 .explore-modal-overlay .em-section.first { margin-top: 0; border-top: none; padding-top: 0; }
 
-.exf-name { font-family: var(--v-font-display,Cinzel,serif); font-size: calc(18px * var(--v-font-scale,1)); color: var(--v-text,#d4c8b0); }
+.exf-name { font-family: var(--v-font-display,Cinzel,serif); font-size: clamp(16px, calc(18px * var(--v-font-scale,1)), 20px); color: var(--v-text,#d4c8b0); }
 
-.exf-sub { font-size: calc(12px * var(--v-font-scale,1)); color: var(--v-text-dim,#a09484); margin-top: 2px; }
+.exf-sub { font-size: max(12.5px, calc(13px * var(--v-font-scale,1))); color: var(--v-text-dim,#a09484); margin-top: 2px; }
 
-.exf-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: calc(13px * var(--v-font-scale,1)); color: var(--v-text,#d4c8b0); border-bottom: 1px solid rgba(196,149,58,0.06); }
+.exf-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; font-size: max(13px, calc(13.5px * var(--v-font-scale,1))); color: var(--v-text,#d4c8b0); border-bottom: 1px solid rgba(196,149,58,0.06); }
 
 .exf-row b { color: var(--v-gold,#c4953a); font-weight: 700; }
 
 .exf-abs { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.exf-ab { flex: 1 1 28%; min-width: 72px; display: flex; align-items: center; justify-content: space-between; padding: 5px 9px; background: rgba(0,0,0,0.25); border: 1px solid rgba(196,149,58,0.18); border-radius: var(--v-radius-sm,6px); font-size: calc(12px * var(--v-font-scale,1)); }
+.exf-ab { flex: 1 1 28%; min-width: 72px; display: flex; align-items: center; justify-content: space-between; padding: 5px 9px; background: rgba(0,0,0,0.25); border: 1px solid rgba(196,149,58,0.18); border-radius: var(--v-radius-sm,6px); font-size: max(12px, calc(12.5px * var(--v-font-scale,1))); }
 
 .exf-ab-k { color: var(--v-text-dim,#a09484); letter-spacing: 1px; }
 
 .exf-ab b { color: var(--v-gold,#c4953a); font-weight: 700; }
 
-.exf-tip { font-size: calc(13px * var(--v-font-scale,1)); line-height: 1.55; color: var(--v-text,#d4c8b0); margin-bottom: 9px; }
+.exf-tip { font-size: max(13.5px, calc(13.5px * var(--v-font-scale,1))); line-height: 1.58; color: var(--v-text,#d4c8b0); margin-bottom: 9px; }
 
 .exf-tip b { color: var(--v-gold,#c4953a); }
 
@@ -6302,11 +6326,11 @@ body.footer-collapsed #footer-restore { display: block; }
 
 .party-pace { margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--v-gold-12, rgba(196,149,58,0.12)); }
 
-.party-pace-title { font-family: var(--v-font-display, Cinzel, serif); font-size: calc(11px * var(--v-font-scale,1)); color: var(--v-gold,#c4953a); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 7px; text-align: center; }
+.party-pace-title { font-family: var(--v-font-display, Cinzel, serif); font-size: max(12px, calc(12px * var(--v-font-scale,1))); color: var(--v-gold,#c4953a); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 7px; text-align: center; }
 
 .party-pace-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; }
 
-.party-pace-btn { padding: var(--v-space-md, 8px) 4px; border-radius: var(--v-radius-sm,6px); background: rgba(196,149,58,0.04); border: 1px solid var(--v-border,#4a3828); color: var(--v-text,#d4c8b0); font-family: var(--v-font,serif); font-size: calc(12px * var(--v-font-scale,1)); cursor: pointer; min-height: 38px; transition: all var(--v-transition, 0.15s); }
+.party-pace-btn { padding: var(--v-space-md, 8px) 4px; border-radius: var(--v-radius-sm,6px); background: rgba(196,149,58,0.04); border: 1px solid var(--v-border,#4a3828); color: var(--v-text,#d4c8b0); font-family: var(--v-font,serif); font-size: max(12.5px, calc(12.5px * var(--v-font-scale,1))); cursor: pointer; min-height: 38px; transition: all var(--v-transition, 0.15s); }
 
 .party-pace-btn.active { background: rgba(196,149,58,0.15); border-color: var(--v-gold,#c4953a); color: var(--v-gold,#c4953a); font-weight: 700; }
 
@@ -6350,7 +6374,7 @@ body.footer-collapsed #footer-restore { display: block; }
 
   color: var(--v-gold, #c4953a); font-family: var(--v-font-display, Cinzel, serif);
 
-  font-size: 11px; font-weight: bold; cursor: pointer; display: flex;
+  font-size: 12px; font-weight: bold; cursor: pointer; display: flex;
 
   align-items: center; justify-content: center; padding: 0; align-self: center; margin-left: 2px;
 
@@ -6472,7 +6496,7 @@ body.footer-collapsed #footer-restore { display: block; }
 
   font-family: var(--v-font, serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   color: var(--v-text-dim, #a09484);
 
@@ -6526,9 +6550,9 @@ body.footer-collapsed #footer-restore { display: block; }
 
 #explore-pace-modal .epm-intro {
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
-  line-height: 1.4;
+  line-height: 1.5;
 
   color: var(--v-text-dim, #a89e8e);
 
@@ -6608,7 +6632,7 @@ body.footer-collapsed #footer-restore { display: block; }
 
   margin-left: auto;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 
   padding: 1px 7px;
 
@@ -6650,13 +6674,13 @@ body.footer-collapsed #footer-restore { display: block; }
 
 #explore-pace-modal .epm-opt-tradeoff {
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
   color: #eee4d2;
 
   font-weight: 600;
 
-  line-height: 1.4;
+  line-height: 1.45;
 
   margin-bottom: 5px;
 
@@ -6668,9 +6692,9 @@ body.footer-collapsed #footer-restore { display: block; }
 
   padding-left: 16px;
 
-  font-size: calc(11.5px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
 
-  line-height: 1.4;
+  line-height: 1.5;
 
   color: var(--v-text-dim, #b0a595);
 
@@ -6808,7 +6832,7 @@ body.pace-cautious #btn-forage { display: block; }
 
 #explore-settings-overlay .exs-body { padding: var(--v-space-md-lg, 10px) 14px 14px; }
 
-#explore-settings-overlay .exs-section { font-family: var(--v-font-display,Cinzel,serif); font-size: calc(11px * var(--v-font-scale,1)); color: var(--v-gold,#c4953a); letter-spacing: 1.5px; text-transform: uppercase; margin: var(--v-space-lg, 12px) 0 6px; padding-top: 6px; border-top: 1px solid var(--v-gold-12,rgba(196,149,58,0.12)); }
+#explore-settings-overlay .exs-section { font-family: var(--v-font-display,Cinzel,serif); font-size: max(11.5px, calc(12px * var(--v-font-scale,1))); color: var(--v-gold,#c4953a); letter-spacing: 1.5px; text-transform: uppercase; margin: var(--v-space-lg, 12px) 0 6px; padding-top: 6px; border-top: 1px solid var(--v-gold-12,rgba(196,149,58,0.12)); }
 
 #explore-settings-overlay .exs-section.first { margin-top: 0; border-top: none; padding-top: 0; }
 
@@ -6906,7 +6930,7 @@ body.pace-cautious #btn-forage { display: block; }
 
 .hud-pro .hud-lbl {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -7014,7 +7038,7 @@ body.pace-cautious #btn-forage { display: block; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -7040,7 +7064,7 @@ body.pace-cautious #btn-forage { display: block; }
 
 .hud-pro .hud-val {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -7120,7 +7144,7 @@ body.pace-cautious #btn-forage { display: block; }
 
   color: var(--v-gold, #c4953a);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -7202,7 +7226,7 @@ body.pace-cautious #btn-forage { display: block; }
 
 .hud-float-bar .val {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   color: var(--v-text, #d4c8b0);
 
@@ -7240,7 +7264,7 @@ body.pace-cautious #btn-forage { display: block; }
 
 }
 
-#hud-float-exh .icon { font-size: calc(12px * var(--v-font-scale, 1)); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+#hud-float-exh .icon { font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
 
 #hud-float-exh .pips { display: flex; gap: var(--v-space-sm, 4px); }
 
@@ -7270,7 +7294,7 @@ body.pace-cautious #btn-forage { display: block; }
 
 #hud-float-exh .lbl {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   color: var(--v-text-dim, #a09484);
 
@@ -7332,7 +7356,7 @@ body.pace-cautious #btn-forage { display: block; }
 
   display: flex; align-items: center; justify-content: center;
 
-  font-family: 'Cinzel', serif; font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 900;
+  font-family: 'Cinzel', serif; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 900;
 
   color: #5a3e10; text-shadow: 0 0 1px rgba(255, 244, 208, 0.5);
 
@@ -7356,7 +7380,7 @@ body.pace-cautious #btn-forage { display: block; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-text-dim, #a09484);
 
@@ -7410,7 +7434,7 @@ body.pace-cautious #btn-forage { display: block; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: rgba(180, 220, 255, 0.95);
 
@@ -7470,7 +7494,7 @@ body.perf-lite #hud-float-status .icon { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700;
 
   letter-spacing: 1px; text-transform: uppercase;
 
@@ -7568,7 +7592,7 @@ body.perf-lite .hud-cond-chip .dot, body.reduced-motion .hud-cond-chip .dot { an
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -7748,7 +7772,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
 .journal-subtitle {
 
-  font-style: italic; font-size: calc(11px * var(--v-font-scale, 1));
+  font-style: italic; font-size: calc(12.5px * var(--v-font-scale, 1));
 
   text-align: center;
 
@@ -7778,7 +7802,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font, MedievalSharp, serif);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
   color: var(--v-text, #d4c8b0);
 
@@ -7796,7 +7820,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   text-transform: uppercase;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
 
   margin-right: 6px;
 
@@ -7812,7 +7836,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-style: italic;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
 
   color: var(--v-text-dim, #a09484);
 
@@ -7856,11 +7880,11 @@ body.perf-lite #quest-indicator { animation: none; }
 
 .jq-card-desc {
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
   color: var(--v-text, #d4c8b0);
 
-  line-height: 1.5;
+  line-height: 1.55;
 
   margin: 0 0 6px;
 
@@ -7868,7 +7892,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
 .jq-card-meta {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   color: var(--v-text-dim, #a09484);
 
@@ -7972,7 +7996,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-style: italic;
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
   line-height: 1.55;
 
@@ -8000,7 +8024,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   padding: 6px var(--v-space-md-lg, 10px);
 
@@ -8030,7 +8054,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
 .journal-desc {
 
-  font-size: calc(12px * var(--v-font-scale, 1)); line-height: 1.55;
+  font-size: calc(13px * var(--v-font-scale, 1)); line-height: 1.55;
 
   color: var(--v-text, #d4c8b0);
 
@@ -8042,7 +8066,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   letter-spacing: 1px;
 
@@ -8062,7 +8086,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   letter-spacing: 2px;
 
@@ -8116,7 +8140,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(12px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-text, #d4c8b0);
 
@@ -8126,7 +8150,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-gold, #c4953a);
 
@@ -8170,7 +8194,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-text, #d4c8b0);
 
@@ -8182,7 +8206,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 700;
 
   padding: var(--v-space-xs, 2px) 6px;
 
@@ -8200,7 +8224,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
 .rep-label {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1px;
 
@@ -8222,7 +8246,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 2px;
 
@@ -8244,7 +8268,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   display: inline-block;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.5px;
 
@@ -8302,7 +8326,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
 .setup-label .setup-hint {
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 400;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 400;
 
   color: var(--v-text-dim, #a09484);
 
@@ -8314,7 +8338,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   display: inline-block;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.5px;
 
@@ -8756,7 +8780,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 1px;
 
@@ -8904,7 +8928,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.3px;
 
@@ -9018,7 +9042,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11.5px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -9040,7 +9064,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.2px;
 
@@ -9054,7 +9078,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -9080,7 +9104,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -9132,7 +9156,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -9158,7 +9182,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   color: var(--v-text-dim, #a09484);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
   line-height: 1.5;
 
@@ -9194,7 +9218,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.5px;
 
@@ -9280,7 +9304,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 2.5px;
 
@@ -9368,7 +9392,7 @@ body.perf-lite #quest-indicator { animation: none; }
 
   color: var(--v-gold);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
 }
 
@@ -9670,7 +9694,7 @@ body.perf-lite .event-text-line {
 
 .event-flavor {
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
 
   line-height: 1.65;
 
@@ -9698,7 +9722,7 @@ body.perf-lite .event-text-line {
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 3px;
 
@@ -9790,7 +9814,7 @@ body.perf-lite .event-text-line {
 
   border-top: 1px dashed rgba(196, 149, 58, 0.15);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.2px;
 
@@ -9804,7 +9828,7 @@ body.perf-lite .event-text-line {
 
 .event-choice .skill-ico {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   width: 16px; height: 16px;
 
@@ -9830,7 +9854,7 @@ body.perf-lite .event-text-line {
 
   font-weight: 700;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 
 }
 
@@ -9852,7 +9876,7 @@ body.perf-lite .event-text-line {
 
   border-left: 3px solid var(--v-gold);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
 
   letter-spacing: 1px;
 
@@ -9882,7 +9906,7 @@ body.perf-lite .event-text-line {
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 2px;
 
@@ -9984,7 +10008,7 @@ body.perf-lite .event-text-line {
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   letter-spacing: 2.5px;
 
@@ -10020,7 +10044,7 @@ body.perf-lite .event-text-line {
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 2px;
 
@@ -10038,7 +10062,7 @@ body.perf-lite .event-text-line {
 
   gap: 6px;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
 
   font-family: var(--v-font-display);
 
@@ -10056,7 +10080,7 @@ body.perf-lite .event-text-line {
 
   border-radius: 50%;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   flex-shrink: 0;
 
@@ -10100,7 +10124,7 @@ body.perf-lite .event-text-line {
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 2px;
 
@@ -10430,7 +10454,7 @@ body.perf-lite .event-text-line {
 
   font-family: Cinzel, serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.3px;
 
@@ -10464,7 +10488,7 @@ body.perf-lite .event-text-line {
 
   font-family: Cinzel, serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1px;
 
@@ -10508,7 +10532,7 @@ body.perf-lite .event-text-line {
 
   font-family: Cinzel, serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   letter-spacing: 1px;
 
@@ -10584,7 +10608,7 @@ body.perf-lite .event-text-line {
 
   font-family: serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   color: #d4c8b0;
 
@@ -10598,7 +10622,7 @@ body.perf-lite .event-text-line {
 
   font-family: Cinzel, serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 0.5px;
 
@@ -10656,7 +10680,7 @@ body.perf-lite .event-text-line {
 
   font-family: Cinzel, serif;
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.5px;
 
@@ -10698,7 +10722,7 @@ body.perf-lite .event-text-line {
 
   font-family: var(--v-font-display);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.5px;
 
@@ -10916,7 +10940,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -10956,7 +10980,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font, 'MedievalSharp', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   color: var(--v-text, #d4c8b0);
 
@@ -11148,7 +11172,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); letter-spacing: 1.2px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); letter-spacing: 1.2px;
 
   background: rgba(196, 149, 58, 0.12);
 
@@ -11206,7 +11230,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(12px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1))); font-weight: 700;
 
   letter-spacing: 1.5px; text-transform: uppercase;
 
@@ -11218,7 +11242,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   color: var(--v-text-dim, #a09484);
 
@@ -11304,7 +11328,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -11318,7 +11342,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
 .bc-meta {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   color: var(--v-text-dim, #a09484);
 
@@ -11330,7 +11354,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -11372,7 +11396,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.5px;
 
@@ -11482,7 +11506,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); letter-spacing: 1.5px;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1))); letter-spacing: 1.5px;
 
   color: var(--v-text-dim, #a09484);
 
@@ -11542,7 +11566,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.5px;
 
@@ -11598,7 +11622,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.8px;
 
@@ -11610,9 +11634,9 @@ body.remote-mode #debug-hud { display: none !important; }
 
 .detail-attacks p {
 
-  font-size: calc(11.5px * var(--v-font-scale, 1));
+  font-size: max(13px, calc(13.5px * var(--v-font-scale, 1)));
 
-  line-height: 1.5;
+  line-height: 1.55;
 
   color: var(--v-text, #d4c8b0);
 
@@ -11650,7 +11674,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   border-radius: var(--v-radius-xs, 4px);
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
 
   background: rgba(40, 32, 24, 0.5);
 
@@ -11664,15 +11688,15 @@ body.remote-mode #debug-hud { display: none !important; }
 
 .dr-icon { font-size: calc(14px * var(--v-font-scale, 1)); margin-right: 6px; }
 
-.dr-name { font-family: var(--v-font-display); font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700; color: var(--v-text, #d4c8b0); }
+.dr-name { font-family: var(--v-font-display); font-size: max(12px, calc(12.5px * var(--v-font-scale, 1))); font-weight: 700; color: var(--v-text, #d4c8b0); }
 
-.dr-count { font-family: var(--v-font-display); font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-gold, #c4953a); }
+.dr-count { font-family: var(--v-font-display); font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); color: var(--v-gold, #c4953a); }
 
-.drops-empty { font-size: calc(11px * var(--v-font-scale, 1)); font-style: italic; color: var(--v-text-dim, #a09484); margin: var(--v-space-sm, 4px) 0; }
+.drops-empty { font-size: max(13px, calc(13px * var(--v-font-scale, 1))); font-style: italic; color: var(--v-text-dim, #a09484); margin: var(--v-space-sm, 4px) 0; }
 
 .use-item {
 
-  font-size: calc(11.5px * var(--v-font-scale, 1));
+  font-size: max(13px, calc(13px * var(--v-font-scale, 1)));
 
   line-height: 1.55;
 
@@ -12136,7 +12160,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -12156,7 +12180,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
 #mw-quest-badge.active { display: flex; }
 
-.mw-qb-icon { font-size: calc(11px * var(--v-font-scale, 1)); }
+.mw-qb-icon { font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
 
 .mw-qb-count { color: #fbd770; }
 
@@ -12192,11 +12216,11 @@ body.remote-mode #debug-hud { display: none !important; }
 
 }
 
-#current-coord .cc-pin { font-size: calc(11px * var(--v-font-scale, 1)); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
+#current-coord .cc-pin { font-size: max(11px, calc(11px * var(--v-font-scale, 1))); filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6)); }
 
 #current-coord .cc-lbl {
 
-  font-size: calc(11px * var(--v-font-scale, 1)); font-weight: 700;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700;
 
   color: var(--v-text-dim, #a09484);
 
@@ -12332,7 +12356,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
   font-family: var(--v-font-display);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   letter-spacing: 1px;
 
@@ -13209,8 +13233,8 @@ document.write('<script src="../shared/party-client.js?v=' + _vti + '"><\/script
       <div style="position:absolute;left:46%;bottom:10px;width:2px;height:2px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff;--ex:4px;animation:expEmberFloat 2.5s ease-in-out infinite 0.6s"></div>
     </div>
     <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
-      <div style="font-family:Cinzel,serif;color:#c4953a;font-size:14px;font-weight:700;letter-spacing:3px;text-shadow:0 0 12px rgba(196,149,58,.35);animation:expTextShimmer 3s ease-in-out infinite">Desbravando Valdoria…</div>
-      <div style="font-family:Marcellus,serif;color:rgba(196,149,58,.7);font-size:11px;letter-spacing:1.5px;font-style:italic">Preparando a expedição aos ermos…</div>
+      <div style="font-family:Cinzel,serif;color:#c4953a;font-size:15px;font-weight:700;letter-spacing:3px;text-shadow:0 0 12px rgba(196,149,58,.35);animation:expTextShimmer 3s ease-in-out infinite">Desbravando Valdoria…</div>
+      <div style="font-family:Marcellus,serif;color:rgba(196,149,58,.75);font-size:13px;letter-spacing:1.2px;font-style:italic">Preparando a expedição aos ermos…</div>
     </div>
   </div>
 </div>
@@ -24326,7 +24350,7 @@ window.__onIntroTap = function() {
 
   .stub-popup-paginated .enc-speech { padding: 9px 11px; }
 
-  .stub-popup-paginated .enc-speech::before { font-size: calc(11px * var(--v-font-scale, 1)); margin-bottom: 3px; }
+  .stub-popup-paginated .enc-speech::before { font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); margin-bottom: 3px; }
 
 }
 
@@ -24718,7 +24742,7 @@ window.__onIntroTap = function() {
 
   display: block;
 
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   letter-spacing: 1.2px;
 
@@ -24870,7 +24894,7 @@ window.__onIntroTap = function() {
 
   font-family: Cinzel, serif;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   color: #a09484;
 
@@ -24904,7 +24928,7 @@ window.__onIntroTap = function() {
 
 .stub-popup-choice-badge {
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 
   color: var(--v-gold-soft, #c4953a);
 
@@ -48711,7 +48735,7 @@ function _renderBraktharLootCard(drop, rarityLabel, typeLabel, slotLabel) {
 
         '</div>' +
 
-        '<div style="font-size:calc(11px * var(--v-font-scale, 1));letter-spacing:1.5px;text-transform:uppercase;color:' + rColor + ';font-weight:700;margin-top:3px">' +
+        '<div style="font-size:max(11.5px, calc(12px * var(--v-font-scale, 1)));letter-spacing:1.5px;text-transform:uppercase;color:' + rColor + ';font-weight:700;margin-top:3px">' +
 
           rarityLabel + ' · ' + typeLabel + (slotLabel ? ' (' + slotLabel + ')' : '') +
 
@@ -48723,7 +48747,7 @@ function _renderBraktharLootCard(drop, rarityLabel, typeLabel, slotLabel) {
 
     // Description (italic flavor)
 
-    '<div style="font-style:italic;font-size:calc(12px * var(--v-font-scale, 1));line-height:1.5;color:#a89878;margin-bottom: var(--v-space-md-lg, 10px);position:relative;border-left:2px solid ' + rColor + '66;padding-left: var(--v-space-md, 8px)">' +
+    '<div style="font-style:italic;font-size:max(13px, calc(13px * var(--v-font-scale, 1)));line-height:1.55;color:#a89878;margin-bottom: var(--v-space-md-lg, 10px);position:relative;border-left:2px solid ' + rColor + '66;padding-left: var(--v-space-md, 8px)">' +
 
       (drop.desc || '') +
 
@@ -48733,15 +48757,15 @@ function _renderBraktharLootCard(drop, rarityLabel, typeLabel, slotLabel) {
 
     '<div style="background:rgba(255,255,255,0.04);border:1px solid ' + rColor + '55;border-radius: var(--v-radius-sm, 6px);padding: var(--v-space-md, 8px) var(--v-space-md-lg, 10px);margin-bottom: var(--v-space-md, 8px);position:relative">' +
 
-      '<div style="font-size:calc(11px * var(--v-font-scale, 1));letter-spacing:1px;text-transform:uppercase;color:' + rColor + ';margin-bottom:3px">Mecânica</div>' +
+      '<div style="font-size:max(11px, calc(11.5px * var(--v-font-scale, 1)));letter-spacing:1px;text-transform:uppercase;color:' + rColor + ';margin-bottom:3px">Mecânica</div>' +
 
-      '<div style="font-size:calc(13px * var(--v-font-scale, 1));color:#f0e0c0;font-weight:600">' + (drop.bonus || '—') + '</div>' +
+      '<div style="font-size:max(13px, calc(13.5px * var(--v-font-scale, 1)));color:#f0e0c0;font-weight:600">' + (drop.bonus || '—') + '</div>' +
 
     '</div>' +
 
     // Value chip
 
-    '<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:calc(11px * var(--v-font-scale, 1));color:#d4b870;position:relative">' +
+    '<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:#d4b870;position:relative">' +
 
       '<span class="vi vi-coin sm"></span>' +
 
@@ -75017,7 +75041,7 @@ function buildFeatPanel() {
 
       '#feat-panel{position:fixed;top:8px;right:8px;width:240px;background:rgba(15,12,8,0.94);' +
 
-        'border:1px solid rgba(196,149,58,0.55);border-radius: var(--v-radius-sm, 6px);font-family:monospace;font-size:calc(11px * var(--v-font-scale, 1));' +
+        'border:1px solid rgba(196,149,58,0.55);border-radius: var(--v-radius-sm, 6px);font-family:monospace;font-size:max(11px, calc(11px * var(--v-font-scale, 1)));' +
 
         'color:#d4c8b0;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,0.7);max-height:90vh;display:flex;flex-direction:column}' +
 
@@ -75033,7 +75057,7 @@ function buildFeatPanel() {
 
       '#feat-panel .fp-fps.mid{color:#e8c060}' +
 
-      '#feat-panel .fp-ft{color:#a09484;font-size:calc(11px * var(--v-font-scale, 1))}' +
+      '#feat-panel .fp-ft{color:#a09484;font-size:max(11px, calc(11px * var(--v-font-scale, 1)))}' +
 
       '#feat-panel .fp-toggle{background:none;border:0;color:#c4953a;cursor:pointer;padding: 0 var(--v-space-sm, 4px);font-size:calc(13px * var(--v-font-scale, 1))}' +
 
@@ -75045,13 +75069,13 @@ function buildFeatPanel() {
 
       '#feat-panel .fp-btn{flex:1;background:rgba(40,32,24,0.95);border:1px solid rgba(196,149,58,0.4);' +
 
-        'color:#c4953a;border-radius:3px;padding:3px 6px;font-size:calc(11px * var(--v-font-scale, 1));cursor:pointer;font-family:inherit}' +
+        'color:#c4953a;border-radius:3px;padding:3px 6px;font-size:max(11px, calc(11px * var(--v-font-scale, 1)));cursor:pointer;font-family:inherit}' +
 
       '#feat-panel .fp-btn:hover{background:rgba(196,149,58,0.2)}' +
 
       '#feat-panel .fp-group{margin-bottom:6px;padding-bottom: var(--v-space-sm, 4px);border-bottom:1px solid rgba(196,149,58,0.12)}' +
 
-      '#feat-panel .fp-grouptitle{font-size: calc(11px * var(--v-font-scale, 1));color:#c4953a;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}' +
+      '#feat-panel .fp-grouptitle{font-size: max(11px, calc(11px * var(--v-font-scale, 1)));color:#c4953a;text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}' +
 
       '#feat-panel .fp-item{display:flex;align-items:center;gap:6px;padding: var(--v-space-xs, 2px) 0;cursor:pointer;line-height:1.3}' +
 
@@ -76185,9 +76209,9 @@ function _showExploreRewardCard(items, deltas, onContinue) {
 
       +   '<div style="font-family:Cinzel,serif;font-weight:700;font-size:calc(15px*var(--v-font-scale,1));color:#f0e0c0;line-height:1.2;text-shadow:0 0 8px ' + m.color + '88;">' + name + '</div>'
 
-      +   '<div style="font-size:calc(11px*var(--v-font-scale,1));letter-spacing:1.5px;text-transform:uppercase;color:' + m.color + ';font-weight:700;margin-top:2px;">' + m.label + (m.desc ? '' : '') + '</div>'
+      +   '<div style="font-size:max(11.5px, calc(12px*var(--v-font-scale,1)));letter-spacing:1.5px;text-transform:uppercase;color:' + m.color + ';font-weight:700;margin-top:2px;">' + m.label + (m.desc ? '' : '') + '</div>'
 
-      +   (m.desc ? '<div style="font-style:italic;font-size:calc(11px*var(--v-font-scale,1));color:#a89878;margin-top:3px;line-height:1.4;">' + m.desc + '</div>' : '')
+      +   (m.desc ? '<div style="font-style:italic;font-size:max(13px, calc(13px*var(--v-font-scale,1)));color:#a89878;margin-top:3px;line-height:1.55;">' + m.desc + '</div>' : '')
 
       + '</div></div>';
 
@@ -76199,7 +76223,7 @@ function _showExploreRewardCard(items, deltas, onContinue) {
 
   var chips = [];
 
-  function chip(txt, col) { return '<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid ' + col + '66;color:' + col + ';font-weight:700;font-size:calc(12px*var(--v-font-scale,1));">' + txt + '</span>'; }
+  function chip(txt, col) { return '<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:14px;background:rgba(255,255,255,0.05);border:1px solid ' + col + '66;color:' + col + ';font-weight:700;font-size:max(12px, calc(12px*var(--v-font-scale,1)));">' + txt + '</span>'; }
 
   if (d.xp) chips.push(chip('★ +' + d.xp + ' XP', '#d4b870'));
 
@@ -76227,7 +76251,7 @@ function _showExploreRewardCard(items, deltas, onContinue) {
 
     +   '<div style="text-align:center;font-family:Cinzel,serif;font-weight:700;font-size:calc(17px*var(--v-font-scale,1));color:' + topColor + ';letter-spacing:2px;text-transform:uppercase;text-shadow:0 0 14px ' + topColor + '88;margin-bottom:4px;position:relative;">✦ Recompensa ✦</div>'
 
-    +   '<div style="text-align:center;color:#a09484;font-size:calc(11px*var(--v-font-scale,1));margin-bottom:10px;position:relative;">Você recebeu</div>'
+    +   '<div style="text-align:center;color:#a09484;font-size:max(12px, calc(12.5px*var(--v-font-scale,1)));margin-bottom:10px;position:relative;">Você recebeu</div>'
 
     +   '<div style="position:relative;">' + rowsHtml + '</div>'
 
@@ -79877,7 +79901,7 @@ function _showWaterStatusToast(htmlMsg, duration, opts) {
 
         + 'color: #d8ecff;'
 
-        + 'font-family: Cinzel, serif; font-size: calc(12px * var(--v-font-scale, 1));'
+        + 'font-family: Cinzel, serif; font-size: max(12.5px, calc(12.5px * var(--v-font-scale, 1)));'
 
         + 'letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600;'
 
@@ -88514,10 +88538,10 @@ function triggerDungeonEntry(dg) {
       '<p style="font-style:italic;margin: 0 0 var(--v-space-lg, 12px);color:var(--v-text, #d4c8b0)">' + dg.intro + '</p>' +
       '<div style="background:rgba(196,49,49,0.12);border:1px solid rgba(196,49,49,0.4);' +
            'padding: var(--v-space-md-lg, 10px) 14px;border-radius: var(--v-radius-sm, 6px);margin:14px 0;color:#d49595;' +
-           'font-family:Cinzel,serif;font-size:calc(11px * var(--v-font-scale, 1));letter-spacing:1.5px;text-transform:uppercase;font-weight:700">' +
+           'font-family:Cinzel,serif;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));letter-spacing:1.5px;text-transform:uppercase;font-weight:700">' +
         _badgeTitle +
       '</div>' +
-      '<p style="font-size:calc(12px * var(--v-font-scale, 1));color:var(--v-text-dim, #a09484);margin:0">' +
+      '<p style="font-size:max(13px, calc(13.5px * var(--v-font-scale, 1)));line-height:1.55;color:var(--v-text-dim, #a09484);margin:0">' +
         _warningDesc +
       '</p>' +
       '</div>';
@@ -88552,13 +88576,13 @@ function triggerDungeonEntry(dg) {
 
          'padding: var(--v-space-md, 8px) var(--v-space-lg, 12px);border-radius: var(--v-radius-sm, 6px);margin: var(--v-space-md-lg, 10px) 0;color:#c4953a;font-family:Cinzel,serif;' +
 
-         'font-size:calc(11px * var(--v-font-scale, 1));letter-spacing:1.5px;text-transform:uppercase;font-weight:700">' +
+         'font-size:max(12px, calc(12px * var(--v-font-scale, 1)));letter-spacing:1.5px;text-transform:uppercase;font-weight:700">' +
 
       'Masmorra em desenvolvimento' +
 
     '</div>' +
 
-    '<p style="font-size:calc(11px * var(--v-font-scale, 1));color:var(--v-text-dim, #a09484)">Mapa hexagonico proprio com encontros, ' +
+    '<p style="font-size:max(13px, calc(13.5px * var(--v-font-scale, 1)));line-height:1.55;color:var(--v-text-dim, #a09484)">Mapa hexagonico proprio com encontros, ' +
 
        'puzzles e tesouros vira em breve. Por enquanto, você pode adentrar para ' +
 
@@ -88826,7 +88850,7 @@ function triggerEdgeTransition(ed) {
 
            '<p style="margin: 0 0 var(--v-space-lg, 12px);color:var(--v-text, #d4c8b0)">Você abandona <strong style="color:var(--v-gold, #c4953a)">' + S.mapDef.name + '</strong> e retorna a <strong style="color:var(--v-gold, #c4953a)">' + tgtNameDung + '</strong>.</p>' +
 
-           '<div style="background:rgba(196,49,49,0.12);border:1px solid rgba(196,49,49,0.4);padding: var(--v-space-md, 8px) var(--v-space-lg, 12px);border-radius: var(--v-radius-sm, 6px);margin: var(--v-space-md-lg, 10px) 0;color:#d49595;font-size:calc(11px * var(--v-font-scale, 1));text-align:left">' +
+           '<div style="background:rgba(196,49,49,0.12);border:1px solid rgba(196,49,49,0.4);padding: var(--v-space-md, 8px) var(--v-space-lg, 12px);border-radius: var(--v-radius-sm, 6px);margin: var(--v-space-md-lg, 10px) 0;color:#d49595;font-size:max(13px, calc(13px * var(--v-font-scale, 1)));line-height:1.5;text-align:left">' +
 
              '<strong>Atenção:</strong> a masmorra permanece hostil. Inimigos voltarao a postos. Voltar mais tarde significa enfrentar tudo de novo.' +
 
@@ -90818,7 +90842,7 @@ function _renderExploreQuestDiary(listEl) {
 
       + 'border-radius: var(--v-radius-pill, 20px); '
 
-      + 'font-family: inherit; font-size: var(--v-font-xs, 11px); cursor: pointer; '
+      + 'font-family: inherit; font-size: max(12px, var(--v-font-sm, 12px)); cursor: pointer; '
 
       + 'white-space: nowrap; min-height: 28px;">'
 
@@ -90966,7 +90990,7 @@ function _renderExploreQuestDiary(listEl) {
 
         + '<div class="qd-status" '
 
-        + 'style="font-size: var(--v-font-xs, 11px); color: ' + statusColor + '; line-height: 1.3;">'
+        + 'style="font-size: max(12px, var(--v-font-sm, 12px)); color: ' + statusColor + '; line-height: 1.4;">'
 
         + statusLabel
 
@@ -90974,17 +90998,17 @@ function _renderExploreQuestDiary(listEl) {
 
         + (q.desc
 
-          ? '<div class="qd-desc" style="font-size: var(--v-font-xs, 11px); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-xs, 2px); line-height: 1.3;">' + q.desc + '</div>'
+          ? '<div class="qd-desc" style="font-size: max(13px, var(--v-font-base, 13px)); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-xs, 2px); line-height: 1.5;">' + q.desc + '</div>'
 
           : '')
 
         + (q.npc
 
-          ? '<div class="qd-npc" style="font-size: var(--v-font-xs, 11px); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-xs, 2px); line-height: 1.3;">' + q.npc + (q.location ? ' · ' + q.location : '') + '</div>'
+          ? '<div class="qd-npc" style="font-size: max(12px, var(--v-font-sm, 12px)); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-xs, 2px); line-height: 1.4;">' + q.npc + (q.location ? ' · ' + q.location : '') + '</div>'
 
           : (q.location
 
-              ? '<div class="qd-loc" style="font-size: var(--v-font-xs, 11px); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-xs, 2px); line-height: 1.3;">' + q.location + '</div>'
+              ? '<div class="qd-loc" style="font-size: max(12px, var(--v-font-sm, 12px)); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-xs, 2px); line-height: 1.4;">' + q.location + '</div>'
 
               : ''))
 
@@ -90998,7 +91022,7 @@ function _renderExploreQuestDiary(listEl) {
 
         + 'style="flex-shrink: 0; display: flex; flex-direction: column; align-items: flex-end; gap: var(--v-space-xs, 2px); '
 
-        + 'font-size: var(--v-font-xs, 11px); color: var(--v-text-dim, #a09484);">'
+        + 'font-size: max(12px, var(--v-font-sm, 12px)); color: var(--v-text-dim, #a09484);">'
 
         + (q.reward ? '<span style="color: var(--v-gold, #c4953a); display:inline-flex; align-items:center; gap:3px;">' + q.reward + '<span class="vi vi-coin sm"></span></span>' : '')
 
@@ -96908,8 +96932,8 @@ function _openCartLocationPopup(biome){
   var bestiaryInfo = (window.CartShared && CartShared.getBiomeBestiaryThreats) ? CartShared.getBiomeBestiaryThreats(biome.biome || biome.key) : null;
   var bestiaryHtml = (bestiaryInfo && !biome.isOrigin && biome.tier > 0)
     ? '<div class="clp-bestiary-card" style="margin:4px 0 6px;text-align:left;background:rgba(25,15,15,0.7);padding:5px 8px;border-radius:4px;border:1px solid rgba(248,113,113,0.3);">'
-    + '  <div style="font-size:11px;color:#f87171;font-family:Cinzel,serif;font-weight:700;margin-bottom:2px;">◆ FAUNA & BESTIÁRIO REGIONAL:</div>'
-    + '  <div style="font-size:11px;color:#fca5a5;line-height:1.35;">'
+    + '  <div style="font-size:12px;color:#f87171;font-family:Cinzel,serif;font-weight:700;margin-bottom:3px;">◆ FAUNA & BESTIÁRIO REGIONAL:</div>'
+    + '  <div style="font-size:12.5px;color:#fca5a5;line-height:1.48;">'
     + '    • <b>Ameaças Típicas:</b> ' + bestiaryInfo.threats.join(', ') + '<br>'
     + '    • <b>Predador Alfa:</b> <span style="color:#ffd700;font-weight:700;">' + bestiaryInfo.apex + '</span><br>'
     + '    <span style="color:#d2be90;font-style:italic;">' + bestiaryInfo.advice + '</span>'
@@ -96951,7 +96975,7 @@ function _openCartLocationPopup(biome){
   var curWeather = (typeof window.S !== 'undefined' && window.S && window.S.weather) ||
                    (typeof window.CITY_MOCK_PLAYER !== 'undefined' && window.CITY_MOCK_PLAYER.weather) || 's';
   var weatherInfo = (window.CartShared && CartShared.getWeatherDndInfo) ? CartShared.getWeatherDndInfo(curWeather) : null;
-  var weatherHtml = weatherInfo ? '<div class="clp-weather-note" style="margin:4px 0 6px;font-size:11.5px;color:#93c5fd;background:rgba(20,30,45,0.7);padding:4px 8px;border-radius:3px;border-left:3px solid #60a5fa;text-align:left;">' + weatherInfo.icon + ' <b>Condição Climática:</b> ' + weatherInfo.name + '<br><span style="font-style:italic;color:#cbd5e1;">' + weatherInfo.effect + '</span></div>' : '';
+  var weatherHtml = weatherInfo ? '<div class="clp-weather-note" style="margin:4px 0 6px;font-size:12.5px;line-height:1.48;color:#93c5fd;background:rgba(20,30,45,0.7);padding:5px 8px;border-radius:3px;border-left:3px solid #60a5fa;text-align:left;">' + weatherInfo.icon + ' <b>Condição Climática:</b> ' + weatherInfo.name + '<br><span style="font-style:italic;color:#cbd5e1;">' + weatherInfo.effect + '</span></div>' : '';
 
   var curPace = window._cartSelectedPace || 'normal';
   var encounterRisk = (window.CartShared && CartShared.calcEncounterRisk) ? CartShared.calcEncounterRisk(biome, { pace: curPace, isNight: isNight, weather: curWeather, hours: horasViagem }) : { label: '◆ Zona Segura (0%)', color: '#a3e635' };
@@ -96963,7 +96987,7 @@ function _openCartLocationPopup(biome){
     + questBannerHtml
     + '<h2>' + (biome.regionalName || biome.name) + '</h2>'
     + '<p>' + (biome.desc || 'Um destino misterioso aguarda você além das fronteiras.') + '</p>'
-    + (rec ? '<div class="clp-meta"><b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:11.5px;color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + encounterRisk.color + ';">' + encounterRisk.label + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + distMilhas + ' milhas (<span id="clp-meta-hours">~' + horasViagem + 'h de marcha</span>)</div>' : '')
+    + (rec ? '<div class="clp-meta"><b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:12.5px;color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + encounterRisk.color + ';">' + encounterRisk.label + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + distMilhas + ' milhas (<span id="clp-meta-hours">~' + horasViagem + 'h de marcha</span>)</div>' : '')
     + weatherHtml
     + (isCurrent && typeof _buildPointcrawlCurrentNodeActionsHtml === 'function' ? _buildPointcrawlCurrentNodeActionsHtml(biome) : '')
     + '<details class="clp-compendium-drawer" style="display:none;"><summary>Compêndio Geomorfológico, Sinais & Bivaques dos Ermos</summary></details>'
@@ -96994,12 +97018,12 @@ function _openCartLocationPopup(biome){
       if (window.CartShared && CartShared.rollWildernessEncounterTable) {
         var enc = CartShared.rollWildernessEncounterTable(((biome.key === 'green_fields' || biome.biome === 'green_fields') ? 'plains' : (biome.key || biome.biome)), biome.tier || 1);
         rollBox.style.display = 'block';
-        rollBox.innerHTML = '<div style="font-size:11px;font-weight:700;color:' + enc.categoryColor + ';display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;">'
+        rollBox.innerHTML = '<div style="font-size:12.5px;font-weight:700;color:' + enc.categoryColor + ';display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">'
           + '<span>' + enc.categoryIcon + ' ' + enc.categoryName + ': ' + enc.title + '</span>'
-          + '<span style="font-size:11px;color:#a09484;">Encontro dos Ermos</span>'
+          + '<span style="font-size:11.5px;color:#a09484;">Encontro dos Ermos</span>'
           + '</div>'
-          + '<div style="color:#d2be90;margin-bottom:3px;">' + enc.description + '</div>'
-          + '<div style="color:#fde047;font-size:11px;"><b>◆ Perícia Sugerida:</b> ' + enc.checkRequired + '</div>';
+          + '<div style="font-size:13px;line-height:1.5;color:#d2be90;margin-bottom:4px;">' + enc.description + '</div>'
+          + '<div style="color:#fde047;font-size:12px;"><b>◆ Perícia Sugerida:</b> ' + enc.checkRequired + '</div>';
       }
     };
   }
@@ -97345,7 +97369,7 @@ function _openCartLocationPopup(biome){
         var forInfoR = CartShared.calcForageYieldCheck(3, biome.key || biome.biome || 'plains', { pace: window._cartSelectedPace || 'normal' });
         var hazInfoR = CartShared.getWildernessHazardDetails ? CartShared.getWildernessHazardDetails(biome.key || biome.biome || 'plains') : null;
         var compInfoR = (CartShared.calcForageComplication && forInfoR.allowedByPace) ? CartShared.calcForageComplication(biome.key || biome.biome || 'plains', 8, { hasHerbalismKit: true }) : null;
-        synCardR.innerHTML = '  <div style="font-size:11px;font-family:Cinzel,serif;font-weight:700;color:#e9d5ff;margin-bottom:2px;">◆ SINERGIA DE MARCHA & FORRAGEAMENTO:</div>'
+        synCardR.innerHTML = '  <div style="font-size:12px;font-family:Cinzel,serif;font-weight:700;color:#e9d5ff;margin-bottom:3px;">◆ SINERGIA DE MARCHA & FORRAGEAMENTO:</div>'
           + '  <div>• <b>Função Ativa:</b> ' + (synR.synergies.length ? synR.synergies[0].title + ' (' + synR.synergies[0].benefit + ')' : 'Sentinela') + '</div>'
           + '  <div>• <b>Coleta nos Ermos:</b> <span style="color:' + forInfoR.color + ';">' + forInfoR.label + '</span> · ' + (forInfoR.allowedByPace ? forInfoR.expectedFoodLbs + ' lbs caça/dia' : 'Bloqueado') + '</div>'
           + (hazInfoR ? ('  <div>• <b>Perigo Natural:</b> <span style="color:' + hazInfoR.color + ';">' + hazInfoR.name + '</span> (' + hazInfoR.dcCheck + ')</div>') : '')
@@ -97374,7 +97398,7 @@ function _openCartLocationPopup(biome){
       var newRisk = (window.CartShared && CartShared.calcEncounterRisk) ? CartShared.calcEncounterRisk(biome, { pace: pType, isNight: isNight, weather: curWeather, hours: curHours }) : null;
       var metaEl = el.querySelector('.clp-meta');
       if (metaEl) {
-        metaEl.innerHTML = '<b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:11.5px;color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + (newRisk ? newRisk.color : '#a3e635') + ';">' + (newRisk ? newRisk.label : '') + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + distMilhas + ' milhas (<span id="clp-meta-hours">~' + curHours + 'h de marcha</span>)';
+        metaEl.innerHTML = '<b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:12.5px;color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + (newRisk ? newRisk.color : '#a3e635') + ';">' + (newRisk ? newRisk.label : '') + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + distMilhas + ' milhas (<span id="clp-meta-hours">~' + curHours + 'h de marcha</span>)';
       }
 
       var paceRationsNote = (curHours <= 8)
@@ -97403,7 +97427,7 @@ function _openCartLocationPopup(biome){
         var forInfoP = CartShared.calcForageYieldCheck(3, biome.key || biome.biome || 'plains', { pace: pType });
         var hazInfoP = CartShared.getWildernessHazardDetails ? CartShared.getWildernessHazardDetails(biome.key || biome.biome || 'plains') : null;
         var compInfoP = (CartShared.calcForageComplication && forInfoP.allowedByPace) ? CartShared.calcForageComplication(biome.key || biome.biome || 'plains', 8, { hasHerbalismKit: true }) : null;
-        synCardP.innerHTML = '  <div style="font-size:11px;font-family:Cinzel,serif;font-weight:700;color:#e9d5ff;margin-bottom:2px;">◆ SINERGIA DE MARCHA & FORRAGEAMENTO:</div>'
+        synCardP.innerHTML = '  <div style="font-size:12px;font-family:Cinzel,serif;font-weight:700;color:#e9d5ff;margin-bottom:3px;">◆ SINERGIA DE MARCHA & FORRAGEAMENTO:</div>'
           + '  <div>• <b>Função Ativa:</b> ' + (synP.synergies.length ? synP.synergies[0].title + ' (' + synP.synergies[0].benefit + ')' : 'Sentinela') + '</div>'
           + '  <div>• <b>Coleta nos Ermos:</b> <span style="color:' + forInfoP.color + ';">' + forInfoP.label + '</span> · ' + (forInfoP.allowedByPace ? forInfoP.expectedFoodLbs + ' lbs caça/dia' : 'Bloqueado') + '</div>'
           + (hazInfoP ? ('  <div>• <b>Perigo Natural:</b> <span style="color:' + hazInfoP.color + ';">' + hazInfoP.name + '</span> (' + hazInfoP.dcCheck + ')</div>') : '')
@@ -97955,22 +97979,22 @@ function _buildPointcrawlCurrentNodeActionsHtml(biome) {
   var dgBtns = dgs.map(function(dg){
     var isAaa = !!(typeof FIXED_MAPS !== 'undefined' && FIXED_MAPS[dg.id] && FIXED_MAPS[dg.id].dungeonEncounters);
     return '<button type="button" class="clp-btn" data-clp="enter-dungeon" data-dg-id="' + dg.id + '" '
-      + 'style="width:100%;margin-top:6px;background:linear-gradient(180deg,#2c1a16,#1a100d);border:1px solid rgba(196,100,80,0.55);color:#fca5a5;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 10px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">'
+      + 'style="width:100%;margin-top:6px;background:linear-gradient(180deg,#2c1a16,#1a100d);border:1px solid rgba(196,100,80,0.55);color:#fca5a5;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">'
       + '<span>◆ Incursão: ' + dg.name + '</span>'
-      + '<span style="font-size:11px;background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:3px;color:#ffd685;">' + (isAaa ? '5 Câmaras' : 'Explorar') + '</span>'
+      + '<span style="font-size:11.5px;background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:3px;color:#ffd685;">' + (isAaa ? '5 Câmaras' : 'Explorar') + '</span>'
       + '</button>';
   }).join('');
 
   return '<div class="clp-pointcrawl-hub-box" style="margin:5px 0 4px;padding:8px 10px;background:linear-gradient(180deg,rgba(26,20,14,0.96),rgba(14,10,7,0.98));border:1.5px solid rgba(196,149,58,0.5);border-radius:6px;text-align:left;box-shadow:0 4px 14px rgba(0,0,0,0.65);">'
-    + '<div style="font-family:Cinzel,serif;font-size:11.5px;font-weight:700;color:#ffd685;letter-spacing:0.8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">'
+    + '<div style="font-family:Cinzel,serif;font-size:12.5px;font-weight:700;color:#ffd685;letter-spacing:0.8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">'
     + '  <span>◆ AÇÕES DA COMITIVA NESTA REGIÃO</span>'
-    + '  <span style="font-size:11px;color:#d2be90;font-weight:600;">Posição Atual</span>'
+    + '  <span style="font-size:11.5px;color:#d2be90;font-weight:600;">Posição Atual</span>'
     + '</div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">'
-    + '  <button type="button" class="clp-node-act-btn" data-clp="explore-poi" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 6px;border-radius:4px;cursor:pointer;">Explorar</button>'
-    + '  <button type="button" class="clp-node-act-btn" data-clp="open-camp" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 6px;border-radius:4px;cursor:pointer;">Acampar</button>'
-    + '  <button type="button" class="clp-node-act-btn" data-clp="forage-here" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 6px;border-radius:4px;cursor:pointer;">Forragear</button>'
-    + '  <button type="button" class="clp-node-act-btn" data-clp="open-party" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 6px;border-radius:4px;cursor:pointer;">Comitiva</button>'
+    + '  <button type="button" class="clp-node-act-btn" data-clp="explore-poi" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Explorar</button>'
+    + '  <button type="button" class="clp-node-act-btn" data-clp="open-camp" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Acampar</button>'
+    + '  <button type="button" class="clp-node-act-btn" data-clp="forage-here" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Forragear</button>'
+    + '  <button type="button" class="clp-node-act-btn" data-clp="open-party" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Comitiva</button>'
     + '</div>'
     + dgBtns
     + '</div>';
@@ -98082,23 +98106,23 @@ function _showDungeonDiscoveryModal(dg, biome, checkInfo) {
     + '  <div style="position:relative;height:110px;flex-shrink:0;background:#20140c url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.5);">'
     + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.3),rgba(16,11,7,0.95));"></div>'
     + '    <div style="position:absolute;bottom:8px;left:12px;right:12px;text-align:left;">'
-    + '      <div style="font-size:11px;color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO DESCOBERTA NOS ERMOS</div>'
-    + '      <div style="font-family:Cinzel,serif;font-size:15px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;">' + dg.name + '</div>'
+    + '      <div style="font-size:12px;color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO DESCOBERTA NOS ERMOS</div>'
+    + '      <div style="font-family:Cinzel,serif;font-size:16px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;">' + dg.name + '</div>'
     + '    </div>'
     + '  </div>'
     + '  <div style="padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:8px;overflow-y:auto;flex:1 1 auto;min-height:0;-webkit-overflow-scrolling:touch;">'
-    + '    <div style="padding:6px 10px;background:rgba(196,149,58,0.15);border:1px solid rgba(196,149,58,0.4);border-radius:5px;font-size:11px;color:#ffd685;">'
+    + '    <div style="padding:7px 10px;background:rgba(196,149,58,0.15);border:1px solid rgba(196,149,58,0.4);border-radius:5px;font-size:12.5px;line-height:1.5;color:#ffd685;">'
     +        rollText
     + '    </div>'
-    + '    <div style="font-size:11.5px;color:#f4d49a;line-height:1.45;font-style:italic;">'
+    + '    <div style="font-size:13.5px;color:#f4d49a;line-height:1.55;font-style:italic;">'
     +        (dg.intro || 'Após vasculhar minuciosamente a área, você localiza a entrada fortificada protegida pela guarda local.')
     + '    </div>'
-    + '    <div style="padding:6px 10px;background:rgba(30,22,14,0.65);border:1px solid rgba(196,149,58,0.3);border-radius:5px;font-size:11px;color:#d2be90;">'
+    + '    <div style="padding:7px 10px;background:rgba(30,22,14,0.65);border:1px solid rgba(196,149,58,0.3);border-radius:5px;font-size:13px;line-height:1.5;color:#d2be90;">'
     + '      ◆ <b>Permanência:</b> Esta incursão agora está <b>desbloqueada permanentemente</b> no painel de ' + locName + ' e pode ser adentrada a qualquer momento.'
     + '    </div>'
     + '    <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">'
-    + '      <button type="button" id="incur-disc-enter-btn" style="background:linear-gradient(180deg,#3a1a14,#200e0a);border:1.5px solid rgba(196,100,80,0.7);color:#fca5a5;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 12px;border-radius:5px;cursor:pointer;">Adentrar Incursão Agora</button>'
-    + '      <button type="button" id="incur-disc-close-btn" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 12px;border-radius:5px;cursor:pointer;">Voltar às Ações do Local</button>'
+    + '      <button type="button" id="incur-disc-enter-btn" style="background:linear-gradient(180deg,#3a1a14,#200e0a);border:1.5px solid rgba(196,100,80,0.7);color:#fca5a5;font-family:Cinzel,serif;font-size:13px;font-weight:700;padding:10px 12px;border-radius:5px;cursor:pointer;">Adentrar Incursão Agora</button>'
+    + '      <button type="button" id="incur-disc-close-btn" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:13px;font-weight:700;padding:10px 12px;border-radius:5px;cursor:pointer;">Voltar às Ações do Local</button>'
     + '    </div>'
     + '  </div>'
     + '</div>';
@@ -98125,60 +98149,60 @@ function _injectDirectionalRoadStyles() {
     + '.drm-card { width: 100% !important; max-width: 440px !important; max-height: min(96vh, 96dvh, 660px) !important; margin: auto 0 !important; background: linear-gradient(180deg, #1b140d 0%, #100b07 100%) !important; border: 1.5px solid rgba(196, 149, 58, 0.72) !important; border-radius: 8px !important; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.96) !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; box-sizing: border-box !important; flex-shrink: 0 !important; }'
     + '.drm-header { padding: 7px 12px; min-height: 36px; background: linear-gradient(180deg, #24190f 0%, #150f09 100%); border-bottom: 1px solid rgba(196, 149, 58, 0.45); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0; }'
     + '.drm-header-titles { min-width: 0; flex: 1; text-align: left; }'
-    + '.drm-kicker { font-family: "Cinzel", Georgia, serif; font-size: 11px; font-weight: 700; color: #c4953a; letter-spacing: 0.8px; text-transform: uppercase; }'
-    + '.drm-title { font-family: "Cinzel", Georgia, serif; font-size: 13px; font-weight: 700; color: #ffd685; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }'
-    + '.drm-close-btn { font-family: "Cinzel", Georgia, serif; font-size: 11px; font-weight: 700; color: #ffd685; background: linear-gradient(180deg, #2c1f13 0%, #18110a 100%); border: 1px solid rgba(196, 149, 58, 0.65); border-radius: 5px; padding: 4px 8px; cursor: pointer; touch-action: manipulation; flex-shrink: 0; }'
+    + '.drm-kicker { font-family: "Cinzel", Georgia, serif; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); font-weight: 700; color: #c4953a; letter-spacing: 0.8px; text-transform: uppercase; }'
+    + '.drm-title { font-family: "Cinzel", Georgia, serif; font-size: clamp(15.5px, calc(16px * var(--v-font-scale, 1)), 18.5px); font-weight: 700; color: #ffd685; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }'
+    + '.drm-close-btn { font-family: "Cinzel", Georgia, serif; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); font-weight: 700; color: #ffd685; background: linear-gradient(180deg, #2c1f13 0%, #18110a 100%); border: 1px solid rgba(196, 149, 58, 0.65); border-radius: 5px; padding: 5px 10px; cursor: pointer; touch-action: manipulation; flex-shrink: 0; }'
     + '.drm-close-btn:active { transform: scale(0.96); }'
-    + '.drm-body { padding: 6px 8px 8px !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; overscroll-behavior: contain !important; touch-action: pan-y !important; display: flex !important; flex-direction: column !important; gap: 5px !important; text-align: left !important; box-sizing: border-box !important; flex: 1 1 auto !important; min-height: 0 !important; scrollbar-width: thin !important; scrollbar-color: rgba(196, 149, 58, 0.45) rgba(10, 7, 5, 0.4) !important; }'
+    + '.drm-body { padding: 8px 10px 10px !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; overscroll-behavior: contain !important; touch-action: pan-y !important; display: flex !important; flex-direction: column !important; gap: 7px !important; text-align: left !important; box-sizing: border-box !important; flex: 1 1 auto !important; min-height: 0 !important; scrollbar-width: thin !important; scrollbar-color: rgba(196, 149, 58, 0.45) rgba(10, 7, 5, 0.4) !important; }'
     + '.drm-body > * { flex-shrink: 0 !important; }'
     + '.drm-body::-webkit-scrollbar { width: 4px; }'
     + '.drm-body::-webkit-scrollbar-thumb { background: rgba(196, 149, 58, 0.45); border-radius: 2px; }'
     + '.drm-body::-webkit-scrollbar-track { background: rgba(10, 7, 5, 0.4); }'
     + '.drm-pace-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: rgba(12, 9, 6, 0.8); padding: 3px; border: 1px solid rgba(196, 149, 58, 0.3); border-radius: 5px; flex-shrink: 0; }'
-    + '.drm-pace-btn { background: rgba(28, 20, 13, 0.85); border: 1px solid rgba(196, 149, 58, 0.28); border-radius: 4px; padding: 3px 2px; min-height: 24px; color: #cbb68c; font-family: "Cinzel", Georgia, serif; font-size: 11px; font-weight: 700; cursor: pointer; text-align: center; touch-action: manipulation; }'
+    + '.drm-pace-btn { background: rgba(28, 20, 13, 0.85); border: 1px solid rgba(196, 149, 58, 0.28); border-radius: 4px; padding: 5px 4px; min-height: 30px; color: #cbb68c; font-family: "Cinzel", Georgia, serif; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); font-weight: 700; cursor: pointer; text-align: center; touch-action: manipulation; }'
     + '.drm-pace-btn.active { background: linear-gradient(180deg, #473218 0%, #2a1d0e 100%); border-color: #ffd685; color: #ffd685; box-shadow: 0 0 8px rgba(196, 149, 58, 0.35); }'
-    + '.drm-pace-hint { font-size: 11px; color: #b8a47e; text-align: center; margin-top: -2px; font-style: italic; line-height: 1.2; }'
-    + '.drm-road-card { background: linear-gradient(180deg, rgba(31, 22, 15, 0.96) 0%, rgba(19, 13, 9, 0.98) 100%) !important; border: 1.5px solid rgba(196, 149, 58, 0.45) !important; border-radius: 6px !important; padding: 5px 8px !important; display: flex !important; flex-direction: column !important; gap: 3px !important; box-sizing: border-box !important; overflow: visible !important; flex-shrink: 0 !important; cursor: pointer !important; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important; }'
+    + '.drm-pace-hint { font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #b8a47e; text-align: center; margin-top: -1px; font-style: italic; line-height: 1.35; }'
+    + '.drm-road-card { background: linear-gradient(180deg, rgba(31, 22, 15, 0.96) 0%, rgba(19, 13, 9, 0.98) 100%) !important; border: 1.5px solid rgba(196, 149, 58, 0.45) !important; border-radius: 6px !important; padding: 7px 10px !important; display: flex !important; flex-direction: column !important; gap: 4px !important; box-sizing: border-box !important; overflow: visible !important; flex-shrink: 0 !important; cursor: pointer !important; transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important; }'
     + '.drm-road-card:hover { border-color: rgba(255, 214, 133, 0.75) !important; background: linear-gradient(180deg, rgba(42, 30, 20, 0.98) 0%, rgba(26, 18, 12, 0.98) 100%) !important; }'
     + '.drm-road-card.preselected { border-color: #ffd685 !important; box-shadow: 0 0 10px rgba(255, 214, 133, 0.28) !important; }'
     + '.drm-road-card > * { flex-shrink: 0 !important; overflow: visible !important; }'
     + '.drm-road-header { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 6px !important; flex-wrap: wrap !important; }'
     + '.drm-road-bearing { display: flex !important; align-items: center !important; gap: 6px !important; min-width: 0 !important; flex: 1 1 auto !important; }'
-    + '.drm-compass-pill { display: inline-flex !important; align-items: center !important; gap: 4px !important; background: #2d1f11 !important; border: 1px solid rgba(255, 214, 133, 0.6) !important; color: #ffd685 !important; font-family: "Cinzel", Georgia, serif !important; font-size: 11px !important; font-weight: 700 !important; padding: 1px 5px !important; border-radius: 4px !important; letter-spacing: 0.3px !important; flex-shrink: 0 !important; }'
-    + '.drm-road-name { font-family: "Cinzel", Georgia, serif !important; font-size: 12px !important; font-weight: 700 !important; color: #f6e7c8 !important; line-height: 1.2 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }'
+    + '.drm-compass-pill { display: inline-flex !important; align-items: center !important; gap: 4px !important; background: #2d1f11 !important; border: 1px solid rgba(255, 214, 133, 0.6) !important; color: #ffd685 !important; font-family: "Cinzel", Georgia, serif !important; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))) !important; font-weight: 700 !important; padding: 2px 6px !important; border-radius: 4px !important; letter-spacing: 0.3px !important; flex-shrink: 0 !important; }'
+    + '.drm-road-name { font-family: "Cinzel", Georgia, serif !important; font-size: clamp(13px, calc(13.5px * var(--v-font-scale, 1)), 15.5px) !important; font-weight: 700 !important; color: #f6e7c8 !important; line-height: 1.3 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }'
     + '.drm-road-badges { display: flex !important; align-items: center !important; gap: 4px !important; flex-shrink: 0 !important; }'
-    + '.drm-threat-pill { display: inline-flex !important; align-items: center !important; gap: 3px !important; font-family: "Cinzel", Georgia, serif !important; font-size: 11px !important; font-weight: 700 !important; padding: 1px 5px !important; border-radius: 4px !important; }'
-    + '.drm-marcos-pill { display: inline-flex !important; align-items: center !important; gap: 3px !important; font-size: 11px !important; color: #dec99e !important; font-weight: 600 !important; font-family: monospace !important; }'
+    + '.drm-threat-pill { display: inline-flex !important; align-items: center !important; gap: 3px !important; font-family: "Cinzel", Georgia, serif !important; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))) !important; font-weight: 700 !important; padding: 2px 6px !important; border-radius: 4px !important; }'
+    + '.drm-marcos-pill { display: inline-flex !important; align-items: center !important; gap: 3px !important; font-size: max(12px, calc(12px * var(--v-font-scale, 1))) !important; color: #dec99e !important; font-weight: 600 !important; font-family: monospace !important; }'
     + '.drm-road-footer { display: flex !important; flex-direction: column !important; align-items: stretch !important; gap: 5px !important; margin-top: 2px !important; }'
-    + '.drm-dest-inline { font-size: 11px !important; color: #dec99e !important; line-height: 1.3 !important; white-space: normal !important; overflow: visible !important; }'
+    + '.drm-dest-inline { font-size: max(13px, calc(13px * var(--v-font-scale, 1))) !important; color: #dec99e !important; line-height: 1.45 !important; white-space: normal !important; overflow: visible !important; }'
     + '.drm-dest-inline b { color: #ffd685 !important; }'
-    + '.drm-road-clue { color: #b8a47e !important; font-style: italic !important; font-size: 11px !important; display: block !important; margin-top: 1px !important; }'
-    + '.drm-act-btn { width: 100% !important; min-height: 30px !important; background: linear-gradient(180deg, #49341a 0%, #2a1d0d 100%) !important; border: 1.5px solid #c4953a !important; border-radius: 5px !important; color: #ffd685 !important; font-family: "Cinzel", Georgia, serif !important; font-size: 11px !important; font-weight: 700 !important; padding: 4px 8px !important; cursor: pointer !important; touch-action: manipulation !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important; text-align: center !important; box-sizing: border-box !important; margin-top: 1px !important; flex-shrink: 0 !important; transition: transform 0.1s ease, filter 0.1s ease !important; }'
+    + '.drm-road-clue { color: #b8a47e !important; font-style: italic !important; font-size: max(13px, calc(13px * var(--v-font-scale, 1))) !important; line-height: 1.45 !important; display: block !important; margin-top: 2px !important; }'
+    + '.drm-act-btn { width: 100% !important; min-height: 38px !important; background: linear-gradient(180deg, #49341a 0%, #2a1d0d 100%) !important; border: 1.5px solid #c4953a !important; border-radius: 6px !important; color: #ffd685 !important; font-family: "Cinzel", Georgia, serif !important; font-size: clamp(12.5px, calc(13px * var(--v-font-scale, 1)), 15px) !important; font-weight: 700 !important; padding: 8px 12px !important; cursor: pointer !important; touch-action: manipulation !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; text-align: center !important; box-sizing: border-box !important; margin-top: 2px !important; flex-shrink: 0 !important; transition: transform 0.1s ease, filter 0.1s ease !important; }'
     + '.drm-act-btn:hover { filter: brightness(1.1); }'
     + '.drm-act-btn:active { transform: scale(0.98); }'
-    + '.drm-act-btn.drm-road-btn { width: 100% !important; min-height: 32px !important; margin-top: 2px !important; padding: 5px 10px !important; font-size: 11px !important; flex-shrink: 0 !important; }'
+    + '.drm-act-btn.drm-road-btn { width: 100% !important; min-height: 38px !important; margin-top: 3px !important; padding: 8px 12px !important; font-size: clamp(12.5px, calc(13px * var(--v-font-scale, 1)), 15px) !important; flex-shrink: 0 !important; }'
     + '.drm-act-btn.secondary { background: linear-gradient(180deg, #281d13 0%, #16100a 100%); border-color: rgba(196, 149, 58, 0.48); color: #e4cfa4; }'
     + '.drm-act-btn.return-safe { background: linear-gradient(180deg, #1d2b1f 0%, #101912 100%); border-color: rgba(134, 239, 172, 0.52); color: #bbf7d0; }'
     + '.drm-dual-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; width: 100%; }'
-    + '.drm-vitals-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; padding: 4px 8px; background: rgba(12, 9, 6, 0.82); border: 1px solid rgba(196, 149, 58, 0.3); border-radius: 5px; font-size: 11px; color: #e8d5ae; }'
-    + '.drm-marcos-track { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(10, 7, 5, 0.68); border: 1px solid rgba(196, 149, 58, 0.24); border-radius: 4px; padding: 4px 8px; font-size: 11px; color: #e8d5ae; flex-wrap: wrap; }'
-    + '.drm-marcos-pips { font-family: monospace; font-size: 11px; letter-spacing: 1px; color: #ffd685; font-weight: 700; }'
-    + '.drm-omen-box { padding: 5px 8px; background: rgba(29, 21, 13, 0.88); border: 1px solid rgba(196, 149, 58, 0.42); border-radius: 5px; font-size: 11px; color: #f0dfc0; line-height: 1.35; word-break: break-word; }'
-    + '.drm-roll-banner { padding: 5px 8px; background: rgba(196, 149, 58, 0.14); border: 1px solid rgba(255, 214, 133, 0.45); border-radius: 5px; font-size: 11px; color: #ffd685; line-height: 1.3; }'
-    + '.drm-attr-tag { display: inline-block; background: linear-gradient(180deg, #3b2a12 0%, #241809 100%); border: 1px solid #eab308; color: #fde047; font-family: "Cinzel", Georgia, serif; font-size: 11px; font-weight: 700; padding: 1px 4px; border-radius: 3px; margin-right: 4px; }'
+    + '.drm-vitals-strip { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px; padding: 5px 9px; background: rgba(12, 9, 6, 0.82); border: 1px solid rgba(196, 149, 58, 0.3); border-radius: 5px; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #e8d5ae; }'
+    + '.drm-marcos-track { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: rgba(10, 7, 5, 0.68); border: 1px solid rgba(196, 149, 58, 0.24); border-radius: 4px; padding: 5px 9px; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #e8d5ae; flex-wrap: wrap; }'
+    + '.drm-marcos-pips { font-family: monospace; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); letter-spacing: 1px; color: #ffd685; font-weight: 700; }'
+    + '.drm-omen-box { padding: 9px 11px; background: rgba(29, 21, 13, 0.88); border: 1px solid rgba(196, 149, 58, 0.42); border-radius: 5px; font-size: max(13.5px, calc(14px * var(--v-font-scale, 1))); color: #f0dfc0; line-height: 1.58; word-break: break-word; }'
+    + '.drm-roll-banner { padding: 7px 10px; background: rgba(196, 149, 58, 0.14); border: 1px solid rgba(255, 214, 133, 0.45); border-radius: 5px; font-size: max(13px, calc(13px * var(--v-font-scale, 1))); color: #ffd685; line-height: 1.5; }'
+    + '.drm-attr-tag { display: inline-block; background: linear-gradient(180deg, #3b2a12 0%, #241809 100%); border: 1px solid #eab308; color: #fde047; font-family: "Cinzel", Georgia, serif; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 700; padding: 2px 5px; border-radius: 3px; margin-right: 4px; }'
     + '@media (max-width: 380px) {'
-    + '  .drm-road-footer { flex-direction: column !important; align-items: stretch !important; gap: 3px !important; }'
+    + '  .drm-road-footer { flex-direction: column !important; align-items: stretch !important; gap: 4px !important; }'
     + '  .drm-act-btn.drm-road-btn { width: 100% !important; min-width: 0 !important; }'
     + '  .drm-dual-btn-row { grid-template-columns: 1fr; }'
     + '}'
     + '@media (max-height: 640px) {'
     + '  #directional-road-modal { padding: 3px !important; }'
     + '  .drm-card { max-height: calc(100vh - 6px) !important; max-height: calc(100dvh - 6px) !important; }'
-    + '  .drm-header { padding: 4px 8px; min-height: 30px; }'
-    + '  .drm-title { font-size: 11.5px; }'
-    + '  .drm-body { padding: 4px 6px 6px !important; gap: 3px !important; }'
-    + '  .drm-road-card { padding: 3px 6px !important; gap: 2px !important; }'
-    + '  .drm-act-btn { min-height: 26px !important; font-size: 11px !important; padding: 2px 5px !important; }'
+    + '  .drm-header { padding: 5px 10px; min-height: 32px; }'
+    + '  .drm-title { font-size: 14px; }'
+    + '  .drm-body { padding: 5px 8px 7px !important; gap: 5px !important; }'
+    + '  .drm-road-card { padding: 5px 8px !important; gap: 3px !important; }'
+    + '  .drm-act-btn { min-height: 32px !important; font-size: 12px !important; padding: 5px 8px !important; }'
     + '}';
   document.head.appendChild(st);
 }
@@ -98222,7 +98246,7 @@ function _buildCanonicalRoadRewardHtml(opts) {
       + '<div class="enc-reward-row">'
       + '  <span class="enc-reward-icon" style="color:#ffd685;">◆</span>'
       + '  <div class="enc-reward-col">'
-      + '    <div class="enc-reward-val" style="color:#ffd685;">' + cartText + '</div>'
+      + '    <div class="enc-reward-val enc-reward-val-cartography" style="color:#ffd685;">' + cartText + '</div>'
       + '    <div class="enc-reward-lbl">CARTOGRAFIA</div>'
       + '  </div>'
       + '</div>';
@@ -98748,11 +98772,11 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
     + '      <span><b>Luz:</b> ' + envLabels.dayLabel + ' · ' + envLabels.weatherLabel + '</span>'
     + '    </div>'
     + '    <div class="drm-omen-box">'
-    + '      <div style="font-size:11px;color:#c4953a;font-family:Cinzel,serif;font-weight:700;margin-bottom:3px;">◆ SINAIS DO PRÓXIMO TRECHO (Percepção Passiva ' + (omenObj.passive_score || 12) + ')</div>'
+    + '      <div style="font-size:12px;color:#c4953a;font-family:Cinzel,serif;font-weight:700;margin-bottom:4px;">◆ SINAIS DO PRÓXIMO TRECHO (Percepção Passiva ' + (omenObj.passive_score || 12) + ')</div>'
     + '      <div>' + (omenObj.text || 'A estrada avança por terreno ainda não demarcado.') + '</div>'
     + '    </div>'
     + '    <div id="drm-inline-feedback" style="display:none;flex-direction:column;gap:6px;"></div>'
-    + '    <div style="font-size:11px;color:#cbb68c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">'
+    + '    <div style="font-size:12px;color:#cbb68c;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;">'
     + '      <span><b>Espólios na travessia:</b> +' + Number(summary.xp_gained || 0) + ' XP · +' + Number(summary.gold_gained || 0) + ' Valdoritas</span>'
     + '      <span style="color:#86efac;">Trecho ' + exp.marcoIndex + '/' + exp.totalMarcos + ' já salvo no mapa</span>'
     + '    </div>'
@@ -99361,16 +99385,16 @@ function _openPointcrawlDungeonDelver(dgId) {
     var done = !!(typeof S !== 'undefined' && S && S._dungeonEncountersTriggered && S._dungeonEncountersTriggered[enc.id] && !enc.repeatable);
     return '<div class="pcd-chamber-card" data-enc-idx="' + idx + '" style="flex-shrink:0;background:rgba(24,18,12,0.92);border:1px solid ' + (done ? 'rgba(74,222,128,0.45)' : 'rgba(196,149,58,0.45)') + ';border-radius:6px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;">'
       + '<div style="text-align:left;flex:1;">'
-      + '  <div style="font-size:11px;color:' + cMeta.color + ';font-family:Cinzel,serif;font-weight:700;">ETAPA ' + (idx + 1) + ' · ' + cMeta.ico + ' ' + cMeta.tag.toUpperCase() + (done ? ' <span style="color:#4ade80;">(CONCLUÍDA)</span>' : '') + '</div>'
-      + '  <div style="font-family:Cinzel,serif;font-size:11.5px;color:#f4d49a;font-weight:700;margin-top:1px;">' + enc.title + '</div>'
-      + '  <div style="font-size:11px;color:#a09484;line-height:1.4;margin-top:2px;">' + (enc.flavor || '') + '</div>'
+      + '  <div style="font-size:12px;color:' + cMeta.color + ';font-family:Cinzel,serif;font-weight:700;">ETAPA ' + (idx + 1) + ' · ' + cMeta.ico + ' ' + cMeta.tag.toUpperCase() + (done ? ' <span style="color:#4ade80;">(CONCLUÍDA)</span>' : '') + '</div>'
+      + '  <div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;font-weight:700;margin-top:2px;">' + enc.title + '</div>'
+      + '  <div style="font-size:13px;color:#a09484;line-height:1.5;margin-top:2px;">' + (enc.flavor || '') + '</div>'
       + '</div>'
-      + '<button type="button" style="background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:11px;font-weight:700;padding:6px 10px;border-radius:4px;cursor:pointer;white-space:nowrap;">' + (enc.repeatable ? 'Bivaque' : (done ? 'Revisitada' : 'Adentrar ▸')) + '</button>'
+      + '<button type="button" style="background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:12px;font-weight:700;padding:7px 12px;border-radius:4px;cursor:pointer;white-space:nowrap;">' + (enc.repeatable ? 'Bivaque' : (done ? 'Revisitada' : 'Adentrar ▸')) + '</button>'
       + '</div>';
   }).join('');
 
   var bossInfo = dgMap.boss
-    ? '<div style="flex-shrink:0;margin:2px 0 4px;padding:6px 10px;background:rgba(120,20,20,0.28);border:1px solid rgba(248,113,113,0.45);border-radius:5px;font-size:11px;color:#fecaca;text-align:left;">'
+    ? '<div style="flex-shrink:0;margin:2px 0 4px;padding:7px 10px;background:rgba(120,20,20,0.28);border:1px solid rgba(248,113,113,0.45);border-radius:5px;font-size:12.5px;line-height:1.45;color:#fecaca;text-align:left;">'
       + '◆ <b>Senhor da Masmorra:</b> ' + dgMap.boss.name + ' (ND ' + dgMap.boss.cr + ' · Nível Sugerido ' + dgMap.boss.sugLvl + '+)'
       + '</div>'
     : '';
@@ -99385,8 +99409,8 @@ function _openPointcrawlDungeonDelver(dgId) {
     + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.25),rgba(16,11,7,0.94));"></div>'
     + '    <button type="button" id="pcd-close-btn" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.65);border:1px solid #c4953a;color:#f4d49a;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;">✕</button>'
     + '    <div style="position:absolute;bottom:8px;left:12px;right:12px;text-align:left;">'
-    + '      <div style="font-size:11px;color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO EM MASMORRA</div>'
-    + '      <div style="font-family:Cinzel,serif;font-size:15px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;">' + dgMap.name + '</div>'
+    + '      <div style="font-size:12px;color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO EM MASMORRA</div>'
+    + '      <div style="font-family:Cinzel,serif;font-size:16px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;">' + dgMap.name + '</div>'
     + '    </div>'
     + '  </div>'
     + '  <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;">'
@@ -99394,7 +99418,7 @@ function _openPointcrawlDungeonDelver(dgId) {
     +      chambersHtml
     + '  </div>'
     + '  <div style="padding:8px 12px max(8px, env(safe-area-inset-bottom, 8px)) 12px !important;flex-shrink:0;border-top:1px solid rgba(196,149,58,0.25);display:flex;justify-content:flex-end;background:rgba(10,7,5,0.9);">'
-    + '    <button type="button" id="pcd-exit-btn" style="background:rgba(40,30,20,0.9);border:1px solid rgba(196,149,58,0.5);color:#d2be90;font-family:Cinzel,serif;font-size:11.5px;padding:6px 14px;border-radius:4px;cursor:pointer;">Retornar ao Mapa Regional</button>'
+    + '    <button type="button" id="pcd-exit-btn" style="background:rgba(40,30,20,0.9);border:1px solid rgba(196,149,58,0.5);color:#d2be90;font-family:Cinzel,serif;font-size:12.5px;padding:8px 14px;border-radius:4px;cursor:pointer;">Retornar ao Mapa Regional</button>'
     + '  </div>'
     + '</div>';
 
@@ -99501,18 +99525,18 @@ function openCartography() {
     + '        <div style="display:flex;align-items:center;gap:6px;">'
     + '          '
     + '          <div>'
-    + '            <h3 style="margin:0;font-size:13px;color:#f4d49a;font-family:Cinzel,serif;">Radar Tático da Região</h3>'
-    + '            <span id="trm-coverage-stat" style="font-size:11.5px;color:#a09484;">Calculando exploração...</span>'
+    + '            <h3 style="margin:0;font-size:14.5px;color:#f4d49a;font-family:Cinzel,serif;">Radar Tático da Região</h3>'
+    + '            <span id="trm-coverage-stat" style="font-size:12px;color:#a09484;">Calculando exploração...</span>'
     + '          </div>'
     + '        </div>'
     + '        <button class="cam-close" id="tactical-radar-close-btn" type="button" aria-label="Fechar Radar [Esc]">✕</button>'
     + '      </div>'
     + '      <div style="position:relative;background:#140e08;padding:8px;display:flex;flex-direction:column;align-items:center;border-bottom:1px solid rgba(196,149,58,0.25);">'
-    + '        <div style="font-size:11px;color:#ffd700;font-family:Cinzel,serif;font-weight:700;margin-bottom:2px;">▲ NORTE</div>'
+    + '        <div style="font-size:11.5px;color:#ffd700;font-family:Cinzel,serif;font-weight:700;margin-bottom:2px;">▲ NORTE</div>'
     + '        <canvas id="tactical-radar-canvas" width="280" height="280" style="background:#1b140d;border:1px solid rgba(196,149,58,0.45);border-radius:6px;cursor:pointer;"></canvas>'
-    + '        <div style="font-size:11px;color:#ffd700;font-family:Cinzel,serif;font-weight:700;margin-top:2px;">▼ SUL</div>'
+    + '        <div style="font-size:11.5px;color:#ffd700;font-family:Cinzel,serif;font-weight:700;margin-top:2px;">▼ SUL</div>'
     + '      </div>'
-    + '      <div id="trm-legend" style="padding:6px 12px;font-size:11px;color:#d2be90;display:flex;justify-content:space-around;background:rgba(0,0,0,0.35);">'
+    + '      <div id="trm-legend" style="padding:7px 12px;font-size:12px;color:#d2be90;display:flex;justify-content:space-around;background:rgba(0,0,0,0.35);">'
     + '        <span>Comitiva</span>'
     + '        <span>Ponto de Partida</span>'
     + '        <span>Retorno</span>'
@@ -99529,7 +99553,7 @@ function openCartography() {
     + '      <div class="cam-search-wrap">'
     + '        <input type="text" class="cam-search-input" id="xcam-search-input" placeholder="Buscar localidade ou região..." autocomplete="off">'
     + '      </div>'
-    + '      <div id="xcam-stats-dossier" style="margin:4px 12px 6px;padding:6px 10px;background:rgba(25,18,10,0.65);border:1px solid rgba(196,149,58,0.3);border-radius:4px;font-size:11px;color:#d2be90;display:flex;justify-content:space-between;align-items:center;"></div>'
+    + '      <div id="xcam-stats-dossier" style="margin:4px 12px 6px;padding:6px 10px;background:rgba(25,18,10,0.65);border:1px solid rgba(196,149,58,0.3);border-radius:4px;font-size:12px;color:#d2be90;display:flex;justify-content:space-between;align-items:center;"></div>'
     + '      <div class="cam-grid" id="xcam-grid"></div>'
     + '      <div class="cam-legend" id="xcam-filter-bar">'
     + '        <button class="cam-filter-pill active" data-filter="all" type="button">Todos</button>'
@@ -99567,39 +99591,39 @@ function openCartography() {
     + '      <div class="cam-header">'
     + '        <div style="display:flex;align-items:center;gap:6px;">'
     + '          '
-    + '          <h3 style="margin:0;font-size:13px;color:#f4d49a;font-family:Cinzel,serif;">Guia do Andarilho (Regras & Mecânica)</h3>'
+    + '          <h3 style="margin:0;font-size:15px;color:#f4d49a;font-family:Cinzel,serif;">Guia do Andarilho (Regras & Mecânica)</h3>'
     + '        </div>'
     + '        <button class="cam-close" id="xcart-guide-close-btn" type="button">✕</button>'
     + '      </div>'
-    + '      <div class="cam-grid" style="max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;text-align:left;font-size:11px;color:#d2be90;line-height:1.5;">'
+    + '      <div class="cam-grid" style="max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;text-align:left;font-size:13.5px;color:#d2be90;line-height:1.55;">'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
-    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#fde047;font-size:11.5px;margin-bottom:4px;">RITMOS DE MARCHA</div>'
+    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#fde047;font-size:13px;margin-bottom:4px;">RITMOS DE MARCHA</div>'
     + '          <p style="margin:2px 0;"><b>Furtivo (18 milhas/dia):</b> -33% velocidade, +50% tempo. Permite usar Furtividade para surpreender inimigos ou evitar emboscadas; vantagem em Sobrevivência para forragear alimentos nos ermos.</p>'
     + '          <p style="margin:2px 0;"><b>Normal (24 milhas/dia):</b> Ritmo canônico de comitiva. Velocidade equilibrada sem penalidades na Percepção Passiva.</p>'
     + '          <p style="margin:2px 0;"><b>Rápido (30 milhas/dia):</b> +33% velocidade, -25% tempo. A comitiva corre em marcha forçada; penalidade de -5 na Percepção Passiva (maior chance de emboscadas).</p>'
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
-    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#93c5fd;font-size:11.5px;margin-bottom:4px;">VIAGEM NOTURNA & VISÃO NO ESCURO</div>'
+    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#93c5fd;font-size:13px;margin-bottom:4px;">VIAGEM NOTURNA & VISÃO NO ESCURO</div>'
     + '          <p style="margin:2px 0;">O sol se põe e a escuridão cobre as estradas. Sem tochas ativas ou Visão no Escuro ancestral (elfos, anões, meio-orcs), a comitiva sofre <b>Desvantagem</b> em testes de Percepção contra emboscadas na escuridão.</p>'
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
-    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#86efac;font-size:11.5px;margin-bottom:4px;">SUPRIMENTOS & ACAMPAMENTOS</div>'
+    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#86efac;font-size:13px;margin-bottom:4px;">SUPRIMENTOS & ACAMPAMENTOS</div>'
     + '          <p style="margin:2px 0;">Jornadas extensas exigem paradas de Descanso Longo (Repouso Pleno) em acampamentos na estrada e 1 Ração de Viagem por aventureiro. Em biomas férteis, testes de Sobrevivência permitem caçar e colher água potável.</p>'
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
-    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#f87171;font-size:11.5px;margin-bottom:4px;">MARCHA FORÇADA & EXAUSTÃO</div>'
+    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#f87171;font-size:13px;margin-bottom:4px;">MARCHA FORÇADA & EXAUSTÃO</div>'
     + '          <p style="margin:2px 0;">O limite de marcha contínua segura é de um dia padrão de viagem. Marcha prolongada além do limite diário exige Salvaguarda de Constituição contra Exaustão. Fracionar a rota com acampamentos de Descanso Longo anula a penalidade.</p>'
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
-    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#fde047;font-size:11.5px;margin-bottom:4px;">MODOS DE TRANSPORTE & CARAVANAS</div>'
+    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#fde047;font-size:13px;margin-bottom:4px;">MODOS DE TRANSPORTE & CARAVANAS</div>'
     + '          <p style="margin:2px 0;"><b>A Pé:</b> 3 milhas/hora padrão. Mochilas e armas prontas.<br><b>Montaria:</b> +33% de velocidade em estradas (4 milhas/h). Reduz o tempo total de viagem.<br><b>Caravana:</b> 3 milhas/h com carruagens fortificadas. Reduz em -10% o risco de emboscadas noturnas no acampamento.</p>'
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
-    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#c084fc;font-size:11.5px;margin-bottom:4px;">ATIVIDADES & FUNÇÕES DE VIAGEM</div>'
+    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#c084fc;font-size:13px;margin-bottom:4px;">ATIVIDADES & FUNÇÕES DE VIAGEM</div>'
     + '          <p style="margin:2px 0;"><b>Sentinela:</b> Alerta máximo (+5 Percepção Passiva); impede surpresas em emboscadas.<br><b>Guia:</b> Evita desvios sob névoas densas e tempestades.<br><b>Caçador:</b> Colhe comida e água silvestre sem gastar rações em marcha normal/lenta.<br><b>Cartógrafo:</b> Mapeia estradas e detalha anotações táticas de viagem.</p>'
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
-    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#ffd700;font-size:11.5px;margin-bottom:4px;">RÉGUA CARTOGRÁFICA & ASTROLÁBIO DE NAVEGAÇÃO</div>'
+    + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#ffd700;font-size:13px;margin-bottom:4px;">RÉGUA CARTOGRÁFICA & ASTROLÁBIO DE NAVEGAÇÃO</div>'
     + '          <p style="margin:2px 0;"><b>Régua & Azimute (Tecla X):</b> Ativa a régua de medição tática. Ao mover o cursor ou clicar em nós, calcula a distância em <i>Milhas, Léguas e Quilômetros</i>, o rumo nos 16 ventos náuticos e a duração da marcha a pé, a cavalo ou de caravana.<br><b>Rosa dos Ventos Dinâmica:</b> O astrolábio no canto superior projeta um ponteiro dourado vivo em direção ao destino selecionado.<br><b>Copiar Itinerário:</b> No popup de viagem, o botão <i>Copiar Rota</i> gera um manifesto de expedição formatado em texto para a prancheta.</p>'
     + '        </div>'
     + '      </div>'
@@ -99610,11 +99634,11 @@ function openCartography() {
     + '      <div class="cam-header">'
     + '        <div style="display:flex;align-items:center;gap:6px;">'
     + '          '
-    + '          <h3 style="margin:0;font-size:13px;color:#f4d49a;font-family:Cinzel,serif;">Camadas Táticas</h3>'
+    + '          <h3 style="margin:0;font-size:14.5px;color:#f4d49a;font-family:Cinzel,serif;">Camadas Táticas</h3>'
     + '        </div>'
     + '        <button class="cam-close" id="xcart-layers-close-btn" type="button">✕</button>'
     + '      </div>'
-    + '      <div style="display:flex;flex-direction:column;gap:8px;padding:12px;font-size:11px;color:#d2be90;text-align:left;">'
+    + '      <div style="display:flex;flex-direction:column;gap:8px;padding:12px;font-size:13.5px;line-height:1.45;color:#d2be90;text-align:left;">'
     + '        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="xcl-chk-roads" checked> Estradas & Trilhas</label>'
     + '        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="xcl-chk-settlements" checked> Povoações & Santuários</label>'
     + '        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" id="xcl-chk-threats" checked> Zonas de Perigo (Tier 4+)</label>'
@@ -99627,7 +99651,7 @@ function openCartography() {
     + '      <div class="cam-header">'
     + '        <div style="display:flex;align-items:center;gap:6px;">'
     + '          '
-    + '          <h3 style="margin:0;font-size:13px;color:#f4d49a;font-family:Cinzel,serif;">Rede de Marcos & Santuários</h3>'
+    + '          <h3 style="margin:0;font-size:14.5px;color:#f4d49a;font-family:Cinzel,serif;">Rede de Marcos & Santuários</h3>'
     + '        </div>'
     + '        <button class="cam-close" id="xcart-waypoints-close-btn" type="button">✕</button>'
     + '      </div>'
@@ -99638,13 +99662,13 @@ function openCartography() {
     + '        <button class="cam-filter-pill" data-wfilter="pinned" type="button">Alfinetes Fixados</button>'
     + '        <button class="cam-filter-pill" data-wfilter="notes" type="button">Anotações</button>'
     + '      </div>'
-    + '      <div style="padding:4px 12px 6px;"><input type="text" class="cam-search-input" id="xcwm-search-input" placeholder="Filtrar por nome ou anotação..." style="width:100%;box-sizing:border-box;margin:0;font-size:11px;" autocomplete="off"></div>'
+    + '      <div style="padding:4px 12px 6px;"><input type="text" class="cam-search-input" id="xcwm-search-input" placeholder="Filtrar por nome ou anotação..." style="width:100%;box-sizing:border-box;margin:0;font-size:max(14px, var(--v-font-base, 14px));" autocomplete="off"></div>'
     + '      <div class="cam-legend" id="xcwm-prov-filter-bar" style="padding:2px 12px 6px;display:flex;gap:4px;overflow-x:auto;">'
-    + '        <button class="cam-filter-pill active" data-wprov="all" type="button" style="font-size:11px;padding:2px 6px;">Todas</button>'
-    + '        <button class="cam-filter-pill" data-wprov="forest" type="button" style="font-size:11px;padding:2px 6px;">Florestas</button>'
-    + '        <button class="cam-filter-pill" data-wprov="desert" type="button" style="font-size:11px;padding:2px 6px;">Dunas</button>'
-    + '        <button class="cam-filter-pill" data-wprov="mountain" type="button" style="font-size:11px;padding:2px 6px;">Cordilheira</button>'
-    + '        <button class="cam-filter-pill" data-wprov="swamp" type="button" style="font-size:11px;padding:2px 6px;">◆ Pântanos</button>'
+    + '        <button class="cam-filter-pill active" data-wprov="all" type="button" style="font-size:12px;padding:4px 8px;">Todas</button>'
+    + '        <button class="cam-filter-pill" data-wprov="forest" type="button" style="font-size:12px;padding:4px 8px;">Florestas</button>'
+    + '        <button class="cam-filter-pill" data-wprov="desert" type="button" style="font-size:12px;padding:4px 8px;">Dunas</button>'
+    + '        <button class="cam-filter-pill" data-wprov="mountain" type="button" style="font-size:12px;padding:4px 8px;">Cordilheira</button>'
+    + '        <button class="cam-filter-pill" data-wprov="swamp" type="button" style="font-size:12px;padding:4px 8px;">◆ Pântanos</button>'
     + '      </div>'
     + '      <div class="cam-grid" id="xcart-waypoints-list" style="max-height:50vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:10px;"></div>'
     + '    </div>'
@@ -100787,7 +100811,7 @@ function _xcartWireEvents() {
           return false;
         });
         if (filtered.length === 0) {
-          camGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #a09484; font-size: 11px; padding: 20px;">Nenhuma província ou localidade encontrada para "' + filterText + '".</div>';
+          camGrid.innerHTML = '<div style="grid-column: 1 / -1; text-align: center; color: #a09484; font-size: 13.5px; line-height: 1.5; padding: 20px;">Nenhuma província ou localidade encontrada para "' + filterText + '".</div>';
           return;
         }
         filtered.forEach(function(prov){
@@ -100808,7 +100832,7 @@ function _xcartWireEvents() {
             ? '<div class="cam-item-meta">◆ Mapa Geral de Valdoria</div>'
             : '<div class="cam-item-meta">◆ ' + knownCount + ' / ' + locKeys.length + ' locais mapeados (' + pct + '%)' + compBadge + qBadge + progBarHtml + '</div>';
           var dossierHtml = (prov.id === 'world') ? '' :
-            '<div class="cam-item-dossier" style="display:flex;flex-wrap:wrap;gap:3px;margin:3px 0;font-size:11px;">' +
+            '<div class="cam-item-dossier" style="display:flex;flex-wrap:wrap;gap:4px;margin:3px 0;font-size:11.5px;">' +
             '  <span style="background:rgba(196,149,58,0.22);border:1px solid rgba(196,149,58,0.4);color:#ffd700;padding:1px 5px;border-radius:2px;">⚔️ ' + (prov.tier || 'Tier 1') + '</span>' +
             '  <span style="background:rgba(20,30,45,0.6);border:1px solid rgba(147,197,253,0.3);color:#93c5fd;padding:1px 5px;border-radius:2px;">◆ ' + (prov.winds || 'Ventos') + '</span>' +
             '</div>';
@@ -100981,7 +101005,7 @@ function _xcartPopulateWaypointsList(filter, query) {
   });
 
   if (items.length === 0) {
-    listEl.innerHTML = '<div style="padding:16px;text-align:center;color:#a09484;font-style:italic;font-size:11px;">Nenhum marco ou santuário disponível neste filtro. Fixe locais no mapa com o botão ◆ para acessá-los rapidamente aqui!</div>';
+    listEl.innerHTML = '<div style="padding:16px;text-align:center;color:#a09484;font-style:italic;font-size:13.5px;line-height:1.5;">Nenhum marco ou santuário disponível neste filtro. Fixe locais no mapa com o botão ◆ para acessá-los rapidamente aqui!</div>';
     return;
   }
 
@@ -100993,21 +101017,21 @@ function _xcartPopulateWaypointsList(filter, query) {
     var marcos = (typeof b.marcos === 'number') ? b.marcos : (b.tier || 1);
     var distMilhas = Math.max(6, marcos * 8);
 
-    var badge = item.isCurrent ? '<span style="font-size:11px;background:#2e7d32;color:#fff;padding:1px 6px;border-radius:10px;">Você está aqui</span>'
-      : item.isSanctuary ? '<span style="font-size:11px;background:rgba(196,149,58,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">◆ Santuário</span>'
-      : item.isPin ? '<span style="font-size:11px;background:rgba(218,165,32,0.25);border:1px solid #ffd700;color:#ffd700;padding:1px 6px;border-radius:10px;">◆ Alfinete</span>'
-      : '<span style="font-size:11px;background:rgba(196,149,58,0.2);color:#d2be90;padding:1px 6px;border-radius:10px;">◆ Marco</span>';
+    var badge = item.isCurrent ? '<span style="font-size:11.5px;background:#2e7d32;color:#fff;padding:2px 7px;border-radius:10px;">Você está aqui</span>'
+      : item.isSanctuary ? '<span style="font-size:11.5px;background:rgba(196,149,58,0.25);border:1px solid #ffd700;color:#ffd700;padding:2px 7px;border-radius:10px;">◆ Santuário</span>'
+      : item.isPin ? '<span style="font-size:11.5px;background:rgba(218,165,32,0.25);border:1px solid #ffd700;color:#ffd700;padding:2px 7px;border-radius:10px;">◆ Alfinete</span>'
+      : '<span style="font-size:11.5px;background:rgba(196,149,58,0.2);color:#d2be90;padding:2px 7px;border-radius:10px;">◆ Marco</span>';
 
     html += '<div class="cam-item" style="cursor:pointer;flex-direction:row;align-items:center;justify-content:space-between;padding:8px 12px;" onclick="_xcartFocusWaypoint(\'' + b.key + '\')">'
       + '  <div style="display:flex;align-items:center;gap:10px;">'
       + '    <span style="font-size:22px;">' + (b.ico || '◆') + '</span>'
       + '    <div>'
-      + '      <div style="font-family:Cinzel,serif;font-weight:700;color:#f4d49a;font-size:12px;">' + (b.regionalName || b.name) + ' ' + badge + '</div>'
-      + '      <div style="font-size:11px;color:#a09484;">' + provName + ' · ~' + distMilhas + ' milhas (<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span>)</div>'
-      + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:11.5px;color:#fcd34d;font-style:italic;margin-top:2px;">◆ "' + CartShared.getLocNote(b.key) + '"</div>' : '')
+      + '      <div style="font-family:Cinzel,serif;font-weight:700;color:#f4d49a;font-size:13px;">' + (b.regionalName || b.name) + ' ' + badge + '</div>'
+      + '      <div style="font-size:12px;color:#a09484;">' + provName + ' · ~' + distMilhas + ' milhas (<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span>)</div>'
+      + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:12.5px;color:#fcd34d;font-style:italic;margin-top:2px;">◆ "' + CartShared.getLocNote(b.key) + '"</div>' : '')
       + '    </div>'
       + '  </div>'
-      + '  <button class="xcart-dock-btn" type="button" style="height:26px;font-size:11.5px;padding:0 8px;">◆ Focar</button>'
+      + '  <button class="xcart-dock-btn" type="button" style="min-height:30px;font-size:12px;padding:4px 10px;">◆ Focar</button>'
       + '</div>';
   });
   listEl.innerHTML = html;
@@ -101639,23 +101663,23 @@ function _xcartShowTooltip(b, mx, my){
   var horas = Math.max(2, Math.round(distMilhas / 3));
 
   var isPinned = (window.CartShared && CartShared.isLocPinned) ? CartShared.isLocPinned(b.key) : false;
-  var pinHtml = isPinned ? '<div style="font-size:11.5px;color:#ffd700;margin-top:2px;font-weight:600;">◆ Fixado no Diário de Rotas</div>' : '';
+  var pinHtml = isPinned ? '<div style="font-size:12px;color:#ffd700;margin-top:2px;font-weight:600;">◆ Fixado no Diário de Rotas</div>' : '';
 
   var activeQuestTitle = '';
   if (typeof _getXCartProvinceActiveQuest === 'function') {
     var pId = (window.CartShared && CartShared.getLocationProvince) ? CartShared.getLocationProvince(b.key) : '';
     if (pId) activeQuestTitle = _getXCartProvinceActiveQuest(pId);
   }
-  var questHtml = activeQuestTitle ? '<div style="font-size:11.5px;color:#ffd685;margin-top:2px;">◆ Missão: ' + activeQuestTitle + '</div>' : '';
+  var questHtml = activeQuestTitle ? '<div style="font-size:12px;color:#ffd685;margin-top:2px;">◆ Missão: ' + activeQuestTitle + '</div>' : '';
 
   var dndInfo = (window.CartShared && CartShared.getBiomeDndInfo) ? CartShared.getBiomeDndInfo(b.biome || b.key) : null;
-  var dndHtml = dndInfo ? '<div style="font-size:11px;color:#81c784;margin-top:2px;">◆ ' + dndInfo.saves + '</div>' : '';
-  var foragingHtml = (dndInfo && dndInfo.foraging) ? '<div style="font-size:11px;color:#a3e635;margin-top:2px;">' + dndInfo.foraging + '</div>' : '';
+  var dndHtml = dndInfo ? '<div style="font-size:12px;color:#81c784;margin-top:2px;">◆ ' + dndInfo.saves + '</div>' : '';
+  var foragingHtml = (dndInfo && dndInfo.foraging) ? '<div style="font-size:12px;color:#a3e635;margin-top:2px;">' + dndInfo.foraging + '</div>' : '';
   var customNote = (window.CartShared && CartShared.getLocNote) ? CartShared.getLocNote(b.key) : '';
-  var noteHtml = customNote ? '<div style="font-size:11px;color:#fcd34d;margin-top:2px;font-style:italic;background:rgba(255,215,0,0.12);padding:2px 5px;border-radius:3px;">◆ Nota: "' + customNote + '"</div>' : '';
+  var noteHtml = customNote ? '<div style="font-size:12px;color:#fcd34d;margin-top:2px;font-style:italic;background:rgba(255,215,0,0.12);padding:3px 6px;border-radius:3px;">◆ Nota: "' + customNote + '"</div>' : '';
 
   var distHtml = (b.isOrigin || b.key === 'plains') ? '' :
-    '<div style="font-size:11.5px;color:#e6d3a3;margin-top:2px;">~' + distMilhas + ' milhas (<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span> · ~' + horas + 'h a pé)</div>';
+    '<div style="font-size:12px;color:#e6d3a3;margin-top:2px;">~' + distMilhas + ' milhas (<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span> · ~' + horas + 'h a pé)</div>';
 
   var vm = (_xcartEngine && typeof _xcartEngine.getViewMode === 'function') ? _xcartEngine.getViewMode() : { mode: 'world' };
   var hintText = (vm.mode === 'world') ? 'Duplo clique para Mapa Regional' : 'Duplo clique para Iniciar Viagem';
@@ -105301,11 +105325,11 @@ function _showExploreHelp(explicitCtx) {
     + '<div class="em-section">Atalhos &amp; Outros Guias</div>'
 
     + '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">'
-    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'cartografia\')" style="font-size:11px;padding:4px 8px;">◆ Mapa</button>'
-    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'event\')" style="font-size:11px;padding:4px 8px;">◆ Eventos</button>'
-    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'camp\')" style="font-size:11px;padding:4px 8px;">◆ Acampar</button>'
-    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'party\')" style="font-size:11px;padding:4px 8px;">◆ Comitiva</button>'
-    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'dungeon\')" style="font-size:11px;padding:4px 8px;">◆ Masmorras</button>'
+    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'cartografia\')" style="font-size:12px;padding:6px 10px;">◆ Mapa</button>'
+    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'event\')" style="font-size:12px;padding:6px 10px;">◆ Eventos</button>'
+    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'camp\')" style="font-size:12px;padding:6px 10px;">◆ Acampar</button>'
+    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'party\')" style="font-size:12px;padding:6px 10px;">◆ Comitiva</button>'
+    +   '<button type="button" class="xcart-dock-btn" onclick="_showExploreHelp(\'dungeon\')" style="font-size:12px;padding:6px 10px;">◆ Masmorras</button>'
     + '</div>'
 
     + tip('<b>Mochila:</b> itens e equipamento. <b>Ficha:</b> seus atributos e exaustão. <b>Hall:</b> retorna à cidade ou troca de personagem.')
@@ -110238,7 +110262,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   font-family: ui-monospace, 'SF Mono', monospace;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   z-index: 9999;
 
@@ -110266,7 +110290,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 #events-showcase-panel header h3 {
 
-  margin: 0; font-family: 'Cinzel', serif; font-size: calc(12px * var(--v-font-scale, 1));
+  margin: 0; font-family: 'Cinzel', serif; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 
   color: #c4953a; letter-spacing: 1px; text-transform: uppercase;
 
@@ -110278,7 +110302,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   color: #c4953a; cursor: pointer; padding: var(--v-space-xs, 2px) var(--v-space-md, 8px); border-radius: var(--v-radius-xs, 4px);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
 }
 
@@ -110302,7 +110326,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   color: #d4c8b0; padding: var(--v-space-sm, 4px) 6px; border-radius: 3px;
 
-  font-size: calc(11px * var(--v-font-scale, 1)); flex: 1; min-width: 100px;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); flex: 1; min-width: 100px;
 
 }
 
@@ -110338,7 +110362,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 #events-showcase-panel .esc-item .esc-tag {
 
-  font-size: calc(11px * var(--v-font-scale, 1)); opacity: 0.6; padding: 1px var(--v-space-sm, 4px);
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); opacity: 0.6; padding: 1px var(--v-space-sm, 4px);
 
   border: 1px solid rgba(196, 149, 58, 0.3);
 
@@ -110350,7 +110374,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   padding: 6px var(--v-space-md-lg, 10px); border-top: 1px solid rgba(196, 149, 58, 0.2);
 
-  font-size: calc(11px * var(--v-font-scale, 1)); opacity: 0.65;
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1))); opacity: 0.65;
 
   flex-shrink: 0;
 
@@ -110368,7 +110392,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   padding: 6px var(--v-space-md-lg, 10px); border-radius: var(--v-radius-xs, 4px);
 
-  font-family: ui-monospace, monospace; font-size: calc(11px * var(--v-font-scale, 1));
+  font-family: ui-monospace, monospace; font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   cursor: pointer; z-index: 9998;
 
@@ -110852,7 +110876,7 @@ body.silhouettes-demo-mode #silhouettes-demo-layer { display: block; }
 
   font-family: var(--v-font, 'Nunito', sans-serif);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   font-weight: 700;
 
@@ -110932,7 +110956,7 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
 
   margin: 0;
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   color: #a09484;
 
@@ -110956,7 +110980,7 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
 
   border-radius: var(--v-radius-xs, 4px);
 
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 
   cursor: pointer;
 
@@ -111270,7 +111294,7 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
   border-radius: var(--v-radius-xs, 4px);
   color: #c44638;
   font-family: 'Cinzel', serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 0.1em;
   font-weight: 700;
   text-align: center;
@@ -111279,7 +111303,7 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
 .clp-card h2 {
   font-family: 'Cinzel', serif;
   color: #c4953a;
-  font-size: calc(15px * var(--v-font-scale, 1));
+  font-size: clamp(15px, calc(16px * var(--v-font-scale, 1)), 19px);
   letter-spacing: 0.08em;
   margin: 2px 0 3px;
   text-shadow: 0 0 8px rgba(196,149,58,0.25);
@@ -111295,7 +111319,7 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
   border-radius: var(--v-radius-xs, 4px);
   color: #c4953a;
   font-family: 'Cinzel', serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 0.1em;
   font-weight: 700;
 }
@@ -111303,34 +111327,63 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
 .clp-card p {
   color: #a09484;
   font-style: italic;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: clamp(13px, calc(13.5px * var(--v-font-scale, 1)), 15.5px);
   margin: 2px 0 6px;
-  line-height: 1.35;
+  line-height: 1.55;
   text-align: center;
 }
 
 .clp-meta {
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: clamp(12px, calc(12.5px * var(--v-font-scale, 1)), 14.5px);
   color: #d4c8b0;
   margin-bottom: 6px;
-  padding: 5px 8px;
+  padding: 6px 9px;
   background: rgba(15,12,8,0.5);
   border-left: 2px solid #c4953a;
   border-radius: 3px;
   text-align: left;
-  line-height: 1.35;
+  line-height: 1.5;
 }
 
 .clp-weather-note {
   margin: 3px 0 6px !important;
-  font-size: calc(11px * var(--v-font-scale, 1)) !important;
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1))) !important;
   color: #93c5fd !important;
   background: rgba(20,30,45,0.7) !important;
-  padding: 4px 8px !important;
+  padding: 5px 8px !important;
   border-radius: 3px !important;
   border-left: 3px solid #60a5fa !important;
   text-align: left !important;
-  line-height: 1.3 !important;
+  line-height: 1.48 !important;
+}
+
+.clp-dnd-terrain {
+  margin: 4px 0 6px;
+  padding: 6px 8px;
+  background: rgba(18,14,10,0.68);
+  border-left: 2.5px solid #c4953a;
+  border-radius: 4px;
+  text-align: left;
+}
+.clp-terrain-tag {
+  font-family: 'Cinzel', serif;
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
+  font-weight: 700;
+  color: #ffd685;
+  margin-bottom: 3px;
+}
+.clp-hazard-note, .clp-exp-night-warn {
+  font-size: max(12.5px, calc(12.5px * var(--v-font-scale, 1)));
+  line-height: 1.5;
+  color: #d4c8b0;
+}
+.clp-exp-night-warn {
+  margin: 4px 0 6px;
+  padding: 5px 8px;
+  background: rgba(20,16,12,0.72);
+  border-left: 3px solid #c4953a;
+  border-radius: 3px;
+  text-align: left;
 }
 
 .clp-buttons {
@@ -111348,12 +111401,12 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
 
 .clp-btn {
   width: 100%;
-  padding: 8px 10px;
+  padding: 9px 12px;
   border: 1px solid;
   border-radius: var(--v-radius-sm, 6px);
   cursor: pointer;
   font-family: 'Cinzel', serif;
-  font-size: calc(11.5px * var(--v-font-scale, 1));
+  font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
   letter-spacing: 0.05em;
   font-weight: 700;
   transition: transform 0.15s, box-shadow 0.15s;
@@ -111386,9 +111439,9 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
   color: #1a0f05 !important;
   font-family: 'Cinzel', serif !important;
   font-weight: 700 !important;
-  font-size: calc(11.5px * var(--v-font-scale, 1)) !important;
+  font-size: max(12.5px, calc(13px * var(--v-font-scale, 1))) !important;
   letter-spacing: 0.5px !important;
-  padding: 8px 12px !important;
+  padding: 9px 12px !important;
   border-radius: var(--v-radius-sm, 6px) !important;
   box-shadow: 0 3px 12px rgba(212, 167, 74, 0.4) !important;
   cursor: pointer;
@@ -113015,7 +113068,7 @@ function _promptConfirmReturnToCity(onConfirmed){
 
       + '<h2>Confirmar Retorno à Cidade?</h2>'
 
-      + '<p>Você está atualmente em expedição pelas terras ermas.<br>Deseja realmente iniciar a viagem de volta para os portões de <b>Valdoria</b>?<br><br><span style="color:#c4953a;font-size:0.9em;display:inline-block">Seus pontos de vida, ouro, experiência e itens acumulados nesta expedição serão preservados com segurança ao retornar.</span></p>'
+      + '<p>Você está atualmente em expedição pelas terras ermas.<br>Deseja realmente iniciar a viagem de volta para os portões de <b>Valdoria</b>?<br><br><span style="color:#c4953a;font-size:max(12.5px, var(--v-font-md, 12.5px));line-height:1.5;display:inline-block">Seus pontos de vida, ouro, experiência e itens acumulados nesta expedição serão preservados com segurança ao retornar.</span></p>'
 
       + '<div class="cbp-buttons">'
 

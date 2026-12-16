@@ -366,11 +366,11 @@
 
   color: var(--v-text-dim, var(--v-text-dim, #a09484));
 
-  font-size: var(--v-font-xs);
+  font-size: var(--v-font-sm, 12px);
 
-  margin-top: 1px;
+  margin-top: 2px;
 
-  line-height: 1.2;
+  line-height: 1.38;
 
 }
 
@@ -734,7 +734,7 @@
 
   color: var(--v-text-dim, var(--v-text-dim, #a09484));
 
-  font-size: 11px;
+  font-size: max(11px, var(--v-font-xs, 11.5px));
 
   letter-spacing: 1px;
 
@@ -762,7 +762,7 @@
 
   color: var(--v-gold, var(--v-gold, #c4953a));
 
-  font-size: 11px;
+  font-size: max(11px, var(--v-font-xs, 11.5px));
 
   line-height: 1;
 
@@ -894,7 +894,7 @@
 
   color: var(--v-gold, #c4953a);
 
-  font-size: 11px;
+  font-size: max(11.5px, var(--v-font-xs, 11.5px));
 
 }
 
@@ -1829,14 +1829,14 @@ body.perf-lite .gld-success-seal { animation: none; }
   text-align: center;
   font-family: var(--v-font, 'MedievalSharp', 'Cinzel', serif);
   font-style: italic;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
   color: var(--v-text-dim, #a09484);
 }
 .gld-recruit-foot {
   text-align: center;
   padding: 6px 0 var(--v-space-xs, 2px);
   color: var(--v-gold, #c4953a);
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-style: italic;
   letter-spacing: 0.4px;
   flex-shrink: 0;

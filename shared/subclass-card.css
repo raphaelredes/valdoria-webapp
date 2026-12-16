@@ -112,8 +112,8 @@
 }
 
 .v-subclass-feature-desc {
-    font-size: var(--v-font-secondary, 13px);
+    font-size: var(--v-font-base, 13px);
     color: var(--v-text-dim, #a09484);
-    line-height: 1.4;
+    line-height: 1.5;
     margin-top: var(--v-space-xs, 2px);
 }

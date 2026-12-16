@@ -174,8 +174,8 @@
     var realMod = _computeRealMod(opts);
     opts.mod = realMod;  // propaga pro path LOCAL usar
     card.innerHTML =
-      '<div style="font-size:11px;letter-spacing:2px;color:#c4953a;text-transform:uppercase;margin-bottom:6px;">Teste de ' + displayLabel + '</div>'
-      + '<div id="dice-mod-line" style="font-size:13px;color:#f4d896;letter-spacing:1.5px;margin-bottom:14px;">Classe de Dificuldade ' + opts.dc + ' &nbsp;·&nbsp; modificador ' + (realMod>=0?'+':'') + realMod + '</div>'
+      '<div style="font-size:12px;letter-spacing:2px;color:#c4953a;text-transform:uppercase;margin-bottom:6px;">Teste de ' + displayLabel + '</div>'
+      + '<div id="dice-mod-line" style="font-size:13.5px;color:#f4d896;letter-spacing:1.5px;margin-bottom:14px;">Classe de Dificuldade ' + opts.dc + ' &nbsp;·&nbsp; modificador ' + (realMod>=0?'+':'') + realMod + '</div>'
       + '<div id="dice-mount" style="width:160px;height:160px;margin:0 auto 12px;"></div>'
       + '<div id="dice-result" style="min-height:48px;font-size:15px;color:#f4d896;letter-spacing:1px;line-height:1.6;"></div>'
       + '<div id="dice-actions" style="display:flex;gap:10px;justify-content:center;margin-top:14px;opacity:0;transition:opacity 0.4s;"></div>';
@@ -209,7 +209,7 @@
       else if (roll.success) { statusTxt = '✓ SUCESSO'; statusColor = '#7ad06b'; }
       else { statusTxt = 'FALHA'; statusColor = '#d04848'; }
       resEl.innerHTML =
-        '<div style="font-size:11px;color:#a09484;letter-spacing:1.5px;margin-bottom:6px;">Rolagem d20 ' + roll.d20 + ' ' + (roll.mod>=0?'+':'') + roll.mod + ' = <b>' + roll.total + '</b> vs CD ' + roll.dc + '</div>'
+        '<div style="font-size:12px;color:#a09484;letter-spacing:1.5px;margin-bottom:6px;">Rolagem d20 ' + roll.d20 + ' ' + (roll.mod>=0?'+':'') + roll.mod + ' = <b>' + roll.total + '</b> vs CD ' + roll.dc + '</div>'
         + '<div style="font-size:18px;color:' + statusColor + ';font-weight:700;letter-spacing:2px;">' + statusTxt + '</div>';
 
       var deltaR = roll.deltaR;

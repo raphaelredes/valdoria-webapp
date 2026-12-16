@@ -73,9 +73,9 @@
 
     function _renderCharList(chars, emptyText) {
         if (!chars || !chars.length) {
-            return '<div style="font-size:12px;color:var(--v-text-dim,#a09484);font-style:italic;padding:4px 0">' + (emptyText || 'Nenhum personagem registrado.') + '</div>';
+            return '<div style="font-size:13px;color:var(--v-text-dim,#a09484);font-style:italic;padding:4px 0">' + (emptyText || 'Nenhum personagem registrado.') + '</div>';
         }
-        var h = '<ul style="margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--v-text,#d4c8b0);line-height:1.4">';
+        var h = '<ul style="margin:4px 0 0;padding-left:18px;font-size:13.5px;color:var(--v-text,#d4c8b0);line-height:1.55">';
         for (var i = 0; i < chars.length; i++) {
             var c = chars[i];
             var cName = (c && c.name) ? c.name : 'Aventureiro';
@@ -95,10 +95,10 @@
             + 'font-family:var(--v-font-display,serif)', 'Confirmar Resolução'));
 
         var infoBox = _el('div', 'background:rgba(15,12,8,0.6);border:1px solid var(--v-border,#4a3828);'
-            + 'border-radius:6px;padding:10px 12px;margin:8px 0;font-size:13px;line-height:1.45');
+            + 'border-radius:6px;padding:10px 12px;margin:8px 0;font-size:13.5px;line-height:1.55');
         infoBox.innerHTML = '<div style="color:#ffd700;font-weight:700;margin-bottom:4px">O Que Está Sendo Escolhido:</div>'
             + '<div>' + (opt.label || '') + '</div>'
-            + '<div style="color:var(--v-text-dim,#a09484);font-size:12px;margin-top:6px">'
+            + '<div style="color:var(--v-text-dim,#a09484);font-size:13px;line-height:1.55;margin-top:6px">'
             + '<b>Consequência:</b> ' + (opt.result || '') + '<br>'
             + '🛡 <i>Um backup completo do estado de ambas as contas é gravado automaticamente antes da operação.</i>'
             + '</div>';
@@ -135,7 +135,7 @@
         card.appendChild(_el('h3', 'margin:0 0 var(--v-space-sm,8px);color:var(--v-gold,#c4953a);'
             + 'font-family:var(--v-font-display,serif)', 'Vincular Contas Existentes'));
 
-        card.appendChild(_el('p', 'font-size:var(--v-font-body,13.5px);line-height:1.45;margin:0 0 10px',
+        card.appendChild(_el('p', 'font-size:var(--v-font-body,14px);line-height:1.55;margin:0 0 10px',
             'A credencial informada já está associada a outra conta em Valdoria. '
             + 'Revise os personagens de cada conta e selecione como deseja resolver a unificação:'));
 
@@ -143,13 +143,13 @@
 
         var boxA = _el('div', 'background:rgba(15,12,8,0.5);border:1px solid var(--v-border,#4a3828);'
             + 'border-radius:6px;padding:8px 10px');
-        boxA.innerHTML = '<div style="color:var(--v-gold,#c4953a);font-weight:700;font-size:12px;margin-bottom:2px">Esta Conta (' + (a.char_count || 0) + ')</div>'
+        boxA.innerHTML = '<div style="color:var(--v-gold,#c4953a);font-weight:700;font-size:13px;margin-bottom:2px">Esta Conta (' + (a.char_count || 0) + ')</div>'
             + _renderCharList(a.chars, 'Nenhum ativo');
         summary.appendChild(boxA);
 
         var boxB = _el('div', 'background:rgba(15,12,8,0.5);border:1px solid var(--v-border,#4a3828);'
             + 'border-radius:6px;padding:8px 10px');
-        boxB.innerHTML = '<div style="color:#d4a040;font-weight:700;font-size:12px;margin-bottom:2px">Outra Conta (' + (b.char_count || 0) + ')</div>'
+        boxB.innerHTML = '<div style="color:#d4a040;font-weight:700;font-size:13px;margin-bottom:2px">Outra Conta (' + (b.char_count || 0) + ')</div>'
             + _renderCharList(b.chars, 'Nenhum ativo');
         summary.appendChild(boxB);
 
@@ -164,10 +164,10 @@
             btn.onmouseleave = function () { btn.style.borderColor = 'var(--v-border,#4a3828)'; };
 
             var bold = document.createElement('b');
-            bold.style.cssText = 'color:#ffd700;display:block;margin-bottom:2px;font-size:13px';
+            bold.style.cssText = 'color:#ffd700;display:block;margin-bottom:2px;font-size:13.5px';
             bold.textContent = opt.label || '';
             var span = document.createElement('span');
-            span.style.cssText = 'opacity:.85;font-size:11.5px;color:var(--v-text-dim,#a09484);display:block';
+            span.style.cssText = 'opacity:.85;font-size:12.5px;line-height:1.45;color:var(--v-text-dim,#a09484);display:block';
             span.textContent = opt.result || '';
             btn.appendChild(bold);
             btn.appendChild(span);

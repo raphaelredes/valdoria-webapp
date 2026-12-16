@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T00:07:29Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T01:20:18Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -938,7 +938,7 @@ html body .va-backdrop {
     font-family: 'Cinzel', serif;
     text-align: center;
     color: var(--v-text-dim, #a09484) !important;
-    font-size: calc(11px * var(--v-font-scale, 1)) !important;
+    font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))) !important;
     letter-spacing: 6px !important;
     text-transform: uppercase !important;
     font-weight: 400 !important;
@@ -992,7 +992,7 @@ html body .va-backdrop {
 #intro-choice-popup .c2-intro-skip-hint {
     text-align: center !important;
     color: var(--v-text-dim, #a09484) !important;
-    font-size: calc(11px * var(--v-font-scale, 1)) !important;
+    font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))) !important;
     letter-spacing: 2px !important;
     text-transform: uppercase !important;
     margin: 0 0 var(--v-space-md-lg, 10px) !important;
@@ -1051,7 +1051,7 @@ html body .va-backdrop {
 }
 #intro-choice-popup .epic-cta-btn[data-act="next"] .epic-cta-tag {
     display: block;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     color: var(--v-text-dim, #a09484);
     letter-spacing: 3px;
     margin-bottom: var(--v-space-sm, 4px);
@@ -1070,7 +1070,7 @@ html body .va-backdrop {
     border-radius: 8px !important;
     color: var(--v-text-faint, #8a7a68) !important;
     font-family: 'Cinzel', serif !important;
-    font-size: calc(11px * var(--v-font-scale, 1)) !important;
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1))) !important;
     letter-spacing: 2px !important;
     text-transform: uppercase !important;
     cursor: pointer !important;
@@ -1116,12 +1116,13 @@ html body .va-backdrop {
   /* V1 Invocações Phase 3 (2026-04-18) — cor de summon (azul-arcano arroxeado, distinto de aliado normal). */
   --summon-arcane: #8c70d0;     --summon-arcane-dark: #3a2a6a;
 
-  /* ==== VISUAL STANDARDS (Ordem do Usuário 2026-10) — padronização oficial de tipografia entre
-     cidade/exploracao/combate. Mobile-first no Telegram Desktop: piso mínimo de 11px em rótulos e metadados,
-     corpo legível 14px, botões 12px-13px. Proibição de fontes minúsculas (8px/9px/10px). ==== */
-  --v-font-micro: 11px;     /* timer/badge denso/pills (piso mínimo) */
-  --v-font-xs:    11px;     /* labels mínimos legíveis */
-  --v-font-sm:    12px;     /* secondary text, botões secundários */
+  /* ==== VISUAL STANDARDS (Ordem do Usuário 2026-10/12) — padronização oficial de tipografia entre
+     cidade/exploracao/combate. Mobile-first no Telegram Desktop: piso mínimo de 11px em chips/badges densos,
+     labels 11.5px+, metadados/botões 12.5px+, corpo 14px+. Proibição absoluta de < 11px. ==== */
+  --v-font-scale: 1;
+  --v-font-micro: 11px;     /* timer/badge denso/pills (piso mínimo absoluto) */
+  --v-font-xs:    11.5px;   /* labels mínimos legíveis */
+  --v-font-sm:    12.5px;   /* secondary text, botões secundários */
   --v-font-md:    13px;     /* labels e atributos */
   --v-font-base:  13.5px;   /* data, atributos e ticker */
   --v-font-body:  14px;     /* body DEFAULT */
@@ -1137,26 +1138,52 @@ html body .va-backdrop {
   --v-space-xs:   2px;  --v-space-sm:  4px;  --v-space-md: 8px;
   --v-space-md-lg: 10px; --v-space-lg: 12px; --v-space-xl: 16px;
 }
-/* Mobile readability bump — seletores de interface com piso mínimo oficial de 11px.
+html[data-font-size="small"], body[data-font-size="small"] {
+  --v-font-scale: 0.90;
+  --v-font-micro: 11px;
+  --v-font-xs: 11px;
+  --v-font-sm: 12px;
+  --v-font-md: 12.5px;
+  --v-font-base: 13px;
+  --v-font-body: 13.5px;
+}
+html[data-font-size="normal"], body[data-font-size="normal"] {
+  --v-font-scale: 1.08;
+  --v-font-micro: 11.5px;
+  --v-font-xs: 12.5px;
+  --v-font-sm: 13.5px;
+  --v-font-md: 14px;
+  --v-font-base: 14.5px;
+  --v-font-body: 15px;
+}
+html[data-font-size="large"], body[data-font-size="large"],
+html[data-font-size="xlarge"], body[data-font-size="xlarge"] {
+  --v-font-scale: 1.22;
+  --v-font-micro: 12.5px;
+  --v-font-xs: 14px;
+  --v-font-sm: 15px;
+  --v-font-md: 16px;
+  --v-font-base: 16.5px;
+  --v-font-body: 17px;
+}
+/* Mobile readability bump — hierarquia tipográfica por função com piso mínimo absoluto de 11px.
    Aplicado via !important para anular estilos legados e garantir nitidez no Telegram Desktop. */
-.c-cond-tl, .c-class-tag, .c-stat-label,
+.c-cond-tl,
 .action-btn-sub-chip, .epic-cta-tag,
 .dnd-res-chip, .dnd-res-label, .dnd-res-pill,
 .rcb-lbl, .se-lbl,
 .lp-item-block-chip, .lp-filter-count,
 .opt1-economy-row .econ-pill,
-.opt-btn .opt-btn-label,
-.sim-tactics-drawer .action-btn,
 .sim-tactics-drawer .action-btn .act-flee-dc,
-.ehs-vital-lbl, .ehs-attr-lbl, .ehs-tag-row,
-.combat-ticker .ticker-tag, .combat-ticker .ticker-btn,
+.ehs-tag-row,
+.combat-ticker .ticker-tag,
 .ds-row, .ds-lbl, .ds-dot, .token-stable-chip,
 .tl-init-badge, .tl-active-tag, .tl-active-hp-txt, .tl-round-sep,
 .token-ac-chip, .token-ac-chip span, .token-adv-chip, .token-disadv-chip,
 .token-conc-chip, .token-prone-chip, .token-cond-chip, .token-init-chip,
-.token-dist-chip, .token-nameplate, .token-hp-text, .token-temphp-pill,
-.bf-scale-badge, .bf-vision-badge, .bf-rhythm-title, .bf-rhythm-sub,
-.bf-tpb-title, .bf-tpb-sub, .bf-tpb-chip, .bf-hud-toggle-btn,
+.token-dist-chip, .token-temphp-pill,
+.bf-scale-badge, .bf-vision-badge,
+.bf-tpb-chip,
 .dnd-mov-cond-badge, .dnd-tac-strip, .dnd-tac-chip,
 .tam-vital-chip, .tam-vital-lbl, .tam-meta-badge,
 .dnd-res-modal-badge, .dnd-res-modal-pill,
@@ -1165,9 +1192,22 @@ html body .va-backdrop {
 .dice-combat-hp-diff, .dice-overlay-conds .c-cond-chip, .c-cond-more,
 .drl-structured-kicker, .drl-structured-lbl, .drl-step-pip, .drl-step-pip-label,
 .floating-dmg .fct-type-tag, .floating-dmg .fct-mod-tag,
-.ai-turn-pill, .lp-quick-help-btn, .tcc-details-toggle,
+.ai-turn-pill {
+  font-size: max(11px, var(--v-font-micro, 11px)) !important;
+}
+.c-class-tag, .c-stat-label,
+.ehs-vital-lbl, .ehs-attr-lbl,
+.token-nameplate, .token-hp-text,
+.bf-rhythm-title, .bf-tpb-title {
+  font-size: max(11.5px, var(--v-font-xs, 11.5px)) !important;
+}
+.opt-btn .opt-btn-label,
+.sim-tactics-drawer .action-btn,
+.combat-ticker .ticker-btn,
+.bf-rhythm-sub, .bf-tpb-sub, .bf-hud-toggle-btn,
+.lp-quick-help-btn, .tcc-details-toggle,
 .hex-dest-cover-text, .hex-turn-hud .hth-hint {
-  font-size: var(--v-font-micro, 11px) !important;
+  font-size: max(12.5px, var(--v-font-sm, 12.5px)) !important;
 }
 @supports (height: 100dvh) {
   /* 2026-05-12 USER REQUEST: removido cap 960px, prefere 100dvh real */
@@ -1337,7 +1377,7 @@ html.sim-prod .sim-side-panel { display: none !important; }
   display: flex;
   flex-direction: column;
   font-family: ui-monospace, Consolas, 'Courier New', monospace;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   color: #d4c8b0;
   overflow: hidden;
   box-sizing: border-box;
@@ -1351,7 +1391,7 @@ html.sim-prod .sim-side-panel { display: none !important; }
   background: linear-gradient(180deg, rgba(40,32,24,0.98), rgba(22,18,14,0.98));
   border-bottom: 1px solid rgba(196,149,58,0.3);
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 700;
   color: var(--v-gold, #c4953a);
   letter-spacing: 1.5px;
@@ -1370,7 +1410,7 @@ html.sim-prod .sim-side-panel { display: none !important; }
   background: transparent;
   border: 1px solid rgba(196,149,58,0.4);
   color: var(--v-gold, #c4953a);
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   padding: var(--v-space-xs, 2px) var(--v-space-md, 8px);
   border-radius: var(--v-radius-xs, 4px);
   cursor: pointer;
@@ -1403,7 +1443,7 @@ html.sim-prod .sim-side-panel { display: none !important; }
 .sim-log-line.log-error { color: #e57373; }
 .sim-log-line.log-info { color: #d4c8b0; }
 .sim-log-line.log-debug { color: #8a7e6c; }
-.sim-log-time { color: #6a5a48; margin-right: 6px; font-size: calc(11px * var(--v-font-scale, 1)); }
+.sim-log-time { color: #6a5a48; margin-right: 6px; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
 .sim-log-tag { color: var(--v-gold, #c4953a); font-weight: 700; margin-right: var(--v-space-sm, 4px); }
 
 /* X-6.5.51AE (2026-04-26 — Sub-projeto #1 Reforços): filter chips no header
@@ -1423,7 +1463,7 @@ html.sim-prod .sim-side-panel { display: none !important; }
   background: transparent;
   border: 1px solid rgba(196, 149, 58, 0.3);
   color: rgba(212, 200, 176, 0.7);
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   padding: var(--v-space-xs, 2px) 7px;
   border-radius: 3px;
   cursor: pointer;
@@ -1443,15 +1483,15 @@ html.sim-prod .sim-side-panel { display: none !important; }
 }
 .sim-log-chip-sep {
   color: rgba(196, 149, 58, 0.3);
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   margin: 0 var(--v-space-xs, 2px);
 }
 /* Filtragem visual: line escondida quando filter ativo */
 .sim-log-line.hidden-by-filter { display: none; }
 .sim-side-panel__msg {
-  line-height: 1.4;
+  line-height: 1.45;
   color: #ffcc77;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12.5px * var(--v-font-scale, 1)));
   letter-spacing: 0.3px;
   padding: var(--v-space-md, 8px) var(--v-space-md-lg, 10px);
   background: rgba(90, 58, 26, 0.45);
@@ -1882,7 +1922,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   font-family: var(--v-font, 'MedievalSharp'), serif;
   font-weight: 400;
   font-style: italic;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 0.08em;
   color: var(--v-text-dim, #a09484);
   text-align: center;
@@ -2021,7 +2061,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     padding-top: 6px;
     border-top: 1px dashed rgba(130,200,255,0.4);
     color: #a8d8ff;
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: calc(12.5px * var(--v-font-scale, 1));
     line-height: 1.5;
     font-style: italic;
 }
@@ -2030,7 +2070,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     text-decoration: line-through;
     color: var(--v-text-dim, #a09484);
     margin: 0 6px;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-style: normal;
 }
 .dmg-dice-summary .dmg-reduction-label {
@@ -2053,7 +2093,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     gap: 3px;
     padding: 1px 6px;
     border-radius: 4px;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     line-height: 1.35;
     letter-spacing: 0.2px;
@@ -2124,7 +2164,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     color: var(--v-gold, #c4953a);
     border-radius: 6px;
     padding: 4px 10px;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
     font-weight: 600;
     cursor: pointer;
     margin-top: 5px;
@@ -2150,8 +2190,8 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
     padding: 6px 8px;
     margin-top: 6px;
     text-align: left;
-    font-size: calc(11px * var(--v-font-scale, 1));
-    line-height: 1.45;
+    font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
+    line-height: 1.5;
     color: var(--v-text, #d4c8b0);
 }
 .dmg-math-breakdown.is-open {
@@ -2228,7 +2268,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .dice-result-label .drl-sub { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: var(--v-font-sm, 12px); font-weight: 400; color: var(--v-text-dim, #a09484); letter-spacing: 1.2px; line-height: 1.45; max-width: 320px; margin: 0 auto; text-align: center; word-wrap: break-word; }
 /* Destaque de números nas linhas de rolagem (ataque vs CA, dano, cura, d20 solto) */
 .dice-result-label .drl-sub .drl-num,
-.dice-result-label.drl-rollup .drl-num { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-text, #d4c8b0); padding: 1px 6px; margin: 0 1px; border-radius: var(--v-radius-sm, 6px); background: rgba(15,12,8,.65); border: 1px solid rgba(196,149,58,.4); box-shadow: 0 0 8px rgba(196,149,58,.15); vertical-align: baseline; display: inline-block; line-height: 1.35; }
+.dice-result-label.drl-rollup .drl-num { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: max(11px, calc(12px * var(--v-font-scale, 1))); color: var(--v-text, #d4c8b0); padding: 1px 6px; margin: 0 1px; border-radius: var(--v-radius-sm, 6px); background: rgba(15,12,8,.65); border: 1px solid rgba(196,149,58,.4); box-shadow: 0 0 8px rgba(196,149,58,.15); vertical-align: baseline; display: inline-block; line-height: 1.35; }
 .dice-result-label .drl-num--d20 { color: var(--v-gold, #c4953a); border-color: rgba(196,149,58,.55); }
 .dice-result-label .drl-num--mod { color: #c8b8a0; font-size: var(--v-font-sm, 12px); }
 .dice-result-label .drl-num--die { color: #e8c878; }
@@ -2324,15 +2364,15 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .dice-result-label .drl-num--ac { color: #c8e4ff; border-color: rgba(160,200,255,.65); background: rgba(20,36,52,.75); text-shadow: 0 0 10px rgba(120,180,255,.35); font-size: calc(13px * var(--v-font-scale, 1)); }
 .dice-result-label.hit .drl-num--total { color: #b8e888; border-color: rgba(138,176,78,.55); text-shadow: 0 0 10px rgba(138,176,78,.4); }
 .dice-result-label.miss .drl-num--total { color: #d8c8a8; }
-.dice-result-label .drl-ac-wrap { font-size: calc(12px * var(--v-font-scale, 1)); letter-spacing: 0.12em; color: var(--v-text, #e4d8c8); font-weight: 700; font-family: var(--v-font-display, 'Cinzel'), serif; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 12px rgba(196,149,58,.2); }
+.dice-result-label .drl-ac-wrap { font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); letter-spacing: 0.12em; color: var(--v-text, #e4d8c8); font-weight: 700; font-family: var(--v-font-display, 'Cinzel'), serif; white-space: nowrap; text-shadow: 0 1px 2px rgba(0,0,0,.85), 0 0 12px rgba(196,149,58,.2); }
 .dice-result-label .drl-cmp-hit { color: #8ab04e; font-weight: 700; font-family: var(--v-font-display, 'Cinzel'), serif; margin: 0 var(--v-space-xs, 2px); }
 .dice-result-label .drl-cmp-miss { color: #c06a3a; font-weight: 700; font-family: var(--v-font-display, 'Cinzel'), serif; margin: 0 var(--v-space-xs, 2px); }
 .dice-result-label .drl-crit-rule { margin-top: var(--v-space-md, 8px); font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); line-height: 1.45; letter-spacing: 0.35px; text-align: center; border-top: 1px solid rgba(196,149,58,.2); padding-top: var(--v-space-sm, 6px); }
 .dice-result-label .drl-miss-strong { color: #c06a3a; font-weight: 700; font-size: var(--v-font-sm, 12px); }
 .dice-result-label .drl-eq-label { font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); letter-spacing: 2px; text-transform: uppercase; margin-right: var(--v-space-sm, 4px); }
 .dice-result-label .drl-paren-mod { font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); }
-.dice-result-label.drl-rollup { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); letter-spacing: 0.5px; line-height: 1.5; max-width: 300px; text-align: center; }
-.dmg-dice-summary .drl-num { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(12px * var(--v-font-scale, 1)); padding: 0 5px; margin: 0 var(--v-space-xs, 2px); border-radius: var(--v-radius-sm, 6px); background: rgba(15,12,8,.55); border: 1px solid rgba(196,149,58,.35); color: var(--v-gold, #c4953a); }
+.dice-result-label.drl-rollup { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: calc(12.5px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); letter-spacing: 0.5px; line-height: 1.5; max-width: 300px; text-align: center; }
+.dmg-dice-summary .drl-num { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: max(11px, calc(12px * var(--v-font-scale, 1))); padding: 0 5px; margin: 0 var(--v-space-xs, 2px); border-radius: var(--v-radius-sm, 6px); background: rgba(15,12,8,.55); border: 1px solid rgba(196,149,58,.35); color: var(--v-gold, #c4953a); }
 .dmg-dice-summary .drl-num--total { font-size: calc(13px * var(--v-font-scale, 1)); color: #e8a070; border-color: rgba(224,96,64,.45); }
 .dmg-dice-summary .drl-num--partial { color: var(--v-text, #d4c8b0); }
 .dmg-dice-summary .drl-paren-mod { font-weight: 400; font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); }
@@ -2458,7 +2498,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   box-shadow: 0 0 14px rgba(74, 156, 106, .22);
 }
 .cell-heal-roll-breakdown { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: var(--v-font-sm, 12px); text-align: center; color: var(--v-text, #d4c8b0); line-height: 1.55; padding: var(--v-space-sm, 6px) var(--v-space-md, 8px); width: 100%; box-sizing: border-box; background: rgba(0,0,0,.4); border-radius: var(--v-radius-sm, 8px); border: 1px solid rgba(90,168,110,.4); }
-.cell-heal-roll-breakdown .drl-num { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(12px * var(--v-font-scale, 1)); padding: 1px 5px; margin: 0 var(--v-space-xs, 2px); border-radius: var(--v-radius-sm, 6px); background: rgba(15,12,8,.55); border: 1px solid rgba(90,168,110,.45); color: #a8d898; }
+.cell-heal-roll-breakdown .drl-num { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: max(11px, calc(12px * var(--v-font-scale, 1))); padding: 1px 5px; margin: 0 var(--v-space-xs, 2px); border-radius: var(--v-radius-sm, 6px); background: rgba(15,12,8,.55); border: 1px solid rgba(90,168,110,.45); color: #a8d898; }
 .cell-heal-roll-breakdown .drl-num--total { font-size: calc(13px * var(--v-font-scale, 1)); color: #bff0a8; border-color: rgba(138,176,78,.55); text-shadow: 0 0 8px rgba(138,176,78,.35); }
 .cell-heal-roll-breakdown .drl-num--mod { color: #c8e8b8; font-size: var(--v-font-sm, 12px); }
 .cell-heal-roll-breakdown .drl-heal-total-label { font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); letter-spacing: 0.08em; text-transform: uppercase; margin-left: var(--v-space-sm, 4px); }
@@ -2548,12 +2588,12 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 /* Label da adv ABOVE dos 2 dados (em vez de inline no badge) */
 .dice-canvas-holder--dual-label { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(14px * var(--v-font-scale, 1)); letter-spacing: 3px; text-transform: uppercase; margin: 0 auto var(--v-space-md, 8px); padding: 5px var(--v-space-xl, 16px); border-radius: var(--v-radius-pill, 20px); border: 1.5px solid; display: inline-flex; flex-direction: column; align-items: center; gap: 3px; animation: advBadgePulse 1.4s ease-in-out infinite; }
 .adv-label-title { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(13px * var(--v-font-scale, 1)); letter-spacing: 2.5px; text-transform: uppercase; }
-.adv-label-reason { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: 11px; font-weight: 600; letter-spacing: 0.5px; opacity: 0.95; background: rgba(0, 0, 0, 0.45); padding: 1px 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15); }
+.adv-label-reason { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 600; letter-spacing: 0.5px; opacity: 0.95; background: rgba(0, 0, 0, 0.45); padding: 1px 8px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.15); }
 .dice-canvas-holder--dual-label--advantage { color: #7bc47a; border-color: #7bc47a; background: rgba(40,90,50,.35); text-shadow: 0 0 8px rgba(123,196,122,.6); box-shadow: 0 0 14px rgba(123,196,122,.3); }
 .dice-canvas-holder--dual-label--disadvantage { color: #ff7a6a; border-color: #ff7a6a; background: rgba(90,30,25,.40); text-shadow: 0 0 8px rgba(255,122,106,.6); box-shadow: 0 0 14px rgba(255,122,106,.35); }
 
 /* Indicador de turno atual no topo */
-.current-turn { display: flex; align-items: center; justify-content: center; gap: var(--v-space-md, 8px); padding: 6px 14px; margin: 6px var(--v-space-lg, 12px) 0; background: linear-gradient(90deg, transparent, rgba(74,56,40,.4), transparent); border-top: 1px solid rgba(196,149,58,.3); border-bottom: 1px solid rgba(196,149,58,.3); font-family: var(--v-font-display, 'Cinzel'), serif; font-size: calc(12px * var(--v-font-scale, 1)); letter-spacing: 1.5px; text-transform: uppercase; color: var(--v-text-dim, #a09484); text-shadow: 0 1px 2px rgba(0,0,0,.8); animation: ctFade .3s ease; }
+.current-turn { display: flex; align-items: center; justify-content: center; gap: var(--v-space-md, 8px); padding: 6px 14px; margin: 6px var(--v-space-lg, 12px) 0; background: linear-gradient(90deg, transparent, rgba(74,56,40,.4), transparent); border-top: 1px solid rgba(196,149,58,.3); border-bottom: 1px solid rgba(196,149,58,.3); font-family: var(--v-font-display, 'Cinzel'), serif; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); letter-spacing: 1.5px; text-transform: uppercase; color: var(--v-text-dim, #a09484); text-shadow: 0 1px 2px rgba(0,0,0,.8); animation: ctFade .3s ease; }
 .current-turn .ct-ico { font-size: calc(18px * var(--v-font-scale, 1)); }
 /* 2026-06-08: quando o ct-ico vira retrato (img/svg da classe) limita ao tamanho do emoji */
 .current-turn .ct-ico img, .current-turn .ct-ico svg { width: calc(24px * var(--v-font-scale, 1)); height: calc(24px * var(--v-font-scale, 1)); display: inline-block; vertical-align: middle; object-fit: contain; }
@@ -3186,9 +3226,9 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .fill.fill-res-energia { background: linear-gradient(90deg, #b08a3a, #f0c060); }
 .fill.fill-res-vigor   { background: linear-gradient(90deg, #803030, #c04040); }
 .fill.fill-res-furia   { background: linear-gradient(90deg, #903030, #d04040); }
-.bar-num.res { font-size: var(--v-font-xs, 11px); }
+.bar-num.res { font-size: max(11px, var(--v-font-xs, 11.5px)); }
 /* PV temporários — badge ciano "+N" ao lado do PV (2026-06-21). */
-.bar-temphp { color: #7fd6ff; font-weight: 700; margin-left: 4px; font-size: 0.86em; text-shadow: 0 0 5px rgba(127,214,255,0.55); }
+.bar-temphp { color: #7fd6ff; font-weight: 700; margin-left: 4px; font-size: max(11px, 0.88em); text-shadow: 0 0 5px rgba(127,214,255,0.55); }
 .bar-num.res.mp      { color: #80b0e0; }
 .bar-num.res.energia { color: #f0c060; }
 .bar-num.res.vigor   { color: #d06060; }
@@ -3324,7 +3364,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   margin: 0;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 900;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   letter-spacing: 0.8px;
   text-align: left;
   color: color-mix(in srgb, var(--card-accent, #c4953a) 20%, #fff 80%);
@@ -3371,7 +3411,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   margin: 0;
   border-bottom: 1px solid var(--v-gold, #c4953a);
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 1.3px;
   text-align: left;
   text-transform: uppercase;
@@ -3496,7 +3536,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .cell.v8-card .c-stat-label {
   color: color-mix(in srgb, var(--card-accent, #c4953a) 30%, #fff 70%);
   opacity: 0.75;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 1px;
   white-space: nowrap;
   font-family: var(--v-font-display, 'Cinzel'), serif;
@@ -3659,7 +3699,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   color: #1a1208;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 900;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   border-radius: 5px;
   padding: 0 3px;
   line-height: 11px;
@@ -3668,7 +3708,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   border: 1px solid #0a0806;
   pointer-events: none;
 }
-.cell.v8-card .c-cond-tl--save { font-size: calc(11px * var(--v-font-scale, 1)); padding: 0 var(--v-space-xs, 2px); }
+.cell.v8-card .c-cond-tl--save { font-size: max(11px, calc(11px * var(--v-font-scale, 1))); padding: 0 var(--v-space-xs, 2px); }
 
 /* Esconde markup legado que já não é mais usado */
 .cell.v8-card .v8-portrait,
@@ -3721,7 +3761,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .v8-cond-popup-tag {
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 700;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 2.5px;
   text-transform: uppercase;
   color: var(--v-gold-light, #ffd680);
@@ -3755,7 +3795,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 }
 .v8-cond-popup-dur {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   text-align: center;
   color: var(--v-text-dim, #a09484);
   background: rgba(0,0,0,0.4);
@@ -3778,7 +3818,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .v8-cond-popup-rule-head {
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 700;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--v-gold, #c4953a);
@@ -3786,7 +3826,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   text-align: center;
 }
 .v8-cond-popup-rule {
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
   line-height: 1.5;
   color: var(--v-text-dim, #a09484);
   background: rgba(0,0,0,0.4);
@@ -3805,7 +3845,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   padding: var(--v-space-md, 8px) var(--v-space-lg, 12px);
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 700;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
   letter-spacing: 2px;
   text-transform: uppercase;
   background: linear-gradient(180deg, #c4953a, #8b6420);
@@ -4379,7 +4419,7 @@ html.sim-combat-root .bf-pan-stage .battlefield {
   border: 1px solid var(--v-gold, #c4953a);
   color: var(--v-gold, #c4953a);
   font-family: var(--v-font, 'MedievalSharp', serif);
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
   padding: var(--v-space-md, 8px) 22px;
   border-radius: var(--v-radius-sm, 6px);
   letter-spacing: 1.5px;
@@ -4427,7 +4467,7 @@ body.perf-lite .v-rein-precombat-overlay {
   border-left: 5px solid var(--vrtb-source-color, #c4953a);
   border-radius: var(--v-radius-xs, 4px);
   font-family: var(--v-font, 'MedievalSharp', serif);
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
   font-weight: 600;
   color: #ffe080;
   text-shadow: 0 1px 2px rgba(0,0,0,0.95), 0 0 6px rgba(0,0,0,0.7);
@@ -4480,7 +4520,7 @@ body.perf-lite .v-rein-precombat-overlay {
 }
 .v-rein-top-banner-more {
   text-align: center;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   color: var(--v-gold, #c4953a);
   padding: var(--v-space-xs, 2px) 6px;
   background: rgba(0, 0, 0, 0.6);
@@ -4605,7 +4645,7 @@ body.perf-lite .v-rein-fullscreen-flash { animation-duration: 0.5s; }
   border-radius: 8px;
   padding: var(--v-space-md-lg, 10px) var(--v-space-lg, 12px);
   font-family: var(--v-font, 'MedievalSharp', serif);
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   color: #ffe080;  /* Texto SEMPRE dourado claro */
   box-shadow:
     0 4px 16px rgba(0, 0, 0, 0.85),
@@ -4635,7 +4675,7 @@ body.perf-lite .v-rein-fullscreen-flash { animation-duration: 0.5s; }
   border: 1px solid rgba(196, 149, 58, 0.6);
   color: #ffe080;
   font-family: inherit;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 600;
   padding: 5px var(--v-space-md, 8px);
   border-radius: var(--v-radius-xs, 4px);
@@ -4654,7 +4694,7 @@ body.perf-lite .v-rein-fullscreen-flash { animation-duration: 0.5s; }
   border: 1px solid #c4953a;
   color: #ffe080;
   font-family: inherit;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 700;
   padding: 6px var(--v-space-md-lg, 10px);
   border-radius: var(--v-radius-xs, 4px);
@@ -4685,7 +4725,7 @@ body.perf-lite .v-rein-fullscreen-flash { animation-duration: 0.5s; }
   flex: 0 0 auto;
 }
 .v-rein-showcase-panel .vrsp-queue {
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   color: #d4c8b0;
   max-height: 70px;
   overflow-y: auto;
@@ -4739,7 +4779,7 @@ body.perf-lite .v-rein-fullscreen-flash { animation-duration: 0.5s; }
   letter-spacing: 0.5px;
 }
 .reinforce-countdown-badge .rcb-lbl {
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   line-height: 1;
   color: #ffd4a0;
@@ -4833,7 +4873,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   border-radius: 0;
   box-shadow: none;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--v-text, #d4c8b0);
@@ -4876,11 +4916,11 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   line-height: 1.05;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
 }
 .dnd-res-pill .dnd-res-state {
   flex-shrink: 0;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 900;
   line-height: 1;
   min-width: 11px;
@@ -5106,7 +5146,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 .action-btn-res-icon {
   display: inline-block;
   margin-left: 6px;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 700;
   line-height: 1;
   vertical-align: middle;
@@ -5162,7 +5202,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   left: 50%;
   transform: translateX(-50%);
   padding: 1px 7px;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -5196,7 +5236,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   max-width: 280px;
   min-height: 30px;
   padding: var(--v-space-sm, 4px) var(--v-space-md-lg, 10px);
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
 }
 .dnd-resources-bar.dnd-resources-bar--compact-reaction .dnd-res-pill .dnd-res-glyph {
   font-size: calc(15px * var(--v-font-scale, 1));
@@ -5212,7 +5252,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   left: 50%;
   transform: translateX(-50%);
   padding: var(--v-space-xs, 2px) 6px;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -5305,7 +5345,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   border: 1px solid var(--card-accent, #c4953a);
   border-radius: 11px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--card-accent, #ffe6a0);
@@ -5734,9 +5774,9 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 }
 .cell-status-chip.buff { border-color: rgba(138,176,78,.45); color: #b8d898; }
 .cell-status-chip.debuff { border-color: rgba(200,90,90,.45); color: #e0a0a0; }
-.cell-status-chips .se-lbl { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; font-size: calc(11px * var(--v-font-scale, 1)); }
-.cell-status-chips .se-turns { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--v-gold, #c4953a); margin-left: var(--v-space-xs, 2px); font-size: 0.82em; }
-.cell-status-chips .se-turns--save { font-size: 0.75em; opacity: 0.95; }
+.cell-status-chips .se-lbl { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
+.cell-status-chips .se-turns { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--v-gold, #c4953a); margin-left: var(--v-space-xs, 2px); font-size: max(11px, 0.92em); }
+.cell-status-chips .se-turns--save { font-size: max(11px, 0.90em); opacity: 0.95; }
 .udc-sfx-list { display: flex; flex-direction: column; gap: var(--v-space-md, 8px); margin-top: var(--v-space-sm, 4px); }
 .udc-sfx-row {
   display: flex;
@@ -5752,7 +5792,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 .udc-sfx-row.buff { border-left-color: rgba(94,234,212,.75); }
 .udc-sfx-row.neutral { border-left-color: rgba(160,148,132,.75); }
 .udc-sfx-ico { font-size: calc(20px * var(--v-font-scale, 1)); line-height: 1; flex-shrink: 0; }
-.udc-sfx-name { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-gold, #c4953a); letter-spacing: 1px; }
+.udc-sfx-name { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: max(11.5px, calc(12.5px * var(--v-font-scale, 1))); color: var(--v-gold, #c4953a); letter-spacing: 1px; }
 .udc-sfx-turns { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: var(--v-font-sm, 12px); color: var(--v-text, #d4c8b0); margin-top: var(--v-space-xs, 2px); }
 .udc-sfx-rule { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-sm, 4px); line-height: 1.45; white-space: pre-wrap; }
 
@@ -5849,7 +5889,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .udc-stat-val.res.energia { color: #f0c060; }
 .udc-stat-val.res.vigor   { color: #d06060; }
 .udc-skills { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--v-space-sm, 4px); }
-.udc-skills li { padding: 5px var(--v-space-md-lg, 10px); background: rgba(15,12,8,.4); border-left: 2px solid var(--v-gold, #c4953a); border-radius: 0 var(--v-radius-xs, 4px) var(--v-radius-xs, 4px) 0; font-family: var(--v-font, 'MedievalSharp'), serif; font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-text, #d4c8b0); line-height: 1.4; }
+.udc-skills li { padding: 5px var(--v-space-md-lg, 10px); background: rgba(15,12,8,.4); border-left: 2px solid var(--v-gold, #c4953a); border-radius: 0 var(--v-radius-xs, 4px) var(--v-radius-xs, 4px) 0; font-family: var(--v-font, 'MedievalSharp'), serif; font-size: calc(12.5px * var(--v-font-scale, 1)); color: var(--v-text, #d4c8b0); line-height: 1.4; }
 /* X-6.5.51AB (2026-04-26): pager do popup de detalhe — espelha estilo do
    .lp-pager (skill list popup). User feedback: paginacao em vez de scroll
    no popup do card quando combatente tem muitas habilidades. */
@@ -5858,7 +5898,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .udc-pager-btn:hover:not(:disabled) { border-color: #ffd680; color: #ffd680; transform: scale(1.06); box-shadow: inset 0 1px 0 rgba(255,240,200,0.22), 0 0 12px rgba(196,149,58,0.5); }
 .udc-pager-btn:active:not(:disabled) { transform: scale(0.94); }
 .udc-pager-btn:disabled { opacity: 0.3; cursor: default; }
-.udc-pager-info { flex: 1 1 auto; text-align: center; font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(11px * var(--v-font-scale, 1)); letter-spacing: 1.5px; text-transform: uppercase; color: #ffd680; text-shadow: 0 0 6px rgba(196,149,58,0.4); }
+.udc-pager-info { flex: 1 1 auto; text-align: center; font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); letter-spacing: 1.5px; text-transform: uppercase; color: #ffd680; text-shadow: 0 0 6px rgba(196,149,58,0.4); }
 .udc-pager-sep { margin: 0 6px; color: rgba(196,149,58,0.5); }
 .udc-sk-ico { font-size: calc(13px * var(--v-font-scale, 1)); margin-right: var(--v-space-xs, 2px); }
 .udc-sk-desc { color: var(--v-text-dim, #a09484); font-size: var(--v-font-sm, 12px); font-style: italic; }
@@ -6306,7 +6346,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .combat-msg-overlay { background: radial-gradient(ellipse at center, rgba(15,12,8,.9), rgba(15,12,8,.97)); display: flex; align-items: center; justify-content: center; z-index: 102000 !important; padding: 20px; animation: diceOvIn .3s ease; }
 .combat-msg-card { display: flex; flex-direction: column; align-items: center; gap: var(--v-space-lg, 12px); padding: 22px 28px; background: linear-gradient(180deg, rgba(42,36,32,.96), rgba(15,12,8,.98)); border: 1px solid var(--v-border, #4a3828); border-radius: var(--v-radius-lg, 14px); text-align: center; min-width: 260px; max-width: 340px; box-shadow: 0 10px 40px rgba(0,0,0,.7), 0 0 24px rgba(196,149,58,.12); animation: udcPop .35s cubic-bezier(.34,1.56,.64,1); }
 .combat-msg-text { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(18px * var(--v-font-scale, 1)); letter-spacing: 3px; text-transform: uppercase; text-shadow: 0 1px 3px rgba(0,0,0,.9); line-height: 1.2; }
-.combat-msg-sub { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); letter-spacing: 1.2px; max-width: 280px; line-height: 1.4; white-space: pre-line; }
+.combat-msg-sub { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: calc(12.5px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); letter-spacing: 1.2px; max-width: 280px; line-height: 1.4; white-space: pre-line; }
 .sim-skip-summary-overlay { z-index: 101050; }
 .combat-msg-card.sim-skip-summary-card { max-width: min(calc(100vw - 24px), 380px); width: 100%; align-items: stretch; text-align: left; gap: var(--v-space-md, 10px); }
 .sim-skip-title { text-align: center; }
@@ -6523,7 +6563,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   text-shadow: 0 0 8px rgba(140, 112, 208, .55), 0 1px 2px rgba(0,0,0,.85);
   text-align: center;
   justify-content: center;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   letter-spacing: 1.2px;
   white-space: nowrap;
   overflow: hidden;
@@ -6614,7 +6654,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 .target-confirm-card--reaction .tcc-title {
   color: #a0c8ff;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   letter-spacing: 0.2em;
   border-bottom: 1px solid rgba(100, 170, 230, .28);
   padding-bottom: var(--v-space-md-lg, 10px);
@@ -6644,7 +6684,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .tcc-rx-trigger-label {
   display: block;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   color: var(--v-text-dim, #a09484);
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -6674,7 +6714,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   color: var(--v-text-dim, #a09484);
   margin: 0 var(--v-space-sm, 4px);
   font-weight: 400;
-  font-size: 0.85em;
+  font-size: max(11.5px, 0.85em);
 }
 .tcc-rx-math .tcc-rx-ac {
   color: #f0d080;
@@ -6685,8 +6725,8 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   padding: 6px 10px;
   border-radius: 6px;
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: calc(11.5px * var(--v-font-scale, 1));
-  line-height: 1.4;
+  font-size: max(11.5px, calc(12.5px * var(--v-font-scale, 1)));
+  line-height: 1.45;
   text-align: center;
 }
 .tcc-rx-comparison strong {
@@ -6735,7 +6775,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   color: #a0c8ff;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 700;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   letter-spacing: 1px;
   padding: var(--v-space-sm, 4px) var(--v-space-md-lg, 10px);
   border-radius: 12px;
@@ -6753,10 +6793,10 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .tcc-rx-effect-body strong { color: #a0c8ff; }
 .tcc-rx-warn {
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12.5px * var(--v-font-scale, 1)));
   color: rgba(255, 210, 130, .85);
   font-style: italic;
-  line-height: 1.45;
+  line-height: 1.5;
   text-align: center;
   padding: var(--v-space-md, 8px) var(--v-space-md-lg, 10px);
   border-top: 1px dashed rgba(180, 140, 60, .3);
@@ -6777,7 +6817,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   min-height: 44px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   letter-spacing: 1.5px;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(12px, calc(13px * var(--v-font-scale, 1)));
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -6896,7 +6936,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .etc-warn-state .etc-title { color: #f0b870; }
 .etc-subtitle {
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
   color: var(--v-text-dim, #a09484);
   letter-spacing: .5px;
   margin-bottom: var(--v-space-md, 8px);
@@ -6912,9 +6952,9 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   border-left-width: 3px;
   border-radius: var(--v-radius-sm, 6px);
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
   color: var(--v-text, #d4c8b0);
-  line-height: 1.4;
+  line-height: 1.45;
 }
 .etc-li-action { border-left-color: #ffe080; }
 .etc-li-bonus { border-left-color: #c89cf0; }
@@ -6931,7 +6971,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .etc-li-text strong { color: var(--v-text, #d4c8b0); font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; letter-spacing: .5px; }
 .etc-question {
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(13px * var(--v-font-scale, 1));
   letter-spacing: 1px;
   color: var(--v-text, #d4c8b0);
   text-align: center;
@@ -6944,7 +6984,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 /* Popup de confirmacao de alvo */
 .target-confirm-overlay { background: rgba(15,12,8,.85); display: flex; align-items: center; justify-content: center; z-index: 95000; padding: 12px; animation: udcFadeIn .2s ease; }
 .target-confirm-card { width: 100%; max-width: min(calc(var(--sim-frame-w, 430px) - 20px), calc(100% - 8px)); max-height: min(84dvh, calc(100% - 24px)) !important; min-height: 0 !important; margin: auto !important; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: var(--v-space-lg, 14px) 16px; background: linear-gradient(180deg, var(--v-bg-raised, #332a22), var(--v-bg, #2a2420)); border: 1px solid #c06a3a; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,.7), 0 0 24px rgba(192,106,58,.3); animation: udcPop .3s cubic-bezier(.34,1.56,.64,1); box-sizing: border-box; }
-.tcc-title { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); letter-spacing: 2.5px; text-transform: uppercase; text-align: center; padding-bottom: var(--v-space-md-lg, 10px); border-bottom: 1px solid rgba(192,106,58,.25); margin-bottom: var(--v-space-lg, 12px); }
+.tcc-title { font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); color: var(--v-text-dim, #a09484); letter-spacing: 2.5px; text-transform: uppercase; text-align: center; padding-bottom: var(--v-space-md-lg, 10px); border-bottom: 1px solid rgba(192,106,58,.25); margin-bottom: var(--v-space-lg, 12px); }
 .tcc-preview { display: flex; align-items: center; gap: var(--v-space-lg, 12px); padding: var(--v-space-md-lg, 10px) var(--v-space-lg, 12px); background: rgba(15,12,8,.4); border: 1px solid rgba(192,106,58,.3); border-radius: 8px; margin-bottom: 14px; }
 .tcc-ico { font-size: calc(32px * var(--v-font-scale, 1)); filter: drop-shadow(0 0 8px rgba(224,96,64,.4)); }
 /* X-6.5.51AB (2026-04-26): SVG heraldico no popup substitui emoji "tosco do
@@ -6971,7 +7011,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 }
 .tcc-cond-pill {
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
   line-height: 1.25;
   padding: 1px 6px;
   border-radius: 4px;
@@ -7114,7 +7154,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .flee-info-body p:last-child { margin-bottom: 0; }
 .flee-info-body strong { color: var(--v-text, #d4c8b0); font-weight: 700; }
 .flee-info-actions { display: flex; flex-direction: row; gap: var(--v-space-md, 8px); margin-top: var(--v-space-sm, 4px); padding-top: var(--v-space-md-lg, 10px); border-top: 1px solid rgba(196,149,58,.2); }
-.flee-info-actions .action-btn { flex: 1; padding: 11px var(--v-space-md, 8px); font-size: calc(12px * var(--v-font-scale, 1)); }
+.flee-info-actions .action-btn { flex: 1; padding: 11px var(--v-space-md, 8px); font-size: calc(13px * var(--v-font-scale, 1)); }
 /* Bloco de previsao de dano + reducoes */
 .tcc-dmg { display: flex; flex-direction: column; gap: var(--v-space-sm, 4px); padding: var(--v-space-md-lg, 10px) var(--v-space-lg, 12px); background: rgba(15,12,8,.4); border: 1px solid var(--v-border, #4a3828); border-radius: 8px; margin-bottom: var(--v-space-lg, 12px); }
 .tcc-dmg-row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--v-space-md-lg, 10px); flex-wrap: wrap; word-break: break-word; font-family: var(--v-font, 'MedievalSharp'), serif; font-size: var(--v-font-sm, 12px); }
@@ -7541,7 +7581,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   border-radius: var(--v-radius-sm, 6px);
   color: #d8f0c0;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -7560,7 +7600,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   border-radius: var(--v-radius-sm, 6px);
   color: #ffe0a0;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(12px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
@@ -7678,7 +7718,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .lp-log-round-inner::before,
 .lp-log-round-inner::after {
   content: '◆';
-  font-size: 0.72em;
+  font-size: max(11px, 0.88em);
   color: var(--v-gold, #c4953a);
   opacity: 0.85;
   margin: 0 var(--v-space-md-lg, 10px);
@@ -7916,7 +7956,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     align-items: center;
     justify-content: center;
     gap: var(--v-space-md-lg, 10px);
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
     letter-spacing: 0.2em;
     text-transform: uppercase;
     color: var(--v-gold, #c4953a);
@@ -7957,7 +7997,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     content: '✧  ◆  ✧';
     display: block;
     font-family: serif;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 400;
     color: rgba(196,149,58,0.85);
     letter-spacing: 4px;
@@ -7986,8 +8026,8 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     position: relative;
     z-index: 3;
     font-family: var(--v-font, 'Marcellus', 'Cinzel'), serif;
-    font-size: calc(12px * var(--v-font-scale, 1));
-    line-height: 1.45;
+    font-size: calc(13px * var(--v-font-scale, 1));
+    line-height: 1.5;
     color: #e6dac3;
     text-align: center;
     padding: 6px 10px;
@@ -8002,8 +8042,8 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     position: relative;
     z-index: 3;
     font-family: var(--v-font, 'Marcellus', 'Crimson Pro', serif);
-    font-size: calc(12.5px * var(--v-font-scale, 1));
-    line-height: 1.55;
+    font-size: calc(13px * var(--v-font-scale, 1));
+    line-height: 1.58;
     color: #ded3be;
     text-align: left;
     padding-top: 4px;
@@ -8144,7 +8184,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     color: #ffd680;
     border-radius: 8px;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
     font-weight: 700;
     letter-spacing: 2.5px;
     text-transform: uppercase;
@@ -8172,7 +8212,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     color: #ffd680;
     border-radius: 8px;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: calc(13px * var(--v-font-scale, 1));
     font-weight: 700;
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -8312,7 +8352,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     color: var(--v-text, #d4c8b0);
     font-family: var(--v-font-display, 'Cinzel'), serif;
     font-weight: 700;
-    font-size: calc(11.5px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
     letter-spacing: 1.5px;
     text-transform: uppercase;
     cursor: pointer;
@@ -8360,7 +8400,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     border: 1px solid rgba(196,149,58,0.35);
     border-radius: var(--v-radius, 10px);
     color: var(--v-gold, #c4953a);
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     letter-spacing: 0;
     font-family: var(--v-font-display, 'Cinzel'), serif;
@@ -8410,7 +8450,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     color: var(--v-text-dim, #a09484);
     font-family: var(--v-font-display, 'Cinzel'), serif;
     font-weight: 700;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
     letter-spacing: 0.1em;
     text-transform: uppercase;
     cursor: pointer;
@@ -8452,7 +8492,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     overflow: hidden;
     text-overflow: ellipsis;
     min-width: 0;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
 }
 .lp-filter-pill .lp-filter-count {
     display: inline-flex;
@@ -8464,7 +8504,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     border: 1px solid rgba(196,149,58,0.3);
     border-radius: var(--v-radius, 10px);
     color: var(--v-gold, #c4953a);
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     letter-spacing: 0;
     font-family: var(--v-font-display, 'Cinzel'), serif;
@@ -8512,7 +8552,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 @keyframes lpListOutRight { to { transform: translateX(30px);  opacity: 0; } }
 @keyframes lpListInRight  { from { transform: translateX(30px);  opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 @keyframes lpListInLeft   { from { transform: translateX(-30px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-.lp-empty { padding: 20px; text-align: center; color: var(--v-text-dim, #a09484); font-style: italic; font-size: calc(12px * var(--v-font-scale, 1)); }
+.lp-empty { padding: 20px; text-align: center; color: var(--v-text-dim, #a09484); font-style: italic; font-size: calc(12.5px * var(--v-font-scale, 1)); }
 /* FIX 2026-04-20 v2: itens mais compactos pra caber 2 em Telegram DESKTOP
    viewport baseline 430x700. Padding 10→7, gap 10→8, ico 26→22/28. */
 .lp-item { display: flex; align-items: center; gap: var(--v-space-md, 8px); padding: 7px var(--v-space-md-lg, 10px); background: rgba(15,12,8,.5); border: 1px solid var(--v-border, #4a3828); border-radius: 8px; cursor: pointer; text-align: left; font-family: var(--v-font, 'MedievalSharp'), serif; color: var(--v-text, #d4c8b0); transition: all .15s ease; }
@@ -8538,7 +8578,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     margin-top: var(--v-space-sm, 4px);
     padding: var(--v-space-xs, 2px) 7px;
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -8787,7 +8827,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     animation: none;
 }
 .lp-item-desc { font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); line-height: 1.35; margin-top: var(--v-space-xs, 2px); }
-.lp-item-cost { font-family: var(--v-font-display, 'Cinzel'), serif; font-size: calc(12px * var(--v-font-scale, 1)); font-weight: 700; color: #80b0e0; letter-spacing: 1px; padding: var(--v-space-sm, 4px) var(--v-space-md, 8px); background: rgba(15,12,8,.5); border: 1px solid rgba(128,176,224,.3); border-radius: var(--v-radius-lg, 14px); flex-shrink: 0; white-space: nowrap; }
+.lp-item-cost { font-family: var(--v-font-display, 'Cinzel'), serif; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); font-weight: 700; color: #80b0e0; letter-spacing: 1px; padding: var(--v-space-sm, 4px) var(--v-space-md, 8px); background: rgba(15,12,8,.5); border: 1px solid rgba(128,176,224,.3); border-radius: var(--v-radius-lg, 14px); flex-shrink: 0; white-space: nowrap; }
 .lp-item-cost.cant { color: #e06050; border-color: rgba(224,96,80,.3); }
 .lp-item-cost.qty { color: var(--v-gold, #c4953a); border-color: rgba(196,149,58,.3); }
 /* Paginação — aparece só quando há mais de 5 skills na categoria filtrada */
@@ -8834,7 +8874,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     text-align: center;
     font-family: var(--v-font-display, 'Cinzel'), serif;
     font-weight: 700;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
     letter-spacing: 1.5px;
     text-transform: uppercase;
     color: var(--v-gold-light, #ffd680);
@@ -8847,7 +8887,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 /* X-6.5.51AB (2026-04-26): flex-shrink:0 garante que o botao Fechar SEMPRE
    aparece, mesmo com lista de skills enorme. User feedback: card de
    personagem com muitas habilidades empurrava o Fechar pra fora. */
-.lp-close { margin-top: 6px; padding: var(--v-space-md-lg, 10px); background: var(--v-bg-card, #2e2520); border: 1px solid var(--v-border, #4a3828); color: var(--v-text, #d4c8b0); border-radius: 8px; font-family: var(--v-font-display, 'Cinzel'), serif; font-size: calc(12px * var(--v-font-scale, 1)); letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all .15s ease; flex-shrink: 0; }
+.lp-close { margin-top: 6px; padding: var(--v-space-md-lg, 10px); background: var(--v-bg-card, #2e2520); border: 1px solid var(--v-border, #4a3828); color: var(--v-text, #d4c8b0); border-radius: 8px; font-family: var(--v-font-display, 'Cinzel'), serif; font-size: max(12px, calc(13px * var(--v-font-scale, 1))); letter-spacing: 2px; text-transform: uppercase; cursor: pointer; transition: all .15s ease; flex-shrink: 0; }
 .lp-close:hover { border-color: rgba(212,200,176,.5); background: var(--v-bg-raised, #332a22); }
 
 /* ===== Q (2026-06-07): Log de combate ÉPICO — mesma linguagem visual da tela
@@ -8896,7 +8936,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     content: '✧  ◆  ✧';
     display: block;
     font-family: serif;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     letter-spacing: 6px;
     margin-top: 6px;
     padding-bottom: var(--v-space-md, 8px);
@@ -8993,7 +9033,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 .iop-ico--heraldic.cls-aliado       { color: var(--summon-arcane, #8c70d0); }
 .iop-ico--heraldic.cls-inimigo      { color: var(--enemy-red, #a03020); }
 .iop-ico--heraldic.cls-boss         { color: var(--boss-gold, #d4a040); }
-.iop-name { flex: 1; font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-text, #d4c8b0); letter-spacing: .5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.iop-name { flex: 1; font-size: max(11.5px, calc(12.5px * var(--v-font-scale, 1))); color: var(--v-text, #d4c8b0); letter-spacing: .5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .iop-roll { font-family: var(--v-font-display, 'Cinzel'), serif; font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); letter-spacing: 1px; padding: var(--v-space-xs, 2px) 6px; background: rgba(15,12,8,.5); border: 1px solid var(--v-border, #4a3828); border-radius: var(--v-radius, 10px); flex-shrink: 0; }
 .iop-row.player .iop-roll { color: var(--v-text, #d4c8b0); }
 /* Linha com fórmula de dano longa no meio (mesma grelha; nome quebra em 2+ linhas) */
@@ -9525,7 +9565,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
     animation: simSkillImpactFlashBoss 0.7s ease-out;
 }
 /* PHB Magic Missile: pill numerando dardos conforme jogador clica nos alvos. */
-.mm-pick-pill { position: absolute; top: -12px; right: -10px; width: 34px; height: 22px; display: flex; align-items: center; justify-content: center; font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(11px * var(--v-font-scale, 1)); letter-spacing: 0.4px; color: #fff4d0; background: linear-gradient(180deg, rgba(160,80,200,0.95), rgba(80,40,120,0.95)); border: 1.5px solid rgba(200,140,255,0.85); border-radius: 12px; box-shadow: 0 0 10px rgba(160,80,200,0.7), 0 2px 4px rgba(0,0,0,0.5); z-index: 25; pointer-events: none; animation: mmPickPop 0.9s ease-out forwards; }
+.mm-pick-pill { position: absolute; top: -12px; right: -10px; width: 34px; height: 22px; display: flex; align-items: center; justify-content: center; font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); letter-spacing: 0.4px; color: #fff4d0; background: linear-gradient(180deg, rgba(160,80,200,0.95), rgba(80,40,120,0.95)); border: 1.5px solid rgba(200,140,255,0.85); border-radius: 12px; box-shadow: 0 0 10px rgba(160,80,200,0.7), 0 2px 4px rgba(0,0,0,0.5); z-index: 25; pointer-events: none; animation: mmPickPop 0.9s ease-out forwards; }
 @keyframes mmPickPop { 0% { transform: scale(0) rotate(-10deg); opacity: 0; } 25% { transform: scale(1.18) rotate(3deg); opacity: 1; } 55% { transform: scale(1) rotate(0); opacity: 1; } 100% { transform: scale(1) translateY(-14px); opacity: 0; } }
 /* mm-dice-stage: empilhamento do container do Dice3D + host da órbita (sobrepostos).
    Necessário porque Dice3D reescreve o container a cada dispose/new, destruindo
@@ -9537,10 +9577,10 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .mm-vs-carousel .mm-vs-target-wrap { position: relative; display: flex; flex-direction: column; align-items: center; gap: var(--v-space-sm, 4px); min-width: 110px; }
 .mm-vs-target-wrap .mm-vs-target-host { animation: mmVsTargetIn 0.18s ease-out; }
 @keyframes mmVsTargetIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
-.mm-vs-arrow { background: rgba(40,25,60,.6); border: 1px solid rgba(200,140,255,.55); border-radius: var(--v-radius-sm, 6px); color: #e0b0ff; font-size: calc(12px * var(--v-font-scale, 1)); line-height: 1; padding: 3px var(--v-space-md-lg, 10px); cursor: pointer; transition: all .15s ease; font-family: var(--v-font-display, 'Cinzel'), serif; }
+.mm-vs-arrow { background: rgba(40,25,60,.6); border: 1px solid rgba(200,140,255,.55); border-radius: var(--v-radius-sm, 6px); color: #e0b0ff; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))); line-height: 1; padding: 3px var(--v-space-md-lg, 10px); cursor: pointer; transition: all .15s ease; font-family: var(--v-font-display, 'Cinzel'), serif; }
 .mm-vs-arrow:hover { background: rgba(80,40,120,.75); border-color: rgba(230,180,255,.85); color: #f0d8ff; box-shadow: 0 0 10px rgba(200,120,255,.4); }
 .mm-vs-arrow:active { transform: translateY(1px); }
-.mm-vs-indicator { font-family: var(--v-font-display,'Cinzel'),serif; font-size: calc(11px * var(--v-font-scale, 1)); letter-spacing: 2px; color: #c0a0e0; background: rgba(25,15,40,.7); border: 1px solid rgba(160,110,220,.4); border-radius: var(--v-radius, 10px); padding: 1px var(--v-space-md, 8px); margin-top: var(--v-space-xs, 2px); }
+.mm-vs-indicator { font-family: var(--v-font-display,'Cinzel'),serif; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); letter-spacing: 2px; color: #c0a0e0; background: rgba(25,15,40,.7); border: 1px solid rgba(160,110,220,.4); border-radius: var(--v-radius, 10px); padding: 1px var(--v-space-md, 8px); margin-top: var(--v-space-xs, 2px); }
 
 .mm-dart-label { font-family: var(--v-font-display,'Cinzel'),serif; font-size: calc(13px * var(--v-font-scale, 1)); letter-spacing: 2px; text-transform: uppercase; color: #e0b0ff; text-shadow: 0 0 10px rgba(200,140,255,.55), 0 1px 2px rgba(0,0,0,.85); text-align: center; padding: var(--v-space-sm, 4px) var(--v-space-md-lg, 10px); animation: mmDartLabelIn 0.3s ease-out; }
 @keyframes mmDartLabelIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
@@ -11454,7 +11494,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 .mm-confirm-meta {
     font-family: var(--v-font-display, 'Cinzel'), serif;
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
     font-weight: 700;
     letter-spacing: 1px;
     color: #f59e0b;
@@ -11475,13 +11515,13 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
     0%   { filter: drop-shadow(0 0 6px rgba(255,150,50,0.5)); }
     100% { filter: drop-shadow(0 0 14px rgba(255,90,20,0.85)); }
 }
-.mm-confirm-sub { font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); text-align: center; margin-bottom: var(--v-space-md-lg, 10px); }
+.mm-confirm-sub { font-size: max(11.5px, calc(12.5px * var(--v-font-scale, 1))); color: var(--v-text-dim, #a09484); text-align: center; margin-bottom: var(--v-space-md-lg, 10px); }
 .mm-confirm-list { font-size: calc(13px * var(--v-font-scale, 1)); background: rgba(0,0,0,0.35); border: 1px solid rgba(140,90,190,0.35); border-radius: var(--v-radius, 10px); padding: var(--v-space-md, 8px) var(--v-space-md-lg, 10px); margin-bottom: var(--v-space-lg, 12px); }
 .mm-confirm-row { display: flex; justify-content: space-between; gap: var(--v-space-md, 8px); padding: 3px 0; }
 .mm-confirm-row .mm-dart-label { color: #c8a8e8; letter-spacing: 0.5px; font-weight: 600; }
 .mm-confirm-row .mm-dart-target { color: #f0e4ff; }
 .mm-confirm-btns { display: flex; gap: var(--v-space-md-lg, 10px); justify-content: center; }
-.mm-confirm-btns button { flex: 1; padding: var(--v-space-md, 8px) var(--v-space-md-lg, 10px); font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: calc(12px * var(--v-font-scale, 1)); letter-spacing: 1.5px; text-transform: uppercase; border-radius: var(--v-radius, 10px); cursor: pointer; transition: transform 0.12s ease, box-shadow 0.2s ease; }
+.mm-confirm-btns button { flex: 1; padding: var(--v-space-md, 8px) var(--v-space-md-lg, 10px); font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 700; font-size: max(12px, calc(13px * var(--v-font-scale, 1))); letter-spacing: 1.5px; text-transform: uppercase; border-radius: var(--v-radius, 10px); cursor: pointer; transition: transform 0.12s ease, box-shadow 0.2s ease; }
 /* Default: botões dourados (cores do jogo) */
 .mm-confirm-btn-ok { background: linear-gradient(180deg, #c4953a, #8b6420); border: 1px solid rgba(255,220,140,0.9); color: #1a1510; box-shadow: 0 0 12px rgba(196,149,58,0.5); text-shadow: 0 1px 0 rgba(255,240,200,0.4); }
 .mm-confirm-btn-cancel { background: rgba(30,22,14,0.9); border: 1px solid rgba(196,149,58,0.5); color: var(--v-text-dim, #a09484); }
@@ -11493,7 +11533,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .wildshape-form-btn:hover { transform: translateY(-2px); border-color: rgba(255,220,140,0.9); box-shadow: 0 0 16px rgba(196,149,58,0.55); }
 .wildshape-form-btn .ws-ico { font-size: calc(26px * var(--v-font-scale, 1)); line-height: 1.1; }
 .wildshape-form-btn .ws-name { font-weight: 700; font-size: calc(13px * var(--v-font-scale, 1)); color: #e8c45a; }
-.wildshape-form-btn .ws-stats { font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); text-align: center; }
+.wildshape-form-btn .ws-stats { font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); color: var(--v-text-dim, #a09484); text-align: center; }
 /* Frente 4 (#83): tela épica de Forma Selvagem — grid de arte + detalhe stat block */
 .wildshape-card { width: min(360px, 92vw); max-height: 88vh; overflow-y: auto; }
 .ws-card-imgwrap { width: 100%; aspect-ratio: 1 / 1; border-radius: var(--v-radius, 10px); overflow: hidden; background: radial-gradient(circle at 50% 38%, rgba(60,46,24,0.6), rgba(20,15,9,0.9)); display: flex; align-items: center; justify-content: center; }
@@ -11502,21 +11542,21 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .ws-detail-imgwrap .ws-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ws-detail-imgwrap .ws-ico { font-size: calc(56px * var(--v-font-scale, 1)); }
 .ws-detail-name { margin-bottom: 0; }
-.ws-detail-cr { text-align: center; font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-gold, #c4953a); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
-.ws-detail-flavor { font-size: calc(12.5px * var(--v-font-scale, 1)); line-height: 1.5; color: var(--v-text, #d4c8b0); font-style: italic; text-align: center; margin: 0 var(--v-space-xs, 2px) var(--v-space-md-lg, 10px); }
+.ws-detail-cr { text-align: center; font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); color: var(--v-gold, #c4953a); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+.ws-detail-flavor { font-size: calc(13px * var(--v-font-scale, 1)); line-height: 1.5; color: var(--v-text, #d4c8b0); font-style: italic; text-align: center; margin: 0 var(--v-space-xs, 2px) var(--v-space-md-lg, 10px); }
 .ws-detail-statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: var(--v-space-md, 8px); }
 .ws-stat-chip { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; padding: 5px 9px; background: rgba(30,22,14,0.7); border: 1px solid var(--v-border, #4a3828); border-radius: 8px; }
-.ws-stat-l { font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); }
+.ws-stat-l { font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color: var(--v-text-dim, #a09484); }
 .ws-stat-v { font-size: calc(13px * var(--v-font-scale, 1)); font-weight: 700; color: #e8c45a; }
 .ws-detail-attrs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-bottom: var(--v-space-md-lg, 10px); }
 .ws-attr { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 5px var(--v-space-xs, 2px); background: rgba(20,15,9,0.6); border: 1px solid rgba(74,56,40,0.7); border-radius: 7px; }
-.ws-attr-l { font-size: calc(11px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); letter-spacing: 1px; }
-.ws-attr-v { font-size: calc(12px * var(--v-font-scale, 1)); font-weight: 700; color: var(--v-text, #d4c8b0); }
+.ws-attr-l { font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); color: var(--v-text-dim, #a09484); letter-spacing: 1px; }
+.ws-attr-v { font-size: calc(12.5px * var(--v-font-scale, 1)); font-weight: 700; color: var(--v-text, #d4c8b0); }
 .ws-detail-abilities { text-align: left; margin-bottom: var(--v-space-md-lg, 10px); }
-.ws-abilities-title { font-size: calc(12px * var(--v-font-scale, 1)); font-weight: 700; color: var(--v-gold, #c4953a); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
+.ws-abilities-title { font-size: calc(12.5px * var(--v-font-scale, 1)); font-weight: 700; color: var(--v-gold, #c4953a); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 5px; }
 .ws-ability { margin-bottom: 6px; padding-left: var(--v-space-md, 8px); border-left: 2px solid rgba(196,149,58,0.5); }
-.ws-ability-n { display: block; font-size: calc(12px * var(--v-font-scale, 1)); font-weight: 700; color: #e8c45a; }
-.ws-ability-d { display: block; font-size: calc(11.5px * var(--v-font-scale, 1)); line-height: 1.45; color: var(--v-text-dim, #a09484); }
+.ws-ability-n { display: block; font-size: calc(12.5px * var(--v-font-scale, 1)); font-weight: 700; color: #e8c45a; }
+.ws-ability-d { display: block; font-size: calc(12.5px * var(--v-font-scale, 1)); line-height: 1.5; color: var(--v-text-dim, #a09484); }
 .ws-detail-btns { display: flex; gap: var(--v-space-md, 8px); margin-top: var(--v-space-sm, 4px); }
 .ws-detail-btns .mm-confirm-btn-cancel { flex: 0 0 auto; }
 .ws-transform-btn { flex: 1; padding: 11px var(--v-space-md-lg, 10px); background: linear-gradient(180deg, rgba(196,149,58,0.95), rgba(139,100,32,0.95)); border: 1px solid rgba(255,220,140,0.8); border-radius: var(--v-radius, 10px); color: #1a1510; font-family: var(--v-font, 'MedievalSharp'), serif; font-weight: 700; font-size: calc(13px * var(--v-font-scale, 1)); cursor: pointer; transition: transform 0.12s ease, box-shadow 0.2s ease; }
@@ -11533,7 +11573,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .ws-detail-imgwrap { border-color: rgba(150,210,90,0.6); box-shadow: 0 0 26px rgba(120,200,70,0.38), inset 0 0 30px rgba(40,30,16,0.5); animation: wsPortraitPulse 2.6s ease-in-out infinite; }
 @keyframes wsPortraitPulse { 0%,100% { box-shadow: 0 0 22px rgba(120,200,70,0.30), inset 0 0 30px rgba(40,30,16,0.5); } 50% { box-shadow: 0 0 34px rgba(150,220,90,0.55), inset 0 0 30px rgba(40,30,16,0.5); } }
 .ws-detail-name { background: linear-gradient(180deg, #f0e08a, #c4953a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-.ws-detail-cr::before, .ws-detail-cr::after { content: '\2766'; color: rgba(150,210,90,0.7); margin: 0 7px; font-size: 0.85em; }
+.ws-detail-cr::before, .ws-detail-cr::after { content: '\2766'; color: rgba(150,210,90,0.7); margin: 0 7px; font-size: max(11px, 0.92em); }
 .ws-stat-chip { border-left: 2px solid rgba(150,210,90,0.6); transition: border-color 0.2s ease, background 0.2s ease; }
 .ws-stat-chip:hover { background: rgba(40,30,16,0.85); border-left-color: rgba(170,230,120,0.95); }
 .ws-stat-chip .ws-stat-v { color: #e8c45a; font-weight: 700; }
@@ -12005,7 +12045,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
     display: block;
     font-family: serif;
     font-weight: 400;
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(12px * var(--v-font-scale, 1)));
     letter-spacing: 6px;
     /* X-6.5.49: margin-top reduzido (12->6) pra economizar pixels em viewport baixo */
     margin-top: 6px;
@@ -12021,7 +12061,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 /* X-6.5.49: font 15->13, max-width 320->300, line-height 1.55->1.45 — economiza pixels em viewport baixo */
 .res-narr { color: var(--v-text-dim, #a09484); font-style: italic; font-size: calc(13px * var(--v-font-scale, 1)); max-width: 300px; line-height: 1.45; animation: resFadeIn .6s ease .4s both; text-shadow: 0 1px 2px rgba(0,0,0,0.6); }
 @keyframes resFadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.res-log { max-width: 360px; width: 100%; max-height: min(calc(180px * var(--v-font-scale, 1)), 42vh); overflow-y: auto; padding: var(--v-space-lg, 12px) var(--v-space-xl, 16px); background: rgba(15,12,8,.6); border: 1px solid var(--v-border, #4a3828); border-radius: 8px; font-size: calc(12px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); text-align: left; line-height: 1.5; animation: resFadeIn .6s ease .6s both; }
+.res-log { max-width: 360px; width: 100%; max-height: min(calc(180px * var(--v-font-scale, 1)), 42vh); overflow-y: auto; padding: var(--v-space-lg, 12px) var(--v-space-xl, 16px); background: rgba(15,12,8,.6); border: 1px solid var(--v-border, #4a3828); border-radius: 8px; font-size: calc(12.5px * var(--v-font-scale, 1)); color: var(--v-text-dim, #a09484); text-align: left; line-height: 1.55; animation: resFadeIn .6s ease .6s both; }
 .res-log div { padding: var(--v-space-xs, 2px) 0; }
 /* action-bar fixo (não encolhe, não estica) — deixa res-log-full crescer livremente. */
 .resolution .action-bar { flex: 0 0 auto; background: transparent; border: none; padding: 0; margin-top: var(--v-space-sm, 6px); animation: resFadeIn .6s ease 1.6s both; }
@@ -12094,7 +12134,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .rr-loot-row--clickable { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease; }
 .rr-loot-row--clickable:hover, .rr-loot-row--clickable:active { background: rgba(196,149,58,.22) !important; border-color: rgba(196,149,58,.75) !important; transform: translateY(-1px); }
 .rr-loot-row--clickable .rr-name { text-decoration: underline dotted rgba(196,149,58,.45); }
-.rr-info-badge { font-size: calc(11px * var(--v-font-scale, 1)); margin-left: 6px; opacity: .7; transition: opacity .15s ease, transform .15s ease; }
+.rr-info-badge { font-size: max(11px, calc(11px * var(--v-font-scale, 1))); margin-left: 6px; opacity: .7; transition: opacity .15s ease, transform .15s ease; }
 .rr-loot-row--clickable:hover .rr-info-badge { opacity: 1; transform: scale(1.15); }
 @keyframes rrLootIn { 0% { transform: translateX(-20px); opacity: 0; } 100% { transform: translateX(0); opacity: 1; } }
 .rr-ico { font-size: calc(22px * var(--v-font-scale, 1)); flex-shrink: 0; width: 26px; height: 26px; text-align: center; filter: drop-shadow(0 0 6px rgba(196,149,58,.3)); display: flex; align-items: center; justify-content: center; }
@@ -15754,7 +15794,7 @@ canvas#vfxCanvas,
   border-radius: 7px;
   color: #d4b26a;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
@@ -15806,7 +15846,7 @@ canvas#vfxCanvas,
   border-bottom-right-radius: 8px;
   color: #cfc2aa;
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: calc(11.5px * var(--v-font-scale, 1));
+  font-size: calc(12.5px * var(--v-font-scale, 1));
   line-height: 1.45;
   text-align: left;
   box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.5);
@@ -15828,14 +15868,14 @@ canvas#vfxCanvas,
 }
 .v-adv-k {
   color: #a89a82;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   flex-shrink: 0;
 }
 .v-adv-v {
   color: #f0dfbc;
   font-family: var(--v-font-display, 'Cinzel'), serif;
   font-weight: 700;
-  font-size: calc(11px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
   text-align: right;
 }
 .v-adv-note {
@@ -15843,8 +15883,8 @@ canvas#vfxCanvas,
   padding-top: 5px;
   border-top: 1px solid rgba(196, 149, 58, 0.2);
   color: #bdb098;
-  font-size: calc(11px * var(--v-font-scale, 1));
-  line-height: 1.42;
+  font-size: max(11.5px, calc(12.5px * var(--v-font-scale, 1)));
+  line-height: 1.5;
 }
 /* Resumo primário limpo nos modais de confirmação */
 .v-primary-impact-strip {
@@ -15865,7 +15905,7 @@ canvas#vfxCanvas,
   border: 1px solid rgba(196, 149, 58, 0.45);
   color: #ffd680;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: calc(11.5px * var(--v-font-scale, 1));
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
   font-weight: 700;
   letter-spacing: 0.5px;
   box-shadow: inset 0 1px 0 rgba(255, 220, 140, 0.12), 0 2px 4px rgba(0, 0, 0, 0.4);
@@ -19157,7 +19197,7 @@ window.ReinforceShowcasePanel = (function () {
                   '<select id="vrsp-source">' + _renderSourceOptions() + '</select>' +
                 '</div>' +
                 '<div class="vrsp-row">' +
-                  '<span style="font-size:calc(11px * var(--v-font-scale, 1));color:#ffe080;font-weight:600;letter-spacing:0.5px;">Delay:</span>' +
+                  '<span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));color:#ffe080;font-weight:600;letter-spacing:0.5px;">Delay:</span>' +
                   '<input id="vrsp-delayed" type="number" min="1" max="10" value="3" />' +
                 '</div>' +
                 '<div class="vrsp-row">' +

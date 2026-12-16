@@ -367,7 +367,7 @@
             color: var(--lvl-accent);
             opacity: 0.7;
             margin: 0 var(--v-space-md, 8px);
-            font-size: 11px;
+            font-size: 12px;
         }
         @keyframes lvlSubReveal {
             from { opacity: 0; transform: translateY(8px); }
@@ -554,7 +554,8 @@
 
         .pending-text small {
             color: var(--v-text-dim);
-            font-size: 11px;
+            font-size: 12.5px;
+            line-height: 1.4;
             display: block;
             margin-top: var(--v-space-xs, 2px);
             font-style: italic;
@@ -622,7 +623,7 @@
         }
 
         .asi-card .asi-name {
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 600;
             color: var(--v-text-dim);
             text-transform: uppercase;
@@ -637,7 +638,7 @@
         }
 
         .asi-card .asi-mod {
-            font-size: 11px;
+            font-size: 12px;
             color: var(--v-text-dim);
         }
 
@@ -780,7 +781,7 @@
         }
 
         .choice-card-badge {
-            font-size: 11px;
+            font-size: 11.5px;
             padding: var(--v-space-xs, 2px) 7px;
             border-radius: var(--v-radius);
             font-weight: 600;
@@ -802,23 +803,24 @@
         }
 
         .choice-card-desc {
-            font-size: 11px;
+            font-size: 13px;
             color: var(--v-text-dim);
             margin-top: var(--v-space-sm, 4px);
-            line-height: 1.3;
+            line-height: 1.5;
         }
 
         .choice-card-effect {
-            font-size: 12px;
+            font-size: 13px;
+            line-height: 1.48;
             color: var(--v-text);
             margin-top: var(--v-space-sm, 4px);
         }
 
         .choice-card-tech {
-            font-size: 11px;
+            font-size: 12.5px;
             color: var(--v-text-dim);
             margin-top: var(--v-space-sm, 4px);
-            line-height: 1.3;
+            line-height: 1.48;
             font-style: italic;
         }
 
@@ -876,7 +878,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
+            font-size: 12.5px;
             color: var(--v-text-dim);
             flex-shrink: 0;
             cursor: pointer;
@@ -923,7 +925,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 11px;
+            font-size: 12px;
             transition: all var(--v-transition);
             flex-shrink: 0;
         }
@@ -1118,16 +1120,16 @@
         }
         .feat-detail-label {
             font-family: 'Cinzel', serif;
-            font-size: 11px;
+            font-size: 12px;
             color: var(--v-gold, #c4953a);
             letter-spacing: 2px;
             text-transform: uppercase;
             margin-bottom: var(--v-space-sm, 4px);
         }
         .feat-detail-value {
-            font-size: 13px;
+            font-size: 13.5px;
             color: var(--v-text, #d4c8b0);
-            line-height: 1.5;
+            line-height: 1.55;
         }
         .feat-stat-pill {
             display: inline-flex;
@@ -1178,7 +1180,7 @@
         }
         .skill-tag-label {
             font-family: 'Cinzel', serif;
-            font-size: 11px;
+            font-size: 12px;
             color: var(--v-gold, #c4953a);
             letter-spacing: 2px;
             text-transform: uppercase;
@@ -1372,7 +1374,8 @@
         }
 
         .hint {
-            font-size: 11px;
+            font-size: 12.5px;
+            line-height: 1.45;
             color: var(--v-text-dim);
             text-align: center;
             margin: 6px 0;
@@ -1383,7 +1386,7 @@
             text-align: center;
             padding: var(--v-space-2xl, 24px);
             color: var(--v-text-dim);
-            font-size: 13px;
+            font-size: 13.5px;
         }
 
         
@@ -1408,10 +1411,10 @@
             border-left: 2px solid rgba(196,149,58,0.5);
             border-radius: 0 var(--v-radius-sm, 6px) var(--v-radius-sm, 6px) 0;
             padding: var(--v-space-md-lg, 10px) 14px;
-            font-size: 13px;
+            font-size: 13.5px;
             color: #c8b896;
             font-style: italic;
-            line-height: 1.55;
+            line-height: 1.58;
             margin-bottom: var(--v-space-lg, 12px);
             letter-spacing: 0.2px;
             text-shadow: 0 1px 2px rgba(0,0,0,0.4);
@@ -1466,7 +1469,7 @@
         }
 
         .review-value .new-badge {
-            font-size: 11px;
+            font-size: 11.5px;
             background: rgba(196, 149, 58, 0.2);
             color: var(--v-gold);
             padding: 1px 5px;
@@ -2255,19 +2258,19 @@
 
             var html = '<button class="lu-sub-back" onclick="closeSubScreen()">← Voltar ao Resumo</button>';
             html += '<div class="section-title" style="margin-top:0;">Aptidão Multiclasse</div>';
-            html += '<div class="dm-bubble" style="font-size:12px;margin-bottom:12px;">' +
+            html += '<div class="dm-bubble" style="font-size:13.5px;line-height:1.55;margin-bottom:12px;">' +
                     'Pela tradição dos mestres de armas e artes arcanas, para avançar em uma nova classe, o aventureiro deve atingir os atributos mínimos ' +
                     '<b>tanto da classe atual quanto da classe pretendida</b>.</div>';
 
             html += '<div style="background:var(--v-bg-card,#2e2520);border:1px solid var(--v-border,#4a3828);border-radius:8px;padding:10px;margin-bottom:12px;">' +
-                    '<div style="font-size:11px;color:var(--v-text-dim,#a89f91);text-transform:uppercase;letter-spacing:1px;">Sua Classe Atual</div>' +
+                    '<div style="font-size:12px;color:var(--v-text-dim,#a89f91);text-transform:uppercase;letter-spacing:1px;">Sua Classe Atual</div>' +
                     '<div style="display:flex;align-items:center;gap:8px;margin-top:4px;">' +
                     '<img src="../shared/img/combat/' + _heroSlug(currCls) + '.webp" style="width:28px;height:28px;border-radius:50%;border:1px solid var(--v-gold-50);" onerror="this.style.display=\'none\'"/>' +
-                    '<b style="font-size:14px;color:var(--v-gold,#c4953a);">' + currInfo.name + '</b>' +
+                    '<b style="font-size:14.5px;color:var(--v-gold,#c4953a);">' + currInfo.name + '</b>' +
                     '</div>' +
                     '</div>';
 
-            html += '<div class="section-title" style="font-size:12px;margin:10px 0 6px 0;">Classes Disponíveis</div>';
+            html += '<div class="section-title" style="font-size:13px;margin:10px 0 6px 0;">Classes Disponíveis</div>';
             html += '<div style="display:flex;flex-direction:column;gap:8px;">';
 
             var classKeys = ['WARRIOR', 'MAGE', 'ROGUE', 'CLERIC', 'PALADIN', 'RANGER', 'BARBARIAN', 'BARD', 'DRUID', 'MONK', 'SORCERER', 'WARLOCK'];
@@ -2288,11 +2291,11 @@
                 html += '<b style="font-size:14px;color:var(--v-text,#e8e1d5);">' + cinfo.name + '</b>';
 
                 if (isCurrent) {
-                    html += '<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--v-gold-20);color:var(--v-gold);border:1px solid var(--v-gold-40);">Classe Principal</span>';
+                    html += '<span style="font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--v-gold-20);color:var(--v-gold);border:1px solid var(--v-gold-40);">Classe Principal</span>';
                 } else if (res.eligible) {
-                    html += '<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(40,167,69,0.2);color:#4a9;border:1px solid #4a9;">✓ Elegível</span>';
+                    html += '<span style="font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(40,167,69,0.2);color:#4a9;border:1px solid #4a9;">✓ Elegível</span>';
                 } else {
-                    html += '<span style="font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.4);">✗ Bloqueado</span>';
+                    html += '<span style="font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:4px;background:rgba(239,68,68,0.15);color:#ef4444;border:1px solid rgba(239,68,68,0.4);">✗ Bloqueado</span>';
                 }
                 html += '</div>';
 
@@ -2311,15 +2314,15 @@
                     var joiner = (reqObj._combine === 'OR') ? ' ou ' : ' e ';
                     reqText = 'Requer: ' + parts.join(joiner);
                 }
-                html += '<div style="font-size:11px;color:var(--v-text-dim,#a89f91);margin-top:3px;">' + reqText + '</div>';
+                html += '<div style="font-size:12px;color:var(--v-text-dim,#a89f91);margin-top:4px;">' + reqText + '</div>';
 
                 if (!isCurrent) {
                     if (res.eligible) {
                         var btnLabel = isSelected ? '✓ Selecionada (Clique para remover)' : '+ Escolher para Multiclasse';
                         var btnBg = isSelected ? 'background:var(--v-gold,#c4953a);color:#221a14;' : 'background:rgba(74,169,110,0.2);color:#4a9;border:1px solid #4a9;';
-                        html += '<button onclick="_toggleMulticlass(\'' + ck + '\')" style="margin-top:8px;width:100%;padding:6px;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;border:none;' + btnBg + '">' + btnLabel + '</button>';
+                        html += '<button onclick="_toggleMulticlass(\'' + ck + '\')" style="margin-top:8px;width:100%;min-height:36px;padding:8px 10px;border-radius:5px;font-size:12.5px;font-weight:700;cursor:pointer;border:none;' + btnBg + '">' + btnLabel + '</button>';
                     } else {
-                        html += '<div style="font-size:11px;color:#ef4444;margin-top:4px;">' + (res.reason || 'Atributos insuficientes') + '</div>';
+                        html += '<div style="font-size:12px;color:#ef4444;margin-top:4px;">' + (res.reason || 'Atributos insuficientes') + '</div>';
                     }
                 }
 

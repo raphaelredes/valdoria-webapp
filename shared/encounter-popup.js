@@ -2716,7 +2716,7 @@
     var sectionsHtml = (info.sections || []).map(function(s) {
       return '<div class="enc-cd-section">' +
         '<div class="enc-cd-section-title">' + _stripEmojis(s.title) + '</div>' +
-        '<div class="enc-cd-box" style="white-space:pre-line;line-height:1.55;font-size:calc(12px * var(--v-font-scale, 1));">' +
+        '<div class="enc-cd-box" style="white-space:pre-line;line-height:1.58;font-size:max(13.5px, calc(13.5px * var(--v-font-scale, 1)));">' +
           _stripEmojis(s.text || s.html || '') +
         '</div>' +
       '</div>';
@@ -3865,8 +3865,8 @@
         var cName = cLabel.split(':')[0].trim();
         var cStat = c.stat ? (' · <span style="color:#ffd700;">Vantagem em ' + (_STAT_LABEL_PT[c.stat] || c.stat) + '</span>') : '';
         choicesSummaryHtml += '<div style="border-bottom:1px solid rgba(196,149,58,0.15); padding-bottom:6px;">' +
-          '<div style="font-weight:700; color:#e8c872; font-family:\'Cinzel\',serif; font-size:12px;">' + cName + cStat + '</div>' +
-          (c.desc ? '<div style="font-size:11px; color:#a09484; font-style:italic; margin-top:2px; line-height:1.35;">' + c.desc + '</div>' : '') +
+          '<div style="font-weight:700; color:#e8c872; font-family:\'Cinzel\',serif; font-size:max(13px, calc(13px * var(--v-font-scale, 1)));">' + cName + cStat + '</div>' +
+          (c.desc ? '<div style="font-size:max(13px, calc(13px * var(--v-font-scale, 1))); color:#a09484; font-style:italic; margin-top:3px; line-height:1.55;">' + c.desc + '</div>' : '') +
         '</div>';
       });
       choicesSummaryHtml += '</div></div>';
@@ -4152,7 +4152,7 @@
       var _isParenAction = !hasSpeech && _choLabel.charAt(0) === '(' && _choLabel.charAt(_choLabel.length - 1) === ')';
 
       if (!tagPill && ch.badge && !(dcBadge && /(?:^|\s)CD(?:\s|\d|$)|\d+\s*CD/i.test(String(ch.badge)))) {
-        _choLabel = '<span class="enc-cho-badge-pill" style="display:inline-block;padding:1px 6px;margin-right:6px;font-size:11px;font-weight:700;border:1px solid rgba(196,149,58,0.5);border-radius:4px;color:#c4953a;background:rgba(196,149,58,0.12);text-transform:uppercase;letter-spacing:0.5px;">' + _stripEmojis(ch.badge) + '</span>' + _choLabel;
+        _choLabel = '<span class="enc-cho-badge-pill" style="display:inline-block;padding:2px 7px;margin-right:6px;font-size:max(11px, calc(11.5px * var(--v-font-scale, 1)));font-weight:700;border:1px solid rgba(196,149,58,0.5);border-radius:4px;color:#c4953a;background:rgba(196,149,58,0.12);text-transform:uppercase;letter-spacing:0.5px;">' + _stripEmojis(ch.badge) + '</span>' + _choLabel;
       }
 
       var _isThought = (speechClean && ((speechClean.charAt(0) === '(' && speechClean.charAt(speechClean.length - 1) === ')') || (speechClean.charAt(0) === '*' && speechClean.charAt(speechClean.length - 1) === '*'))) || !!ch.is_thought || !!ch.thought;

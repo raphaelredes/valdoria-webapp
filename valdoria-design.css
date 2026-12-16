@@ -136,10 +136,11 @@
     /* Área mínima tocável (Apple ~44pt, WCAG AAA 44px, web.dev ~48px) — usar com .v-hit-min */
     --v-touch-min: 44px;
     /* #58: Typography readability on mobile and Telegram Desktop.
-     * Piso mínimo absoluto de 11px para rótulos/metadados/badges, eliminando microtextos. */
+     * Escala canonica oficial: micro/badges >=11px, specs 12px, botoes 12-13px,
+     * subtitulos 13-14px, corpo narrativo 13.5-14px (lh 1.55-1.6), titulos 15-18px. */
     --v-font-xs: 11px;
     --v-font-sm: 12px;
-    --v-font-md: 12px;
+    --v-font-md: 12.5px;
     --v-font-base: 13px;
     --v-font-body: 14px;
     --v-font-lg: 15px;
@@ -148,15 +149,15 @@
     --v-font-icon: 28px;
     --v-font-icon-lg: 32px;
     --v-font-icon-xl: 48px;
-    /* 2026-05-21: User pediu picker tamanho de fonte. Aplicado SCOPED em narrative/desc
-       text — não no layout (buttons/badges/headers ficam em px fixos). Valor controlado
-       por data-font-size attribute no body via cidade.html settings popup. */
     --v-font-scale: 1.0;
     --v-bar-height: 8px;
     --v-bar-height-sm: 6px;
     --v-bar-height-mini: 4px;
     --v-font-micro: 11px;
     --v-font-label: 12px;
+    /* Compatibility aliases for legacy sub-webapp selectors */
+    --v-font-2xs: var(--v-font-xs);
+    --v-font-secondary: var(--v-font-base);
     /* HP bar colors — CANONICAL (use ONLY these, never hardcode)
      * Thresholds: >60% = high (green), >25% = warn (orange), ≤25% = crit (red)
      * Aliases: hp-mid = hp-warn, hp-low = hp-crit (for legacy compat) */
@@ -384,7 +385,7 @@
     );
   }
   .v-title-lg {
-    font-size: calc(18px * var(--v-font-scale, 1));
+    font-size: clamp(16px, calc(18px * var(--v-font-scale, 1)), 20px);
     font-weight: 700;
     color: var(--v-gold);
     letter-spacing: 2px;
@@ -392,13 +393,13 @@
     text-shadow: 0 0 10px rgba(196, 149, 58, 0.3);
   }
   .v-title {
-    font-size: calc(16px * var(--v-font-scale, 1));
+    font-size: clamp(15px, calc(16px * var(--v-font-scale, 1)), 18px);
     font-weight: 700;
     color: var(--v-gold);
     text-shadow: 0 0 8px rgba(196, 149, 58, 0.2);
   }
   .v-title-sm {
-    font-size: calc(15px * var(--v-font-scale, 1));
+    font-size: clamp(14px, calc(15px * var(--v-font-scale, 1)), 17px);
     font-weight: 600;
     color: var(--v-gold);
     margin-bottom: 4px;
@@ -442,7 +443,7 @@
   }
   .v-step-banner .v-step-gem {
     display: inline-block;
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(12px * var(--v-font-scale, 1)));
     color: var(--v-gold-light, #dbb668);
     animation: vStepGemPulse 2.6s ease-in-out infinite;
     flex-shrink: 0;
@@ -467,7 +468,7 @@
   @media (max-height: 640px) {
     .v-step-banner {
       padding: calc(8px * var(--v-font-scale, 1)) 12px;
-      font-size: calc(12px * var(--v-font-scale, 1));
+      font-size: max(13px, calc(13px * var(--v-font-scale, 1)));
       letter-spacing: 3px;
       margin: 4px 0 10px;
     }
@@ -512,12 +513,12 @@
     color: var(--v-text);
   }
   .v-subtitle {
-    font-size: calc(13px * var(--v-font-scale, 1));
+    font-size: max(13px, calc(13.5px * var(--v-font-scale, 1)));
     font-weight: 600;
     color: var(--v-text);
   }
   .v-body {
-    font-size: calc(14px * var(--v-font-scale, 1));
+    font-size: max(13.5px, calc(14px * var(--v-font-scale, 1)));
     color: var(--v-text);
     line-height: 1.6;
   }
@@ -527,9 +528,9 @@
     margin-bottom: 12px;
   }
   .v-micro {
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
     color: var(--v-text-dim);
-    line-height: 1.3;
+    line-height: 1.35;
   }
   .v-header {
     background: linear-gradient(180deg, #3a3028 0%, #201a14 100%);
@@ -560,7 +561,7 @@
     );
   }
   .v-header h1 {
-    font-size: calc(17px * var(--v-font-scale, 1));
+    font-size: clamp(15px, calc(17px * var(--v-font-scale, 1)), 19px);
     color: var(--v-gold);
     letter-spacing: 3px;
     text-transform: uppercase;
@@ -595,7 +596,7 @@
     box-shadow: 0 0 6px rgba(76, 175, 80, 0.3);
   }
   .v-progress-label {
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
     color: var(--v-text-dim);
     margin-top: 5px;
     letter-spacing: 0.5px;
@@ -650,20 +651,20 @@
     margin-bottom: 2px;
   }
   .v-card-name {
-    font-size: calc(13px * var(--v-font-scale, 1));
+    font-size: clamp(13px, calc(13.5px * var(--v-font-scale, 1)), 15px);
     font-weight: 700;
     color: var(--v-text-bright);
     margin-top: 2px;
     letter-spacing: 0.3px;
   }
   .v-card-desc {
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(13px, calc(13.5px * var(--v-font-scale, 1)));
     color: var(--v-text-dim);
-    margin-top: 2px;
-    line-height: 1.4;
+    margin-top: 3px;
+    line-height: 1.55;
   }
   .v-card-bonus {
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
     color: var(--v-gold);
     margin-top: 3px;
     text-shadow: 0 0 8px rgba(196, 149, 58, 0.15);
@@ -680,7 +681,7 @@
     border: none;
     cursor: pointer;
     font-family: var(--v-font);
-    font-size: calc(13px * var(--v-font-scale, 1));
+    font-size: clamp(12px, calc(13px * var(--v-font-scale, 1)), 14px);
     transition:
       opacity var(--v-transition),
       transform var(--v-transition),
@@ -747,7 +748,7 @@
     transition:
       opacity var(--v-transition),
       background var(--v-transition);
-    font-size: calc(13px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(13px * var(--v-font-scale, 1)));
     color: var(--v-text);
   }
   .v-toggle-item.selected {
@@ -771,7 +772,7 @@
     transition:
       opacity var(--v-transition),
       transform var(--v-transition);
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   }
   .v-toggle-item.selected .v-toggle-check {
     border-color: var(--v-gold);
@@ -832,7 +833,7 @@
     display: inline-block;
     padding: 2px 8px;
     border-radius: 10px;
-    font-size: calc(var(--v-font-xs, 11px) * var(--v-font-scale, 1));
+    font-size: var(--v-font-xs, 11px);
     font-weight: 600;
   }
   .v-badge-hp {
@@ -865,7 +866,7 @@
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: var(--v-font-xs, 11px);
     color: var(--v-gold-dim);
     background: var(--v-bg);
     padding: 0 8px;
@@ -877,7 +878,7 @@
     transform: translateX(-50%);
     padding: 10px 16px;
     border-radius: var(--v-radius-pill);
-    font-size: calc(13px * var(--v-font-scale, 1));
+    font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
     z-index: 200;
     animation: v-fadeSlideUp 0.25s ease;
     pointer-events: none;
@@ -939,16 +940,16 @@
   }
   .v-stat-bonus {
     color: var(--v-gold);
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
     text-shadow: 0 0 6px rgba(196, 149, 58, 0.2);
   }
   .v-stat-mod {
     color: var(--v-success);
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   }
   .v-error-msg {
     color: var(--v-danger);
-    font-size: calc(13px * var(--v-font-scale, 1));
+    font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
     margin-top: 6px;
     display: none;
   }
@@ -1226,14 +1227,14 @@
     flex-shrink: 0;
   }
   .v-accordion-title {
-    font-size: calc(13px * var(--v-font-scale, 1));
+    font-size: max(13px, calc(13.5px * var(--v-font-scale, 1)));
     font-weight: 600;
     color: var(--v-gold);
     flex: 1;
     text-shadow: 0 0 6px rgba(196, 149, 58, 0.15);
   }
   .v-accordion-badge {
-    font-size: calc(12px * var(--v-font-scale, 1));
+    font-size: max(11px, calc(12px * var(--v-font-scale, 1)));
     color: var(--v-text-dim);
     max-width: 140px;
     overflow: hidden;
@@ -1245,7 +1246,7 @@
     color: var(--v-success);
   }
   .v-accordion-arrow {
-    font-size: calc(var(--v-font-xs, 11px) * var(--v-font-scale, 1));
+    font-size: var(--v-font-xs, 11px);
     color: var(--v-text-dim);
     flex-shrink: 0;
     transition: transform 0.2s ease;
@@ -1342,7 +1343,7 @@
   }
   .v-err-title {
     font-family: var(--v-font-display, "Cinzel", serif);
-    font-size: var(--v-font-xl, 16px);
+    font-size: clamp(15px, var(--v-font-xl, 16px), 18px);
     font-weight: 700;
     color: var(--v-gold-light, #dbb668);
     letter-spacing: 0.5px;
@@ -1350,7 +1351,7 @@
   }
   .v-err-ornament {
     color: var(--v-gold-30);
-    font-size: calc(11px * var(--v-font-scale, 1));
+    font-size: var(--v-font-xs, 11px);
     letter-spacing: 12px;
     margin-top: var(--v-space-xs, 2px);
     opacity: 0.5;
@@ -1379,17 +1380,17 @@
   }
   .v-err-msg {
     color: var(--v-text, #d4c8b0);
-    font-size: var(--v-font-body, 14px);
+    font-size: max(13.5px, var(--v-font-body, 14px));
     white-space: pre-line;
     text-align: left;
     margin-bottom: var(--v-space-sm, 4px);
-    line-height: 1.5;
+    line-height: 1.55;
   }
   .v-err-hint {
     color: var(--v-text-dim, #a09484);
-    font-size: var(--v-font-md, 12px);
+    font-size: max(13.5px, var(--v-font-body, 14px));
     margin-bottom: 0;
-    line-height: 1.4;
+    line-height: 1.55;
     font-style: italic;
   }
   .v-err-hint:empty {
@@ -1413,7 +1414,7 @@
     background: var(--v-bg-raised, #332a22);
     color: var(--v-text, #d4c8b0);
     font-family: var(--v-font, "Nunito", sans-serif);
-    font-size: var(--v-font-body, 14px);
+    font-size: clamp(12px, var(--v-font-base, 13px), 14px);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: all var(--v-transition-fast, 0.15s) ease;
@@ -1577,7 +1578,7 @@
   }
   .displaced-title {
     font-family: var(--v-font-display, "Cinzel", serif);
-    font-size: var(--v-font-xl, 20px);
+    font-size: clamp(15px, var(--v-font-xl, 16px), 18px);
     font-weight: 700;
     color: var(--v-text, #d4c8b0);
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
@@ -1603,14 +1604,14 @@
     background: linear-gradient(90deg, transparent, var(--v-gold, #c4953a), transparent);
   }
   .displaced-text {
-    font-size: var(--v-font-body, 14px);
+    font-size: max(13.5px, var(--v-font-body, 14px));
     line-height: 1.6;
     color: var(--v-text-dim, #a09484);
     margin-bottom: var(--v-space-md, 8px);
   }
   .displaced-sub {
     margin-top: var(--v-space-lg, 16px);
-    font-size: var(--v-font-sm, 13px);
+    font-size: var(--v-font-base, 13px);
   }
   /* Device badge with icon + label */
   .displaced-device-badge {
@@ -1628,7 +1629,7 @@
     font-family: var(--v-font-display, "Cinzel", serif);
   }
   .displaced-device-icon {
-    font-size: var(--v-font-lg, 16px);
+    font-size: var(--v-font-lg, 15px);
   }
   .displaced-device-label {
     letter-spacing: 0.3px;
@@ -1647,7 +1648,7 @@
     border: 1px solid var(--v-gold, #c4953a);
     border-radius: var(--v-radius, 10px);
     color: var(--v-gold, #c4953a);
-    font-size: var(--v-font-body, 14px);
+    font-size: clamp(12px, var(--v-font-base, 13px), 14px);
     font-weight: 600;
     font-family: var(--v-font-display, "Cinzel", serif);
     letter-spacing: 0.5px;
@@ -1670,7 +1671,7 @@
     border: 1px solid var(--v-border, #4a3828);
     border-radius: var(--v-radius, 10px);
     color: var(--v-text-dim, #a09484);
-    font-size: var(--v-font-sm, 13px);
+    font-size: clamp(12px, var(--v-font-base, 13px), 14px);
     font-family: var(--v-font, "Nunito", sans-serif);
     cursor: pointer;
     transition: all var(--v-transition, 0.2s) ease;
@@ -1681,7 +1682,7 @@
   }
   .displaced-error {
     color: var(--v-danger, #c44040);
-    font-size: var(--v-font-sm, 13px);
+    font-size: max(12.5px, var(--v-font-base, 13px));
     margin-top: var(--v-space-md, 8px);
   }
   /* Performance tiers: skip animations on lite devices */
@@ -1743,15 +1744,15 @@
   }
   .v-exit-title {
     font-family: var(--v-font-display, "Cinzel", serif);
-    font-size: calc(18px * var(--v-font-scale, 1));
+    font-size: clamp(15px, calc(18px * var(--v-font-scale, 1)), 19px);
     font-weight: 700;
     color: var(--v-gold, #c4953a);
     margin-bottom: 8px;
   }
   .v-exit-msg {
     font-family: var(--v-font, "Nunito", sans-serif);
-    font-size: calc(14px * var(--v-font-scale, 1));
-    line-height: 1.5;
+    font-size: max(13.5px, calc(14px * var(--v-font-scale, 1)));
+    line-height: 1.55;
     color: var(--v-text, #d4c8b0);
     margin-bottom: 20px;
   }
@@ -1762,7 +1763,7 @@
   }
   .v-exit-btn {
     font-family: var(--v-font, "Nunito", sans-serif);
-    font-size: calc(15px * var(--v-font-scale, 1));
+    font-size: clamp(12.5px, calc(13px * var(--v-font-scale, 1)), 15px);
     font-weight: 600;
     border: none;
     border-radius: 8px;
@@ -1830,7 +1831,7 @@
   }
   .displaced-title {
     font-family: var(--v-font-display, 'Cinzel', serif);
-    font-size: var(--v-font-xl, 17px);
+    font-size: clamp(15px, var(--v-font-xl, 16px), 18px);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1842,17 +1843,17 @@
     margin: var(--v-space-sm, 8px) 0 var(--v-space-md, 12px);
     opacity: 0.55;
     color: var(--v-gold-dim, #9a7530);
-    font-size: var(--v-font-sm, 1rem);
+    font-size: var(--v-font-xs, 11px);
   }
   .displaced-text {
-    font-size: var(--v-font-body, 14px);
-    line-height: 1.55;
+    font-size: max(13.5px, var(--v-font-body, 14px));
+    line-height: 1.6;
     color: var(--v-text, #d4c8b0);
     margin: 0 0 var(--v-space-md, 12px);
   }
   .displaced-hint {
-    font-size: var(--v-font-base, 13px);
-    line-height: 1.5;
+    font-size: max(13.5px, var(--v-font-body, 14px));
+    line-height: 1.55;
     color: var(--v-text-dim, #a09484);
     margin: 0 0 var(--v-space-lg, 16px);
     padding: var(--v-space-md, 12px);
@@ -1893,8 +1894,8 @@
     word-break: break-word;
   }
   .displaced-device-sublabel {
-    font-size: var(--v-font-label, 12px);
-    line-height: 1.4;
+    font-size: max(12.5px, var(--v-font-label, 12px));
+    line-height: 1.45;
     color: var(--v-text-dim, #a09484);
   }
   .displaced-actions {
@@ -1906,7 +1907,7 @@
   .displaced-actions .displaced-reopen-btn {
     width: 100%;
     min-height: 48px;
-    font-size: var(--v-font-body, 14px);
+    font-size: clamp(12.5px, var(--v-font-base, 13px), 14px);
     font-family: var(--v-font, inherit);
     font-weight: 600;
     border-radius: var(--v-radius, 10px);
@@ -2083,7 +2084,7 @@ body::before {
 
 .v-orientation-gate-title {
   font-family: var(--v-font-display);
-  font-size: var(--v-font-xl);
+  font-size: clamp(15px, var(--v-font-xl, 16px), 18px);
   font-weight: 700;
   color: var(--v-gold);
   margin-bottom: var(--v-space-md);
@@ -2092,16 +2093,16 @@ body::before {
 }
 
 .v-orientation-gate-text {
-  font-size: var(--v-font-body);
+  font-size: max(13.5px, var(--v-font-body, 14px));
   color: var(--v-text);
-  line-height: 1.5;
+  line-height: 1.55;
   margin-bottom: var(--v-space-md);
 }
 
 .v-orientation-gate-hint {
-  font-size: var(--v-font-md);
+  font-size: max(13px, var(--v-font-base, 13px));
   color: var(--v-text-dim);
-  line-height: 1.4;
+  line-height: 1.55;
 }
 
 /* Utilitário: área tocável mínima (ícones pequenos, chips) — WCAG 2.5.5 / web.dev */
@@ -2320,70 +2321,64 @@ body.perf-lite html.app-frame::before {
    .v-caption (label 12px) e .dm-bubble (label 12px) nao escalavam. */
 html[data-font-size="small"],
 body[data-font-size="small"]  {
-  --v-font-scale: 0.88;
-  --v-font-body-scaled: 12.5px;
-  --v-font-xs: 11px;     /* Piso mínimo absoluto oficial */
-  --v-font-sm: 11.5px;
-  --v-font-md: 11.5px;
-  --v-font-base: 12px;
-  --v-font-body: 12.5px;
-  --v-font-lg: 14px;
+  --v-font-scale: 0.90;
+  --v-font-body-scaled: 13.5px;
+  --v-font-xs: 11px;     /* Piso minimo absoluto oficial */
+  --v-font-sm: 12px;
+  --v-font-md: 12px;
+  --v-font-base: 12.5px;
+  --v-font-body: 13.5px;
+  --v-font-lg: 14.5px;
   --v-font-xl: 15px;
-  --v-font-2xl: 16px;
-  --v-font-micro: 11px;  /* Piso mínimo absoluto oficial */
-  --v-font-label: 11.5px;
+  --v-font-2xl: 16.5px;
+  --v-font-micro: 11px;  /* Piso minimo absoluto oficial */
+  --v-font-label: 12px;
 }
-/* 2026-06-11 (user): "o tamanho do texto normal esta muito pequeno, faca ajuste
-   no tamanho normal para ficar um pouco maior". Normal subiu de 1.0 -> 1.10 — a
-   maioria dos tokens cresce so ~1px (um pouco maior, sem quebrar viewport). Como
-   normal e o default que TODA tela do jogo aplica (boot seta data-font-size=normal),
-   precisa OVERRIDE explicito dos tokens (igual small/large) — senao so o texto
-   calc(Npx*scale) cresceria e o token-driven (var(--v-font-base)) ficaria no :root. */
 html[data-font-size="normal"],
 body[data-font-size="normal"] {
-  --v-font-scale: 1.10;
-  --v-font-body-scaled: 15.4px;
-  --v-font-xs: 11px;     /* 10 * 1.1 = 11 */
-  --v-font-sm: 13px;     /* 12 * 1.1 = 13.2 → 13 */
+  --v-font-scale: 1.08;
+  --v-font-body-scaled: 14.5px;
+  --v-font-xs: 11px;
+  --v-font-sm: 12.5px;
   --v-font-md: 13px;
-  --v-font-base: 14px;   /* 13 * 1.1 = 14.3 → 14 */
-  --v-font-body: 15px;   /* 14 * 1.1 = 15.4 → 15 */
-  --v-font-lg: 17px;     /* 15 * 1.1 = 16.5 → 17 */
-  --v-font-xl: 18px;     /* 16 * 1.1 = 17.6 → 18 */
-  --v-font-2xl: 20px;    /* 18 * 1.1 = 19.8 → 20 */
-  --v-font-micro: 11px;  /* 10 * 1.1 = 11 */
-  --v-font-label: 13px;  /* 12 * 1.1 = 13.2 → 13 */
+  --v-font-base: 13.5px;
+  --v-font-body: 14.5px;
+  --v-font-lg: 16px;
+  --v-font-xl: 17px;
+  --v-font-2xl: 18px;
+  --v-font-micro: 11px;
+  --v-font-label: 13px;
 }
 html[data-font-size="large"],
 body[data-font-size="large"]  {
-  --v-font-scale: 1.30;
-  --v-font-body-scaled: 18.2px;
-  --v-font-xs: 13px;     /* 10 * 1.3 = 13 */
-  --v-font-sm: 16px;     /* 12 * 1.3 = 15.6 → 16 */
-  --v-font-md: 16px;
-  --v-font-base: 17px;   /* 13 * 1.3 = 16.9 → 17 */
-  --v-font-body: 18px;   /* 14 * 1.3 = 18.2 → 18 */
-  --v-font-lg: 20px;     /* 15 * 1.3 = 19.5 → 20 */
-  --v-font-xl: 21px;     /* 16 * 1.3 = 20.8 → 21 */
-  --v-font-2xl: 24px;    /* 18 * 1.3 = 23.4 → 24 */
-  --v-font-micro: 13px;  /* 10 * 1.3 = 13 */
-  --v-font-label: 16px;  /* 12 * 1.3 = 15.6 → 16 */
+  --v-font-scale: 1.22;
+  --v-font-body-scaled: 17px;
+  --v-font-xs: 12.5px;
+  --v-font-sm: 14px;
+  --v-font-md: 14.5px;
+  --v-font-base: 15.5px;
+  --v-font-body: 17px;
+  --v-font-lg: 18px;
+  --v-font-xl: 19px;
+  --v-font-2xl: 20px;
+  --v-font-micro: 12.5px;
+  --v-font-label: 14.5px;
 }
-/* xlarge: kept apenas como alias backward-compat — colapsa pra large */
+/* xlarge: alias backward-compat -> colapsa pra large */
 html[data-font-size="xlarge"],
 body[data-font-size="xlarge"] {
-  --v-font-scale: 1.30;
-  --v-font-body-scaled: 18.2px;
-  --v-font-xs: 13px;
-  --v-font-sm: 16px;
-  --v-font-md: 16px;
-  --v-font-base: 17px;
-  --v-font-body: 18px;
-  --v-font-lg: 20px;
-  --v-font-xl: 21px;
-  --v-font-2xl: 24px;
-  --v-font-micro: 13px;
-  --v-font-label: 16px;
+  --v-font-scale: 1.22;
+  --v-font-body-scaled: 17px;
+  --v-font-xs: 12.5px;
+  --v-font-sm: 14px;
+  --v-font-md: 14.5px;
+  --v-font-base: 15.5px;
+  --v-font-body: 17px;
+  --v-font-lg: 18px;
+  --v-font-xl: 19px;
+  --v-font-2xl: 20px;
+  --v-font-micro: 12.5px;
+  --v-font-label: 14.5px;
 }
 
 /* Apply scale globalmente ao body (afeta todo texto que herda) */
@@ -2391,7 +2386,7 @@ body[data-font-size] {
   font-size: var(--v-font-body-scaled, 14px);
 }
 
-/* Apply scale em containers principais e narrativos */
+/* Apply scale em containers principais e narrativos sem dupla multiplicacao */
 body[data-font-size] .v-popup-body,
 body[data-font-size] .v-popup-body p,
 body[data-font-size] .v-popup-body .v-narration,
@@ -2417,7 +2412,7 @@ body[data-font-size] #cpp-desc,
 body[data-font-size] #ndo-body,
 body[data-font-size] #csp-body p,
 body[data-font-size] #csp-body .desc {
-  font-size: calc(var(--v-font-body, 14px) * var(--v-font-scale, 1));
+  font-size: var(--v-font-body, 14px);
   line-height: 1.6;
 }
 

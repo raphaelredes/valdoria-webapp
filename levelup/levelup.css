@@ -310,7 +310,7 @@
         }
 
         .choice-card-badge {
-            font-size: var(--v-font-xs);
+            font-size: max(11.5px, var(--v-font-xs, 11.5px));
             padding: var(--v-space-xs) 7px;
             border-radius: var(--v-radius);
             font-weight: 600;
@@ -440,7 +440,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: var(--v-font-xs);
+            font-size: max(12px, var(--v-font-sm, 12px));
             transition: all var(--v-transition);
             flex-shrink: 0;
         }
@@ -646,7 +646,7 @@
         .dm-bubble::before {
             content: '\1F3B2 Mestre';
             display: block;
-            font-size: var(--v-font-xs);
+            font-size: max(11.5px, var(--v-font-xs, 11.5px));
             font-weight: 700;
             color: var(--v-gold);
             margin-bottom: var(--v-space-sm);
@@ -703,7 +703,7 @@
         }
 
         .review-value .new-badge {
-            font-size: 11px;
+            font-size: max(11.5px, var(--v-font-xs, 11.5px));
             background: var(--v-gold-20);
             color: var(--v-gold);
             padding: 1px 5px;

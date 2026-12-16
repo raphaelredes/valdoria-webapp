@@ -105,7 +105,7 @@
   line-height: 1;
 }
 .tav-sign-sub {
-  font-size: 11px; color: #c4953a; letter-spacing: 1.5px;
+  font-size: var(--v-font-sm, 12px); color: #c4953a; letter-spacing: 1.5px;
   margin-top: var(--v-space-xs, 2px); opacity: 0.85;
   font-style: italic;
 }
@@ -209,14 +209,14 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tav-npc-sub {
-  font-size: var(--v-font-xs); color: var(--v-text-dim, #a09484);
+  font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484);
   margin-top: 1px; font-style: italic;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tav-npc-badge {
   display: inline-block;
   margin-top: 3px; padding: 1px 6px;
-  font-size: 11px; letter-spacing: 1px; text-transform: uppercase;
+  font-size: max(11px, var(--v-font-xs, 11.5px)); letter-spacing: 1px; text-transform: uppercase;
   background: rgba(196, 149, 58, 0.18);
   color: var(--v-gold, #c4953a);
   border-radius: 3px;
@@ -277,14 +277,14 @@
 .tav-svc-label {
   flex: 1; min-width: 0;
   font-family: var(--v-font-display, 'Cinzel', serif);
-  font-size: 11.5px; letter-spacing: 0.3px;
+  font-size: max(12px, var(--v-font-sm, 12px)); letter-spacing: 0.3px;
   line-height: 1.2;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .tav-svc-badge {
   flex: 0 0 auto;
   padding: 1px 5px;
-  font-size: 11px; letter-spacing: 1px;
+  font-size: max(11px, var(--v-font-xs, 11.5px)); letter-spacing: 1px;
   background: rgba(196, 149, 58, 0.20);
   color: var(--v-gold, #c4953a);
   border-radius: 3px;

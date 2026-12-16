@@ -15,7 +15,7 @@
     flex-direction: column;
     gap: 6px;
     pointer-events: none; /* Sub-elementos habilitam ponteiro */
-    font-family: var(--v-font-body, 'Cinzel', serif);
+    font-family: var(--v-font, 'Marcellus', 'Cinzel', serif);
 }
 
 .v-party-hud-bar {
@@ -35,7 +35,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 700;
     color: var(--v-gold, #c4953a);
     text-transform: uppercase;
@@ -47,7 +47,7 @@
     border: 1px dashed rgba(196, 149, 58, 0.5);
     border-radius: 4px;
     padding: 2px 6px;
-    font-size: 11px;
+    font-size: 11.5px;
     font-family: monospace;
     color: #e6c88b;
     cursor: pointer;
@@ -164,17 +164,17 @@
 }
 
 .v-party-name {
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: #f0e6d2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .v-party-subtext {
-    font-size: 11px;
+    font-size: 12px;
     color: #a89880;
     display: flex;
     align-items: center;
@@ -253,9 +253,9 @@
 .v-party-bar-label {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 11.5px;
     color: #beb09b;
-    line-height: 1;
+    line-height: 1.15;
 }
 
 /* ── Modal Flutuante de Saque Coletivo (Need before Greed) ── */
@@ -294,7 +294,7 @@
 }
 
 .v-party-modal-title {
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
     color: var(--v-gold, #c4953a);
     letter-spacing: 0.5px;
@@ -366,7 +366,7 @@
 }
 
 .v-party-loot-item-type {
-    font-size: 11px;
+    font-size: 12px;
     color: #b0a08b;
     margin-top: 2px;
 }
@@ -382,7 +382,7 @@
 .v-party-loot-btn {
     padding: 10px 8px;
     border-radius: 6px;
-    font-size: 12px;
+    font-size: 12.5px;
     font-weight: 700;
     cursor: pointer;
     display: flex;
@@ -425,12 +425,13 @@
 }
 
 .v-party-loot-tally {
-    font-size: 11px;
+    font-size: 12px;
     color: #bfa888;
     background: rgba(0, 0, 0, 0.3);
     border-radius: 6px;
     padding: 8px;
     margin-top: 4px;
+    line-height: 1.45;
 }
 
 /* ── Modal de Prompt de Reação (6s Combat2) ── */
@@ -499,7 +500,7 @@
     border-radius: 5px;
     color: #e5dac9;
     padding: 8px 12px;
-    font-size: 12px;
+    font-size: 13px;
     cursor: pointer;
     transition: all 0.15s ease;
 }
@@ -588,8 +589,8 @@
 
 .v-party-feat-btn {
     margin-top: 2px;
-    padding: 6px 10px;
-    font-size: 11px;
+    padding: 7px 10px;
+    font-size: 12px;
     font-weight: 700;
     background: linear-gradient(180deg, #d4af37 0%, #8b6914 100%);
     color: #1a1208;
@@ -652,29 +653,29 @@
 }
 
 .v-party-camp-block-title {
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 700;
     color: var(--v-gold, #c4953a);
     margin-bottom: 4px;
 }
 
 .v-party-camp-block-desc {
-    font-size: 11px;
+    font-size: 13.5px;
     color: #ded1be;
-    line-height: 1.4;
+    line-height: 1.55;
     margin-bottom: 4px;
 }
 
 .v-party-camp-block-benefit {
-    font-size: 11px;
+    font-size: 13px;
     color: #8bc34a;
-    line-height: 1.3;
+    line-height: 1.5;
 }
 
 .v-party-camp-block-risk {
-    font-size: 11px;
+    font-size: 13px;
     color: #ffb74d;
-    line-height: 1.3;
+    line-height: 1.5;
 }
 
 /* ── Negociação Bilateral Segura (Two-Phase Commit Trade Window) ── */
@@ -710,7 +711,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     color: var(--v-gold, #c4953a);
     border-bottom: 1px solid rgba(196, 149, 58, 0.2);
@@ -736,8 +737,8 @@
     background: rgba(45, 34, 25, 0.8);
     border: 1px solid rgba(196, 149, 58, 0.25);
     border-radius: 4px;
-    padding: 3px 6px;
-    font-size: 11px;
+    padding: 4px 6px;
+    font-size: 12px;
     color: #f0e6d2;
 }
 
@@ -745,7 +746,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: 12.5px;
     color: #ffd700;
     background: rgba(40, 30, 10, 0.5);
     border: 1px dashed rgba(255, 215, 0, 0.35);
@@ -778,9 +779,9 @@
     border: 1px solid rgba(196, 149, 58, 0.5);
     border-radius: 4px;
     color: #ffeb99;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    padding: 3px 6px;
+    padding: 4px 8px;
     cursor: pointer;
     transition: all 0.15s ease;
 }
@@ -838,7 +839,7 @@
     border: 1px solid rgba(196, 149, 58, 0.35);
     border-radius: 6px;
     padding: 6px 10px;
-    font-size: 11px;
+    font-size: 12px;
     color: #e0d0b8;
     display: flex;
     align-items: center;
@@ -938,9 +939,10 @@
     border: 1px solid rgba(196, 149, 58, 0.2);
     border-radius: 4px;
     padding: 6px 8px;
-    max-height: 80px;
+    max-height: 92px;
     overflow-y: auto;
-    font-size: 11px;
+    font-size: 12px;
+    line-height: 1.45;
     color: #c9bda9;
     display: flex;
     flex-direction: column;
@@ -993,7 +995,7 @@
 .v-summary-stat-row {
     display: flex;
     justify-content: space-between;
-    font-size: 11px;
+    font-size: 12px;
     color: #ded1be;
 }
 
@@ -1002,7 +1004,7 @@
     border: 1px solid rgba(255, 215, 0, 0.4);
     border-radius: 6px;
     padding: 8px 12px;
-    font-size: 12px;
+    font-size: 13px;
     color: #ffe082;
     text-align: center;
     margin-top: 8px;
@@ -1079,7 +1081,7 @@
 }
 
 .v-party-formation-title {
-    font-size: 11px;
+    font-size: 12.5px;
     font-weight: 700;
     color: var(--v-gold, #c4953a);
     text-transform: uppercase;
@@ -1101,8 +1103,8 @@
     border: 1px solid rgba(196, 149, 58, 0.25);
     border-radius: 5px;
     color: #e0d0b8;
-    padding: 6px 8px;
-    font-size: 11px;
+    padding: 8px 9px;
+    font-size: 12.5px;
     cursor: pointer;
     text-align: left;
     display: flex;
@@ -1125,9 +1127,9 @@
 }
 
 .v-party-formation-benefit {
-    font-size: 11px;
+    font-size: 12px;
     color: #a89880;
-    line-height: 1.2;
+    line-height: 1.35;
 }
 
 .v-party-formation-badge {
@@ -1239,7 +1241,7 @@
 }
 
 .v-party-lore-title {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: #f5e3b5;
 }
@@ -1274,25 +1276,26 @@
 }
 
 .v-party-lore-tactical {
-    font-size: 11px;
+    font-size: 12.5px;
     color: #ffca28;
     background: rgba(0, 0, 0, 0.35);
-    padding: 4px 8px;
+    padding: 5px 8px;
     border-radius: 4px;
     border-left: 3px solid #ffca28;
+    line-height: 1.45;
 }
 
 .v-party-lore-desc {
-    font-size: 11px;
+    font-size: 13.5px;
     color: #c7b59d;
-    line-height: 1.4;
+    line-height: 1.55;
 }
 
 .v-party-lore-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 11px;
+    font-size: 12px;
     color: #887a66;
     margin-top: 2px;
 }
@@ -1337,15 +1340,15 @@
 }
 
 .v-party-camp-role-card strong {
-    font-size: 11px;
+    font-size: 12px;
     color: #f5e3b5;
     white-space: nowrap;
 }
 
 .v-party-camp-role-card small {
-    font-size: 11px;
+    font-size: 11.5px;
     color: #a09078;
-    line-height: 1.1;
+    line-height: 1.25;
 }
 
 /* ── Relato da Fogueira & Desfecho ── */
@@ -1355,10 +1358,10 @@
     border-left: 3px solid #ff8c00;
     border-radius: 6px;
     padding: 10px 12px;
-    font-size: 11.5px;
+    font-size: 13.5px;
     font-style: italic;
     color: #f7d8a5;
-    line-height: 1.45;
+    line-height: 1.55;
     box-shadow: inset 0 0 15px rgba(255, 100, 0, 0.1);
 }
 
@@ -1366,7 +1369,7 @@
     margin-top: 8px;
     padding: 8px 12px;
     border-radius: 6px;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 700;
     text-align: center;
 }
@@ -1391,7 +1394,7 @@
     border: 1px solid #4caf50;
     color: #a5d6a7;
     border-radius: 6px;
-    font-size: 11.5px;
+    font-size: 12.5px;
     text-align: center;
 }
 
@@ -1400,7 +1403,7 @@
     flex-direction: column;
     gap: 6px;
     margin-top: 6px;
-    max-height: 160px;
+    max-height: 180px;
     overflow-y: auto;
 }
 
@@ -1408,8 +1411,9 @@
     background: rgba(20, 15, 10, 0.7);
     border: 1px solid rgba(196, 149, 58, 0.2);
     border-radius: 5px;
-    padding: 5px 8px;
-    font-size: 11px;
+    padding: 6px 8px;
+    font-size: 12.5px;
+    line-height: 1.45;
 }
 
 .v-party-camp-result-row.is-success {
@@ -1426,13 +1430,14 @@
 }
 
 .v-party-camp-result-row .result-actor {
-    font-size: 11px;
+    font-size: 12px;
     color: #aaa;
 }
 
 .v-party-camp-result-row .result-summary {
-    font-size: 11px;
+    font-size: 13px;
     color: #ddd;
+    line-height: 1.5;
     margin-top: 2px;
 }
 
@@ -1494,13 +1499,13 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 12px;
+    font-size: 13.5px;
     font-weight: 700;
     color: #f0e6d2;
 }
 
 .v-party-matrix-cost {
-    font-size: 11px;
+    font-size: 11.5px;
     color: #ffb74d;
     background: rgba(255, 183, 77, 0.15);
     padding: 2px 6px;
@@ -1509,9 +1514,9 @@
 }
 
 .v-party-matrix-desc {
-    font-size: 11px;
+    font-size: 13px;
     color: #beb09b;
-    line-height: 1.35;
+    line-height: 1.5;
 }
 
 .v-party-matrix-controls {
@@ -1528,9 +1533,15 @@
     color: #e5dac9;
     border: 1px solid rgba(196, 149, 58, 0.4);
     border-radius: 4px;
-    padding: 4px 8px;
-    font-size: 11px;
+    padding: 5px 8px;
+    font-size: 13px;
     outline: none;
+}
+
+@media (pointer: coarse) {
+    .v-party-matrix-select {
+        font-size: 16px;
+    }
 }
 
 .v-party-matrix-toggle {
@@ -1539,8 +1550,8 @@
     color: #aaa;
     border: 1px solid rgba(196, 149, 58, 0.3);
     border-radius: 4px;
-    padding: 4px 10px;
-    font-size: 11px;
+    padding: 5px 10px;
+    font-size: 12px;
     font-weight: 700;
     transition: all 0.2s;
 }
@@ -1557,7 +1568,8 @@
     border: 1px solid #ff5252;
     border-radius: 6px;
     padding: 6px 10px;
-    font-size: 11px;
+    font-size: 12px;
+    line-height: 1.4;
     font-weight: 700;
     color: #fff;
     display: flex;
@@ -1576,11 +1588,11 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    padding: 4px 8px;
+    padding: 5px 8px;
     background: rgba(18, 14, 10, 0.9);
     border: 1px solid rgba(196, 149, 58, 0.3);
     border-radius: 6px;
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .v-party-intent-row {

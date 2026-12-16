@@ -345,14 +345,14 @@ function renderMarketHub(container, data) {
   /* Flavor */
   if (data.flavor) {
     var flavor = vCity.el('div', 'mkt-flavor');
-    flavor.style.cssText = 'font-style:italic;font-size:calc(12px * var(--v-font-scale, 1));color:#a09484;padding:6px 10px;border-left:2px solid rgba(196,149,58,0.3);background:rgba(0,0,0,0.18);border-radius:4px';
+    flavor.style.cssText = 'font-style:italic;font-size:calc(13px * var(--v-font-scale, 1));color:#a09484;padding:6px 10px;border-left:2px solid rgba(196,149,58,0.3);background:rgba(0,0,0,0.18);border-radius:4px;line-height:1.5';
     flavor.innerHTML = data.flavor;
     body.appendChild(flavor);
   }
 
   /* Gold + items badge */
   var stats = vCity.el('div', 'mkt-stats');
-  stats.style.cssText = 'display:flex;justify-content:center;gap:14px;padding:4px 0;font-size:calc(12px * var(--v-font-scale, 1));color:#a09484;';
+  stats.style.cssText = 'display:flex;justify-content:center;gap:14px;padding:4px 0;font-size:max(11.5px, calc(12px * var(--v-font-scale, 1)));color:#a09484;';
   var goldSpan = vCity.el('span', '');
   goldSpan.textContent = String(data.gold || 0) + ' ';
   if (typeof vCity.coin === 'function') goldSpan.appendChild(vCity.coin('sm'));

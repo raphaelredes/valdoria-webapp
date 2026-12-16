@@ -1132,7 +1132,7 @@
 }
 
 .arena-hp-choice-text > div:last-child {
-    font-size: var(--v-font-xs, 11px);
+    font-size: var(--v-font-sm, 12px);
     color: var(--v-text-dim, #a09484);
 }
 
@@ -1948,11 +1948,11 @@ body.perf-medium .arena-backdrop-torch .torch-flame { animation-duration: 2s; }
     text-shadow: 0 0 12px var(--v-gold-30, rgba(196,149,58,0.3));
 }
 .arena-rules-sub {
-    font-size: var(--v-font-xs, 11px);
+    font-size: var(--v-font-sm, 12.5px);
     color: var(--v-text-dim, #a09484);
     font-style: italic;
     margin-top: var(--v-space-xs, 2px);
-    line-height: 1.4;
+    line-height: 1.48;
 }
 
 /* ── Rules — tier list ─────────────────────────────────────── */
@@ -1988,7 +1988,7 @@ body.perf-medium .arena-backdrop-torch .torch-flame { animation-duration: 2s; }
 }
 .arena-rules-tier-you {
     font-family: var(--v-font, serif);
-    font-size: var(--v-font-2xs, 11px);
+    font-size: max(11px, var(--v-font-xs, 11px));
     font-weight: 700;
     letter-spacing: 1px;
     color: #1a1208;
@@ -2012,7 +2012,7 @@ body.perf-medium .arena-backdrop-torch .torch-flame { animation-duration: 2s; }
     gap: 1px;
 }
 .arena-rules-stat-lbl {
-    font-size: var(--v-font-2xs, 11px);
+    font-size: max(11px, var(--v-font-xs, 11px));
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: #8a7460;
@@ -2054,9 +2054,9 @@ body.perf-medium .arena-backdrop-torch .torch-flame { animation-duration: 2s; }
     letter-spacing: 0.3px;
 }
 .arena-rules-law-body {
-    font-size: var(--v-font-xs, 12px);
+    font-size: var(--v-font-base, 13px);
     color: var(--v-text-dim, #a09484);
-    line-height: 1.45;
+    line-height: 1.52;
     margin-top: var(--v-space-xs, 2px);
 }
 

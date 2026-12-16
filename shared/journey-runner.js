@@ -188,32 +188,32 @@
       '<div class="marcos-lore-card" role="document">' +
         '<button class="enc-cd-close" type="button" aria-label="Fechar" id="marcos-lore-x-btn">✕</button>' +
         '<div class="enc-cd-title" style="font-size:16px; color:#ffd685;">OS MARCOS DE VALDORIA</div>' +
-        '<div class="enc-cd-subtitle" style="font-size:12px; color:#c8b89a;">Medida Tradicional de Distância das Estradas</div>' +
+        '<div class="enc-cd-subtitle" style="font-size:13px; color:#c8b89a;">Medida Tradicional de Distância das Estradas</div>' +
         '<div class="enc-cd-divider"></div>' +
         '<div class="enc-cd-section">' +
-          '<div class="enc-cd-section-title" style="font-size:11.5px; color:#ffd685;">O Que é um Marco?</div>' +
-          '<div class="enc-cd-box" style="font-size:12px; line-height:1.5; color:#e0d4bc;">' +
+          '<div class="enc-cd-section-title" style="font-size:12.5px; color:#ffd685;">O Que é um Marco?</div>' +
+          '<div class="enc-cd-box" style="font-size:13.5px; line-height:1.58; color:#e0d4bc;">' +
             'Em Valdoria e nas terras ermas, as distâncias entre povoados, ruínas e refúgios não são medidas em milhas frias ou léguas distantes, mas em <b>Marcos de Marcha</b>. ' +
             'Cada marco corresponde à distância média coberta em aproximadamente <b>uma hora de marcha contínua e resoluta</b> a pé em terreno padrão (~3 milhas / ~4,8 km no D&D 5e).' +
           '</div>' +
         '</div>' +
         '<div class="enc-cd-section">' +
-          '<div class="enc-cd-section-title" style="font-size:11.5px; color:#ffd685;">Origem Histórica</div>' +
-          '<div class="enc-cd-flavor" style="font-size:12px; line-height:1.5; color:#c4b69c;">' +
+          '<div class="enc-cd-section-title" style="font-size:12.5px; color:#ffd685;">Origem Histórica</div>' +
+          '<div class="enc-cd-flavor" style="font-size:13.5px; line-height:1.58; color:#c4b69c;">' +
             'A tradição remonta aos pioneiros da fundação, que erguiam monólitos talhados de basalto escuro ao longo das trilhas para balizar o avanço das caravanas. ' +
             'Em terras distantes é comum medir jornadas por milhas ou léguas exatas, mas o relevo imprevisível de Valdoria consagrou o marco como a medida viva dos aventureiros.' +
           '</div>' +
         '</div>' +
         '<div class="enc-cd-section">' +
-          '<div class="enc-cd-section-title" style="font-size:11.5px; color:#ffd685;">Por Que é uma Estimativa?</div>' +
-          '<div class="enc-cd-flavor" style="font-size:12px; line-height:1.5; color:#c4b69c; display:flex; flex-direction:column; gap:6px;">' +
+          '<div class="enc-cd-section-title" style="font-size:12.5px; color:#ffd685;">Por Que é uma Estimativa?</div>' +
+          '<div class="enc-cd-flavor" style="font-size:13.5px; line-height:1.58; color:#c4b69c; display:flex; flex-direction:column; gap:6px;">' +
             '<div><b>• Monólitos Esquecidos:</b> Com o passar dos anos, muitos marcos tombaram, foram soterrados por enxurradas ou partidos por feras. Toda distância informada é uma <i>estimativa calculada pela comitiva</i>.</div>' +
             '<div><b>• Desvios e Relevo:</b> Pântanos intransponíveis, pontes quebradas ou ameaças forçam contornos, adicionando marcos à viagem (<b>+1d4 a +1d6 marcos</b>).</div>' +
             '<div><b>• Atalhos e Perícia:</b> Conselhos do Cartógrafo Corvus, batedores veteranos ou testes de Sobrevivência e Percepção revelam picadas ocultas, encurtando o percurso (<b>-1d4 a -1d6 marcos</b>).</div>' +
           '</div>' +
         '</div>' +
         '<div class="enc-cd-actions" style="margin-top:14px; display:flex; justify-content:center;">' +
-          '<button type="button" class="enc-cd-btn-confirm" id="marcos-lore-ack-btn" style="min-width:140px; padding:8px 16px; font-size:12.5px; cursor:pointer;">Entendido</button>' +
+          '<button type="button" class="enc-cd-btn-confirm" id="marcos-lore-ack-btn" style="min-width:140px; padding:9px 16px; font-size:13px; cursor:pointer;">Entendido</button>' +
         '</div>' +
       '</div>';
 
@@ -802,7 +802,7 @@
     var card = document.createElement('div');
     card.className = 'enc-card enc-full';
     card.style.cssText = 'display:flex;flex-direction:column;justify-content:center;text-align:center;padding: var(--v-space-2xl, 24px);';
-    card.appendChild(_mk('div', 'font-size:calc(11px * var(--v-font-scale,1));letter-spacing:2px;color:#c4953a;text-transform:uppercase;margin-bottom:6px;', 'Teste de ' + label));
+    card.appendChild(_mk('div', 'font-size:max(11.5px, calc(12px * var(--v-font-scale,1)));letter-spacing:2px;color:#c4953a;text-transform:uppercase;margin-bottom:6px;', 'Teste de ' + label));
     card.appendChild(_mk('div', 'font-size:calc(13px * var(--v-font-scale,1));color:#f4d896;letter-spacing:1.5px;margin-bottom: var(--v-space-xl, 16px);', 'Classe de Dificuldade ' + roll.dc + '  ·  modificador ' + (modTotal >= 0 ? '+' : '') + modTotal));
     var mount = _mk('div', 'width:160px;height:160px;margin:0 auto 14px;');
     card.appendChild(mount);
@@ -818,7 +818,7 @@
     function _showResult() {
       while (resEl.firstChild) resEl.removeChild(resEl.firstChild);
       var rollNote = (roll.advantage ? ' com Vantagem (' + roll.rolls.join(', ') + ')' : (roll.disadvantage ? ' com Desvantagem (' + roll.rolls.join(', ') + ')' : ''));
-      resEl.appendChild(_mk('div', 'font-size:calc(11px * var(--v-font-scale,1));color:#a09484;letter-spacing:1.5px;margin-bottom:6px;', 'Rolagem d20' + rollNote + ' ' + (modTotal >= 0 ? '+' : '') + modTotal + ' = ' + roll.total + ' vs CD ' + roll.dc));
+      resEl.appendChild(_mk('div', 'font-size:max(11.5px, calc(12px * var(--v-font-scale,1)));color:#a09484;letter-spacing:1.5px;margin-bottom:6px;', 'Rolagem d20' + rollNote + ' ' + (modTotal >= 0 ? '+' : '') + modTotal + ' = ' + roll.total + ' vs CD ' + roll.dc));
       var statusTxt = roll.d20 === 20 ? 'ACERTO CRÍTICO!' : roll.d20 === 1 ? 'FALHA CRÍTICA' : (roll.success ? 'Sucesso' : 'Falha');
       var statusColor = roll.success ? '#7ad06b' : '#d85848';
       resEl.appendChild(_mk('div', 'font-size:calc(18px * var(--v-font-scale,1));color:' + statusColor + ';font-weight:700;letter-spacing:2px;font-family:Cinzel,serif;', statusTxt));

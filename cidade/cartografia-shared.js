@@ -163422,11 +163422,11 @@
 
 
 
-      + '.cfm-header-title { font-family: "Cinzel", Georgia, serif; font-size: 14px; font-weight: 700; color: #ffd685; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }'
+      + '.cfm-header-title { font-family: "Cinzel", Georgia, serif; font-size: clamp(15px, calc(15.5px * var(--v-font-scale, 1)), 18px); font-weight: 700; color: #ffd685; letter-spacing: 0.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }'
 
 
 
-      + '.cfm-close-btn { font-family: "Cinzel", Georgia, serif; font-size: 11.5px; font-weight: 700; color: #ffd685; background: linear-gradient(180deg, #2c1f13 0%, #18110a 100%); border: 1.5px solid rgba(196, 149, 58, 0.7); border-radius: 6px; padding: 5px 9px; cursor: pointer; touch-action: manipulation; letter-spacing: 0.5px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 214, 133, 0.15); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; transition: all 0.15s ease; }'
+      + '.cfm-close-btn { font-family: "Cinzel", Georgia, serif; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); font-weight: 700; color: #ffd685; background: linear-gradient(180deg, #2c1f13 0%, #18110a 100%); border: 1.5px solid rgba(196, 149, 58, 0.7); border-radius: 6px; padding: 5px 10px; cursor: pointer; touch-action: manipulation; letter-spacing: 0.5px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 214, 133, 0.15); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; transition: all 0.15s ease; }'
 
 
 
@@ -163438,7 +163438,7 @@
 
 
 
-      + '.cfm-prompt-hint { color: #9b8e7c; font-family: "Cinzel", serif; font-size: 12px; font-style: italic; font-weight: 500; letter-spacing: 0.5px; }'
+      + '.cfm-prompt-hint { color: #9b8e7c; font-family: "Cinzel", serif; font-size: 13px; font-style: italic; font-weight: 500; letter-spacing: 0.5px; }'
 
 
 
@@ -163486,7 +163486,7 @@
 
 
 
-      + '.cfm-pin-badge { font-family: "Cinzel", serif; background: rgba(14, 10, 8, 0.94); border: 1px solid rgba(196, 149, 58, 0.5); color: #f5eedf; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-top: 4px; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); letter-spacing: 0.3px; }'
+      + '.cfm-pin-badge { font-family: "Cinzel", serif; background: rgba(14, 10, 8, 0.94); border: 1px solid rgba(196, 149, 58, 0.5); color: #f5eedf; font-size: 11.5px; font-weight: 700; padding: 2px 7px; border-radius: 4px; margin-top: 4px; white-space: nowrap; max-width: 160px; overflow: hidden; text-overflow: ellipsis; pointer-events: none; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); letter-spacing: 0.3px; }'
 
 
 
@@ -163502,11 +163502,11 @@
 
 
 
-      + '.cfm-drawer-name { font-family: "Cinzel", serif; font-size: 13.5px; font-weight: 700; color: #ffd685; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }'
+      + '.cfm-drawer-name { font-family: "Cinzel", serif; font-size: 14px; font-weight: 700; color: #ffd685; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 6px; }'
 
 
 
-      + '.cfm-drawer-action-btn { background: linear-gradient(180deg, #443118 0%, #2a1d0e 100%); border: 1.5px solid #c4953a; color: #ffd685; font-family: "Cinzel", serif; font-size: 12.5px; font-weight: 700; padding: 8px 15px; border-radius: 6px; cursor: pointer; white-space: nowrap; touch-action: manipulation; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }'
+      + '.cfm-drawer-action-btn { background: linear-gradient(180deg, #443118 0%, #2a1d0e 100%); border: 1.5px solid #c4953a; color: #ffd685; font-family: "Cinzel", serif; font-size: 13px; font-weight: 700; padding: 8px 15px; border-radius: 6px; cursor: pointer; white-space: nowrap; touch-action: manipulation; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5); }'
 
 
 
@@ -163640,7 +163640,7 @@
 
       kicker = document.createElement('div');
 
-      kicker.style.cssText = 'font-family:"Cinzel", Georgia, serif; font-size:11px; letter-spacing:2px; color:#ffd685; font-weight:700; text-transform:uppercase; margin-bottom:4px; text-shadow:0 1px 3px rgba(0,0,0,0.8); flex-shrink:0;';
+      kicker.style.cssText = 'font-family:"Cinzel", Georgia, serif; font-size:12px; letter-spacing:2px; color:#ffd685; font-weight:700; text-transform:uppercase; margin-bottom:4px; text-shadow:0 1px 3px rgba(0,0,0,0.8); flex-shrink:0;';
 
       kicker.textContent = opts.kicker.toUpperCase();
 
@@ -163652,7 +163652,7 @@
 
     var title = document.createElement('h3');
 
-    title.style.cssText = 'font-family:"Cinzel", Georgia, serif; font-size:15px; font-weight:700; color:#ffd685; margin:0 0 8px 0; letter-spacing:0.08em; text-transform:uppercase; text-shadow:0 2px 6px rgba(0,0,0,0.9), 0 0 12px rgba(212,163,75,0.25); flex-shrink:0; line-height:1.35;';
+    title.style.cssText = 'font-family:"Cinzel", Georgia, serif; font-size:16px; font-weight:700; color:#ffd685; margin:0 0 8px 0; letter-spacing:0.08em; text-transform:uppercase; text-shadow:0 2px 6px rgba(0,0,0,0.9), 0 0 12px rgba(212,163,75,0.25); flex-shrink:0; line-height:1.35;';
 
     title.textContent = (opts.title || 'CONFIRMAR MARCHA').toUpperCase();
 
@@ -163672,7 +163672,7 @@
 
         var chip = document.createElement('div');
 
-        chip.style.cssText = 'background:rgba(28,21,14,0.9); border:1px solid rgba(196,149,58,0.45); border-radius:6px; padding:4px 9px; font-size:11.5px; color:#e2d6c2; box-shadow:0 2px 6px rgba(0,0,0,0.5);';
+        chip.style.cssText = 'background:rgba(28,21,14,0.9); border:1px solid rgba(196,149,58,0.45); border-radius:6px; padding:4px 9px; font-size:12px; color:#e2d6c2; box-shadow:0 2px 6px rgba(0,0,0,0.5);';
 
         chip.innerHTML = (c.label ? '<span style="color:#c4953a; font-family:\'Cinzel\',serif; font-weight:700; letter-spacing:0.03em;">' + c.label + ':</span> ' : '')
 
@@ -163690,7 +163690,7 @@
 
     var desc = document.createElement('div');
 
-    desc.style.cssText = 'color:#d8cdb8; font-size:13px; line-height:1.55; margin-bottom:12px; padding:10px 14px; background:rgba(12,9,6,0.7); border-left:2.5px solid #d4a34b; border-radius:0 6px 6px 0; text-align:left; box-shadow:inset 0 0 10px rgba(0,0,0,0.5); overflow-y:auto; flex:1 1 auto; min-height:0; -webkit-overflow-scrolling:touch;';
+    desc.style.cssText = 'color:#d8cdb8; font-size:13.5px; line-height:1.58; margin-bottom:12px; padding:10px 14px; background:rgba(12,9,6,0.7); border-left:2.5px solid #d4a34b; border-radius:0 6px 6px 0; text-align:left; box-shadow:inset 0 0 10px rgba(0,0,0,0.5); overflow-y:auto; flex:1 1 auto; min-height:0; -webkit-overflow-scrolling:touch;';
 
     desc.innerHTML = opts.desc || '';
 
@@ -163708,7 +163708,7 @@
 
     cancelBtn.type = 'button';
 
-    cancelBtn.style.cssText = 'flex:1; padding:11px 12px; background:rgba(38,29,20,0.85); border:1px solid rgba(196,149,58,0.4); border-radius:8px; color:#c8b89a; font-family:"Cinzel", Georgia, serif; font-size:12.5px; font-weight:700; cursor:pointer; letter-spacing:0.08em; text-transform:uppercase; transition:all 0.15s ease; touch-action:manipulation;';
+    cancelBtn.style.cssText = 'flex:1; padding:11px 12px; background:rgba(38,29,20,0.85); border:1px solid rgba(196,149,58,0.4); border-radius:8px; color:#c8b89a; font-family:"Cinzel", Georgia, serif; font-size:13px; font-weight:700; cursor:pointer; letter-spacing:0.08em; text-transform:uppercase; transition:all 0.15s ease; touch-action:manipulation;';
 
     cancelBtn.textContent = opts.cancelLabel || 'Voltar';
 
@@ -163718,7 +163718,7 @@
 
     confirmBtn.type = 'button';
 
-    confirmBtn.style.cssText = 'flex:1.2; padding:11px 12px; background:linear-gradient(180deg, #c4953a 0%, #8b6420 100%); border:1.5px solid #ffd685; border-radius:8px; color:#1a1208; font-family:"Cinzel", Georgia, serif; font-size:12.5px; font-weight:700; cursor:pointer; letter-spacing:0.08em; text-transform:uppercase; box-shadow:0 4px 14px rgba(196,149,58,0.45), inset 0 1px 0 rgba(255,240,190,0.4); text-shadow:0 1px 1px rgba(255,235,180,0.4); transition:all 0.15s ease; touch-action:manipulation;';
+    confirmBtn.style.cssText = 'flex:1.2; padding:11px 12px; background:linear-gradient(180deg, #c4953a 0%, #8b6420 100%); border:1.5px solid #ffd685; border-radius:8px; color:#1a1208; font-family:"Cinzel", Georgia, serif; font-size:13px; font-weight:700; cursor:pointer; letter-spacing:0.08em; text-transform:uppercase; box-shadow:0 4px 14px rgba(196,149,58,0.45), inset 0 1px 0 rgba(255,240,190,0.4); text-shadow:0 1px 1px rgba(255,235,180,0.4); transition:all 0.15s ease; touch-action:manipulation;';
 
     confirmBtn.textContent = opts.confirmLabel || 'Partir ▸';
 
@@ -163856,7 +163856,7 @@
 
     if (node.desc) {
 
-      descHtml += '<div style="margin-bottom:8px; color:#e0d4bc; font-size:12px; font-style:italic; border-bottom:1px solid rgba(196,149,58,0.25); padding-bottom:6px;">' + node.desc + '</div>';
+      descHtml += '<div style="margin-bottom:8px; color:#e0d4bc; font-size:13.5px; line-height:1.55; font-style:italic; border-bottom:1px solid rgba(196,149,58,0.25); padding-bottom:6px;">' + node.desc + '</div>';
 
     }
 
@@ -163872,9 +163872,9 @@
 
       : 'Sua comitiva avançará pela estrada rumo ao novo marco da região.';
 
-    descHtml += '<div style="font-size:13px; line-height:1.55; color:#d8cdb8;">Deseja iniciar a marcha rumo a <b style="color:#ffd685;">' + destName + '</b>?<br>'
+    descHtml += '<div style="font-size:13.5px; line-height:1.58; color:#d8cdb8;">Deseja iniciar a marcha rumo a <b style="color:#ffd685;">' + destName + '</b>?<br>'
 
-      + '<span style="font-size:11.5px; color:#a09484; display:block; margin-top:5px;">'
+      + '<span style="font-size:13px; line-height:1.5; color:#a09484; display:block; margin-top:5px;">'
 
       + journeySubtext
 
@@ -165187,7 +165187,7 @@
 
 
 
-        + 'style="width:100%;margin-top:6px;background:linear-gradient(180deg,#2c1a16,#1a100d);border:1px solid rgba(196,100,80,0.55);color:#fca5a5;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 10px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">'
+        + 'style="width:100%;margin-top:6px;background:linear-gradient(180deg,#2c1a16,#1a100d);border:1px solid rgba(196,100,80,0.55);color:#fca5a5;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 12px;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:space-between;">'
 
 
 
@@ -165195,7 +165195,7 @@
 
 
 
-        + '<span style="font-size:11px;background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:3px;color:#ffd685;">' + (isAaa ? '5 Câmaras' : 'Explorar') + '</span>'
+        + '<span style="font-size:11.5px;background:rgba(0,0,0,0.45);padding:2px 6px;border-radius:3px;color:#ffd685;">' + (isAaa ? '5 Câmaras' : 'Explorar') + '</span>'
 
 
 
@@ -165215,7 +165215,7 @@
 
 
 
-      + '<div style="font-family:Cinzel,serif;font-size:11.5px;font-weight:700;color:#ffd685;letter-spacing:0.8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">'
+      + '<div style="font-family:Cinzel,serif;font-size:12.5px;font-weight:700;color:#ffd685;letter-spacing:0.8px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">'
 
 
 
@@ -165223,7 +165223,7 @@
 
 
 
-      + '  <span style="font-size:11px;color:#d2be90;font-weight:600;">Posição Atual</span>'
+      + '  <span style="font-size:11.5px;color:#d2be90;font-weight:600;">Posição Atual</span>'
 
 
 
@@ -165235,19 +165235,19 @@
 
 
 
-      + '  <button type="button" class="clp-node-act-btn" data-clp="explore-poi" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 6px;border-radius:4px;cursor:pointer;">Explorar</button>'
+      + '  <button type="button" class="clp-node-act-btn" data-clp="explore-poi" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Explorar</button>'
 
 
 
-      + '  <button type="button" class="clp-node-act-btn" data-clp="open-camp" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 6px;border-radius:4px;cursor:pointer;">Acampar</button>'
+      + '  <button type="button" class="clp-node-act-btn" data-clp="open-camp" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Acampar</button>'
 
 
 
-      + '  <button type="button" class="clp-node-act-btn" data-clp="forage-here" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 6px;border-radius:4px;cursor:pointer;">Forragear</button>'
+      + '  <button type="button" class="clp-node-act-btn" data-clp="forage-here" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Forragear</button>'
 
 
 
-      + '  <button type="button" class="clp-node-act-btn" data-clp="open-party" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:8px 6px;border-radius:4px;cursor:pointer;">Comitiva</button>'
+      + '  <button type="button" class="clp-node-act-btn" data-clp="open-party" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.45);color:#ffd685;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Comitiva</button>'
 
 
 
@@ -168417,9 +168417,9 @@
       + '  padding: 10px 14px;'
       + '  position: relative;'
       + '  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), inset 0 0 12px rgba(196, 149, 58, 0.08);'
-      + '  font-size: 0.82rem;'
+      + '  font-size: max(13.5px, calc(14px * var(--v-font-scale, 1)));'
       + '  color: #e8d8b8;'
-      + '  line-height: 1.35;'
+      + '  line-height: 1.55;'
       + '}'
       + '.tibor-speech-bubble::before {'
       + '  content: "";'
@@ -168445,7 +168445,7 @@
       + '}'
       + '.bubble-speaker {'
       + '  font-family: \'Cinzel\', serif;'
-      + '  font-size: 0.72rem;'
+      + '  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));'
       + '  font-weight: 700;'
       + '  color: #ffd685;'
       + '  letter-spacing: 0.5px;'
@@ -168458,7 +168458,7 @@
       + '  background: transparent;'
       + '  border: none;'
       + '  color: #a0907a;'
-      + '  font-size: 0.95rem;'
+      + '  font-size: 15px;'
       + '  cursor: pointer;'
       + '  padding: 0 4px;'
       + '  line-height: 1;'
@@ -168473,12 +168473,12 @@
       + '}'
       + '.bubble-btn {'
       + '  flex: 1;'
-      + '  padding: 6px 12px;'
+      + '  padding: 7px 12px;'
       + '  background: linear-gradient(180deg, #c4953a, #91681f);'
       + '  border: 1px solid #ffd685;'
       + '  border-radius: 5px;'
       + '  font-family: \'Cinzel\', serif;'
-      + '  font-size: 0.75rem;'
+      + '  font-size: max(12.5px, calc(12.5px * var(--v-font-scale, 1)));'
       + '  font-weight: 700;'
       + '  color: #14100c;'
       + '  cursor: pointer;'

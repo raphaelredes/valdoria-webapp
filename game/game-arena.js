@@ -335,7 +335,7 @@ function _renderArenaMain(el, d) {
 
     /* Saldo (A8 — rodapé com Valdoritas; padrão dos demais venues) */
     var saldo = _div('arena-saldo');
-    saldo.style.cssText = 'text-align:center;font-size:calc(12px * var(--v-font-scale,1));color:var(--v-text-dim,#a09484);padding:4px 0;display:flex;align-items:center;justify-content:center;gap:4px;';
+    saldo.style.cssText = 'text-align:center;font-size:max(12px, calc(12px * var(--v-font-scale,1)));color:var(--v-text-dim,#a09484);padding:4px 0;display:flex;align-items:center;justify-content:center;gap:4px;';
     saldo.appendChild(document.createTextNode('Bolsa: ' + (d.player_gold || 0)));
     var saldoCoin = document.createElement('span');
     saldoCoin.className = 'vi vi-coin sm';
