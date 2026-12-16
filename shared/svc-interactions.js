@@ -641,7 +641,7 @@
      cidade-only). Fallback ao legacy mantido pra compat com mockups antigos. */
   function _renderViaCanonical(dialogue, extraOpts) {
     var opts = Object.assign({
-      autoOpenChoices: true,
+      autoOpenChoices: false,
       onChoice: function(rc) {
         if (rc && typeof rc.cb === 'function') { rc.cb(); return; }
         if (rc && rc.cb && rc.cb !== 'close' && typeof window._dispatchSvcChoice === 'function') {
@@ -650,7 +650,7 @@
         try { window.vEncounter.close(); } catch(_) {}
       }
     }, extraOpts || {});
-    if (opts.autoOpenChoices == null) opts.autoOpenChoices = true;
+    opts.autoOpenChoices = Boolean(opts.autoOpenChoices === true);
     if (window.vEncounter && typeof window.vEncounter.render === 'function') {
       window.vEncounter.render(dialogue, opts);
       return true;
@@ -1112,7 +1112,7 @@
       if (ch.continueDialogue && dialogues && dialogues[ch.continueDialogue]) {
         // task #68 fix: prefer canonical engine
         if (window.vEncounter && typeof window.vEncounter.render === 'function') {
-          window.vEncounter.render(dialogues[ch.continueDialogue], { dialogues: dialogues, autoOpenChoices: true });
+          window.vEncounter.render(dialogues[ch.continueDialogue], { dialogues: dialogues, autoOpenChoices: false });
         } else if (typeof window._renderEncounterPopup === 'function') {
           window._renderEncounterPopup(dialogues[ch.continueDialogue]);
         }
@@ -1133,7 +1133,7 @@
             { id: 'return_venue_root', label: '↩ "Mudar de assunto."', cb: 'return_venue_root' },
             { id: 'leave', label: 'Encerrar conversa', cb: 'close' }
           ]
-        }, { dialogues: dialogues, autoOpenChoices: true });
+        }, { dialogues: dialogues, autoOpenChoices: false });
       } else {
         if (window.vEncounter && typeof window.vEncounter.close === 'function') {
           window.vEncounter.close();
@@ -1152,9 +1152,8 @@
     var nextDlgKey = (dialogues && dialogues[ch.id]) ? ch.id : (cb && dialogues && dialogues[cb]) ? cb : null;
     if (nextDlgKey) {
       if (window.vEncounter && typeof window.vEncounter.render === 'function') {
-        var isLoreSubnode = (nextDlgKey.indexOf('about_') === 0);
-        // Preserve opts.dialogues pra chain continuar funcionando e auto-abre submenu de serviço
-        window.vEncounter.render(dialogues[nextDlgKey], { dialogues: dialogues, autoOpenChoices: true });
+        // Abre fala/narracao do no antes do modal de escolhas
+        window.vEncounter.render(dialogues[nextDlgKey], { dialogues: dialogues, autoOpenChoices: false });
       } else if (typeof window._renderEncounterPopup === 'function') {
         window._renderEncounterPopup(dialogues[nextDlgKey]); // legacy fallback
       }

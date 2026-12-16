@@ -168053,7 +168053,7 @@
 
   function _cartOpenTiborShop(opts) {
 
-    var autoOpen = (opts && opts.autoOpenChoices !== false);
+    var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
     if (typeof haptic === 'function') haptic('light');
 
@@ -168253,7 +168253,7 @@
 
                 inline: true
 
-              }, { player: p, autoOpenChoices: true, onChoice: function(subCh) {
+              }, { player: p, autoOpenChoices: false, onChoice: function(subCh) {
 
                 if (subCh && subCh.id === 'back_tibor') _cartOpenTiborShop({ autoOpenChoices: true });
 
@@ -168329,7 +168329,7 @@
               compact: true
             }, {
               player: p,
-              autoOpenChoices: true,
+              autoOpenChoices: false,
               onChoice: function(subCh) {
                 if (subCh && subCh.id === 'buy_more') {
                   _cartOpenTiborShop(opts ? Object.assign({}, opts, { autoOpenChoices: true }) : { autoOpenChoices: true });

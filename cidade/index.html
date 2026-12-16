@@ -27103,7 +27103,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     // pra garantir que cidade ↔ exploracao tenham mapas IDÊNTICOS.
 
-    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261204_text_audit_v8"><\/script>');
+    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261216_dialogue_fix_v1"><\/script>');
 
   </script>
 
@@ -27359,7 +27359,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
             player: window.CITY_MOCK_PLAYER, closeable: false,
 
-            autoOpenChoices: true,
+            autoOpenChoices: false,
 
             onChoice: function(){
 
@@ -27445,7 +27445,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
             player: window.CITY_MOCK_PLAYER, closeable: true,
 
-            autoOpenChoices: true,
+            autoOpenChoices: false,
 
             onChoice: function(ch){
 
@@ -45452,7 +45452,7 @@ function _openLegendNpc(key){
 
       choices: [{ id: 'close', label: 'Outra hora' }]
 
-    }, { onChoice: function(){}, autoOpenChoices: true });
+    }, { onChoice: function(){}, autoOpenChoices: false });
 
   } catch(e){ console.warn('[CITY] openLegendNpc:', e); }
 
@@ -52974,7 +52974,7 @@ function _showTempleNpcDialogue(sid){
 
     window._SVC_CONFIG = window._SVC_CONFIG_TEMPLE;
 
-    window.vEncounter.render(dialogue, { dialogues: window.SERVICE_DIALOGUES_TEMPLE, autoOpenChoices: true });
+    window.vEncounter.render(dialogue, { dialogues: window.SERVICE_DIALOGUES_TEMPLE, autoOpenChoices: false });
 
     return;
 
@@ -57250,7 +57250,7 @@ function _marketShowTransient(p, npc, opts){
 
     window.vEncounter.render(dialogue, {
 
-      autoOpenChoices: !(opts && opts.autoOpenChoices === false),
+      autoOpenChoices: Boolean(opts && opts.autoOpenChoices === true),
 
       onChoice: function(ch, _dlg){
 
@@ -62592,7 +62592,7 @@ function _openBlackMarketEncounter(p, opts){
 
   p = p || window.CITY_MOCK_PLAYER;
 
-  var autoOpen = !(opts && opts.autoOpenChoices === false);
+  var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
   var storedUnlocked = false;
 
@@ -62730,7 +62730,7 @@ function _openBlackMarketEncounter(p, opts){
 
             player: p,
 
-            autoOpenChoices: true,
+            autoOpenChoices: false,
 
             onChoice: function(){
 
@@ -62810,7 +62810,7 @@ function _openBlackMarketEncounter(p, opts){
 
             player: p,
 
-            autoOpenChoices: true,
+            autoOpenChoices: false,
 
             onChoice: function(subCh){
 
@@ -62870,7 +62870,7 @@ function _openBlackMarketEncounter(p, opts){
 
             player: p,
 
-            autoOpenChoices: true,
+            autoOpenChoices: false,
 
             onChoice: function(subCh){
 
@@ -64432,7 +64432,7 @@ function _showQuestCompletionEncounter(questId, gold, xp, destInfo, onDone, item
 
       player: p,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       progress: { isCityWalk: false, title: '◈ ENTREGA DE MISSÃO', destination: (destInfo && (destInfo.placeName || destInfo.destKey)) || 'Valdoria' },
 
@@ -94609,7 +94609,7 @@ function _squareShowBountyOfficerDialogue(p, opts){
 
   p = p || window.CITY_MOCK_PLAYER || null;
 
-  var autoOpen = !(opts && opts.autoOpenChoices === false);
+  var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
   if (window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote()) {
 
@@ -94771,7 +94771,7 @@ function _squareShowBountyOfficerDialogue(p, opts){
 
             closeable: true,
 
-            autoOpenChoices: true,
+            autoOpenChoices: false,
 
             onChoice: function(ch2){
 
@@ -94885,7 +94885,7 @@ function _squareArtistClosed(p, res){
 
     player: window.CITY_MOCK_PLAYER, closeable: true,
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function(){ try { window.vEncounter.close(); } catch(_e){} }
 
@@ -94937,7 +94937,7 @@ function _squareArtistShow(p, data, idx, withScene){
 
     player: window.CITY_MOCK_PLAYER,
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function(ch){
 
@@ -95117,7 +95117,7 @@ function _squareArtistResult(p, data, perf, res){
 
     player: window.CITY_MOCK_PLAYER,
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function(ch){
 
@@ -98128,7 +98128,7 @@ function _squareShowExploreEvent(p){
 
       player: p, closeable: true,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onChoice: function(c){
 
@@ -98358,7 +98358,7 @@ function _squareShowObjectsPopup(p){
 
 function _squareShowGamblePopup(p, opts){
 
-  var autoOpen = !(opts && opts.autoOpenChoices === false);
+  var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
   // ÉPICO (PADRAO_ALDRIC + vEncounter): o SERVIDOR constrói a fala de Vharro + as
 
@@ -98750,7 +98750,7 @@ function _squareShowVendorPopup(p){
 
 function _squareRenderVendor(p, vendor, bought, opts){
 
-  var autoOpen = !(opts && opts.autoOpenChoices === false);
+  var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
   window._squareVendorVisited = true;
 
@@ -110834,7 +110834,7 @@ function _showMarketPeacefulArrival(item) {
 
         closeable: true,
 
-        autoOpenChoices: true,
+        autoOpenChoices: false,
 
         onChoice: function () {
 
@@ -118298,7 +118298,7 @@ function _openRecrutaDialogue(npcId, p, opts){
 
   p = p || window.CITY_MOCK_PLAYER || null;
 
-  var autoOpen = !(opts && opts.autoOpenChoices === false);
+  var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
   if (!(window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote())) {
 
@@ -119600,7 +119600,7 @@ function _guildShowParty(p){
 
             player: p, closeable: true,
 
-            autoOpenChoices: true,
+            autoOpenChoices: false,
 
             onChoice: function(ch){
 
@@ -128696,7 +128696,7 @@ function _commerceConfirm(o){
 
     player: window.CITY_MOCK_PLAYER || null, closeable: true,
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function(ch){
 
@@ -129926,7 +129926,7 @@ function _maybeElaraPoisonDelivery(){
 
                 choices: [{ id: 'ok', label: 'Tenho o veneno. Obrigado, Irmã.', cb: 'close' }] },
 
-              { closeable: true, autoOpenChoices: true, onChoice: function(){ try { window.vEncounter.close(); } catch(_c){} } }
+              { closeable: true, autoOpenChoices: false, onChoice: function(){ try { window.vEncounter.close(); } catch(_c){} } }
 
             );
 
@@ -134074,7 +134074,7 @@ function _startLyanaEncounter(p, forceDay){
 
       player: p,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onChoice: function(ch){
 
@@ -134224,7 +134224,7 @@ function _startLyanaEncounter(p, forceDay){
 
     window._SVC_CONFIG = window._SVC_CONFIG_INN || { faction: 'lyana', factionLabel: 'Lyana, Herbalista' };
 
-    window.vEncounter.render(RESCUE_ACK_DIALOGUE, { player: p, autoOpenChoices: true });
+    window.vEncounter.render(RESCUE_ACK_DIALOGUE, { player: p, autoOpenChoices: false });
 
     return;
 
@@ -134731,7 +134731,7 @@ function _startLyanaEncounter(p, forceDay){
 
   window._SVC_CONFIG = window._SVC_CONFIG_INN || { faction: 'lyana', factionLabel: 'Lyana, Herbalista' };
 
-  window.vEncounter.render(APPROACH_DIALOGUE, { dialogues: LYANA_SUB, player: p, autoOpenChoices: true });
+  window.vEncounter.render(APPROACH_DIALOGUE, { dialogues: LYANA_SUB, player: p, autoOpenChoices: false });
 
 }
 
@@ -147539,7 +147539,7 @@ function _showCompanionRelationshipTutorial(optAllyName, onDone) {
 
       closeable: true,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onChoice: function(ch) {
 
@@ -147949,7 +147949,7 @@ function _showAllyGiftDialogue(idx, opts) {
 
                 closeable: true,
 
-                autoOpenChoices: true,
+                autoOpenChoices: false,
 
                 isSubmenu: true,
 
@@ -148037,7 +148037,7 @@ function _showAllyGiftDialogue(idx, opts) {
 
                 closeable: true,
 
-                autoOpenChoices: true,
+                autoOpenChoices: false,
 
                 isSubmenu: true,
 
@@ -148127,7 +148127,7 @@ function _showAllyGiftDialogue(idx, opts) {
 
               closeable: true,
 
-              autoOpenChoices: true,
+              autoOpenChoices: false,
 
               isSubmenu: true,
 
@@ -155238,7 +155238,7 @@ window._cartCloseRegionLoreModal = _cartCloseRegionLoreModal;
 
 function _cartOpenTiborShop(opts) {
 
-  var autoOpen = !(opts && opts.autoOpenChoices === false);
+  var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
   if (typeof haptic === 'function') haptic('light');
 
@@ -155765,7 +155765,7 @@ function _handleTiborPurchase(cost, qty) {
 
         player: p,
 
-        autoOpenChoices: true,
+        autoOpenChoices: false,
 
         onChoice: function(ch) {
 
@@ -155901,7 +155901,7 @@ function _handleTiborPurchase(cost, qty) {
 
       player: p,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onChoice: function(ch) {
 
@@ -155993,7 +155993,7 @@ function _showTiborStarvationAdvice() {
 
       player: p,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onChoice: function(ch) {
 
@@ -156101,7 +156101,7 @@ function _showTiborTechnicalRules() {
 
       player: p,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onChoice: function(ch) {
 
@@ -158691,7 +158691,7 @@ if (typeof window._openDirectionalRoadCrossroads !== 'function') {
 
                   player: window.CITY_MOCK_PLAYER || {},
 
-                  autoOpenChoices: true,
+                  autoOpenChoices: false,
 
                   onChoice: function(ch) {
 
@@ -158725,7 +158725,7 @@ if (typeof window._openDirectionalRoadCrossroads !== 'function') {
 
                     }, {
 
-                      autoOpenChoices: true,
+                      autoOpenChoices: false,
 
                       onChoice: function() {
 
@@ -160721,7 +160721,7 @@ function _openMarthaDialogue(p, encounterKey, opts){
 
   }
 
-  enc.autoOpenChoices = !(opts && opts.autoOpenChoices === false);
+  enc.autoOpenChoices = Boolean(opts && opts.autoOpenChoices === true);
 
   if (typeof _renderEncounterPopup === 'function') {
 
@@ -160807,7 +160807,7 @@ function _enterMarthaCellar(p){
 
         { npc: data.npc, script: data.script, choices: data.choices },
 
-        { player: p, closeable: true, autoOpenChoices: true, onChoice: function(ch){ _resolveCellarChoice(p, ch && ch.id); } }
+        { player: p, closeable: true, autoOpenChoices: false, onChoice: function(ch){ _resolveCellarChoice(p, ch && ch.id); } }
 
       );
 
@@ -160907,7 +160907,7 @@ function _handleCellarResult(p, data){
 
       { npc: npc, script: script, choices: [{ id: 'go', label: 'Resolver no aço' }] },
 
-      { player: p, autoOpenChoices: true, onChoice: function(){ _goToCombatFromCity(data.combat_url); } }
+      { player: p, autoOpenChoices: false, onChoice: function(){ _goToCombatFromCity(data.combat_url); } }
 
     );
 
@@ -160923,7 +160923,7 @@ function _handleCellarResult(p, data){
 
     { npc: npc, script: script, choices: [{ id: 'done', label: doneLabel }] },
 
-    { player: p, autoOpenChoices: true, onChoice: function(){ try { window.vEncounter.close(); } catch(_){} if (typeof refreshHud === 'function') refreshHud(); } }
+    { player: p, autoOpenChoices: false, onChoice: function(){ try { window.vEncounter.close(); } catch(_){} if (typeof refreshHud === 'function') refreshHud(); } }
 
   );
 
@@ -161001,7 +161001,7 @@ function _enterSewer(p){
 
         },
 
-        { player: p, closeable: true, autoOpenChoices: true, onChoice: function(ch){ _resolveSewerChoice(p, ch && ch.id); } }
+        { player: p, closeable: true, autoOpenChoices: false, onChoice: function(ch){ _resolveSewerChoice(p, ch && ch.id); } }
 
       );
 
@@ -161085,7 +161085,7 @@ function _handleSewerResult(p, data){
 
       player: p,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onChoice: function(){
 
@@ -161195,7 +161195,7 @@ if (typeof ACTION_HANDLERS !== 'undefined') {
 
           player: pl,
 
-          autoOpenChoices: true,
+          autoOpenChoices: false,
 
           onChoice: function(){
 
@@ -161299,7 +161299,7 @@ function _enterQuestCombat(questId, p){
 
         { npc: data.npc || null, script: data.script, choices: data.choices },
 
-        { player: p, closeable: true, autoOpenChoices: true, onChoice: function(ch){ _resolveQuestCombatChoice(questId, p, ch && ch.id); } }
+        { player: p, closeable: true, autoOpenChoices: false, onChoice: function(ch){ _resolveQuestCombatChoice(questId, p, ch && ch.id); } }
 
       );
 
@@ -161361,7 +161361,7 @@ function _handleQuestCombatResult(p, data){
 
     { npc: data.npc || null, script: script, choices: [{ id: 'done', label: '↩ Voltar' }] },
 
-    { player: p, autoOpenChoices: true, onChoice: function(){ try { window.vEncounter.close(); } catch(_){} if (typeof refreshHud === 'function') refreshHud(); } }
+    { player: p, autoOpenChoices: false, onChoice: function(){ try { window.vEncounter.close(); } catch(_){} if (typeof refreshHud === 'function') refreshHud(); } }
 
   );
 
@@ -161445,7 +161445,7 @@ function _enterQuestTurnin(questId, p){
 
           { npc: data.npc || null, script: data.script, choices: data.choices },
 
-          { player: p, closeable: true, autoOpenChoices: true, onChoice: function(ch){ _resolveQuestTurninChoice(questId, p, ch && ch.id); } }
+          { player: p, closeable: true, autoOpenChoices: false, onChoice: function(ch){ _resolveQuestTurninChoice(questId, p, ch && ch.id); } }
 
         );
 
@@ -161521,7 +161521,7 @@ function _handleQuestTurninResult(p, data){
 
       { npc: data.npc || null, script: ls, choices: [{ id: 'done', label: '↩ Voltar' }] },
 
-      { player: p, autoOpenChoices: true, onChoice: function(){ try { window.vEncounter.close(); } catch(_){} if (typeof refreshHud === 'function') refreshHud(); } }
+      { player: p, autoOpenChoices: false, onChoice: function(){ try { window.vEncounter.close(); } catch(_){} if (typeof refreshHud === 'function') refreshHud(); } }
 
     );
 
@@ -161553,7 +161553,7 @@ function _handleQuestTurninResult(p, data){
 
     { npc: data.npc || null, script: done, choices: [{ id: 'done', label: '↩ Voltar' }] },
 
-    { player: p, autoOpenChoices: true, onChoice: function(){
+    { player: p, autoOpenChoices: false, onChoice: function(){
 
         try { window.vEncounter.close(); } catch(_){}
 
@@ -161715,7 +161715,7 @@ function _arrivalRenderNode(node){
 
     { player: window.CITY_MOCK_PLAYER, closeable: false,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       handlerType: 'arrival', encId: (_arrivalState && _arrivalState.encId), action: (_arrivalState && _arrivalState.action),
 
@@ -162719,7 +162719,7 @@ function _showCityWalkArrival(dest, narrativeText, proceedFn) {
 
       player: p,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       progress: { isCityWalk: true, title: '◈ A CAMINHO: ' + dest.name.toUpperCase(), destination: dest.name, district: dest.district },
 
@@ -162883,7 +162883,7 @@ function _startCityWalk(targetKey, proceedFn, opts) {
 
       player: p,
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       progress: { isCityWalk: true, title: '◈ A CAMINHO: ' + dest.name.toUpperCase(), destination: dest.name, district: dest.district },
 
@@ -164333,7 +164333,7 @@ function _renderCompanionSpontaneousBanterScene(banter, proceedAfterFn) {
 
     player: p,
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function(selected) {
 
@@ -164527,7 +164527,7 @@ function _handleBanterResolved(result, targetNpc, proceedAfterFn) {
 
     player: (typeof CITY_MOCK_PLAYER !== 'undefined') ? CITY_MOCK_PLAYER : (window.CITY_MOCK_PLAYER || {}),
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function(ch) {
 
@@ -165293,7 +165293,7 @@ function _openCityDialogue(venue, node, p, opts){
 
   p = p || window.CITY_MOCK_PLAYER || null;
 
-  var autoOpen = !(opts && opts.autoOpenChoices === false);
+  var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
   if (!(window.vCityServer && window.vCityServer.isRemote && window.vCityServer.isRemote())) {
 
@@ -165302,6 +165302,10 @@ function _openCityDialogue(venue, node, p, opts){
     return;
 
   }
+
+  var _dlgSeq = (window._cityDlgSeq = (window._cityDlgSeq || 0) + 1);
+
+  var _pendingClosedByUser = false;
 
   
 
@@ -165325,13 +165329,15 @@ function _openCityDialogue(venue, node, p, opts){
 
       choices: []
 
-    }, { player: p, closeable: true, pendingRemote: true, venue: venue, node: node, handlerType: 'city_dialogue', customState: { ctx: initCtx } });
+    }, { player: p, closeable: true, pendingRemote: true, _pendingOnCloseOnly: true, venue: venue, node: node, handlerType: 'city_dialogue', customState: { ctx: initCtx }, onClose: function(){ _pendingClosedByUser = true; } });
 
   }
 
 
 
   window.vCityServer.cityAction('dialogue.get', { venue: venue, node: node }).then(function(data){
+
+    if (_dlgSeq !== window._cityDlgSeq || _pendingClosedByUser) return;
 
     if (!data || !data.ok) {
 
@@ -165448,6 +165454,8 @@ function _openCityDialogue(venue, node, p, opts){
     }
 
   }).catch(function(e){
+
+    if (_dlgSeq !== window._cityDlgSeq || _pendingClosedByUser) return;
 
     console.error('[CITY-DIALOGUE] get failed', e);
 
@@ -166279,7 +166287,7 @@ function _renderCityDialogue(venue, data, p, ctx){
 
     { player: p, closeable: true,
 
-      autoOpenChoices: !(ctx && ctx.autoOpenChoices === false),
+      autoOpenChoices: Boolean(ctx && ctx.autoOpenChoices === true),
 
       venue: venue, node: node, handlerType: 'city_dialogue', customState: { ctx: ctx },
 
@@ -167218,7 +167226,7 @@ function _handleCityDialogueResult(venue, data, p, npc, ctx, choiceId, fromNode)
 
           { npc: data.npc || npc || { name: 'Aventureiro' }, script: data.result_script, choices: _recChoices },
 
-          { player: p, autoOpenChoices: true, onChoice: function(ch){
+          { player: p, autoOpenChoices: false, onChoice: function(ch){
 
               if (ch && ch.node) {
 
@@ -167678,7 +167686,7 @@ function _marketWelcomeThenShop(showMarket){
 
       { npc: data.npc, script: data.script, choices: data.choices },
 
-      { player: p, closeable: false, autoOpenChoices: true, onChoice: function(ch){
+      { player: p, closeable: false, autoOpenChoices: false, onChoice: function(ch){
 
           window.vCityServer.cityAction('dialogue.choice', { venue: 'market', node: 'welcome', choice_id: (ch && ch.id) || 'accept' }).then(function(res){
 
@@ -167690,7 +167698,7 @@ function _marketWelcomeThenShop(showMarket){
 
                 { npc: res.npc || data.npc, script: res.result_script, choices: [{ id: 'done', label: 'Entrar no Mercado' }] },
 
-                { player: p, autoOpenChoices: true, onChoice: function(){ try { window.vEncounter.close(); } catch(_){} _go(); } }
+                { player: p, autoOpenChoices: false, onChoice: function(){ try { window.vEncounter.close(); } catch(_){} _go(); } }
 
               );
 

@@ -446,7 +446,7 @@ function _bnkBuildNpcRow(data) {
     }
     if (typeof window.vEncounter === 'object' && window.vEncounter.render) {
       window._SVC_CONFIG = window._SVC_CONFIG_BANK;
-      window.vEncounter.render(ALDWIN_DIALOGUE, { dialogues: SERVICE_DIALOGUES_BANK, autoOpenChoices: true });
+      window.vEncounter.render(ALDWIN_DIALOGUE, { dialogues: SERVICE_DIALOGUES_BANK, autoOpenChoices: false });
     }
   });
 
@@ -549,7 +549,7 @@ function _bnkBuildServices(services) {
         var dialogue = SERVICE_DIALOGUES_BANK[dialogueKey];
         if (dialogue && typeof window.vEncounter === 'object' && window.vEncounter.render) {
           window._SVC_CONFIG = window._SVC_CONFIG_BANK;
-          window.vEncounter.render(dialogue, { dialogues: SERVICE_DIALOGUES_BANK, autoOpenChoices: true });
+          window.vEncounter.render(dialogue, { dialogues: SERVICE_DIALOGUES_BANK, autoOpenChoices: false });
         } else if (typeof vCity.act === 'function') {
           console.warn('[BANK] no dialogue mapped for cb=' + svc.cb + ', fallback vCity.act');
           vCity.act(svc.cb);

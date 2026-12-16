@@ -264,7 +264,7 @@ function _renderArenaMain(el, d) {
             window._openCityDialogue('arena', 'vorhan');
         } else if (typeof window.vEncounter === 'object' && window.vEncounter.render) {
             window._SVC_CONFIG = window._SVC_CONFIG_ARENA;
-            window.vEncounter.render(VORHAN_DIALOGUE, { autoOpenChoices: true });
+            window.vEncounter.render(VORHAN_DIALOGUE, { autoOpenChoices: false });
         }
     });
     frag.appendChild(npcRow);

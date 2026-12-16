@@ -202,7 +202,7 @@ function renderGuildHub(container, data) {
       window._openCityDialogue('guild', 'tavira');
     } else if (typeof window.vEncounter === 'object' && window.vEncounter.render) {
       window._SVC_CONFIG = window._SVC_CONFIG_GUILD;
-      window.vEncounter.render(TAVIRA_DIALOGUE, { autoOpenChoices: true });
+      window.vEncounter.render(TAVIRA_DIALOGUE, { autoOpenChoices: false });
     }
   });
   body.appendChild(npcRow);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T14:42:31Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T16:45:34Z - do not edit directly, edit source -->
 
 
 
@@ -13106,7 +13106,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
      Mesmo padrao da cidade (index.html ~8324). -->
 
-<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261204_text_audit_v28"><\/script>');</script>
+<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261216_dialogue_fix_v1"><\/script>');</script>
 
 <!-- Canonical title screen + loading libs (USER REQUEST 2026-05-05) -->
 
@@ -85278,7 +85278,7 @@ function _explShowEventVEnc(ev) {
 
       handlerType: 'expl_event',
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       customState: { ev: ev },
 
@@ -85944,7 +85944,7 @@ function _explShowOutcomeVEnc(ev, oc) {
 
       handlerType: 'expl_event_outcome',
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       customState: { ev: ev, oc: oc },
 
@@ -86294,7 +86294,7 @@ function _explShowTileVEnc(rt) {
 
     customState: { rt: rt },
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function (ch) { _explTileVEncResolve(rt, ch); }
 
@@ -86470,7 +86470,7 @@ function _explShowTileOutcomeVEnc(rt, choice, outcome, rollResult) {
 
       handlerType: 'expl_tile_outcome',
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       customState: { rt: rt, choice: choice, outcome: outcome, rollResult: rollResult, chain: chain },
 
@@ -92755,7 +92755,7 @@ function _renderWildernessCompanionBanterScene(banter, proceedAfterFn) {
 
     player: p,
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function(selected) {
 
@@ -92920,7 +92920,7 @@ function _handleWildBanterResolved(result, targetNpc, proceedAfterFn) {
 
     player: (window.S && window.S.player) ? window.S.player : {},
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     onChoice: function(ch) {
 
@@ -98526,7 +98526,7 @@ function _runLocalPerimeterSweep(originInfo, biomeObj) {
           inline: true
         }, {
           player: S.player,
-          autoOpenChoices: true,
+          autoOpenChoices: false,
           onChoice: function () {
             if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close();
             window._openDirectionalRoadCrossroads(originInfo.nodeId);
@@ -114393,7 +114393,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
     }, {
 
-      autoOpenChoices: true,
+      autoOpenChoices: false,
 
       onClose: function() { window._isAtCampfire = false; }
 

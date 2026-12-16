@@ -4411,7 +4411,12 @@
 
   function render(dialogue, opts) {
     opts = opts || {};
-    if (!opts.autoOpenChoices && !(dialogue && dialogue.autoOpenChoices) && !opts.isSubmenu && !opts.isReturn && !(dialogue && (dialogue.isSubmenu || dialogue.isReturn))) {
+    var _renderIsExplicitNo = Boolean((opts && opts.autoOpenChoices === false) || (dialogue && dialogue.autoOpenChoices === false));
+    var _renderWantsNav = !_renderIsExplicitNo && Boolean(
+      (opts && (opts.autoOpenChoices === true || opts.isSubmenu === true || opts.isReturn === true)) ||
+      (dialogue && (dialogue.autoOpenChoices === true || dialogue.isSubmenu === true || dialogue.isReturn === true))
+    );
+    if (!_renderWantsNav) {
       closeChoices(true);
     }
     var ov = _ensureOverlay();
@@ -5112,8 +5117,8 @@
               var _spk = String(line.speaker || '');
               if (isLinePlayer || _spk === '{player_name}' || _spk === '{player}' || _spk === 'Aventureiro') {
                 _spk = (pData && pData.name) || 'Você';
-              } else if (/^[a-z0-9_]+$/.test(_spk) || _spk === d.id || _spk === (d.npc && d.npc.id)) {
-                _spk = (d.npc && d.npc.name) || 'Interlocutor';
+              } else if (/^[a-z0-9_]+$/.test(_spk) || (dialogue && (_spk === dialogue.id || _spk === (dialogue.npc && dialogue.npc.id)))) {
+                _spk = (dialogue && dialogue.npc && dialogue.npc.name) || 'Interlocutor';
               }
               rDiv.setAttribute('data-speaker', _spk);
             }
@@ -5274,7 +5279,7 @@
         textLines.every(function(l) { return _isTextSeen(l.text); })
       );
 
-      if (isPageRepeated || (_isNavContext && state.isLastPage) || (opts && opts.autoOpenChoices) || (dialogue && dialogue.autoOpenChoices)) {
+      if (isPageRepeated || (_isNavContext && state.isLastPage)) {
         _instantReveal();
       } else {
         typeNextSentence();
@@ -5445,11 +5450,11 @@
     );
     var _isNavContext = Boolean(
       !_isExplicitNoAutoOpen && (
-      (opts && (opts.autoOpenChoices === true || opts.isSubmenu || opts.isReturn || opts.isOutcome)) ||
-      (dialogue && (dialogue.autoOpenChoices === true || dialogue.isSubmenu || dialogue.isReturn || dialogue.isOutcome))
+        (opts && (opts.autoOpenChoices === true || opts.isSubmenu === true || opts.isReturn === true)) ||
+        (dialogue && (dialogue.autoOpenChoices === true || dialogue.isSubmenu === true || dialogue.isReturn === true))
       )
     );
-    var _autoOpenPending = !(opts && opts.autoOpenChoices === false) && !(dialogue && dialogue.autoOpenChoices === false);
+    var _autoOpenPending = _isNavContext;
 
     /* 2026-05-20 task #49 — AAA choice sub-overlay (reabrível).
        Em vez de listar choices inline no encounter, mostra UM botão primário
@@ -5573,7 +5578,7 @@
         btns.forEach(function(b) { actions.appendChild(b); });
         actions.style.display = '';
       }
-      if (_autoOpenPending || _isNavContext) {
+      if (_autoOpenPending) {
         _autoOpenPending = false;
         if (typeof _openChoicesModal === 'function') {
           _openChoicesModal();
@@ -5778,6 +5783,7 @@
       setCurrentPage: function(cp) { currentPage = cp; },
       renderPage: renderPage,
       renderActions: renderActions,
+      instantReveal: _instantReveal,
       openChoicesModal: function() {
         if (typeof _openChoicesModal === 'function') _openChoicesModal();
       }
@@ -5803,6 +5809,12 @@
     var inst = _activeEncounterInstance;
     var dialogue = inst.dialogue;
     newOpts = newOpts || {};
+    var prevPages = (typeof inst.getPages === 'function' ? inst.getPages() : []) || [];
+    var curPageBefore = (typeof inst.getCurrentPage === 'function' ? inst.getCurrentPage() : 0) || 0;
+    var prevPageLen = (prevPages[curPageBefore] && prevPages[curPageBefore].length) || 0;
+    var wasPendingRemote = Boolean(inst.opts && inst.opts.pendingRemote);
+    if (inst.opts) inst.opts.pendingRemote = false;
+    if (inst.rawOpts) inst.rawOpts.pendingRemote = false;
 
     if (data.choices) dialogue.choices = data.choices;
     if (data.choicesTitle) dialogue.choicesTitle = data.choicesTitle;
@@ -5810,6 +5822,12 @@
     if (newOpts.onChoice) {
       inst.opts.onChoice = newOpts.onChoice;
       if (inst.rawOpts) inst.rawOpts.onChoice = newOpts.onChoice;
+    }
+    if (newOpts.onClose && inst.opts) {
+      inst.opts.onClose = newOpts.onClose;
+    } else if (wasPendingRemote && inst.opts && inst.opts._pendingOnCloseOnly) {
+      inst.opts.onClose = null;
+      inst.opts._pendingOnCloseOnly = false;
     }
 
     if (data.npc) {
@@ -5874,19 +5892,21 @@
       (newOpts && newOpts.autoOpenChoices === false) ||
       (data && data.autoOpenChoices === false)
     );
-    if (_isAttachExplicitNo && inst.opts) {
-      inst.opts.autoOpenChoices = false;
-    }
-    var wantAutoOpen = !_isAttachExplicitNo && Boolean(
-      (newOpts && newOpts.autoOpenChoices) ||
-      (data && data.autoOpenChoices) ||
-      (inst.opts && inst.opts.autoOpenChoices)
+    var wantAutoOpen = Boolean(
+      !_isAttachExplicitNo && (
+        (newOpts && (newOpts.autoOpenChoices === true || newOpts.isSubmenu === true || newOpts.isReturn === true)) ||
+        (data && (data.autoOpenChoices === true || data.isSubmenu === true || data.isReturn === true)) ||
+        (inst.opts && (inst.opts.autoOpenChoices === true || inst.opts.isSubmenu === true || inst.opts.isReturn === true))
+      )
     );
+    if (inst.opts) {
+      inst.opts.autoOpenChoices = wantAutoOpen;
+    }
     if (wantAutoOpen && newPages.length > 0 && typeof inst.renderPage === 'function') {
       var lastPg = Math.max(0, newPages.length - 1);
       inst.setCurrentPage(lastPg);
       inst.renderPage(lastPg);
-      _instantReveal();
+      if (typeof inst.instantReveal === 'function') inst.instantReveal();
       inst.renderActions();
       if (typeof inst.openChoicesModal === 'function' && Array.isArray(dialogue.choices) && dialogue.choices.length > 1) {
         inst.openChoicesModal();
@@ -5895,7 +5915,11 @@
       return true;
     }
 
-    if (isReturn && typeof inst.renderPage === 'function') {
+    var shouldRerenderPage0 = Boolean(
+      isReturn ||
+      (wasPendingRemote && curPageBefore === 0 && newPages[0] && newPages[0].length > prevPageLen)
+    );
+    if (shouldRerenderPage0 && typeof inst.renderPage === 'function') {
       inst.setCurrentPage(0);
       inst.renderPage(0);
       _saveActiveState(dialogue, inst.opts, 0);

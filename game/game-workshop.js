@@ -105,7 +105,7 @@ function _wksOpenProfession(t){
       { id: 'leave',   label: '"Volto outra hora."', cb: 'close' }
     ]
   }, {
-    autoOpenChoices: true,
+    autoOpenChoices: false,
     onChoice: function(ch){
       try { window.vEncounter.close(); } catch(_e){}
       if (ch && ch.id !== 'leave' && (ch.cb || '') !== 'close' && typeof vCity === 'object' && vCity.act) {
@@ -172,7 +172,7 @@ function renderWorkshopHub(container, data) {
       // LOCAL (dev file://): preview com o mock client-side.
       window._SVC_CONFIG = window._SVC_CONFIG_WORKSHOP;
       window.vEncounter.render(GARRICK_DIALOGUE, {
-        autoOpenChoices: true,
+        autoOpenChoices: false,
         onChoice: function(ch){
           try { window.vEncounter.close(); } catch(_e){}
           if (ch && ch.id !== 'leave' && (ch.cb || '') !== 'close' && typeof vCity === 'object' && vCity.act) {

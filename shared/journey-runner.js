@@ -294,7 +294,7 @@
         showHp: false, /* #91 (user): remove barra permanente; ficha resumida exibida somente quando houver impacto */
         inlineChoices: cfg.inline === true,
         compact: cfg.compact || false,
-        autoOpenChoices: !(cfg && cfg.autoOpenChoices === false),
+        autoOpenChoices: Boolean(cfg && cfg.autoOpenChoices === true),
         onChoice: function (ch) { if (typeof cfg.onChoice === 'function') cfg.onChoice(ch); }
       }
     );

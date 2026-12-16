@@ -661,7 +661,7 @@ function _renderScene(sceneFn) {
   _ensureForestMusic();
   const dialogue = sceneFn();
   vEncounter.render(dialogue, {
-    autoOpenChoices: true,
+    autoOpenChoices: false,
     onChoice: function(ch) {
       _dispatchPrologueChoice(ch);
     }

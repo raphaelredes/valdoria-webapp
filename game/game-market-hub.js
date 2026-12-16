@@ -231,7 +231,7 @@ function _mktBuildMerchantRow(npcKey, merchantData) {
         script: npcDef.script,
         choices: npcDef.choices
       }, {
-        autoOpenChoices: !(opts && opts.autoOpenChoices === false),
+        autoOpenChoices: Boolean(opts && opts.autoOpenChoices === true),
         /* sessão #76 FIX: as choices usavam cb 'market_interact_menu_<role>' —
            cbs de BACKEND que NÃO estão registrados no client-mock → clicar
            "Ver inventário/poções/mapas" não fazia NADA (bug reportado: Thorne,

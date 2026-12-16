@@ -132,7 +132,7 @@ function renderRuneScribe(container, data) {
     if (typeof vCity === 'object' && typeof vCity.act === 'function') {
       vCity.act('rune_npc_rune_eirik');
     } else if (typeof window.vEncounter === 'object' && window.vEncounter.render) {
-      window.vEncounter.render(THESSIL_DIALOGUE, { autoOpenChoices: true });  // fallback legado (file:// sem dispatch)
+      window.vEncounter.render(THESSIL_DIALOGUE, { autoOpenChoices: false });  // fallback legado (file:// sem dispatch)
     }
   });
   body.appendChild(npcRow);
