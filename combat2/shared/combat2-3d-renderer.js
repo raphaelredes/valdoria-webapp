@@ -794,6 +794,13 @@
             pathPip: new THREE.SphereGeometry(0.11, 8, 6),
             aoeUnitSphere: new THREE.SphereGeometry(1, 18, 12),
             aoeUnitBox: new THREE.BoxGeometry(1.4, 1.1, 1.4),
+            aoeUnitBoxOutline: (function () {
+                var g = new THREE.RingGeometry(0.92, 1.0, 4);
+                g.rotateZ(Math.PI / 4);
+                g.rotateX(-Math.PI / 2);
+                return g;
+            })(),
+            splinterGeo: new THREE.BoxGeometry(0.14, 0.05, 0.24),
             aoeUnitCone: (function () {
                 var g = new THREE.ConeGeometry(Math.tan(Math.PI / 6), 1.0, 18, 1, true);
                 g.translate(0, -0.5, 0);
@@ -2433,6 +2440,7 @@
         if (this._aoeMeshCone) this._aoeMeshCone.visible = false;
         if (this._aoeMeshLine) this._aoeMeshLine.visible = false;
         if (this._aoeOutlineRing) this._aoeOutlineRing.visible = false;
+        if (this._aoeOutlineBox) this._aoeOutlineBox.visible = false;
         if (this._aoeHexRingInst) this._aoeHexRingInst.visible = false;
         if (!aoeCfg || !aoeCfg.center) return;
 
@@ -2447,7 +2455,7 @@
             if (mOrig) {
                 var dx = mCen.worldX - mOrig.worldX;
                 var dz = mCen.worldZ - mOrig.worldZ;
-                var len = Math.max(radiusW, Math.hypot(dx, dz));
+                var len = Math.max(radiusW, Math.min(radiusW * 1.15, Math.hypot(dx, dz) || radiusW));
                 var yaw = Math.atan2(dx, dz);
                 if (!this._aoeMeshCone) {
                     var cMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.28, side: THREE.DoubleSide, depthWrite: false });
@@ -2456,8 +2464,8 @@
                     this._aoeGroup.add(this._aoeMeshCone);
                 }
                 this._aoeMeshCone.material.color.set(colorHex);
-                this._aoeMeshCone.position.set(mOrig.worldX, mOrig.topY + 0.5, mOrig.worldZ);
-                this._aoeMeshCone.scale.set(len, len, len);
+                this._aoeMeshCone.position.set(mOrig.worldX, mOrig.topY + Math.max(0.45, len * 0.22), mOrig.worldZ);
+                this._aoeMeshCone.scale.set(len, len * 0.44, len);
                 this._aoeMeshCone.rotation.y = yaw;
                 this._aoeMeshCone.visible = true;
             }
@@ -2466,7 +2474,8 @@
             if (mOrigL) {
                 var ldx = mCen.worldX - mOrigL.worldX;
                 var ldz = mCen.worldZ - mOrigL.worldZ;
-                var lLen = Math.max(radiusW, Math.hypot(ldx, ldz));
+                var lLen = Math.max(radiusW, Math.hypot(ldx, ldz) * 0.5 + radiusW * 0.6);
+                lLen = Math.max(radiusW, Math.min(radiusW * 1.25, lLen));
                 var lYaw = Math.atan2(ldx, ldz);
                 if (!this._aoeMeshLine) {
                     var bMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.34, depthWrite: false });
@@ -2489,10 +2498,20 @@
                     this._aoeGroup.add(this._aoeMeshBox);
                 }
                 this._aoeMeshBox.material.color.set(colorHex);
-                this._aoeMeshBox.position.set(mCen.worldX, mCen.topY + 0.35, mCen.worldZ);
-                this._aoeMeshBox.scale.set(radiusW, radiusW, radiusW);
+                this._aoeMeshBox.position.set(mCen.worldX, mCen.topY + Math.max(0.42, radiusW * 0.85 * 0.55), mCen.worldZ);
+                this._aoeMeshBox.scale.set(radiusW, radiusW * 0.85, radiusW);
                 this._aoeMeshBox.visible = true;
+                if (!this._aoeOutlineBox) {
+                    var wbMat = new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.85, depthWrite: false });
+                    this._aoeOutlineBox = new THREE.Mesh(this._sharedGeos.aoeUnitBoxOutline, wbMat);
+                    this._aoeOutlineBox.userData = { ownGeo: false, ownMat: true };
+                    this._aoeGroup.add(this._aoeOutlineBox);
+                }
+                this._aoeOutlineBox.position.set(mCen.worldX, mCen.topY + 0.08, mCen.worldZ);
+                this._aoeOutlineBox.scale.set(radiusW * 0.99, 1, radiusW * 0.99);
+                this._aoeOutlineBox.visible = true;
             } else {
+                if (this._aoeOutlineBox) this._aoeOutlineBox.visible = false;
                 if (!this._aoeMeshSphere) {
                     var spMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false });
                     this._aoeMeshSphere = new THREE.Mesh(this._sharedGeos.aoeUnitSphere, spMat);
@@ -2503,16 +2522,16 @@
                 this._aoeMeshSphere.position.set(mCen.worldX, mCen.topY + 0.35, mCen.worldZ);
                 this._aoeMeshSphere.scale.set(radiusW, radiusW, radiusW);
                 this._aoeMeshSphere.visible = true;
+                if (!this._aoeOutlineRing) {
+                    var wMat = new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.85, depthWrite: false });
+                    this._aoeOutlineRing = new THREE.Mesh(this._sharedGeos.unitRingGeo, wMat);
+                    this._aoeOutlineRing.userData = { ownGeo: false, ownMat: true };
+                    this._aoeGroup.add(this._aoeOutlineRing);
+                }
+                this._aoeOutlineRing.position.set(mCen.worldX, mCen.topY + 0.06, mCen.worldZ);
+                this._aoeOutlineRing.scale.set(radiusW, 1, radiusW);
+                this._aoeOutlineRing.visible = true;
             }
-            if (!this._aoeOutlineRing) {
-                var wMat = new THREE.MeshBasicMaterial({ color: '#fde047', transparent: true, opacity: 0.85, depthWrite: false });
-                this._aoeOutlineRing = new THREE.Mesh(this._sharedGeos.unitRingGeo, wMat);
-                this._aoeOutlineRing.userData = { ownGeo: false, ownMat: true };
-                this._aoeGroup.add(this._aoeOutlineRing);
-            }
-            this._aoeOutlineRing.position.set(mCen.worldX, mCen.topY + 0.06, mCen.worldZ);
-            this._aoeOutlineRing.scale.set(radiusW, 1, radiusW);
-            this._aoeOutlineRing.visible = true;
         }
 
         if (Array.isArray(aoeCfg.affectedHexes) && aoeCfg.affectedHexes.length > 0) {
@@ -2546,23 +2565,37 @@
         var node = this._unitNodes[uid];
         var meta = this._hexByCoord[cellKey(toCol, toRow)];
         if (!meta) return;
+        var spd = this._speedMult();
+        var noMotion = this._isReducedMotion();
+        var tier = this._perfTier();
         var endY = meta.topY + node.flyHeight;
         var portalCol = (theme === 'shadow') ? '#a855f7' : '#38bdf8';
+
+        var origG = node.groundHolder.position;
+        if (!noMotion) {
+            this._spawnWaveRing(origG.x, origG.y + 0.08, origG.z, portalCol, 1.55, Math.round(280 / spd));
+            this._spawnSparks(new THREE.Vector3(node.group.position.x, node.group.position.y + 0.72, node.group.position.z), portalCol, tier === 'lite' ? 6 : 12);
+        }
 
         this._aoeFlashLight.color.set(portalCol);
         this._aoeFlashLight.position.set(meta.worldX, endY + 0.9, meta.worldZ);
         this._aoeFlashLight.intensity = 4.2;
-        node.group.position.set(meta.worldX, endY + 0.42, meta.worldZ);
+        node.group.position.set(meta.worldX, endY + (noMotion ? 0 : 0.48), meta.worldZ);
         node.groundHolder.position.set(meta.worldX, meta.topY, meta.worldZ);
         node.targetPos.set(meta.worldX, endY, meta.worldZ);
         node.targetGround.set(meta.worldX, meta.topY, meta.worldZ);
+        if (!noMotion) {
+            this._spawnWaveRing(meta.worldX, meta.topY + 0.08, meta.worldZ, portalCol, 1.75, Math.round(320 / spd));
+            this._spawnSparks(new THREE.Vector3(meta.worldX, endY + 0.65, meta.worldZ), portalCol, tier === 'lite' ? 7 : 14);
+        }
 
+        var dur = noMotion ? 60 : clampNum(320 / spd, 120, 380);
         var t0 = performance.now();
         var self = this;
         this._animations.push({
             update: function (now) {
-                var p = Math.min(1, (now - t0) / 300);
-                node.group.position.y = endY + (1 - p) * 0.42;
+                var p = Math.min(1, (now - t0) / dur);
+                node.group.position.y = endY + (noMotion ? 0 : (1 - p) * 0.48);
                 self._aoeFlashLight.intensity = 4.2 * (1 - p);
                 return p >= 1;
             }
@@ -2577,10 +2610,11 @@
         var meta = this._hexByCoord[cellKey(toCol, toRow)];
         if (!meta) return;
 
+        var spd = this._speedMult();
         var startP = node.group.position.clone();
         var startG = node.groundHolder.position.clone();
         var endY = meta.topY + node.flyHeight;
-        var dur = Math.max(80, durationMs || 340);
+        var dur = Math.max(70, Math.round((durationMs || 340) / spd));
         var noMotion = this._isReducedMotion();
         var t0 = performance.now();
 
@@ -2652,7 +2686,9 @@
 
         var noMotion = this._isReducedMotion();
         var isMiss = !!opts.isMiss;
+        var spd = this._speedMult();
         var self = this;
+        if (opts.fromUid) this.frameSpellCorridor(opts.fromUid, uid);
 
         // Lunge fisico do atacante em melee (acerto ou erro)
         if (fNode && !opts.ranged && !noMotion) {
@@ -2661,10 +2697,11 @@
             lDir.y = 0;
             if (lDir.lengthSq() > 0.001) {
                 lDir.normalize().multiplyScalar(0.42);
+                var lungeDur = Math.max(90, Math.round(220 / spd));
                 var lungeStart = performance.now();
                 this._animations.push({
                     update: function (now) {
-                        var p = Math.min(1, (now - lungeStart) / 220);
+                        var p = Math.min(1, (now - lungeStart) / lungeDur);
                         var k = Math.sin(p * Math.PI);
                         fNode.group.position.x = fNode.targetPos.x + lDir.x * k;
                         fNode.group.position.z = fNode.targetPos.z + lDir.z * k;
@@ -2680,11 +2717,12 @@
                 var dDir = fNode ? tNode.targetPos.clone().sub(fNode.targetPos) : new THREE.Vector3(1, 0, 0);
                 dDir.y = 0;
                 if (dDir.lengthSq() < 0.001) dDir.set(1, 0, 0);
-                var lat = new THREE.Vector3(-dDir.z, 0, dDir.x).normalize().multiplyScalar(0.24);
+                var lat = new THREE.Vector3(-dDir.z, 0, dDir.x).normalize().multiplyScalar(0.28);
+                var dodgeDur = Math.max(100, Math.round(260 / spd));
                 var dodgeStart = performance.now();
                 this._animations.push({
                     update: function (now) {
-                        var p = Math.min(1, (now - dodgeStart) / 240);
+                        var p = Math.min(1, (now - dodgeStart) / dodgeDur);
                         var k = Math.sin(p * Math.PI);
                         tNode.group.position.x = tNode.targetPos.x + lat.x * k;
                         tNode.group.position.z = tNode.targetPos.z + lat.z * k;
@@ -2709,7 +2747,7 @@
 
         var tPos = tNode.group.position.clone().add(new THREE.Vector3(0, 0.72 * tNode.scale, 0));
 
-        // Projetil 3D realista para ataques a distancia / magia
+        // Projetil 3D observavel para ataques a distancia / magia (quando playHit chamado direto)
         if (fNode && opts.ranged && !noMotion) {
             var fStart = fNode.group.position.clone().add(new THREE.Vector3(0, 0.76 * fNode.scale, 0));
             var boltMat = new THREE.MeshBasicMaterial({ color: impactCol });
@@ -2717,12 +2755,13 @@
             boltMesh.position.copy(fStart);
             boltMesh.userData = { ownGeo: false, ownMat: true };
             this._fxGroup.add(boltMesh);
+            var boltDur = clampNum(Math.round(280 / spd), 120, 340);
             var bStart = performance.now();
             this._animations.push({
                 update: function (now) {
-                    var p = Math.min(1, (now - bStart) / 150);
+                    var p = Math.min(1, (now - bStart) / boltDur);
                     boltMesh.position.lerpVectors(fStart, tPos, p);
-                    boltMesh.position.y += Math.sin(p * Math.PI) * 0.35;
+                    boltMesh.position.y += Math.sin(p * Math.PI) * 0.42;
                     if (p >= 1) {
                         self._fxGroup.remove(boltMesh);
                         boltMat.dispose();
@@ -2738,10 +2777,11 @@
         this._aoeFlashLight.position.copy(tPos);
         this._aoeFlashLight.intensity = crit ? 4.2 : 2.6;
 
+        var lightDur = Math.max(90, Math.round(240 / spd));
         var lightStart = performance.now();
         this._animations.push({
             update: function (now) {
-                var p = Math.min(1, (now - lightStart) / 240);
+                var p = Math.min(1, (now - lightStart) / lightDur);
                 self._aoeFlashLight.intensity = (crit ? 4.2 : 2.6) * (1 - p);
                 return p >= 1;
             }
@@ -2752,10 +2792,11 @@
             rDir.y = 0;
             if (rDir.lengthSq() < 0.001) rDir.set(0, 0, -1);
             rDir.normalize().multiplyScalar(crit ? 0.24 : 0.16);
+            var recDur = Math.max(90, Math.round(200 / spd));
             var recStart = performance.now();
             this._animations.push({
                 update: function (now) {
-                    var p = Math.min(1, (now - recStart) / 200);
+                    var p = Math.min(1, (now - recStart) / recDur);
                     var k = Math.sin(p * Math.PI);
                     tNode.group.position.x = tNode.targetPos.x + rDir.x * k;
                     tNode.group.position.z = tNode.targetPos.z + rDir.z * k;
@@ -2765,7 +2806,7 @@
         }
 
         if (opts.aoeRadius && !noMotion) {
-            this._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.06, tNode.targetGround.z, impactCol, Math.max(1.2, opts.aoeRadius * 1.3), 300);
+            this._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.06, tNode.targetGround.z, impactCol, Math.max(1.2, opts.aoeRadius * 1.3), Math.round(300 / spd));
         }
 
         // Faiscas agrupadas em unico Points pool (zero alocacoes por hit)
@@ -2775,7 +2816,7 @@
 
         if (crit && !noMotion) {
             this._shakeIntensity = 0.055;
-            this._shakeUntil = performance.now() + 180;
+            this._shakeUntil = performance.now() + Math.round(180 / spd);
         }
         this._wake();
     };
@@ -3357,6 +3398,16 @@
             ? new THREE.Vector3(fNode.targetPos.x, fNode.targetPos.y + 0.85, fNode.targetPos.z)
             : new THREE.Vector3(tNode.targetPos.x - 1.5, tNode.targetPos.y + 2.8, tNode.targetPos.z);
         var p2 = new THREE.Vector3(tNode.targetPos.x, tNode.targetPos.y + 0.65, tNode.targetPos.z);
+        var isMissProj = !!opts.isMiss;
+        if (isMissProj && style !== 'sky') {
+            var missDir = p2.clone().sub(p0);
+            missDir.y = 0;
+            if (missDir.lengthSq() < 0.001) missDir.set(1, 0, 0);
+            missDir.normalize();
+            var missSide = new THREE.Vector3(-missDir.z, 0, missDir.x).multiplyScalar((Math.random() < 0.5 ? -1 : 1) * 0.72);
+            p2 = p2.clone().add(missDir.multiplyScalar(1.05)).add(missSide);
+            p2.y = Math.max(0.25, p2.y - 0.12);
+        }
         this.frameSpellCorridor(fromUid, toUid);
 
         // 1) PILAR CELESTE (Chama Sagrada, Invocar Raio, Feixe Lunar)
@@ -3466,7 +3517,10 @@
         var mid = p0.clone().add(p2).multiplyScalar(0.5);
         mid.y += (style === 'arrow') ? clampNum(0.85 + dist * 0.14, 0.9, 2.4) : clampNum(0.75 + dist * 0.16, 0.95, 2.6);
         var curve = new THREE.QuadraticBezierCurve3(p0, mid, p2);
-        var flightMs = clampNum((dist * 46 + 320) / spd, 380, 620);
+        var flightMs = clampNum((dist * 54 + 360) / spd, 420, 680);
+        if (fNode) {
+            this._spawnSparks(p0, style === 'arrow' ? '#fde68a' : colHex, tier === 'lite' ? 3 : 6);
+        }
 
         var projGrp = new THREE.Group();
         if (style === 'arrow') {
@@ -3511,6 +3565,7 @@
 
         var lookNext = new THREE.Vector3();
         var tProj = performance.now();
+        var dodgeTriggered = false;
         this._wake();
         return new Promise(function (resolve) {
             self._animations.push({
@@ -3524,17 +3579,400 @@
                         curve.getPoint(tp, pTrails[ti].position);
                         pTrails[ti].visible = p > (ti * 0.02);
                     }
+                    if (isMissProj && !dodgeTriggered && p >= 0.68) {
+                        dodgeTriggered = true;
+                        self.playHit(toUid, false, dmgType || 'physical', { isMiss: true, fromUid: fromUid, ranged: true });
+                    }
                     if (p >= 1) {
                         self._disposeFxNode(projGrp);
                         for (var rti = 0; rti < pTrails.length; rti++) self._disposeFxNode(pTrails[rti]);
-                        self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.35, Math.round(250 / spd));
-                        self._spawnSparks(p2, colHex, tier === 'lite' ? 6 : 12);
+                        if (!isMissProj) {
+                            self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.35, Math.round(250 / spd));
+                            self._spawnSparks(p2, colHex, tier === 'lite' ? 6 : 12);
+                        } else {
+                            self._spawnSparks(p2, '#cbd5e1', 3);
+                        }
                         try { onImpact(); } catch (_) {}
                         resolve();
                         return true;
                     }
                     return false;
                 }
+            });
+        });
+    };
+
+    /**
+     * Feixe em Cone 3D expansivo (Maos Flamejantes, Cone de Frio, Sopro, Medo).
+     */
+    Combat2Engine3D.prototype.playConeSequence = function (fromUid, toTarget, dmgType, opts) {
+        opts = opts || {};
+        var onImpact = (typeof opts.onImpact === 'function') ? opts.onImpact : function () {};
+        if (!this._initialized || !this._active) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var fNode = fromUid ? this._unitNodes[fromUid] : null;
+        var tCoord = (toTarget && typeof toTarget === 'object' && toTarget.col != null) ? toTarget : (opts.toCoord || null);
+        var tNode = (typeof toTarget === 'string') ? this._unitNodes[toTarget] : null;
+        var tMeta = tCoord ? this._hexByCoord[cellKey(tCoord.col, tCoord.row)] : null;
+        var tx = tNode ? tNode.targetPos.x : (tMeta ? tMeta.worldX : (fNode ? fNode.targetPos.x + 2 : 0));
+        var tz = tNode ? tNode.targetPos.z : (tMeta ? tMeta.worldZ : (fNode ? fNode.targetPos.z : 0));
+        var ty = tNode ? tNode.targetPos.y : (tMeta ? tMeta.topY : (fNode ? fNode.targetPos.y : 0));
+        if (!fNode || this._isReducedMotion()) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+
+        var self = this;
+        var spd = this._speedMult();
+        var tier = this._perfTier();
+        var colHex = opts.color || this._resolveDmgColor(dmgType || 'fire');
+        var radiusHex = Math.max(2, Math.min(8, opts.radiusHex || 3));
+        var lenW = Math.max(2.2, radiusHex * COL_STEP * 0.92);
+        var ox = fNode.targetPos.x, oz = fNode.targetPos.z, oy = fNode.targetGround.y + 0.55;
+        var yaw = Math.atan2(tx - ox, tz - oz);
+        this.frameSpellCorridor(fromUid, tNode ? toTarget : null);
+        if (!tNode && this._cam) {
+            this._cam.desiredTarget.set((ox + tx) * 0.5, 0.35, (oz + tz) * 0.5);
+            this._cam.desiredRadius = Math.max(this._cam.desiredRadius, clampNum(lenW * 1.45 + 6, 15, 28));
+            this._wake();
+        }
+
+        var windupMs = Math.round(170 / spd);
+        return this.playSpellCastWindup(fromUid, colHex, windupMs, {}).then(function () {
+            var coneMat = new THREE.MeshBasicMaterial({
+                color: colHex, transparent: true, opacity: 0.72,
+                blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+            });
+            var coneMesh = new THREE.Mesh(self._sharedGeos.aoeUnitCone, coneMat);
+            coneMesh.userData = { ownMat: true };
+            coneMesh.position.set(ox, oy, oz);
+            coneMesh.rotation.y = yaw;
+            coneMesh.scale.set(0.25, 0.25, 0.25);
+            self._fxGroup.add(coneMesh);
+
+            var blastDur = clampNum(460 / spd, 180, 540);
+            var t0 = performance.now();
+            var impacted = false;
+            var midSpray = new THREE.Vector3(ox + Math.sin(yaw) * (lenW * 0.55), oy + 0.2, oz + Math.cos(yaw) * (lenW * 0.55));
+            self._spawnSparks(midSpray, colHex, tier === 'lite' ? 10 : 18);
+            self._aoeFlashLight.color.set(colHex);
+            self._aoeFlashLight.position.copy(midSpray);
+            self._aoeFlashLight.intensity = 3.8;
+            self._wake();
+            return new Promise(function (resolve) {
+                self._animations.push({
+                    update: function (now) {
+                        var p = Math.min(1, (now - t0) / blastDur);
+                        var grow = Math.min(1, p / 0.45);
+                        var curLen = 0.25 + (lenW - 0.25) * (1 - Math.pow(1 - grow, 2));
+                        coneMesh.scale.set(curLen, curLen * 0.65, curLen);
+                        coneMat.opacity = (p < 0.55) ? 0.72 : Math.max(0, 0.72 * (1 - (p - 0.55) / 0.45));
+                        self._aoeFlashLight.intensity = 3.8 * (1 - p);
+                        if (!impacted && p >= 0.44) {
+                            impacted = true;
+                            if (Array.isArray(opts.affectedHexes)) {
+                                for (var ah = 0; ah < Math.min(5, opts.affectedHexes.length); ah++) {
+                                    var hm = self._hexByCoord[cellKey(opts.affectedHexes[ah].col, opts.affectedHexes[ah].row)];
+                                    if (hm) self._spawnWaveRing(hm.worldX, hm.topY + 0.07, hm.worldZ, colHex, 1.35, Math.round(280 / spd));
+                                }
+                            } else {
+                                self._spawnWaveRing(tx, ty + 0.08, tz, colHex, 1.9, Math.round(300 / spd));
+                            }
+                            try { onImpact(); } catch (_) {}
+                        }
+                        if (p >= 1) {
+                            self._aoeFlashLight.intensity = 0;
+                            self._disposeFxNode(coneMesh);
+                            resolve();
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+            });
+        });
+    };
+
+    /**
+     * Raio Linear Crepitante em ziguezague 3D (Relampago, Raio Solar, Sopro em Linha).
+     */
+    Combat2Engine3D.prototype.playLineSequence = function (fromUid, toTarget, dmgType, opts) {
+        opts = opts || {};
+        var onImpact = (typeof opts.onImpact === 'function') ? opts.onImpact : function () {};
+        if (!this._initialized || !this._active) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var fNode = fromUid ? this._unitNodes[fromUid] : null;
+        var tCoord = (toTarget && typeof toTarget === 'object' && toTarget.col != null) ? toTarget : (opts.toCoord || null);
+        var tNode = (typeof toTarget === 'string') ? this._unitNodes[toTarget] : null;
+        var tMeta = tCoord ? this._hexByCoord[cellKey(tCoord.col, tCoord.row)] : null;
+        var p0 = fNode ? new THREE.Vector3(fNode.targetPos.x, fNode.targetPos.y + 0.85, fNode.targetPos.z) : new THREE.Vector3(0, 0.85, 0);
+        var tx = tNode ? tNode.targetPos.x : (tMeta ? tMeta.worldX : p0.x + 4);
+        var tz = tNode ? tNode.targetPos.z : (tMeta ? tMeta.worldZ : p0.z);
+        var ty = (tNode ? tNode.targetPos.y : (tMeta ? tMeta.topY : p0.y)) + 0.72;
+        if (!fNode || this._isReducedMotion()) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+
+        var self = this;
+        var spd = this._speedMult();
+        var tier = this._perfTier();
+        var colHex = opts.color || this._resolveDmgColor(dmgType || 'lightning');
+        var yaw = Math.atan2(tx - p0.x, tz - p0.z);
+        var rawSpan = Math.hypot(tx - p0.x, tz - p0.z);
+        var spanW = Math.max(rawSpan, Math.min(18, (opts.radiusHex || 6) * COL_STEP * 0.9));
+        var pEnd = new THREE.Vector3(p0.x + Math.sin(yaw) * spanW, ty, p0.z + Math.cos(yaw) * spanW);
+        this.frameSpellCorridor(fromUid, tNode ? toTarget : null);
+
+        return this.playSpellCastWindup(fromUid, colHex, Math.round(150 / spd), {}).then(function () {
+            var segCount = tier === 'lite' ? 5 : 7;
+            var boltGrp = new THREE.Group();
+            var segMeshes = [];
+            var latAxis = new THREE.Vector3(-Math.cos(yaw), 0, Math.sin(yaw));
+            for (var si = 0; si < segCount; si++) {
+                var sMat = new THREE.MeshBasicMaterial({
+                    color: (si % 2 === 0) ? '#ffffff' : colHex, transparent: true, opacity: 0.95,
+                    blending: THREE.AdditiveBlending, depthWrite: false
+                });
+                var segM = new THREE.Mesh(self._sharedGeos.beamCyl, sMat);
+                segM.userData = { ownMat: true };
+                boltGrp.add(segM);
+                segMeshes.push(segM);
+            }
+            self._fxGroup.add(boltGrp);
+
+            function _rebuildJaggedBolt(thick) {
+                var prevPt = p0.clone();
+                for (var bi = 0; bi < segCount; bi++) {
+                    var tNext = (bi + 1) / segCount;
+                    var nextPt = p0.clone().lerp(pEnd, tNext);
+                    if (bi < segCount - 1) {
+                        var jOff = (Math.random() - 0.5) * 0.72;
+                        var jY = (Math.random() - 0.5) * 0.34;
+                        nextPt.addScaledVector(latAxis, jOff);
+                        nextPt.y = Math.max(0.25, nextPt.y + jY);
+                    }
+                    var midPt = prevPt.clone().add(nextPt).multiplyScalar(0.5);
+                    var segLen = Math.max(0.1, prevPt.distanceTo(nextPt));
+                    var sm = segMeshes[bi];
+                    sm.position.copy(midPt);
+                    sm.lookAt(nextPt);
+                    sm.scale.set(thick, thick, segLen);
+                    prevPt = nextPt;
+                }
+            }
+            _rebuildJaggedBolt(1.3);
+
+            var dur = clampNum(440 / spd, 180, 520);
+            var t0 = performance.now();
+            var impacted = false;
+            var jitterAcc = 0;
+            var lastN = t0;
+            self._aoeFlashLight.color.set(colHex);
+            self._aoeFlashLight.position.copy(pEnd);
+            self._aoeFlashLight.intensity = 4.6;
+            self._wake();
+            return new Promise(function (resolve) {
+                self._animations.push({
+                    update: function (now) {
+                        var p = Math.min(1, (now - t0) / dur);
+                        jitterAcc += (now - lastN);
+                        lastN = now;
+                        if (jitterAcc >= 55) {
+                            jitterAcc = 0;
+                            _rebuildJaggedBolt(Math.max(0.35, 1.45 * (1 - p * 0.6)));
+                        }
+                        var op = p < 0.5 ? 0.96 : Math.max(0, 0.96 * (1 - (p - 0.5) / 0.5));
+                        for (var mi = 0; mi < segMeshes.length; mi++) segMeshes[mi].material.opacity = op;
+                        self._aoeFlashLight.intensity = 4.6 * (1 - p);
+                        if (!impacted && p >= 0.32) {
+                            impacted = true;
+                            self._shakeIntensity = 0.065;
+                            self._shakeUntil = performance.now() + Math.round(180 / spd);
+                            self._spawnSparks(pEnd, colHex, tier === 'lite' ? 8 : 16);
+                            if (Array.isArray(opts.affectedHexes)) {
+                                for (var ah = 0; ah < Math.min(5, opts.affectedHexes.length); ah++) {
+                                    var hm = self._hexByCoord[cellKey(opts.affectedHexes[ah].col, opts.affectedHexes[ah].row)];
+                                    if (hm) self._spawnWaveRing(hm.worldX, hm.topY + 0.08, hm.worldZ, colHex, 1.4, Math.round(250 / spd));
+                                }
+                            } else {
+                                self._spawnWaveRing(pEnd.x, ty - 0.64, pEnd.z, colHex, 1.8, Math.round(280 / spd));
+                            }
+                            try { onImpact(); } catch (_) {}
+                        }
+                        if (p >= 1) {
+                            self._aoeFlashLight.intensity = 0;
+                            self._disposeFxNode(boltGrp);
+                            resolve();
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+            });
+        });
+    };
+
+    /**
+     * Onda de Choque / Cubo Explosivo 3D (Onda de Trovao, Despedacar, Teia/Shatter).
+     */
+    Combat2Engine3D.prototype.playShockwaveSequence = function (centerTarget, dmgType, opts) {
+        opts = opts || {};
+        var onImpact = (typeof opts.onImpact === 'function') ? opts.onImpact : function () {};
+        if (!this._initialized || !this._active) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var tNode = (typeof centerTarget === 'string') ? this._unitNodes[centerTarget] : null;
+        var tCoord = (centerTarget && typeof centerTarget === 'object' && centerTarget.col != null) ? centerTarget : opts.toCoord;
+        var tMeta = tCoord ? this._hexByCoord[cellKey(tCoord.col, tCoord.row)] : null;
+        var cx = tNode ? tNode.targetGround.x : (tMeta ? tMeta.worldX : 0);
+        var cy = tNode ? tNode.targetGround.y : (tMeta ? tMeta.topY : 0);
+        var cz = tNode ? tNode.targetGround.z : (tMeta ? tMeta.worldZ : 0);
+        if ((!tNode && !tMeta) || this._isReducedMotion()) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+
+        var self = this;
+        var spd = this._speedMult();
+        var tier = this._perfTier();
+        var colHex = opts.color || this._resolveDmgColor(dmgType || 'thunder');
+        var radW = Math.max(1.8, (opts.radiusHex || 2.5) * COL_STEP * 0.85);
+        var geo = (opts.shape === 'cube') ? this._sharedGeos.aoeUnitBox : this._sharedGeos.aoeUnitSphere;
+        var dMat = new THREE.MeshBasicMaterial({
+            color: colHex, transparent: true, opacity: 0.56,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        });
+        var dome = new THREE.Mesh(geo, dMat);
+        dome.userData = { ownMat: true };
+        dome.position.set(cx, cy + 0.45, cz);
+        dome.scale.set(0.2, 0.2, 0.2);
+        this._fxGroup.add(dome);
+
+        this._aoeFlashLight.color.set(colHex);
+        this._aoeFlashLight.position.set(cx, cy + 1.2, cz);
+        this._aoeFlashLight.intensity = 4.2;
+        var dur = clampNum(440 / spd, 180, 520);
+        var t0 = performance.now();
+        var impacted = false;
+        this._wake();
+        return new Promise(function (resolve) {
+            self._animations.push({
+                update: function (now) {
+                    var p = Math.min(1, (now - t0) / dur);
+                    var s = 0.25 + (radW - 0.25) * (1 - Math.pow(1 - p, 2));
+                    dome.scale.set(s, s * 0.68, s);
+                    dMat.opacity = 0.58 * (1 - p);
+                    self._aoeFlashLight.intensity = 4.2 * (1 - p);
+                    if (!impacted && p >= 0.34) {
+                        impacted = true;
+                        self._spawnWaveRing(cx, cy + 0.08, cz, colHex, radW * 1.15, Math.round(340 / spd));
+                        self._spawnWaveRing(cx, cy + 0.09, cz, '#ffffff', radW * 0.72, Math.round(240 / spd));
+                        self._spawnSparks(new THREE.Vector3(cx, cy + 0.8, cz), colHex, tier === 'lite' ? 10 : 18);
+                        self._shakeIntensity = 0.075;
+                        self._shakeUntil = performance.now() + Math.round(200 / spd);
+                        try { onImpact(); } catch (_) {}
+                    }
+                    if (p >= 1) {
+                        self._aoeFlashLight.intensity = 0;
+                        self._disposeFxNode(dome);
+                        resolve();
+                        return true;
+                    }
+                    return false;
+                }
+            });
+        });
+    };
+
+    /**
+     * Saraivada Celeste / Chuva de Meteoros 3D (Chuva de Meteoros, Tempestade de Fogo).
+     */
+    Combat2Engine3D.prototype.playStormSequence = function (fromUid, toTarget, dmgType, opts) {
+        opts = opts || {};
+        var onImpact = (typeof opts.onImpact === 'function') ? opts.onImpact : function () {};
+        if (!this._initialized || !this._active) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var tNode = (typeof toTarget === 'string') ? this._unitNodes[toTarget] : null;
+        var tCoord = (toTarget && typeof toTarget === 'object' && toTarget.col != null) ? toTarget : opts.toCoord;
+        var tMeta = tCoord ? this._hexByCoord[cellKey(tCoord.col, tCoord.row)] : null;
+        var cx = tNode ? tNode.targetGround.x : (tMeta ? tMeta.worldX : 0);
+        var cy = tNode ? tNode.targetGround.y : (tMeta ? tMeta.topY : 0);
+        var cz = tNode ? tNode.targetGround.z : (tMeta ? tMeta.worldZ : 0);
+        if ((!tNode && !tMeta) || this._isReducedMotion()) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+
+        var self = this;
+        var spd = this._speedMult();
+        var tier = this._perfTier();
+        var colHex = opts.color || this._resolveDmgColor(dmgType || 'fire');
+        this.frameSpellCorridor(fromUid, tNode ? toTarget : null);
+
+        return this.playSpellCastWindup(fromUid, colHex, Math.round(180 / spd), {}).then(function () {
+            var count = tier === 'lite' ? 3 : 4;
+            var impactDone = false;
+            var meteorPromises = [];
+            for (var mi = 0; mi < count; mi++) {
+                (function (idx) {
+                    var angle = (idx / count) * Math.PI * 2 + 0.4;
+                    var offR = (idx === 0) ? 0 : 1.15;
+                    var dx = cx + Math.cos(angle) * offR;
+                    var dz = cz + Math.sin(angle) * offR;
+                    var startPos = new THREE.Vector3(dx - 1.6, cy + 7.2, dz - 0.8);
+                    var endPos = new THREE.Vector3(dx, cy + 0.3, dz);
+                    var delay = Math.round((idx * 130) / spd);
+                    var mGrp = new THREE.Group();
+                    var mCore = new THREE.Mesh(self._sharedGeos.fireballCore, new THREE.MeshBasicMaterial({ color: '#fff7ed' }));
+                    mCore.userData = { ownMat: true };
+                    mGrp.add(mCore);
+                    mGrp.add(self._makeGlowSprite(colHex, 0.95, 1.9));
+                    mGrp.position.copy(startPos);
+                    mGrp.visible = false;
+                    self._fxGroup.add(mGrp);
+
+                    var fallDur = clampNum(360 / spd, 140, 440);
+                    var t0 = performance.now() + delay;
+                    meteorPromises.push(new Promise(function (resM) {
+                        self._animations.push({
+                            update: function (now) {
+                                if (now < t0) return false;
+                                mGrp.visible = true;
+                                var p = Math.min(1, (now - t0) / fallDur);
+                                mGrp.position.lerpVectors(startPos, endPos, p * p);
+                                if (p >= 1) {
+                                    self._disposeFxNode(mGrp);
+                                    self._spawnWaveRing(dx, cy + 0.08, dz, colHex, idx === 0 ? 2.6 : 1.7, Math.round(360 / spd));
+                                    self._spawnSparks(endPos, colHex, tier === 'lite' ? 8 : 16);
+                                    self._aoeFlashLight.color.set(colHex);
+                                    self._aoeFlashLight.position.copy(endPos);
+                                    self._aoeFlashLight.intensity = 5.2;
+                                    self._shakeIntensity = 0.085;
+                                    self._shakeUntil = performance.now() + Math.round(220 / spd);
+                                    if (!impactDone) {
+                                        impactDone = true;
+                                        try { onImpact(); } catch (_) {}
+                                    }
+                                    resM();
+                                    return true;
+                                }
+                                return false;
+                            }
+                        });
+                    }));
+                })(mi);
+            }
+            self._wake();
+            return Promise.all(meteorPromises).then(function () {
+                self._aoeFlashLight.intensity = 0;
             });
         });
     };
@@ -3558,13 +3996,14 @@
         var self = this;
         var spd = this._speedMult();
         var colHex = this._resolveDmgColor(dmgType || 'slashing');
-        var dur = clampNum(360 / spd, 150, 420);
+        var dur = clampNum(380 / spd, 160, 440);
+        this.frameSpellCorridor(fromUid, toUid);
         var fOrig = fNode ? fNode.targetPos.clone() : null;
         var lVec = fOrig ? tNode.targetPos.clone().sub(fOrig) : new THREE.Vector3(0, 0, 1);
         if (lVec.lengthSq() > 0.001) lVec.normalize().multiplyScalar(0.72);
 
         var slashMat = new THREE.MeshBasicMaterial({
-            color: opts.crit ? '#fde047' : colHex,
+            color: opts.isOpportunityAttack ? '#fb7185' : (opts.crit ? '#fde047' : colHex),
             transparent: true, opacity: 0.92,
             blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
         });
@@ -3593,7 +4032,7 @@
                             impacted = true;
                             slashMesh.visible = true;
                             self._spawnSparks(new THREE.Vector3(tNode.targetPos.x, tNode.targetPos.y + 0.72, tNode.targetPos.z), colHex, self._perfTier() === 'lite' ? 7 : 13);
-                            self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.25, Math.round(220 / spd));
+                            self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, opts.isOpportunityAttack ? '#fb7185' : colHex, opts.isOpportunityAttack ? 1.55 : 1.25, Math.round(220 / spd));
                             if (opts.crit) {
                                 self._shakeIntensity = 0.075;
                                 self._shakeUntil = performance.now() + Math.round(180 / spd);
@@ -3668,34 +4107,69 @@
 
         var obKey = String(onBreak || '').toLowerCase();
         var dKey = String(dmgType || '').toLowerCase();
-        var fxCol = (obKey === 'explosion' || dKey === 'fire') ? '#ff6d24'
-            : ((obKey === 'arcane_blast' || dKey === 'force') ? '#67e8f9'
-            : ((obKey === 'splash_water' || obKey === 'extinguish' || dKey === 'cold') ? '#38bdf8'
-            : '#d97706'));
-        var bigBlast = (obKey === 'explosion' || obKey === 'arcane_blast' || obKey === 'splash_water' || obKey === 'extinguish');
+        var isExp = (obKey === 'explosion' || obKey === 'oil_explosion' || obKey === 'fire_burst' || dKey === 'fire' || dKey === 'fogo');
+        var isArc = (obKey === 'arcane_blast' || obKey === 'arcane_pulse' || dKey === 'force' || dKey === 'energia');
+        var isWat = (obKey === 'splash_water' || obKey === 'water_spill' || obKey === 'extinguish' || obKey === 'steam' || dKey === 'cold' || dKey === 'frio' || dKey === 'water');
+        var fxCol = isExp ? '#ff6d24' : (isArc ? '#67e8f9' : (isWat ? '#38bdf8' : '#d97706'));
+        var bigBlast = isExp || isArc || isWat;
         var noMotion = this._isReducedMotion();
         var tier = this._perfTier();
+        var spd = this._speedMult();
+        this.focusCoord(col, row);
 
         var origin = new THREE.Vector3(meta.worldX, meta.topY + 0.55, meta.worldZ);
-        this._spawnSparks(origin, fxCol, tier === 'lite' ? 8 : (bigBlast ? 16 : 10));
+        this._spawnSparks(origin, fxCol, tier === 'lite' ? 8 : (bigBlast ? 18 : 11));
         this._aoeFlashLight.color.set(fxCol);
         this._aoeFlashLight.position.copy(origin);
-        var peakInt = bigBlast ? 4.0 : 2.2;
+        var peakInt = bigBlast ? 4.2 : 2.2;
         this._aoeFlashLight.intensity = peakInt;
+        var lightDur = Math.max(100, Math.round(280 / spd));
         var lStart = performance.now();
         var self = this;
         this._animations.push({
             update: function (now) {
-                var p = Math.min(1, (now - lStart) / 280);
+                var p = Math.min(1, (now - lStart) / lightDur);
                 self._aoeFlashLight.intensity = peakInt * (1 - p);
                 return p >= 1;
             }
         });
         if (!noMotion) {
-            this._spawnWaveRing(meta.worldX, meta.topY + 0.06, meta.worldZ, fxCol, bigBlast ? 2.6 : 1.5, 320);
-            if (bigBlast && (obKey === 'explosion' || obKey === 'arcane_blast')) {
-                this._shakeIntensity = 0.06;
-                this._shakeUntil = performance.now() + 200;
+            this._spawnWaveRing(meta.worldX, meta.topY + 0.06, meta.worldZ, fxCol, bigBlast ? 2.6 : 1.5, Math.round(320 / spd));
+            if (isExp || isArc) {
+                this._shakeIntensity = 0.065;
+                this._shakeUntil = performance.now() + Math.round(200 / spd);
+            }
+            // Estilhacos 3D fisicos voando com gravidade
+            var shardCount = tier === 'lite' ? 3 : 5;
+            var shardCol = isArc ? '#a5f3fc' : (isWat ? '#7dd3fc' : (isExp ? '#fb923c' : '#a16207'));
+            for (var shi = 0; shi < shardCount; shi++) {
+                (function (ang) {
+                    var shMat = new THREE.MeshBasicMaterial({ color: shardCol, transparent: true, opacity: 0.92 });
+                    var shM = new THREE.Mesh(self._sharedGeos.splinterGeo, shMat);
+                    shM.userData = { ownMat: true };
+                    shM.position.copy(origin);
+                    self._fxGroup.add(shM);
+                    var vx = Math.cos(ang) * (1.2 + Math.random() * 1.1);
+                    var vz = Math.sin(ang) * (1.2 + Math.random() * 1.1);
+                    var vy = 1.8 + Math.random() * 1.4;
+                    var shDur = Math.max(180, Math.round(420 / spd));
+                    var s0 = performance.now();
+                    self._animations.push({
+                        update: function (now) {
+                            var p = Math.min(1, (now - s0) / shDur);
+                            var tSec = p * 0.42;
+                            shM.position.set(origin.x + vx * tSec * 2.2, Math.max(meta.topY + 0.04, origin.y + vy * tSec - 4.9 * tSec * tSec * 2.2), origin.z + vz * tSec * 2.2);
+                            shM.rotation.x += 0.16;
+                            shM.rotation.y += 0.21;
+                            shMat.opacity = 0.92 * (1 - p);
+                            if (p >= 1) {
+                                self._disposeFxNode(shM);
+                                return true;
+                            }
+                            return false;
+                        }
+                    });
+                })((shi / shardCount) * Math.PI * 2 + Math.random() * 0.5);
             }
         }
         this._wake();
@@ -3709,18 +4183,20 @@
         var kind = String(actionKind || '').toLowerCase();
         var noMotion = this._isReducedMotion();
         var tier = this._perfTier();
+        var spd = this._speedMult();
         var gx = node.targetGround.x, gy = node.targetGround.y + 0.06, gz = node.targetGround.z;
         var px = node.group.position.x, py = node.group.position.y + 0.72 * node.scale, pz = node.group.position.z;
 
         var cueCol = '#fde047';
         var ringSc = 1.35;
         var sCount = tier === 'lite' ? 5 : 8;
-        if (kind === 'heal') {
-            cueCol = '#4ade80';
-            ringSc = 1.45;
+        if (kind === 'heal' || kind === 'death_save_revive') {
+            cueCol = (kind === 'death_save_revive') ? '#fef08a' : '#4ade80';
+            ringSc = 1.55;
+            sCount = tier === 'lite' ? 7 : 12;
         } else if (kind === 'shield_block' || kind === 'sanctuary_block') {
             cueCol = kind === 'sanctuary_block' ? '#fbbf24' : '#60a5fa';
-            ringSc = 1.25;
+            ringSc = 1.35;
         } else if (kind === 'dodge' || kind === 'dash' || kind === 'disengage') {
             cueCol = '#38bdf8';
             sCount = tier === 'lite' ? 4 : 6;
@@ -3729,7 +4205,27 @@
             cueCol = '#94a3b8';
             sCount = tier === 'lite' ? 3 : 5;
             ringSc = 1.15;
-        } else if (kind === 'shove' || kind === 'melee_slash') {
+        } else if (kind === 'summon') {
+            cueCol = opts.color || '#38bdf8';
+            ringSc = 1.75;
+            sCount = tier === 'lite' ? 8 : 14;
+        } else if (kind === 'concentration_lost') {
+            cueCol = '#f59e0b';
+            ringSc = 1.65;
+            sCount = tier === 'lite' ? 8 : 14;
+        } else if (kind === 'wildshape') {
+            cueCol = '#22c55e';
+            ringSc = 1.65;
+            sCount = tier === 'lite' ? 7 : 13;
+        } else if (kind === 'disintegrate') {
+            cueCol = '#4ade80';
+            ringSc = 1.9;
+            sCount = tier === 'lite' ? 10 : 18;
+        } else if (kind === 'buff') {
+            cueCol = opts.color || '#fde047';
+            ringSc = 1.45;
+            sCount = tier === 'lite' ? 6 : 11;
+        } else if (kind === 'shove' || kind === 'melee_slash' || kind === 'oa_warning') {
             cueCol = '#f87171';
             ringSc = 1.55;
         } else if (kind === 'sky_pillar' || kind === 'beam') {
@@ -3739,13 +4235,14 @@
         }
 
         if (!noMotion) {
-            this._spawnWaveRing(gx, gy, gz, cueCol, ringSc, 260);
-            if ((kind === 'dash' || kind === 'dodge' || kind === 'disengage') && node) {
+            this._spawnWaveRing(gx, gy, gz, cueCol, ringSc, Math.round(280 / spd));
+            if ((kind === 'dash' || kind === 'dodge' || kind === 'disengage' || kind === 'summon') && node) {
+                var hopDur = Math.max(90, Math.round(220 / spd));
                 var hopStart = performance.now();
                 this._animations.push({
                     update: function (now) {
-                        var p = Math.min(1, (now - hopStart) / 210);
-                        node.group.position.y = node.targetPos.y + Math.sin(p * Math.PI) * 0.22;
+                        var p = Math.min(1, (now - hopStart) / hopDur);
+                        node.group.position.y = node.targetPos.y + Math.sin(p * Math.PI) * 0.24;
                         return p >= 1;
                     }
                 });
@@ -3754,13 +4251,14 @@
         this._spawnSparks(new THREE.Vector3(px, py, pz), cueCol, sCount);
         this._aoeFlashLight.color.set(cueCol);
         this._aoeFlashLight.position.set(px, py + 0.3, pz);
-        this._aoeFlashLight.intensity = 2.0;
+        this._aoeFlashLight.intensity = 2.2;
+        var cueLightDur = Math.max(90, Math.round(240 / spd));
         var aStart = performance.now();
         var self = this;
         this._animations.push({
             update: function (now) {
-                var p = Math.min(1, (now - aStart) / 220);
-                self._aoeFlashLight.intensity = 2.0 * (1 - p);
+                var p = Math.min(1, (now - aStart) / cueLightDur);
+                self._aoeFlashLight.intensity = 2.2 * (1 - p);
                 return p >= 1;
             }
         });
@@ -3945,6 +4443,9 @@
                 if (changed) {
                     self._hoveredHex = nextHover;
                     self._syncTerrainState(self._lastState);
+                    if (typeof global.__simOnCombat3DTileHover === 'function') {
+                        try { global.__simOnCombat3DTileHover(nextHover); } catch (_) {}
+                    }
                     self._wake();
                 }
             }
@@ -4128,7 +4629,7 @@
             this._rafId = 0;
             return;
         }
-        if (typeof document !== 'undefined' && document.querySelector('.dice-overlay')) {
+        if (typeof document !== 'undefined' && document.querySelector('.dice-overlay:not([data-3d-flight-hidden="1"])')) {
             this._rafId = 0;
             return;
         }

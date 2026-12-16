@@ -123,7 +123,7 @@ var BESTIARY = [
          1st level slots (3): bless, cure wounds, sanctuary. Arena simplificado: 2 skills. */
       skills: [
         { n: 'Chama Sagrada', ico: '', cost: 0, kind: 'attack', dmgType: 'radiant',
-          damageSpec: { n: 1, d: 8 }, scale: 'cantrip', save: { ability: 'dex' } },
+          damageSpec: { n: 1, d: 8 }, scale: 'cantrip', save: { ability: 'dex' }, ignoresCover: true },
         { n: 'Curar Ferimentos', ico: '', cost: 2, kind: 'heal', healTargets: 'self',
           healSpec: { n: 1, d: 8, flat: 2 } }
       ]
@@ -156,7 +156,7 @@ var BESTIARY = [
          thaumaturgy. Slots: command, inflict wounds, hold person, spiritual weapon. */
       skills: [
         { n: 'Chama Sagrada', ico: '', cost: 0, kind: 'attack', dmgType: 'radiant',
-          damageSpec: { n: 2, d: 8 }, scale: 'cantrip', save: { ability: 'dex' } },
+          damageSpec: { n: 2, d: 8 }, scale: 'cantrip', save: { ability: 'dex' }, ignoresCover: true },
         { n: 'Infligir Ferimentos', ico: '', cost: 2, kind: 'attack', dmgType: 'necrotic',
           damageSpec: { n: 3, d: 10 } }
       ]
@@ -180,7 +180,7 @@ var BESTIARY = [
         { n: 'Mísseis Mágicos', ico: '', cost: 2, kind: 'attack', dmgType: 'force',
           autoHit: true, magicMissiles: { count: 3, perDart: { n: 1, d: 4, flat: 1 } } },
         { n: 'Bola de Fogo', ico: '', cost: 3, kind: 'attack', dmgType: 'fire',
-          damageSpec: { n: 8, d: 6 }, save: { ability: 'dex' } },
+          damageSpec: { n: 8, d: 6 }, save: { ability: 'dex' }, multiTarget: true, aoeRadius: 4, aoeShape: 'sphere', spreadsAroundCorners: true },
         { n: 'Escudo Arcano', ico: '', cost: 1, kind: 'buff', reactionOnly: true, shieldSpell: true,
           helpDnd5e: 'Escudo: Mago NPC usa como reação quando é atingido — +5 CA vs gatilho (simplificado: +5 CA por 1 rodada).',
           buffSim: { id: 'escudo_arcano_npc', turns: 2, acBonus: 5, kind: 'buff' } }
@@ -366,7 +366,7 @@ var CHAR_CLASSES = [
         { n: 'Bola de Fogo', ico: '', cost: 4, kind: 'attack', minLevel: 5, desc: 'Esfera flamejante 8d6 fogo AOE. Escala +1d6 por slot acima do 3º. TR DES metade.',
             damageSpec: { n: 8, d: 6, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, dmgType: 'fire', save: { ability: 'dex' },
             fireball: { n: 8, d: 6, flat: 0 }, multiTarget: true,
-            aoeRadius: 4, aoeShape: 'sphere',
+            aoeRadius: 4, aoeShape: 'sphere', spreadsAroundCorners: true,
             helpDnd5e: 'Bola de Fogo / Fireball (Mago/Feiticeiro nv 3): 1 action; esfera de 6m raio. Cada criatura na área faz TR DES; **8d6 fogo** em falha, metade em sucesso.\nUpcast: +1d6 por nível acima do 3º.\nV1.7 Sprint-17 (2026-04-21): era 3d6 stub (divergência PHB) — corrigido pra 8d6 RAW.' },
         { n: 'Mísseis Mágicos', ico: '', cost: 2, kind: 'attack', desc: 'Três dardos arcanos que acertam sem falhar. Cada um causa 1d4+1 de dano de força.',
             dmgType: 'force', autoHit: true,
@@ -397,7 +397,7 @@ var CHAR_CLASSES = [
            acima 3º + multiTarget:true. Cost 5 mantido (stub interno — desbalanceado vs Raio Relampejante
            cost 3, mas respeita expectativa do usuário que já escolheu essa skill). */
         { n: 'Relâmpago', ico: '', cost: 5, kind: 'attack', minLevel: 5, desc: 'Linha 30m: 8d6 elétrico AOE (escala +1d6/slot acima 3º). TR DES metade.',
-            damageSpec: { n: 8, d: 6, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, dmgType: 'lightning', save: { ability: 'dex' }, multiTarget: true,
+            damageSpec: { n: 8, d: 6, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, dmgType: 'lightning', save: { ability: 'dex' }, multiTarget: true, aoeRadius: 20, aoeShape: 'line', originOnCaster: true,
             helpDnd5e: 'Relâmpago / Lightning Bolt (Mago/Feiticeiro nv 3): 1 action; linha 30m × 1,5m. Cada criatura na linha faz TR DES; 8d6 elétrico em falha, metade em sucesso. Objetos inflamáveis pegam fogo.\nUpcast: +1d6 por nível acima do 3º.\nV1.7 Sprint-17 Ronda 27 (2026-04-21): adicionado upcast breakpoints + multiTarget (antes sem upcast + single target, divergências PHB RAW).' },
         { n: 'Contramágica', ico: '', cost: 3, kind: 'buff', reactionOnly: true, shieldSpell: true, minLevel: 5,
             desc: 'Reação: +3 CA e vantagem contra magias por 2 turnos. Dissipa parcialmente magia inimiga.',
@@ -465,7 +465,7 @@ var CHAR_CLASSES = [
         /* Lentidão (Slow PHB p.277): Mago/Feiticeiro nv 3 */
         { n: 'Lentidão', ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'psychic',
             desc: 'Distorção temporal em área: cubo de 12m onde alvos sofrem velocidade pela metade, -2 CA, desvantagem em ataques e restrição de ações.',
-            damageSpec: { n: 0, d: 0 }, save: { ability: 'wis' }, multiTarget: true,
+            damageSpec: { n: 0, d: 0 }, save: { ability: 'wis' }, multiTarget: true, aoeRadius: 4, aoeShape: 'cube',
             helpDnd5e: 'Lentidão (Slow — D&D 5e PHB p. 277):\n' +
                        'Magia de 3º nível (Mago / Feiticeiro). Tempo de conjuração: 1 Ação. Duração: Concentração até 1 minuto.\n' +
                        '• Área de Efeito: Cubo de 12 metros, afetando até 6 criaturas que falharem em Teste de Resistência de Sabedoria.\n' +
@@ -494,7 +494,7 @@ var CHAR_CLASSES = [
         /* Graxa (Grease PHB p.249) */
         { n: 'Graxa', ico: '', cost: 2, kind: 'attack', dmgType: 'acid',
             desc: 'Solo escorregadio: cobre uma área de 3m; criaturas em pé devem passar em TR de Destreza ou caem prostradas.',
-            damageSpec: { n: 0, d: 0 }, save: { ability: 'dex' }, multiTarget: true,
+            damageSpec: { n: 0, d: 0 }, save: { ability: 'dex' }, multiTarget: true, aoeRadius: 2, aoeShape: 'cube',
             helpDnd5e: 'Graxa (Grease — D&D 5e PHB p. 249):\n' +
                        'Magia de 1º nível (Mago). Tempo de conjuração: 1 Ação. Duração: 1 minuto.\n' +
                        '• Área de Efeito: Cobre uma superfície de 3 metros com substância viscosa e escorregadia.\n' +
@@ -505,7 +505,7 @@ var CHAR_CLASSES = [
            Mago/Bardo/Feiticeiro/Bruxo nv 3. AOE cubo 9m; TR SAB ou Incapacitated. */
         { n: 'Hipnose', ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'psychic',
             desc: 'AOE: cubo 9m — TR SAB ou INCAPACITADO 3 rodadas.',
-            damageSpec: { n: 0, d: 0 }, save: { ability: 'wis' }, multiTarget: true,
+            damageSpec: { n: 0, d: 0 }, save: { ability: 'wis' }, multiTarget: true, aoeRadius: 6, aoeShape: 'cube',
             helpDnd5e: 'Hipnose / Hypnotic Pattern (Mago/Bardo/Feiticeiro/Bruxo nv 3): 1 action; cubo 9m. Criaturas na área fazem TR SAB; em falha, INCAPACITADAS + velocidade 0 + encantadas. Efeito quebra se sofrer dano ou alguém usar ação pra acordar.\nArena: 0 dano + debuff Incapacitated (skipTurn + speed0) 3 rodadas + repeatSave SAB + wakeOnDamage.',
             /* V1.7 Sprint-17 Ronda 16 (2026-04-21 QA PHB p.252) — Hypnotic Pattern
                é concentração 1 min. Adicionada flag pra quebrar se caster perder conc. */
@@ -540,7 +540,7 @@ var CHAR_CLASSES = [
         { n: 'Onda de Trovão', ico: '', cost: 2, kind: 'attack', dmgType: 'thunder',
             desc: 'Cubo: 2d8 trovão AOE, escala +1d8 por slot acima do 1º. TR CON metade + empurrão.',
             damageSpec: { n: 2, d: 8, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } }, save: { ability: 'con' }, multiTarget: true,
-            aoeRadius: 3, aoeShape: 'cube',
+            aoeRadius: 3, aoeShape: 'cube', originOnCaster: true, pushHexes: 2,
             helpDnd5e: 'Onda de Trovão / Thunderwave (Mago/Druida/Bardo/Feiticeiro nv 1): 1 action; cubo 4,5m origem você. Criaturas e objetos soltos fazem TR CON; em falha, 2d8 trovão + empurra 3m, em sucesso metade + sem empurrão.\nUpcast: +1d8 por nível acima do 1º.\nArena: reusa multiTarget + save + damageSpec. Empurrão não modelado (sem grid).' },
         /* V1.7 Sprint-14 (2026-04-21 closeout review) — Flecha de Ácido (Melf's Acid Arrow PHB p.258):
            Mago nv 2. Ranged spell atk 4d4 acid + 2d4 no próximo turno. Reusa damageSpec + ranged. */
@@ -557,7 +557,7 @@ var CHAR_CLASSES = [
         { n: 'Cone de Frio', ico: '', cost: 4, kind: 'attack', minLevel: 9, dmgType: 'cold',
             desc: 'Cone: 8d8 frio AOE, escala +1d8 por slot acima do 5º. TR CON metade.',
             damageSpec: { n: 8, d: 8, scaleByCasterLevel: { breakpoints: [[11, 1], [13, 2], [15, 3], [17, 4]] } }, save: { ability: 'con' }, multiTarget: true,
-            aoeRadius: 12, aoeShape: 'cone',
+            aoeRadius: 12, aoeShape: 'cone', originOnCaster: true,
             helpDnd5e: 'Cone de Frio / Cone of Cold (Mago/Feiticeiro nv 5): 1 action; cone 18m. Criaturas na área fazem TR CON; 8d8 cold em falha, metade em sucesso. Criaturas mortas por este spell viram estátuas de gelo.\nUpcast: +1d8 por nível acima do 5º.\nArena: reusa multiTarget + save + damageSpec (mesmo pipeline AOE).' },
         /* V1.7 Sprint-13 (2026-04-21 closeout review) — Mãos Flamejantes (Burning Hands PHB p.220):
            Mago nv 1. Cone 15ft AOE 3d6 fogo; TR DES metade. Reusa multiTarget+save pattern. */
@@ -566,7 +566,7 @@ var CHAR_CLASSES = [
         { n: 'Mãos Flamejantes', ico: '', cost: 2, kind: 'attack', dmgType: 'fire',
             desc: 'Cone: 3d6 fogo AOE, escala +1d6 por slot acima do 1º. TR DES metade.',
             damageSpec: { n: 3, d: 6, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } }, save: { ability: 'dex' }, multiTarget: true,
-            aoeRadius: 3, aoeShape: 'cone',
+            aoeRadius: 3, aoeShape: 'cone', originOnCaster: true,
             helpDnd5e: 'Mãos Flamejantes / Burning Hands (Mago/Feiticeiro nv 1): 1 action; cone de fogo 4,5m (15ft). Cada criatura na área faz TR DES; 3d6 fogo em falha, metade em sucesso. Objetos inflamáveis pegam fogo.\nUpcast: +1d6 por nível acima do 1º.\nArena: reusa padrão multiTarget + save + damageSpec (mesmo pipeline da Bola de Fogo, menor dmg).' },
         /* V1.7 Sprint-13 (2026-04-21 closeout review) — Raio Relampejante (Lightning Bolt PHB p.257):
            Mago nv 3. Linha 30m AOE 8d6 lightning; TR DES metade. Reusa multiTarget+save. */
@@ -575,7 +575,7 @@ var CHAR_CLASSES = [
         { n: 'Raio Relampejante', ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'lightning',
             desc: 'Linha: 8d6 elétrico AOE, escala +1d6 por slot acima do 3º. TR DES metade.',
             damageSpec: { n: 8, d: 6, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, save: { ability: 'dex' }, multiTarget: true,
-            aoeRadius: 20, aoeShape: 'line',
+            aoeRadius: 20, aoeShape: 'line', originOnCaster: true,
             helpDnd5e: 'Raio Relampejante / Lightning Bolt (Mago/Feiticeiro nv 3): 1 action; linha 30m × 1,5m. Cada criatura na linha faz TR DES; 8d6 elétrico em falha, metade em sucesso. Objetos inflamáveis pegam fogo.\nUpcast: +1d6 por nível acima do 3º.\nArena: reusa multiTarget + save + damageSpec (mesmo fluxo da Bola de Fogo).' },
         /* V1.7 Sprint-13 (2026-04-21 closeout review) — Choque Elétrico (Shocking Grasp PHB p.276):
            Mago cantrip. Melee spell atk 1d8 lightning. Alvo não pode usar reação até próximo turno.
@@ -584,7 +584,7 @@ var CHAR_CLASSES = [
             desc: 'Truque: ataque de magia toque — 1d8 elétrico + alvo perde reação próxima.',
             damageSpec: { n: 1, d: 8 }, scale: 'cantrip',
             helpDnd5e: 'Choque Elétrico / Shocking Grasp (Mago/Feiticeiro cantrip): 1 action; ataque de magia corpo-a-corpo (com vantagem vs criatura usando armadura de metal). Em acerto, 1d8 elétrico + alvo NÃO pode tomar REAÇÃO até o início do próximo turno.\nEscala cantrip: 2d8 nv5, 3d8 nv11, 4d8 nv17.\nArena stub: 1d8 lightning + debuff reactionSpent:true (impede reação via skipBonus + flag custom noReaction). Sem hook dedicado pra reação bloqueada ainda — stub documental.',
-            afterAttackEnemyDebuff: { id: 'shocking_grasp_noreact', turns: 1, n: 'Sem Reação', ico: '', skipBonus: true, dndCondition: 'Sem Reação (Shocking Grasp)' } },
+            afterAttackEnemyDebuff: { id: 'shocking_grasp_noreact', turns: 1, n: 'Sem Reação', ico: '', skipBonus: true, noReaction: true, dndCondition: 'Sem Reação (Shocking Grasp)' } },
         /* V1.7 Sprint-7 (2026-04-21 closeout) — Transmutar em Pedra (Flesh to Stone PHB p.247) Mago nv 6.
            TR CON (repetido 3x — falha 3 vezes vira PETRIFICADO); arena simplified: 1 TR falhado → Petrificado.
            Petrificado PHB App.A: incapacitated + speed0 + unaware + atacantes adv + auto-fail STR/DEX + resistance all dmg. */
@@ -1858,7 +1858,7 @@ var CHAR_CLASSES = [
            PHB RAW: truques NÃO consomem slot/MP. Druida tinha cost: 1 (divergência).
            Corrigido pra cost: 0 igual NPCs (Acólito/Cultista) e Clérigo usam. */
         { n: 'Chama Sagrada', ico: '', cost: 0, kind: 'attack', desc: 'Truque: chama celestial — TR DES; em falha, 1d8 radiante.',
-            damageSpec: { n: 1, d: 8 }, dmgType: 'radiant', save: { ability: 'dex' },
+            damageSpec: { n: 1, d: 8 }, dmgType: 'radiant', save: { ability: 'dex' }, ignoresCover: true,
             scale: 'cantrip',
             helpDnd5e: 'Chama Sagrada / Sacred Flame (truque): alvo faz TR DES (CD magia); em falha, 1d8 radiante. Aumenta para 2d8 nv 5, 3d8 nv 11, 4d8 nv 17.\nNão se beneficia de cobertura parcial.\nNo arena: damageSpec 1d8 com scale:cantrip (motor escala por nível).' },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.223) — useCastingMod WIS dinâmico. */

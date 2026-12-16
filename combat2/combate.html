@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T14:42:30Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T16:10:55Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -748,8 +748,8 @@ html body .va-backdrop {
     bottom: auto !important;
     right: 8px !important;
     left: auto !important;
-    width: 34px !important;
-    height: 34px !important;
+    width: 36px !important;
+    height: 36px !important;
     border-radius: var(--v-radius-sm, 6px) !important;
     background: rgba(28, 22, 16, 0.92) !important;
     border: 1.5px solid rgba(196, 149, 58, 0.65) !important;
@@ -788,8 +788,8 @@ html body .va-backdrop {
     bottom: auto !important;
     right: 8px !important;
     left: auto !important;
-    width: 34px !important;
-    height: 34px !important;
+    width: 36px !important;
+    height: 36px !important;
     border-radius: var(--v-radius-sm, 6px) !important;
     background: rgba(28, 22, 16, 0.92) !important;
     border: 1.5px solid rgba(196, 149, 58, 0.65) !important;
@@ -849,8 +849,8 @@ html body .va-backdrop {
 }
 /* Tela muito estreita: mantém alinhamento na barra lateral direita */
 @media (max-height: 600px) {
-    #sim-speed-btn { width: 32px !important; height: 32px !important; right: 8px !important; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
-    #sim-vol-btn { width: 32px !important; height: 32px !important; right: 8px !important; }
+    #sim-speed-btn { width: 36px !important; height: 36px !important; right: 8px !important; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); }
+    #sim-vol-btn { width: 36px !important; height: 36px !important; right: 8px !important; }
     #sim-vol-btn svg { width: 15px; height: 15px; }
 }
 
@@ -1641,6 +1641,11 @@ canvas#vfxCanvas {
   overflow-x: hidden; 
   -webkit-overflow-scrolling: touch; 
   box-sizing: border-box; 
+}
+.dice-overlay[data-3d-flight-hidden="1"] {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 180ms ease-out;
 }
 @media (max-height: 680px) {
   .dice-overlay {
@@ -3131,11 +3136,11 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   flex-shrink: 0;
 }
 .bf-tpb-btn {
-  min-height: 29px;
-  padding: 4px 9px;
+  min-height: 36px;
+  padding: 6px 11px;
   border-radius: 6px;
   font-family: var(--v-font-display, 'Cinzel'), serif;
-  font-size: max(11.5px, calc(12px * var(--v-font-scale, 1)));
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-weight: 800;
   letter-spacing: 0.3px;
   cursor: pointer;
@@ -3146,10 +3151,11 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   align-items: center;
   justify-content: center;
   gap: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: transform 0.12s ease, filter 0.12s ease;
 }
 .bf-tpb-btn:active {
-  transform: scale(0.95);
+  transform: scale(0.98);
 }
 .bf-tpb-btn--primary {
   background: linear-gradient(180deg, #d4a44a 0%, #9b6c1b 100%);
@@ -5692,6 +5698,23 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   margin: 0 0 var(--v-space-sm, 8px);
   max-width: 34em;
 }
+.sim-death-save-banner .sds-rules-details {
+  width: 100%;
+  max-width: 34em;
+  text-align: left;
+  margin-top: 2px;
+}
+.sim-death-save-banner .sds-rules-summary {
+  cursor: pointer;
+  font-family: var(--v-font-display, 'Cinzel'), serif;
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
+  font-weight: 700;
+  color: var(--v-gold, #c4953a);
+  list-style: none;
+  padding: 4px 0;
+  user-select: none;
+}
+.sim-death-save-banner .sds-rules-summary::-webkit-details-marker { display: none; }
 .sim-death-save-banner .sds-rules {
   list-style: none;
   margin: 0;
@@ -5702,7 +5725,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
 }
 .sim-death-save-banner .sds-rules li {
   font-family: var(--v-font, 'MedievalSharp'), serif;
-  font-size: var(--v-font-label, 11px);
+  font-size: max(12px, var(--v-font-sm, 12px));
   line-height: 1.45;
   color: var(--v-text-dim, #a09484);
   padding: 3px 0 3px var(--v-space-md, 12px);
@@ -7589,7 +7612,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   transition: border-color var(--v-transition-base, .2s), background var(--v-transition-base, .2s);
 }
 .sim-action-sheet .command-companion-btn:hover { border-color: rgba(180, 240, 140, 0.95); }
-.sim-action-sheet .command-companion-btn.spent { opacity: 0.35; pointer-events: none; filter: grayscale(0.85); }
+.sim-action-sheet .command-companion-btn.spent { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.85); }
 /* E2 (escolha autor) — botão Mount/Dismount Paladino. Visual destaque dourado-claro. */
 .sim-action-sheet .mount-toggle-btn {
   display: none;
@@ -7608,7 +7631,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   transition: border-color var(--v-transition-base, .2s), background var(--v-transition-base, .2s);
 }
 .sim-action-sheet .mount-toggle-btn:hover { border-color: rgba(255, 220, 130, 0.95); }
-.sim-action-sheet .mount-toggle-btn.spent { opacity: 0.35; pointer-events: none; filter: grayscale(0.7); }
+.sim-action-sheet .mount-toggle-btn.spent { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.7); }
 
 /* Focar Familiar herda visual base de .action-btn (consistente com Mochila/Esquivar). */
 .sim-action-sheet .focus-familiar-link {
@@ -12512,7 +12535,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   flex-wrap: wrap;
   gap: 4px;
   align-items: center;
-  max-height: 48px;
+  max-height: 82px;
   overflow-y: auto;
 }
 .tsh-preview-actions {
@@ -12520,6 +12543,22 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   align-items: center;
   gap: 5px;
   flex-shrink: 0;
+}
+@media (max-width: 440px) {
+  .tsh-preview-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .tsh-preview-title {
+    white-space: normal;
+  }
+  .tsh-preview-actions {
+    justify-content: flex-end;
+  }
+  .tsh-preview-chips .bf-tpb-chip {
+    white-space: normal;
+  }
 }
 .tsh-top {
   display: flex;
@@ -15597,7 +15636,7 @@ canvas#vfxCanvas,
   transform: translateY(-1px);
 }
 .opt-btn:active {
-  transform: translateY(0);
+  transform: scale(0.98);
 }
 .opt-btn.primary {
   background: linear-gradient(180deg, #583c18, #35230e);
@@ -15629,7 +15668,7 @@ canvas#vfxCanvas,
 .opt-btn.spent {
   opacity: 0.45;
   filter: grayscale(0.6);
-  pointer-events: none;
+  cursor: not-allowed;
 }
 .opt-btn .opt-btn-ico {
   font-size: 15px;
@@ -15684,6 +15723,11 @@ canvas#vfxCanvas,
 @keyframes tacticsSlideUp {
   from { transform: translateY(12px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
+}
+@media (max-width: 400px) {
+  .sim-tactics-drawer {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 .sim-tactics-drawer .action-btn {
   display: flex;
@@ -21376,6 +21420,22 @@ function pickNpcAttackTarget(s, attackerIdx) {
             return _u && !_u.essential;
         });
         if (_nonEssential.length) cand = _nonEssential;
+        if (attacker.pos && typeof hexDistance === 'function') {
+            var _atkR = (typeof simGetAttackReach === 'function') ? (simGetAttackReach(attacker, null).reach || 1) : 1;
+            var _scored = cand.map(function (_ci) {
+                var _tu = s.order[_ci];
+                var _d = (_tu && _tu.pos) ? hexDistance(attacker.pos.col, attacker.pos.row, _tu.pos.col, _tu.pos.row) : 99;
+                var _blk = (typeof simComputeCover === 'function' && _tu && _tu.pos)
+                    ? !!(simComputeCover(s, attacker, _tu) || {}).blocksLoS
+                    : false;
+                var _downPen = (_tu && (_tu.hp <= 0 || _tu.dying || _tu.unconscious)) ? 25 : 0;
+                var _inReachBonus = (_d <= _atkR) ? -4 : 0;
+                return { idx: _ci, dist: _d, score: _d + (_blk ? 5 : 0) + _downPen + _inReachBonus };
+            });
+            _scored.sort(function (a, b) { return a.score - b.score; });
+            var _bestBand = _scored.filter(function (x) { return x.score <= _scored[0].score + 1; });
+            return _bestBand[Math.floor(Math.random() * _bestBand.length)].idx;
+        }
         return cand[Math.floor(Math.random() * cand.length)];
     }
     if (attacker.t === 'a') {
@@ -21398,6 +21458,16 @@ function pickNpcAttackTarget(s, attackerIdx) {
             if (v.t === 'e' && v.alive) cand2.push(j);
         }
         if (!cand2.length) return _pIdx;
+        if (attacker.pos && typeof hexDistance === 'function') {
+            var _scored2 = cand2.map(function (_ci) {
+                var _tu = s.order[_ci];
+                var _d = (_tu && _tu.pos) ? hexDistance(attacker.pos.col, attacker.pos.row, _tu.pos.col, _tu.pos.row) : 99;
+                return { idx: _ci, dist: _d };
+            });
+            _scored2.sort(function (a, b) { return a.dist - b.dist; });
+            var _bestBand2 = _scored2.filter(function (x) { return x.dist <= _scored2[0].dist + 1; });
+            return _bestBand2[Math.floor(Math.random() * _bestBand2.length)].idx;
+        }
         return cand2[Math.floor(Math.random() * cand2.length)];
     }
     return _pIdx;
@@ -22884,7 +22954,7 @@ function resolveHit(a, d, r, opts) {
     var acExtra = opts.acExtra || 0;
     if (!a || !d || !d.alive) return { hit: false, miss: true, reason: 'nulo', total: 0, effAc: getEffectiveAc(d) + acExtra, atkExtra: atkExtra };
     var effAc = getEffectiveAc(d) + acExtra;
-    var total = r + a.atk + atkExtra;
+    var total = r + ((opts.spellAtk != null) ? opts.spellAtk : a.atk) + atkExtra;
     /* V1.7 Sprint-10 (2026-04-21 closeout) — PHB crit range estendido:
        Assassinato  + outros buffs de crit estendido (critRange em se[]).
        Champion Fighter também usa esse pattern (nv 3 crit em 19-20).
@@ -23313,7 +23383,7 @@ function simCalcHitChanceDnd5e(s, attacker, defender, skill) {
 
     var isSpellAtk = !!(skill && (skill.scale === 'cantrip' || skill.isSpell || skill.dmgType === 'fire' || skill.dmgType === 'cold' || skill.dmgType === 'radiant' || skill.dmgType === 'necrotic' || skill.dmgType === 'force' || skill.dmgType === 'lightning') && skill.cost !== undefined && (!skill.damageSpec || skill.n !== 'Ataque Poderoso'));
     var baseAtk = (isSpellAtk && typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(attacker) : ((attacker.atk | 0) || 0);
-    var statusAtk = (!isSpellAtk && typeof getAtkFlatFromStatuses === 'function') ? (getAtkFlatFromStatuses(attacker) | 0) : 0;
+    var statusAtk = (typeof getAtkFlatFromStatuses === 'function') ? (getAtkFlatFromStatuses(attacker) | 0) : 0;
     var totalAtk = baseAtk + statusAtk + elevBonus;
 
     var baseAc = (defender.ac | 0) || 10;
@@ -23328,6 +23398,7 @@ function simCalcHitChanceDnd5e(s, attacker, defender, skill) {
     var minD20 = Math.max(2, Math.min(20, rawNeed));
     var pSingle = (21 - minD20) / 20;
     var critStart = (attacker.critRange && attacker.critRange >= 18 && attacker.critRange <= 20) ? (attacker.critRange | 0) : 20;
+    if (skill && skill.critRange && skill.critRange < critStart) critStart = (skill.critRange | 0);
     var pCritSingle = (21 - critStart) / 20;
 
     var hitProb = pSingle;
@@ -23378,8 +23449,9 @@ function simCalcSaveFailChanceDnd5e(s, caster, defender, skill) {
     var saveAb = (skill.save.ability || 'dex').toLowerCase();
     var saveDc = (skill.save.dc | 0) || (typeof simSpellSaveDc === 'function' ? simSpellSaveDc(caster) : 13);
     var svInfo = simSaveModStatic(defender, saveAb);
-    var coverInfo = (typeof simComputeCover === 'function' && s) ? simComputeCover(s, caster, defender) : { cover: 'none', bonus: 0 };
-    var coverBonus = (saveAb === 'dex' && coverInfo.bonus > 0) ? (coverInfo.bonus | 0) : 0;
+    var _skIgnoresCover = !!(skill && (skill.ignoresCover || skill.spreadsAroundCorners));
+    var coverInfo = (!_skIgnoresCover && typeof simComputeCover === 'function' && s) ? simComputeCover(s, caster, defender) : { cover: 'none', bonus: 0 };
+    var coverBonus = (!_skIgnoresCover && saveAb === 'dex' && coverInfo.bonus > 0) ? (coverInfo.bonus | 0) : 0;
 
     /* Aura de Proteção (Paladino L6+ consciente a até 2 hexes / 6 hexes nv18+) */
     var paladinAuraBonus = 0;
@@ -26023,11 +26095,11 @@ function simComputeSkillAoeGeometry(caster, centerCol, centerRow, skill) {
     var skDmgLow = String(skill.dmgType || '').toLowerCase();
 
     if (skill.fireball || skNameLow.indexOf('bola de fogo') >= 0 || skNameLow.indexOf('meteoro') >= 0) {
-        radiusHex = 4; // 20 pés = 6m = 4 hexes (D&D 5e)
+        radiusHex = Math.max(2, (skill.aoeRadius | 0) || 4); // 20 pés = 6m = 4 hexes (D&D 5e)
         aoeType = 'fire';
         aoeShape = 'sphere';
     } else if (skill.coneOfCold || skNameLow.indexOf('cone de frio') >= 0 || skNameLow.indexOf('medo') >= 0) {
-        radiusHex = 5; // Cone de Frio / Medo
+        radiusHex = Math.min(8, Math.max(3, (skill.aoeRadius | 0) || 6)); // Cone de Frio / Medo (cap legivel no grid)
         aoeType = (skDmgLow === 'fire') ? 'fire' : 'cone';
         aoeShape = 'cone';
     } else if (
@@ -26038,7 +26110,7 @@ function simComputeSkillAoeGeometry(caster, centerCol, centerRow, skill) {
         skNameLow.indexOf('rajada de veneno') >= 0 ||
         skNameLow.indexOf('cone') >= 0
     ) {
-        radiusHex = Math.min(6, Math.max(2, (skill.aoeRadius | 0) || 3)); // 15 pés = 4,5m = 3 hexes 
+        radiusHex = Math.min(8, Math.max(2, (skill.aoeRadius | 0) || 3)); // 15 pés = 4,5m = 3 hexes
         aoeType = (skDmgLow === 'fire' || skNameLow.indexOf('flamej') >= 0 || skNameLow.indexOf('fogo') >= 0) ? 'fire' : 'cone';
         aoeShape = 'cone';
     } else if (
@@ -26047,7 +26119,7 @@ function simComputeSkillAoeGeometry(caster, centerCol, centerRow, skill) {
         skNameLow.indexOf('relampago') >= 0 ||
         skNameLow.indexOf('linha') >= 0
     ) {
-        radiusHex = Math.min(6, Math.max(3, (skill.aoeRadius | 0) || 6)); // Linha direcional D&D 5e 
+        radiusHex = Math.min(10, Math.max(3, (skill.aoeRadius | 0) || 8)); // Linha direcional D&D 5e
         aoeType = 'cone';
         aoeShape = 'line';
     } else if (
@@ -26057,9 +26129,12 @@ function simComputeSkillAoeGeometry(caster, centerCol, centerRow, skill) {
         skNameLow.indexOf('fogo feérico') >= 0 ||
         skNameLow.indexOf('fogo feerico') >= 0 ||
         skNameLow.indexOf('teia') >= 0 ||
-        skNameLow.indexOf('graxa') >= 0
+        skNameLow.indexOf('graxa') >= 0 ||
+        skNameLow.indexOf('lentidão') >= 0 ||
+        skNameLow.indexOf('lentidao') >= 0 ||
+        skNameLow.indexOf('hipnose') >= 0
     ) {
-        radiusHex = Math.min(5, Math.max(2, (skill.aoeRadius | 0) || (skNameLow.indexOf('graxa') >= 0 ? 2 : 3)));
+        radiusHex = Math.min(6, Math.max(2, (skill.aoeRadius | 0) || (skNameLow.indexOf('graxa') >= 0 ? 2 : 3)));
         aoeType = (skDmgLow === 'thunder') ? 'cone' : 'arcane';
         aoeShape = 'cube';
     } else if (skill.spiritGuardians || skill.holyNimbus || skill.requiresTargetTag || skNameLow.indexOf('expulsar') >= 0 || skNameLow.indexOf('destruição trovejante') >= 0) {
@@ -26120,9 +26195,21 @@ function simComputeSkillAoeGeometry(caster, centerCol, centerRow, skill) {
 
     var dirAngle = Math.atan2(pCenter.cy - pOrigin.cy, pCenter.cx - pOrigin.cx);
     var coneHalfAngle = Math.PI / 5.4; // ~33 graus de meia-abertura (cone D&D 5e: largura = distância da origem)
+    var spreadsCorners = !!(skill.spreadsAroundCorners || skill.ignoresCover || skNameLow.indexOf('bola de fogo') >= 0);
+    var cubeCenterCol = centerCol;
+    var cubeCenterRow = centerRow;
+    var cubeHalf = Math.max(1, Math.floor(radiusHex / 2));
+    if (aoeShape === 'cube' && (skill.originOnCaster || skNameLow.indexOf('onda de trovão') >= 0 || skNameLow.indexOf('onda de trovao') >= 0)) {
+        // Onda de Trovão: cubo 4,5m adjacente originado do conjurador na direção escolhida
+        var stepU = { col: casterPos.col + Math.sign(centerCol - casterPos.col), row: casterPos.row + Math.sign(centerRow - casterPos.row) };
+        cubeCenterCol = Math.max(0, Math.min(bCols - 1, casterPos.col + Math.sign(stepU.col - casterPos.col) * cubeHalf));
+        cubeCenterRow = Math.max(0, Math.min(bRows - 1, casterPos.row + Math.sign(stepU.row - casterPos.row) * cubeHalf));
+        if (cubeCenterCol === casterPos.col && cubeCenterRow === casterPos.row) {
+            cubeCenterCol = Math.min(bCols - 1, casterPos.col + 1);
+        }
+    }
 
     function isHexInAoeShape(hc, hr) {
-        if (hc === centerCol && hr === centerRow) return true;
         if (aoeShape === 'cone') {
             if (hc === casterPos.col && hr === casterPos.row) return false;
             var dOrig = hexDistance(casterPos.col, casterPos.row, hc, hr);
@@ -26131,9 +26218,8 @@ function simComputeSkillAoeGeometry(caster, centerCol, centerRow, skill) {
             var ang = Math.atan2(hPt.cy - pOrigin.cy, hPt.cx - pOrigin.cx);
             var diff = Math.abs(ang - dirAngle);
             if (diff > Math.PI) diff = 2 * Math.PI - diff;
-            return diff <= coneHalfAngle;
-        }
-        if (aoeShape === 'line') {
+            if (diff > coneHalfAngle) return false;
+        } else if (aoeShape === 'line') {
             if (hc === casterPos.col && hr === casterPos.row) return false;
             var dOrigL = hexDistance(casterPos.col, casterPos.row, hc, hr);
             if (dOrigL < 1 || dOrigL > radiusHex) return false;
@@ -26145,15 +26231,23 @@ function simComputeSkillAoeGeometry(caster, centerCol, centerRow, skill) {
             var proj = vx * ux + vy * uy;
             if (proj <= 0 || proj > radiusPx + 18) return false;
             var perp = Math.abs(vx * (-uy) + vy * ux);
-            return perp <= (HEX_COL_STEP * 0.62);
+            if (perp > (HEX_COL_STEP * 0.62)) return false;
+        } else if (aoeShape === 'cube') {
+            if (hc === casterPos.col && hr === casterPos.row && (skill.originOnCaster || skNameLow.indexOf('onda de trov') >= 0)) return false;
+            var dc = Math.abs(hc - cubeCenterCol);
+            var dr = Math.abs(hr - cubeCenterRow);
+            if (dc > cubeHalf || dr > cubeHalf) return false;
+        } else {
+            if (hexDistance(centerCol, centerRow, hc, hr) > radiusHex) return false;
         }
-        if (aoeShape === 'cube') {
-            var dc = Math.abs(hc - centerCol);
-            var dr = Math.abs(hr - centerRow);
-            var cubeHalf = Math.max(1, Math.floor(radiusHex / 2));
-            return dc <= cubeHalf && dr <= cubeHalf;
+        if (!spreadsCorners && typeof simHasLineOfSight === 'function') {
+            var losRefCol = (aoeShape === 'cone' || aoeShape === 'line') ? casterPos.col : centerCol;
+            var losRefRow = (aoeShape === 'cone' || aoeShape === 'line') ? casterPos.row : centerRow;
+            if (!(hc === losRefCol && hr === losRefRow) && !simHasLineOfSight(currentState, losRefCol, losRefRow, hc, hr)) {
+                return false;
+            }
         }
-        return hexDistance(centerCol, centerRow, hc, hr) <= radiusHex;
+        return true;
     }
 
     var affectedHexMap = {};
@@ -26305,14 +26399,14 @@ function drawTacticalAoePreview(centerCol, centerRow, skill) {
     var shortAoeBadge = (enemiesInAoe > 0)
         ? ('💥 ' + enemiesInAoe + (enemiesInAoe === 1 ? ' alvo' : ' alvos'))
         : (shapeLabelPt.trim() + ' ' + aoeMeters);
-    var lblW = Math.max(58, shortAoeBadge.length * 5.8 + 14);
-    var lblH = 16;
+    var lblW = Math.max(66, shortAoeBadge.length * 6.8 + 16);
+    var lblH = 18;
     var lblX = Math.round(pCenter.cx - lblW / 2);
-    var lblY = Math.round(pCenter.cy - (aoeShape === 'cone' || aoeShape === 'line' ? 32 : (radiusPx + 10)));
+    var lblY = Math.round(pCenter.cy - (aoeShape === 'cone' || aoeShape === 'line' ? 34 : (radiusPx + 12)));
 
     svgParts.push('<g class="hex-aoe-badge">' +
-        '<rect x="' + lblX + '" y="' + lblY + '" width="' + lblW + '" height="' + lblH + '" rx="4" class="hex-aoe-badge-bg" />' +
-        '<text x="' + pCenter.cx + '" y="' + (lblY + 9) + '" class="hex-aoe-badge-text">' + escHtml(shortAoeBadge) + '</text>' +
+        '<rect x="' + lblX + '" y="' + lblY + '" width="' + lblW + '" height="' + lblH + '" rx="5" class="hex-aoe-badge-bg" />' +
+        '<text x="' + pCenter.cx + '" y="' + (lblY + 10) + '" class="hex-aoe-badge-text" font-size="11px">' + escHtml(shortAoeBadge) + '</text>' +
         '</g>');
 
     layer.innerHTML = svgParts.join('');
@@ -26416,10 +26510,9 @@ function spawnHexAoeExecutionBurst(actor, target, skill) {
         }, 950);
     }
 
-    // Propaga superfícies elementais e impacto em objetos interativos na área
+    // Propaga superfícies elementais e impacto em objetos interativos em todos os hexágonos afetados
     if (typeof simApplyElementalBattlefieldImpact === 'function') {
-        var maxSurfHexes = Math.min(geo.affectedHexes.length, 7);
-        for (var si = 0; si < maxSurfHexes; si++) {
+        for (var si = 0; si < geo.affectedHexes.length; si++) {
             simApplyElementalBattlefieldImpact(currentState, geo.affectedHexes[si].col, geo.affectedHexes[si].row, skill.dmgType || '', 0, 8, skill.n || 'Área Elemental');
         }
     }
@@ -27565,11 +27658,11 @@ function drawTacticalAimVector(fromCol, fromRow, toCol, toRow, options) {
         var pBlk = hexCenter(coverEval.blockerCol, coverEval.blockerRow);
         var blkStroke = (coverEval.cover === 'total') ? '#ef4444' : ((coverEval.cover === 'three_quarters') ? '#fbbf24' : '#60a5fa');
         var blkLabel = (coverEval.cover === 'total') ? '⛔ TOTAL' : ('⛨ +' + coverEval.bonus + ' CA');
-        var blkW = Math.max(46, blkLabel.length * 5.6 + 10);
+        var blkW = Math.max(54, blkLabel.length * 6.8 + 12);
         svgHtml += '<circle cx="' + pBlk.cx + '" cy="' + pBlk.cy + '" r="20" fill="none" stroke="' + blkStroke + '" stroke-width="2" stroke-dasharray="4 3" />';
         svgHtml += '<g class="hex-cover-blocker-badge">' +
-            '<rect x="' + Math.round(pBlk.cx - blkW / 2) + '" y="' + Math.round(pBlk.cy - 28) + '" width="' + Math.round(blkW) + '" height="13" rx="4" fill="rgba(15,23,42,0.92)" stroke="' + blkStroke + '" stroke-width="1" />' +
-            '<text x="' + pBlk.cx + '" y="' + Math.round(pBlk.cy - 21) + '" fill="#e2e8f0" font-family="Cinzel, serif" font-size="7.5px" font-weight="700" text-anchor="middle" dominant-baseline="central">' + escHtml(blkLabel) + '</text>' +
+            '<rect x="' + Math.round(pBlk.cx - blkW / 2) + '" y="' + Math.round(pBlk.cy - 30) + '" width="' + Math.round(blkW) + '" height="16" rx="4" fill="rgba(15,23,42,0.94)" stroke="' + blkStroke + '" stroke-width="1" />' +
+            '<text x="' + pBlk.cx + '" y="' + Math.round(pBlk.cy - 22) + '" fill="#e2e8f0" font-family="Cinzel, serif" font-size="11px" font-weight="700" text-anchor="middle" dominant-baseline="central">' + escHtml(blkLabel) + '</text>' +
             '</g>';
     }
 
@@ -27764,8 +27857,14 @@ function previewTacticalTargetOnBoard(targetIdx) {
     // Estimativa de acerto / CD se hostil
     if (tUnit.t === 'e' && !isShove && typeof computeTargetHitPreview === 'function') {
         var hpv = computeTargetHitPreview(pUnit, tUnit, _pendingSkill);
-        if (hpv && hpv.label) {
-            chips.push({ kind: hpv.mode === 'save' ? 'warn' : 'good', text: '🎯 ' + hpv.label });
+        var effTargetAc = (hpv && hpv.effAc != null) ? hpv.effAc : (typeof getEffectiveAc === 'function' ? getEffectiveAc(tUnit) : (tUnit.ac || 10));
+        if (hpv && hpv.label && !aimRes.isOutOfReach && !aimRes.isTotalCover) {
+            var hitText = hpv.mode === 'save'
+                ? ('🎯 ' + hpv.label + (hpv.dc ? (' · CD ' + hpv.dc) : ''))
+                : ('🎯 ' + hpv.label + ' · CA ' + effTargetAc);
+            chips.push({ kind: hpv.mode === 'save' ? 'warn' : 'good', text: hitText });
+        } else if (!aimRes.isOutOfReach && !aimRes.isTotalCover) {
+            chips.push({ kind: 'info', text: '🛡️ CA ' + effTargetAc });
         }
     }
 
@@ -27780,48 +27879,43 @@ function previewTacticalTargetOnBoard(targetIdx) {
         if (isTargetHelpless && (aimRes.distHex || 1) <= 1 && !isShove) {
             chips.push({ kind: 'good', text: '✦ Acerto é Crítico (Alvo Imóvel a 1,5m)' });
         }
+        function _shortAdvReason(rTxt) {
+            if (!rTxt) return '';
+            if (rTxt.indexOf('Alvo caído') !== -1) return 'Alvo Caído';
+            if (rTxt.indexOf('Flanqueamento') !== -1) return 'Flanqueado';
+            if (rTxt.indexOf('Assassinar') !== -1) return 'Assassinar';
+            if (rTxt.indexOf('Táticas de Matilha') !== -1) return 'Matilha';
+            if (rTxt.indexOf('Alvo cego') !== -1) return 'Alvo Cego';
+            if (rTxt.indexOf('Alvo contido') !== -1) return 'Alvo Contido';
+            if (rTxt.indexOf('Alvo paralisado') !== -1) return 'Alvo Paralisado';
+            if (rTxt.indexOf('Alvo atordoado') !== -1) return 'Alvo Atordoado';
+            if (rTxt.indexOf('Alvo inconsciente') !== -1) return 'Alvo Inconsciente';
+            if (rTxt.indexOf('Alvo petrificado') !== -1) return 'Alvo Petrificado';
+            if (rTxt.indexOf('Atacante invisível') !== -1) return 'Invisível';
+            if (rTxt.indexOf('Ajudado por aliado') !== -1) return 'Ajudado';
+            if (rTxt.indexOf('Inimigo hostil adjacente') !== -1 || rTxt.indexOf('Inimigo Adjacente') !== -1) return 'Hostil Próximo';
+            if (rTxt.indexOf('Atacante caído') !== -1) return 'Atacante Caído';
+            if (rTxt.indexOf('Atacante cego') !== -1) return 'Atacante Cego';
+            if (rTxt.indexOf('Atacante envenenado') !== -1) return 'Envenenado';
+            if (rTxt.indexOf('Atacante amedrontado') !== -1) return 'Amedrontado';
+            if (rTxt.indexOf('Atacante contido') !== -1) return 'Contido';
+            if (rTxt.indexOf('Alvo em esquiva') !== -1) return 'Alvo Esquivando';
+            if (rTxt.indexOf('Alvo invisível') !== -1) return 'Alvo Invisível';
+            if (rTxt.indexOf('Protegido por aliado') !== -1) return 'Estilo Proteção';
+            if (rTxt.indexOf('Exaustão') !== -1) return 'Exaustão';
+            return simCleanDiegeticText(rTxt);
+        }
         if (advDetails && advDetails.state === 'cancelled') {
             chips.push({ kind: 'info', text: '⚖ Normal (Vantagem e Desvantagem anuladas)' });
         } else if (aimRes.canFlank) {
             var pName = (flkInfo && flkInfo.partner && flkInfo.partner.n) ? flkInfo.partner.n.split(' ')[0] : 'Aliado';
             chips.push({ kind: 'good', text: '▲ Flanqueio c/ ' + pName });
         } else if (advPreview === 'advantage' || (advDetails && advDetails.state === 'advantage')) {
-            var advText = '▲ Vantagem';
-            if (advDetails && advDetails.advReasons && advDetails.advReasons.length > 0) {
-                var _r = advDetails.advReasons[0];
-                if (_r.indexOf('Alvo caído') !== -1) advText = '▲ Vantagem (Alvo Caído)';
-                else if (_r.indexOf('Flanqueamento') !== -1) advText = '▲ Vantagem (Flanqueado)';
-                else if (_r.indexOf('Assassinar') !== -1) advText = '▲ Vantagem (Assassinar)';
-                else if (_r.indexOf('Táticas de Matilha') !== -1) advText = '▲ Vantagem (Matilha)';
-                else if (_r.indexOf('Alvo cego') !== -1) advText = '▲ Vantagem (Alvo Cego)';
-                else if (_r.indexOf('Alvo contido') !== -1) advText = '▲ Vantagem (Alvo Contido)';
-                else if (_r.indexOf('Alvo paralisado') !== -1) advText = '▲ Vantagem (Alvo Paralisado)';
-                else if (_r.indexOf('Alvo atordoado') !== -1) advText = '▲ Vantagem (Alvo Atordoado)';
-                else if (_r.indexOf('Alvo inconsciente') !== -1) advText = '▲ Vantagem (Alvo Inconsciente)';
-                else if (_r.indexOf('Alvo petrificado') !== -1) advText = '▲ Vantagem (Alvo Petrificado)';
-                else if (_r.indexOf('Atacante invisível') !== -1) advText = '▲ Vantagem (Invisível)';
-                else if (_r.indexOf('Ajudado por aliado') !== -1) advText = '▲ Vantagem (Ajudado)';
-                else advText = '▲ Vantagem (' + simCleanDiegeticText(_r) + ')';
-            }
-            chips.push({ kind: 'good', text: advText });
+            var advList = (advDetails && advDetails.advReasons) ? advDetails.advReasons.slice(0, 3).map(_shortAdvReason).filter(Boolean) : [];
+            chips.push({ kind: 'good', text: advList.length ? ('▲ Vantagem (' + advList.join(', ') + ')') : '▲ Vantagem' });
         } else if (advPreview === 'disadvantage' || (advDetails && advDetails.state === 'disadvantage')) {
-            var disText = '▼ Desvantagem';
-            if (advDetails && advDetails.disReasons && advDetails.disReasons.length > 0) {
-                var _dr = advDetails.disReasons[0];
-                if (_dr.indexOf('Alvo caído') !== -1) disText = '▼ Desvantagem (Alvo Caído à Distância)';
-                else if (_dr.indexOf('Inimigo hostil adjacente') !== -1 || _dr.indexOf('Inimigo Adjacente') !== -1) disText = '▼ Desvantagem (Inimigo Hostil Próximo)';
-                else if (_dr.indexOf('Atacante caído') !== -1) disText = '▼ Desvantagem (Atacante Caído)';
-                else if (_dr.indexOf('Atacante cego') !== -1) disText = '▼ Desvantagem (Atacante Cego)';
-                else if (_dr.indexOf('Atacante envenenado') !== -1) disText = '▼ Desvantagem (Envenenado)';
-                else if (_dr.indexOf('Atacante amedrontado') !== -1) disText = '▼ Desvantagem (Amedrontado)';
-                else if (_dr.indexOf('Atacante contido') !== -1) disText = '▼ Desvantagem (Contido)';
-                else if (_dr.indexOf('Alvo em esquiva') !== -1) disText = '▼ Desvantagem (Alvo Esquivando)';
-                else if (_dr.indexOf('Alvo invisível') !== -1) disText = '▼ Desvantagem (Alvo Invisível)';
-                else if (_dr.indexOf('Protegido por aliado') !== -1) disText = '▼ Desvantagem (Estilo Proteção)';
-                else if (_dr.indexOf('Exaustão') !== -1) disText = '▼ Desvantagem (Exaustão)';
-                else disText = '▼ Desvantagem (' + simCleanDiegeticText(_dr) + ')';
-            }
-            chips.push({ kind: 'warn', text: disText });
+            var disList = (advDetails && advDetails.disReasons) ? advDetails.disReasons.slice(0, 3).map(_shortAdvReason).filter(Boolean) : [];
+            chips.push({ kind: 'warn', text: disList.length ? ('▼ Desvantagem (' + disList.join(', ') + ')') : '▼ Desvantagem' });
         }
         if (aimRes.elevDelta > 0) {
             chips.push({ kind: 'good', text: '⛰️ Terreno Elevado' });
@@ -27829,7 +27923,7 @@ function previewTacticalTargetOnBoard(targetIdx) {
             chips.push({ kind: 'warn', text: '▼ Terreno Baixo' });
         }
         if (covInfo.bonus > 0) {
-            chips.push({ kind: 'info', text: '⛨ Cobertura (' + (covInfo.blockerName || 'Obstáculo') + ')' });
+            chips.push({ kind: 'info', text: '⛨ +' + covInfo.bonus + ' CA Cobertura (' + (covInfo.blockerName || 'Obstáculo') + ')' });
         }
         var predDmgType = (_pendingSkill && _pendingSkill.dmgType)
             ? _pendingSkill.dmgType
@@ -27876,7 +27970,7 @@ function previewTacticalTargetOnBoard(targetIdx) {
             chips.push({ kind: 'warn', text: '🛡️ TR ' + aoeS.saveStr });
         }
         if (aoeS.alliesInAoe > 0) {
-            chips.push({ kind: 'danger', text: '' + aoeS.alliesInAoe + ' aliado(s) na área!' });
+            chips.push({ kind: 'good', text: '🛡️ ' + aoeS.alliesInAoe + ' aliado(s) protegido(s)' });
         }
     }
 
@@ -27905,6 +27999,109 @@ function previewTacticalTargetOnBoard(targetIdx) {
         onClose: function () {
             _previewAimTargetIdx = null;
             drawTacticalAimVector(null, null, null, null);
+            hideBfTacticalPreviewBar();
+        }
+    });
+}
+
+/**
+ * Mira tática livre em hexágonos para magias/habilidades em Área (Cone, Linha, Cubo, Esfera) ou Objetos Interativos.
+ */
+function previewTacticalHexTarget(col, row) {
+    if (!currentState || !currentState.order || col == null || row == null) return;
+    var pUnit = currentState.order[currentState.p_idx];
+    if (!pUnit || !pUnit.pos) return;
+    var sk = _pendingSkill;
+    var isAoeSk = !!(sk && (sk.fireball || sk.multiTarget || sk.isAoe || sk.aoe || sk.coneOfCold || sk.aoeShape || sk.shape || sk.aoeRadius));
+
+    var obsList = (currentState.battlefield && currentState.battlefield.obstacles) || [];
+    var obsAt = obsList.find(function (o) { return o && o.col === col && o.row === row && o.hp != null; });
+
+    if (obsAt && !isAoeSk) {
+        var reachO = simGetAttackReach(pUnit, sk);
+        var distO = (typeof hexDistance === 'function') ? hexDistance(pUnit.pos.col, pUnit.pos.row, col, row) : 1;
+        var outOfReachO = distO > (reachO.reach || 1);
+        drawTacticalAimVector(pUnit.pos.col, pUnit.pos.row, col, row, { reach: reachO.reach, skill: sk });
+        var actLblO = sk ? ('✨ ' + sk.n) : '⚔ Atacar Objeto';
+        var chipsO = [
+            { kind: outOfReachO ? 'danger' : 'info', text: '📏 ' + formatHexDistanceMeters(distO) },
+            { kind: 'info', text: '🛡️ CA ' + (obsAt.ac || 11) + ' · ' + obsAt.hp + '/' + (obsAt.maxHp || obsAt.hp) + ' PV' }
+        ];
+        if (obsAt.onBreak === 'oil_explosion') chipsO.push({ kind: 'warn', text: '💥 Explode 2d6 fogo se incendiado' });
+        else if (obsAt.onBreak === 'water_spill') chipsO.push({ kind: 'good', text: '💧 Apaga fogo / conduz raio' });
+        else if (obsAt.onBreak === 'fire_burst') chipsO.push({ kind: 'warn', text: '🔥 Espalha brasas (1d6)' });
+        else if (obsAt.onBreak === 'arcane_pulse') chipsO.push({ kind: 'warn', text: '💎 Pulso arcano (2d4)' });
+        if (outOfReachO) chipsO.push({ kind: 'danger', text: '✕ Fora de Alcance (' + formatHexDistanceMeters(reachO.reach || 1) + ')' });
+
+        showBfTacticalPreviewBar({
+            tone: outOfReachO ? 'hazard' : 'adv',
+            title: actLblO + ' ▸ ' + obsAt.name,
+            chips: chipsO,
+            primaryLabel: outOfReachO ? null : '⚔ Atingir Objeto',
+            onPrimary: outOfReachO ? null : function () {
+                drawTacticalAimVector(null, null, null, null);
+                hideBfTacticalPreviewBar();
+                var usedSk = _pendingSkill;
+                _selectingTarget = false;
+                _pendingSkill = null;
+                if (typeof interactWithBattlefieldObject === 'function') {
+                    void interactWithBattlefieldObject(col, row, 'attack', usedSk);
+                }
+            },
+            onClose: function () {
+                drawTacticalAimVector(null, null, null, null);
+                hideBfTacticalPreviewBar();
+            }
+        });
+        return;
+    }
+
+    if (!isAoeSk) return;
+    _previewAimTargetIdx = null;
+    document.querySelectorAll('.token--aim-preview').forEach(function (el) { el.classList.remove('token--aim-preview'); });
+
+    var reachInfo = simGetAttackReach(pUnit, sk);
+    var distHex = (typeof hexDistance === 'function') ? hexDistance(pUnit.pos.col, pUnit.pos.row, col, row) : 1;
+    var outOfReach = distHex > (reachInfo.reach || 12);
+    var geo = (typeof simComputeSkillAoeGeometry === 'function') ? simComputeSkillAoeGeometry(pUnit, col, row, sk) : null;
+    var covEval = (typeof simComputeCover === 'function' && !sk.spreadsAroundCorners && !sk.ignoresCover)
+        ? simComputeCover(currentState, pUnit, { pos: { col: col, row: row }, t: 'e' })
+        : { cover: 'none', bonus: 0, blocksLoS: false };
+    var totalBlocked = !!(covEval && covEval.blocksLoS && !sk.spreadsAroundCorners && !sk.ignoresCover);
+
+    if (typeof drawTacticalAoePreview === 'function') drawTacticalAoePreview(col, row, sk);
+
+    var nEn = geo ? (geo.affectedEnemyIdxs || []).length : 0;
+    var nAl = geo ? (geo.affectedAllyIdxs || []).length : 0;
+    var propHits = 0;
+    if (geo && geo.affectedHexMap) {
+        obsList.forEach(function (o) {
+            if (o && o.hp != null && geo.affectedHexMap[o.col + ',' + o.row]) propHits++;
+        });
+    }
+    var hexLbl = String.fromCharCode(65 + col) + (row + 1);
+    var chips = [
+        { kind: (outOfReach || totalBlocked) ? 'danger' : 'info', text: '📏 ' + formatHexDistanceMeters(distHex) },
+        { kind: nEn > 0 ? 'good' : 'warn', text: '🎯 ' + nEn + ' inimigo(s) na área' }
+    ];
+    if (propHits > 0) chips.push({ kind: 'warn', text: '💥 ' + propHits + ' objeto(s) atingido(s)' });
+    if (nAl > 0) chips.push({ kind: 'good', text: '🛡️ ' + nAl + ' aliado(s) protegido(s)' });
+    if (outOfReach) chips.push({ kind: 'danger', text: '✕ Fora de Alcance (Máx ' + formatHexDistanceMeters(reachInfo.reach) + ')' });
+    else if (totalBlocked) chips.push({ kind: 'danger', text: '⛔ Linha de Visão Bloqueada' });
+
+    var canCast = !outOfReach && !totalBlocked;
+    showBfTacticalPreviewBar({
+        tone: !canCast ? 'hazard' : (nEn > 0 ? 'adv' : 'normal'),
+        title: '✨ ' + (sk.n || 'Área') + ' ▸ Hex ' + hexLbl,
+        chips: chips,
+        primaryLabel: canCast ? '💥 Lançar na Área' : null,
+        onPrimary: canCast ? function () {
+            clearTacticalAoePreview();
+            hideBfTacticalPreviewBar();
+            void confirmAndAttack({ __aoeCoord: { col: col, row: row } });
+        } : null,
+        onClose: function () {
+            clearTacticalAoePreview();
             hideBfTacticalPreviewBar();
         }
     });
@@ -29720,7 +29917,7 @@ function showObstacleInspectModal(obs, col, row) {
             isAdjObj = hexDistance(puNow.pos.col, puNow.pos.row, col, row) <= 1;
         }
         var actLbl = isAdjObj ? '⚡ Derrubar / Acionar' : '🏹 Atacar Objeto';
-        html += '<button type="button" class="fb-btn' + (obs.interactive ? ' fb-btn--danger' : '') + '" data-act="interact-obs"' + (canActOnObj ? '' : ' disabled title="Disponível no seu turno com Ação livre"') + '>' + actLbl + '</button>';
+        html += '<button type="button" class="fb-btn' + (obs.interactive ? ' fb-btn--danger' : '') + (canActOnObj ? '' : ' spent') + '" data-act="interact-obs"' + (canActOnObj ? '' : ' aria-disabled="true" title="Disponível no seu turno com Ação livre"') + '>' + actLbl + '</button>';
     }
     html += '</div>';
 
@@ -29735,6 +29932,10 @@ function showObstacleInspectModal(obs, col, row) {
     var actBtn = card.querySelector('[data-act="interact-obs"]');
     if (actBtn) {
         actBtn.addEventListener('click', function () {
+            if (actBtn.classList.contains('spent') || actBtn.getAttribute('aria-disabled') === 'true') {
+                if (typeof showToast === 'function') showToast(actBtn.getAttribute('title') || 'Disponível no seu turno com Ação livre.');
+                return;
+            }
             close();
             if (typeof interactWithBattlefieldObject === 'function') {
                 void interactWithBattlefieldObject(col, row);
@@ -29743,7 +29944,7 @@ function showObstacleInspectModal(obs, col, row) {
     }
 }
 
-async function interactWithBattlefieldObject(col, row, mode) {
+async function interactWithBattlefieldObject(col, row, mode, skillObj) {
     var s = currentState;
     if (!s || s.ph !== 'active' || s.active_idx !== s.p_idx) return;
     var p = s.order && s.order[s.p_idx];
@@ -29790,10 +29991,26 @@ async function interactWithBattlefieldObject(col, row, mode) {
     p.actionSpent = true;
     s.action_used = true;
     s.actionUsed = true;
-    var adjTrigger = (dist <= 1 && !reachInfo.isRanged && (mode !== 'attack'));
-    var dType = (obs.objKind === 'brazier') ? 'fire' : 'slashing';
-    if (adjTrigger) {
-        simDamageBattlefieldObstacle(s, col, row, obs.hp || 10, dType, p);
+    var isSpellCast = !!(skillObj && (skillObj.cost > 0 || skillObj.scale === 'cantrip' || skillObj.dmgType === 'fire' || skillObj.dmgType === 'cold' || skillObj.dmgType === 'radiant' || skillObj.dmgType === 'necrotic' || skillObj.dmgType === 'force' || skillObj.dmgType === 'lightning'));
+    var adjTrigger = (dist <= 1 && !reachInfo.isRanged && (mode !== 'attack' || !skillObj) && !isSpellCast);
+    var dType = skillObj ? (skillObj.dmgType || 'fire') : ((obs.objKind === 'brazier') ? 'fire' : 'slashing');
+    var pUidObs = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, s.p_idx) : 'player';
+    var baseDmgObj = skillObj ? Math.max(6, (skillObj.damageSpec && skillObj.damageSpec.n ? (skillObj.damageSpec.n * ((skillObj.damageSpec.d || 6) / 2)) : 8) | 0) : (obs.hp || 10);
+
+    if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()) {
+        if (reachInfo.isRanged || isSpellCast) {
+            if (typeof window.Combat2Scene3D.playProjectileSequence === 'function') {
+                await window.Combat2Scene3D.playProjectileSequence(pUidObs, null, dType, {
+                    skillName: skillObj ? skillObj.n : 'Disparo',
+                    toCoord: { col: col, row: row }
+                });
+            }
+        } else {
+            window.Combat2Scene3D.focusCoord(col, row);
+        }
+    }
+    if (adjTrigger || skillObj) {
+        simDamageBattlefieldObstacle(s, col, row, baseDmgObj, dType, p);
     } else {
         var atkRoll = rollN(20);
         var atkMod = p.atk | 0;
@@ -31232,22 +31449,60 @@ function _simRollHazardDice(dice) {
 }
 
 function simApplyDirectHazardDamage(state, unit, dmg, dmgType) {
-    if (!state || !unit || dmg <= 0) return;
+    if (!state || !unit || (dmg | 0) <= 0 || !unit.alive || (unit.hp | 0) <= 0) return 0;
+    var raw = dmg | 0;
+    var dtLow = String(dmgType || '').toLowerCase().trim();
+    var dtNorm = ({ fogo: 'fire', frio: 'cold', gelo: 'cold', ácido: 'acid', acido: 'acid', veneno: 'poison', elétrico: 'lightning', eletrico: 'lightning', trovão: 'thunder', trovao: 'thunder', concussão: 'bludgeoning', concussao: 'bludgeoning', energia: 'force', perfurante: 'piercing', cortante: 'slashing' })[dtLow] || dtLow;
+
+    // 1. Imunidades / Vulnerabilidades / Resistencias + Molhado (wetTurns)
+    if (Array.isArray(unit.immunities) && unit.immunities.some(function (im) { var s = String(im).toLowerCase().trim(); return s === dtLow || s === dtNorm; })) {
+        return 0;
+    }
+    var effDmg = raw;
+    var isVuln = Array.isArray(unit.vulnerabilities) && unit.vulnerabilities.some(function (vl) { var s = String(vl).toLowerCase().trim(); return s === dtLow || s === dtNorm; });
+    var isRes = Array.isArray(unit.resistances) && unit.resistances.some(function (rs) { var s = String(rs).toLowerCase().trim(); return s === dtLow || s === dtNorm; });
+    if (isVuln && !isRes) effDmg = effDmg * 2;
+    else if (isRes && !isVuln) effDmg = Math.max(1, Math.floor(effDmg / 2));
+    if ((unit.wetTurns | 0) > 0) {
+        if (dtNorm === 'fire') effDmg = Math.max(1, Math.floor(effDmg / 2));
+        else if (dtNorm === 'lightning' || dtNorm === 'cold') effDmg = effDmg * 2;
+    }
+
+    // 2. Forma Selvagem / TempHP / Vida Real + Concentracao + Morte/Inconsciencia
     var prevHp = unit.hp | 0;
-    var newHp = Math.max(0, prevHp - dmg);
-    unit.hp = newHp;
-    if (newHp <= 0) {
-        unit.alive = false;
-        if (unit.t === 'p' || unit.t === 'a') {
-            unit.dying = true;
-            unit.stable = false;
-        } else {
-            unit.isDead = true;
+    var absorbTemp = Math.min(unit.tempHp | 0, effDmg);
+    if (absorbTemp > 0) unit.tempHp = Math.max(0, (unit.tempHp | 0) - absorbTemp);
+    var hpLoss = Math.max(0, effDmg - absorbTemp);
+    var newHp = Math.max(0, prevHp - hpLoss);
+
+    if (typeof applyHpAfterDamage === 'function') {
+        var concRes = (hpLoss > 0 && typeof simCheckConcentrationOnDamage === 'function') ? simCheckConcentrationOnDamage(unit, effDmg) : null;
+        applyHpAfterDamage(state, unit, prevHp, newHp, {
+            dmgType: dtNorm || 'fire',
+            rawDmg: effDmg,
+            resisted: isRes,
+            vulnerable: isVuln,
+            tempHpAbsorbed: absorbTemp,
+            concRes: concRes
+        });
+    } else {
+        unit.hp = newHp;
+        if (newHp <= 0) {
+            unit.alive = false;
+            unit.prone = true;
+            if (unit.t === 'p' || unit.t === 'a') {
+                unit.dying = true;
+                unit.stable = false;
+                if (!unit.deathSaves) unit.deathSaves = { s: 0, f: 0 };
+            } else {
+                unit.isDead = true;
+            }
         }
     }
     if (typeof window !== 'undefined' && window.Combat2Scene3D && unit.id && typeof window.Combat2Scene3D.playHit === 'function') {
-        try { window.Combat2Scene3D.playHit(unit.id, false, dmgType || 'fire', { ranged: true }); } catch (_) {}
+        try { window.Combat2Scene3D.playHit(unit.id, false, dtNorm || 'fire', { ranged: true }); } catch (_) {}
     }
+    return effDmg;
 }
 
 function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
@@ -31414,12 +31669,13 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
             if (!u || !u.alive || u.isDead || !u.pos) return;
             if (hexDistance(col, row, u.pos.col, u.pos.row) > 1) return;
             var raw = _simRollHazardDice({ n: nDice, d: dSides });
-            var dMod = (typeof simAttrMod === 'function') ? simAttrMod(u.dex || 10) : Math.floor(((u.dex || 10) - 10) / 2);
+            var dMod = (typeof simSaveMod === 'function') ? simSaveMod(u, 'dex') : ((typeof simAttrMod === 'function') ? simAttrMod(u.dex || 10) : Math.floor(((u.dex || 10) - 10) / 2));
             var sr = Math.floor(Math.random() * 20) + 1;
             var ok = (sr + dMod) >= saveDc;
-            var fin = ok ? Math.max(1, Math.floor(raw / 2)) : raw;
-            simApplyDirectHazardDamage(state, u, fin, sDmgType);
-            if (state.log) state.log.push('💥 ' + obs.name + ' atinge ' + u.n + ' (TR DES ' + sr + '+' + dMod + '=' + (sr + dMod) + ' vs CD ' + saveDc + ': ' + (ok ? 'metade' : 'falha') + ') — ' + fin + ' dano de ' + sDmgType + '!');
+            var hasEvasion = Array.isArray(u.se) && u.se.some(function (st) { return st && st.halfDmgDexSaveOnly; });
+            var fin = ok ? (hasEvasion ? 0 : Math.max(1, Math.floor(raw / 2))) : (hasEvasion ? Math.max(1, Math.floor(raw / 2)) : raw);
+            var appliedSplash = fin > 0 ? simApplyDirectHazardDamage(state, u, fin, sDmgType) : 0;
+            if (state.log) state.log.push('💥 ' + obs.name + ' atinge ' + u.n + ' (TR DES ' + sr + (dMod >= 0 ? '+' : '') + dMod + '=' + (sr + dMod) + ' vs CD ' + saveDc + ': ' + (ok ? (hasEvasion ? 'Evasão! 0' : 'metade') : 'falha') + ') — ' + appliedSplash + ' dano de ' + sDmgType + '!');
         });
     };
 
@@ -32544,15 +32800,15 @@ function buildHexObstacleSvg(cx, cy, obsTile, curBiome, isDim) {
         svg += '<circle cx="' + cx + '" cy="' + (cy - 1) + '" r="17" fill="none" stroke="' + ringCol + '" stroke-width="1.2" stroke-dasharray="4 3" />';
     }
     var covBadgeText = obsTile.interactive
-        ? (((okind === 'oil_barrel' ? '🔥 Óleo ' : (okind === 'water_cask' ? '💧 Água ' : (okind === 'brazier' ? '✦ Brasa ' : (okind === 'arcane_crystal' ? '⚡ Pulso ' : '📦 ')))) + (obsTile.hp | 0) + ' PV'))
-        : (obsTile.hp != null ? ('⛨ ' + (obsTile.hp | 0) + ' PV') : ((cov === 'total') ? '⛔ TOTAL' : ((cov === 'three_quarters') ? '⛨ ¾ (+5 CA)' : '⛨ ½ (+2 CA)')));
+        ? (((okind === 'oil_barrel' ? '🛢' : (okind === 'water_cask' ? '💧' : (okind === 'brazier' ? '🔥' : (okind === 'arcane_crystal' ? '💎' : '📦')))) + (obsTile.hp | 0)))
+        : (obsTile.hp != null ? ('⛨' + (obsTile.hp | 0)) : ((cov === 'total') ? '⛔' : ((cov === 'three_quarters') ? '⛨+5' : '⛨+2')));
     var covStroke = obsTile.interactive ? '#f59e0b' : ((cov === 'total') ? '#f87171' : ((cov === 'three_quarters') ? '#fbbf24' : '#60a5fa'));
     var covBg = obsTile.interactive ? 'rgba(69, 26, 3, 0.94)' : ((cov === 'total') ? 'rgba(69, 10, 10, 0.92)' : ((cov === 'three_quarters') ? 'rgba(69, 26, 3, 0.92)' : 'rgba(23, 37, 84, 0.92)'));
     var covTextCol = obsTile.interactive ? '#fde68a' : ((cov === 'total') ? '#fca5a5' : ((cov === 'three_quarters') ? '#fde68a' : '#bfdbfe'));
-    var badgeW = obsTile.interactive ? 54 : 44;
+    var badgeW = Math.max(30, covBadgeText.length * 7.2 + 10);
 
-    svg += '<rect x="' + (cx - badgeW / 2) + '" y="' + (cy + 10) + '" width="' + badgeW + '" height="12" rx="5" ry="5" fill="' + covBg + '" stroke="' + covStroke + '" stroke-width="0.9" />';
-    svg += '<text x="' + cx + '" y="' + (cy + 16.2) + '" fill="' + covTextCol + '" font-family="Cinzel, serif" font-size="6.8px" font-weight="800" text-anchor="middle" dominant-baseline="central">' + covBadgeText + '</text>';
+    svg += '<rect x="' + (cx - badgeW / 2) + '" y="' + (cy + 9) + '" width="' + badgeW + '" height="16" rx="5" ry="5" fill="' + covBg + '" stroke="' + covStroke + '" stroke-width="0.9" />';
+    svg += '<text x="' + cx + '" y="' + (cy + 17) + '" fill="' + covTextCol + '" font-family="Cinzel, serif" font-size="11px" font-weight="800" text-anchor="middle" dominant-baseline="central">' + covBadgeText + '</text>';
 
     svg += '</g>';
     return svg;
@@ -32754,6 +33010,7 @@ function _buildCombat3DPayload(s, cachedMaps) {
             dying: !!u.dying,
             stable: !!u.stable,
             isDead: !!u.isDead,
+            disintegrated: !!u.disintegrated,
             isBoss: !!u.isBoss,
             sizeTier: (typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(u) : 2,
             isLarge: ((typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(u) >= 3 : !!(u.size === 'large' || u.size === 'huge' || u.size === 'Grande' || u.size === 'Enorme')),
@@ -38543,14 +38800,14 @@ function render(s) {
                 html += '<div class="sim-death-save-banner">';
                 html += '<div class="sds-title-row"><span class="sds-skull" aria-hidden="true"></span><h2 class="sds-title">Teste de morte</h2></div>';
                 html += '<p class="sds-lead">Você está a 0 PV. Role 1d20 no seu turno — cada rolagem acumula sucessos ou falhas até você estabilizar ou morrer.</p>';
-                html += '<ul class="sds-rules">';
+                html += '<details class="sds-rules-details"><summary class="sds-rules-summary">▸ Ver regras do teste contra a morte</summary><ul class="sds-rules">';
                 html += '<li><strong>20 natural:</strong> recupera 1 PV e volta à consciência.</li>';
                 html += '<li><strong>10 ou mais:</strong> um sucesso. Três sucessos te estabilizam.</li>';
                 html += '<li><strong>9 ou menos:</strong> uma falha. <strong>1 natural:</strong> conta como duas falhas.</li>';
                 html += partyHasConsciousAllyForMedicine(s)
                     ? '<li><strong>Três falhas:</strong> morte. Um aliado consciente pode gastar a própria ação para um teste de <strong>Sabedoria (Medicina) CD 10</strong> e te estabilizar.</li>'
                     : '<li><strong>Três falhas:</strong> morte. Sem aliado consciente no grupo, ninguém pode tentar te estabilizar com Medicina.</li>';
-                html += '</ul></div>';
+                html += '</ul></details></div>';
                 html += '<div class="sds-actions">';
                 html += '<button type="button" class="action-btn primary" data-act="death-save">Rolar teste de morte</button>';
                 if (partyHasConsciousAllyForMedicine(s)) {
@@ -38570,7 +38827,10 @@ function render(s) {
                 var _latestLog = (typeof getLatestCombatLogMessage === 'function') ? getLatestCombatLogMessage(s) : 'Batalha iniciada.';
                 html += '<div class="combat-ticker" data-act="log" title="Toque para abrir o Diário Tático de Combate">' +
                     '<div class="ticker-left"><span class="ticker-tag">Última Ação:</span> <span class="ticker-text">' + escHtml(_latestLog) + '</span></div>' +
-                    '<button type="button" class="ticker-btn" data-act="log">📜 Log</button>' +
+                    '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">' +
+                        '<button type="button" class="ticker-btn" data-act="toggle-skip-dice" aria-pressed="' + (_skipAllDiceAnim ? 'true' : 'false') + '" title="' + (_skipAllDiceAnim ? 'Dados pulados (instantâneo)' : 'Pular animações de dados') + '">' + (_skipAllDiceAnim ? '✓ Dados' : '🎲') + '</button>' +
+                        '<button type="button" class="ticker-btn" data-act="log">📜 Log</button>' +
+                    '</div>' +
                     '</div>';
 
                 var actAvail = pCur && !pCur.actionSpent;
@@ -39348,7 +39608,14 @@ function bindActions() {
                 if (now - _lastTileActionTime < 260) return;
                 if (window.__bfIsDragging) return;
                 if (window.__bfLastDragTs && (now - window.__bfLastDragTs < 500)) return;
-                if (_selectingTarget) return; // Não dispara movimentação acidental enquanto estiver mirando ação
+                if (_selectingTarget) {
+                    var tColA = parseInt(tile.getAttribute('data-col'), 10);
+                    var tRowA = parseInt(tile.getAttribute('data-row'), 10);
+                    if (!isNaN(tColA) && !isNaN(tRowA) && typeof previewTacticalHexTarget === 'function') {
+                        previewTacticalHexTarget(tColA, tRowA);
+                    }
+                    return;
+                }
                 if (typeof tile.__pDownX === 'number' && typeof tile.__pDownY === 'number') {
                     var tDx = Math.abs(ev.clientX - tile.__pDownX);
                     var tDy = Math.abs(ev.clientY - tile.__pDownY);
@@ -39394,18 +39661,24 @@ function bindActions() {
                 obsTileEl.__pDownX = ev.clientX;
                 obsTileEl.__pDownY = ev.clientY;
                 obsTileEl.__pDownTs = Date.now();
+                obsTileEl.__pDownType = ev.pointerType || '';
             });
             var onObsTrigger = function (ev) {
                 var now = Date.now();
                 if (now - _lastTileActionTime < 280) return;
                 if (window.__bfIsDragging) return;
                 if (typeof obsTileEl.__pDownX === 'number' && typeof obsTileEl.__pDownY === 'number') {
-                    if (Math.abs(ev.clientX - obsTileEl.__pDownX) >= 5 || Math.abs(ev.clientY - obsTileEl.__pDownY) >= 5) return;
+                    var maxObsDist = (obsTileEl.__pDownType === 'touch') ? 14 : 7;
+                    if (Math.abs(ev.clientX - obsTileEl.__pDownX) >= maxObsDist || Math.abs(ev.clientY - obsTileEl.__pDownY) >= maxObsDist) return;
                 }
                 _lastTileActionTime = now;
                 var oCol = parseInt(obsTileEl.getAttribute('data-col'), 10);
                 var oRow = parseInt(obsTileEl.getAttribute('data-row'), 10);
                 if (isNaN(oCol) || isNaN(oRow) || !currentState || !currentState.battlefield || !currentState.battlefield.obstacles) return;
+                if (_selectingTarget && typeof previewTacticalHexTarget === 'function') {
+                    previewTacticalHexTarget(oCol, oRow);
+                    return;
+                }
                 var foundObs = null;
                 for (var k = 0; k < currentState.battlefield.obstacles.length; k++) {
                     var item = currentState.battlefield.obstacles[k];
@@ -39431,17 +39704,24 @@ function bindActions() {
                 tEl.__pDownX = ev.clientX;
                 tEl.__pDownY = ev.clientY;
                 tEl.__pDownTs = Date.now();
+                tEl.__pDownType = ev.pointerType || '';
             });
             var onOtherTileTrigger = function (ev) {
                 var now = Date.now();
                 if (now - _lastTileActionTime < 260) return;
                 if (window.__bfIsDragging) return;
                 if (typeof tEl.__pDownX === 'number' && typeof tEl.__pDownY === 'number') {
-                    if (Math.abs(ev.clientX - tEl.__pDownX) >= 5 || Math.abs(ev.clientY - tEl.__pDownY) >= 5) return;
+                    var maxOtherDist = (tEl.__pDownType === 'touch') ? 14 : 7;
+                    if (Math.abs(ev.clientX - tEl.__pDownX) >= maxOtherDist || Math.abs(ev.clientY - tEl.__pDownY) >= maxOtherDist) return;
                 }
                 var c = parseInt(tEl.getAttribute('data-col'), 10);
                 var r = parseInt(tEl.getAttribute('data-row'), 10);
                 if (isNaN(c) || isNaN(r)) return;
+                if (_selectingTarget && _pendingSkill && (_pendingSkill.fireball || _pendingSkill.multiTarget || _pendingSkill.isAoe || _pendingSkill.aoe || _pendingSkill.coneOfCold || _pendingSkill.aoeShape || _pendingSkill.shape || _pendingSkill.aoeRadius) && typeof previewTacticalHexTarget === 'function') {
+                    _lastTileActionTime = now;
+                    previewTacticalHexTarget(c, r);
+                    return;
+                }
                 if (inspectHexTerrainOnBar(c, r)) {
                     _lastTileActionTime = now;
                 }
@@ -39459,7 +39739,15 @@ function bindActions() {
             tileEl.__pDownTs = Date.now();
             tileEl.__pDownType = ptrType || '';
             tileEl.__simTileTriggerFn({ type: 'click', pointerType: ptrType || '' });
+        } else if (_selectingTarget && typeof previewTacticalHexTarget === 'function') {
+            previewTacticalHexTarget(col, row);
         }
+    };
+    window.__simOnCombat3DTileHover = function (hoverHex) {
+        if (!_selectingTarget || !_pendingSkill || !hoverHex || hoverHex.col == null || hoverHex.row == null) return;
+        var isAoeH = !!(_pendingSkill.fireball || _pendingSkill.multiTarget || _pendingSkill.isAoe || _pendingSkill.aoe || _pendingSkill.coneOfCold || _pendingSkill.aoeShape || _pendingSkill.shape || _pendingSkill.aoeRadius);
+        if (!isAoeH) return;
+        if (typeof previewTacticalHexTarget === 'function') previewTacticalHexTarget(hoverHex.col, hoverHex.row);
     };
     /* Fila de Iniciativa (#turn-queue .tl-node[data-order-idx]): toque inspeciona combatente e destaca ameaça */
     var tlNodes = document.querySelectorAll('#turn-queue .tl-node[data-order-idx]');
@@ -42139,17 +42427,24 @@ function onBtnClick(ev) {
     if (act === 'toggle-skip-dice') {
         /* Frente 8 (#83): alterna a pref PERSISTENTE "pular animação de dados". */
         _setSkipAllDiceAnim(!_skipAllDiceAnim);
-        /* 2026-06-07: NÃO re-renderiza a tela toda (reabria "Escolha uma ação"). Só
-           atualiza o checkbox no LUGAR — toggle inteligente, sem reload/flicker. */
-        var _sdBtn = document.querySelector('[data-act="toggle-skip-dice"]');
-        if (_sdBtn) {
+        var _sdBtns = document.querySelectorAll('[data-act="toggle-skip-dice"]');
+        for (var _sdi = 0; _sdi < _sdBtns.length; _sdi++) {
+            var _sdBtn = _sdBtns[_sdi];
             _sdBtn.setAttribute('aria-pressed', _skipAllDiceAnim ? 'true' : 'false');
-            /* 2026-07-05: label + title REFLETEM o estado (antes eram idênticos
-               nos 2 ramos → o toggle parecia não fazer nada). ✓ é glifo permitido. */
-            _sdBtn.textContent = (_skipAllDiceAnim ? '✓ Pulando dados' : 'Pular dados');
+            if (_sdBtn.classList.contains('ticker-btn')) {
+                _sdBtn.textContent = (_skipAllDiceAnim ? '✓ Dados' : '🎲');
+            } else {
+                var _lblSpan = _sdBtn.querySelector('.action-btn-label');
+                var _sdTxt = (_skipAllDiceAnim ? '✓ Pulando dados (Instantâneo)' : '🎲 Pular animações de dados');
+                if (_lblSpan) _lblSpan.textContent = _sdTxt;
+                else _sdBtn.textContent = _sdTxt;
+            }
             _sdBtn.setAttribute('title', _skipAllDiceAnim
                 ? 'Animações de dados DESLIGADAS — o resultado é aplicado na hora. Toque para voltar a ver as rolagens 3D.'
                 : 'Pular as animações de dados (suas, dos inimigos e da iniciativa) — vê só o resultado final. Persistente; pode marcar/desmarcar quando quiser.');
+        }
+        if (typeof showToast === 'function') {
+            showToast(_skipAllDiceAnim ? 'Animação de dados pausada (modo rápido).' : 'Animação 3D de dados reativada.');
         }
         return;
     }
@@ -42264,6 +42559,7 @@ function onBtnClick(ev) {
         pSu.movement_left = Math.max(0, (pSu.movement_left || 0) - standCost);
         pSu.prone = false;
         pSu.se = (pSu.se || []).filter(function (st) { return !(st && (st.prone || st.id === 'prone')); });
+        delete pSu._undo_move_checkpoint;
         currentState.log.push(pSu.n + ' gasta ' + formatHexDistanceMeters(standCost) + ' de deslocamento e se levanta.');
         render(currentState);
         return;
@@ -43046,7 +43342,9 @@ async function passPlayerMetaAction(kind, opts) {
 
     if (kind === 'escape_grapple') {
         p.actionSpent = true;
-        var grappler = (s.order || []).find(function (u) { return u && u.t === 'e' && u.alive && !u.isDead && u.pos && p.pos && hexDistance(u.pos.col, u.pos.row, p.pos.col, p.pos.row) <= 1; }) || null;
+        var grappler = (p.grapplerIdx != null && s.order[p.grapplerIdx] && s.order[p.grapplerIdx].alive)
+            ? s.order[p.grapplerIdx]
+            : ((s.order || []).find(function (u) { return u && u.t === 'e' && u.alive && !u.isDead && u.pos && p.pos && hexDistance(u.pos.col, u.pos.row, p.pos.col, p.pos.row) <= 1; }) || null);
         var pProfEg = (p.prof != null ? p.prof : (typeof simProfBonus === 'function' ? simProfBonus(p.lvl || 1) : 2));
         var pStrEg = (typeof simAttrMod === 'function' ? simAttrMod(p.str || 10) : Math.floor(((p.str || 10) - 10) / 2));
         var pDexEg = (typeof simAttrMod === 'function' ? simAttrMod(p.dex || 10) : Math.floor(((p.dex || 10) - 10) / 2));
@@ -43062,6 +43360,7 @@ async function passPlayerMetaAction(kind, opts) {
         var pElEg = document.querySelector('[data-unit-id="' + pUidEg + '"]');
         if (totEg >= totOppEg) {
             p.grappled = false;
+            delete p.grapplerIdx;
             p.se = (p.se || []).filter(function (st) { return !(st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado')); });
             if (pElEg) { pElEg.classList.remove('token-grappled', 'token--grappled'); }
             if (pElEg && typeof spawnSkillImpactLabel === 'function') {
@@ -43100,6 +43399,9 @@ async function passPlayerMetaAction(kind, opts) {
             var pElDdg = document.querySelector('[data-unit-id="player"]');
             if (pElDdg) window.CombatVFX.dodgeEvade(pElDdg);
         }
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function') {
+            try { window.Combat2Scene3D.playActionCue('player', 'dodge'); } catch (_) {}
+        }
         await playBuffVfxOnCell('player', 'dodge', { durationMs: 1400 });
     } else if (kind === 'dash') {
         var baDashM = _canUseMobilityBonusAction(p, 'dash');
@@ -43114,6 +43416,9 @@ async function passPlayerMetaAction(kind, opts) {
         p.movement_left = (p.movement_left || 0) + dashSpeed;
         var dashBaStr = useBonusDashLocal ? (' (ação bônus — ' + (baDashM.label || 'Ação Bônus') + ')') : '';
         s.log.push(p.n + ' usa Disparada' + dashBaStr + ' (deslocamento adicional +' + formatHexDistanceMeters(dashSpeed) + ').');
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function') {
+            try { window.Combat2Scene3D.playActionCue('player', 'dash'); } catch (_) {}
+        }
         render(s);
     } else if (kind === 'disengage') {
         var baDisM = _canUseMobilityBonusAction(p, 'disengage');
@@ -43133,6 +43438,9 @@ async function passPlayerMetaAction(kind, opts) {
         }, '', 'Desengajar');
         var disBaStr = useBonusDisLocal ? (' (ação bônus — ' + (baDisM.label || 'Ação Bônus') + ')') : '';
         s.log.push(p.n + ' usa Desengajar' + disBaStr + ' (não provoca Ataques de Oportunidade até o final do turno).');
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function') {
+            try { window.Combat2Scene3D.playActionCue('player', 'disengage'); } catch (_) {}
+        }
         render(s);
     } else if (kind === 'shove') {
         p.actionSpent = true;
@@ -43246,9 +43554,17 @@ async function passPlayerMetaAction(kind, opts) {
         }
         render(s);
     } else if (kind === 'grapple') {
-        p.actionSpent = true;
         var gTgtIdx = (opts.target != null && s.order[opts.target]) ? opts.target : null;
         var gTgt = (gTgtIdx != null) ? s.order[gTgtIdx] : null;
+        var gPSz = (typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(p) : 2;
+        var gTSz = (gTgt && typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(gTgt) : 2;
+        if (gTgt && gTSz >= gPSz + 2) {
+            s.log.push('⚠️ ' + gTgt.n + ' é grande demais para ser agarrado por ' + p.n + '!');
+            if (typeof showToast === 'function') showToast('Alvo grande demais (2+ categorias maior) para Agarrar.');
+            render(s);
+            return;
+        }
+        p.actionSpent = true;
         if (gTgt) {
             var pProf = (p.prof != null ? p.prof : (typeof simProfBonus === 'function' ? simProfBonus(p.lvl || 1) : 2));
             var pStrMod = (typeof simAttrMod === 'function' ? simAttrMod(p.str || 10) : Math.floor(((p.str || 10) - 10) / 2));
@@ -43280,9 +43596,10 @@ async function passPlayerMetaAction(kind, opts) {
             var resPart = ' [' + totAtk + ' vs ' + totDef + ']';
             if (success) {
                 gTgt.grappled = true;
+                gTgt.grapplerIdx = s.p_idx;
                 if (!gTgt.se) gTgt.se = [];
                 if (!gTgt.se.some(function (st) { return st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado'); })) {
-                    gTgt.se.push({ id: 'grappled', n: 'Agarrado', grappled: true, kind: 'debuff', ico: '✊', dndCondition: 'Deslocamento reduzido a 0 .' });
+                    gTgt.se.push({ id: 'grappled', n: 'Agarrado', grappled: true, grapplerIdx: s.p_idx, kind: 'debuff', ico: '✊', dndCondition: 'Deslocamento reduzido a 0 .' });
                 }
                 if (gTgtEl) {
                     gTgtEl.classList.add('token-grappled');
@@ -43355,6 +43672,9 @@ async function passPlayerMetaAction(kind, opts) {
                 var pElSt = document.querySelector('[data-unit-id="player"]');
                 if (pElSt) window.CombatVFX.buffStealth(pElSt);
             }
+            if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function') {
+                try { window.Combat2Scene3D.playActionCue('player', 'hide'); } catch (_) {}
+            }
         } else {
             s.log.push('👁️ ' + p.n + ' tenta se esconder, mas é avistado (Furtividade ' + d20St + '+' + stealthBonus + '=' + stealthTotal + ' vs Percepção Passiva ' + maxPP + ').');
         }
@@ -43372,8 +43692,10 @@ async function passPlayerMetaAction(kind, opts) {
         s.log.push(p.n + ' arma uma Ação Preparada, reservando sua Reação para interceptar inimigos!');
         render(s);
     } else if (kind === 'delay') {
-        s.log.push(p.n + ' adia sua ação no bloco compartilhado para combinar combos com seus companheiros.');
+        s.log.push(p.n + ' adia sua vez para permitir que os demais combatentes ajam primeiro.');
+        if (typeof showToast === 'function') showToast('Turno adiado — passando iniciativa aos demais combatentes.');
         render(s);
+        await runNpcsUntilPlayer();
         return;
     }
 
@@ -43490,11 +43812,17 @@ async function confirmAndAttack(tgtIdx) {
     _selectingTarget = false;
     var skill = _pendingSkill;
     _pendingSkill = null;
-    // PHB Magic Missile multi-alvo: tgtIdx pode ser {__mmTargets: [idx,...]}.
+    // PHB Magic Missile multi-alvo: tgtIdx pode ser {__mmTargets: [idx,...]} ou AoE livre {__aoeCoord: {col, row}}.
     var mmTargets = null;
-    if (tgtIdx && typeof tgtIdx === 'object' && tgtIdx.__mmTargets) {
-        mmTargets = tgtIdx.__mmTargets.slice();
-        tgtIdx = mmTargets[0];
+    var aoeGroundCoord = null;
+    if (tgtIdx && typeof tgtIdx === 'object') {
+        if (tgtIdx.__mmTargets) {
+            mmTargets = tgtIdx.__mmTargets.slice();
+            tgtIdx = mmTargets[0];
+        } else if (tgtIdx.__aoeCoord) {
+            aoeGroundCoord = tgtIdx.__aoeCoord;
+            tgtIdx = null;
+        }
     }
     /* [C-REM:ATTACK] REMOTE MODE: troca engine local por POST /api/combat2.
        Reusa __combatRemoteAction pra logging + state apply + events drain. */
@@ -43539,7 +43867,7 @@ async function confirmAndAttack(tgtIdx) {
         return;
     }
     if (skill && skill.fireball) {
-        await playFireballSpellTurn(currentState.p_idx, tgtIdx, skill);
+        await playFireballSpellTurn(currentState.p_idx, aoeGroundCoord ? aoeGroundCoord : tgtIdx, skill);
         if (await checkEndWithPacing(currentState)) return;
         await _maybeAdvanceOrStay();
         return;
@@ -43597,10 +43925,13 @@ async function confirmAndAttack(tgtIdx) {
         extras = _rayCount - 1;  /* total = 1 + extras = _rayCount atk rolls */
     }
     if (skill && !skill.multiRayAttack && (skill.multiTarget || skill.isAoe || skill.aoe || skill.coneOfCold || skill.aoeShape || skill.shape || skill.aoeRadius)) {
-        var tPrimary = currentState.order[tgtIdx];
-        var aoeTargetIdxs = [tgtIdx];
-        if (tPrimary && tPrimary.pos && typeof simComputeSkillAoeGeometry === 'function') {
-            var geoAoe = simComputeSkillAoeGeometry(p, tPrimary.pos.col, tPrimary.pos.row, skill);
+        var tPrimary = (tgtIdx != null) ? currentState.order[tgtIdx] : null;
+        var aoeAnchorCol = aoeGroundCoord ? aoeGroundCoord.col : (tPrimary && tPrimary.pos ? tPrimary.pos.col : null);
+        var aoeAnchorRow = aoeGroundCoord ? aoeGroundCoord.row : (tPrimary && tPrimary.pos ? tPrimary.pos.row : null);
+        var aoeTargetIdxs = (tgtIdx != null) ? [tgtIdx] : [];
+        var geoAoe = null;
+        if (aoeAnchorCol != null && aoeAnchorRow != null && typeof simComputeSkillAoeGeometry === 'function') {
+            geoAoe = simComputeSkillAoeGeometry(p, aoeAnchorCol, aoeAnchorRow, skill);
             if (geoAoe && Array.isArray(geoAoe.affectedEnemyIdxs)) {
                 for (var gIdx = 0; gIdx < geoAoe.affectedEnemyIdxs.length; gIdx++) {
                     var candIdx = geoAoe.affectedEnemyIdxs[gIdx];
@@ -43608,12 +43939,47 @@ async function confirmAndAttack(tgtIdx) {
                 }
             }
         }
-        for (var ai = 0; ai < aoeTargetIdxs.length; ai++) {
-            var aoeTgt = aoeTargetIdxs[ai];
-            var uAoE = currentState.order[aoeTgt];
-            if (!uAoE || !uAoE.alive || uAoE.hp <= 0) continue;
-            await playTurn(currentState.p_idx, aoeTgt, { skill: skill, aoeSecondary: ai > 0 });
-            if (await checkEndWithPacing(currentState)) return;
+        // D&D 5e AoE: 1 única rolagem de dano compartilhada aplicada a todos os alvos na área
+        var _sharedAoeRolls = (skill.damageSpec && skill.damageSpec.n > 0 && typeof rollDamage === 'function')
+            ? rollDamage(p, false, skill)
+            : null;
+        if (!aoeTargetIdxs.length && aoeAnchorCol != null) {
+            if (p && skill.cost && p.res) p.res.value = Math.max(0, p.res.value - (skill.cost | 0));
+            if (window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
+                var pUidEmpty = unitUidForOrderIndex(currentState, currentState.p_idx);
+                var shEmpty = (geoAoe && geoAoe.aoeShape) || skill.aoeShape || 'sphere';
+                var dtEmpty = skill.dmgType || 'fire';
+                var coordEmpty = { col: aoeAnchorCol, row: aoeAnchorRow };
+                if (shEmpty === 'cone' && typeof window.Combat2Scene3D.playConeSequence === 'function') {
+                    await window.Combat2Scene3D.playConeSequence(pUidEmpty, coordEmpty, dtEmpty, { affectedHexes: geoAoe ? geoAoe.affectedHexes : [], radiusHex: geoAoe ? geoAoe.radiusHex : 3 });
+                } else if (shEmpty === 'line' && typeof window.Combat2Scene3D.playLineSequence === 'function') {
+                    await window.Combat2Scene3D.playLineSequence(pUidEmpty, coordEmpty, dtEmpty, { affectedHexes: geoAoe ? geoAoe.affectedHexes : [], radiusHex: geoAoe ? geoAoe.radiusHex : 6 });
+                } else if (typeof window.Combat2Scene3D.playShockwaveSequence === 'function') {
+                    await window.Combat2Scene3D.playShockwaveSequence(coordEmpty, dtEmpty, { shape: shEmpty, radiusHex: geoAoe ? geoAoe.radiusHex : 2 });
+                }
+            }
+            if (typeof simApplyElementalBattlefieldImpact === 'function' && geoAoe && geoAoe.affectedHexes) {
+                for (var ehi = 0; ehi < geoAoe.affectedHexes.length; ehi++) {
+                    simApplyElementalBattlefieldImpact(currentState, geoAoe.affectedHexes[ehi].col, geoAoe.affectedHexes[ehi].row, skill.dmgType || '', 0, 8, skill.n || 'Área');
+                }
+            }
+            currentState.log.push(p.n + ' lança ' + skill.n + ' na área escolhida (nenhuma criatura atingida diretamente).');
+            render(currentState);
+        } else {
+            for (var ai = 0; ai < aoeTargetIdxs.length; ai++) {
+                var aoeTgt = aoeTargetIdxs[ai];
+                var uAoE = currentState.order[aoeTgt];
+                if (!uAoE || !uAoE.alive || uAoE.hp <= 0) continue;
+                await playTurn(currentState.p_idx, aoeTgt, {
+                    skill: skill,
+                    aoeSecondary: ai > 0,
+                    skipSecondary3dCast: ai > 0,
+                    sharedAoeRolls: _sharedAoeRolls,
+                    aoeAffectedHexes: geoAoe ? geoAoe.affectedHexes : null,
+                    aoeAnchorCoord: aoeGroundCoord
+                });
+                if (await checkEndWithPacing(currentState)) return;
+            }
         }
         await _maybeAdvanceOrStay();
         return;
@@ -44351,7 +44717,7 @@ function _buildSkillButtonsGridHtml(skills, filter, resIco, resValue) {
         var previewText = previewParts.join('  ·  ');
 
         html += '<div class="lp-quick-item" data-cat="' + cat + '" data-skill-preview="' + escHtml(previewText) + '">';
-        html += '<button type="button" class="lp-quick-btn lp-item--' + theme + (canUse ? '' : ' disabled') + '" data-skill="' + i + '"' + (canUse ? '' : ' disabled') + ' title="' + escHtml(fullTitle) + '">';
+        html += '<button type="button" class="lp-quick-btn lp-item--' + theme + (canUse ? '' : ' disabled') + '" data-skill="' + i + '"' + (canUse ? '' : ' aria-disabled="true"') + ' title="' + escHtml(fullTitle) + '">';
         html += resBadgeHtml;
         html += '<div class="lp-qb-ico">' + _skillIconHTML(sk) + '</div>';
         html += costBadgeHtml;
@@ -44377,7 +44743,11 @@ function _bindSkillListListeners(listEl, skills, ov, reopenFn) {
         btn.addEventListener('click', async function (e) {
             e.preventDefault();
             e.stopPropagation();
-            if (btn.hasAttribute('disabled')) return;
+            if (btn.classList.contains('disabled') || btn.getAttribute('aria-disabled') === 'true' || btn.hasAttribute('disabled')) {
+                var blkTitle = btn.getAttribute('title') || 'Habilidade indisponível neste turno.';
+                if (typeof showToast === 'function') showToast(blkTitle);
+                return;
+            }
             var i = parseInt(btn.getAttribute('data-skill'), 10);
             if (isNaN(i) || !skills[i]) return;
             var sk = skills[i];
@@ -45460,18 +45830,14 @@ async function useSkill(skill, opts) {
             render(currentState);
             return;
         }
-        // Bola de Fogo: fluxo estilo MM com 1 bola de fogo grande (órbita + fly-out).
+        // Bola de Fogo: sempre permite mirar livremente no grid (inclusive chão vazio), salvo ausência de inimigos.
         if (skill.fireball) {
             if (aliveIdxs2.length === 0) { _pendingSkill = null; return; }
-            if (aliveIdxs2.length === 1) {
-                _pendingSkill = null;
-                await playFireballSpellTurn(currentState.p_idx, aliveIdxs2[0], skill);
-                if (await checkEndWithPacing(currentState)) return;
-                await runNpcsUntilPlayer();
-                return;
-            }
             _selectingTarget = true;
             render(currentState);
+            if (aliveIdxs2.length === 1 && typeof previewTacticalTargetOnBoard === 'function') {
+                setTimeout(function () { if (_selectingTarget) previewTacticalTargetOnBoard(aliveIdxs2[0]); }, 30);
+            }
             return;
         }
         // PHB Magic Missile: entra em modo de seleção multi-dardo (picker inline).
@@ -45508,9 +45874,13 @@ async function useSkill(skill, opts) {
             render(currentState);
             return;
         }
-        if (aliveIdxs2.length === 1) { showTargetConfirm(aliveIdxs2[0]); return; }
+        var _isAnyAoeSel = !!(skill.multiTarget || skill.isAoe || skill.aoe || skill.coneOfCold || skill.aoeShape || skill.shape || skill.aoeRadius);
+        if (aliveIdxs2.length === 1 && !_isAnyAoeSel) { showTargetConfirm(aliveIdxs2[0]); return; }
         _selectingTarget = true;
         render(currentState);
+        if (aliveIdxs2.length === 1 && _isAnyAoeSel && typeof previewTacticalTargetOnBoard === 'function') {
+            setTimeout(function () { if (_selectingTarget) previewTacticalTargetOnBoard(aliveIdxs2[0]); }, 30);
+        }
     } else if (skill.kind === 'heal') {
         _pendingSkill = skill;
         var hIdxs = getHealTargetsForSkill(currentState, skill);
@@ -45785,6 +46155,9 @@ async function useSkill(skill, opts) {
                 rollLabel = '+' + sum + ' (d' + sim.rollApply.d + ')';
             }
             await playBuffVfxOnCell(uid, vfx, { rollLabel: rollLabel, durationMs: rollLabel ? 3000 : 2600 });
+            if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function') {
+                try { window.Combat2Scene3D.playActionCue(uid, sim.vfx === 'wildshape' ? 'wildshape' : 'buff'); } catch (_) {}
+            }
             // Canvas VFX específico por skill (paralelo ao CSS aura)
             await playSkillCastVFX(uid, skill.n);
             /* V1.7 Sprint-17 (2026-04-21, QA resource audit) — BA Bonus
@@ -47416,7 +47789,7 @@ function playHitVFX(uid, crit, dmgType, opts) {
         }
         var magicDt = ['fire', 'cold', 'lightning', 'force', 'radiant', 'necrotic', 'psychic', 'thunder', 'acid', 'poison'];
         var isMeleeTouchSpell = !!(skill && (skill.melee || skill.range === 'melee' || skill.range === 'touch'))
-            || /choque elétrico|toque chocante|toque vampírico|destruição|mãos flamejantes|onda de trovão|investida furiosa/i.test(skName);
+            || /choque elétrico|toque chocante|toque vampírico|destruição|investida furiosa/i.test(skName);
         if (!ranged && !isMeleeTouchSpell && magicDt.indexOf(dmgType) >= 0) {
             ranged = true;
         }
@@ -47553,14 +47926,50 @@ function playHitVFX(uid, crit, dmgType, opts) {
         }
     }
 
-    if (_is3dNow && skName !== 'Investida Furiosa') {
+    if (_is3dNow && skName !== 'Investida Furiosa' && !opts.skipSecondary3dCast) {
         var c3d = window.Combat2Scene3D;
-        if (skName === 'Bola de Fogo' && typeof c3d.playFireballSequence === 'function') {
+        var _skLowV = String(skName || '').toLowerCase();
+        var _aoeShV = (skill && (skill.aoeShape || skill.shape)) ? String(skill.aoeShape || skill.shape).toLowerCase() : '';
+        if ((skName === 'Bola de Fogo' || _skLowV.indexOf('bola de fogo') >= 0) && typeof c3d.playFireballSequence === 'function') {
             return c3d.playFireballSequence(actorUid, uid, {
                 aoeRadius: (skill && skill.aoeRadius) || 2.5,
                 onImpact: _fireLocalImpactVfxAndSurface
             }).then(function () {
-                return sleep(Math.round(220 / _spdMultHit));
+                return sleep(Math.max(90, Math.round(220 / _spdMultHit)));
+            });
+        }
+        if ((_aoeShV === 'cone' || /mãos flamejantes|maos flamejantes|cone de frio|sopro|rajada de veneno|medo/i.test(_skLowV)) && typeof c3d.playConeSequence === 'function') {
+            return c3d.playConeSequence(actorUid, opts.aoeAnchorCoord || uid, dmgType, {
+                radiusHex: (skill && skill.aoeRadius) || 3,
+                affectedHexes: opts.aoeAffectedHexes || [],
+                onImpact: _fireLocalImpactVfxAndSurface
+            }).then(function () {
+                return sleep(Math.max(90, Math.round(220 / _spdMultHit)));
+            });
+        }
+        if ((_aoeShV === 'line' || /relâmpago|relampago|raio relampejante|linha/i.test(_skLowV)) && typeof c3d.playLineSequence === 'function') {
+            return c3d.playLineSequence(actorUid, opts.aoeAnchorCoord || uid, dmgType, {
+                radiusHex: (skill && skill.aoeRadius) || 6,
+                affectedHexes: opts.aoeAffectedHexes || [],
+                onImpact: _fireLocalImpactVfxAndSurface
+            }).then(function () {
+                return sleep(Math.max(90, Math.round(220 / _spdMultHit)));
+            });
+        }
+        if ((/onda de trovão|onda de trovao|despedaçar|despedacar/i.test(_skLowV) || (_aoeShV === 'cube' && dmgType === 'thunder')) && typeof c3d.playShockwaveSequence === 'function') {
+            return c3d.playShockwaveSequence(opts.aoeAnchorCoord || uid, dmgType, {
+                shape: _aoeShV || 'cube',
+                radiusHex: (skill && skill.aoeRadius) || 2.5,
+                onImpact: _fireLocalImpactVfxAndSurface
+            }).then(function () {
+                return sleep(Math.max(90, Math.round(220 / _spdMultHit)));
+            });
+        }
+        if (/chuva de meteoros|tempestade de fogo|tempestade da vingança/i.test(_skLowV) && typeof c3d.playStormSequence === 'function') {
+            return c3d.playStormSequence(actorUid, opts.aoeAnchorCoord || uid, dmgType, {
+                onImpact: _fireLocalImpactVfxAndSurface
+            }).then(function () {
+                return sleep(Math.max(90, Math.round(240 / _spdMultHit)));
             });
         }
         if (ranged && typeof c3d.playProjectileSequence === 'function') {
@@ -47571,15 +47980,15 @@ function playHitVFX(uid, crit, dmgType, opts) {
                 skillName: skName, crit: !!crit,
                 onImpact: _fireLocalImpactVfxAndSurface
             }).then(function () {
-                return sleep(Math.round(240 / _spdMultHit));
+                return sleep(Math.max(90, Math.round(240 / _spdMultHit)));
             });
         }
         if (!ranged && typeof c3d.playMeleeSequence === 'function') {
             return c3d.playMeleeSequence(actorUid, uid, dmgType, {
-                crit: !!crit,
+                crit: !!crit, isOpportunityAttack: !!opts.oa,
                 onImpact: _fireLocalImpactVfxAndSurface
             }).then(function () {
-                return sleep(Math.round(220 / _spdMultHit));
+                return sleep(Math.max(90, Math.round(220 / _spdMultHit)));
             });
         }
         c3d.playHit(uid, !!crit, dmgType, { fromUid: actorUid, ranged: ranged });
@@ -47589,7 +47998,7 @@ function playHitVFX(uid, crit, dmgType, opts) {
         try { animHexTokenAttack(fromEl, el, ranged); } catch (_) {}
     }
     _fireLocalImpactVfxAndSurface();
-    return sleep(SIM_VFX_POST_DELAY_MS);
+    return sleep(opts.skipSecondary3dCast ? Math.max(80, Math.round(140 / _spdMultHit)) : Math.max(180, Math.round((SIM_VFX_POST_DELAY_MS || 1050) / _spdMultHit)));
 }
 
 /** VFX de erro (miss): dodge quando alvo tem Esquiva; senão nada extra. Suporta opts.customLabel */
@@ -47613,9 +48022,10 @@ async function playMissVFX(uid, target, opts) {
         });
     } catch (_eVM) {}
     ensureCombatVfxRuntime();
+    var _missSpd = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
     if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
         if (opts.ranged && opts.fromUid && typeof window.Combat2Scene3D.playProjectileSequence === 'function') {
-            await window.Combat2Scene3D.playProjectileSequence(opts.fromUid, uid, opts.dmgType || 'piercing', { skillName: opts.skillName || '' });
+            await window.Combat2Scene3D.playProjectileSequence(opts.fromUid, uid, opts.dmgType || 'piercing', { skillName: opts.skillName || '', isMiss: true });
         } else if (typeof window.Combat2Scene3D.playHit === 'function') {
             try {
                 window.Combat2Scene3D.playHit(uid, false, 'physical', {
@@ -47647,8 +48057,7 @@ async function playMissVFX(uid, target, opts) {
     } catch (e) {
         console.warn('[SIM]', 'vfx_miss_failed', e || '');
     }
-    // Dwell mínimo ≥1s para o jogador absorver a informação do erro, mesmo no skip.
-    return sleep(1100);
+    return sleep(Math.max(320, Math.round(1100 / _missSpd)));
 }
 
 /** ============================================================
@@ -47838,9 +48247,11 @@ async function showMagicMissileVolleyOverlay(actor, darts, groupList, s, perDart
             dartLabel.textContent = '';
             // 1. Órbita gira mais 1s
             if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()) {
+                ov.setAttribute('data-3d-flight-hidden', '1');
                 ov.style.transition = 'opacity 180ms ease-out';
                 ov.style.opacity = '0';
                 ov.style.pointerEvents = 'none';
+                if (typeof window.Combat2Scene3D._wake === 'function') window.Combat2Scene3D._wake();
                 await sleep(170);
             } else {
                 await sleep(1000);
@@ -48012,8 +48423,10 @@ async function launchMissilesFromOrbitToTargets(ov, darts, s) {
     if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
             && typeof window.Combat2Scene3D.playMagicMissileSequence === 'function' && s && darts && darts.length) {
         if (ov) {
+            ov.setAttribute('data-3d-flight-hidden', '1');
             ov.style.opacity = '0';
             ov.style.pointerEvents = 'none';
+            if (typeof window.Combat2Scene3D._wake === 'function') window.Combat2Scene3D._wake();
         }
         var isFbVariant = !!(darts[0] && darts[0].variant === 'fireball');
         var _lActorIdx = (s.active_idx != null ? s.active_idx : s.p_idx);
@@ -48272,13 +48685,14 @@ async function launchMissilesFromOrbitToTargets(ov, darts, s) {
  *  parâmetro fica detached. Por isso: aplica dano/log → render → re-query o
  *  card NOVO pelo uid → só então adiciona classes de flash e VFX. */
 function applyMagicMissileDartImpact(dart, s, _staleTargetEl) {
-    var t = s.order[dart.tIdx];
-    if (!t) return;
+    var t = (dart.tIdx != null && s.order) ? s.order[dart.tIdx] : null;
+    var anchorPos = dart.aoeAnchorCoord || (t && t.pos ? t.pos : null);
+    if (!t && !anchorPos) return;
     var isFireball = dart.variant === 'fireball';
     var dmgTypeVariant = isFireball ? 'fire' : 'force';
     var finalTargetDmg = dart.dmg;
 
-    if (isFireball) {
+    if (isFireball && t) {
         var _svAb = dart.saveAbility || 'dex';
         var _svDc = dart.saveDc || 12;
         var sv = dart.targetSave;
@@ -48299,7 +48713,7 @@ function applyMagicMissileDartImpact(dart, s, _staleTargetEl) {
         s.log.push('  → Bola de Fogo em ' + t.n + ' — TR ' + _svAb.toUpperCase() + ' ' + sv.roll + '+' + sv.mod +
             '=' + sv.total + ' vs CD ' + sv.dc + (sv.success ? ' (sucesso, metade): ' : ' (falha): ') +
             finalTargetDmg + ' de fogo.');
-    } else {
+    } else if (t) {
         var oldHp = t.hp;
         var newHp = Math.max(0, oldHp - dart.dmg);
         applyHpAfterDamage(s, t, oldHp, newHp, { dmgType: dmgTypeVariant });
@@ -48313,26 +48727,26 @@ function applyMagicMissileDartImpact(dart, s, _staleTargetEl) {
         var aoeRadius = dart.aoeRadius || 4; // 4 hexes = 20ft raio (D&D 5e)
 
         // Determina quem está estritamente dentro da área de efeito:
-        var hasGrid = t.pos && typeof t.pos.col === 'number';
+        var hasGrid = !!(anchorPos && typeof anchorPos.col === 'number');
         var victimsIndices = [];
 
         if (hasGrid && typeof hexDistance === 'function') {
             for (var si = 0; si < s.order.length; si++) {
-                if (si === dart.tIdx) continue;
+                if (dart.tIdx != null && si === dart.tIdx) continue;
                 var u = s.order[si];
-                if (!u || u.t !== 'e' || !u.alive || !u.pos || typeof u.pos.col !== 'number') continue;
-                var dist = hexDistance(t.pos.col, t.pos.row, u.pos.col, u.pos.row);
+                if (!u || u.t !== 'e' || !u.alive || u.isDead || (u.hp | 0) <= 0 || !u.pos || typeof u.pos.col !== 'number') continue;
+                var dist = hexDistance(anchorPos.col, anchorPos.row, u.pos.col, u.pos.row);
                 if (dist <= aoeRadius) {
                     victimsIndices.push(si);
                 }
             }
         } else {
-            // Teatro da mente (sem grid): no máximo 1 a 2 inimigos adicionais agrupados (DMG p. 249)
+            // Teatro da mente (sem grid): no máximo 1 a 2 inimigos adicionais agrupados
             var otherLiving = [];
             for (var si = 0; si < s.order.length; si++) {
-                if (si === dart.tIdx) continue;
+                if (dart.tIdx != null && si === dart.tIdx) continue;
                 var u = s.order[si];
-                if (u && u.t === 'e' && u.alive) otherLiving.push(si);
+                if (u && u.t === 'e' && u.alive && !u.isDead && (u.hp | 0) > 0) otherLiving.push(si);
             }
             victimsIndices = otherLiving.slice(0, 2);
         }
@@ -48533,15 +48947,30 @@ async function playAllySpellTurn(aIdx, tIdx, skill, themeKey) {
     // Regra: qualquer skill sem dart.rolls (ex.: Santuário, Escudo, Bênção,
     // Inspiração, Proteção Divina, Passo Oculto, Grito de Guerra flat-tempHp)
     // aplica inline — jogador vê só o flash e o indicador persistente no card.
+    var _spAllyM = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
+    var _ally3dA = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, aIdx) : null;
+    var _ally3dT = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
+    if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()) {
+        try {
+            if (_ally3dA && _ally3dT && _ally3dA !== _ally3dT && typeof window.Combat2Scene3D.frameSpellCorridor === 'function') {
+                window.Combat2Scene3D.frameSpellCorridor(_ally3dA, _ally3dT);
+            }
+            if (_ally3dT && typeof window.Combat2Scene3D.playActionCue === 'function') {
+                window.Combat2Scene3D.playActionCue(_ally3dT, themeKey === 'holy' ? 'heal' : 'buff', {
+                    color: themeKey === 'holy' ? '#68d391' : '#fbbf24'
+                });
+            }
+        } catch (_eA3d) {}
+    }
     if (dart.rolls.length === 0) {
-        await sleep(220); // breve respiro pra resource bar diminuir visualmente
+        await sleep(_skipAllDiceAnim ? 70 : Math.round(200 / _spAllyM)); // breve respiro pra resource bar diminuir visualmente
         var uidDirect = unitUidForOrderIndex(s, tIdx);
         var elDirect = uidDirect ? document.querySelector('[data-unit-id="' + uidDirect + '"]') : null;
         applyAllySpellImpact(dart, s, elDirect, skill, themeKey, null);
-        await sleep(1400);
+        await sleep(_skipAllDiceAnim ? 160 : Math.round(1300 / _spAllyM));
     } else {
         await showAllySpellOverlay(actor, target, dart, s, skill, themeKey);
-        await sleep(1600); // persistência visual antes do próximo turno
+        await sleep(_skipAllDiceAnim ? 180 : Math.round(1450 / _spAllyM)); // persistência visual antes do próximo turno
     }
     s.last = { a: actor.n, t: target.n, hit: true, dmg: -dart.dmg, crit: false, tIdx: tIdx };
     render(s);
@@ -49187,8 +49616,16 @@ async function playRayOfFrostTurn(aIdx, tIdx, skill) {
 }
 
 function showRayOfFrostOverlay(actor, target, dart, s) {
-    /* Sem Dice3D OU pref "Pular dados": aplica o efeito direto, sem overlay 3D. */
+    var _arfUid = (s && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, s.order.indexOf(actor)) : 'player';
+    var _arfTgtUid = (s && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, dart.tIdx) : (target && target.id);
     if (!window.Dice3D || _skipAllDiceAnim) {
+        if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive() && typeof window.Combat2Scene3D.playProjectileSequence === 'function' && _arfTgtUid) {
+            return Promise.resolve(window.Combat2Scene3D.playProjectileSequence(_arfUid, _arfTgtUid, 'cold', {
+                style: 'beam',
+                skillName: 'Raio Gélido',
+                onImpact: function () { applyRayOfFrostImpact(dart, s, null, null); }
+            }));
+        }
         applyRayOfFrostImpact(dart, s, null, null);
         return Promise.resolve();
     }
@@ -49360,12 +49797,23 @@ function showRayOfFrostOverlay(actor, target, dart, s) {
                 : ('enemy_' + dart.tIdx);
             var targetEl = document.querySelector('[data-unit-id="' + uid + '"]');
             var tRect = targetEl ? targetEl.getBoundingClientRect() : null;
-            // Fade-out do overlay pra revelar arena
-            ov.style.transition = 'opacity 0.26s ease-out';
+            // Fade-out do overlay pra revelar arena + feixe 3D completo
+            ov.setAttribute('data-3d-flight-hidden', '1');
+            ov.style.transition = 'opacity 0.22s ease-out';
             ov.style.opacity = '0';
             ov.style.pointerEvents = 'none';
-            await sleep(270);
-            if (srcRect && tRect) {
+            if (window.Combat2Scene3D && typeof window.Combat2Scene3D._wake === 'function') window.Combat2Scene3D._wake();
+            await sleep(200);
+            if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive() && typeof window.Combat2Scene3D.playProjectileSequence === 'function' && uid) {
+                var _rfActUid = (s && typeof unitUidForOrderIndex === 'function' && s.order) ? unitUidForOrderIndex(s, s.order.indexOf(actor)) : 'player';
+                await window.Combat2Scene3D.playProjectileSequence(_rfActUid, uid, 'cold', {
+                    style: 'beam',
+                    skillName: 'Raio Gélido',
+                    onImpact: function () {
+                        applyRayOfFrostImpact(dart, s, targetEl, null);
+                    }
+                });
+            } else if (srcRect && tRect) {
                 var host = document.getElementById('app') || document.body;
                 var hostRect = host.getBoundingClientRect();
                 var sx = srcRect.left - hostRect.left + srcRect.width / 2;
@@ -49465,6 +49913,10 @@ async function playTurnUndead(casterIdx, undeadIdxs, skill) {
             });
         } catch (eTuBurst) {}
     }
+    var _tuCasterUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, casterIdx) : 'player';
+    if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playShockwaveSequence === 'function') {
+        try { window.Combat2Scene3D.playShockwaveSequence(_tuCasterUid, 'radiant', { radiusHex: skill.aoeRadius || 4 }); } catch (_) {}
+    }
     await sleep(500);
     var tuResults = [];
     for (var i = 0; i < undeadIdxs.length; i++) {
@@ -49499,7 +49951,10 @@ async function playTurnUndead(casterIdx, undeadIdxs, skill) {
                 dndCondition: aed.dndCondition || 'Expulso'
             });
             s.log.push('  → ' + u.n + ' — TR SAB ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (falha): EXPULSO — foge e perde o turno!');
-            if (typeof playBuffVfxOnCell === 'function') { try { playBuffVfxOnCell(u.uid, 'sanctuary'); } catch (e) {} }
+            if (typeof playBuffVfxOnCell === 'function' && _uUid) { try { playBuffVfxOnCell(_uUid, 'sanctuary'); } catch (e) {} }
+            if (_uUid && window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function') {
+                try { window.Combat2Scene3D.playActionCue(_uUid, 'sanctuary_block'); } catch (_) {}
+            }
             if (_elU) {
                 if (typeof spawnSkillImpactFlash === 'function') { try { spawnSkillImpactFlash(_elU, 'condition'); } catch (eTuFl) {} }
                 if (typeof spawnSkillImpactLabel === 'function') { try { spawnSkillImpactLabel(_elU, '» EXPULSO!', 'condition'); } catch (eTuLb) {} }
@@ -49639,13 +50094,15 @@ function showTurnUndeadSummaryOverlay(caster, results, dc, skill, s) {
     });
 }
 
-async function playFireballSpellTurn(aIdx, tIdx, skill) {
+async function playFireballSpellTurn(aIdx, tIdxOrCoord, skill) {
     var s = currentState;
     var actor = s.order[aIdx];
-    var target = s.order[tIdx];
-    if (!actor || !target || !skill) return;
+    var isCoordTarget = !!(tIdxOrCoord && typeof tIdxOrCoord === 'object' && tIdxOrCoord.col != null);
+    var tIdx = isCoordTarget ? null : tIdxOrCoord;
+    var target = (!isCoordTarget && tIdx != null) ? s.order[tIdx] : null;
+    if (!actor || (!target && !isCoordTarget) || !skill) return;
     simLogPushTurnHeader(s, actor);
-    await sleep(250);
+    await sleep(Math.max(90, Math.round(250 / ((typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1))));
     if (skill.cost && actor.res) {
         actor.res.value = Math.max(0, actor.res.value - skill.cost);
         render(s);
@@ -49669,27 +50126,30 @@ async function playFireballSpellTurn(aIdx, tIdx, skill) {
     var _fbSaveDc = (typeof simSpellSaveDc === 'function') ? simSpellSaveDc(actor) : (8 + (actor.dmgMod || 3) + 3);
     var aoeRadius = skill.aoeRadius || 4;
 
-    // Resolução do TR de Destreza para o alvo principal (— o alvo no centro também rola TR)
-    var _tSvMode = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(target, _fbSaveAb) : 'normal';
-    var _tSvRoll = (typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_tSvMode, false).r : (Math.floor(Math.random() * 20) + 1);
-    var _tSvMod = (typeof simSaveMod === 'function') ? simSaveMod(target, _fbSaveAb) : 0;
-    var _tSvTotal = _tSvRoll + _tSvMod;
-    var _tSvOk = _tSvTotal >= _fbSaveDc;
-    var targetFinalDmg = _tSvOk ? Math.max(1, Math.floor(total / 2)) : total;
-
     var dart = {
         tIdx: tIdx, rolls: rolls, dmg: total, d: dD, flat: dFlat, variant: 'fireball',
         diceLabel: dN + 'd' + dD + ' fogo',
         saveAbility: _fbSaveAb, saveDc: _fbSaveDc, aoeRadius: aoeRadius,
-        targetSave: {
+        aoeAnchorCoord: isCoordTarget ? tIdxOrCoord : null
+    };
+    if (target) {
+        var _tSvMode = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(target, _fbSaveAb) : 'normal';
+        var _tSvRoll = (typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_tSvMode, false).r : (Math.floor(Math.random() * 20) + 1);
+        var _tSvMod = (typeof simSaveMod === 'function') ? simSaveMod(target, _fbSaveAb) : 0;
+        var _tSvTotal = _tSvRoll + _tSvMod;
+        var _tSvOk = _tSvTotal >= _fbSaveDc;
+        var targetFinalDmg = _tSvOk ? Math.max(1, Math.floor(total / 2)) : total;
+        dart.targetSave = {
             roll: _tSvRoll, mod: _tSvMod, total: _tSvTotal, dc: _fbSaveDc,
             success: _tSvOk, finalDmg: targetFinalDmg
-        }
-    };
+        };
+    } else {
+        target = { n: 'Área ' + String.fromCharCode(65 + tIdxOrCoord.col) + (tIdxOrCoord.row + 1), ac: 'Área', hp: 0, mhp: 0, ico: '🔥', pos: tIdxOrCoord };
+    }
     await showFireballSpellOverlay(actor, target, dart, s);
-    // Pausa leve após explosão + queimadura para absorção do impacto
-    await sleep(_skipAllDiceAnim ? 420 : 850);
-    s.last = { a: actor.n, t: target.n, hit: true, dmg: targetFinalDmg, crit: false, tIdx: tIdx };
+    var _fbSpd = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
+    await sleep(_skipAllDiceAnim ? Math.round(360 / _fbSpd) : Math.round(750 / _fbSpd));
+    s.last = { a: actor.n, t: target.n, hit: true, dmg: dart.targetSave ? dart.targetSave.finalDmg : total, crit: false, tIdx: tIdx };
     render(s);
 }
 
@@ -49697,17 +50157,19 @@ async function showFireballSpellOverlay(actor, target, dart, s) {
     var _fbFromUid = (s && typeof unitUidForOrderIndex === 'function' && s.order)
         ? unitUidForOrderIndex(s, s.order.indexOf(actor))
         : (actor && actor.id) || 'player';
-    var _fbToUid = (s && typeof unitUidForOrderIndex === 'function')
+    var _fbToUid = (dart.tIdx != null && s && typeof unitUidForOrderIndex === 'function')
         ? unitUidForOrderIndex(s, dart.tIdx)
-        : (target && target.id);
-    /* Sem Dice3D OU pref "Pular dados": ainda assim conjura e lança a Bola de Fogo 3D até o alvo! */
+        : (dart.aoeAnchorCoord ? null : (target && target.id));
+    var _fbDest = _fbToUid || dart.aoeAnchorCoord;
+    /* Sem Dice3D OU pref "Pular dados": ainda assim conjura e lança a Bola de Fogo 3D até o alvo/área! */
     if (!window.Dice3D || _skipAllDiceAnim) {
         if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
-                && typeof window.Combat2Scene3D.playFireballSequence === 'function' && _fbToUid) {
-            await window.Combat2Scene3D.playFireballSequence(_fbFromUid, _fbToUid, {
+                && typeof window.Combat2Scene3D.playFireballSequence === 'function' && _fbDest) {
+            await window.Combat2Scene3D.playFireballSequence(_fbFromUid, _fbDest, {
                 aoeRadius: (dart && dart.aoeRadius ? dart.aoeRadius * 0.65 : 2.5),
+                toCoord: dart.aoeAnchorCoord || null,
                 onImpact: function () {
-                    var elFresh = document.querySelector('[data-unit-id="' + _fbToUid + '"]');
+                    var elFresh = _fbToUid ? document.querySelector('[data-unit-id="' + _fbToUid + '"]') : null;
                     applyMagicMissileDartImpact(dart, s, elFresh);
                 }
             });
@@ -49877,16 +50339,19 @@ async function showFireballSpellOverlay(actor, target, dart, s) {
             continueBtn.style.display = 'none';
             dartLabel.textContent = '';
             // Esconde o modal de dados ANTES para a arena 3D ficar 100% visivel durante o lancamento!
+            ov.setAttribute('data-3d-flight-hidden', '1');
             ov.style.transition = 'opacity 180ms ease-out';
             ov.style.opacity = '0';
             ov.style.pointerEvents = 'none';
+            if (window.Combat2Scene3D && typeof window.Combat2Scene3D._wake === 'function') window.Combat2Scene3D._wake();
             await sleep(170);
             if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
-                    && typeof window.Combat2Scene3D.playFireballSequence === 'function' && _fbToUid) {
-                await window.Combat2Scene3D.playFireballSequence(_fbFromUid, _fbToUid, {
+                    && typeof window.Combat2Scene3D.playFireballSequence === 'function' && _fbDest) {
+                await window.Combat2Scene3D.playFireballSequence(_fbFromUid, _fbDest, {
                     aoeRadius: (dart && dart.aoeRadius ? dart.aoeRadius * 0.65 : 2.5),
+                    toCoord: dart.aoeAnchorCoord || null,
                     onImpact: function () {
-                        var elFresh2 = document.querySelector('[data-unit-id="' + _fbToUid + '"]');
+                        var elFresh2 = _fbToUid ? document.querySelector('[data-unit-id="' + _fbToUid + '"]') : null;
                         applyMagicMissileDartImpact(dart, s, elFresh2);
                     }
                 });
@@ -53484,27 +53949,26 @@ async function playTurn(aIdx, tIdx, opts) {
                 var stepRes = findHexPathStep(actor.pos.col, actor.pos.row, target.pos.col, target.pos.row, mLeft, occMap, (s.battlefield ? s.battlefield.cols : 8), (s.battlefield ? s.battlefield.rows : 10), reach, dtMap);
                 if (stepRes.steps > 0) {
                     var stoppedByOa = false;
+                    var finalNpcPos = { col: actor.pos.col, row: actor.pos.row };
+                    var usedStepsNpcActual = 0;
                     if (stepRes.path && stepRes.path.length > 1) {
-                        var actorEl = (typeof getUnitTokenEl === 'function')
-                            ? getUnitTokenEl(s, aIdx)
-                            : document.querySelector('[data-unit-id="' + ((typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, aIdx) : (aIdx === s.p_idx ? 'player' : 'enemy_' + aIdx)) + '"]');
-                        if (actorEl) {
-                            var _spMult = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
-                            var hopDurationMs = (typeof _skipAllDiceAnim !== 'undefined' && _skipAllDiceAnim) ? 90 : Math.round(360 / _spMult);
-                            await animateUnitHexMovement(actorEl, stepRes.path, hopDurationMs);
-                        }
-                        // D&D 5e: Verifica Ataques de Oportunidade passo a passo ao longo do percurso
-                        if (typeof simCheckOpportunityAttacks === 'function') {
-                            for (var _pi = 0; _pi < stepRes.path.length - 1; _pi++) {
-                                var _pFrom = stepRes.path[_pi];
-                                var _pTo = stepRes.path[_pi + 1];
+                        var _spMult = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
+                        var hopDurationMs = (typeof _skipAllDiceAnim !== 'undefined' && _skipAllDiceAnim) ? 80 : Math.round(330 / _spMult);
+                        for (var _pi = 0; _pi < stepRes.path.length - 1; _pi++) {
+                            var _pFrom = stepRes.path[_pi];
+                            var _pTo = stepRes.path[_pi + 1];
+                            // D&D 5e: Verifica Ataques de Oportunidade ANTES de deixar o hex
+                            if (typeof simCheckOpportunityAttacks === 'function') {
                                 var _provList = simCheckOpportunityAttacks(aIdx, _pFrom.col, _pFrom.row, _pTo.col, _pTo.row);
                                 if (_provList && _provList.length) {
                                     for (var _pli = 0; _pli < _provList.length; _pli++) {
                                         var _prov = _provList[_pli].unit;
                                         var _provIdx = _provList[_pli].index;
+                                        if (!_prov || !_prov.alive || _prov.isDead || (_prov.hp | 0) <= 0) continue;
+                                        if (_prov.reactionSpent || _prov.reaction_spent) continue;
                                         _prov.reactionSpent = true;
                                         _prov.reaction_spent = true;
+                                        actor.pos = { col: _pFrom.col, row: _pFrom.row };
                                         s.log.push(_prov.n + ' desfere um Ataque de Oportunidade contra ' + actor.n + '!');
                                         render(s);
                                         var _preOaHp = (actor.hp | 0) + (actor.tempHp | 0);
@@ -53513,6 +53977,7 @@ async function playTurn(aIdx, tIdx, opts) {
                                         var _postOaHp = (actor.hp | 0) + (actor.tempHp | 0);
                                         if (!actor.alive || actor.isDead || (actor.hp | 0) <= 0) {
                                             actor.pos = { col: _pFrom.col, row: _pFrom.row };
+                                            finalNpcPos = { col: _pFrom.col, row: _pFrom.row };
                                             ensureProceduralBattlefield(s);
                                             render(s);
                                             stoppedByOa = true;
@@ -53520,6 +53985,7 @@ async function playTurn(aIdx, tIdx, opts) {
                                         }
                                         if (_provSentinel && ((actor.movement_left | 0) === 0 || _postOaHp < _preOaHp)) {
                                             actor.pos = { col: _pFrom.col, row: _pFrom.row };
+                                            finalNpcPos = { col: _pFrom.col, row: _pFrom.row };
                                             actor.movement_left = 0;
                                             mLeft = 0;
                                             s.log.push(_prov.n + ' — Sentinela: reduz o deslocamento de ' + actor.n + ' a 0!');
@@ -53532,29 +53998,66 @@ async function playTurn(aIdx, tIdx, opts) {
                                 }
                                 if (stoppedByOa) break;
                             }
-                        }
-                    }
-                    if (stoppedByOa) return;
-                    var finalNpcPos = { col: stepRes.col, row: stepRes.row };
-                    var usedStepsNpc = stepRes.steps;
-                    if (stepRes.path && stepRes.path.length > 1 && typeof simTriggerStepHazard === 'function') {
-                        for (var _hpi = 1; _hpi < stepRes.path.length; _hpi++) {
-                            var _hpc = stepRes.path[_hpi];
-                            var _hzOut = simTriggerStepHazard(s, actor, _hpc.col, _hpc.row, 'avanço');
-                            if (_hzOut && _hzOut.interrupted) {
-                                finalNpcPos = { col: _hpc.col, row: _hpc.row };
-                                break;
+                            var _stepKeyNpc = _pTo.col + ',' + _pTo.row;
+                            var _stepCostNpc = (dtMap[_stepKeyNpc] && dtMap[_stepKeyNpc].cost) ? (dtMap[_stepKeyNpc].cost | 0) : 1;
+                            if (typeof simGetHexElevation === 'function') {
+                                var _eNpcPrev = simGetHexElevation(s, _pFrom.col, _pFrom.row);
+                                var _eNpcNext = simGetHexElevation(s, _pTo.col, _pTo.row);
+                                if (_eNpcNext > _eNpcPrev) _stepCostNpc += (_eNpcNext - _eNpcPrev);
+                            }
+                            usedStepsNpcActual += _stepCostNpc;
+                            finalNpcPos = { col: _pTo.col, row: _pTo.row };
+                            actor.pos = { col: _pTo.col, row: _pTo.row };
+                            var _actorStepEl = (typeof getUnitTokenEl === 'function')
+                                ? getUnitTokenEl(s, aIdx)
+                                : document.querySelector('[data-unit-id="' + ((typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, aIdx) : (aIdx === s.p_idx ? 'player' : 'enemy_' + aIdx)) + '"]');
+                            if (_actorStepEl && typeof animateUnitHexMovement === 'function') {
+                                await animateUnitHexMovement(_actorStepEl, [_pFrom, _pTo], hopDurationMs);
+                            }
+                            if (typeof simTriggerStepHazard === 'function') {
+                                var _hzOut = simTriggerStepHazard(s, actor, _pTo.col, _pTo.row, 'avanço');
+                                if ((_hzOut && _hzOut.interrupted) || !actor.alive || actor.isDead || (actor.hp | 0) <= 0) {
+                                    break;
+                                }
+                            }
+                            // Ação Preparada do jogador: dispara como Reação assim que inimigo entra no alcance
+                            var _pReadyU = (s.p_idx != null && s.order) ? s.order[s.p_idx] : null;
+                            if (!opts.readyTrigger && actor.t === 'e' && _pReadyU && _pReadyU.ready_action && _pReadyU.ready_action.armed
+                                    && _pReadyU.alive && !_pReadyU.isDead && (_pReadyU.hp | 0) > 0
+                                    && !_pReadyU.reactionSpent && !_pReadyU.reaction_spent && !_pReadyU.noReactions
+                                    && _pReadyU.pos && typeof hexDistance === 'function') {
+                                var _rRangeHex = _pReadyU.ready_action.range_hexes || 5;
+                                if (hexDistance(_pReadyU.pos.col, _pReadyU.pos.row, _pTo.col, _pTo.row) <= _rRangeHex) {
+                                    _pReadyU.ready_action = null;
+                                    _pReadyU.reactionSpent = true;
+                                    _pReadyU.reaction_spent = true;
+                                    if (Array.isArray(_pReadyU.se)) {
+                                        _pReadyU.se = _pReadyU.se.filter(function (st) { return !(st && st.id === 'ready_action'); });
+                                    }
+                                    s.log.push(_pReadyU.n + ' dispara Ação Preparada contra ' + actor.n + '!');
+                                    render(s);
+                                    await playTurn(s.p_idx, aIdx, { oa: true, readyTrigger: true });
+                                    if (!actor.alive || actor.isDead || (actor.hp | 0) <= 0) {
+                                        stoppedByOa = true;
+                                        break;
+                                    }
+                                }
                             }
                         }
+                    } else {
+                        finalNpcPos = { col: stepRes.col, row: stepRes.row };
+                        usedStepsNpcActual = stepRes.steps;
                     }
+                    if (stoppedByOa && (!actor.alive || actor.isDead || (actor.hp | 0) <= 0)) return;
                     actor.pos = finalNpcPos;
                     ensureProceduralBattlefield(s);
-                    actor.movement_left = Math.max(0, mLeft - usedStepsNpc);
-                    if (!actor.alive || (actor.hp | 0) <= 0) { render(s); return; }
+                    actor.movement_left = Math.max(0, mLeft - (usedStepsNpcActual || stepRes.steps));
+                    if (!actor.alive || actor.isDead || (actor.hp | 0) <= 0) { render(s); return; }
+                    if (stoppedByOa) { render(s); return; }
                     if (typeof sendBattleCheckpoint === 'function') {
                         try { sendBattleCheckpoint(s); } catch (_) {}
                     }
-                    s.log.push(actor.n + ' avança ' + formatHexDistanceMeters(stepRes.steps) + ' em direção a ' + target.n + '.');
+                    s.log.push(actor.n + ' avança ' + formatHexDistanceMeters(usedStepsNpcActual || stepRes.steps) + ' em direção a ' + target.n + '.');
                     render(s);
                     await sleep(_skipAllDiceAnim ? 60 : 250);
                 }
@@ -53778,7 +54281,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 saveRaw1 = saveRoll;
             }
             var _svAb = String(atkSkill.save.ability || 'con').toLowerCase();
-            var _svCover = (_svAb === 'dex' && typeof simComputeCover === 'function')
+            var _svCover = (_svAb === 'dex' && !atkSkill.ignoresCover && !atkSkill.spreadsAroundCorners && typeof simComputeCover === 'function')
                 ? simComputeCover(s, actor, target)
                 : { cover: 'none', bonus: 0 };
             saveMod = simSaveMod(target, atkSkill.save.ability) + ((_svCover && _svCover.bonus) ? (_svCover.bonus | 0) : 0);
@@ -53801,7 +54304,8 @@ async function playTurn(aIdx, tIdx, opts) {
         var _atkFlanked = (!(_atkReach && _atkReach.isRanged) && typeof simCheckFlanking === 'function' && s && s.order)
             ? !!simCheckFlanking(actor, target, s.order)
             : false;
-        var _atkCover = (typeof simComputeCover === 'function')
+        var _atkIgnoresCover = !!(atkSkill && (atkSkill.ignoresCover || atkSkill.spreadsAroundCorners));
+        var _atkCover = (!_atkIgnoresCover && typeof simComputeCover === 'function')
             ? simComputeCover(s, actor, target)
             : { cover: 'none', bonus: 0 };
         var _atkElev = (typeof simCheckElevationTacticalModifier === 'function')
@@ -53816,12 +54320,14 @@ async function playTurn(aIdx, tIdx, opts) {
         // rolam POR ataque e somam ao d20. Rollador generalizado.
         var atkBonusPack = simRollAttackBonusDice(actor);
         atkExtra = atkBonusPack.total + atkItem + (_atkElev.bonus | 0);
-        hitRes = resolveHit(actor, target, r, { atkExtra: atkExtra, acExtra: (_atkCover.bonus | 0) });
+        var _isSpellAtkPlay = !!(atkSkill && (atkSkill.scale === 'cantrip' || atkSkill.isSpell || atkSkill.dmgType === 'fire' || atkSkill.dmgType === 'cold' || atkSkill.dmgType === 'radiant' || atkSkill.dmgType === 'necrotic' || atkSkill.dmgType === 'force' || atkSkill.dmgType === 'lightning') && atkSkill.cost !== undefined && (!atkSkill.damageSpec || atkSkill.n !== 'Ataque Poderoso'));
+        var _spellAtkUse = (_isSpellAtkPlay && typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(actor) : null;
+        hitRes = resolveHit(actor, target, r, { atkExtra: atkExtra, acExtra: (_atkCover.bonus | 0), spellAtk: _spellAtkUse });
         effAc = hitRes.effAc != null ? hitRes.effAc : (getEffectiveAc(target) + (_atkCover.bonus | 0));
         // Consome flags de "próximo ataque" após uso
         _simConsumeAdvanceFlags(actor, target);
     }
-    var atkShown = actor.atk + atkExtra;
+    var atkShown = ((typeof _spellAtkUse !== 'undefined' && _spellAtkUse != null) ? _spellAtkUse : actor.atk) + atkExtra;
     var dspecForCritRule = atkSkill && atkSkill.damageSpec;
     var critDmgRuleLine = (dspecForCritRule && dspecForCritRule.n != null && dspecForCritRule.d != null)
         ? ('Natural 20 no d20: role <strong>+1d' + (dspecForCritRule.d | 0) + '</strong> extra (mesmo tipo da habilidade) antes de somar o modificador.')
@@ -54745,7 +55251,9 @@ async function playTurn(aIdx, tIdx, opts) {
     /* Acerto: rola dano e aplica antes da animacao para o result mostrar HP correto.
        D&D 5e modificador de atributo soma UMA VEZ (nao dobra no crit). */
     var spellNoWeaponCrit = !!(atkSkill && (atkSkill.save || atkSkill.autoHit));
-    var dmgRolls = rollDamage(actor, spellNoWeaponCrit ? false : hitRes.crit, atkSkill);
+    var dmgRolls = (opts && Array.isArray(opts.sharedAoeRolls) && opts.sharedAoeRolls.length)
+        ? opts.sharedAoeRolls.slice()
+        : rollDamage(actor, spellNoWeaponCrit ? false : hitRes.crit, atkSkill);
     // PHB Mísseis Mágicos: se rollDamage populou pack de dardos, ignora
     // modificadores e usa o totalOverride (soma dos dardos ja calculados).
     var mmPack = rollDamage._lastMagicMissiles;
@@ -55077,6 +55585,10 @@ async function playTurn(aIdx, tIdx, opts) {
             var _disEl = _disUid ? document.querySelector('[data-unit-id="' + _disUid + '"]') : null;
             if (_disEl && typeof spawnSkillImpactLabel === 'function') {
                 spawnSkillImpactLabel(_disEl, '💥 DESINTEGRADO EM CINZAS!', 'crit');
+            }
+            if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+                    && typeof window.Combat2Scene3D.playActionCue === 'function' && _disUid) {
+                window.Combat2Scene3D.playActionCue(_disUid, 'disintegrate');
             }
         } catch (_eDis) {}
     }
@@ -55578,9 +56090,22 @@ async function playTurn(aIdx, tIdx, opts) {
        em falha no TR (ou acerto sem TR), empurra o alvo 3m (2 hexes) para longe do conjurador. */
     if (hitRes.hit && atkSkill && (!atkSkill.save || saveSuccess === false) && target && target.alive && !target.isDead) {
         var _skPushName = String(atkSkill.n || '');
+        if (atkSkill.noReaction || /choque el[eé]trico|shocking grasp/i.test(_skPushName)) {
+            target.reactionSpent = true;
+            target.reaction_spent = true;
+            if (!Array.isArray(target.se)) target.se = [];
+            if (!target.se.some(function (st) { return st && st.id === 'no_reaction_shock'; })) {
+                target.se.push({ id: 'no_reaction_shock', n: 'Sem Reação', turnsLeft: 1, noReactions: true });
+            }
+            if (s && s.log) s.log.push(target.n + ' sofre descarga elétrica e não pode usar Reações até o próximo turno!');
+        }
         if (atkSkill.pushHexes || /onda de trov|thunderwave|lufada de vento|gust of wind|repuls/i.test(_skPushName)) {
             if (typeof simApplyTacticalKnockback === 'function') {
                 await simApplyTacticalKnockback(s, actor, target, atkSkill.pushHexes || 2, atkSkill.n);
+                if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+                        && typeof window.Combat2Scene3D.syncState === 'function') {
+                    try { window.Combat2Scene3D.syncState(s); } catch (_) {}
+                }
             }
         }
     }
@@ -56324,12 +56849,19 @@ async function runNpcSegmentUntilPlayerTurn() {
                             var btUid = (typeof unitUidForOrderIndex === 'function')
                                 ? unitUidForOrderIndex(s, btIdx) : null;
                             if (btUid) {
-                                playBuffVfxOnCell(btUid, vfxKey, { durationMs: 3200 });
+                                playBuffVfxOnCell(btUid, vfxKey, { durationMs: 2800 });
+                                if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+                                        && typeof window.Combat2Scene3D.playActionCue === 'function') {
+                                    try {
+                                        window.Combat2Scene3D.playActionCue(btUid, 'buff', {
+                                            color: vfxKey === 'fury' ? '#f87171' : '#fbbf24'
+                                        });
+                                    } catch (_) {}
+                                }
                             }
                         }
-                        /* X-6.5.51w (2026-04-25): aumentado 2200→3200ms pra acompanhar
-                           o label "+5 PV TEMP" que agora dura 2.8s + 0.3s delay = 3.1s. */
-                        await sleep(3200);
+                        var _spNpcB = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
+                        await sleep((typeof _skipAllDiceAnim !== 'undefined' && _skipAllDiceAnim) ? 240 : Math.round(2400 / _spNpcB));
                         if (checkEnd(s)) return true;
                     } else {
                         s.log.push(c.n + ' conjura ' + (npcSkillChoice.n || 'magia') + '!');
@@ -58180,7 +58712,7 @@ async function __combatAnimateOneEvent(ev) {
 
         var elA = document.querySelector('[data-unit-id="' + aUid + '"]');
         var elT = document.querySelector('[data-unit-id="' + tUid + '"]');
-        var isRanged = !!(ev.ranged || ev.isRanged || (ev.skillName && (ev.skillName.indexOf('Mísseis') >= 0 || ev.skillName.indexOf('Fogo') >= 0 || ev.skillName.indexOf('Raio') >= 0 || ev.skillName.indexOf('Flecha') >= 0 || ev.skillName.indexOf('Disparo') >= 0)));
+        var isRanged = !!(ev.ranged || ev.isRanged || (ev.skillName && /(Mísseis|Fogo|Raio|Flecha|Disparo|Explosão Arcana|Disparo Místico|Chama Sagrada|Desintegrar|Dedo da Morte|Feixe Lunar|Chicote Espinhoso|Chuva de Meteoros|Tempestade|Sopro|Cone de Frio|Relâmpago|Nuvem Tóxica|Onda de Trovão)/i.test(ev.skillName)));
         var isMagicMissile = !!((ev.darts && ev.darts.length) || (ev.skillName && ev.skillName.indexOf('Mísseis') >= 0));
         var isFireball = !!(ev.skillName && ev.skillName.indexOf('Bola de Fogo') >= 0);
         var isRayOfFrost = !!(ev.skillName && ev.skillName.indexOf('Raio Gélido') >= 0);
@@ -58617,7 +59149,7 @@ async function __combatAnimateOneEvent(ev) {
         if (ev.hit === false) {
             var _missIn3d = !!(typeof window !== 'undefined' && window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive());
             if (_missIn3d && isRanged && typeof window.Combat2Scene3D.playProjectileSequence === 'function') {
-                await window.Combat2Scene3D.playProjectileSequence(aUid, tUid, ev.dmgType || 'piercing', { skillName: ev.skillName });
+                await window.Combat2Scene3D.playProjectileSequence(aUid, tUid, ev.dmgType || 'piercing', { skillName: ev.skillName, isMiss: true });
             } else if (typeof animHexTokenAttack === 'function' && elA && elT) {
                 await animHexTokenAttack(elA, elT, isRanged);
             }
@@ -58762,10 +59294,6 @@ async function __combatAnimateOneEvent(ev) {
                 if (typeof spawnCritDramaticBanner === 'function') {
                     spawnCritDramaticBanner(aUnit || aU, tUnit || tU, ev);
                 }
-            }
-
-            if (_remIn3d && !isFireball && typeof window.Combat2Scene3D.playHit === 'function') {
-                try { window.Combat2Scene3D.playHit(tUid, !!ev.crit, dmgType, { fromUid: aUid, ranged: isRanged }); } catch (_) {}
             }
 
             if (typeof spawnHexAoeExecutionBurst === 'function') {
@@ -58914,10 +59442,27 @@ async function __combatAnimateOneEvent(ev) {
             }
         }
 
+        var _remSkN = String(ev.skillName || '');
         if (_remIn3d && isFireball && !_remFiredFbRecently && typeof window.Combat2Scene3D.playFireballSequence === 'function') {
             await window.Combat2Scene3D.playFireballSequence(aUid, tUid, {
                 aoeRadius: 2.5,
                 onImpact: _applyRemoteHitImpactSynced
+            });
+        } else if (_remIn3d && /(M[aã]os Flamejantes|Cone de Frio|Sopro)/i.test(_remSkN) && typeof window.Combat2Scene3D.playConeSequence === 'function') {
+            await window.Combat2Scene3D.playConeSequence(aUid, (tU && tU.pos) ? tU.pos : tUid, dmgType, {
+                onImpact: _applyRemoteHitImpactSynced
+            });
+        } else if (_remIn3d && /(Rel[aâ]mpago|Raio Relampejante)/i.test(_remSkN) && typeof window.Combat2Scene3D.playLineSequence === 'function') {
+            await window.Combat2Scene3D.playLineSequence(aUid, (tU && tU.pos) ? tU.pos : tUid, dmgType, {
+                onImpact: _applyRemoteHitImpactSynced
+            });
+        } else if (_remIn3d && /(Onda de Trov[aã]o|Quebrar|Shatter)/i.test(_remSkN) && typeof window.Combat2Scene3D.playShockwaveSequence === 'function') {
+            await window.Combat2Scene3D.playShockwaveSequence((tU && tU.pos) ? tU.pos : tUid, dmgType, {
+                shape: 'cube', radiusHex: 2, onImpact: _applyRemoteHitImpactSynced
+            });
+        } else if (_remIn3d && /(Tempestade|Chuva de Meteoros|Nuvem T[oó]xica)/i.test(_remSkN) && typeof window.Combat2Scene3D.playStormSequence === 'function') {
+            await window.Combat2Scene3D.playStormSequence((tU && tU.pos) ? tU.pos : tUid, dmgType, {
+                radiusHex: 3, onImpact: _applyRemoteHitImpactSynced
             });
         } else if (_remIn3d && isRanged && !isFireball && typeof window.Combat2Scene3D.playProjectileSequence === 'function') {
             if (typeof animHexTokenAttack === 'function' && elA && elT) {
@@ -58929,10 +59474,13 @@ async function __combatAnimateOneEvent(ev) {
             });
         } else if (_remIn3d && !isRanged && typeof window.Combat2Scene3D.playMeleeSequence === 'function') {
             await window.Combat2Scene3D.playMeleeSequence(aUid, tUid, dmgType, {
-                crit: !!ev.crit,
+                crit: !!ev.crit, isOpportunityAttack: !!_isOaLike,
                 onImpact: _applyRemoteHitImpactSynced
             });
         } else {
+            if (_remIn3d && !isFireball && typeof window.Combat2Scene3D.playHit === 'function') {
+                try { window.Combat2Scene3D.playHit(tUid, !!ev.crit, dmgType, { fromUid: aUid, ranged: isRanged }); } catch (_) {}
+            }
             if (typeof animHexTokenAttack === 'function' && elA && elT) {
                 await animHexTokenAttack(elA, elT, isRanged);
             }
@@ -59500,6 +60048,12 @@ async function __combatAnimateOneEvent(ev) {
             }
         }
         setTimeout(function () { if (scEl) scEl.classList.remove('buff-flash'); }, 520);
+        if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+                && typeof window.Combat2Scene3D.playActionCue === 'function') {
+            try {
+                window.Combat2Scene3D.playActionCue(scUid, kind === 'summon_expire' ? 'concentration_lost' : 'summon');
+            } catch (_) {}
+        }
         console.info('[C-REM:SUMMON] kind=' + kind
             + ' caster=' + (ev.actorName || '?')
             + ' summonKind=' + (ev.summonKind || '?'));
@@ -59582,6 +60136,14 @@ async function __combatAnimateOneEvent(ev) {
                     window._combatVfx.concentrationSave(ccEl);
                 }
             } catch (_eConcVfx) {}
+        }
+        if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+                && typeof window.Combat2Scene3D.playActionCue === 'function') {
+            try {
+                window.Combat2Scene3D.playActionCue(ccUid, kind === 'concentration_lost' ? 'concentration_lost' : 'buff', {
+                    color: kind === 'concentration_lost' ? '#f87171' : '#38bdf8'
+                });
+            } catch (_) {}
         }
         render(currentState);
         await new Promise(function (r) { setTimeout(r, 360); });
