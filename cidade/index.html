@@ -134295,10 +134295,16 @@ function _startLyanaEncounter(p, forceDay){
 
 
 
+  var _hasLyanaScrollQuest = Boolean(
+    typeof QUESTS_ACTIVE !== 'undefined' && Array.isArray(QUESTS_ACTIVE) &&
+    QUESTS_ACTIVE.some(function(q){ return q && q.status !== 'completed' && (q.serverId === 'quest_lyana_scroll' || q.id === 'qa_lyana' || q.id === 'lyana'); })
+  );
+
     var LYANA_DELIVERY_CHOICES = [
     {
       id: 'lyana-confirm-deliver',
       tag: 'HONESTIDADE',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Aceito a justa paga, Lyana. Que seu pai retorne em paz de suas andanças.',
       label: '◆ [HONESTIDADE] "Aceito a paga. Que seu pai retorne em paz."',
       desc: 'Receber as vinte moedas de prata ganhas honestamente pela entrega.'
@@ -134306,6 +134312,7 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver-modest',
       tag: 'COMPAIXÃO',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Não preciso de prata, Lyana. Guarde suas moedas para apoiar seu pai e suas pesquisas.',
       label: '◆ [COMPAIXÃO] "Não preciso de prata, Lyana. Guarde suas moedas para apoiar seu pai."',
       desc: 'Recusar o pagamento em respeito à aflição familiar e à nobreza da causa.'
@@ -134313,19 +134320,21 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver-arcane',
       tag: 'ARCANO',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Em vez de prata pura, conte-me sobre as essências botânicas que estabilizam as runas sangrentas.',
       label: '◆ [INT 12] (Arcano) "Conte-me sobre os extratos que estabilizam as runas sangrentas."',
       desc: 'Trocar moedas por saberes esotéricos sobre reagentes botânicos e o cristal protetor.',
       check: { skill: 'arcana', dc: 12 },
       continueDialogue: 'lyana-confirm-deliver-arcane',
       resultNarration: 'Seu domínio sobre reagentes místicos impressiona a jovem herbalista, que reconhece em você alguém capaz de compreender os cadernos de Eirik.',
-      resultText: '<i>(abre o estojo de veludo com reverência)</i> "Você conhece a linguagem das essências. Vou entregar a você a resina que papai guardava para estabilizar runas."',
+      resultText: '<i>(abre o estojo de veludo com cuidado)</i> "Você conhece a linguagem das essências. Vou entregar a você a resina que papai guardava para estabilizar runas."',
       resultNarrationFail: 'Os termos arcanos escapam à precisão necessária na agitação da praça, mas Lyana percebe seu interesse genuíno pelo estudo do pai.',
       resultTextFail: '<i>(assente com gentileza)</i> "As fórmulas de papai são complexas mesmo para iniciados, mas compartilharei com você a essência protetora que ele deixou."'
     },
     {
       id: 'lyana-confirm-deliver-nature',
       tag: 'ERMOS',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'A terra nas escarpas montanhosas é dura. Aceito trocar moedas por unguentos e ervas medicinais de marcha.',
       label: '◆ [SAB 11] (Sobrevivência) "Aceito trocar a prata por unguentos e raízes de marcha."',
       desc: 'Obter preparados botânicos de campo para resistir aos rigores das estradas rochosas.',
@@ -134339,6 +134348,7 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver-martial',
       tag: 'HONRA',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Seu pai é um homem resistente. Se ele precisar de escolta armada quando voltar, pode contar com meu aço.',
       label: '◆ [CON 11] (Marcial) "Seu pai é resistente. Se precisar de escolta armada, conte com meu aço."',
       desc: 'Oferecer prontidão de proteção e honra de armas à família do escriba.',
@@ -134352,6 +134362,7 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver-social',
       tag: 'INFLUÊNCIA',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Uma expedição como a de Eirik atrai boatos nas vielas. Quem mais na cidade sabia dessa partida?',
       label: '◆ [CAR 12] (Social) "Uma expedição assim atrai olhares. Quem mais sabia da partida dele?"',
       desc: 'Sondar os rumores da praça e obter orientações sobre as rotas vigiadas.',
@@ -134394,6 +134405,7 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver',
       tag: 'HONESTIDADE',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Aceito a justa paga, Lyana. Que seu pai retorne em paz de suas andanças.',
       label: '◆ [HONESTIDADE] "Aceito a justa paga. Que seu pai retorne em paz."',
       desc: 'Receber a recompensa da missão.'
@@ -134401,6 +134413,7 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver-modest',
       tag: 'COMPAIXÃO',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Não preciso de prata, Lyana. Guarde suas moedas para apoiar seu pai.',
       label: '◆ [COMPAIXÃO] "Não preciso de prata, Lyana. Guarde suas moedas para apoiar seu pai."',
       desc: 'Recusar as moedas por gentileza fraterna.'
@@ -134408,19 +134421,21 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver-arcane',
       tag: 'ARCANO',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Em vez de prata, prefiro trocar conhecimentos sobre os reagentes das runas montanhesas.',
       label: '◆ [INT 12] (Arcano) "Prefiro conhecimentos e essências sobre as runas das montanhas."',
       desc: 'Adquirir saberes místicos e um Bálsamo Restaurador como recompensa especial.',
       check: { skill: 'arcana', dc: 12 },
       continueDialogue: 'lyana-confirm-deliver-arcane',
       resultNarration: 'Seu domínio sobre reagentes místicos impressiona a jovem herbalista, que reconhece em você alguém capaz de compreender os cadernos de Eirik.',
-      resultText: '<i>(abre o estojo de veludo com reverência)</i> "Você conhece a linguagem das essências. Vou entregar a você a resina que papai guardava para estabilizar runas."',
+      resultText: '<i>(abre o estojo de veludo com cuidado)</i> "Você conhece a linguagem das essências. Vou entregar a você a resina que papai guardava para estabilizar runas."',
       resultNarrationFail: 'Os termos arcanos escapam à precisão necessária na agitação da praça, mas Lyana percebe seu interesse genuíno pelo estudo do pai.',
       resultTextFail: '<i>(assente com gentileza)</i> "As fórmulas de papai são complexas mesmo para iniciados, mas compartilharei com você a essência protetora que ele deixou."'
     },
     {
       id: 'lyana-confirm-deliver-nature',
       tag: 'ERMOS',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'A terra nas montanhas não perdoa descuidos. Aceito trocar moedas por unguentos e ervas medicinais.',
       label: '◆ [SAB 11] (Sobrevivência) "Aceito trocar a prata por unguentos e ervas de marcha."',
       desc: 'Receber unguentos botânicos e dicas da flora medicinal.',
@@ -134434,6 +134449,7 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver-martial',
       tag: 'HONRA',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'Seu pai é valoroso. Quando ele retornar das montanhas, pode contar com minha lâmina para sua segurança.',
       label: '◆ [CON 11] (Marcial) "Seu pai é resistente. Conte com meu aço para escoltá-lo."',
       desc: 'Oferecer lealdade marcial e receber a gratidão da praça.',
@@ -134447,6 +134463,7 @@ function _startLyanaEncounter(p, forceDay){
     {
       id: 'lyana-confirm-deliver-social',
       tag: 'INFLUÊNCIA',
+      hasQuestTurnin: _hasLyanaScrollQuest,
       speech: 'A notícia de Eirik nas montanhas acalma as tavernas. Há algo mais que os batedores devam saber?',
       label: '◆ [CAR 12] (Social) "Há mais detalhes sobre as trilhas do norte que eu deva saber?"',
       desc: 'Investigar as rotas e obter bênçãos de navegação.',
@@ -134488,7 +134505,7 @@ function _startLyanaEncounter(p, forceDay){
     'approach-curious': {
       npc: LYANA_NPC_HEADER,
       script: [
-        { type: 'narration', text: 'Lyana guarda o pergaminho junto ao peito com reverência. Seus olhos marejados demonstram alívio sincero diante da notícia de que o pai segue firme em sua jornada.' },
+        { type: 'narration', text: 'Lyana guarda o pergaminho junto ao peito com respeito. Seus olhos marejados demonstram alívio sincero diante da notícia de que o pai segue firme em sua jornada.' },
         { type: 'speech', speaker: 'Lyana', text: '"Pelo caminho que você percorreu e pela lealdade ao entregar esta carta, como prefere selar a nossa recompensa?"' }
       ],
       choices: LYANA_SUB_DELIVERY_OPTIONS
@@ -134725,6 +134742,8 @@ function _startLyanaEncounter(p, forceDay){
         id: 'approach-direct',
 
         tag: 'DIPLOMACIA',
+
+        hasQuestTurnin: _hasLyanaScrollQuest,
 
         speech: 'Com licença, Lyana? Trago uma mensagem lacrada que foi confiada a mim nos Portões.',
 
@@ -162448,7 +162467,7 @@ var _CITY_WALK_EVENTS = [
 
     script: [
 
-      { type: 'narration', text: 'Em uma abertura cavada no muro de pedra da esquina, um pequeno altar dedicado aos Guardiões Antigos guarda uma lamparina de azeite acesa e ramos secos de alecrim.' }
+      { type: 'narration', text: 'Em um nicho coberto cavado no muro de pedra da esquina, um pequeno altar dedicado aos Guardiões Antigos guarda uma lamparina de azeite acesa e ramos secos de alecrim.' }
 
     ],
 
@@ -163434,9 +163453,9 @@ function _evaluateCompanionWalkIntervention(chosenEvent, selected, player, onRes
 
 
 
-    var sNarr = comp.name + ' dá um passo à frente com postura respeitosa e serena, apresentando as credenciais da comitiva e assegurando a paz das intenções. As sentinelas da guarda batem continência com reverência: "Muito bem, aventureiros. Que a vigília de vocês mantenha Valdoria segura."';
+    var sNarr = comp.name + ' dá um passo à frente com postura respeitosa e serena, apresentando as credenciais da comitiva e assegurando a paz das intenções. As sentinelas da guarda batem continência com respeito: "Muito bem, aventureiros. Que a vigília de vocês mantenha Valdoria segura."';
 
-    var fNarr = comp.name + ' tenta argumentar com a guarda municipal, que inspeciona suas credenciais com rigidez desconfiada antes de autorizar a passagem: "Circulem pelas vias principais sem algazarras."';
+    var fNarr = comp.name + ' tenta argumentar com a guarda municipal, que inspeciona suas credenciais com rigidez desconfiada antes de autorizar a passagem: "Circulem pelas vias principais sem tumulto."';
 
 
 

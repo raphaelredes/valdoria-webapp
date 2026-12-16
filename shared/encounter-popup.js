@@ -4438,6 +4438,7 @@
     if (!cleanSrc) return null;
     var frame = document.createElement('div');
     frame.className = 'enc-scene-frame';
+    frame.setAttribute('data-interactive', '1');
     var wx = String(weather || '').toLowerCase();
     var pd = String(period || '').toLowerCase();
     if (wx === 'rain' || wx === 'storm' || wx.indexOf('chuv') >= 0 || wx.indexOf('tempest') >= 0) {
@@ -5576,7 +5577,7 @@
        1) Toque durante typewriter -> revela texto imediatamente.
        2) Toque quando já revelado em página intermediária -> avança para a próxima página. */
     card.addEventListener('click', function(e) {
-      if (e.target.closest('button, a, input, select, textarea, .enc-portrait, .enc-card-close, [data-interactive]')) {
+      if (e.target.closest('button, a, input, select, textarea, .enc-portrait, .enc-scene-frame, .enc-card-close, [data-interactive]')) {
         return;
       }
       var st = _currentRenderState;
@@ -5974,6 +5975,7 @@
     if (inst.opts) inst.opts.pendingRemote = false;
     if (inst.rawOpts) inst.rawOpts.pendingRemote = false;
 
+    var _hadTopSceneBefore = Boolean(dialogue.sceneImage || dialogue.scene_image);
     if (data.choices) dialogue.choices = data.choices;
     if (data.choicesTitle) dialogue.choicesTitle = data.choicesTitle;
     if (data.choicesSubtitle) dialogue.choicesSubtitle = data.choicesSubtitle;
@@ -6078,7 +6080,8 @@
 
     var shouldRerenderPage0 = Boolean(
       isReturn ||
-      (wasPendingRemote && curPageBefore === 0 && newPages[0] && newPages[0].length > prevPageLen)
+      (wasPendingRemote && curPageBefore === 0 && newPages[0] && newPages[0].length > prevPageLen) ||
+      (Boolean(data && (data.sceneImage || data.scene_image)) && curPageBefore === 0 && !_hadTopSceneBefore)
     );
     if (shouldRerenderPage0 && typeof inst.renderPage === 'function') {
       inst.setCurrentPage(0);
