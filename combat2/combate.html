@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-15T22:00:35Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T00:07:29Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -625,6 +625,8 @@ loadCSS('/valdoria-design.css');
 
     if (!osHasReducedMotion) return;
 
+    /* Respeita prefers-reduced-motion do sistema operacional sem injetar !important global. */
+    return;
     var FILES_WITH_REDUCE_MOTION = [
         '/valdoria-design.css',
         '/combat/combat-polish.css'
@@ -632,11 +634,7 @@ loadCSS('/valdoria-design.css');
     function processFile(path) {
         var url = BASE + path + '?v=' + v;
         return fetch(url).then(function(r){ return r.text(); }).then(function(text){
-            var modified = text
-                .replace(/animation-duration\s*:\s*0\.01ms\s*!important\s*;?/g, '/* sim-no-reduce */')
-                .replace(/transition-duration\s*:\s*0\.01ms\s*!important\s*;?/g, '/* sim-no-reduce */')
-                .replace(/transition-duration\s*:\s*var\(--v-transition-instant\)\s*!important\s*;?/g, '/* sim-no-reduce */')
-                .replace(/animation-iteration-count\s*:\s*1\s*!important\s*;?/g, '/* sim-no-reduce */');
+            var modified = text;
             var pathFile = path.split('/').pop();
             var links = document.querySelectorAll('link[href*="' + pathFile + '"]');
             for (var i = 0; i < links.length; i++) links[i].disabled = true;
@@ -647,55 +645,6 @@ loadCSS('/valdoria-design.css');
         });
     }
     Promise.all(FILES_WITH_REDUCE_MOTION.map(processFile)).then(function(){
-        try { console.info('[SIM:NO-REDUCE-MOTION] Stripped 0.01ms enforcement from ' + FILES_WITH_REDUCE_MOTION.length + ' CSS files.'); } catch (_e) {}
-        /* X-6.5.51AG (2026-05-07): MESMO com a regra global stripped, Chrome 147+
-           ainda enforça `animation-duration: 0.01ms` ao nível user-agent quando
-           prefers-reduced-motion: reduce está no SO. A ÚNICA forma de vencer é
-           author CSS com !important. Solução: itera CSSOM, encontra regras
-           com `animation:` shorthand sem !important, e re-injeta cópias COM
-           !important. Skip @keyframes (não tem selectorText) e seletor universal
-           (`*` é justamente a regra do enforcement). */
-        try {
-            var rulesOut = [];
-            function collectAnimRules(rules, mediaWrapper) {
-                if (!rules) return;
-                for (var i = 0; i < rules.length; i++) {
-                    var r = rules[i];
-                    if (r.cssRules && !r.selectorText) {
-                        var nestedMedia = (r.media && r.media.mediaText) ? r.media.mediaText : mediaWrapper;
-                        collectAnimRules(r.cssRules, nestedMedia);
-                        continue;
-                    }
-                    if (!r.selectorText || !r.style) continue;
-                    var sel = r.selectorText;
-                    if (sel === '*' || /^\*\s*[,]/.test(sel) || /[,]\s*\*\s*$/.test(sel)) continue;
-                    var av = r.style.getPropertyValue('animation');
-                    if (!av) continue;
-                    if (r.style.getPropertyPriority('animation') === 'important') continue;
-                    /* Em @media reduced-motion, `animation: none` é desativação
-                       intencional (ex: `.v-scroll-hint-arrow`). Skip pra não
-                       ressuscitar animações que o autor quis silenciar. */
-                    if (mediaWrapper && mediaWrapper.indexOf('reduced-motion') >= 0
-                        && av.trim().toLowerCase().indexOf('none') === 0) continue;
-                    rulesOut.push(sel + ' { animation: ' + av + ' !important; }');
-                }
-            }
-            for (var si = 0; si < document.styleSheets.length; si++) {
-                try {
-                    var sheet = document.styleSheets[si];
-                    if (sheet.disabled) continue;
-                    if (sheet.ownerNode && sheet.ownerNode.id === '__sim_anim_important_override') continue;
-                    collectAnimRules(sheet.cssRules, null);
-                } catch (eC) { /* CORS, skip */ }
-            }
-            var overrideStyle = document.createElement('style');
-            overrideStyle.id = '__sim_anim_important_override';
-            overrideStyle.textContent = '/* X-6.5.51AG: ' + rulesOut.length + ' animation rules re-emitted with !important to win Chrome reduced-motion enforcement. */\n' + rulesOut.join('\n');
-            document.head.appendChild(overrideStyle);
-            try { console.info('[SIM:ANIM-IMPORTANT] Re-emitted ' + rulesOut.length + ' animation rules with !important.'); } catch (_e) {}
-        } catch (eO) {
-            try { console.warn('[SIM:ANIM-IMPORTANT] Failed:', eO && eO.message); } catch (_e) {}
-        }
     }).catch(function(e){
         try { console.warn('[SIM:NO-REDUCE-MOTION] Failed:', e && e.message); } catch (_e) {}
     });
@@ -3473,41 +3422,19 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   width: 100%; height: 100%;
   object-fit: contain;
   filter:
-    /* contorno fino branco/dourado (8 direções pra cobrir todas as bordas) */
-    drop-shadow(1px 0 0 rgba(0,0,0,0.95))
-    drop-shadow(-1px 0 0 rgba(0,0,0,0.95))
-    drop-shadow(0 1px 0 rgba(0,0,0,0.95))
-    drop-shadow(0 -1px 0 rgba(0,0,0,0.95))
-    drop-shadow(1px 1px 0 rgba(0,0,0,0.9))
-    drop-shadow(-1px -1px 0 rgba(0,0,0,0.9))
-    /* halo dourado da accent da classe */
-    drop-shadow(0 0 6px color-mix(in srgb, var(--card-accent, #c4953a) 85%, transparent))
-    drop-shadow(0 0 12px color-mix(in srgb, var(--card-accent, #c4953a) 40%, transparent))
-    /* sombra inferior pra profundidade */
-    drop-shadow(0 2px 4px rgba(0,0,0,0.9));
+    drop-shadow(0 0 2px rgba(0,0,0,0.95))
+    drop-shadow(0 2px 6px color-mix(in srgb, var(--card-accent, #c4953a) 72%, transparent));
   position: static; z-index: auto;
 }
-/* Inimigos: contorno vermelho-ouro pra contrastar com cards red/dark */
 .cell.v8-card.cls-inimigo .c-portrait img.c-portrait-img {
   filter:
-    drop-shadow(1px 0 0 rgba(0,0,0,0.95))
-    drop-shadow(-1px 0 0 rgba(0,0,0,0.95))
-    drop-shadow(0 1px 0 rgba(0,0,0,0.95))
-    drop-shadow(0 -1px 0 rgba(0,0,0,0.95))
-    drop-shadow(0 0 6px rgba(255,90,70,0.85))
-    drop-shadow(0 0 12px rgba(160,48,32,0.4))
-    drop-shadow(0 2px 4px rgba(0,0,0,0.9));
+    drop-shadow(0 0 2px rgba(0,0,0,0.95))
+    drop-shadow(0 2px 6px rgba(255,90,70,0.7));
 }
-/* Boss: halo dourado intenso */
 .cell.v8-card.cls-boss .c-portrait img.c-portrait-img {
   filter:
-    drop-shadow(1px 0 0 rgba(0,0,0,0.95))
-    drop-shadow(-1px 0 0 rgba(0,0,0,0.95))
-    drop-shadow(0 1px 0 rgba(0,0,0,0.95))
-    drop-shadow(0 -1px 0 rgba(0,0,0,0.95))
-    drop-shadow(0 0 8px rgba(232,196,90,0.95))
-    drop-shadow(0 0 16px rgba(196,149,58,0.5))
-    drop-shadow(0 2px 5px rgba(0,0,0,0.9));
+    drop-shadow(0 0 2px rgba(0,0,0,0.95))
+    drop-shadow(0 2px 8px rgba(232,196,90,0.8));
 }
 .cell.v8-card.cls-inimigo .c-portrait {
   color: color-mix(in srgb, var(--enemy-red, #a03020) 35%, #fff 65%);
@@ -10520,91 +10447,44 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
    ============================================================ */
 .cell.card-frightened {
     position: relative;
-    animation: frightenedTremor 0.18s ease-in-out infinite;
-    filter: saturate(0.55) brightness(0.82) hue-rotate(-15deg);
-}
-@keyframes frightenedTremor {
-    0%,100% { transform: translate(0, 0); }
-    25%     { transform: translate(-0.6px, 0.4px); }
-    50%     { transform: translate(0.5px, -0.3px); }
-    75%     { transform: translate(-0.4px, 0.5px); }
 }
 .cell.card-frightened::before {
     content: '';
     position: absolute;
-    inset: -4px;
+    inset: -2px;
     border-radius: inherit;
     pointer-events: none;
-    background:
-        radial-gradient(ellipse 70% 80% at 50% 30%,
-            rgba(60,30,90,0.55) 0%,
-            rgba(40,20,70,0.35) 45%,
-            rgba(20,10,40,0.18) 75%,
-            transparent 100%);
-    filter: blur(2px) drop-shadow(0 0 5px rgba(160,210,255,0.65)); will-change: transform, opacity;
-    mix-blend-mode: multiply;
+    background: radial-gradient(ellipse 75% 80% at 50% 30%, rgba(60,30,90,0.42) 0%, rgba(25,12,45,0.22) 70%, transparent 100%);
     z-index: 4;
-    animation: frightenedMist 1.6s ease-in-out infinite alternate;
-    box-shadow:
-        inset 0 0 18px rgba(30,10,50,0.6),
-        inset 0 0 4px rgba(60,30,90,0.45);
+    box-shadow: inset 0 0 14px rgba(30,10,50,0.55);
 }
-@keyframes frightenedMist {
-    0%   { opacity: 0.7; transform: scale(0.98); }
-    100% { opacity: 1;   transform: scale(1.04); }
-}
-/* ROSTO DE MEDO desenhado em CSS puro (sem emoji):
-   · 1 oval pálido (face) via ::after
-   · 2 olhos arregalados via box-shadow + radial-gradient no próprio ::after
-   · 1 boca aberta via inset do ::after usando mask/clip
-   O rosto flutua acima do card, treme e pulsa. */
 .cell.card-frightened::after {
     content: '';
     position: absolute;
     left: 50%;
     top: -10px;
-    width: 28px;
-    height: 32px;
+    width: 24px;
+    height: 28px;
     transform: translate(-50%, -100%);
     border-radius: 50% 50% 46% 46% / 55% 55% 45% 45%;
     background:
-        /* Olho esquerdo (círculo branco com pupila preta pequena) */
-        radial-gradient(circle 2.5px at 35% 40%, #000 0%, #000 100%),
-        radial-gradient(circle 5px at 35% 40%, #fff 0%, #fff 95%, transparent 100%),
-        /* Olho direito */
-        radial-gradient(circle 2.5px at 65% 40%, #000 0%, #000 100%),
-        radial-gradient(circle 5px at 65% 40%, #fff 0%, #fff 95%, transparent 100%),
-        /* Boca oval aberta (azul-gelo-escuro = horror) */
-        radial-gradient(ellipse 4px 6px at 50% 78%, #1a0a20 0%, #1a0a20 85%, transparent 100%),
-        /* Face pálida base */
+        radial-gradient(circle 2.2px at 35% 40%, #000 0%, #000 100%),
+        radial-gradient(circle 4.4px at 35% 40%, #fff 0%, #fff 95%, transparent 100%),
+        radial-gradient(circle 2.2px at 65% 40%, #000 0%, #000 100%),
+        radial-gradient(circle 4.4px at 65% 40%, #fff 0%, #fff 95%, transparent 100%),
+        radial-gradient(ellipse 3.5px 5px at 50% 78%, #1a0a20 0%, #1a0a20 85%, transparent 100%),
         linear-gradient(180deg, #e8dcc4 0%, #c4b8a0 100%);
     background-repeat: no-repeat;
     pointer-events: none;
     z-index: 11;
-    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.7)) drop-shadow(0 0 6px rgba(100,60,180,0.5));
-    animation: frightenedFace 0.35s steps(3) infinite;
+    animation: frightenedFace 1.8s ease-in-out infinite alternate;
 }
 @keyframes frightenedFace {
-    0%,100% { transform: translate(-50%, -100%) translateX(-0.6px); }
-    33%     { transform: translate(-50%, -100%) translateX(0.6px); }
-    66%     { transform: translate(-50%, -100%) translateX(-0.4px); }
+    0%   { opacity: 0.85; transform: translate(-50%, -100%); }
+    100% { opacity: 1;    transform: translate(-50%, -104%); }
 }
-
-/* ============================================================
-   SONO / ATORDOADO (.card-sleeping) — combatente afetado que perderá o turno
-   Spec do usuário: SOMENTE inset shadow + tremor sutil.
-   Sem rosto, sem letra "Z", sem breathing — minimalismo que comunica
-   "alvo afetado" sem poluir a tela.
-   ============================================================ */
 .cell.card-sleeping {
     position: relative;
-    animation: sleepingTremor 0.28s ease-in-out infinite;
-}
-@keyframes sleepingTremor {
-    0%,100% { transform: translate(0, 0); }
-    25%     { transform: translate(-0.8px, 0.5px); }
-    50%     { transform: translate(0.6px, -0.4px); }
-    75%     { transform: translate(-0.5px, 0.6px); }
 }
 .cell.card-sleeping::before {
     content: '';
@@ -13792,39 +13672,40 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 }
 @keyframes hexSkillImpactFlashBoss {
   0% { filter: brightness(1); }
-  15% { filter: brightness(2.5) saturate(1.8) drop-shadow(0 0 28px rgba(255, 60, 30, 0.95)) drop-shadow(0 0 45px rgba(200, 20, 10, 0.8)); }
+  20% { filter: brightness(1.5) drop-shadow(0 0 14px rgba(255, 60, 30, 0.85)); }
   100% { filter: brightness(1); }
 }
 @keyframes hexSkillImpactFlashDebuff {
   0% { filter: brightness(1); }
-  20% { filter: brightness(2.0) saturate(1.8) drop-shadow(0 0 24px rgba(245, 180, 50, 0.95)) drop-shadow(0 0 36px rgba(180, 70, 230, 0.75)); }
+  20% { filter: brightness(1.38) drop-shadow(0 0 12px rgba(180, 70, 230, 0.72)); }
   100% { filter: brightness(1); }
 }
-.cell.hex-token.cell-skill-impact-flash--active .token-hex,
-.token-hex.cell-skill-impact-flash--active {
-  animation: hexSkillImpactFlash 0.7s ease-out;
+.cell.hex-token.cell-skill-impact-flash--active .token-disc {
+  animation: hexSkillImpactFlash 0.55s ease-out;
 }
-.cell.hex-token.cell-skill-impact-flash--crit .token-hex,
-.token-hex.cell-skill-impact-flash--crit {
-  animation: hexSkillImpactFlashCrit 0.7s ease-out;
+.cell.hex-token.cell-skill-impact-flash--crit .token-disc {
+  animation: hexSkillImpactFlashCrit 0.58s ease-out;
 }
-.cell.hex-token.cell-skill-impact-flash--boss .token-hex,
-.token-hex.cell-skill-impact-flash--boss {
-  animation: hexSkillImpactFlashBoss 0.7s ease-out;
+.cell.hex-token.cell-skill-impact-flash--boss .token-disc {
+  animation: hexSkillImpactFlashBoss 0.58s ease-out;
 }
-.cell.hex-token.cell-skill-impact-flash--debuff .token-hex,
-.token-hex.cell-skill-impact-flash--debuff {
-  animation: hexSkillImpactFlashDebuff 0.7s ease-out;
+.cell.hex-token.cell-skill-impact-flash--debuff .token-disc {
+  animation: hexSkillImpactFlashDebuff 0.55s ease-out;
 }
 
 @keyframes hexAttackPulse {
   0% { transform: scale(1); }
-  40% { transform: scale(1.22); filter: brightness(1.4) drop-shadow(0 0 16px var(--v-gold, #c4953a)); }
+  40% { transform: scale(1.14); filter: brightness(1.25); }
   100% { transform: scale(1); filter: none; }
 }
-.cell.hex-token.token-casting .token-hex,
-.token-hex.token-casting {
-  animation: hexAttackPulse 0.4s ease-out;
+.cell.hex-token.token-casting .token-hex {
+  animation: hexAttackPulse 0.36s ease-out;
+}
+
+body.perf-lite .token-conc-chip,
+body.perf-lite .cell.card-frightened::after,
+body.perf-lite .token--concentrating .token-disc {
+  animation: none !important;
 }
 
 /* REGRA SOBERANA (Ordem do Usuário 2026-10): Efeitos visuais e animações
@@ -14364,6 +14245,11 @@ canvas#vfxCanvas,
 .token--prone .token-disc {
   transform: rotate(-14deg) scale(0.94);
   transition: transform 0.25s ease;
+}
+.token-grappled .token-disc,
+.token--grappled .token-disc {
+  border-color: #f97316 !important;
+  box-shadow: 0 0 0 2px rgba(249, 115, 22, 0.55), 0 0 10px rgba(234, 88, 12, 0.45);
 }
 .token--corpse-underlay {
   z-index: 3 !important;
@@ -16532,60 +16418,6 @@ window.__onIntroTap = function() {
 </script>
 
 <canvas id="vfxCanvas"></canvas>
-<!-- Filtro SVG: distorção orgânica tipo chama/cometa para o rastro da Bola de Fogo.
-     feTurbulence gera ruído fractal; feDisplacementMap usa esse ruído pra deslocar
-     cada pixel do elemento, criando o efeito maleável de fogo em movimento.
-     baseFrequency animada via SMIL dá a bruxuleação natural (sem CPU custando JS). -->
-<svg width="0" height="0" style="position:absolute;pointer-events:none;" aria-hidden="true">
-  <defs>
-    <filter id="fbFireTurb" x="-20%" y="-50%" width="140%" height="200%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.055" numOctaves="2" seed="3" result="noise">
-        <!-- animated frequency replaced with GPU-accelerated CSS -->
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/>
-      <feGaussianBlur stdDeviation="1.2"/>
-    </filter>
-    <!-- Turbulência mais baixa frequência e deslocamento maior para fumaça:
-         dá movimento lento e etéreo (diferente do fogo, que é mais rápido). -->
-    <filter id="fbSmokeTurb" x="-30%" y="-30%" width="160%" height="160%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.022" numOctaves="3" seed="7" result="noise2">
-        <!-- animated frequency replaced with GPU-accelerated CSS -->
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="noise2" scale="22" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <!-- Turbulência do Raio Gélido: linhas finas estilo geada, deslocamento
-         pequeno (gelo é rígido, quase não se deforma — só pequenas microfraturas). -->
-    <filter id="rfIceTurb" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.06 0.12" numOctaves="2" seed="11" result="iceNoise">
-        <!-- animated frequency replaced with GPU-accelerated CSS -->
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="iceNoise" scale="6" xChannelSelector="R" yChannelSelector="G"/>
-      <feGaussianBlur stdDeviation="0.6"/>
-    </filter>
-    <!-- Turbulência da CURA (holy): fluxo gentil e vital, baixa freq + scale médio -->
-    <filter id="hsHolyTurb" x="-25%" y="-25%" width="150%" height="150%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.020 0.030" numOctaves="2" seed="5" result="holyNoise">
-        <!-- animated frequency replaced with GPU-accelerated CSS -->
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="holyNoise" scale="10" xChannelSelector="R" yChannelSelector="G"/>
-      <feGaussianBlur stdDeviation="0.8"/>
-    </filter>
-    <!-- Turbulência RADIANTE (Bênção/Inspiração): brilho sagrado dinâmico -->
-    <filter id="bsRadiantTurb" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.030 0.045" numOctaves="2" seed="13" result="radNoise">
-        <!-- animated frequency replaced with GPU-accelerated CSS -->
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="radNoise" scale="8" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-    <!-- Turbulência ARCANA (Escudo/Santuário): padrão rígido mas místico -->
-    <filter id="asArcaneTurb" x="-20%" y="-20%" width="140%" height="140%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.05 0.08" numOctaves="2" seed="17" result="arcNoise">
-        <!-- animated frequency replaced with GPU-accelerated CSS -->
-      </feTurbulence>
-      <feDisplacementMap in="SourceGraphic" in2="arcNoise" scale="5" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </defs>
-</svg>
 
 <!-- ========================================================================
      HERALDIC ICONS LIBRARY — símbolos SVG das 13 classes/inimigos/boss.
@@ -26615,6 +26447,11 @@ async function simApplyTacticalKnockback(s, actor, target, pushHexes, reasonLabe
     }
     target.pos = { col: curCol, row: curRow };
     if (typeof ensureProceduralBattlefield === 'function') ensureProceduralBattlefield(s);
+    if (typeof simApplyPushFallImpact === 'function') {
+        var elevBeforePush = (typeof simGetHexElevation === 'function') ? simGetHexElevation(s, startCol, startRow) : 0;
+        var elevAfterPush = (typeof simGetHexElevation === 'function') ? simGetHexElevation(s, curCol, curRow) : 0;
+        simApplyPushFallImpact(s, target, elevBeforePush, elevAfterPush);
+    }
     if (typeof simTriggerStepHazard === 'function') {
         simTriggerStepHazard(s, target, curCol, curRow, reasonLabel || 'empurrão');
     }
@@ -27864,8 +27701,10 @@ function previewTacticalTargetOnBoard(targetIdx) {
         isShove: isShove,
         skill: _pendingSkill
     }) || {};
-    if (typeof window !== 'undefined' && window.isCombat3DActive && window.isCombat3DActive() && typeof mountOrSyncCombat2Scene3D === 'function') {
-        mountOrSyncCombat2Scene3D(currentState);
+    if (typeof window !== 'undefined' && window.isCombat3DActive && window.isCombat3DActive()) {
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.updateHoverPreviews === 'function') {
+            window.Combat2Scene3D.updateHoverPreviews(null);
+        }
     }
 
     var actLabel = isShove
@@ -28487,13 +28326,28 @@ function calculateHexMovementCost(fromC, fromR, toC, toR, difficultMap) {
     return cost;
 }
 
+function _normalizeCombatBiomeSim(biome) {
+    var b = String(biome || 'forest').toLowerCase();
+    if (b.indexOf('crypt') >= 0 || b.indexOf('cripta') >= 0 || b.indexOf('tumba') >= 0 || b.indexOf('masmorra') >= 0 || b.indexOf('dungeon') >= 0 || b.indexOf('ruins') >= 0 || b.indexOf('ruinas') >= 0 || b.indexOf('graveyard') >= 0 || b.indexOf('cemiterio') >= 0 || b.indexOf('cemitério') >= 0) return 'crypt';
+    if (b.indexOf('swamp') >= 0 || b.indexOf('pantano') >= 0 || b.indexOf('pântano') >= 0 || b.indexOf('marsh') >= 0) return 'swamp';
+    if (b.indexOf('volcan') >= 0 || b.indexOf('vulc') >= 0 || b.indexOf('crater') >= 0 || b.indexOf('fire') >= 0 || b.indexOf('abyss') >= 0 || b.indexOf('abismo') >= 0 || b.indexOf('lava') >= 0) return 'volcanic';
+    if (b.indexOf('snow') >= 0 || b.indexOf('neve') >= 0 || b.indexOf('frozen') >= 0 || b.indexOf('ice') >= 0 || b.indexOf('gelo') >= 0 || b.indexOf('tundra') >= 0 || b.indexOf('glacial') >= 0) return 'snow';
+    if (b.indexOf('mountain') >= 0 || b.indexOf('montanha') >= 0 || b.indexOf('hills') >= 0 || b.indexOf('colina') >= 0 || b.indexOf('badlands') >= 0 || b.indexOf('ermos') >= 0 || b.indexOf('desolacao') >= 0 || b.indexOf('desolação') >= 0) return 'mountain';
+    if (b.indexOf('coast') >= 0 || b.indexOf('costa') >= 0 || b.indexOf('praia') >= 0 || b.indexOf('beach') >= 0 || b.indexOf('sea') >= 0 || b.indexOf('mar') >= 0 || b.indexOf('lake') >= 0 || b.indexOf('lago') >= 0 || b.indexOf('underwater') >= 0 || b.indexOf('subaquatico') >= 0 || b.indexOf('subaquático') >= 0 || b.indexOf('river') >= 0 || b.indexOf('rio') >= 0) return 'coast';
+    if (b.indexOf('desert') >= 0 || b.indexOf('deserto') >= 0 || b.indexOf('dune') >= 0 || b.indexOf('duna') >= 0) return 'desert';
+    if (b.indexOf('cave') >= 0 || b.indexOf('caverna') >= 0 || b.indexOf('underground') >= 0 || b.indexOf('subterraneo') >= 0 || b.indexOf('crystal') >= 0 || b.indexOf('underdark') >= 0) return 'cave';
+    if (b.indexOf('urban') >= 0 || b.indexOf('urbano') >= 0 || b.indexOf('city') >= 0 || b.indexOf('cidade') >= 0 || b.indexOf('tavern') >= 0 || b.indexOf('taverna') >= 0 || b.indexOf('street') >= 0 || b.indexOf('rua') >= 0 || b.indexOf('town') >= 0 || b.indexOf('vila') >= 0) return 'urban';
+    if (b.indexOf('plain') >= 0 || b.indexOf('planicie') >= 0 || b.indexOf('planície') >= 0 || b.indexOf('campo') >= 0 || b.indexOf('meadow') >= 0 || b.indexOf('savana') >= 0 || b.indexOf('steppe') >= 0) return 'plains';
+    return 'forest';
+}
+
 function getBiomeObstacles(biome, cols, rows) {
     cols = cols || HEX_COLS_DEFAULT;
     rows = rows || HEX_ROWS_DEFAULT;
-    var b = String(biome || 'forest').toLowerCase();
+    var nb = _normalizeCombatBiomeSim(biome);
     var catalog;
     var interactiveObjs;
-    if (b.indexOf('crypt') >= 0 || b.indexOf('dungeon') >= 0 || b.indexOf('masmorra') >= 0 || b.indexOf('ruins') >= 0 || b.indexOf('ruinas') >= 0) {
+    if (nb === 'crypt') {
         catalog = [
             { name: 'Pilar de Pedra Rúnica', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Coluna de pedra maciça — Obstáculo Intransponível e Cobertura Total.' },
             { name: 'Coluna de Basalto Maciça', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Sustentação antiga — Obstáculo Intransponível e Cobertura Total.' },
@@ -28502,8 +28356,8 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Sarcófago Tombado', cover: 'three_quarters', blocks_los: false, kind: 'rubble', hp: 22, ac: 14, symbol: '⚰️', desc: 'Túmulo pesado — Cobertura de Três Quartos (+5 CA e +5 Salv. DES).' },
             { name: 'Mureta de Cantaria', cover: 'half', blocks_los: false, kind: 'wall', hp: 15, ac: 14, symbol: '🧱', desc: 'Parede baixa — Meia Cobertura (+2 CA e +2 Salv. DES).' }
         ];
-        interactiveObjs = [['Braseiro de Ferro', 'brazier'], ['Barril de Óleo', 'oil_barrel']];
-    } else if (b.indexOf('swamp') >= 0 || b.indexOf('pantano') >= 0 || b.indexOf('pântano') >= 0 || b.indexOf('marsh') >= 0) {
+        interactiveObjs = [['Braseiro de Ferro', 'brazier'], ['Barril de Óleo', 'oil_barrel'], ['Cristal Arcano Antigo', 'arcane_crystal']];
+    } else if (nb === 'swamp') {
         catalog = [
             { name: 'Menir Enlameado', cover: 'total', blocks_los: true, kind: 'menhir', symbol: '🪨', desc: 'Rocha coberta de lodo — Cobertura Total.' },
             { name: 'Cipreste Pantanoso Gigante', cover: 'total', blocks_los: true, kind: 'tree', symbol: '🌲', desc: 'Árvore pantanosa descomunal — Cobertura Total.' },
@@ -28512,8 +28366,8 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Pedregulho Submerso', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Rocha firme — Cobertura de Três Quartos (+5 CA).' },
             { name: 'Tronco Apodrecido', cover: 'half', blocks_los: false, kind: 'log', hp: 15, ac: 11, flammable: true, symbol: '🪵', desc: 'Tronco tombado — Meia Cobertura (+2 CA).' }
         ];
-        interactiveObjs = [['Barril de Óleo', 'oil_barrel'], ['Tonel de Água Pura', 'water_cask']];
-    } else if (b.indexOf('volcan') >= 0 || b.indexOf('vulc') >= 0 || b.indexOf('crater') >= 0 || b.indexOf('fire') >= 0) {
+        interactiveObjs = [['Barril de Óleo', 'oil_barrel'], ['Tonel de Água Pura', 'water_cask'], ['Caixote de Contrabando', 'crate']];
+    } else if (nb === 'volcanic') {
         catalog = [
             { name: 'Chaminé de Basalto', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🌋', desc: 'Formação vulcânica alta — Cobertura Total.' },
             { name: 'Pilar de Obsidiana', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Coluna vítrea — Cobertura Total.' },
@@ -28522,8 +28376,8 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Pedregulho Fumegante', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Rocha quente — Cobertura de Três Quartos (+5 CA).' },
             { name: 'Crista de Rocha Queimada', cover: 'half', blocks_los: false, kind: 'wall', hp: 16, ac: 14, symbol: '🧱', desc: 'Parapeito vulcânico — Meia Cobertura (+2 CA).' }
         ];
-        interactiveObjs = [['Cristal Vulcânico Instável', 'arcane_crystal'], ['Braseiro de Basalto', 'brazier']];
-    } else if (b.indexOf('snow') >= 0 || b.indexOf('frozen') >= 0 || b.indexOf('ice') >= 0 || b.indexOf('gelo') >= 0 || b.indexOf('tundra') >= 0) {
+        interactiveObjs = [['Cristal Vulcânico Instável', 'arcane_crystal'], ['Braseiro de Basalto', 'brazier'], ['Barril de Piche Inflamável', 'oil_barrel']];
+    } else if (nb === 'snow') {
         catalog = [
             { name: 'Pináculo de Gelo Eterno', cover: 'total', blocks_los: true, kind: 'spire', symbol: '❄️', desc: 'Coluna glacial — Cobertura Total.' },
             { name: 'Serrania Glacial Rígida', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🏔️', desc: 'Paredão congelado — Cobertura Total.' },
@@ -28532,8 +28386,8 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Bloco de Neve Compacta', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Barreira gelada — Cobertura de Três Quartos (+5 CA).' },
             { name: 'Mureta de Gelo Quebrado', cover: 'half', blocks_los: false, kind: 'wall', hp: 14, ac: 12, symbol: '🧱', desc: 'Mureta translúcida — Meia Cobertura (+2 CA).' }
         ];
-        interactiveObjs = [['Braseiro de Acampamento', 'brazier'], ['Caixote de Suprimentos', 'crate']];
-    } else if (b.indexOf('mountain') >= 0 || b.indexOf('montanha') >= 0 || b.indexOf('hills') >= 0 || b.indexOf('colina') >= 0) {
+        interactiveObjs = [['Braseiro de Acampamento', 'brazier'], ['Caixote de Suprimentos', 'crate'], ['Barril de Óleo de Fogueira', 'oil_barrel']];
+    } else if (nb === 'mountain') {
         catalog = [
             { name: 'Rochedo Imponente', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🪨', desc: 'Agulha de granito — Cobertura Total.' },
             { name: 'Pináculo de Granito', cover: 'total', blocks_los: true, kind: 'spire', symbol: '⛰️', desc: 'Pico maciço — Cobertura Total.' },
@@ -28542,8 +28396,18 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Bloco Desmoronado', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Rocha de encosta — Cobertura de Três Quartos (+5 CA).' },
             { name: 'Barricada de Pedras', cover: 'half', blocks_los: false, kind: 'wall', hp: 16, ac: 14, symbol: '🧱', desc: 'Mureta alpina — Meia Cobertura (+2 CA).' }
         ];
-        interactiveObjs = [['Barril de Óleo', 'oil_barrel'], ['Braseiro de Vigia', 'brazier']];
-    } else if (b.indexOf('desert') >= 0 || b.indexOf('deserto') >= 0) {
+        interactiveObjs = [['Barril de Óleo', 'oil_barrel'], ['Braseiro de Vigia', 'brazier'], ['Caixote de Suprimentos', 'crate']];
+    } else if (nb === 'coast') {
+        catalog = [
+            { name: 'Pilar de Coral Ancestral', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🪸', desc: 'Formação costeira alta — Obstáculo Intransponível e Cobertura Total.' },
+            { name: 'Mastro Encalhado Maciço', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '⚓', desc: 'Mastro de embarcação — Cobertura Total.' },
+            { name: 'Rochedo de Recife', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🪨', desc: 'Rocha marinha alta — Cobertura Total.' },
+            { name: 'Pedregulho de Maré', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Bloco litorâneo — Cobertura de Três Quartos (+5 CA).' },
+            { name: 'Casco de Barco Tombado', cover: 'three_quarters', blocks_los: false, kind: 'wall', hp: 18, ac: 12, flammable: true, symbol: '🪵', desc: 'Madeira náutica — Cobertura de Três Quartos (+5 CA).' },
+            { name: 'Mureta de Trapiche', cover: 'half', blocks_los: false, kind: 'wall', hp: 14, ac: 12, flammable: true, symbol: '🪵', desc: 'Madeira de cais — Meia Cobertura (+2 CA).' }
+        ];
+        interactiveObjs = [['Tonel de Água Salgada', 'water_cask'], ['Barril de Óleo de Lamparina', 'oil_barrel'], ['Caixote de Carga Naval', 'crate']];
+    } else if (nb === 'desert') {
         catalog = [
             { name: 'Pilar do Templo Perdido', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Coluna arenítica — Cobertura Total.' },
             { name: 'Agulha de Arenito', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🪨', desc: 'Rocha esculpida pelo vento — Cobertura Total.' },
@@ -28552,8 +28416,8 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Ruína de Adobe', cover: 'three_quarters', blocks_los: false, kind: 'rubble', hp: 18, ac: 12, symbol: '🧱', desc: 'Parede erodida — Cobertura de Três Quartos (+5 CA).' },
             { name: 'Restos de Caravana', cover: 'half', blocks_los: false, kind: 'wall', hp: 14, ac: 11, flammable: true, symbol: '🪵', desc: 'Madeira de carroça — Meia Cobertura (+2 CA).' }
         ];
-        interactiveObjs = [['Jarra de Óleo da Caravana', 'oil_barrel'], ['Tonel de Água da Caravana', 'water_cask']];
-    } else if (b.indexOf('cave') >= 0 || b.indexOf('caverna') >= 0 || b.indexOf('underground') >= 0 || b.indexOf('crystal') >= 0) {
+        interactiveObjs = [['Jarra de Óleo da Caravana', 'oil_barrel'], ['Tonel de Água da Caravana', 'water_cask'], ['Braseiro Nômade', 'brazier']];
+    } else if (nb === 'cave') {
         catalog = [
             { name: 'Pilar de Estalagmite Colossal', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🏛️', desc: 'Formação mineral colossal — Cobertura Total.' },
             { name: 'Coluna Calcária Maciça', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Sustentação cavernosa — Cobertura Total.' },
@@ -28562,8 +28426,18 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Fenda de Minério Bruto', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Veio sólido — Cobertura de Três Quartos (+5 CA).' },
             { name: 'Bancada de Ardósia', cover: 'half', blocks_los: false, kind: 'wall', hp: 16, ac: 14, symbol: '🧱', desc: 'Degrau mineral — Meia Cobertura (+2 CA).' }
         ];
-        interactiveObjs = [['Cristal Arcano Bruto', 'arcane_crystal'], ['Barril de Óleo de Minerador', 'oil_barrel']];
-    } else if (b.indexOf('plain') >= 0 || b.indexOf('planicie') >= 0 || b.indexOf('campo') >= 0) {
+        interactiveObjs = [['Cristal Arcano Bruto', 'arcane_crystal'], ['Barril de Óleo de Minerador', 'oil_barrel'], ['Tonel de Água Subterrânea', 'water_cask']];
+    } else if (nb === 'urban') {
+        catalog = [
+            { name: 'Coluna de Praças Antigas', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Pilar urbano alto — Cobertura Total.' },
+            { name: 'Fonte Seca de Mármore', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Estrutura central — Cobertura Total.' },
+            { name: 'Arco de Pedra Talhada', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Alvenaria maciça — Cobertura Total.' },
+            { name: 'Carroça Tombada', cover: 'three_quarters', blocks_los: false, kind: 'wall', hp: 20, ac: 12, flammable: true, symbol: '🪵', desc: 'Madeira de mercador — Cobertura de Três Quartos (+5 CA).' },
+            { name: 'Barricada de Guarda', cover: 'three_quarters', blocks_los: false, kind: 'rubble', hp: 18, ac: 13, symbol: '🧱', desc: 'Defesa improvisada — Cobertura de Três Quartos (+5 CA).' },
+            { name: 'Mureta de Calçada', cover: 'half', blocks_los: false, kind: 'wall', hp: 15, ac: 14, symbol: '🧱', desc: 'Parapeito baixo — Meia Cobertura (+2 CA).' }
+        ];
+        interactiveObjs = [['Barril de Óleo de Lamparina', 'oil_barrel'], ['Tonel de Água da Guilda', 'water_cask'], ['Braseiro de Vigia Urbana', 'brazier']];
+    } else if (nb === 'plains') {
         catalog = [
             { name: 'Menir Ancestral', cover: 'total', blocks_los: true, kind: 'menhir', symbol: '🗿', desc: 'Obelisco antigo de pedra — Cobertura Total.' },
             { name: 'Carvalho Solitário', cover: 'total', blocks_los: true, kind: 'tree', symbol: '🌳', desc: 'Árvore antiga isolada — Cobertura Total.' },
@@ -28572,7 +28446,7 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Barricada de Carroça', cover: 'three_quarters', blocks_los: false, kind: 'wall', hp: 18, ac: 12, flammable: true, symbol: '🪵', desc: 'Restos de carroça — Cobertura de Três Quartos (+5 CA).' },
             { name: 'Mureta de Pedra Seca', cover: 'half', blocks_los: false, kind: 'wall', hp: 16, ac: 14, symbol: '🧱', desc: 'Muro baixo — Meia Cobertura (+2 CA).' }
         ];
-        interactiveObjs = [['Caixote de Suprimentos', 'crate'], ['Barril de Óleo', 'oil_barrel']];
+        interactiveObjs = [['Caixote de Suprimentos', 'crate'], ['Barril de Óleo', 'oil_barrel'], ['Braseiro de Viagem', 'brazier']];
     } else {
         catalog = [
             { name: 'Carvalho Centenário', cover: 'total', blocks_los: true, kind: 'tree', symbol: '🌲', desc: 'Árvore colossal — Cobertura Total.' },
@@ -28582,7 +28456,7 @@ function getBiomeObstacles(biome, cols, rows) {
             { name: 'Toco de Árvore Gigante', cover: 'three_quarters', blocks_los: false, kind: 'stump', hp: 20, ac: 12, flammable: true, symbol: '🪵', desc: 'Toco sólido — Cobertura de Três Quartos (+5 CA).' },
             { name: 'Tronco Caído Maciço', cover: 'half', blocks_los: false, kind: 'log', hp: 15, ac: 11, flammable: true, symbol: '🪵', desc: 'Tronco espesso — Meia Cobertura (+2 CA).' }
         ];
-        interactiveObjs = [['Caixote de Acampamento', 'crate'], ['Barril de Óleo', 'oil_barrel']];
+        interactiveObjs = [['Caixote de Acampamento', 'crate'], ['Barril de Óleo', 'oil_barrel'], ['Tonel de Água Fresca', 'water_cask']];
     }
 
     var coords = [
@@ -28640,6 +28514,7 @@ function getBiomeObstacles(biome, cols, rows) {
             crate: { cover: 'half', sym: '📦', hm: 1.1, hp: 10, ac: 11, flam: true, onBreak: 'splinter_cover', desc: 'Objeto Tático: caixote destrutível que libera passagem ao ser quebrado.' }
         };
         var iSpots = [[2, 6, interactiveObjs[0]], [10, 5, interactiveObjs[1]]];
+        if (interactiveObjs[2]) iSpots.push([5, 6, interactiveObjs[2]]);
         for (var ii = 0; ii < iSpots.length; ii++) {
             var ic = iSpots[ii][0], ir = iSpots[ii][1], iSpec = iSpots[ii][2];
             var tmpl = objTemplates[iSpec[1]] || objTemplates.crate;
@@ -28675,29 +28550,33 @@ function getBiomeObstacles(biome, cols, rows) {
 function getBiomeElevations(biome, cols, rows) {
     cols = cols || HEX_COLS_DEFAULT;
     rows = rows || HEX_ROWS_DEFAULT;
-    var b = String(biome || 'forest').toLowerCase();
+    var nb = _normalizeCombatBiomeSim(biome);
     var catalogPos1, catalogPos2, catalogNeg1;
-    if (b.indexOf('volcan') >= 0 || b.indexOf('vulc') >= 0 || b.indexOf('crater') >= 0 || b.indexOf('fire') >= 0) {
+    if (nb === 'volcanic') {
         catalogPos1 = { name: 'Terraço de Escória (+1,5m)', elevation: 1, meters: '+1,5m', desc: 'Terreno Elevado (+2 em ataques à distância contra alvos abaixo; +1,5m custo de subida).' };
         catalogPos2 = { name: 'Platô de Basalto (+3,0m)', elevation: 2, meters: '+3,0m', desc: 'Terreno Muito Elevado (+2 em ataques à distância contra alvos abaixo; +3m custo de subida).' };
         catalogNeg1 = { name: 'Fenda de Cinzas (-1,5m)', elevation: -1, meters: '-1,5m', desc: 'Depressão Tática (-2 em ataques à distância contra alvos em nível superior).' };
-    } else if (b.indexOf('snow') >= 0 || b.indexOf('frozen') >= 0 || b.indexOf('ice') >= 0 || b.indexOf('gelo') >= 0 || b.indexOf('tundra') >= 0) {
+    } else if (nb === 'snow') {
         catalogPos1 = { name: 'Platô de Gelo Compacto (+1,5m)', elevation: 1, meters: '+1,5m', desc: 'Terreno Elevado (+2 em ataques à distância contra alvos abaixo; +1,5m custo de subida).' };
         catalogPos2 = { name: 'Pico Glacial Elevado (+3,0m)', elevation: 2, meters: '+3,0m', desc: 'Terreno Muito Elevado (+2 em ataques à distância contra alvos abaixo; +3m custo de subida).' };
         catalogNeg1 = { name: 'Ravina de Neve (-1,5m)', elevation: -1, meters: '-1,5m', desc: 'Depressão Tática (-2 em ataques à distância contra alvos acima).' };
-    } else if (b.indexOf('desert') >= 0 || b.indexOf('deserto') >= 0) {
+    } else if (nb === 'desert') {
         catalogPos1 = { name: 'Terraço de Arenito (+1,5m)', elevation: 1, meters: '+1,5m', desc: 'Elevação de arenito (+2 em ataques à distância contra alvos abaixo).' };
         catalogPos2 = { name: 'Crista da Duna (+3,0m)', elevation: 2, meters: '+3,0m', desc: 'Topo da duna (+2 em ataques à distância contra alvos abaixo).' };
         catalogNeg1 = { name: 'Depressão de Areia (-1,5m)', elevation: -1, meters: '-1,5m', desc: 'Vala arenosa (-2 em ataques à distância contra alvos acima).' };
-    } else if (b.indexOf('mountain') >= 0 || b.indexOf('montanha') >= 0 || b.indexOf('hills') >= 0 || b.indexOf('colina') >= 0) {
+    } else if (nb === 'mountain') {
         catalogPos1 = { name: 'Platô Rochoso (+1,5m)', elevation: 1, meters: '+1,5m', desc: 'Terreno Elevado (+2 em ataques à distância contra alvos abaixo; +1,5m custo de subida)' };
         catalogPos2 = { name: 'Crista Dominante (+3,0m)', elevation: 2, meters: '+3,0m', desc: 'Terreno Muito Elevado (+2 em ataques à distância contra alvos abaixo; +3m custo de subida)' };
         catalogNeg1 = { name: 'Ravina Rasa (-1,5m)', elevation: -1, meters: '-1,5m', desc: 'Depressão Tática (-2 em ataques à distância contra alvos em nível superior)' };
-    } else if (b.indexOf('cave') >= 0 || b.indexOf('caverna') >= 0 || b.indexOf('dungeon') >= 0 || b.indexOf('masmorra') >= 0 || b.indexOf('crypt') >= 0 || b.indexOf('ruins') >= 0 || b.indexOf('ruinas') >= 0) {
-        catalogPos1 = { name: 'Galeria Superior (+1,5m)', elevation: 1, meters: '+1,5m', desc: 'Patamar de pedra elevado (+2 em ataques à distância contra alvos abaixo)' };
-        catalogPos2 = { name: 'Altar Elevado (+3,0m)', elevation: 2, meters: '+3,0m', desc: 'Tribuna antiga dominante (+2 em ataques à distância contra alvos abaixo)' };
-        catalogNeg1 = { name: 'Fosso Antigo (-1,5m)', elevation: -1, meters: '-1,5m', desc: 'Piso rebaixado (-2 em ataques à distância contra alvos acima)' };
-    } else if (b.indexOf('swamp') >= 0 || b.indexOf('pantano') >= 0 || b.indexOf('pântano') >= 0) {
+    } else if (nb === 'coast') {
+        catalogPos1 = { name: 'Banco de Recife (+1,5m)', elevation: 1, meters: '+1,5m', desc: 'Rocha costeira elevada (+2 em ataques à distância contra alvos abaixo).' };
+        catalogPos2 = { name: 'Promontório Marinho (+3,0m)', elevation: 2, meters: '+3,0m', desc: 'Falésia costeira dominante (+2 em ataques à distância contra alvos abaixo).' };
+        catalogNeg1 = { name: 'Canal de Maré (-1,5m)', elevation: -1, meters: '-1,5m', desc: 'Canal raso submerso (-2 em ataques à distância contra alvos acima).' };
+    } else if (nb === 'cave' || nb === 'crypt' || nb === 'urban') {
+        catalogPos1 = { name: nb === 'urban' ? 'Tablado de Pedra (+1,5m)' : 'Galeria Superior (+1,5m)', elevation: 1, meters: '+1,5m', desc: 'Patamar de pedra elevado (+2 em ataques à distância contra alvos abaixo)' };
+        catalogPos2 = { name: nb === 'urban' ? 'Mirante da Muralha (+3,0m)' : 'Altar Elevado (+3,0m)', elevation: 2, meters: '+3,0m', desc: 'Tribuna antiga dominante (+2 em ataques à distância contra alvos abaixo)' };
+        catalogNeg1 = { name: nb === 'urban' ? 'Calha de Drenagem (-1,5m)' : 'Fosso Antigo (-1,5m)', elevation: -1, meters: '-1,5m', desc: 'Piso rebaixado (-2 em ataques à distância contra alvos acima)' };
+    } else if (nb === 'swamp') {
         catalogPos1 = { name: 'Ribanceira Seca (+1,5m)', elevation: 1, meters: '+1,5m', desc: 'Elevação firme acima do pântano (+2 em ataques à distância contra alvos abaixo)' };
         catalogPos2 = { name: 'Monte de Raízes (+3,0m)', elevation: 2, meters: '+3,0m', desc: 'Topo elevado de raízes antigas (+2 em ataques à distância contra alvos abaixo)' };
         catalogNeg1 = { name: 'Vala Alagada (-1,5m)', elevation: -1, meters: '-1,5m', desc: 'Depressão lamacenta (-2 em ataques à distância contra alvos acima)' };
@@ -28751,50 +28630,69 @@ function getBiomeElevations(biome, cols, rows) {
 function getBiomeDifficultTerrain(biome, cols, rows) {
     cols = cols || HEX_COLS_DEFAULT;
     rows = rows || HEX_ROWS_DEFAULT;
-    var b = String(biome || 'forest').toLowerCase();
+    var nb = _normalizeCombatBiomeSim(biome);
     var dtPrimary, dtSecondary, dtHazard;
 
-    if (b.indexOf('swamp') >= 0 || b.indexOf('pantano') >= 0 || b.indexOf('pântano') >= 0) {
+    if (nb === 'swamp') {
         dtPrimary = { name: 'Lamaçal Profundo', cost: 2, kind: 'mud', desc: 'Terreno Difícil: cada 1,5m custa +1,5m extra de movimento.' };
         dtSecondary = { name: 'Charco de Raízes', cost: 2, kind: 'roots', desc: 'Terreno Difícil: água turva e raízes submersas.' };
         dtHazard = { name: 'Poça Ácida', cost: 2, kind: 'thorns', hazard_kind: 'damage', damage_dice: '1d4', damage_type: 'ácido', symbol: '▲', desc: 'Perigo Ambiental: 1d4 ácido ao entrar + Terreno Difícil (3m).' };
-    } else if (b.indexOf('volcan') >= 0 || b.indexOf('vulc') >= 0 || b.indexOf('crater') >= 0 || b.indexOf('fire') >= 0) {
+    } else if (nb === 'volcanic') {
         dtPrimary = { name: 'Basalto Quebradiço', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: rocha afiada exige avanço cauteloso.' };
         dtSecondary = { name: 'Lava Resfriada Instável', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: crosta quebradiça reduz o deslocamento.' };
         dtHazard = { name: 'Fissura de Magma', cost: 2, kind: 'thorns', hazard_kind: 'damage', damage_dice: '1d6', damage_type: 'fogo', symbol: '🔥', desc: 'Perigo Vulcânico: 1d6 fogo ao entrar + Terreno Difícil (3m).' };
-    } else if (b.indexOf('desert') >= 0 || b.indexOf('deserto') >= 0) {
+    } else if (nb === 'coast') {
+        dtPrimary = { name: 'Maré Baixa Pedregosa', cost: 2, kind: 'mud', desc: 'Terreno Difícil: água na altura dos joelhos.' };
+        dtSecondary = { name: 'Banco de Algas Lisas', cost: 2, kind: 'roots', desc: 'Terreno Difícil: solo escorregadio com algas.' };
+        dtHazard = { name: 'Corais Afiados', cost: 2, kind: 'thorns', hazard_kind: 'damage', damage_dice: '1d4', damage_type: 'perfurante', symbol: '▲', desc: 'Corais Submersos: causa 1d4 perfurante ao entrar + Terreno Difícil (3m).' };
+    } else if (nb === 'desert') {
         dtPrimary = { name: 'Duna Íngreme', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: areia solta afunda o passo.' };
         dtSecondary = { name: 'Cascalho Cortante', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: pedras erodidas no solo.' };
         dtHazard = { name: 'Areia Movediça', cost: 2, kind: 'ice', hazard_kind: 'save_prone', save_dc: 10, save_ability: 'dex', symbol: '⏳', desc: 'Areia Movediça: exige TR de Destreza CD 10 ou fica Caído.' };
-    } else if (b.indexOf('crypt') >= 0 || b.indexOf('masmorra') >= 0 || b.indexOf('dungeon') >= 0 || b.indexOf('cave') >= 0 || b.indexOf('caverna') >= 0 || b.indexOf('ruins') >= 0 || b.indexOf('ruinas') >= 0) {
+    } else if (nb === 'crypt' || nb === 'cave' || nb === 'urban') {
         dtPrimary = { name: 'Escombros de Pedra', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: lajes quebradas exigem o dobro de movimento.' };
         dtSecondary = { name: 'Entulho Antigo', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: blocos desmoronados no piso.' };
         dtHazard = { name: 'Estrepes Enferrujados', cost: 2, kind: 'spikes', hazard_kind: 'damage', damage_dice: '1d4', damage_type: 'perfurante', symbol: '▲', desc: 'Perigo de Masmorra: 1d4 perfurante ao pisar + Terreno Difícil (3m).' };
-    } else if (b.indexOf('snow') >= 0 || b.indexOf('frozen') >= 0 || b.indexOf('ice') >= 0 || b.indexOf('gelo') >= 0 || b.indexOf('mountain') >= 0 || b.indexOf('montanha') >= 0) {
+    } else if (nb === 'snow' || nb === 'mountain') {
         dtPrimary = { name: 'Cascalho Íngreme', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: pedras soltas reduzem o avanço.' };
         dtSecondary = { name: 'Neve Fofa Profunda', cost: 2, kind: 'ice', desc: 'Terreno Difícil: neve acumulada exige esforço dobrado.' };
         dtHazard = { name: 'Gelo Escorregadio', cost: 2, kind: 'ice', hazard_kind: 'save_prone', save_dc: 10, save_ability: 'dex', symbol: '❄', desc: 'Gelo Escorregadio: exige TR de Destreza CD 10 ao entrar ou cai Prostrado.' };
+    } else if (nb === 'plains') {
+        dtPrimary = { name: 'Relva Alta Encharcada', cost: 2, kind: 'roots', desc: 'Terreno Difícil: solo macio e mato alto.' };
+        dtSecondary = { name: 'Sulcos de Carroça', cost: 2, kind: 'mud', desc: 'Terreno Difícil: trilhos afundados na terra.' };
+        dtHazard = { name: 'Arbusto Espinhoso', cost: 2, kind: 'thorns', hazard_kind: 'damage', damage_dice: '1d4', damage_type: 'perfurante', symbol: '▲', desc: 'Arbusto Espinhoso: causa 1d4 perfurante ao entrar + Terreno Difícil (3m).' };
     } else {
         dtPrimary = { name: 'Raízes Emaranhadas', cost: 2, kind: 'roots', desc: 'Terreno Difícil: raízes densas custam 3m (2 hexes) para atravessar.' };
         dtSecondary = { name: 'Mata Fechada', cost: 2, kind: 'roots', desc: 'Terreno Difícil: vegetação rasteira fechada.' };
         dtHazard = { name: 'Sarça de Espinhos', cost: 2, kind: 'thorns', hazard_kind: 'damage', damage_dice: '1d4', damage_type: 'perfurante', symbol: '▲', desc: 'Sarça Espinhosa: causa 1d4 perfurante ao entrar + Terreno Difícil (3m).' };
     }
 
+    var obsSet = {};
+    if (typeof getBiomeObstacles === 'function') {
+        var obsForBiome = getBiomeObstacles(biome, cols, rows);
+        for (var oi = 0; oi < obsForBiome.length; oi++) {
+            obsSet[obsForBiome[oi].col + ',' + obsForBiome[oi].row] = true;
+        }
+    }
+
     var rawCoords = (cols >= 12 && rows >= 10) ? [
         [3, 4, dtPrimary],
         [3, 5, dtSecondary],
         [4, 4, dtPrimary],
-        [7, 6, dtHazard],
-        [5, 4, dtSecondary]
+        [5, 4, dtSecondary],
+        [6, 7, dtHazard],
+        [8, 4, dtSecondary]
     ] : [
         [3, 4, dtPrimary],
-        [4, 5, dtHazard]
+        [4, 5, dtHazard],
+        [2, 3, dtSecondary],
+        [5, 6, dtPrimary]
     ];
 
     var out = [];
     for (var j = 0; j < rawCoords.length; j++) {
         var dc = rawCoords[j][0], dr = rawCoords[j][1], dspec = rawCoords[j][2];
-        if (dc >= 0 && dc < cols && dr >= 0 && dr < rows) {
+        if (dc >= 0 && dc < cols && dr >= 0 && dr < rows && !obsSet[dc + ',' + dr]) {
             out.push({
                 col: dc,
                 row: dr,
@@ -28815,38 +28713,58 @@ function getBiomeDifficultTerrain(biome, cols, rows) {
 }
 
 function getProceduralHexObstacle(col, row, biome) {
-    var bStr = String(biome || 'forest').toLowerCase();
+    var bStr = _normalizeCombatBiomeSim(biome);
     var seed = 0;
     for (var i = 0; i < bStr.length; i++) seed = (seed * 37 + bStr.charCodeAt(i)) & 0x7fffffff;
     var h = (Math.imul(col ^ 0x27d4eb2d, 0x85ebca6b) ^ Math.imul(row ^ seed, 0xc2b2ae35)) >>> 0;
     var rnd = (h % 1000) / 1000;
-    if (rnd < 0.032) {
+    if (rnd < 0.036) {
+        if ((h % 13) === 0) {
+            var interPool = (bStr === 'volcanic')
+                ? [{ name: 'Cristal Vulcânico Instável', cover: 'three_quarters', blocks_los: false, kind: 'arcane_crystal', objKind: 'arcane_crystal', onBreak: 'arcane_pulse', hp: 12, ac: 13, symbol: '💎', desc: 'Objeto Tático: ao estilhaçar libera pulso de energia (2d4).' }]
+                : (bStr === 'coast' || bStr === 'swamp')
+                    ? [{ name: 'Tonel de Água', cover: 'half', blocks_los: false, kind: 'water_cask', objKind: 'water_cask', onBreak: 'water_spill', hp: 10, ac: 11, symbol: '💧', desc: 'Objeto Tático: alaga hexágonos vizinhos ou conduz raios.' }]
+                    : [{ name: 'Caixote de Suprimentos', cover: 'half', blocks_los: false, kind: 'crate', objKind: 'crate', onBreak: 'splinter_cover', hp: 10, ac: 11, flammable: true, symbol: '📦', desc: 'Objeto Tático: caixote destrutível que libera passagem.' }, { name: 'Barril de Óleo', cover: 'half', blocks_los: false, kind: 'oil_barrel', objKind: 'oil_barrel', onBreak: 'oil_explosion', hp: 10, ac: 11, flammable: true, symbol: '🛢️', desc: 'Objeto Tático: espalha óleo inflamável ou explode se incendiado (2d6 fogo).' }];
+            var iSpec = interPool[(h >>> 4) % interPool.length];
+            return {
+                col: col, row: row, name: iSpec.name, cover: iSpec.cover, blocks_los: false,
+                blocks_movement: true, impassable: true, obstacle_kind: iSpec.kind, objKind: iSpec.objKind,
+                height_m: 1.2, hp: iSpec.hp, maxHp: iSpec.hp, ac: iSpec.ac, flammable: !!iSpec.flammable,
+                interactive: true, destructible: true, onBreak: iSpec.onBreak, symbol: iSpec.symbol, desc: iSpec.desc, interactDesc: iSpec.desc
+            };
+        }
         var naturalCatalog;
-        if (bStr.indexOf('cave') >= 0 || bStr.indexOf('caverna') >= 0 || bStr.indexOf('dungeon') >= 0 || bStr.indexOf('masmorra') >= 0 || bStr.indexOf('crypt') >= 0 || bStr.indexOf('ruins') >= 0 || bStr.indexOf('ruinas') >= 0) {
+        if (bStr === 'cave' || bStr === 'crypt' || bStr === 'urban') {
             naturalCatalog = [
                 { name: 'Pilar de Pedra Rúnica', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Coluna de pedra maciça — Obstáculo Intransponível e Cobertura Total' },
                 { name: 'Escombros de Cantaria', cover: 'three_quarters', blocks_los: false, kind: 'rubble', hp: 20, ac: 14, symbol: '🪨', desc: 'Bloco desmoronado — Cobertura de Três Quartos (+5 CA)' },
                 { name: 'Mureta Desmoronada', cover: 'half', blocks_los: false, kind: 'wall', hp: 15, ac: 14, symbol: '🧱', desc: 'Parede baixa — Meia Cobertura (+2 CA)' }
             ];
-        } else if (bStr.indexOf('volcan') >= 0 || bStr.indexOf('vulc') >= 0 || bStr.indexOf('crater') >= 0 || bStr.indexOf('fire') >= 0) {
+        } else if (bStr === 'volcanic') {
             naturalCatalog = [
                 { name: 'Chaminé de Basalto', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🌋', desc: 'Pináculo vulcânico — Cobertura Total' },
                 { name: 'Escória Vulcânica', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Matacão ígneo — Cobertura de Três Quartos (+5 CA)' },
                 { name: 'Crista de Rocha Queimada', cover: 'half', blocks_los: false, kind: 'wall', hp: 15, ac: 14, symbol: '🧱', desc: 'Parapeito sólido — Meia Cobertura (+2 CA)' }
             ];
-        } else if (bStr.indexOf('desert') >= 0 || bStr.indexOf('deserto') >= 0) {
+        } else if (bStr === 'desert') {
             naturalCatalog = [
                 { name: 'Pilar do Templo Perdido', cover: 'total', blocks_los: true, kind: 'pillar', symbol: '🏛️', desc: 'Coluna soterrada — Cobertura Total' },
                 { name: 'Rochedo Cortante', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Rocha arenítica — Cobertura de Três Quartos (+5 CA)' },
                 { name: 'Mureta Erodida', cover: 'half', blocks_los: false, kind: 'wall', hp: 14, ac: 12, symbol: '🧱', desc: 'Ruína baixa — Meia Cobertura (+2 CA)' }
             ];
-        } else if (bStr.indexOf('mountain') >= 0 || bStr.indexOf('montanha') >= 0 || bStr.indexOf('hills') >= 0 || bStr.indexOf('colina') >= 0 || bStr.indexOf('snow') >= 0 || bStr.indexOf('ice') >= 0 || bStr.indexOf('gelo') >= 0) {
+        } else if (bStr === 'mountain' || bStr === 'snow') {
             naturalCatalog = [
                 { name: 'Pináculo Rochoso', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🏔️', desc: 'Agulha de granito — Obstáculo Intransponível e Cobertura Total' },
                 { name: 'Matacão Alpino', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Rocha de encosta — Cobertura de Três Quartos (+5 CA)' },
                 { name: 'Crista de Xisto', cover: 'half', blocks_los: false, kind: 'wall', hp: 15, ac: 14, symbol: '⛰️', desc: 'Afloramento rochoso — Meia Cobertura (+2 CA)' }
             ];
-        } else if (bStr.indexOf('swamp') >= 0 || bStr.indexOf('pantano') >= 0 || bStr.indexOf('pântano') >= 0) {
+        } else if (bStr === 'coast') {
+            naturalCatalog = [
+                { name: 'Pilar de Coral Ancestral', cover: 'total', blocks_los: true, kind: 'spire', symbol: '🪸', desc: 'Formação costeira — Cobertura Total' },
+                { name: 'Pedregulho de Maré', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Rocha litorânea — Cobertura de Três Quartos (+5 CA)' },
+                { name: 'Restos de Trapiche', cover: 'half', blocks_los: false, kind: 'log', hp: 14, ac: 12, flammable: true, symbol: '🪵', desc: 'Madeira de cais — Meia Cobertura (+2 CA)' }
+            ];
+        } else if (bStr === 'swamp') {
             naturalCatalog = [
                 { name: 'Cipreste Pantanoso', cover: 'total', blocks_los: true, kind: 'tree', symbol: '🌲', desc: 'Árvore pantanosa descomunal — Cobertura Total' },
                 { name: 'Pedregulho Submerso', cover: 'three_quarters', blocks_los: false, kind: 'boulder', symbol: '🪨', desc: 'Rocha enlameada — Cobertura de Três Quartos (+5 CA)' },
@@ -29480,6 +29398,10 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
     }
 
     try {
+        var originCenter = hexCenter(path[0].col, path[0].row);
+        var baseLeft = originCenter.cx - Math.round(HEX_W / 2);
+        var baseTop = originCenter.cy - Math.round(HEX_H / 2);
+        var lastTx = 0, lastTy = 0;
         for (var p = 1; p < path.length; p++) {
             if (skipRequested) {
                 var finalStep = path[path.length - 1];
@@ -29491,7 +29413,7 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
                     tokenEl.style.left = (finalCenter.cx - Math.round(HEX_W / 2)) + 'px';
                     tokenEl.style.top = (finalCenter.cy - Math.round(HEX_H / 2)) + 'px';
                 }
-                tokenEl.style.transform = 'translateY(0px) rotate(0deg) scale(1)';
+                tokenEl.style.transform = 'translate3d(0px, 0px, 0)';
                 tokenEl.style.filter = '';
                 break;
             }
@@ -29500,8 +29422,8 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
             var prevCenter = hexCenter(prevCoord.col, prevCoord.row);
             var stepCoord = path[p];
             var stepCenter = hexCenter(stepCoord.col, stepCoord.row);
-            var targetLeft = (stepCenter.cx - Math.round(HEX_W / 2)) + 'px';
-            var targetTop = (stepCenter.cy - Math.round(HEX_H / 2)) + 'px';
+            lastTx = (stepCenter.cx - Math.round(HEX_W / 2)) - baseLeft;
+            lastTy = (stepCenter.cy - Math.round(HEX_H / 2)) - baseTop;
 
             if (_in3dMove && _uid3dMove) {
                 window.Combat2Scene3D.animateStep(_uid3dMove, stepCoord.col, stepCoord.row, stepMs);
@@ -29541,15 +29463,9 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
             var moveDx = stepCenter.cx - prevCenter.cx;
             var leanBias = (moveDx > 4) ? 2 : ((moveDx < -4) ? -2 : 0);
             var stepCadenceDeg = leanBias + ((p % 2 === 1) ? 1.2 : -1.2);
-            if (_in3dMove) {
-                tokenEl.style.transition = 'transform ' + Math.round(stepMs * 0.5) + 'ms ease-out';
-            } else {
-                tokenEl.style.transition = 'left ' + stepMs + 'ms linear, top ' + stepMs + 'ms linear, transform ' + Math.round(stepMs * 0.5) + 'ms ease-out';
-                tokenEl.style.left = targetLeft;
-                tokenEl.style.top = targetTop;
-            }
+            tokenEl.style.transition = 'transform ' + stepMs + 'ms linear';
             if (!_in3dMove) {
-                tokenEl.style.transform = 'translateY(-2px) rotate(' + stepCadenceDeg + 'deg) scale(1.02)';
+                tokenEl.style.transform = 'translate3d(' + lastTx + 'px, ' + (lastTy - 2) + 'px, 0) rotate(' + stepCadenceDeg + 'deg) scale(1.02)';
             }
 
             var phase1Ms = Math.round(stepMs * 0.5);
@@ -29570,14 +29486,14 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
                     tokenEl.style.left = (finalCenter2.cx - Math.round(HEX_W / 2)) + 'px';
                     tokenEl.style.top = (finalCenter2.cy - Math.round(HEX_H / 2)) + 'px';
                 }
-                tokenEl.style.transform = 'translateY(0px) rotate(0deg) scale(1)';
+                tokenEl.style.transform = 'translate3d(0px, 0px, 0)';
                 tokenEl.style.filter = '';
                 break;
             }
 
             if (!_in3dMove) {
-                tokenEl.style.transition = 'left ' + stepMs + 'ms linear, top ' + stepMs + 'ms linear, transform ' + Math.round(stepMs * 0.45) + 'ms ease-in';
-                tokenEl.style.transform = 'translateY(0px) rotate(0deg) scale(1)';
+                tokenEl.style.transition = 'transform ' + Math.max(40, stepMs - phase1Ms) + 'ms ease-in';
+                tokenEl.style.transform = 'translate3d(' + lastTx + 'px, ' + lastTy + 'px, 0) rotate(0deg) scale(1)';
             }
 
             var phase2Ms = Math.max(40, stepMs - phase1Ms);
@@ -29587,6 +29503,14 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
                 }, 35);
                 setTimeout(function () { clearInterval(interval); resolve(); }, phase2Ms);
             });
+        }
+        if (!_in3dMove && !skipRequested) {
+            var endStepFin = path[path.length - 1];
+            var endCenFin = hexCenter(endStepFin.col, endStepFin.row);
+            tokenEl.style.transition = 'none';
+            tokenEl.style.left = (endCenFin.cx - Math.round(HEX_W / 2)) + 'px';
+            tokenEl.style.top = (endCenFin.cy - Math.round(HEX_H / 2)) + 'px';
+            tokenEl.style.transform = 'translate3d(0px, 0px, 0)';
         }
     } finally {
         if (shouldShowButton) {
@@ -30126,7 +30050,7 @@ async function handlePlayerMoveTo(tCol, tRow) {
                 stepCost += (eCur - ePrev);
             }
         }
-        stepCost *= crawlMult;
+        if (crawlMult > 1) stepCost += 1;
         if (totalCost + stepCost > moveLeft) break;
         totalCost += stepCost;
         validPath.push(stepCoord);
@@ -30167,7 +30091,7 @@ async function handlePlayerMoveTo(tCol, tRow) {
                     stepCost += (eCur2 - ePrev2);
                 }
             }
-            stepCost *= crawlMult;
+            if (crawlMult > 1) stepCost += 1;
 
             // D&D 5e OA ocorre antes de sair do alcance do hostil
             var oas = (typeof simCheckOpportunityAttacks === 'function')
@@ -30631,7 +30555,14 @@ function buildHexTokenHTML(u, utype, uid, activeId, cx, cy, s, fogState, extraCl
         concBadge = '<div class="token-conc-chip" title="Mantendo Concentração em ' + escHtml(concSpellName) + ' — Sofrer dano exige Teste de Resistência de Constituição (CD 10 ou metade do dano)">◈ ' + escHtml(concSpellName) + '</div>';
     }
 
-    // Caído / Prone D&D 5e (/ p. 292)
+    var isGrappled = !!(u.grappled || (u.se || []).some(function (st) {
+        return st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado' || String(st.n || '').toLowerCase() === 'agarrado');
+    }));
+    if (fogState !== 'shrouded' && u.alive && !u.isDead && isGrappled) {
+        classes += ' token--grappled';
+    }
+
+    // Caído / Prone
     var isProne = !!(u.prone || (u.se || []).some(function (st) {
         return st && (st.prone || st.id === 'prone' || String(st.n || '').toLowerCase() === 'caído');
     }));
@@ -31028,20 +30959,27 @@ var TACTICAL_BIOME_PALETTES = {
         { fill: '#36201a', stroke: '#5c3026', name: 'Cinzas e tufo vulcânico', detail: 'pebbles' },
         { fill: '#3a1c16', stroke: '#62261e', name: 'Crosta térmica tépida', detail: 'crack' },
         { fill: '#2c1612', stroke: '#461e18', name: 'Brecha de lava porosa', detail: 'pebbles' }
+    ],
+    coast: [
+        { fill: '#1e353f', stroke: '#345c6c', name: 'Baixio de maré cristalino', detail: 'ripple' },
+        { fill: '#4e4630', stroke: '#7a6c46', name: 'Areia úmida de ressaca', detail: 'sand' },
+        { fill: '#253d42', stroke: '#3e6870', name: 'Banco de coral raso', detail: 'pebbles' },
+        { fill: '#1a2f38', stroke: '#2c505e', name: 'Laje costeira molhada', detail: 'crack' },
+        { fill: '#463f2c', stroke: '#6c6242', name: 'Cascalho de conchas', detail: 'pebbles' },
+        { fill: '#213630', stroke: '#365a4e', name: 'Algas e pedras de maré', detail: 'moss' }
+    ],
+    urban: [
+        { fill: '#2c2927', stroke: '#4c4642', name: 'Calçamento de paralelepípedo', detail: 'flagstone' },
+        { fill: '#332f2c', stroke: '#56504a', name: 'Lajeado de praça antiga', detail: 'flagstone' },
+        { fill: '#262322', stroke: '#423d3a', name: 'Pedra gasta por carroças', detail: 'crack' },
+        { fill: '#38322c', stroke: '#5c5248', name: 'Terra batida e cascalho', detail: 'pebbles' },
+        { fill: '#242224', stroke: '#3e3a3e', name: 'Sargeta úmida de cantaria', detail: 'crack' },
+        { fill: '#2e2b27', stroke: '#4e4840', name: 'Pavimento de mercado', detail: 'flagstone' }
     ]
 };
 
 function getBattlefieldBiomeKey(s) {
-    var raw = String((s && (s.bio || s.biome)) || 'forest').toLowerCase();
-    if (raw.indexOf('cave') >= 0 || raw.indexOf('caverna') >= 0 || raw.indexOf('dungeon') >= 0) return 'cave';
-    if (raw.indexOf('crypt') >= 0 || raw.indexOf('cripta') >= 0 || raw.indexOf('tumba') >= 0 || raw.indexOf('graveyard') >= 0 || raw.indexOf('cemiterio') >= 0 || raw.indexOf('masmorra') >= 0) return 'crypt';
-    if (raw.indexOf('desert') >= 0 || raw.indexOf('deserto') >= 0) return 'desert';
-    if (raw.indexOf('mountain') >= 0 || raw.indexOf('montanha') >= 0) return 'mountain';
-    if (raw.indexOf('swamp') >= 0 || raw.indexOf('pantano') >= 0) return 'swamp';
-    if (raw.indexOf('snow') >= 0 || raw.indexOf('neve') >= 0 || raw.indexOf('gelo') >= 0) return 'snow';
-    if (raw.indexOf('volcan') >= 0 || raw.indexOf('vulcan') >= 0 || raw.indexOf('vulcao') >= 0) return 'volcanic';
-    if (raw.indexOf('plain') >= 0 || raw.indexOf('planicie') >= 0 || raw.indexOf('campo') >= 0) return 'plains';
-    return 'forest';
+    return _normalizeCombatBiomeSim((s && (s.bio || s.biome)) || 'forest');
 }
 
 function getBattlefieldWeatherKey(s) {
@@ -31062,7 +31000,9 @@ var BATTLEFIELD_BIOME_LABELS = {
     cave: 'Caverna',
     crypt: 'Cripta',
     snow: 'Tundra Gélida',
-    volcanic: 'Vulcânico'
+    volcanic: 'Vulcânico',
+    coast: 'Costa & Marés',
+    urban: 'Vila & Ruas'
 };
 
 var BATTLEFIELD_WEATHER_LABELS = {
@@ -31263,77 +31203,154 @@ function simApplyDirectHazardDamage(state, unit, dmg, dmgType) {
     }
 }
 
-function simTriggerStepHazard(state, unit, col, row, contextLabel) {
-    if (!state || !unit || !state.battlefield || !unit.alive || (unit.hp | 0) <= 0) return { triggered: false, interrupted: false };
-    var dtList = state.battlefield.difficult_terrain || [];
-    var sfList = state.battlefield.surfaces || [];
-    var hz = null;
-    for (var di = 0; di < dtList.length; di++) {
-        if (dtList[di] && dtList[di].col === col && dtList[di].row === row && dtList[di].hazard_kind) { hz = dtList[di]; break; }
-    }
-    if (!hz) {
-        for (var si = 0; si < sfList.length; si++) {
-            var sf = sfList[si];
-            if (sf && sf.col === col && sf.row === row) { hz = sf; break; }
-        }
-    }
-    if (!hz) return { triggered: false, interrupted: false };
+function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
+    if (!state || !unit || !hz || !unit.alive || (unit.hp | 0) <= 0) return { triggered: false, interrupted: false };
     var sType = String(hz.type || hz.surface_type || '').toLowerCase();
     var hk = hz.hazard_kind || (sType === 'fire' || sType === 'electrified_water' || sType === 'poison' ? 'damage' : ((sType === 'ice' || sType === 'oil') ? 'save_prone' : null));
     if (!hk) return { triggered: false, interrupted: false };
-
     var hName = hz.name || hz.label || (sType === 'fire' ? 'Chamas' : (sType === 'oil' ? 'Poça de Óleo' : (sType === 'ice' ? 'Gelo Escorregadio' : 'Terreno Perigoso')));
+    var uIdx = state.order ? state.order.indexOf(unit) : -1;
+    var uid = (uIdx >= 0 && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(state, uIdx) : (unit.id || null);
+    var uEl = uid ? document.querySelector('[data-unit-id="' + uid + '"]') : null;
+
     if (hk === 'damage') {
         if (unit.has_lands_stride && /espinho|planta|sarça|sarca/i.test(hName)) return { triggered: false, interrupted: false };
         var dmg = _simRollHazardDice(hz.damage_dice || '1d4');
         var dType = hz.damage_type || 'perfurante';
         simApplyDirectHazardDamage(state, unit, dmg, dType);
-        if (state.log) state.log.push(unit.n + ' entra em ' + hName + (contextLabel ? ' (' + contextLabel + ')' : '') + ' e sofre ' + dmg + ' de dano de ' + dType + '!');
-        var uIdx = state.order ? state.order.indexOf(unit) : -1;
-        var uid = (uIdx >= 0 && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(state, uIdx) : (unit.id || null);
-        var uEl = uid ? document.querySelector('[data-unit-id="' + uid + '"]') : null;
+        if (state.log) {
+            state.log.push(unit.n + (isStartTurn ? ' inicia o turno em ' : ' entra em ') + hName + (contextLabel && !isStartTurn ? ' (' + contextLabel + ')' : '') + ' e sofre ' + dmg + ' de dano de ' + dType + '!');
+        }
         if (uEl && typeof spawnSkillImpactLabel === 'function') {
             try { spawnSkillImpactLabel(uEl, '▲ -' + dmg + ' PV (' + hName + ')', 'attack'); } catch (_) {}
         }
         return { triggered: true, interrupted: (!unit.alive || (unit.hp | 0) <= 0), damage: dmg };
     }
-    if (hk === 'save_prone') {
-        var alreadyProne = (unit.se || []).some(function (x) { return x && (x.prone || x.id === 'prone'); });
+    if (hk === 'save_prone' && !isStartTurn) {
+        var alreadyProne = !!(unit.prone || (unit.se || []).some(function (x) { return x && (x.prone || x.id === 'prone'); }));
         if (alreadyProne) return { triggered: false, interrupted: false };
         var dc = hz.save_dc || 10;
-        var dexMod = (typeof simAttrMod === 'function') ? simAttrMod(unit.dex || 10) : Math.floor(((unit.dex || 10) - 10) / 2);
+        var abil = String(hz.save_ability || 'dex').toLowerCase();
+        var statVal = unit[abil] != null ? unit[abil] : (unit.dex || 10);
+        var abilMod = (typeof simAttrMod === 'function') ? simAttrMod(statVal) : Math.floor((statVal - 10) / 2);
+        var abilLabel = ({ str: 'FOR', dex: 'DES', con: 'CON', int: 'INT', wis: 'SAB', cha: 'CAR' })[abil] || 'DES';
         var r20 = Math.floor(Math.random() * 20) + 1;
-        var ok = (r20 + dexMod) >= dc;
+        var ok = (r20 + abilMod) >= dc;
         if (!ok) {
+            unit.prone = true;
             if (!unit.se) unit.se = [];
-            unit.se.push({ id: 'prone', n: 'Caído', kind: 'debuff', ico: '🧎', prone: true, dndCondition: 'Caído' });
-            if (state.log) state.log.push(unit.n + ' escorrega em ' + hName + ' (TR DES ' + r20 + '+' + dexMod + '=' + (r20 + dexMod) + ' vs CD ' + dc + ') e cai no chão!');
-            var uIdx2 = state.order ? state.order.indexOf(unit) : -1;
-            var uid2 = (uIdx2 >= 0 && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(state, uIdx2) : (unit.id || null);
-            var uEl2 = uid2 ? document.querySelector('[data-unit-id="' + uid2 + '"]') : null;
-            if (uEl2 && typeof spawnSkillImpactLabel === 'function') {
-                try { spawnSkillImpactLabel(uEl2, '▾ ESCORREGOU (' + hName + ')', 'condition'); } catch (_) {}
+            if (!unit.se.some(function (x) { return x && (x.prone || x.id === 'prone'); })) {
+                unit.se.push({ id: 'prone', n: 'Caído', kind: 'debuff', ico: '🧎', prone: true, dndCondition: 'Caído' });
+            }
+            if (state.log) state.log.push(unit.n + ' escorrega em ' + hName + ' (TR ' + abilLabel + ' ' + r20 + '+' + abilMod + '=' + (r20 + abilMod) + ' vs CD ' + dc + ') e cai no chão!');
+            if (uEl && typeof spawnSkillImpactLabel === 'function') {
+                try { spawnSkillImpactLabel(uEl, '▾ ESCORREGOU (' + hName + ')', 'condition'); } catch (_) {}
             }
             return { triggered: true, interrupted: true, prone: true };
         }
-        if (state.log) state.log.push(unit.n + ' mantém o equilíbrio sobre ' + hName + ' (TR DES ' + r20 + '+' + dexMod + '=' + (r20 + dexMod) + ' vs CD ' + dc + ').');
+        if (state.log) state.log.push(unit.n + ' mantém o equilíbrio sobre ' + hName + ' (TR ' + abilLabel + ' ' + r20 + '+' + abilMod + '=' + (r20 + abilMod) + ' vs CD ' + dc + ').');
         return { triggered: true, interrupted: false };
     }
     return { triggered: false, interrupted: false };
 }
 
-function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUnit) {
+function simTriggerStepHazard(state, unit, col, row, contextLabel) {
+    if (!state || !unit || !state.battlefield || !unit.alive || (unit.hp | 0) <= 0) return { triggered: false, interrupted: false };
+    var dtList = state.battlefield.difficult_terrain || [];
+    var sfList = state.battlefield.surfaces || [];
+    var hazards = [];
+    for (var di = 0; di < dtList.length; di++) {
+        if (dtList[di] && dtList[di].col === col && dtList[di].row === row && dtList[di].hazard_kind) { hazards.push(dtList[di]); break; }
+    }
+    for (var si = 0; si < sfList.length; si++) {
+        if (sfList[si] && sfList[si].col === col && sfList[si].row === row) { hazards.push(sfList[si]); break; }
+    }
+    if (!hazards.length) return { triggered: false, interrupted: false };
+    var triggered = false, interrupted = false, totalDmg = 0, prone = false;
+    for (var hi = 0; hi < hazards.length; hi++) {
+        var r = _simEvaluateHazardObj(state, unit, hazards[hi], contextLabel, false);
+        if (r.triggered) triggered = true;
+        if (r.interrupted) interrupted = true;
+        if (r.damage) totalDmg += r.damage;
+        if (r.prone) prone = true;
+        if (!unit.alive || (unit.hp | 0) <= 0) break;
+    }
+    return { triggered: triggered, interrupted: interrupted, damage: totalDmg, prone: prone };
+}
+
+function simTriggerStartTurnSurfaceHazards(state, unit) {
+    if (!state || !unit || !unit.pos || !state.battlefield || !unit.alive || (unit.hp | 0) <= 0) return null;
+    var sfList = state.battlefield.surfaces || [];
+    for (var si = 0; si < sfList.length; si++) {
+        var sf = sfList[si];
+        if (sf && sf.col === unit.pos.col && sf.row === unit.pos.row) {
+            return _simEvaluateHazardObj(state, unit, sf, null, true);
+        }
+    }
+    return null;
+}
+
+function simApplyPushFallImpact(state, unit, elevBefore, elevAfter) {
+    if (!state || !unit || !unit.alive || (unit.hp | 0) <= 0) return null;
+    var tierDrop = (elevBefore | 0) - (elevAfter | 0);
+    if (tierDrop < 2) return null;
+    var metersDrop = tierDrop * 1.5;
+    var diceCount = Math.max(1, Math.min(20, Math.floor(metersDrop / 3)));
+    var rawDmg = _simRollHazardDice({ n: diceCount, d: 6 });
+    var clsLow = String(unit.cls || '').toLowerCase();
+    var slowFall = (clsLow === 'monge' && (unit.lvl || 1) >= 4) ? ((unit.lvl || 1) * 5) : 0;
+    var finalDmg = Math.max(0, rawDmg - slowFall);
+    if (finalDmg > 0) simApplyDirectHazardDamage(state, unit, finalDmg, 'concussão');
+    if (finalDmg > 0 && unit.alive && (unit.hp | 0) > 0) {
+        unit.prone = true;
+        if (!unit.se) unit.se = [];
+        if (!unit.se.some(function (x) { return x && (x.prone || x.id === 'prone'); })) {
+            unit.se.push({ id: 'prone', n: 'Caído', kind: 'debuff', ico: '🧎', prone: true, dndCondition: 'Caído' });
+        }
+    }
+    if (state.log) {
+        state.log.push('🔻 ' + unit.n + ' despenca ' + metersDrop.toFixed(1).replace('.', ',') + 'm e sofre ' + finalDmg + ' de dano de queda' + (slowFall > 0 ? ' (Queda Lenta -' + slowFall + ')' : '') + '!');
+    }
+    var uIdx = state.order ? state.order.indexOf(unit) : -1;
+    var uid = (uIdx >= 0 && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(state, uIdx) : (unit.id || null);
+    var uEl = uid ? document.querySelector('[data-unit-id="' + uid + '"]') : null;
+    if (uEl && typeof spawnSkillImpactLabel === 'function' && finalDmg > 0) {
+        try { spawnSkillImpactLabel(uEl, '🔻 QUEDA -' + finalDmg + ' PV!', 'attack'); } catch (_) {}
+    }
+    return { damage: finalDmg, meters: metersDrop };
+}
+
+function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUnit, _visited) {
     if (!state || !state.battlefield || !Array.isArray(state.battlefield.obstacles)) return null;
+    _visited = _visited || {};
+    var vKey = col + ',' + row;
+    if (_visited[vKey]) return null;
     var list = state.battlefield.obstacles;
     var idx = list.findIndex(function (o) { return o && o.col === col && o.row === row && o.hp != null; });
     if (idx < 0) return null;
     var obs = list[idx];
     var dtLow = String(dmgType || '').toLowerCase();
+    var okind = obs.objKind || obs.obstacle_kind || '';
     var isFire = (dtLow === 'fire' || dtLow === 'fogo' || dtLow === 'lightning' || dtLow === 'electric' || dtLow === 'elétrico');
-    if (dtLow === 'poison' || dtLow === 'veneno' || dtLow === 'psychic' || dtLow === 'psíquico') return null;
+    var isColdOrWater = (dtLow === 'cold' || dtLow === 'frio' || dtLow === 'gelo' || dtLow === 'water' || dtLow === 'água' || dtLow === 'agua');
+    var isBrittleHit = (dtLow === 'thunder' || dtLow === 'trovão' || dtLow === 'trovao' || dtLow === 'bludgeoning' || dtLow === 'concussão' || dtLow === 'concussao');
+    if (dtLow === 'poison' || dtLow === 'veneno' || dtLow === 'psychic' || dtLow === 'psíquico' || dtLow === 'psiquico') return null;
+
+    if (okind === 'brazier' && isColdOrWater) {
+        _visited[vKey] = true;
+        list.splice(idx, 1);
+        simApplyHexSurface(state, col, row, 'steam', 2, obs.name + ' apagado');
+        if (state.log) state.log.push('💨 ' + obs.name + ' é apagado pelo frio e gera uma nuvem de vapor denso!');
+        if (typeof refreshHexSurfacesLayerLive === 'function') refreshHexSurfacesLayerLive();
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playObjectBreak === 'function') {
+            try { window.Combat2Scene3D.playObjectBreak(col, row, 'steam', dtLow); } catch (_) {}
+        }
+        return { destroyed: true, extinguished: true, onBreak: 'steam' };
+    }
 
     var effDmg = Math.max(1, dmg | 0);
     if (obs.flammable && (dtLow === 'fire' || dtLow === 'fogo')) effDmg *= 2;
+    else if (isBrittleHit && (okind === 'arcane_crystal' || okind === 'water_cask' || okind === 'wall' || okind === 'rubble' || okind === 'pillar' || okind === 'sarcophagus')) effDmg *= 2;
     obs.hp = Math.max(0, (obs.hp | 0) - effDmg);
     var actN = (attackerUnit && attackerUnit.n) ? attackerUnit.n : 'Impacto';
     if (obs.hp > 0) {
@@ -31341,6 +31358,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
         return { destroyed: false, hp: obs.hp };
     }
 
+    _visited[vKey] = true;
     list.splice(idx, 1);
     var onBreak = obs.onBreak || 'splinter_cover';
     var nbrs = (typeof hexNeighbors === 'function') ? hexNeighbors(col, row) : [];
@@ -31358,13 +31376,19 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
         });
     };
 
+    var chainDmg = 0, chainType = null;
     if (onBreak === 'oil_explosion') {
         var oSurf = isFire ? 'fire' : 'oil';
+        if (isFire) simApplyHexSurface(state, col, row, 'oil', 2, obs.name);
         simApplyHexSurface(state, col, row, oSurf, 3, obs.name);
-        for (var i1 = 0; i1 < Math.min(3, nbrs.length); i1++) simApplyHexSurface(state, nbrs[i1].col, nbrs[i1].row, oSurf, 2, obs.name);
+        for (var i1 = 0; i1 < Math.min(3, nbrs.length); i1++) {
+            if (isFire) simApplyHexSurface(state, nbrs[i1].col, nbrs[i1].row, 'oil', 2, obs.name);
+            simApplyHexSurface(state, nbrs[i1].col, nbrs[i1].row, oSurf, 2, obs.name);
+        }
         if (isFire) {
             if (state.log) state.log.push('💥 ' + obs.name + ' explode em uma bola de chamas!');
             _applyObjSplash(2, 6, 'fogo', 12);
+            chainDmg = 8; chainType = 'fire';
         } else if (state.log) {
             state.log.push('🛢️ ' + obs.name + ' rompe-se e espalha óleo escorregadio pelo chão!');
         }
@@ -31373,20 +31397,31 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
         for (var i2 = 0; i2 < Math.min(2, nbrs.length); i2++) simApplyHexSurface(state, nbrs[i2].col, nbrs[i2].row, 'fire', 2, obs.name);
         if (state.log) state.log.push('🔥 ' + obs.name + ' tomba e espalha brasas ardentes ao redor!');
         _applyObjSplash(1, 6, 'fogo', 11);
+        chainDmg = 5; chainType = 'fire';
     } else if (onBreak === 'water_spill') {
         var wSurf = (dtLow === 'lightning' || dtLow === 'electric' || dtLow === 'elétrico') ? 'electrified_water' : 'water';
         simApplyHexSurface(state, col, row, wSurf, 3, obs.name);
         for (var i3 = 0; i3 < nbrs.length; i3++) simApplyHexSurface(state, nbrs[i3].col, nbrs[i3].row, wSurf, 2, obs.name);
         if (state.log) state.log.push('💧 ' + obs.name + ' se rompe e alaga os hexágonos próximos!');
+        chainDmg = 4; chainType = (wSurf === 'electrified_water') ? 'lightning' : 'water';
     } else if (onBreak === 'arcane_pulse') {
         if (state.log) state.log.push('💎 ' + obs.name + ' estilhaça liberando um pulso arcano!');
         _applyObjSplash(2, 4, 'energia', 12);
         state.battlefield.difficult_terrain = state.battlefield.difficult_terrain || [];
         state.battlefield.difficult_terrain.push({ col: col, row: row, name: 'Estilhaços Arcanos', cost: 2, kind: 'rubble', symbol: '💎' });
+        chainDmg = 6; chainType = 'force';
     } else {
         if (state.log) state.log.push('💥 ' + obs.name + ' é destruído, liberando passagem com estilhaços!');
         state.battlefield.difficult_terrain = state.battlefield.difficult_terrain || [];
         state.battlefield.difficult_terrain.push({ col: col, row: row, name: 'Estilhaços', cost: 2, kind: 'rubble', symbol: '🪵' });
+    }
+    if (chainDmg > 0 && chainType && nbrs.length) {
+        for (var ci = 0; ci < nbrs.length; ci++) {
+            simDamageBattlefieldObstacle(state, nbrs[ci].col, nbrs[ci].row, chainDmg, chainType, attackerUnit, _visited);
+        }
+    }
+    if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playObjectBreak === 'function') {
+        try { window.Combat2Scene3D.playObjectBreak(col, row, onBreak, dtLow); } catch (_) {}
     }
     if (typeof refreshHexSurfacesLayerLive === 'function') refreshHexSurfacesLayerLive();
     return { destroyed: true, onBreak: onBreak };
@@ -31399,11 +31434,22 @@ function simApplyElementalBattlefieldImpact(state, col, row, dmgType, radius, dm
     if (dt === 'fire' || dt === 'fogo') surfKind = 'fire';
     else if (dt === 'cold' || dt === 'frio' || dt === 'gelo') surfKind = 'ice';
     else if (dt === 'lightning' || dt === 'electric' || dt === 'elétrico' || dt === 'relâmpago') surfKind = 'lightning';
-    else if (dt === 'poison' || dt === 'veneno' || dt === 'acid' || dt === 'ácido') surfKind = 'poison';
+    else if (dt === 'poison' || dt === 'veneno' || dt === 'acid' || dt === 'ácido' || dt === 'acido') surfKind = 'poison';
+    var rad = Math.max(0, Math.min(2, radius | 0));
+    var bfCols = (state.battlefield && state.battlefield.cols) || 12;
+    var bfRows = (state.battlefield && state.battlefield.rows) || 10;
     var cells = [{ col: col, row: row }];
-    if ((radius | 0) >= 1 && typeof hexNeighbors === 'function') {
-        var ns = hexNeighbors(col, row);
-        for (var i = 0; i < ns.length; i++) cells.push(ns[i]);
+    var seen = {}; seen[col + ',' + row] = true;
+    if (rad >= 1 && typeof hexDistance === 'function') {
+        for (var cc0 = Math.max(0, col - rad); cc0 <= Math.min(bfCols - 1, col + rad); cc0++) {
+            for (var cr0 = Math.max(0, row - rad); cr0 <= Math.min(bfRows - 1, row + rad); cr0++) {
+                var k0 = cc0 + ',' + cr0;
+                if (!seen[k0] && hexDistance(col, row, cc0, cr0) <= rad) {
+                    seen[k0] = true;
+                    cells.push({ col: cc0, row: cr0 });
+                }
+            }
+        }
     }
     var surfaces = (state.battlefield && state.battlefield.surfaces) || [];
     for (var ci = 0; ci < cells.length; ci++) {
@@ -31414,8 +31460,9 @@ function simApplyElementalBattlefieldImpact(state, col, row, dmgType, radius, dm
                 simApplyHexSurface(state, cc, cr, surfKind, 2, sourceName || 'Impacto');
             }
         }
-        if ((dmgAmount | 0) > 0) {
-            simDamageBattlefieldObstacle(state, cc, cr, dmgAmount, dt, null);
+        if ((dmgAmount | 0) > 0 || dt === 'thunder' || dt === 'trovão' || dt === 'force' || dt === 'energia') {
+            var effObsDmg = (dmgAmount | 0) > 0 ? (dmgAmount | 0) : 6;
+            simDamageBattlefieldObstacle(state, cc, cr, effObsDmg, dt, null);
         }
     }
     if (typeof refreshHexSurfacesLayerLive === 'function') refreshHexSurfacesLayerLive();
@@ -32445,12 +32492,19 @@ function buildHexObstacleSvg(cx, cy, obsTile, curBiome, isDim) {
         svg += '<line x1="' + (cx - 12) + '" y1="' + (cy - 3) + '" x2="' + (cx + 12) + '" y2="' + (cy - 3) + '" stroke="rgba(253, 230, 138, 0.38)" stroke-width="1.1" />';
     }
 
-    var covBadgeText = obsTile.interactive ? ((obsTile.hp | 0) + ' PV') : ((cov === 'total') ? '⛔ TOTAL' : ((cov === 'three_quarters') ? '⛨ ¾ (+5 CA)' : '⛨ ½ (+2 CA)'));
+    if (obsTile.interactive) {
+        var ringCol = okind === 'water_cask' ? 'rgba(96, 165, 250, 0.72)' : (okind === 'arcane_crystal' ? 'rgba(56, 189, 248, 0.75)' : (okind === 'crate' ? 'rgba(217, 119, 6, 0.68)' : 'rgba(245, 158, 11, 0.78)'));
+        svg += '<circle cx="' + cx + '" cy="' + (cy - 1) + '" r="17" fill="none" stroke="' + ringCol + '" stroke-width="1.2" stroke-dasharray="4 3" />';
+    }
+    var covBadgeText = obsTile.interactive
+        ? (((okind === 'oil_barrel' ? '🔥 Óleo ' : (okind === 'water_cask' ? '💧 Água ' : (okind === 'brazier' ? '✦ Brasa ' : (okind === 'arcane_crystal' ? '⚡ Pulso ' : '📦 ')))) + (obsTile.hp | 0) + ' PV'))
+        : (obsTile.hp != null ? ('⛨ ' + (obsTile.hp | 0) + ' PV') : ((cov === 'total') ? '⛔ TOTAL' : ((cov === 'three_quarters') ? '⛨ ¾ (+5 CA)' : '⛨ ½ (+2 CA)')));
     var covStroke = obsTile.interactive ? '#f59e0b' : ((cov === 'total') ? '#f87171' : ((cov === 'three_quarters') ? '#fbbf24' : '#60a5fa'));
     var covBg = obsTile.interactive ? 'rgba(69, 26, 3, 0.94)' : ((cov === 'total') ? 'rgba(69, 10, 10, 0.92)' : ((cov === 'three_quarters') ? 'rgba(69, 26, 3, 0.92)' : 'rgba(23, 37, 84, 0.92)'));
     var covTextCol = obsTile.interactive ? '#fde68a' : ((cov === 'total') ? '#fca5a5' : ((cov === 'three_quarters') ? '#fde68a' : '#bfdbfe'));
+    var badgeW = obsTile.interactive ? 54 : 44;
 
-    svg += '<rect x="' + (cx - 22) + '" y="' + (cy + 10) + '" width="44" height="12" rx="5" ry="5" fill="' + covBg + '" stroke="' + covStroke + '" stroke-width="0.9" />';
+    svg += '<rect x="' + (cx - badgeW / 2) + '" y="' + (cy + 10) + '" width="' + badgeW + '" height="12" rx="5" ry="5" fill="' + covBg + '" stroke="' + covStroke + '" stroke-width="0.9" />';
     svg += '<text x="' + cx + '" y="' + (cy + 16.2) + '" fill="' + covTextCol + '" font-family="Cinzel, serif" font-size="6.8px" font-weight="800" text-anchor="middle" dominant-baseline="central">' + covBadgeText + '</text>';
 
     svg += '</g>';
@@ -32758,11 +32812,9 @@ function _buildCombat3DPayload(s, cachedMaps) {
     var obsList = s.battlefield.obstacles || [];
     var elevList = s.battlefield.elevations || [];
     var diffList = s.battlefield.difficult_terrain || [];
-    var surfList = s.battlefield.surfaces || [];
-    var obsSig = obsList.map(function (o) { return o.col + ',' + o.row + ':' + (o.hp != null ? o.hp : '') + (o.obstacle_kind || ''); }).join('|');
+    var obsSig = obsList.map(function (o) { return o.col + ',' + o.row + ':' + (o.obstacle_kind || '') + ((o.hp != null && o.hp <= 0) ? ':brk' : ''); }).join('|');
     var elevSig = elevList.map(function (e) { return e.col + ',' + e.row + ':' + (e.elevation | 0); }).join('|');
     var diffSig = diffList.map(function (d) { return d.col + ',' + d.row + ':' + (d.kind || ''); }).join('|');
-    var surfSig = surfList.map(function (sf) { return sf.col + ',' + sf.row + ':' + (sf.type || sf.surface_type || ''); }).join('|');
     var combatKey = String((s && (s.combat_id || s.id)) || (s.order && s.order[0] && s.order[0].n) || 'combat');
 
     return {
@@ -32770,7 +32822,7 @@ function _buildCombat3DPayload(s, cachedMaps) {
         rows: bRows,
         biome: getBattlefieldBiomeKey(s),
         weather: getBattlefieldWeatherKey(s),
-        terrainSig: obsSig + ';' + elevSig + ';' + diffSig + ';' + surfSig,
+        terrainSig: obsSig + ';' + elevSig + ';' + diffSig,
         combatKey: combatKey,
         elevationMap: elevMap,
         obstacleMap: obsMap,
@@ -33365,6 +33417,7 @@ function buildBattlefield(s) {
 
     // Battlefield HUD Header / Distance helper & Undo Move (Triangle Strategy / Tactics Ogre QoL)
     if (isPlayerActiveTurn && playerUnit) {
+        var isPlayerGrappled = !!(playerUnit.grappled || (playerUnit.se || []).some(function (st) { return st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado'); }));
         var isPlayerProne = !!(playerUnit.prone || (playerUnit.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); }));
         var effStandSpeed = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(playerUnit) : (playerUnit.speed | 0);
         var standCostHexes = (typeof simStandUpCost === 'function') ? simStandUpCost(playerUnit) : (effStandSpeed > 0 ? Math.ceil(effStandSpeed / 2) : 0);
@@ -33372,8 +33425,11 @@ function buildBattlefield(s) {
         var canStand = effStandSpeed > 0 && (playerUnit.movement_left || 0) >= standCostHexes;
         var canUndoMove = !!(playerUnit._undo_move_checkpoint && !playerUnit.actionSpent && !playerUnit.bonusActionSpent && !_actionTaken);
 
-        if (isPlayerProne || canUndoMove) {
+        if (isPlayerGrappled || isPlayerProne || canUndoMove) {
             html += '<div class="hex-turn-hud" aria-live="polite">';
+            if (isPlayerGrappled) {
+                html += '<button type="button" class="hth-stand-btn' + (playerUnit.actionSpent ? ' disabled' : '') + '" data-act="escape-grapple" title="Gasta Ação para tentar escapar do agarrão (Atletismo ou Acrobacia)">🔓 Escapar de Agarrão</button>';
+            }
             if (isPlayerProne) {
                 html += '<button type="button" class="hth-stand-btn' + (canStand ? '' : ' disabled') + '" data-act="stand-up" title="Gasta metade do deslocamento (' + standCostM + ') para se levantar ">▲ Levantar-se (' + standCostM + ')</button>';
             }
@@ -36630,6 +36686,50 @@ function _applyFamiliarFocus(s, familiarIdx, targetIdx) {
 
 var _pendingFocusFamiliar = null;
 
+function _canUseMobilityBonusAction(p, actName) {
+    if (!p) return { supported: false, canBonusNow: false, spendKi: false, spent: true, label: '' };
+    var clsLow = String(p.cls || '').toLowerCase();
+    var skList = p.skills || [];
+    var acq = p.acquired || [];
+    var isRogue = (clsLow === 'ladino' && (p.lvl || 1) >= 2) ||
+        acq.indexOf('cunning_action') >= 0 ||
+        skList.some(function (sk) { return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); });
+    if (isRogue && (actName === 'dash' || actName === 'disengage' || actName === 'hide')) {
+        var canB = !p.bonusActionSpent;
+        return {
+            supported: true,
+            canBonusNow: canB,
+            autoBonus: canB,
+            spendKi: false,
+            label: 'Ação Ardilosa',
+            spent: !canB && !!p.actionSpent
+        };
+    }
+    var isMonk = (clsLow === 'monge' && (p.lvl || 1) >= 2) ||
+        skList.some(function (sk) { return sk && (sk.n === 'Passo do Vento' || sk.id === 'step_of_the_wind' || sk.n === 'Defesa Paciente' || sk.id === 'patient_defense'); });
+    var kiAvail = (p.res && (p.res.value | 0) > 0);
+    if (isMonk && (actName === 'dash' || actName === 'disengage' || actName === 'dodge')) {
+        var mCanB = !p.bonusActionSpent && kiAvail;
+        var mLabel = (actName === 'dodge') ? 'Defesa Paciente (1 Ki)' : 'Passo do Vento (1 Ki)';
+        return {
+            supported: true,
+            canBonusNow: mCanB,
+            autoBonus: mCanB && !!p.actionSpent,
+            spendKi: true,
+            label: mLabel,
+            spent: !mCanB && !!p.actionSpent
+        };
+    }
+    return {
+        supported: false,
+        canBonusNow: false,
+        autoBonus: false,
+        spendKi: false,
+        label: '',
+        spent: !!p.actionSpent
+    };
+}
+
 function _updateActionSheetState(s) {
     if (!s || !s.order || s.p_idx == null) return;
     var p = s.order[s.p_idx];
@@ -36680,18 +36780,27 @@ function _updateActionSheetState(s) {
                 btnEl.removeAttribute('aria-disabled');
                 btnEl.removeAttribute('title');
             }
-        } else if (actName === 'dash' || actName === 'disengage' || actName === 'hide') {
-            /* D&D 5e: Ação Ardilosa permite Ladino nv 2+ usar Disparada, Desengajar ou Esconder como Ação Bônus */
-            var isRogueCunningAct = (((p.cls || '').toLowerCase() === 'ladino' && (p.lvl || 1) >= 2) || (p.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); }));
-            var actSpent = isRogueCunningAct ? (!!p.bonusActionSpent && !!p.actionSpent) : !!p.actionSpent;
-            btnEl.classList.toggle('spent', actSpent);
-            if (actSpent) {
+        } else if (actName === 'escape-grapple') {
+            var isGrpAct = !!(p.grappled || (p.se || []).some(function (st) { return st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado'); }));
+            var escSpent = !isGrpAct || !!p.actionSpent;
+            btnEl.classList.toggle('spent', escSpent);
+            if (escSpent) {
                 btnEl.setAttribute('aria-disabled', 'true');
-                btnEl.setAttribute('title', isRogueCunningAct ? 'Ação e Ação Bônus esgotadas neste turno' : 'Ação principal já gasta neste turno');
+                btnEl.setAttribute('title', isGrpAct ? 'Ação principal já gasta neste turno' : 'Você não está agarrado');
             } else {
                 btnEl.removeAttribute('aria-disabled');
-                if (isRogueCunningAct && !p.bonusActionSpent) {
-                    btnEl.setAttribute('title', 'Ação Ardilosa: pode usar como Ação Bônus!');
+                btnEl.setAttribute('title', 'Tenta romper o agarrão (Atletismo ou Acrobacia vs Atletismo)');
+            }
+        } else if (actName === 'dash' || actName === 'disengage' || actName === 'hide' || actName === 'dodge') {
+            var baInfo = _canUseMobilityBonusAction(p, actName);
+            btnEl.classList.toggle('spent', baInfo.spent);
+            if (baInfo.spent) {
+                btnEl.setAttribute('aria-disabled', 'true');
+                btnEl.setAttribute('title', baInfo.supported ? 'Ação e Ação Bônus indisponíveis neste turno' : 'Ação principal já gasta neste turno');
+            } else {
+                btnEl.removeAttribute('aria-disabled');
+                if (baInfo.canBonusNow) {
+                    btnEl.setAttribute('title', baInfo.label + ': utilizável como Ação Bônus!');
                 } else {
                     btnEl.removeAttribute('title');
                 }
@@ -38441,6 +38550,11 @@ function render(s) {
                     html += '<div class="sim-action-backdrop" data-act="close-action-sheet" aria-hidden="true"></div>';
                     html += '<div class="sim-tactics-drawer-wrap">';
                     html += '<div class="sim-tactics-drawer">';
+                    var isPlayerGrappledSheet = pCur && !!(pCur.grappled || (pCur.se || []).some(function (st) { return st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado'); }));
+                    if (isPlayerGrappledSheet) {
+                        var canEscSheet = !pCur.actionSpent;
+                        html += '<button type="button" class="action-btn action-btn--stand-up primary' + (canEscSheet ? '' : ' spent') + '" style="grid-column: 1 / -1;" data-act="escape-grapple"' + (canEscSheet ? '' : ' aria-disabled="true" title="Ação principal já gasta neste turno"') + '><span class="action-btn-label">🔓 Escapar de Agarrão (Atletismo/Acrobacia)</span>' + actionGlyph + '</button>';
+                    }
                     var isPlayerProneSheet = pCur && !!(pCur.prone || (pCur.se || []).some(function (st) { return st && (st.prone || st.id === 'prone'); }));
                     if (isPlayerProneSheet) {
                         var effSpdSheet = (typeof _simEffectiveSpeed === 'function') ? _simEffectiveSpeed(pCur) : (pCur.speed | 0);
@@ -38449,17 +38563,19 @@ function render(s) {
                         var canStandSheet = effSpdSheet > 0 && (pCur.movement_left || 0) >= standCostHexesSheet;
                         html += '<button type="button" class="action-btn action-btn--stand-up primary' + (canStandSheet ? '' : ' spent') + '" style="grid-column: 1 / -1;" data-act="stand-up"' + (canStandSheet ? '' : ' aria-disabled="true" title="' + (effSpdSheet <= 0 ? 'Deslocamento 0 — impossível se levantar' : 'Deslocamento insuficiente para se levantar') + '"') + '><span class="action-btn-label">▲ Levantar-se (' + standCostMSheet + ')</span></button>';
                     }
-                    var isRogueCunningSheet = pCur && (((pCur.cls || '').toLowerCase() === 'ladino' && (pCur.lvl || 1) >= 2) || (pCur.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); }));
-                    var cunningGlyph = isRogueCunningSheet
-                        ? '<span class="action-btn-res-icon res-bonus" aria-hidden="true" title="Ação Ardilosa: Ação Bônus">▲</span>'
-                        : actionGlyph;
-                    html += '<button type="button" class="action-btn secondary" data-act="dash">' + _actBtnIco('acao-disparada') + '<span class="action-btn-label">Disparada</span>' + cunningGlyph + '</button>';
-                    html += '<button type="button" class="action-btn secondary" data-act="disengage">' + _actBtnIco('acao-desengajar') + '<span class="action-btn-label">Desengajar</span>' + cunningGlyph + '</button>';
-                    html += '<button type="button" class="action-btn secondary" data-act="dodge">' + _actBtnIco('acao-esquivar') + '<span class="action-btn-label">Esquivar</span>' + actionGlyph + '</button>';
+                    var _baGlyphFn = function (an) {
+                        var bi = _canUseMobilityBonusAction(pCur, an);
+                        return bi.canBonusNow
+                            ? '<span class="action-btn-res-icon res-bonus" aria-hidden="true" title="' + escHtml(bi.label) + ': Ação Bônus">▲</span>'
+                            : actionGlyph;
+                    };
+                    html += '<button type="button" class="action-btn secondary" data-act="dash">' + _actBtnIco('acao-disparada') + '<span class="action-btn-label">Disparada</span>' + _baGlyphFn('dash') + '</button>';
+                    html += '<button type="button" class="action-btn secondary" data-act="disengage">' + _actBtnIco('acao-desengajar') + '<span class="action-btn-label">Desengajar</span>' + _baGlyphFn('disengage') + '</button>';
+                    html += '<button type="button" class="action-btn secondary" data-act="dodge">' + _actBtnIco('acao-esquivar') + '<span class="action-btn-label">Esquivar</span>' + _baGlyphFn('dodge') + '</button>';
                     html += '<button type="button" class="action-btn secondary" data-act="shove">' + _actBtnIco('acao-empurrar') + '<span class="action-btn-label">Empurrar</span>' + actionGlyph + '</button>';
                     html += '<button type="button" class="action-btn secondary" data-act="grapple">' + _actBtnIco('acao-agarrar') + '<span class="action-btn-label">Agarrar</span>' + actionGlyph + '</button>';
                     html += '<button type="button" class="action-btn secondary" data-act="help">' + _actBtnIco('acao-ajudar') + '<span class="action-btn-label">Ajudar</span>' + actionGlyph + '</button>';
-                    html += '<button type="button" class="action-btn secondary" data-act="hide">' + _actBtnIco('acao-esconder') + '<span class="action-btn-label">Esconder</span>' + cunningGlyph + '</button>';
+                    html += '<button type="button" class="action-btn secondary" data-act="hide">' + _actBtnIco('acao-esconder') + '<span class="action-btn-label">Esconder</span>' + _baGlyphFn('hide') + '</button>';
                     html += '<button type="button" class="action-btn secondary" data-act="ready" title="Preparar uma ação para disparar como Reação ">' + _actBtnIco('alerta') + '<span class="action-btn-label">Preparar</span>' + actionGlyph + '</button>';
                     html += '<button type="button" class="action-btn secondary" data-act="delay" title="Adiar iniciativa dentro do bloco compartilhado">' + _actBtnIco('tempo') + '<span class="action-btn-label">Adiar Vez</span></button>';
                     var _fleeDc = (typeof simFleeEscapeDc === 'function' && currentState) ? simFleeEscapeDc(currentState) : 0;
@@ -38919,6 +39035,29 @@ function bindActions() {
                         } : null
                     });
                     return;
+                }
+                if (_selectingTarget && _pendingSpecialAction === 'help' && uid && uid.indexOf('ally_') === 0) {
+                    var aHelpIdx = parseInt(uid.slice(5), 10);
+                    if (!isNaN(aHelpIdx)) {
+                        _selectingTarget = false;
+                        _pendingSpecialAction = null;
+                        render(currentState);
+                        showHelpChoiceModal(aHelpIdx).then(function (ok) {
+                            if (!ok) {
+                                _actionTaken = false;
+                                render(currentState);
+                                return;
+                            }
+                            _actionTaken = true;
+                            render(currentState);
+                            if (window.__COMBAT_MODE === 'remote' || window.__COMBAT_REMOTE_ACTIVE) {
+                                void __combatRemoteAction({ type: 'help', target: aHelpIdx });
+                            } else {
+                                void passPlayerMetaAction('help', { target: aHelpIdx });
+                            }
+                        });
+                        return;
+                    }
                 }
                 var isAllyBuffPick = _selectingTarget && _pendingSkill && _pendingSkill.targetAlly &&
                     (_pendingSkill.blessSpell || _pendingSkill.shieldSpell);
@@ -41430,14 +41569,19 @@ function onBtnClick(ev) {
             render(currentState);
             void __combatRemoteAction({ type: 'stand_up' });
             return;
+        } else if (act === 'escape-grapple') {
+            _actionSheetOpen = false;
+            render(currentState);
+            void __combatRemoteAction({ type: 'escape_grapple' });
+            return;
         } else if (act === 'dash') {
             _actionSheetOpen = false;
             render(currentState);
             var pCurDash = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
-            var isRogueDash = pCurDash && (((pCurDash.cls || '').toLowerCase() === 'ladino' && (pCurDash.lvl || 1) >= 2) || (pCurDash.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); }));
-            var useBonusDash = isRogueDash && !pCurDash.bonusActionSpent;
-            var dashCostDesc = isRogueDash
-                ? (useBonusDash ? '• Custo: Gasta sua Ação Bônus (via Ação Ardilosa de Ladino, ) — sua Ação principal continua intacta!' : '• Custo: Gasta sua Ação principal (Ação Bônus já utilizada).')
+            var baDash = _canUseMobilityBonusAction(pCurDash, 'dash');
+            var useBonusDash = baDash.autoBonus;
+            var dashCostDesc = useBonusDash
+                ? '• Custo: Gasta sua Ação Bônus (via ' + baDash.label + ') — sua Ação principal continua intacta!'
                 : '• Custo: Gasta sua Ação principal.';
             confirmSimDiceSkip(
                 'O Que Está Sendo Escolhido:\nVocê ganha deslocamento adicional igual ao seu deslocamento base para este turno.\n\nConsequências & Benefícios:\n• Dobra sua capacidade de movimento neste turno.\n' + dashCostDesc,
@@ -41457,16 +41601,22 @@ function onBtnClick(ev) {
         } else if (act === 'dodge') {
             _actionSheetOpen = false;
             render(currentState);
+            var pCurDodge = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
+            var baDodge = _canUseMobilityBonusAction(pCurDodge, 'dodge');
+            var useBonusDodge = baDodge.autoBonus;
+            var dodgeCostDesc = useBonusDodge
+                ? '• Custo: Gasta sua Ação Bônus (via ' + baDodge.label + ').'
+                : '• Custo: Gasta sua Ação principal.';
             confirmSimDiceSkip(
-                'O Que Está Sendo Escolhido:\nVocê se concentra inteiramente na sua defesa até o início do seu próximo turno.\n\nConsequências & Benefícios:\n• Ataques contra você têm Desvantagem se você vir o atacante.\n• Vantagem em Testes de Resistência de Destreza.\n• Custo: Gasta sua Ação principal.',
-                'Esquivar',
+                'O Que Está Sendo Escolhido:\nVocê se concentra inteiramente na sua defesa até o início do seu próximo turno.\n\nConsequências & Benefícios:\n• Ataques contra você têm Desvantagem se você vir o atacante.\n• Vantagem em Testes de Resistência de Destreza.\n' + dodgeCostDesc,
+                'Esquivar' + (useBonusDodge ? ' (Ação Bônus)' : ''),
                 '✔ Esquivar',
                 '← Voltar às opções'
             ).then(function(ok) {
                 if (ok) {
                     _actionTaken = true;
                     render(currentState);
-                    void __combatRemoteAction({ type: 'dodge' });
+                    void __combatRemoteAction({ type: 'dodge', as_bonus: useBonusDodge });
                 } else {
                     render(currentState);
                 }
@@ -41476,10 +41626,10 @@ function onBtnClick(ev) {
             _actionSheetOpen = false;
             render(currentState);
             var pCurDis = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
-            var isRogueDis = pCurDis && (((pCurDis.cls || '').toLowerCase() === 'ladino' && (pCurDis.lvl || 1) >= 2) || (pCurDis.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); }));
-            var useBonusDis = isRogueDis && !pCurDis.bonusActionSpent;
-            var disCostDesc = isRogueDis
-                ? (useBonusDis ? '• Custo: Gasta sua Ação Bônus (via Ação Ardilosa de Ladino, ) — sua Ação principal continua intacta!' : '• Custo: Gasta sua Ação principal (Ação Bônus já utilizada).')
+            var baDis = _canUseMobilityBonusAction(pCurDis, 'disengage');
+            var useBonusDis = baDis.autoBonus;
+            var disCostDesc = useBonusDis
+                ? '• Custo: Gasta sua Ação Bônus (via ' + baDis.label + ') — sua Ação principal continua intacta!'
                 : '• Custo: Gasta sua Ação principal.';
             confirmSimDiceSkip(
                 'O Que Está Sendo Escolhido:\nSeu deslocamento não provocará Ataques de Oportunidade até o final do seu turno.\n\nConsequências & Benefícios:\n• Permite recuar ou atravessar áreas ameaçadas com segurança total.\n' + disCostDesc,
@@ -41523,13 +41673,51 @@ function onBtnClick(ev) {
             _pendingSpecialAction = 'shove';
             render(currentState);
             return;
+        } else if (act === 'grapple') {
+            _actionSheetOpen = false;
+            var aliveIdxsGrappleR = [];
+            if (currentState && currentState.order) {
+                for (var axGR = 0; axGR < currentState.order.length; axGR++) {
+                    var ocGR = currentState.order[axGR];
+                    if (ocGR && ocGR.t === 'e' && ocGR.alive && !ocGR.isDead) aliveIdxsGrappleR.push(axGR);
+                }
+            }
+            if (aliveIdxsGrappleR.length === 0) return;
+            if (aliveIdxsGrappleR.length === 1) {
+                render(currentState);
+                showGrappleConfirmModal(aliveIdxsGrappleR[0]).then(function(ok) {
+                    if (ok) {
+                        _actionTaken = true;
+                        render(currentState);
+                        void __combatRemoteAction({ type: 'grapple', target: aliveIdxsGrappleR[0] });
+                    } else {
+                        render(currentState);
+                    }
+                });
+                return;
+            }
+            _selectingTarget = true;
+            _pendingSpecialAction = 'grapple';
+            render(currentState);
+            return;
         } else if (act === 'help') {
             _actionSheetOpen = false;
             var aliveIdxsHelpR = [];
+            var pHelpR = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
             if (currentState && currentState.order) {
                 for (var axHR = 0; axHR < currentState.order.length; axHR++) {
                     var ocHR = currentState.order[axHR];
-                    if (ocHR && ocHR.t === 'e' && ocHR.alive && !ocHR.isDead) aliveIdxsHelpR.push(axHR);
+                    if (!ocHR || !ocHR.alive || ocHR.isDead || axHR === currentState.p_idx) continue;
+                    var isAdjHR = (!pHelpR || !pHelpR.pos || !ocHR.pos || typeof hexDistance !== 'function')
+                        ? (ocHR.t === 'e')
+                        : (hexDistance(pHelpR.pos.col, pHelpR.pos.row, ocHR.pos.col, ocHR.pos.row) <= 1);
+                    if ((ocHR.t === 'e' || ocHR.t === 'a') && isAdjHR) aliveIdxsHelpR.push(axHR);
+                }
+                if (aliveIdxsHelpR.length === 0) {
+                    for (var axHR2 = 0; axHR2 < currentState.order.length; axHR2++) {
+                        var ocHR2 = currentState.order[axHR2];
+                        if (ocHR2 && (ocHR2.t === 'e' || ocHR2.t === 'a') && ocHR2.alive && !ocHR2.isDead && axHR2 !== currentState.p_idx) aliveIdxsHelpR.push(axHR2);
+                    }
                 }
             }
             if (aliveIdxsHelpR.length === 0) return;
@@ -41554,8 +41742,8 @@ function onBtnClick(ev) {
             _actionSheetOpen = false;
             render(currentState);
             var pCurH = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
-            var isRogueH = pCurH && (((pCurH.cls || '').toLowerCase() === 'ladino' && (pCurH.lvl || 1) >= 2) || (pCurH.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); }));
-            var useBonusH = isRogueH && !pCurH.bonusActionSpent;
+            var baHide = _canUseMobilityBonusAction(pCurH, 'hide');
+            var useBonusH = baHide.autoBonus;
             showHideConfirmModal().then(function(ok) {
                 if (ok) {
                     _actionTaken = true;
@@ -42049,14 +42237,19 @@ function onBtnClick(ev) {
         render(currentState);
         return;
     }
+    if (act === 'escape-grapple') {
+        _actionSheetOpen = false;
+        void passPlayerMetaAction('escape_grapple');
+        return;
+    }
     if (act === 'dash') {
         _actionSheetOpen = false;
         render(currentState);
         var pCurDashL = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
-        var isRogueDashL = pCurDashL && (((pCurDashL.cls || '').toLowerCase() === 'ladino' && (pCurDashL.lvl || 1) >= 2) || (pCurDashL.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); }));
-        var useBonusDashL = isRogueDashL && !pCurDashL.bonusActionSpent;
-        var dashCostDescL = isRogueDashL
-            ? (useBonusDashL ? '• Custo: Gasta sua Ação Bônus (via Ação Ardilosa de Ladino, ) — sua Ação principal continua intacta!' : '• Custo: Gasta sua Ação principal (Ação Bônus já utilizada).')
+        var baDashL = _canUseMobilityBonusAction(pCurDashL, 'dash');
+        var useBonusDashL = baDashL.autoBonus;
+        var dashCostDescL = useBonusDashL
+            ? '• Custo: Gasta sua Ação Bônus (via ' + baDashL.label + ') — sua Ação principal continua intacta!'
             : '• Custo: Gasta sua Ação principal.';
         confirmSimDiceSkip(
             'O Que Está Sendo Escolhido:\nVocê ganha deslocamento adicional igual ao seu deslocamento base para este turno.\n\nConsequências & Benefícios:\n• Dobra sua capacidade de movimento neste turno.\n' + dashCostDescL,
@@ -42067,7 +42260,7 @@ function onBtnClick(ev) {
             if (ok) {
                 _actionTaken = true;
                 render(currentState);
-                void passPlayerMetaAction('dash', { as_bonus: useBonusDashL });
+                void passPlayerMetaAction('dash', { as_bonus: useBonusDashL, spendKi: baDashL.spendKi && useBonusDashL });
             } else {
                 render(currentState);
             }
@@ -42078,10 +42271,10 @@ function onBtnClick(ev) {
         _actionSheetOpen = false;
         render(currentState);
         var pCurDisL = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
-        var isRogueDisL = pCurDisL && (((pCurDisL.cls || '').toLowerCase() === 'ladino' && (pCurDisL.lvl || 1) >= 2) || (pCurDisL.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); }));
-        var useBonusDisL = isRogueDisL && !pCurDisL.bonusActionSpent;
-        var disCostDescL = isRogueDisL
-            ? (useBonusDisL ? '• Custo: Gasta sua Ação Bônus (via Ação Ardilosa de Ladino, ) — sua Ação principal continua intacta!' : '• Custo: Gasta sua Ação principal (Ação Bônus já utilizada).')
+        var baDisL = _canUseMobilityBonusAction(pCurDisL, 'disengage');
+        var useBonusDisL = baDisL.autoBonus;
+        var disCostDescL = useBonusDisL
+            ? '• Custo: Gasta sua Ação Bônus (via ' + baDisL.label + ') — sua Ação principal continua intacta!'
             : '• Custo: Gasta sua Ação principal.';
         confirmSimDiceSkip(
             'O Que Está Sendo Escolhido:\nSeu deslocamento não provocará Ataques de Oportunidade até o final do seu turno.\n\nConsequências & Benefícios:\n• Permite recuar ou atravessar áreas ameaçadas com segurança total.\n' + disCostDescL,
@@ -42092,7 +42285,7 @@ function onBtnClick(ev) {
             if (ok) {
                 _actionTaken = true;
                 render(currentState);
-                void passPlayerMetaAction('disengage', { as_bonus: useBonusDisL });
+                void passPlayerMetaAction('disengage', { as_bonus: useBonusDisL, spendKi: baDisL.spendKi && useBonusDisL });
             } else {
                 render(currentState);
             }
@@ -42102,16 +42295,22 @@ function onBtnClick(ev) {
     if (act === 'dodge') {
         _actionSheetOpen = false;
         render(currentState);
+        var pCurDodgeL = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
+        var baDodgeL = _canUseMobilityBonusAction(pCurDodgeL, 'dodge');
+        var useBonusDodgeL = baDodgeL.autoBonus;
+        var dodgeCostDescL = useBonusDodgeL
+            ? '• Custo: Gasta sua Ação Bônus (via ' + baDodgeL.label + ').'
+            : '• Custo: Gasta sua Ação principal.';
         confirmSimDiceSkip(
-            'O Que Está Sendo Escolhido:\nVocê se concentra inteiramente na sua defesa até o início do seu próximo turno.\n\nConsequências & Benefícios:\n• Ataques contra você têm Desvantagem se você vir o atacante.\n• Vantagem em Testes de Resistência de Destreza.\n• Custo: Gasta sua Ação principal.',
-            'Esquivar',
+            'O Que Está Sendo Escolhido:\nVocê se concentra inteiramente na sua defesa até o início do seu próximo turno.\n\nConsequências & Benefícios:\n• Ataques contra você têm Desvantagem se você vir o atacante.\n• Vantagem em Testes de Resistência de Destreza.\n' + dodgeCostDescL,
+            'Esquivar' + (useBonusDodgeL ? ' (Ação Bônus)' : ''),
             '✔ Esquivar',
             '← Voltar às opções'
         ).then(function (ok) {
             if (ok) {
                 _actionTaken = true;
                 render(currentState);
-                void passPlayerMetaAction('dodge');
+                void passPlayerMetaAction('dodge', { as_bonus: useBonusDodgeL, spendKi: baDodgeL.spendKi && useBonusDodgeL });
             } else {
                 render(currentState);
             }
@@ -42181,10 +42380,21 @@ function onBtnClick(ev) {
     if (act === 'help') {
         _actionSheetOpen = false;
         var aliveIdxsHelpL = [];
+        var pHelpL = (currentState && currentState.order) ? currentState.order[currentState.p_idx] : null;
         if (currentState && currentState.order) {
             for (var axHL = 0; axHL < currentState.order.length; axHL++) {
                 var ocHL = currentState.order[axHL];
-                if (ocHL && ocHL.t === 'e' && ocHL.alive && !ocHL.isDead) aliveIdxsHelpL.push(axHL);
+                if (!ocHL || !ocHL.alive || ocHL.isDead || axHL === currentState.p_idx) continue;
+                var isAdjHL = (!pHelpL || !pHelpL.pos || !ocHL.pos || typeof hexDistance !== 'function')
+                    ? (ocHL.t === 'e')
+                    : (hexDistance(pHelpL.pos.col, pHelpL.pos.row, ocHL.pos.col, ocHL.pos.row) <= 1);
+                if ((ocHL.t === 'e' || ocHL.t === 'a') && isAdjHL) aliveIdxsHelpL.push(axHL);
+            }
+            if (aliveIdxsHelpL.length === 0) {
+                for (var axHL2 = 0; axHL2 < currentState.order.length; axHL2++) {
+                    var ocHL2 = currentState.order[axHL2];
+                    if (ocHL2 && (ocHL2.t === 'e' || ocHL2.t === 'a') && ocHL2.alive && !ocHL2.isDead && axHL2 !== currentState.p_idx) aliveIdxsHelpL.push(axHL2);
+                }
             }
         }
         if (aliveIdxsHelpL.length === 0) return;
@@ -42787,38 +42997,83 @@ async function passPlayerMetaAction(kind, opts) {
         return;
     }
 
-    if (kind === 'dodge') {
+    if (kind === 'escape_grapple') {
         p.actionSpent = true;
+        var grappler = (s.order || []).find(function (u) { return u && u.t === 'e' && u.alive && !u.isDead && u.pos && p.pos && hexDistance(u.pos.col, u.pos.row, p.pos.col, p.pos.row) <= 1; }) || null;
+        var pProfEg = (p.prof != null ? p.prof : (typeof simProfBonus === 'function' ? simProfBonus(p.lvl || 1) : 2));
+        var pStrEg = (typeof simAttrMod === 'function' ? simAttrMod(p.str || 10) : Math.floor(((p.str || 10) - 10) / 2));
+        var pDexEg = (typeof simAttrMod === 'function' ? simAttrMod(p.dex || 10) : Math.floor(((p.dex || 10) - 10) / 2));
+        var pAthEg = pStrEg + ((p.proficiencies || []).indexOf('athletics') !== -1 ? pProfEg : 0);
+        var pAcrEg = pDexEg + ((p.proficiencies || []).indexOf('acrobatics') !== -1 ? pProfEg : 0);
+        var pModEg = Math.max(pAthEg, pAcrEg);
+        var d20Eg = rollN(20);
+        var totEg = d20Eg + pModEg;
+        var gModEg = grappler ? ((typeof simAttrMod === 'function' ? simAttrMod(grappler.str || 12) : Math.floor(((grappler.str || 12) - 10) / 2)) + ((grappler.proficiencies || []).indexOf('athletics') !== -1 ? (grappler.prof || 2) : 0)) : 2;
+        var d20OppEg = rollN(20);
+        var totOppEg = d20OppEg + gModEg;
+        var pUidEg = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, s.p_idx) : 'player';
+        var pElEg = document.querySelector('[data-unit-id="' + pUidEg + '"]');
+        if (totEg >= totOppEg) {
+            p.grappled = false;
+            p.se = (p.se || []).filter(function (st) { return !(st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado')); });
+            if (pElEg) { pElEg.classList.remove('token-grappled', 'token--grappled'); }
+            if (pElEg && typeof spawnSkillImpactLabel === 'function') {
+                spawnSkillImpactLabel(pElEg, '🔓 ESCAPOU [' + totEg + ' vs ' + totOppEg + ']!', 'condition');
+            }
+            s.log.push('🔓 ' + p.n + ' se solta do agarrão [' + totEg + ' vs ' + totOppEg + ']!');
+        } else {
+            if (pElEg && typeof spawnSkillImpactLabel === 'function') {
+                spawnSkillImpactLabel(pElEg, '✊ PRESO [' + totEg + ' vs ' + totOppEg + ']', 'miss');
+            }
+            s.log.push('✊ ' + p.n + ' tenta se soltar do agarrão, mas permanece imobilizado [' + totEg + ' vs ' + totOppEg + '].');
+        }
+        render(s);
+        return;
+    }
+
+    if (kind === 'dodge') {
+        if (opts.as_bonus) {
+            p.bonusActionSpent = true;
+            if (opts.spendKi && p.res && (p.res.value | 0) > 0) p.res.value = Math.max(0, (p.res.value | 0) - 1);
+        } else {
+            p.actionSpent = true;
+        }
         pushBuffSim(p, {
             id: 'acao_esquivar',
             vfx: 'dodge',
             decOn: 'after_npc',
             turns: 1,
             kind: 'buff',
-            condName: 'Esquivar (ação)',
+            condName: 'Esquivar' + (opts.as_bonus ? ' (ação bônus)' : ' (ação)'),
             condRule: 'Até o início do seu próximo turno: ataques contra você sofrem desvantagem se você avistar o atacante; testes de Destreza com vantagem.'
         }, '', 'Esquivar');
-        s.log.push(p.n + ' usa Esquivar (desvantagem em ataques se ver o atacante; vantagem em testes de Destreza até o próximo turno).');
+        s.log.push(p.n + ' usa Esquivar' + (opts.as_bonus ? ' (ação bônus — Defesa Paciente)' : '') + ' (desvantagem em ataques se ver o atacante; vantagem em testes de Destreza até o próximo turno).');
         render(s);
-        await playBuffVfxOnCell('player', 'dodge', { durationMs: 2400 });
+        if (window.CombatVFX && typeof window.CombatVFX.dodgeEvade === 'function') {
+            var pElDdg = document.querySelector('[data-unit-id="player"]');
+            if (pElDdg) window.CombatVFX.dodgeEvade(pElDdg);
+        }
+        await playBuffVfxOnCell('player', 'dodge', { durationMs: 1400 });
     } else if (kind === 'dash') {
-        var isRogueDashLocal = (p.cls || '').toLowerCase() === 'ladino' || (p.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); });
-        var useBonusDashLocal = !!(opts.as_bonus || (isRogueDashLocal && !p.bonusActionSpent));
+        var baDashM = _canUseMobilityBonusAction(p, 'dash');
+        var useBonusDashLocal = !!(opts.as_bonus || baDashM.autoBonus);
         if (useBonusDashLocal) {
             p.bonusActionSpent = true;
+            if ((opts.spendKi || baDashM.spendKi) && p.res && (p.res.value | 0) > 0) p.res.value = Math.max(0, (p.res.value | 0) - 1);
         } else {
             p.actionSpent = true;
         }
         var dashSpeed = p.speed || 6;
         p.movement_left = (p.movement_left || 0) + dashSpeed;
-        var dashBaStr = useBonusDashLocal ? ' (ação bônus — )' : '';
+        var dashBaStr = useBonusDashLocal ? (' (ação bônus — ' + (baDashM.label || 'Ação Bônus') + ')') : '';
         s.log.push(p.n + ' usa Disparada' + dashBaStr + ' (deslocamento adicional +' + formatHexDistanceMeters(dashSpeed) + ').');
         render(s);
     } else if (kind === 'disengage') {
-        var isRogueDisLocal = (p.cls || '').toLowerCase() === 'ladino' || (p.skills || []).some(function(sk){ return sk && (sk.n === 'Ação Ardilosa' || sk.id === 'cunning_action'); });
-        var useBonusDisLocal = !!(opts.as_bonus || (isRogueDisLocal && !p.bonusActionSpent));
+        var baDisM = _canUseMobilityBonusAction(p, 'disengage');
+        var useBonusDisLocal = !!(opts.as_bonus || baDisM.autoBonus);
         if (useBonusDisLocal) {
             p.bonusActionSpent = true;
+            if ((opts.spendKi || baDisM.spendKi) && p.res && (p.res.value | 0) > 0) p.res.value = Math.max(0, (p.res.value | 0) - 1);
         } else {
             p.actionSpent = true;
         }
@@ -42829,7 +43084,7 @@ async function passPlayerMetaAction(kind, opts) {
             condName: 'Desengajar' + (useBonusDisLocal ? ' (ação bônus)' : ' (ação)'),
             condRule: 'Seu deslocamento tático não provoca ataques de oportunidade até o encerramento do turno.'
         }, '', 'Desengajar');
-        var disBaStr = useBonusDisLocal ? ' (ação bônus — )' : '';
+        var disBaStr = useBonusDisLocal ? (' (ação bônus — ' + (baDisM.label || 'Ação Bônus') + ')') : '';
         s.log.push(p.n + ' usa Desengajar' + disBaStr + ' (não provoca Ataques de Oportunidade até o final do turno).');
         render(s);
     } else if (kind === 'shove') {
@@ -42888,8 +43143,17 @@ async function passPlayerMetaAction(kind, opts) {
                         ? simComputeShoveDestination(p.pos.col, p.pos.row, sTgt.pos.col, sTgt.pos.row, s)
                         : null;
                     if (shDest && !shDest.isBlocked) {
+                        var shPrevCol = sTgt.pos.col, shPrevRow = sTgt.pos.row;
+                        var elevShBefore = (typeof simGetHexElevation === 'function') ? simGetHexElevation(s, shPrevCol, shPrevRow) : 0;
+                        var elevShAfter = (typeof simGetHexElevation === 'function') ? simGetHexElevation(s, shDest.destCol, shDest.destRow) : 0;
+                        if (sTgtEl && typeof animateUnitHexMovement === 'function') {
+                            try { await animateUnitHexMovement(sTgtEl, [{ col: shPrevCol, row: shPrevRow }, { col: shDest.destCol, row: shDest.destRow }], 210); } catch (_) {}
+                        }
                         sTgt.pos = { col: shDest.destCol, row: shDest.destRow };
                         if (typeof ensureProceduralBattlefield === 'function') ensureProceduralBattlefield(s);
+                        if (typeof simApplyPushFallImpact === 'function') {
+                            simApplyPushFallImpact(s, sTgt, elevShBefore, elevShAfter);
+                        }
                         if (typeof simTriggerStepHazard === 'function') {
                             simTriggerStepHazard(s, sTgt, shDest.destCol, shDest.destRow, 'empurrão');
                         }
@@ -42904,10 +43168,20 @@ async function passPlayerMetaAction(kind, opts) {
                         }
                         s.log.push(p.n + ' empurra ' + sTgt.n + ' 1,5m para trás' + extraNote + resPart + '!');
                     } else if (shDest && shDest.isBlocked) {
-                        if (sTgtEl && typeof spawnSkillImpactLabel === 'function') {
-                            spawnSkillImpactLabel(sTgtEl, '💥 RECUO BLOQUEADO!', 'miss');
+                        if (shDest.obstacle && shDest.obstacle.interactive && typeof simDamageBattlefieldObstacle === 'function') {
+                            var colDmg = rollN(4);
+                            simApplyDirectHazardDamage(s, sTgt, colDmg, 'concussão');
+                            simDamageBattlefieldObstacle(s, shDest.destCol, shDest.destRow, colDmg, 'concussão', p);
+                            if (sTgtEl && typeof spawnSkillImpactLabel === 'function') {
+                                spawnSkillImpactLabel(sTgtEl, '💥 COLISÃO -' + colDmg + ' PV!', 'attack');
+                            }
+                            s.log.push(p.n + ' arremessa ' + sTgt.n + ' contra ' + (shDest.collisionReason || 'objeto tático') + ' causando ' + colDmg + ' de concussão' + resPart + '!');
+                        } else {
+                            if (sTgtEl && typeof spawnSkillImpactLabel === 'function') {
+                                spawnSkillImpactLabel(sTgtEl, '💥 RECUO BLOQUEADO!', 'miss');
+                            }
+                            s.log.push(p.n + ' empurra ' + sTgt.n + ', mas o recuo é bloqueado por ' + (shDest.collisionReason || 'obstáculo') + resPart + '!');
                         }
-                        s.log.push(p.n + ' empurra ' + sTgt.n + ', mas o recuo é bloqueado por ' + (shDest.collisionReason || 'obstáculo') + resPart + '!');
                     } else {
                         s.log.push(p.n + ' empurra ' + sTgt.n + ' 1,5m para trás' + resPart + '!');
                     }
@@ -42987,25 +43261,56 @@ async function passPlayerMetaAction(kind, opts) {
         var hTgt = (opts.target != null && s.order[opts.target]) ? s.order[opts.target] : null;
         if (hTgt) {
             if (!hTgt.se) hTgt.se = [];
-            hTgt.se.push({ id: 'help_distracted', n: 'Distraído', targetedAdvantageByAlly: true, singleAttack: true, turns: 2 });
-            s.log.push(p.n + ' ajuda seu aliado criando uma distração contra ' + hTgt.n + ' (próximo ataque de aliado com Vantagem)!');
+            if (hTgt.t === 'p' || hTgt.t === 'a') {
+                hTgt.helped_by = p.n || 'Aventureiro';
+                hTgt.se = hTgt.se.filter(function (st) { return !(st && st.id === 'helped_by'); });
+                hTgt.se.push({ id: 'helped_by', n: 'Ajudado', kind: 'buff', singleAttack: true, turns: 2, turnsLeft: 2 });
+                s.log.push('🤝 ' + p.n + ' auxilia ' + hTgt.n + ' na próxima ação ou ataque (Vantagem garantida)!');
+            } else {
+                hTgt.se = hTgt.se.filter(function (st) { return !(st && st.id === 'help_distracted'); });
+                hTgt.se.push({ id: 'help_distracted', n: 'Distraído', targetedAdvantageByAlly: true, singleAttack: true, turns: 2, turnsLeft: 2 });
+                s.log.push(p.n + ' ajuda seu aliado criando uma distração contra ' + hTgt.n + ' (próximo ataque de aliado com Vantagem)!');
+            }
         }
         render(s);
     } else if (kind === 'hide') {
-        var isRogueHide = (p.cls || '').toLowerCase() === 'ladino' || (p.skills || []).some(function(sk){ return sk && sk.n === 'Ação Ardilosa'; });
-        if (isRogueHide && !p.bonusActionSpent) {
+        var baHideL = _canUseMobilityBonusAction(p, 'hide');
+        if (baHideL.canBonusNow) {
             p.bonusActionSpent = true;
         } else {
             p.actionSpent = true;
         }
-        pushBuffSim(p, {
-            id: 'hidden',
-            turns: 2,
-            kind: 'buff',
-            condName: 'Oculto (Furtividade)',
-            condRule: 'Seus ataques recebem Vantagem; atacantes sofrem Desvantagem contra você. O efeito encerra ao atacar.'
-        }, '', 'Oculto');
-        s.log.push(p.n + ' se esconde com sucesso nas sombras (Oculto)!');
+        var pProfH = (p.prof != null ? p.prof : (typeof simProfBonus === 'function' ? simProfBonus(p.lvl || 1) : 2));
+        var pDexH = (typeof simAttrMod === 'function' ? simAttrMod(p.dex || 10) : Math.floor(((p.dex || 10) - 10) / 2));
+        var hasStealth = ((p.proficiencies || []).indexOf('stealth') !== -1) || ((p.cls || '').toLowerCase() === 'ladino') || ((p.cls || '').toLowerCase() === 'patrulheiro');
+        var stealthBonus = pDexH + (hasStealth ? pProfH : 0);
+        var d20St = rollN(20);
+        var stealthTotal = d20St + stealthBonus;
+        var maxPP = 10;
+        (s.order || []).forEach(function (eo) {
+            if (eo && eo.t === 'e' && eo.alive && !eo.isDead) {
+                var eWisM = (typeof simAttrMod === 'function' ? simAttrMod(eo.wis || 10) : Math.floor(((eo.wis || 10) - 10) / 2));
+                var ePP = 10 + eWisM + ((eo.proficiencies || []).indexOf('perception') !== -1 ? (eo.prof || 2) : 0);
+                if (ePP > maxPP) maxPP = ePP;
+            }
+        });
+        if (stealthTotal >= maxPP) {
+            p.hidden = true;
+            pushBuffSim(p, {
+                id: 'hidden',
+                turns: 2,
+                kind: 'buff',
+                condName: 'Oculto (Furtividade)',
+                condRule: 'Seus ataques recebem Vantagem; atacantes sofrem Desvantagem contra você. O efeito encerra ao atacar.'
+            }, '', 'Oculto');
+            s.log.push('🕶️ ' + p.n + ' oculta-se nas sombras (Furtividade ' + d20St + '+' + stealthBonus + '=' + stealthTotal + ' vs Percepção Passiva ' + maxPP + ')!');
+            if (window.CombatVFX && typeof window.CombatVFX.buffStealth === 'function') {
+                var pElSt = document.querySelector('[data-unit-id="player"]');
+                if (pElSt) window.CombatVFX.buffStealth(pElSt);
+            }
+        } else {
+            s.log.push('👁️ ' + p.n + ' tenta se esconder, mas é avistado (Furtividade ' + d20St + '+' + stealthBonus + '=' + stealthTotal + ' vs Percepção Passiva ' + maxPP + ').');
+        }
         render(s);
     } else if (kind === 'ready') {
         p.actionSpent = true;
@@ -46675,13 +46980,14 @@ function showHelpChoiceModal(targetIdx) {
         card.className = 'sim-skip-confirm-card';
         card.style.maxWidth = '380px';
 
+        var isAllyHelpTarget = (u.t === 'a' || u.t === 'p');
         var titleEl = document.createElement('div');
         titleEl.className = 'sim-skip-confirm-title';
         titleEl.textContent = 'Ajudar Aliado';
 
         var subEl = document.createElement('div');
         subEl.style.cssText = 'font-size:11px;color:var(--v-gold,#c4953a);text-align:center;margin-bottom:8px;font-weight:600;';
-        subEl.textContent = 'Distrair Inimigo em Combate · Alvo: ' + (u.n || 'Inimigo');
+        subEl.textContent = (isAllyHelpTarget ? 'Apoiar Companheiro · Aliado: ' : 'Distrair Inimigo em Combate · Alvo: ') + (u.n || 'Alvo');
 
         var msgEl = document.createElement('div');
         msgEl.className = 'sim-skip-confirm-msg';
@@ -46692,10 +46998,13 @@ function showHelpChoiceModal(targetIdx) {
             '<div class="v-adv-row"><span class="v-adv-k">Efeito Mecânico</span><span class="v-adv-v">Vantagem (2d20, escolhe o maior) no 1º ataque aliado</span></div>' +
             '<div class="v-adv-row"><span class="v-adv-k">Duração</span><span class="v-adv-v">Até o próximo ataque aliado ou início do seu próximo turno</span></div>' +
             '<div class="v-adv-row"><span class="v-adv-k">Economia de Ação</span><span class="v-adv-v">Consome 1 Ação Principal (requer adjacência 1,5m)</span></div>';
-        msgEl.innerHTML =
-            '<div style="margin-bottom:6px;">Você finta e pressiona <strong>' + escHtml(u.n || 'o inimigo') + '</strong> para abrir uma brecha certeira na guarda dele.</div>' +
-            '<div style="margin-bottom:6px;">• O próximo ataque de um companheiro contra este alvo terá <strong>VANTAGEM</strong>.</div>' +
-            buildAdvancedViewDrawerHtml('Visualização Avançada (Regras & Dados)', helpAdvHtml);
+        msgEl.innerHTML = isAllyHelpTarget
+            ? ('<div style="margin-bottom:6px;">Você orienta e coordena o próximo movimento de <strong>' + escHtml(u.n || 'seu aliado') + '</strong> no campo de batalha.</div>' +
+               '<div style="margin-bottom:6px;">• O próximo ataque de <strong>' + escHtml(u.n || 'seu aliado') + '</strong> terá <strong>VANTAGEM</strong>.</div>' +
+               buildAdvancedViewDrawerHtml('Visualização Avançada (Regras & Dados)', helpAdvHtml))
+            : ('<div style="margin-bottom:6px;">Você finta e pressiona <strong>' + escHtml(u.n || 'o inimigo') + '</strong> para abrir uma brecha certeira na guarda dele.</div>' +
+               '<div style="margin-bottom:6px;">• O próximo ataque de um companheiro contra este alvo terá <strong>VANTAGEM</strong>.</div>' +
+               buildAdvancedViewDrawerHtml('Visualização Avançada (Regras & Dados)', helpAdvHtml));
 
         var row = document.createElement('div');
         row.className = 'sim-skip-confirm-actions';
@@ -46959,30 +47268,26 @@ function flashTargetCellSim(el, damageType, isCrit) {
     if (!el || !document.body.contains(el)) return;
     var flashCls = _dmgFlashClassSim(damageType || 'slashing');
     _stripCellFlashClassesSim(el);
-    void el.offsetWidth;
-    /* X-6.5.51AE (2026-05-07): força animation-duration inline com !important
-       pra vencer reduced-motion global (ver _spawnFloatingDmgNumber pra contexto).
-       Usa 0.4s (dmgFlash) inicialmente, depois shakeCls com 0.45s/0.55s. */
-    el.style.setProperty('animation-duration', '0.4s', 'important');
-    el.style.setProperty('animation-iteration-count', '1', 'important');
-    el.classList.add(flashCls);
-    var rmFlash = (typeof ValdoriaMotion !== 'undefined' && ValdoriaMotion.duration)
-        ? ValdoriaMotion.duration(400, 0) : 400;
-    setTimeout(function () {
-        el.classList.remove(flashCls);
-    }, rmFlash);
-    var shakeCls = isCrit ? 'enemy-hit-heavy' : 'dmg-shake';
-    el.classList.add(shakeCls);
-    var rmShake = (typeof ValdoriaMotion !== 'undefined' && ValdoriaMotion.duration)
-        ? ValdoriaMotion.duration(isCrit ? 600 : 500, 0) : (isCrit ? 600 : 500);
-    setTimeout(function () {
-        el.classList.remove(shakeCls);
-        /* Limpa override só se nenhuma outra anim ainda estiver rolando */
-        if (!el.classList.contains(flashCls) && !el.classList.contains('cell-skill-impact-flash--active')) {
-            el.style.removeProperty('animation-duration');
-            el.style.removeProperty('animation-iteration-count');
-        }
-    }, rmShake);
+    requestAnimationFrame(function () {
+        if (!el || !document.body.contains(el)) return;
+        el.style.setProperty('animation-duration', '0.4s', 'important');
+        el.style.setProperty('animation-iteration-count', '1', 'important');
+        el.classList.add(flashCls);
+        var rmFlash = (typeof ValdoriaMotion !== 'undefined' && ValdoriaMotion.duration)
+            ? ValdoriaMotion.duration(400, 0) : 400;
+        setTimeout(function () { el.classList.remove(flashCls); }, rmFlash);
+        var shakeCls = isCrit ? 'enemy-hit-heavy' : 'dmg-shake';
+        el.classList.add(shakeCls);
+        var rmShake = (typeof ValdoriaMotion !== 'undefined' && ValdoriaMotion.duration)
+            ? ValdoriaMotion.duration(isCrit ? 600 : 500, 0) : (isCrit ? 600 : 500);
+        setTimeout(function () {
+            el.classList.remove(shakeCls);
+            if (!el.classList.contains(flashCls) && !el.classList.contains('cell-skill-impact-flash--active')) {
+                el.style.removeProperty('animation-duration');
+                el.style.removeProperty('animation-iteration-count');
+            }
+        }, rmShake);
+    });
     _showImpactFlashSim(el, !!isCrit);
     if (isCrit) { _shakeAppSim('heavy'); }
 }
@@ -47089,7 +47394,7 @@ function playHitVFX(uid, crit, dmgType, opts) {
                     ? (simMagicMissileDarts(skill, _mmActor) || 3) : 3;
                 window._combatVfx.magicMissiles(fromEl, el, _mmN);
             } else if (skName === 'Bola de Fogo') {
-                window._combatVfx.fireballAoE(el);
+                window._combatVfx.fireballAoE(el, { aoeRadius: (skill && skill.aoeRadius) || 2 });
             } else if ((skName === 'Mãos Flamejantes' || skName === 'Chamas das Mãos') && fromEl && typeof window._combatVfx.burningHands === 'function') {
                 window._combatVfx.burningHands(fromEl, el);
             } else if ((skName === 'Onda de Trovão' || skName === 'Destruição Trovejante') && typeof window._combatVfx.thunderwave === 'function') {
@@ -47669,8 +47974,9 @@ async function launchMissilesFromOrbitToTargets(ov, darts, s) {
                     var flightStart = performance.now();
                     var lastEmber = 0;
                     var lastSmoke = 0;
-                    var emberInterval = 22;
-                    var smokeInterval = 70;
+                    var isLowPwrFb = !!(document.body.classList.contains('perf-lite') || (window.innerWidth || 800) <= 520);
+                    var emberInterval = isLowPwrFb ? 120 : 55;
+                    var smokeInterval = isLowPwrFb ? 220 : 120;
                     // Buffer circular de posições + N elementos ghost
                     var TAIL_COUNT = 5;
                     var LAG_FRAMES = 2;
@@ -47718,11 +48024,9 @@ async function launchMissilesFromOrbitToTargets(ov, darts, s) {
                                 tailEls[tsi].style.transform = 'translate3d(' + pp.x.toFixed(1) + 'px, ' + pp.y.toFixed(1) + 'px, 0)';
                             }
                         }
-                        if (now - lastSmoke >= smokeInterval) {
+                        if (!isLowPwrFb && now - lastSmoke >= smokeInterval) {
                             lastSmoke = now;
-                            // Spawn intermitente: 55% das vezes pula — fumaça aparece
-                            // em PONTOS da borda da cauda, não uniforme
-                            if (Math.random() > 0.55) {
+                            if (Math.random() > 0.65) {
                                 var puffF = document.createElement('div');
                                 puffF.className = 'fb-smoke-puff';
                                 var swF = 7 + Math.random() * 7;
@@ -47744,9 +48048,9 @@ async function launchMissilesFromOrbitToTargets(ov, darts, s) {
                                 }, 1400); })(puffF);
                             }
                         }
-                        if (now - lastEmber >= emberInterval) {
+                        if (!isLowPwrFb && now - lastEmber >= emberInterval) {
                             lastEmber = now;
-                            var nEmb = 2 + ((Math.random() * 2) | 0);
+                            var nEmb = 1;
                             for (var em = 0; em < nEmb; em++) {
                                 var ember = document.createElement('div');
                                 ember.className = 'fb-fly-ember';
@@ -47793,10 +48097,12 @@ async function launchMissilesFromOrbitToTargets(ov, darts, s) {
                     }
                     requestAnimationFrame(flightStep);
                 } else {
-                    fly.style.transition = 'left ' + FLIGHT_MS + 'ms cubic-bezier(.48,.02,.70,1.08), top ' + FLIGHT_MS + 'ms cubic-bezier(.48,.02,.70,1.08)';
-                    void fly.offsetWidth;
-                    fly.style.left = tx + 'px';
-                    fly.style.top = ty + 'px';
+                    fly.style.left = sx + 'px';
+                    fly.style.top = sy + 'px';
+                    fly.style.transition = 'transform ' + FLIGHT_MS + 'ms cubic-bezier(.48,.02,.70,1.08)';
+                    requestAnimationFrame(function () {
+                        fly.style.transform = 'translate3d(' + (tx - sx) + 'px, ' + (ty - sy) + 'px, 0) translate(-50%, -50%) rotate(' + ang + 'deg)';
+                    });
                     setTimeout(function () {
                         if (fly.parentNode) fly.parentNode.removeChild(fly);
                         applyMagicMissileDartImpact(dart, s, targetEl);
@@ -47924,69 +48230,28 @@ function applyMagicMissileDartImpact(dart, s, _staleTargetEl) {
                 el.classList.remove('fb-impact-shake');
                 el.classList.remove('fb-boom-pulse');
             }, 620);
-            // Debris: 14-18 fragmentos saindo em 360° do ponto de impacto
+            // Um único anel conciso quando Canvas VFX ativo, evitando sobrecarga de DOM nodes
             var hostD = document.getElementById('app') || document.body;
             var hostRectD = hostD.getBoundingClientRect();
             var cellRectD = el.getBoundingClientRect();
             var cxD = cellRectD.left - hostRectD.left + cellRectD.width / 2;
             var cyD = cellRectD.top - hostRectD.top + cellRectD.height / 2;
-            // EXPLOSÃO ÉPICA: 3 camadas sobrepostas (core flash + anéis + raios)
-            // Core: clarão branco-quente central (500ms)
-            var boomCore = document.createElement('div');
-            boomCore.className = 'fb-boom-core';
-            boomCore.style.left = cxD + 'px';
-            boomCore.style.top = cyD + 'px';
-            hostD.appendChild(boomCore);
-            setTimeout(function () {
-                if (boomCore.parentNode) boomCore.parentNode.removeChild(boomCore);
-            }, 600);
-            // Anel 1: expansão dourada rápida (720ms)
-            var boomRing1 = document.createElement('div');
-            boomRing1.className = 'fb-boom-ring';
-            boomRing1.style.left = cxD + 'px';
-            boomRing1.style.top = cyD + 'px';
-            hostD.appendChild(boomRing1);
-            setTimeout(function () {
-                if (boomRing1.parentNode) boomRing1.parentNode.removeChild(boomRing1);
-            }, 820);
-            // Anel 2: expansão laranja secundária (820ms, delay 110ms)
-            var boomRing2 = document.createElement('div');
-            boomRing2.className = 'fb-boom-ring fb-boom-ring-2';
-            boomRing2.style.left = cxD + 'px';
-            boomRing2.style.top = cyD + 'px';
-            hostD.appendChild(boomRing2);
-            setTimeout(function () {
-                if (boomRing2.parentNode) boomRing2.parentNode.removeChild(boomRing2);
-            }, 1050);
-            // Fire splats: 8-10 blobs de fogo que se espatifam em direções
-            // aleatórias com distância/rotação/tamanho variados. Simula bola
-            // de fogo batendo na superfície e se deformando em gotas.
-            var splatN = 3;
-            for (var spI = 0; spI < splatN; spI++) {
-                var splat = document.createElement('div');
-                splat.className = 'fb-fire-splat';
-                splat.style.left = cxD + 'px';
-                splat.style.top = cyD + 'px';
-                var spAng = (spI / splatN) * Math.PI * 2 + Math.random() * 0.5;
-                var spDist = 24 + Math.random() * 24;
-                splat.style.setProperty('--tx', (Math.cos(spAng) * spDist) + 'px');
-                splat.style.setProperty('--ty', (Math.sin(spAng) * spDist - 4) + 'px');
-                splat.style.setProperty('--sz', '0.85');
-                splat.style.setProperty('--rot', (spAng * 180 / Math.PI).toFixed(0) + 'deg');
-                splat.style.animationDuration = '560ms';
-                hostD.appendChild(splat);
-                (function (s) {
-                    setTimeout(function () {
-                        if (s.parentNode) s.parentNode.removeChild(s);
-                    }, 620);
-                })(splat);
+            if (!window._combatVfx) {
+                var boomRing1 = document.createElement('div');
+                boomRing1.className = 'fb-boom-ring';
+                boomRing1.style.left = cxD + 'px';
+                boomRing1.style.top = cyD + 'px';
+                hostD.appendChild(boomRing1);
+                setTimeout(function () {
+                    if (boomRing1.parentNode) boomRing1.parentNode.removeChild(boomRing1);
+                }, 720);
             }
         }
         ensureCombatVfxRuntime();
         try {
             if (window._combatVfx) {
                 if (isFireball) {
-                    if (typeof window._combatVfx.fireballAoE === 'function') window._combatVfx.fireballAoE(el);
+                    if (typeof window._combatVfx.fireballAoE === 'function') window._combatVfx.fireballAoE(el, { aoeRadius: 2 });
                     else if (typeof window._combatVfx.fireballExplosion === 'function') window._combatVfx.fireballExplosion(el);
                     else window._combatVfx.impact(el, 'fire', {});
                 } else {
@@ -50428,6 +50693,9 @@ function showDice(value, cb, actor, context, opts) {
         try { dB && dB.dispose(); } catch (e) {}
         ov.remove();
         if (_activeDiceClose === close) _activeDiceClose = null;
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D._wake === 'function') {
+            try { window.Combat2Scene3D._wake(); } catch (_) {}
+        }
         cb && cb();
     }
     /* Expose para skip externo (ex: pular rolagens de iniciativa) */
@@ -50939,6 +51207,9 @@ function showDamageDice(rolls, die, crit, actor, target, oldHp, newHp, dmgMod, o
             try { d && d.dispose(); } catch (e) {}
             ov.remove();
             if (_activeDiceClose === close) _activeDiceClose = null;
+            if (window.Combat2Scene3D && typeof window.Combat2Scene3D._wake === 'function') {
+                try { window.Combat2Scene3D._wake(); } catch (_) {}
+            }
             /* [SFX 2026-04-21 → Frente 9 #83] fallback idempotente — o som normalmente
                já tocou no impacto (resumo do dano); aqui só cobre o caso de close()
                sem passar pelo resumo. */
@@ -51146,6 +51417,9 @@ function showHealDice(rolls, die, mod, actor, target, oldHp, newHp, rolledTotal,
             try { d && d.dispose(); } catch (e1) {}
             ov.remove();
             if (_activeDiceClose === close) _activeDiceClose = null;
+            if (window.Combat2Scene3D && typeof window.Combat2Scene3D._wake === 'function') {
+                try { window.Combat2Scene3D._wake(); } catch (_) {}
+            }
             resolve(gained);
         }
         _activeDiceClose = close;
@@ -52907,9 +53181,23 @@ async function playHealTurn(aIdx, tIdx, skill, opts) {
     // Canvas VFX de cura: healSelf se o alvo é o próprio actor, senão heal.
     try {
         var tUid = unitUidForOrderIndex(s, tIdx);
+        var healTargetEl = tUid ? document.querySelector('[data-unit-id="' + tUid + '"]') : null;
+        if (healTargetEl && gained > 0) {
+            try {
+                var _hlRect = healTargetEl.getBoundingClientRect();
+                var _hlLbl = document.createElement('div');
+                _hlLbl.className = 'cell-float-label heal';
+                _hlLbl.textContent = '+' + gained + ' PV';
+                _hlLbl.style.left = Math.max(32, Math.min((window.innerWidth || 360) - 32, _hlRect.left + _hlRect.width / 2)) + 'px';
+                _hlLbl.style.top = (_hlRect.top - 8) + 'px';
+                _hlLbl.style.setProperty('animation-duration', '1.4s', 'important');
+                _hlLbl.style.setProperty('animation-iteration-count', '1', 'important');
+                document.body.appendChild(_hlLbl);
+                setTimeout(function () { if (_hlLbl.parentNode) _hlLbl.parentNode.removeChild(_hlLbl); }, 1450);
+            } catch (_eHlFloat) {}
+        }
         if (tUid && window._combatVfx) {
             ensureCombatVfxRuntime();
-            var healTargetEl = document.querySelector('[data-unit-id="' + tUid + '"]');
             if (healTargetEl) {
                 if (aIdx === tIdx) window._combatVfx.healSelf(healTargetEl);
                 else window._combatVfx.heal(healTargetEl);
@@ -52917,6 +53205,9 @@ async function playHealTurn(aIdx, tIdx, skill, opts) {
                     setTimeout(function () { try { window._combatVfx.healBurst(healTargetEl); } catch (eHB) {} }, 200);
                 }
             }
+        }
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && tUid) {
+            window.Combat2Scene3D.playActionCue(tUid, 'heal');
         }
     } catch (eHC) { console.warn('[SIM]', 'vfx_heal_failed', eHC || ''); }
     // ≥1s desde o final do VFX de cura (~800-900ms).
@@ -53116,6 +53407,9 @@ async function playTurn(aIdx, tIdx, opts) {
                 try {
                     var _sanTgtUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : (target.id || null);
                     var _sanTgtEl = _sanTgtUid ? document.querySelector('[data-unit-id="' + _sanTgtUid + '"]') : null;
+                    if (_sanTgtEl && window._combatVfx && typeof window._combatVfx.sanctuaryBlock === 'function') {
+                        window._combatVfx.sanctuaryBlock(_sanTgtEl);
+                    }
                     if (_sanTgtEl && typeof spawnSkillImpactLabel === 'function') {
                         spawnSkillImpactLabel(_sanTgtEl, '✨ SANTUÁRIO BLOQUEOU!', 'save-pass');
                     }
@@ -54066,7 +54360,9 @@ async function playTurn(aIdx, tIdx, opts) {
                         try {
                             var _elD = document.querySelector('[data-unit-id="' + _dUidT + '"]') || document.querySelector('[data-uid="' + _dUidT + '"]');
                             if (_elD) {
-                                if (window._combatVfx && window._combatVfx.buffArcaneShield) {
+                                if (window._combatVfx && window._combatVfx.dodgeEvade) {
+                                    window._combatVfx.dodgeEvade(_elD);
+                                } else if (window._combatVfx && window._combatVfx.buffArcaneShield) {
                                     window._combatVfx.buffArcaneShield(_elD);
                                 }
                                 if (typeof spawnSkillImpactLabel === 'function') {
@@ -55479,6 +55775,17 @@ async function runNpcSegmentUntilPlayerTurn() {
             c.reactionSpent = false;
             c.reaction_spent = false;
             simLogPushTurnHeader(s, c);
+            if (typeof simTriggerStartTurnSurfaceHazards === 'function') {
+                simTriggerStartTurnSurfaceHazards(s, c);
+                if (!c.alive || (c.hp | 0) <= 0 || checkEnd(s)) {
+                    render(s);
+                    var nxtDead = (s.active_idx + 1) % s.order.length;
+                    if (nxtDead === 0) simAdvanceToRound(s);
+                    s.active_idx = nxtDead;
+                    if (checkEnd(s)) return true;
+                    continue;
+                }
+            }
             render(s);
 
             /* Apresentação Cinematográfica do Turno da IA (Ordem do Usuário 2026-10):
@@ -55898,6 +56205,9 @@ async function runNpcSegmentUntilPlayerTurn() {
     }
     if (s.order && s.order[s.p_idx]) {
         s.order[s.p_idx].movement_left = _simEffectiveSpeed(s.order[s.p_idx]);
+        if (typeof simTriggerStartTurnSurfaceHazards === 'function') {
+            simTriggerStartTurnSurfaceHazards(s, s.order[s.p_idx]);
+        }
     }
     tickBuffsAfterNpcPhase(s);
     render(s);
@@ -57080,50 +57390,55 @@ async function animLaunchMagicMissiles(fromEl, targetEl, darts, tU) {
     var tx = tRect.left + tRect.width / 2;
     var ty = tRect.top + tRect.height / 2;
 
-    var STAGGER_MS = 200;
-    var FLIGHT_MS = 750;
+    var STAGGER_MS = 125;
+    var FLIGHT_MS = 430;
+    var useCanvasOnly = !!(window._combatVfx && typeof window._combatVfx.magicMissiles === 'function');
 
-    // Dispara projéteis de força e partículas no Canvas simultaneamente
-    if (window._combatVfx) {
+    if (useCanvasOnly) {
         try { window._combatVfx.magicMissiles(fromEl, targetEl, darts.length); } catch (_) {}
     }
 
     var promises = darts.map(function (dart, i) {
         return new Promise(function (resolve) {
             setTimeout(function () {
-                var fly = document.createElement('div');
-                fly.className = 'mm-flying-missile';
-                var head = document.createElement('div');
-                head.className = 'mm-orbit-head';
-                var trail = document.createElement('div');
-                trail.className = 'mm-orbit-trail';
-                fly.appendChild(trail);
-                fly.appendChild(head);
+                var fly = null;
+                if (!useCanvasOnly) {
+                    fly = document.createElement('div');
+                    fly.className = 'mm-flying-missile';
+                    var head = document.createElement('div');
+                    head.className = 'mm-orbit-head';
+                    var trail = document.createElement('div');
+                    trail.className = 'mm-orbit-trail';
+                    fly.appendChild(trail);
+                    fly.appendChild(head);
 
-                fly.style.position = 'fixed';
-                fly.style.left = sx + 'px';
-                fly.style.top = sy + 'px';
-                fly.style.zIndex = '99999';
-                fly.style.pointerEvents = 'none';
-                var ang = Math.atan2(ty - sy, tx - sx) * 180 / Math.PI;
-                fly.style.transform = 'translate(-50%, -50%) rotate(' + ang + 'deg)';
-                document.body.appendChild(fly);
+                    fly.style.position = 'fixed';
+                    fly.style.left = sx + 'px';
+                    fly.style.top = sy + 'px';
+                    fly.style.zIndex = '99999';
+                    fly.style.pointerEvents = 'none';
+                    var ang = Math.atan2(ty - sy, tx - sx) * 180 / Math.PI;
+                    fly.style.transform = 'translate(-50%, -50%) rotate(' + ang + 'deg)';
+                    document.body.appendChild(fly);
 
-                var arcOffset = (i - (darts.length - 1) / 2) * 20;
-                fly.style.transition = 'left ' + FLIGHT_MS + 'ms cubic-bezier(.34,1.18,.64,1), top ' + FLIGHT_MS + 'ms cubic-bezier(.34,1.18,.64,1)';
-                void fly.offsetWidth;
-                fly.style.left = (tx + arcOffset * 0.4) + 'px';
-                fly.style.top = (ty + arcOffset * 0.2) + 'px';
+                    var arcOffset = (i - (darts.length - 1) / 2) * 16;
+                    fly.style.transition = 'transform ' + FLIGHT_MS + 'ms cubic-bezier(.34,1.18,.64,1)';
+                    requestAnimationFrame(function () {
+                        if (!fly) return;
+                        fly.style.transform = 'translate3d(' + ((tx - sx) + arcOffset * 0.4) + 'px, ' + ((ty - sy) + arcOffset * 0.2) + 'px, 0) translate(-50%, -50%) rotate(' + ang + 'deg)';
+                    });
+                }
 
                 setTimeout(function () {
-                    if (fly.parentNode) fly.parentNode.removeChild(fly);
+                    if (fly && fly.parentNode) fly.parentNode.removeChild(fly);
 
                     var hexEl = targetEl.querySelector('.token-hex') || targetEl;
                     targetEl.classList.remove('mm-impact-flash', 'dmg-shake');
                     hexEl.classList.remove('mm-impact-flash', 'dmg-shake');
-                    void hexEl.offsetWidth;
-                    targetEl.classList.add('mm-impact-flash', 'dmg-shake');
-                    hexEl.classList.add('mm-impact-flash', 'dmg-shake');
+                    requestAnimationFrame(function () {
+                        targetEl.classList.add('mm-impact-flash', 'dmg-shake');
+                        hexEl.classList.add('mm-impact-flash', 'dmg-shake');
+                    });
                     setTimeout(function () {
                         targetEl.classList.remove('mm-impact-flash', 'dmg-shake');
                         hexEl.classList.remove('mm-impact-flash', 'dmg-shake');
@@ -57132,7 +57447,7 @@ async function animLaunchMagicMissiles(fromEl, targetEl, darts, tU) {
                     if (typeof sfxDamageType === 'function') {
                         try { sfxDamageType('force'); } catch (_) {}
                     }
-                    if (window._combatVfx) {
+                    if (!useCanvasOnly && window._combatVfx) {
                         try { window._combatVfx.impact(targetEl, 'force'); } catch (_) {}
                     }
                     if (typeof _spawnFloatingDmgNumber === 'function' && tU) {
@@ -57147,7 +57462,7 @@ async function animLaunchMagicMissiles(fromEl, targetEl, darts, tU) {
     });
 
     await Promise.all(promises);
-    await new Promise(function (r) { setTimeout(r, 220); });
+    await new Promise(function (r) { setTimeout(r, 180); });
 }
 
 async function __combatAnimateOneEvent(ev) {
@@ -57277,6 +57592,9 @@ async function __combatAnimateOneEvent(ev) {
 
         var _shResPart = (ev.actorTotal != null && ev.targetTotal != null) ? ' [' + ev.actorTotal + ' vs ' + ev.targetTotal + ']' : '';
         if (ev.success) {
+            if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && shTargetUid) {
+                try { window.Combat2Scene3D.playActionCue(shTargetUid, 'shove'); } catch (_) {}
+            }
             if (ev.effect === 'push') {
                 if (ev.fromCol != null && ev.fromRow != null && ev.toCol != null && ev.toRow != null && shElT) {
                     var pushPath = hexLine(ev.fromCol, ev.fromRow, ev.toCol, ev.toRow);
@@ -57403,6 +57721,9 @@ async function __combatAnimateOneEvent(ev) {
         if (window._combatVfx && dEl && typeof window._combatVfx.dodgeEvade === 'function') {
             try { window._combatVfx.dodgeEvade(dEl); } catch (_) {}
         }
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && dActorUid) {
+            try { window.Combat2Scene3D.playActionCue(dActorUid, 'dodge'); } catch (_) {}
+        }
         render(currentState);
         await new Promise(function (r) { setTimeout(r, 260); });
         return;
@@ -57421,6 +57742,9 @@ async function __combatAnimateOneEvent(ev) {
                 spawnSkillImpactLabel(dsEl, '🏃 DISPARADA' + dashBonusM + '!', 'buff');
             }
         }
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && dsActorUid) {
+            try { window.Combat2Scene3D.playActionCue(dsActorUid, 'dash'); } catch (_) {}
+        }
         render(currentState);
         await new Promise(function (r) { setTimeout(r, 220); });
         return;
@@ -57431,6 +57755,9 @@ async function __combatAnimateOneEvent(ev) {
             ? unitUidForOrderIndex(currentState, dgActorIdx)
             : (dgActorIdx === (currentState && currentState.p_idx) ? 'player' : 'enemy_' + dgActorIdx);
         var dgEl = document.querySelector('[data-unit-id="' + dgActorUid + '"]');
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && dgActorUid) {
+            try { window.Combat2Scene3D.playActionCue(dgActorUid, 'disengage'); } catch (_) {}
+        }
         if (dgEl) {
             dgEl.classList.add('buff-flash');
             setTimeout(function () { if (dgEl) dgEl.classList.remove('buff-flash'); }, 400);
@@ -57472,12 +57799,19 @@ async function __combatAnimateOneEvent(ev) {
         var hlTargetUid = (typeof unitUidForOrderIndex === 'function')
             ? unitUidForOrderIndex(currentState, hlTargetIdx)
             : (hlTargetIdx === (currentState ? currentState.p_idx : 0) ? 'player' : 'enemy_' + hlTargetIdx);
+        var hlTargetUnit = (currentState && currentState.order) ? currentState.order[hlTargetIdx] : null;
         var hlElT = document.querySelector('[data-unit-id="' + hlTargetUid + '"]');
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && hlTargetUid) {
+            try { window.Combat2Scene3D.playActionCue(hlTargetUid, 'buff'); } catch (_) {}
+        }
         if (hlElT) {
             hlElT.classList.add('miss-target-flash');
             setTimeout(function () { if (hlElT) hlElT.classList.remove('miss-target-flash'); }, 400);
             if (typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(hlElT, '👁️ AJUDAR: ALVO DISTRAÍDO (VANTAGEM)!', 'buff');
+                var hlLabel = (hlTargetUnit && hlTargetUnit.t !== 'e')
+                    ? '🛡️ AJUDAR: ALIADO AUXILIADO (VANTAGEM)!'
+                    : '👁️ AJUDAR: ALVO DISTRAÍDO (VANTAGEM)!';
+                spawnSkillImpactLabel(hlElT, hlLabel, 'buff');
             }
         }
         render(currentState);
@@ -57497,6 +57831,12 @@ async function __combatAnimateOneEvent(ev) {
             if (ev.success) {
                 hdEl.classList.add('buff-flash');
                 setTimeout(function () { if (hdEl) hdEl.classList.remove('buff-flash'); }, 450);
+                if (window._combatVfx && typeof window._combatVfx.buffStealth === 'function') {
+                    try { window._combatVfx.buffStealth(hdEl); } catch (_) {}
+                }
+                if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && hdActorUid) {
+                    try { window.Combat2Scene3D.playActionCue(hdActorUid, 'hide'); } catch (_) {}
+                }
                 if (typeof spawnSkillImpactLabel === 'function') {
                     spawnSkillImpactLabel(hdEl, '🌫️ ESCONDER-SE: OCULTO' + hdScore + '!', 'buff');
                 }
@@ -57538,7 +57878,7 @@ async function __combatAnimateOneEvent(ev) {
                 }
             }
             if (gpElT) {
-                gpElT.classList.add('miss-target-flash');
+                gpElT.classList.add('token-grappled', 'token--grappled', 'miss-target-flash');
                 setTimeout(function () { if (gpElT) gpElT.classList.remove('miss-target-flash'); }, 400);
                 if (typeof spawnSkillImpactLabel === 'function') {
                     spawnSkillImpactLabel(gpElT, '✊ AGARRADO (DESLOCAMENTO 0)' + _gpScore + '!', 'attack');
@@ -57555,6 +57895,58 @@ async function __combatAnimateOneEvent(ev) {
         }
         render(currentState);
         await new Promise(function (r) { setTimeout(r, 280); });
+        return;
+    }
+    if (kind === 'escape_grapple') {
+        var egActorIdx = ev.actorIdx != null ? ev.actorIdx : (currentState ? currentState.p_idx : 0);
+        var egActorUid = (typeof unitUidForOrderIndex === 'function')
+            ? unitUidForOrderIndex(currentState, egActorIdx)
+            : (egActorIdx === (currentState ? currentState.p_idx : 0) ? 'player' : 'enemy_' + egActorIdx);
+        var egUnit = (currentState && currentState.order) ? currentState.order[egActorIdx] : null;
+        var egEl = document.querySelector('[data-unit-id="' + egActorUid + '"]');
+        if (ev.success && egUnit) {
+            egUnit.grappled = false;
+            egUnit.se = (egUnit.se || []).filter(function (st) { return !(st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado')); });
+        }
+        if (egEl) {
+            if (ev.success) egEl.classList.remove('token-grappled', 'token--grappled');
+            if (typeof spawnSkillImpactLabel === 'function') {
+                spawnSkillImpactLabel(egEl, ev.success ? '🔓 ESCAPOU DO AGARRÃO!' : '✊ AGARRÃO MANTIDO', ev.success ? 'buff' : 'miss');
+            }
+        }
+        render(currentState);
+        await new Promise(function (r) { setTimeout(r, 240); });
+        return;
+    }
+    if (kind === 'object_damaged' || kind === 'object_destroyed' || kind === 'object_splash_damage' || kind === 'interact_object') {
+        if (currentState && currentState.battlefield && Array.isArray(currentState.battlefield.obstacles) && ev.col != null && ev.row != null) {
+            if (kind === 'object_destroyed') {
+                currentState.battlefield.obstacles = currentState.battlefield.obstacles.filter(function (o) {
+                    return !(o && o.col === ev.col && o.row === ev.row);
+                });
+                if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playObjectBreak === 'function') {
+                    try { window.Combat2Scene3D.playObjectBreak(ev.col, ev.row, ev.onBreak || 'splinter_cover', ev.damageType || 'fire'); } catch (_) {}
+                }
+            } else if (kind === 'object_damaged' && ev.hp != null) {
+                var oHit = currentState.battlefield.obstacles.find(function (o) { return o && o.col === ev.col && o.row === ev.row; });
+                if (oHit) oHit.hp = ev.hp;
+            }
+        }
+        if (kind === 'object_splash_damage' && ev.targetIdx != null && currentState && currentState.order) {
+            var spU = currentState.order[ev.targetIdx];
+            if (spU && ev.newHp != null) { spU.hp = ev.newHp | 0; spU.alive = spU.hp > 0; }
+            var spUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(currentState, ev.targetIdx) : ('enemy_' + ev.targetIdx);
+            var spEl = document.querySelector('[data-unit-id="' + spUid + '"]');
+            if (spEl && typeof _spawnFloatingDmgNumber === 'function' && (ev.damage | 0) > 0) {
+                try { _spawnFloatingDmgNumber(spU || spEl, ev.damage | 0, { dmgType: ev.damageType || 'fire' }); } catch (_) {}
+            }
+            if (window._combatVfx && spEl && typeof window._combatVfx.impact === 'function') {
+                try { window._combatVfx.impact(spEl, ev.damageType || 'fire', {}); } catch (_) {}
+            }
+        }
+        if (typeof refreshHexSurfacesLayerLive === 'function') refreshHexSurfacesLayerLive();
+        render(currentState);
+        await new Promise(function (r) { setTimeout(r, 220); });
         return;
     }
     var _isAttackKind = (kind === 'attack' || kind === 'oa' || kind === 'skill'
@@ -58143,13 +58535,18 @@ async function __combatAnimateOneEvent(ev) {
             var _appCrit = document.getElementById('app');
             if (_appCrit) {
                 _appCrit.classList.remove('crit-vignette-flash');
-                void _appCrit.offsetWidth;
-                _appCrit.classList.add('crit-vignette-flash');
+                requestAnimationFrame(function () {
+                    if (_appCrit) _appCrit.classList.add('crit-vignette-flash');
+                });
                 setTimeout(function () { if (_appCrit) _appCrit.classList.remove('crit-vignette-flash'); }, 480);
             }
             if (typeof spawnCritDramaticBanner === 'function') {
                 spawnCritDramaticBanner(aUnit || aU, tUnit || tU, ev);
             }
+        }
+
+        if (window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive() && typeof window.Combat2Scene3D.playHit === 'function') {
+            try { window.Combat2Scene3D.playHit(tUid, !!ev.crit, dmgType, { fromUid: aUid, ranged: isRanged }); } catch (_) {}
         }
 
         // Onda geométrica AoE no tabuleiro hexagonal (Esfera, Cone, Linha, Cubo)
@@ -58176,11 +58573,21 @@ async function __combatAnimateOneEvent(ev) {
         // Projéteis e Slashes no Canvas
         if (window._combatVfx && elT) {
             try {
-                if (isFireball) {
-                    window._combatVfx.fireballAoE(elT);
-                    if (tUnit && tUnit.pos && typeof simApplyElementalBattlefieldImpact === 'function' && currentState) {
+                if (tUnit && tUnit.pos && typeof simApplyElementalBattlefieldImpact === 'function' && currentState) {
+                    if (isFireball) {
                         simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'fire', 1, Math.max(6, ev.dmgTotal | 0 || 8), 'Bola de Fogo');
+                    } else if (isRayOfFrost || ev.skillName === 'Raio Gélido' || ev.skillName === 'Raio de Gelo') {
+                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'cold', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Raio de Gelo');
+                    } else if (dmgType === 'lightning') {
+                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'lightning', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Eletricidade');
+                    } else if (dmgType === 'poison' || dmgType === 'acid') {
+                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'poison', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Ácido/Veneno');
+                    } else if (dmgType === 'thunder' || dmgType === 'force') {
+                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, dmgType, 0, Math.max(4, ev.dmgTotal | 0 || 6), ev.skillName || 'Impacto');
                     }
+                }
+                if (isFireball) {
+                    window._combatVfx.fireballAoE(elT, { aoeRadius: (_remMatchedSk && _remMatchedSk.aoeRadius) || 2 });
                 } else if (ev.skillName === 'Mãos Flamejantes' && elA && typeof window._combatVfx.burningHands === 'function') {
                     window._combatVfx.burningHands(elA, elT);
                 } else if ((ev.skillName === 'Onda de Trovão' || ev.skillName === 'Destruição Trovejante') && typeof window._combatVfx.thunderwave === 'function') {
@@ -58189,9 +58596,6 @@ async function __combatAnimateOneEvent(ev) {
                     window._combatVfx.shockingGrasp(elA, elT);
                 } else if ((isRayOfFrost || ev.skillName === 'Raio Gélido' || ev.skillName === 'Raio de Gelo') && elA) {
                     window._combatVfx.rayOfFrost(elA, elT, { crit: !!ev.crit });
-                    if (tUnit && tUnit.pos && typeof simApplyElementalBattlefieldImpact === 'function' && currentState) {
-                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'cold', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Raio de Gelo');
-                    }
                 } else if ((ev.skillName === 'Explosão Arcana' || ev.skillName === 'Disparo Místico') && elA && typeof window._combatVfx.eldritchBlast === 'function') {
                     window._combatVfx.eldritchBlast(elA, elT, { crit: !!ev.crit });
                 } else if (ev.skillName === 'Chama Sagrada' && typeof window._combatVfx.sacredFlame === 'function') {
@@ -58222,10 +58626,6 @@ async function __combatAnimateOneEvent(ev) {
                     window._combatVfx.acidSplash(elA, elT);
                 } else if (ev.skillName === 'Raio Doentio' && elA && typeof window._combatVfx.poisonRay === 'function') {
                     window._combatVfx.poisonRay(elA, elT);
-                } else if (dmgType === 'lightning' && tUnit && tUnit.pos && typeof simApplyElementalBattlefieldImpact === 'function' && currentState) {
-                    simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'lightning', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Eletricidade');
-                } else if ((dmgType === 'poison' || dmgType === 'acid') && tUnit && tUnit.pos && typeof simApplyElementalBattlefieldImpact === 'function' && currentState) {
-                    simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'poison', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Ácido/Veneno');
                 } else if (isRanged && elA) {
                     window._combatVfx.projectile(elA, elT, dmgType, { crit: !!ev.crit });
                 } else if (elA) {
@@ -58462,6 +58862,9 @@ async function __combatAnimateOneEvent(ev) {
         if (window._combatVfx && elH) {
             try { window._combatVfx.healBurst(elH); } catch (_) {}
         }
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function') {
+            try { window.Combat2Scene3D.playActionCue(hUid, 'heal'); } catch (_) {}
+        }
         /* D&D 5e Curandeiro Abençoado (— Clérigo da Vida): autocura do conjurador ao curar aliado */
         if (ev.blessedHealerGained && (ev.blessedHealerGained | 0) > 0 && ev.aIdx != null && ev.aIdx !== ev.tIdx) {
             var bhUid = 'ally_' + ev.aIdx;
@@ -58682,6 +59085,9 @@ async function __combatAnimateOneEvent(ev) {
                 else if (ev.subtype === 'resource') window._combatVfx.potionMana(elA);
                 else window._combatVfx.buff(elA);
             } catch (_) {}
+        }
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && actorUid) {
+            try { window.Combat2Scene3D.playActionCue(actorUid, ev.subtype === 'defense' ? 'shield_block' : 'buff'); } catch (_) {}
         }
         /* X-6.5.51AD fix (2026-05-07): item_use heal float label correto. */
         if (_remoteMode_b && kind === 'item_use' && (ev.healGained | 0) > 0) {
@@ -59014,6 +59420,14 @@ async function __combatAnimateOneEvent(ev) {
             } else if (kind === 'sanctuary_save') {
                 _lblTxt = ev.saveSuccess === false ? '✦ SANTUÁRIO BLOQUEOU!' : '⚔ SUPEROU SANTUÁRIO!';
                 _lblTone = ev.saveSuccess === false ? 'buff' : 'hit';
+                if (ev.saveSuccess === false) {
+                    if (window._combatVfx && _evEl && typeof window._combatVfx.sanctuaryBlock === 'function') {
+                        try { window._combatVfx.sanctuaryBlock(_evEl); } catch (_) {}
+                    }
+                    if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && _evUid) {
+                        try { window.Combat2Scene3D.playActionCue(_evUid, 'sanctuary_block'); } catch (_) {}
+                    }
+                }
             } else if (kind === 'rebuke_damage') {
                 var _rDmg = ev.dmgTotal != null ? ev.dmgTotal : (ev.dmg || ev.damage || 0);
                 var _svTxt = ev.saveSuccess ? ' (TR Metade)' : '';
