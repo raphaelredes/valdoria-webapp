@@ -2834,6 +2834,24 @@
         return sp;
     };
 
+    Combat2Engine3D.prototype.frameSpellCorridor = function (fromUid, toUid) {
+        if (!this._initialized || !this._active) return;
+        var fNode = fromUid ? this._unitNodes[fromUid] : null;
+        var tNode = toUid ? this._unitNodes[toUid] : null;
+        if (!tNode) return;
+        if (fNode && fNode !== tNode) {
+            var mx = (fNode.targetPos.x + tNode.targetPos.x) * 0.5;
+            var mz = (fNode.targetPos.z + tNode.targetPos.z) * 0.5;
+            var span = Math.hypot(fNode.targetPos.x - tNode.targetPos.x, fNode.targetPos.z - tNode.targetPos.z);
+            this._cam.desiredTarget.set(mx, 0.35, mz);
+            var minR = clampNum(span * 1.45 + 5.2, 13.5, Math.min(28.0, this._cam.maxRadius));
+            if (this._cam.desiredRadius < minR) this._cam.desiredRadius = minR;
+        } else {
+            this._cam.desiredTarget.set(tNode.targetPos.x, 0.35, tNode.targetPos.z);
+        }
+        this._wake();
+    };
+
     /**
      * Canalizacao D&D visivel no conjurador (anel runico giratorio + aura nas maos +
      * anel de aviso opcional no alvo). Resolve Promise ao atingir o apice do conjuro.
@@ -2947,6 +2965,7 @@
             return Promise.resolve();
         }
 
+        this.frameSpellCorridor(fromUid, toUid);
         var windupPromise = fNode
             ? this.playSpellCastWindup(fromUid, { color: '#ff7b00', dmgType: 'fire', durMs: 240, targetUid: toUid, aoeRadius: aoeR })
             : Promise.resolve();
@@ -3168,6 +3187,8 @@
         var spd = this._speedMult();
         var tier = this._perfTier();
         var fNode = fromUid ? this._unitNodes[fromUid] : null;
+        var firstTargetUid = (list[0] && list[0].uid) || list[0];
+        this.frameSpellCorridor(fromUid, firstTargetUid);
         var windupPromise = fNode
             ? this.playSpellCastWindup(fromUid, { color: '#a855f7', dmgType: 'force', durMs: 190 })
             : Promise.resolve();
@@ -3336,6 +3357,7 @@
             ? new THREE.Vector3(fNode.targetPos.x, fNode.targetPos.y + 0.85, fNode.targetPos.z)
             : new THREE.Vector3(tNode.targetPos.x - 1.5, tNode.targetPos.y + 2.8, tNode.targetPos.z);
         var p2 = new THREE.Vector3(tNode.targetPos.x, tNode.targetPos.y + 0.65, tNode.targetPos.z);
+        this.frameSpellCorridor(fromUid, toUid);
 
         // 1) PILAR CELESTE (Chama Sagrada, Invocar Raio, Feixe Lunar)
         if (style === 'sky') {

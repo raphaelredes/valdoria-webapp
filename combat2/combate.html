@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T12:04:27Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T14:42:30Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -47395,12 +47395,38 @@ function playHitVFX(uid, crit, dmgType, opts) {
 
     var actorUid = opts.fromUid || null;
     var fromEl = actorUid ? document.querySelector('[data-unit-id="' + actorUid + '"]') : null;
-    var ranged = !!(skill && skill.ranged);
-    // heurística: tipos mágicos distantes sem bandeira explícita
-    var magicDt = ['fire', 'cold', 'lightning', 'force', 'radiant', 'necrotic', 'psychic', 'thunder', 'acid', 'poison'];
-    if (!ranged && magicDt.indexOf(dmgType) >= 0) ranged = true;
-
     var skName = (skill && skill.n) || '';
+
+    var _hitUnit = null;
+    var _actUnit = null;
+    if (currentState && currentState.order) {
+        for (var _hui = 0; _hui < currentState.order.length; _hui++) {
+            var _hu = currentState.order[_hui];
+            if (!_hu) continue;
+            var _hUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(currentState, _hui) : _hu.id;
+            if (_hu.id === uid || _hUid === uid) _hitUnit = _hu;
+            if (actorUid && (_hu.id === actorUid || _hUid === actorUid)) _actUnit = _hu;
+        }
+    }
+
+    var ranged = (typeof opts.ranged === 'boolean') ? opts.ranged : !!(skill && (skill.ranged || skill.range === 'ranged'));
+    if (typeof opts.ranged !== 'boolean') {
+        if (!ranged && _actUnit && typeof simGetAttackReach === 'function') {
+            try { ranged = !!(simGetAttackReach(_actUnit, skill).isRanged); } catch (_) {}
+        }
+        var magicDt = ['fire', 'cold', 'lightning', 'force', 'radiant', 'necrotic', 'psychic', 'thunder', 'acid', 'poison'];
+        var isMeleeTouchSpell = !!(skill && (skill.melee || skill.range === 'melee' || skill.range === 'touch'))
+            || /choque elétrico|toque chocante|toque vampírico|destruição|mãos flamejantes|onda de trovão|investida furiosa/i.test(skName);
+        if (!ranged && !isMeleeTouchSpell && magicDt.indexOf(dmgType) >= 0) {
+            ranged = true;
+        }
+        if (!ranged && _actUnit && _hitUnit && _actUnit.pos && _hitUnit.pos && typeof hexDistance === 'function') {
+            if (hexDistance(_actUnit.pos.col, _actUnit.pos.row, _hitUnit.pos.col, _hitUnit.pos.row) > 1 && dmgType === 'piercing') {
+                ranged = true;
+            }
+        }
+    }
+
     var _is3dNow = !!(typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive());
     var _spdMultHit = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
     var _impactHandled = false;
@@ -47498,26 +47524,15 @@ function playHitVFX(uid, crit, dmgType, opts) {
                 } else {
                     window._combatVfx.impact(el, dmgType, { crit: !!crit });
                 }
-                if (skill && currentState && currentState.order) {
-                    var _hitUnit = null;
-                    var _actUnit = null;
-                    for (var _hui = 0; _hui < currentState.order.length; _hui++) {
-                        var _hu = currentState.order[_hui];
-                        if (!_hu) continue;
-                        var _hUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(currentState, _hui) : _hu.id;
-                        if (_hu.id === uid || _hUid === uid) _hitUnit = _hu;
-                        if (actorUid && (_hu.id === actorUid || _hUid === actorUid)) _actUnit = _hu;
+                if (skill && _hitUnit && _hitUnit.pos) {
+                    var _isAoeSkill = !!(skill.multiTarget || skill.isAoe || skill.aoe || skill.coneOfCold || skill.aoeShape || skill.shape || skill.aoeRadius || skill.fireball);
+                    if (_isAoeSkill && typeof spawnHexAoeExecutionBurst === 'function') {
+                        try { spawnHexAoeExecutionBurst(_actUnit, _hitUnit, skill); } catch (_eAoeB) {}
                     }
-                    if (_hitUnit && _hitUnit.pos) {
-                        var _isAoeSkill = !!(skill.multiTarget || skill.isAoe || skill.aoe || skill.coneOfCold || skill.aoeShape || skill.shape || skill.aoeRadius || skill.fireball);
-                        if (_isAoeSkill && typeof spawnHexAoeExecutionBurst === 'function') {
-                            try { spawnHexAoeExecutionBurst(_actUnit, _hitUnit, skill); } catch (_eAoeB) {}
-                        }
-                        if (typeof simApplyElementalBattlefieldImpact === 'function') {
-                            var _hc = _hitUnit.pos.col, _hr = _hitUnit.pos.row;
-                            var _impRad = (skName === 'Bola de Fogo' || _isAoeSkill) ? 1 : 0;
-                            simApplyElementalBattlefieldImpact(currentState, _hc, _hr, dmgType, _impRad, Math.max(4, opts.dmg | 0 || 6), skName || 'Habilidade');
-                        }
+                    if (typeof simApplyElementalBattlefieldImpact === 'function') {
+                        var _hc = _hitUnit.pos.col, _hr = _hitUnit.pos.row;
+                        var _impRad = (skName === 'Bola de Fogo' || _isAoeSkill) ? 1 : 0;
+                        simApplyElementalBattlefieldImpact(currentState, _hc, _hr, dmgType, _impRad, Math.max(4, opts.dmg | 0 || 6), skName || 'Habilidade');
                     }
                 }
                 if (opts.sneakAttack) {
@@ -47578,7 +47593,7 @@ function playHitVFX(uid, crit, dmgType, opts) {
 }
 
 /** VFX de erro (miss): dodge quando alvo tem Esquiva; senão nada extra. Suporta opts.customLabel */
-function playMissVFX(uid, target, opts) {
+async function playMissVFX(uid, target, opts) {
     opts = opts || {};
     var el = document.querySelector('[data-unit-id="' + uid + '"]');
     if (!el) {
@@ -47598,14 +47613,18 @@ function playMissVFX(uid, target, opts) {
         });
     } catch (_eVM) {}
     ensureCombatVfxRuntime();
-    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive() && typeof window.Combat2Scene3D.playHit === 'function') {
-        try {
-            window.Combat2Scene3D.playHit(uid, false, 'physical', {
-                isMiss: true,
-                fromUid: opts.fromUid || null,
-                ranged: !!opts.ranged
-            });
-        } catch (_) {}
+    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
+        if (opts.ranged && opts.fromUid && typeof window.Combat2Scene3D.playProjectileSequence === 'function') {
+            await window.Combat2Scene3D.playProjectileSequence(opts.fromUid, uid, opts.dmgType || 'piercing', { skillName: opts.skillName || '' });
+        } else if (typeof window.Combat2Scene3D.playHit === 'function') {
+            try {
+                window.Combat2Scene3D.playHit(uid, false, 'physical', {
+                    isMiss: true,
+                    fromUid: opts.fromUid || null,
+                    ranged: !!opts.ranged
+                });
+            } catch (_) {}
+        }
     }
     try {
         if (window._combatVfx) {
@@ -54670,18 +54689,23 @@ async function playTurn(aIdx, tIdx, opts) {
         s.last = { a: actor.n, t: target.n, r: r, hit: false, tIdx: tIdx };
         var missUid = unitUidForOrderIndex(s, tIdx);
         var actorUid = unitUidForOrderIndex(s, aIdx);
+        var _missReach = (typeof _atkReach !== 'undefined' && _atkReach) ? _atkReach
+            : ((typeof simGetAttackReach === 'function') ? simGetAttackReach(actor, atkSkill) : { isRanged: false });
+        var _isRMiss = !!((_missReach && _missReach.isRanged) || (atkSkill && (atkSkill.range === 'ranged' || atkSkill.ranged || atkSkill.isSpell || (atkSkill.cost | 0) > 0)));
         if (actorUid && missUid) {
             try {
                 var elFrom = document.querySelector('[data-unit-id="' + actorUid + '"]');
                 var elTgt = document.querySelector('[data-unit-id="' + missUid + '"]');
-                var isR = !!(atkSkill && (atkSkill.range === 'ranged' || atkSkill.ranged || atkSkill.isSpell || (atkSkill.cost | 0) > 0));
                 if (elFrom && elTgt && typeof animHexTokenAttack === 'function') {
-                    animHexTokenAttack(elFrom, elTgt, isR);
+                    animHexTokenAttack(elFrom, elTgt, _isRMiss);
                 }
             } catch (_) {}
         }
-        var _isRMiss = !!(atkSkill && (atkSkill.range === 'ranged' || atkSkill.ranged || atkSkill.isSpell || (atkSkill.cost | 0) > 0));
-        if (missUid) await playMissVFX(missUid, target, { customLabel: _missCustomLabel, fromUid: actorUid, ranged: _isRMiss });
+        if (missUid) await playMissVFX(missUid, target, {
+            customLabel: _missCustomLabel, fromUid: actorUid, ranged: _isRMiss,
+            dmgType: (atkSkill && atkSkill.dmgType) || actor.dmgType || 'piercing',
+            skillName: (atkSkill && atkSkill.n) || ''
+        });
         return;
     }
 
@@ -55010,6 +55034,7 @@ async function playTurn(aIdx, tIdx, opts) {
         if (_avUid) {
             await playHitVFX(_avUid, critForDeath, resolveSkillHitDmgType(actor, atkSkill), {
                 fromUid: _avFrom, skill: atkSkill || null,
+                ranged: !!(typeof _atkReach !== 'undefined' && _atkReach && _atkReach.isRanged),
                 sneakAttack: !!(atkSkill && atkSkill.sneakAttack && hitRes && hitRes.hit),
             });
             /* SFX de impacto casado com o slash (alvo player/aliado). */
@@ -55684,6 +55709,7 @@ async function playTurn(aIdx, tIdx, opts) {
         await playHitVFX(uid, critForDeath, resolveSkillHitDmgType(actor, atkSkill), {
             fromUid: fromUidHit,
             skill: atkSkill || null,
+            ranged: !!(typeof _atkReach !== 'undefined' && _atkReach && _atkReach.isRanged),
             sneakAttack: !!(atkSkill && atkSkill.sneakAttack && hitRes && hitRes.hit),
         });
     }

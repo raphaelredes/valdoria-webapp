@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T12:04:28Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T14:42:31Z - do not edit directly, edit source -->
 
 
 
@@ -31476,7 +31476,7 @@ window.__explFetchTO = function(url, opts, ms) {
           : ((typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : 'green_fields');
         var targetProv = CartShared.getLocationProvince ? CartShared.getLocationProvince(curKey) : null;
         var provId = (targetProv && targetProv.id) || 'plains';
-        var titleEl = document.getElementById('rfm-title');
+        var titleEl = document.getElementById('rfm-header-title') || document.getElementById('rfm-title');
         var titleTxt = titleEl ? String(titleEl.textContent || '').trim().toLowerCase() : '';
         if (titleTxt && CartShared.REGIONS_DATA) {
           for (var rk in CartShared.REGIONS_DATA) {
@@ -97870,25 +97870,16 @@ function _hydrateExploreKnown(){
 
         if (!Array.isArray(arr)) return;
 
-        var m = { 'city_gates': 'plains', 'whispering_woods': 'forest', 'misty_marshes': 'swamp', 'golden_sands': 'desert', 'underground_passage': 'cave', 'stone_peaks': 'mountain', 'ancient_cemetery': 'graveyard', 'frozen_waste': 'snow', 'burning_crater': 'volcanic' };
-
-        var _mapped = arr.map(function(k){ return m[k] || k; });
-
-        // nunca REDUZ o known set (o servidor é autoridade; se já tínhamos mais, mantém)
-
-        if (!Array.isArray(window.__EXPLORE_KNOWN) || _mapped.length >= window.__EXPLORE_KNOWN.length) {
-
-          window.__EXPLORE_KNOWN = _mapped;
-
+        if (typeof window._applyExploreCartographyState === 'function') {
+          window._applyExploreCartographyState({ known_locations: arr }, { preserveExisting: true });
+        } else {
+          window.__EXPLORE_KNOWN = arr.slice();
+          if (typeof _xcartDraw === 'function' && typeof _xcartCtx !== 'undefined' && _xcartCtx) {
+            try { _xcartDraw(); } catch (_) {}
+          }
         }
 
-        console.info('[E-REM:CART-KNOWN] hydrated on open: ' + window.__EXPLORE_KNOWN.length + ' [' + window.__EXPLORE_KNOWN.join(',') + ']');
-
-        if (typeof window._refreshOpenRegionalMapModal === 'function') {
-          window._refreshOpenRegionalMapModal();
-        } else if (typeof _xcartDraw === 'function' && typeof _xcartCtx !== 'undefined' && _xcartCtx) {
-          try { _xcartDraw(); } catch (_) {}
-        }
+        console.info('[E-REM:CART-KNOWN] hydrated on open: ' + (window.__EXPLORE_KNOWN ? window.__EXPLORE_KNOWN.length : 0) + ' [' + (window.__EXPLORE_KNOWN || []).join(',') + ']');
 
       }).catch(function () {});
 
@@ -98758,6 +98749,14 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
       }
       if (typeof _cartResolveMapId === 'function') {
         S.mapId = _cartResolveMapId(exp.toNodeId);
+      }
+      window.__EXPLORE_CURRENT_LOC_ID = S.current_location_id;
+      window.__EXPLORE_MAP_ID = S.mapId || S.current_location_id;
+      if (typeof window._applyExploreCartographyState === 'function') {
+        window._applyExploreCartographyState(
+          { current_location_id: S.current_location_id, known_locations: [exp.toServerId, exp.toNodeId] },
+          { preserveExisting: true, skipRefreshModal: true }
+        );
       }
       var allB = (window.CartShared && CartShared.CART_BIOMES) || [];
       var destBiomeObj = (window.CartShared && typeof CartShared.resolveRegionalBiomeNode === 'function')
@@ -109765,7 +109764,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (snap) {
 
-        setupChoices.map = snap.map_id || window.__EXPLORE_MAP_ID || 'city_gates';
+        var _snapBootMap = snap.map_id || window.__EXPLORE_MAP_ID || 'city_gates';
+        if (snap.cur && (!_snapBootMap || _snapBootMap === 'plains' || (_snapBootMap === 'city_gates' && snap.cur !== 'city_gates'))) {
+          _snapBootMap = snap.cur;
+        }
+        setupChoices.map = (typeof _resolveFixedMapIdForBoot === 'function') ? _resolveFixedMapIdForBoot(_snapBootMap) : _snapBootMap;
 
         if (typeof window._applyExploreCartographyState === 'function') {
           window._applyExploreCartographyState(snap, { preserveExisting: true, skipRefreshModal: true });
