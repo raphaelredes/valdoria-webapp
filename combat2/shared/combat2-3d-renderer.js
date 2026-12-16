@@ -744,7 +744,32 @@
             brazierBowl: new THREE.CylinderGeometry(0.38, 0.16, 0.42, 8),
             brazierCoal: new THREE.CylinderGeometry(0.30, 0.24, 0.08, 8),
             arcanePrism: new THREE.OctahedronGeometry(0.34, 0),
-            projectileBolt: new THREE.SphereGeometry(0.11, 8, 6),
+            projectileBolt: new THREE.SphereGeometry(0.14, 10, 8),
+            fireballCore: new THREE.SphereGeometry(0.28, 12, 10),
+            fireballHalo: new THREE.SphereGeometry(0.46, 12, 10),
+            arrowShaft: (function () {
+                var g = new THREE.CylinderGeometry(0.028, 0.038, 0.78, 6);
+                g.rotateX(Math.PI / 2);
+                return g;
+            })(),
+            arrowHead: (function () {
+                var g = new THREE.ConeGeometry(0.09, 0.24, 6);
+                g.rotateX(Math.PI / 2);
+                g.translate(0, 0, 0.44);
+                return g;
+            })(),
+            slashArc: new THREE.TorusGeometry(0.92, 0.055, 6, 18, Math.PI * 0.88),
+            beamCyl: (function () {
+                var g = new THREE.CylinderGeometry(0.065, 0.065, 1.0, 8, 1, true);
+                g.rotateX(Math.PI / 2);
+                return g;
+            })(),
+            pillarCyl: new THREE.CylinderGeometry(0.32, 0.56, 6.2, 12, 1, true),
+            runeDisc: (function () {
+                var g = new THREE.RingGeometry(0.68, 0.94, 24);
+                g.rotateX(-Math.PI / 2);
+                return g;
+            })(),
             aoeWaveRing: (function () {
                 var g = new THREE.RingGeometry(0.75, 0.98, 28);
                 g.rotateX(-Math.PI / 2);
@@ -2753,6 +2778,824 @@
             this._shakeUntil = performance.now() + 180;
         }
         this._wake();
+    };
+
+    Combat2Engine3D.prototype._speedMult = function () {
+        try {
+            if (typeof global._getCombatSpeedMultiplier === 'function') {
+                var v = Number(global._getCombatSpeedMultiplier());
+                if (v >= 1 && v <= 3) return v;
+            }
+        } catch (_) {}
+        return 1;
+    };
+
+    Combat2Engine3D.prototype._resolveDmgColor = function (dmgType) {
+        var palette = {
+            fire: '#ff6d24', cold: '#38bdf8', lightning: '#facc15', force: '#c084fc',
+            radiant: '#fde047', necrotic: '#9333ea', poison: '#4ade80', acid: '#a3e635',
+            psychic: '#ec4899', thunder: '#60a5fa', piercing: '#e2e8f0',
+            slashing: '#f8fafc', bludgeoning: '#fbbf24'
+        };
+        return palette[String(dmgType || '').toLowerCase()] || '#fbbf24';
+    };
+
+    Combat2Engine3D.prototype._disposeFxNode = function (node) {
+        if (!node) return;
+        if (this._fxGroup && node.parent === this._fxGroup) {
+            this._fxGroup.remove(node);
+        }
+        if (node.material && node.userData && node.userData.ownMat && typeof node.material.dispose === 'function') {
+            node.material.dispose();
+        }
+        if (node.children && node.children.length) {
+            for (var ci = node.children.length - 1; ci >= 0; ci--) {
+                var ch = node.children[ci];
+                if (ch && ch.material && ch.userData && ch.userData.ownMat && typeof ch.material.dispose === 'function') {
+                    ch.material.dispose();
+                }
+            }
+        }
+    };
+
+    Combat2Engine3D.prototype._makeGlowSprite = function (colorHex, opacity, scale) {
+        var sMat = new THREE.SpriteMaterial({
+            map: this._getWeatherSpriteTex(),
+            color: colorHex || '#ff7b00',
+            transparent: true,
+            opacity: opacity != null ? opacity : 0.85,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+        });
+        var sp = new THREE.Sprite(sMat);
+        sp.userData = { ownMat: true };
+        var sc = scale || 1.2;
+        sp.scale.set(sc, sc, 1);
+        return sp;
+    };
+
+    /**
+     * Canalizacao D&D visivel no conjurador (anel runico giratorio + aura nas maos +
+     * anel de aviso opcional no alvo). Resolve Promise ao atingir o apice do conjuro.
+     */
+    Combat2Engine3D.prototype.playSpellCastWindup = function (uid, opts) {
+        opts = opts || {};
+        if (!this._initialized || !this._active) return Promise.resolve();
+        var node = this._unitNodes[uid];
+        if (!node || this._isReducedMotion()) return Promise.resolve();
+
+        var self = this;
+        var spd = this._speedMult();
+        var colHex = opts.color || this._resolveDmgColor(opts.dmgType || 'force');
+        var dur = clampNum((opts.durMs || 240) / spd, 85, 520);
+        var gp = node.targetGround || node.targetPos;
+        var center = node.targetPos;
+
+        var runeMat = new THREE.MeshBasicMaterial({
+            color: colHex, transparent: true, opacity: 0.85, side: THREE.DoubleSide,
+            blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        var runeMesh = new THREE.Mesh(this._sharedGeos.runeDisc, runeMat);
+        runeMesh.userData = { ownMat: true };
+        runeMesh.position.set(gp.x, gp.y + 0.055, gp.z);
+        this._fxGroup.add(runeMesh);
+
+        var handFlare = this._makeGlowSprite(colHex, 0.92, 0.95);
+        handFlare.position.set(center.x, center.y + 0.72, center.z);
+        this._fxGroup.add(handFlare);
+
+        var warnRing = null;
+        if (opts.targetUid && this._unitNodes[opts.targetUid] && opts.aoeRadius) {
+            var tg = this._unitNodes[opts.targetUid].targetGround || this._unitNodes[opts.targetUid].targetPos;
+            var wrMat = new THREE.MeshBasicMaterial({
+                color: '#ff6d24', transparent: true, opacity: 0.45, side: THREE.DoubleSide,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            warnRing = new THREE.Mesh(this._sharedGeos.unitRingGeo, wrMat);
+            warnRing.userData = { ownMat: true };
+            warnRing.position.set(tg.x, tg.y + 0.06, tg.z);
+            warnRing.scale.set(opts.aoeRadius, 1, opts.aoeRadius);
+            this._fxGroup.add(warnRing);
+        }
+
+        this._spawnSparks(new THREE.Vector3(center.x, center.y + 0.65, center.z), colHex, this._perfTier() === 'lite' ? 4 : 8);
+
+        var baseY = node.targetPos.y;
+        var t0 = performance.now();
+        this._wake();
+
+        return new Promise(function (resolve) {
+            var resolved = false;
+            self._animations.push({
+                update: function (now) {
+                    var p = Math.min(1, (now - t0) / dur);
+                    var rSc = 0.58 + p * 0.65;
+                    runeMesh.scale.set(rSc, 1, rSc);
+                    runeMesh.rotation.y += 0.12;
+                    runeMat.opacity = Math.sin(p * Math.PI) * 0.88;
+                    var fSc = 0.75 + Math.sin(p * Math.PI) * 0.85;
+                    handFlare.scale.set(fSc, fSc, 1);
+                    handFlare.material.opacity = 0.95 * (1 - p * 0.35);
+                    node.group.position.y = baseY + Math.sin(p * Math.PI) * 0.14;
+                    if (warnRing) {
+                        var wPulse = opts.aoeRadius * (0.88 + 0.12 * Math.sin(p * Math.PI * 2));
+                        warnRing.scale.set(wPulse, 1, wPulse);
+                        warnRing.material.opacity = 0.32 + Math.sin(p * Math.PI) * 0.45;
+                    }
+                    if (p >= 1) {
+                        node.group.position.y = baseY;
+                        self._disposeFxNode(runeMesh);
+                        self._disposeFxNode(handFlare);
+                        if (warnRing) self._disposeFxNode(warnRing);
+                        if (!resolved) { resolved = true; resolve(); }
+                        return true;
+                    }
+                    return false;
+                }
+            });
+        });
+    };
+
+    /**
+     * Bola de Fogo 3D cinematografica:
+     *  1) Windup + anel AoE de advertencia nos hexagonos-alvo
+     *  2) Orbe flamejante com nucleo branco-dourado + halo + rastro de brasas em arco parabolico real
+     *  3) Detonacao na chegada disparando `opts.onImpact()` no instante exato da colisao
+     */
+    Combat2Engine3D.prototype.playFireballSequence = function (fromUid, toUid, opts) {
+        opts = opts || {};
+        var onImpact = (typeof opts.onImpact === 'function') ? opts.onImpact : function () {};
+        if (!this._initialized || !this._active) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var tNode = this._unitNodes[toUid];
+        var fNode = fromUid ? this._unitNodes[fromUid] : null;
+        if (!tNode) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var self = this;
+        var spd = this._speedMult();
+        var tier = this._perfTier();
+        var aoeR = clampNum(Number(opts.aoeRadius) || 2.35, 1.5, 4.2);
+
+        if (this._isReducedMotion()) {
+            this._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, '#ff6d24', aoeR, 280);
+            try { onImpact(); } catch (_) {}
+            this._wake();
+            return Promise.resolve();
+        }
+
+        var windupPromise = fNode
+            ? this.playSpellCastWindup(fromUid, { color: '#ff7b00', dmgType: 'fire', durMs: 240, targetUid: toUid, aoeRadius: aoeR })
+            : Promise.resolve();
+
+        return windupPromise.then(function () {
+            if (!self._initialized || !self._active) {
+                try { onImpact(); } catch (_) {}
+                return Promise.resolve();
+            }
+            var startPos = fNode
+                ? new THREE.Vector3(fNode.targetPos.x, fNode.targetPos.y + 0.92, fNode.targetPos.z)
+                : new THREE.Vector3(tNode.targetPos.x - 1.5, tNode.targetPos.y + 4.8, tNode.targetPos.z - 1.5);
+            var endPos = new THREE.Vector3(tNode.targetPos.x, tNode.targetPos.y + 0.55, tNode.targetPos.z);
+            var dist = startPos.distanceTo(endPos);
+            var midPos = startPos.clone().add(endPos).multiplyScalar(0.5);
+            midPos.y += clampNum(1.75 + dist * 0.25, 2.0, 4.6);
+            var curve = new THREE.QuadraticBezierCurve3(startPos, midPos, endPos);
+
+            var flightDur = clampNum((dist * 58 + 380) / spd, 560, 960);
+
+            var orbGroup = new THREE.Group();
+            var coreMat = new THREE.MeshBasicMaterial({ color: '#fef08a', transparent: true, opacity: 0.98 });
+            var coreMesh = new THREE.Mesh(self._sharedGeos.fireballCore, coreMat);
+            coreMesh.userData = { ownMat: true };
+            orbGroup.add(coreMesh);
+
+            var haloMat = new THREE.MeshBasicMaterial({
+                color: '#ff5a1f', transparent: true, opacity: 0.68,
+                blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            var haloMesh = new THREE.Mesh(self._sharedGeos.fireballHalo, haloMat);
+            haloMesh.userData = { ownMat: true };
+            orbGroup.add(haloMesh);
+
+            var glowSp = self._makeGlowSprite('#ff7b00', 0.94, 1.85);
+            orbGroup.add(glowSp);
+            orbGroup.position.copy(startPos);
+            self._fxGroup.add(orbGroup);
+
+            var trailCount = tier === 'lite' ? 4 : 7;
+            var trails = [];
+            for (var ti = 0; ti < trailCount; ti++) {
+                var tMat = new THREE.MeshBasicMaterial({
+                    color: ti % 2 === 0 ? '#fb923c' : '#fde047',
+                    transparent: true,
+                    opacity: Math.max(0.18, 0.78 - ti * 0.1),
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                });
+                var tm = new THREE.Mesh(self._sharedGeos.projectileBolt, tMat);
+                tm.userData = { ownMat: true };
+                var sc = Math.max(0.22, 1.05 - ti * 0.12);
+                tm.scale.set(sc, sc, sc);
+                tm.position.copy(startPos);
+                self._fxGroup.add(tm);
+                trails.push(tm);
+            }
+
+            // Alvo no chao pulsando durante o voo para dar legibilidade tatica AAA
+            var ringMat = new THREE.MeshBasicMaterial({
+                color: '#ff5a1f', transparent: true, opacity: 0.55,
+                side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            var tgtRing = new THREE.Mesh(self._sharedGeos.unitRingGeo, ringMat);
+            tgtRing.userData = { ownMat: true };
+            tgtRing.position.set(tNode.targetGround.x, tNode.targetGround.y + 0.06, tNode.targetGround.z);
+            tgtRing.scale.set(aoeR * 0.92, 1, aoeR * 0.92);
+            self._fxGroup.add(tgtRing);
+
+            var tmpPt = new THREE.Vector3();
+            var startT = performance.now();
+            self._wake();
+
+            return new Promise(function (resolve) {
+                var finished = false;
+                self._animations.push({
+                    update: function (now) {
+                        var p = Math.min(1, (now - startT) / flightDur);
+                        curve.getPoint(p, tmpPt);
+                        orbGroup.position.copy(tmpPt);
+                        var pulse = 1 + 0.16 * Math.sin(now * 0.025);
+                        orbGroup.scale.set(pulse, pulse, pulse);
+                        orbGroup.rotation.y += 0.14;
+                        orbGroup.rotation.x += 0.09;
+
+                        self._aoeFlashLight.color.set('#ff6d24');
+                        self._aoeFlashLight.position.copy(tmpPt);
+                        self._aoeFlashLight.intensity = 3.0;
+
+                        for (var bi = 0; bi < trails.length; bi++) {
+                            var tp = Math.max(0, p - (bi + 1) * 0.048);
+                            curve.getPoint(tp, trails[bi].position);
+                            trails[bi].visible = p > (bi * 0.02);
+                        }
+
+                        var ringSc = aoeR * (0.78 + 0.24 * Math.sin(p * Math.PI));
+                        tgtRing.scale.set(ringSc, 1, ringSc);
+                        ringMat.opacity = 0.35 + 0.45 * p;
+
+                        if (p >= 1) {
+                            self._disposeFxNode(orbGroup);
+                            for (var di = 0; di < trails.length; di++) self._disposeFxNode(trails[di]);
+                            self._disposeFxNode(tgtRing);
+
+                            // Detonacao em camadas no ponto exato do impacto
+                            self._triggerFireballExplosion(tNode, aoeR, spd, tier);
+                            try { onImpact(); } catch (_) {}
+
+                            setTimeout(function () {
+                                if (!finished) { finished = true; resolve(); }
+                            }, Math.round(230 / spd));
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+            });
+        });
+    };
+
+    Combat2Engine3D.prototype._triggerFireballExplosion = function (tNode, aoeR, spd, tier) {
+        var self = this;
+        var gp = tNode.targetGround || tNode.targetPos;
+        var burstPos = new THREE.Vector3(gp.x, gp.y + 0.35, gp.z);
+
+        var blastMat = new THREE.MeshBasicMaterial({
+            color: '#fef08a', transparent: true, opacity: 0.92,
+            blending: THREE.AdditiveBlending, depthWrite: false
+        });
+        var blastSphere = new THREE.Mesh(this._sharedGeos.aoeUnitSphere, blastMat);
+        blastSphere.userData = { ownMat: true };
+        blastSphere.position.copy(burstPos);
+        blastSphere.scale.set(0.28, 0.22, 0.28);
+        this._fxGroup.add(blastSphere);
+
+        var smokeMat = new THREE.MeshBasicMaterial({
+            color: '#991b1b', transparent: true, opacity: 0.55,
+            side: THREE.DoubleSide, depthWrite: false
+        });
+        var scorchDisc = new THREE.Mesh(this._sharedGeos.shadowDisc, smokeMat);
+        scorchDisc.userData = { ownMat: true };
+        scorchDisc.position.set(gp.x, gp.y + 0.045, gp.z);
+        scorchDisc.scale.set(aoeR * 1.45, 1, aoeR * 1.45);
+        this._fxGroup.add(scorchDisc);
+
+        this._spawnWaveRing(gp.x, gp.y + 0.08, gp.z, '#fef08a', aoeR * 1.15, Math.round(320 / spd));
+        this._spawnWaveRing(gp.x, gp.y + 0.11, gp.z, '#ff6d24', aoeR * 1.45, Math.round(460 / spd));
+        if (tier !== 'lite') {
+            this._spawnWaveRing(gp.x, gp.y + 0.14, gp.z, '#dc2626', aoeR * 1.75, Math.round(600 / spd));
+        }
+        this._spawnSparks(burstPos, '#ff6d24', tier === 'lite' ? 12 : 22);
+        this._spawnSparks(burstPos, '#fef08a', tier === 'lite' ? 6 : 12);
+
+        this._aoeFlashLight.color.set('#ff6d24');
+        this._aoeFlashLight.position.set(gp.x, gp.y + 1.5, gp.z);
+        this._aoeFlashLight.intensity = 6.2;
+        this._shakeIntensity = 0.095;
+        this._shakeUntil = performance.now() + Math.round(230 / spd);
+
+        var tExp = performance.now();
+        var expDur = clampNum(680 / spd, 260, 760);
+        this._animations.push({
+            update: function (now) {
+                var p = Math.min(1, (now - tExp) / expDur);
+                var ease = 1 - Math.pow(1 - p, 2.5);
+                var scX = 0.35 + (aoeR * 1.08) * ease;
+                var scY = 0.28 + (aoeR * 0.72) * ease;
+                blastSphere.scale.set(scX, scY, scX);
+                if (p < 0.3) blastMat.color.set('#fef08a');
+                else if (p < 0.68) blastMat.color.set('#ff5a1f');
+                else blastMat.color.set('#7f1d1d');
+                blastMat.opacity = Math.max(0, 0.90 * (1 - p));
+                smokeMat.opacity = Math.max(0, 0.55 * (1 - p * 0.85));
+                self._aoeFlashLight.intensity = Math.max(0, 6.2 * (1 - p * 1.25));
+                if (p >= 1) {
+                    self._aoeFlashLight.intensity = 0;
+                    self._disposeFxNode(blastSphere);
+                    self._disposeFxNode(scorchDisc);
+                    return true;
+                }
+                return false;
+            }
+        });
+        this._wake();
+    };
+
+    /**
+     * Misseis Magicos 3D em salva escalonada (curvas parabolicas laterais distintas
+     * com rastro luminoso + brilho no impacto disparado por dardo).
+     */
+    Combat2Engine3D.prototype.playMagicMissileSequence = function (fromUid, targetsList, opts) {
+        opts = opts || {};
+        var onDartImpact = (typeof opts.onDartImpact === 'function') ? opts.onDartImpact : function () {};
+        var list = Array.isArray(targetsList)
+            ? targetsList
+            : (function () {
+                var arr = [];
+                var cnt = Math.max(1, Number(opts.count) || 3);
+                for (var k = 0; k < cnt; k++) arr.push({ uid: targetsList });
+                return arr;
+            })();
+        if (!list.length) return Promise.resolve();
+
+        if (!this._initialized || !this._active || this._isReducedMotion()) {
+            for (var li = 0; li < list.length; li++) {
+                var itR = list[li];
+                var uR = (itR && itR.uid) || itR;
+                if (this._initialized && this._active && uR && this._unitNodes[uR]) {
+                    var nR = this._unitNodes[uR];
+                    this._spawnWaveRing(nR.targetGround.x, nR.targetGround.y + 0.08, nR.targetGround.z, '#a855f7', 1.35, 220);
+                }
+                try { onDartImpact(itR, li); } catch (_) {}
+            }
+            if (this._initialized && this._active) this._wake();
+            return Promise.resolve();
+        }
+
+        var self = this;
+        var spd = this._speedMult();
+        var tier = this._perfTier();
+        var fNode = fromUid ? this._unitNodes[fromUid] : null;
+        var windupPromise = fNode
+            ? this.playSpellCastWindup(fromUid, { color: '#a855f7', dmgType: 'force', durMs: 190 })
+            : Promise.resolve();
+
+        return windupPromise.then(function () {
+            if (!self._initialized || !self._active) {
+                for (var fi = 0; fi < list.length; fi++) {
+                    try { onDartImpact(list[fi], fi); } catch (_) {}
+                }
+                return Promise.resolve();
+            }
+            var staggerMs = clampNum(155 / spd, 55, 190);
+            var trailLen = tier === 'lite' ? 3 : 5;
+            var dartPromises = [];
+
+            list.forEach(function (item, idx) {
+                var tUid = (item && item.uid) || item;
+                var tNode = tUid ? self._unitNodes[tUid] : null;
+                if (!tNode) {
+                    try { onDartImpact(item, idx); } catch (_) {}
+                    return;
+                }
+                dartPromises.push(new Promise(function (resolveDart) {
+                    setTimeout(function () {
+                        if (!self._initialized || !self._active) {
+                            try { onDartImpact(item, idx); } catch (_) {}
+                            resolveDart();
+                            return;
+                        }
+                        var p0 = fNode
+                            ? new THREE.Vector3(fNode.targetPos.x, fNode.targetPos.y + 0.85, fNode.targetPos.z)
+                            : new THREE.Vector3(tNode.targetPos.x - 1.2, tNode.targetPos.y + 2.4, tNode.targetPos.z);
+                        var p2 = new THREE.Vector3(
+                            tNode.targetPos.x + ((idx % 3) - 1) * 0.14,
+                            tNode.targetPos.y + 0.65,
+                            tNode.targetPos.z
+                        );
+                        var dir = p2.clone().sub(p0);
+                        var dist = Math.max(0.8, dir.length());
+                        // Normal lateral no plano XZ para curvar esquerda/direita alternado
+                        var perp = new THREE.Vector3(-dir.z, 0, dir.x);
+                        if (perp.lengthSq() > 0.0001) perp.normalize();
+                        else perp.set(1, 0, 0);
+                        var sideSign = (idx % 2 === 0) ? 1 : -1;
+                        var lateralMag = clampNum(0.9 + (idx % 3) * 0.55, 0.85, 2.2) * sideSign;
+                        var p1 = p0.clone().add(p2).multiplyScalar(0.5)
+                            .addScaledVector(perp, lateralMag);
+                        p1.y += clampNum(1.05 + (idx % 2) * 0.55, 0.9, 2.1);
+
+                        var curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+                        var flightDur = clampNum((dist * 42 + 340) / spd, 400, 680);
+
+                        var dartGrp = new THREE.Group();
+                        var boltMat = new THREE.MeshBasicMaterial({ color: '#e0f2fe', transparent: true, opacity: 0.98 });
+                        var headMesh = new THREE.Mesh(self._sharedGeos.arrowHead, boltMat);
+                        headMesh.userData = { ownMat: true };
+                        headMesh.scale.set(1.15, 1.15, 1.35);
+                        dartGrp.add(headMesh);
+                        var glowSp = self._makeGlowSprite('#c084fc', 0.95, 1.05);
+                        dartGrp.add(glowSp);
+                        dartGrp.position.copy(p0);
+                        self._fxGroup.add(dartGrp);
+
+                        var dTrails = [];
+                        for (var ti = 0; ti < trailLen; ti++) {
+                            var tmMat = new THREE.MeshBasicMaterial({
+                                color: ti % 2 === 0 ? '#a855f7' : '#38bdf8',
+                                transparent: true,
+                                opacity: Math.max(0.22, 0.82 - ti * 0.14),
+                                blending: THREE.AdditiveBlending,
+                                depthWrite: false
+                            });
+                            var tmMesh = new THREE.Mesh(self._sharedGeos.projectileBolt, tmMat);
+                            tmMesh.userData = { ownMat: true };
+                            var dSc = Math.max(0.20, 0.65 - ti * 0.1);
+                            tmMesh.scale.set(dSc, dSc, dSc);
+                            tmMesh.position.copy(p0);
+                            self._fxGroup.add(tmMesh);
+                            dTrails.push(tmMesh);
+                        }
+
+                        var lookPt = new THREE.Vector3();
+                        var tStart = performance.now();
+                        self._wake();
+
+                        self._animations.push({
+                            update: function (now) {
+                                var p = Math.min(1, (now - tStart) / flightDur);
+                                curve.getPoint(p, dartGrp.position);
+                                curve.getPoint(Math.min(1, p + 0.03), lookPt);
+                                dartGrp.lookAt(lookPt);
+
+                                for (var bi = 0; bi < dTrails.length; bi++) {
+                                    var tp = Math.max(0, p - (bi + 1) * 0.055);
+                                    curve.getPoint(tp, dTrails[bi].position);
+                                    dTrails[bi].visible = p > (bi * 0.02);
+                                }
+
+                                if (p >= 1) {
+                                    self._disposeFxNode(dartGrp);
+                                    for (var rbi = 0; rbi < dTrails.length; rbi++) self._disposeFxNode(dTrails[rbi]);
+                                    self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.09, tNode.targetGround.z, '#c084fc', 1.38, Math.round(240 / spd));
+                                    self._spawnSparks(p2, '#e0f2fe', tier === 'lite' ? 4 : 8);
+                                    self._aoeFlashLight.color.set('#a855f7');
+                                    self._aoeFlashLight.position.copy(p2);
+                                    self._aoeFlashLight.intensity = 2.6;
+                                    self._shakeIntensity = 0.032;
+                                    self._shakeUntil = performance.now() + Math.round(90 / spd);
+                                    try { onDartImpact(item, idx); } catch (_) {}
+                                    resolveDart();
+                                    return true;
+                                }
+                                return false;
+                            }
+                        });
+                    }, Math.round(idx * staggerMs));
+                }));
+            });
+
+            return Promise.all(dartPromises).then(function () {
+                self._aoeFlashLight.intensity = 0;
+            });
+        });
+    };
+
+    /**
+     * Disparo 3D unificado de projeteis fisicos (flechas, virotes), raios/feixes e ataques celestes.
+     * Chama `opts.onImpact()` no instante exato em que o projetil ou raio alcanca o alvo.
+     */
+    Combat2Engine3D.prototype.playProjectileSequence = function (fromUid, toUid, dmgType, opts) {
+        opts = opts || {};
+        var onImpact = (typeof opts.onImpact === 'function') ? opts.onImpact : function () {};
+        if (!this._initialized || !this._active) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var tNode = this._unitNodes[toUid];
+        var fNode = fromUid ? this._unitNodes[fromUid] : null;
+        if (!tNode || this._isReducedMotion()) {
+            if (tNode) {
+                this._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, this._resolveDmgColor(dmgType), 1.35, 220);
+            }
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+
+        var self = this;
+        var spd = this._speedMult();
+        var tier = this._perfTier();
+        var colHex = opts.color || this._resolveDmgColor(dmgType);
+        var style = String(opts.style || '').toLowerCase(); // 'beam' | 'sky' | 'arrow' | 'orb'
+        var skillN = String(opts.skillName || '').toLowerCase();
+        if (!style) {
+            if (/raio|desintegrar|explosão arcana|disparo místico|dedo da morte|feixe|raios|relâmpago/i.test(skillN)) {
+                style = /invocar raio|chama sagrada|feixe lunar|meteoro/i.test(skillN) ? 'sky' : 'beam';
+            } else if (/chama sagrada|invocar raio|meteor|lunar/i.test(skillN)) {
+                style = 'sky';
+            } else if (String(dmgType || '').toLowerCase() === 'piercing' || /flech|arco|virote|besta|disparo/i.test(skillN)) {
+                style = 'arrow';
+            } else {
+                style = 'orb';
+            }
+        }
+
+        var p0 = fNode
+            ? new THREE.Vector3(fNode.targetPos.x, fNode.targetPos.y + 0.85, fNode.targetPos.z)
+            : new THREE.Vector3(tNode.targetPos.x - 1.5, tNode.targetPos.y + 2.8, tNode.targetPos.z);
+        var p2 = new THREE.Vector3(tNode.targetPos.x, tNode.targetPos.y + 0.65, tNode.targetPos.z);
+
+        // 1) PILAR CELESTE (Chama Sagrada, Invocar Raio, Feixe Lunar)
+        if (style === 'sky') {
+            var pMat = new THREE.MeshBasicMaterial({
+                color: colHex, transparent: true, opacity: 0.85,
+                blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+            });
+            var pMesh = new THREE.Mesh(this._sharedGeos.pillarCyl, pMat);
+            pMesh.userData = { ownMat: true };
+            pMesh.position.set(tNode.targetGround.x, tNode.targetGround.y + 3.1, tNode.targetGround.z);
+            this._fxGroup.add(pMesh);
+            var strikeDur = clampNum(380 / spd, 150, 450);
+            var tSky = performance.now();
+            var impactedSky = false;
+            this._wake();
+            return new Promise(function (resolve) {
+                self._animations.push({
+                    update: function (now) {
+                        var p = Math.min(1, (now - tSky) / strikeDur);
+                        var w = 0.25 + Math.sin(p * Math.PI) * 1.15;
+                        pMesh.scale.set(w, 1, w);
+                        pMat.opacity = Math.sin(p * Math.PI) * 0.88;
+                        if (!impactedSky && p >= 0.35) {
+                            impactedSky = true;
+                            self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.8, Math.round(300 / spd));
+                            self._spawnSparks(p2, colHex, tier === 'lite' ? 7 : 14);
+                            self._aoeFlashLight.color.set(colHex);
+                            self._aoeFlashLight.position.copy(p2);
+                            self._aoeFlashLight.intensity = 3.6;
+                            try { onImpact(); } catch (_) {}
+                        }
+                        if (p >= 1) {
+                            self._aoeFlashLight.intensity = 0;
+                            self._disposeFxNode(pMesh);
+                            resolve();
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+            });
+        }
+
+        // 2) FEIXE / RAIO ELEMENTAL (Raio de Gelo, Explosao Arcana, Desintegrar, Raio Doentio)
+        if (style === 'beam') {
+            var span = Math.max(0.5, p0.distanceTo(p2));
+            var midB = p0.clone().add(p2).multiplyScalar(0.5);
+            var bMat = new THREE.MeshBasicMaterial({
+                color: colHex, transparent: true, opacity: 0.90,
+                blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+            });
+            var beam = new THREE.Mesh(this._sharedGeos.beamCyl, bMat);
+            beam.userData = { ownMat: true };
+            beam.position.copy(midB);
+            beam.lookAt(p2);
+            beam.scale.set(1.1, 1.1, span);
+            this._fxGroup.add(beam);
+
+            var pulseGrp = new THREE.Group();
+            var pCore = new THREE.Mesh(this._sharedGeos.projectileBolt, new THREE.MeshBasicMaterial({ color: '#ffffff' }));
+            pCore.userData = { ownMat: true };
+            pulseGrp.add(pCore);
+            pulseGrp.add(this._makeGlowSprite(colHex, 0.95, 1.25));
+            pulseGrp.position.copy(p0);
+            this._fxGroup.add(pulseGrp);
+
+            var rayDur = clampNum(360 / spd, 150, 440);
+            var tRay = performance.now();
+            var beamImpacted = false;
+            this._wake();
+            return new Promise(function (resolve) {
+                self._animations.push({
+                    update: function (now) {
+                        var p = Math.min(1, (now - tRay) / rayDur);
+                        var travelP = Math.min(1, p / 0.65);
+                        pulseGrp.position.lerpVectors(p0, p2, travelP);
+                        pulseGrp.visible = p <= 0.72;
+                        var thickness = 1.35 * Math.sin(Math.min(1, p) * Math.PI);
+                        beam.scale.set(Math.max(0.15, thickness), Math.max(0.15, thickness), span);
+                        bMat.opacity = Math.max(0, 0.92 * (1 - Math.max(0, (p - 0.5) / 0.5)));
+
+                        if (!beamImpacted && travelP >= 1) {
+                            beamImpacted = true;
+                            self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.45, Math.round(260 / spd));
+                            self._spawnSparks(p2, colHex, tier === 'lite' ? 7 : 12);
+                            self._aoeFlashLight.color.set(colHex);
+                            self._aoeFlashLight.position.copy(p2);
+                            self._aoeFlashLight.intensity = 3.0;
+                            try { onImpact(); } catch (_) {}
+                        }
+                        if (p >= 1) {
+                            self._aoeFlashLight.intensity = 0;
+                            self._disposeFxNode(beam);
+                            self._disposeFxNode(pulseGrp);
+                            resolve();
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+            });
+        }
+
+        // 3) PROJETIL PARABOLICO OBSERVAVEL (Flecha/Virote esculpido OU Orbe Elemental com rastro)
+        var dist = Math.max(0.8, p0.distanceTo(p2));
+        var mid = p0.clone().add(p2).multiplyScalar(0.5);
+        mid.y += (style === 'arrow') ? clampNum(0.85 + dist * 0.14, 0.9, 2.4) : clampNum(0.75 + dist * 0.16, 0.95, 2.6);
+        var curve = new THREE.QuadraticBezierCurve3(p0, mid, p2);
+        var flightMs = clampNum((dist * 46 + 320) / spd, 380, 620);
+
+        var projGrp = new THREE.Group();
+        if (style === 'arrow') {
+            var sMat = new THREE.MeshBasicMaterial({ color: '#fef3c7' });
+            var hMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+            var shaftM = new THREE.Mesh(this._sharedGeos.arrowShaft, sMat);
+            var headM = new THREE.Mesh(this._sharedGeos.arrowHead, hMat);
+            shaftM.userData = { ownMat: true };
+            headM.userData = { ownMat: true };
+            shaftM.scale.set(1.2, 1.2, 1.15);
+            headM.scale.set(1.25, 1.25, 1.25);
+            projGrp.add(shaftM);
+            projGrp.add(headM);
+            projGrp.add(this._makeGlowSprite('#fde68a', 0.82, 0.92));
+        } else {
+            var oMat = new THREE.MeshBasicMaterial({ color: colHex });
+            var oMesh = new THREE.Mesh(this._sharedGeos.projectileBolt, oMat);
+            oMesh.userData = { ownMat: true };
+            oMesh.scale.set(1.25, 1.25, 1.25);
+            projGrp.add(oMesh);
+            projGrp.add(this._makeGlowSprite(colHex, 0.92, 1.25));
+        }
+        projGrp.position.copy(p0);
+        this._fxGroup.add(projGrp);
+
+        var trailN = tier === 'lite' ? 3 : 4;
+        var pTrails = [];
+        for (var pti = 0; pti < trailN; pti++) {
+            var ptMat = new THREE.MeshBasicMaterial({
+                color: style === 'arrow' ? '#fef3c7' : colHex,
+                transparent: true, opacity: Math.max(0.28, (style === 'arrow' ? 0.85 : 0.78) - pti * 0.14),
+                blending: THREE.AdditiveBlending, depthWrite: false
+            });
+            var ptM = new THREE.Mesh(this._sharedGeos.projectileBolt, ptMat);
+            ptM.userData = { ownMat: true };
+            var scP = Math.max(0.22, (style === 'arrow' ? 0.44 : 0.68) - pti * 0.1);
+            ptM.scale.set(scP, scP, scP);
+            ptM.position.copy(p0);
+            this._fxGroup.add(ptM);
+            pTrails.push(ptM);
+        }
+
+        var lookNext = new THREE.Vector3();
+        var tProj = performance.now();
+        this._wake();
+        return new Promise(function (resolve) {
+            self._animations.push({
+                update: function (now) {
+                    var p = Math.min(1, (now - tProj) / flightMs);
+                    curve.getPoint(p, projGrp.position);
+                    curve.getPoint(Math.min(1, p + 0.03), lookNext);
+                    projGrp.lookAt(lookNext);
+                    for (var ti = 0; ti < pTrails.length; ti++) {
+                        var tp = Math.max(0, p - (ti + 1) * 0.045);
+                        curve.getPoint(tp, pTrails[ti].position);
+                        pTrails[ti].visible = p > (ti * 0.02);
+                    }
+                    if (p >= 1) {
+                        self._disposeFxNode(projGrp);
+                        for (var rti = 0; rti < pTrails.length; rti++) self._disposeFxNode(pTrails[rti]);
+                        self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.35, Math.round(250 / spd));
+                        self._spawnSparks(p2, colHex, tier === 'lite' ? 6 : 12);
+                        try { onImpact(); } catch (_) {}
+                        resolve();
+                        return true;
+                    }
+                    return false;
+                }
+            });
+        });
+    };
+
+    /**
+     * Investida corpo-a-corpo D&D com arco luminoso 3D de golpe + recoil sincronizado.
+     */
+    Combat2Engine3D.prototype.playMeleeSequence = function (fromUid, toUid, dmgType, opts) {
+        opts = opts || {};
+        var onImpact = (typeof opts.onImpact === 'function') ? opts.onImpact : function () {};
+        if (!this._initialized || !this._active) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var tNode = this._unitNodes[toUid];
+        var fNode = fromUid ? this._unitNodes[fromUid] : null;
+        if (!tNode || this._isReducedMotion()) {
+            try { onImpact(); } catch (_) {}
+            return Promise.resolve();
+        }
+        var self = this;
+        var spd = this._speedMult();
+        var colHex = this._resolveDmgColor(dmgType || 'slashing');
+        var dur = clampNum(360 / spd, 150, 420);
+        var fOrig = fNode ? fNode.targetPos.clone() : null;
+        var lVec = fOrig ? tNode.targetPos.clone().sub(fOrig) : new THREE.Vector3(0, 0, 1);
+        if (lVec.lengthSq() > 0.001) lVec.normalize().multiplyScalar(0.72);
+
+        var slashMat = new THREE.MeshBasicMaterial({
+            color: opts.crit ? '#fde047' : colHex,
+            transparent: true, opacity: 0.92,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+        });
+        var slashMesh = new THREE.Mesh(this._sharedGeos.slashArc, slashMat);
+        slashMesh.userData = { ownMat: true };
+        slashMesh.position.set(tNode.targetPos.x, tNode.targetPos.y + 0.78, tNode.targetPos.z);
+        slashMesh.rotation.set(Math.PI * 0.38, Math.random() * 1.4, -0.55);
+        slashMesh.visible = false;
+        this._fxGroup.add(slashMesh);
+
+        var t0 = performance.now();
+        var impacted = false;
+        this._wake();
+        return new Promise(function (resolve) {
+            self._animations.push({
+                update: function (now) {
+                    var p = Math.min(1, (now - t0) / dur);
+                    if (fNode && fOrig) {
+                        var k = (p < 0.45) ? (p / 0.45) : Math.max(0, 1 - (p - 0.45) / 0.55);
+                        var e = Math.sin(k * Math.PI * 0.5);
+                        fNode.group.position.x = fOrig.x + lVec.x * e;
+                        fNode.group.position.z = fOrig.z + lVec.z * e;
+                    }
+                    if (p >= 0.42) {
+                        if (!impacted) {
+                            impacted = true;
+                            slashMesh.visible = true;
+                            self._spawnSparks(new THREE.Vector3(tNode.targetPos.x, tNode.targetPos.y + 0.72, tNode.targetPos.z), colHex, self._perfTier() === 'lite' ? 7 : 13);
+                            self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.25, Math.round(220 / spd));
+                            if (opts.crit) {
+                                self._shakeIntensity = 0.075;
+                                self._shakeUntil = performance.now() + Math.round(180 / spd);
+                            }
+                            try { onImpact(); } catch (_) {}
+                        }
+                        var sp = Math.min(1, (p - 0.42) / 0.58);
+                        slashMesh.rotation.z = -0.55 + sp * 2.15;
+                        slashMesh.scale.setScalar(0.8 + sp * 0.45);
+                        slashMat.opacity = 0.92 * (1 - sp);
+                    }
+                    if (p >= 1) {
+                        if (fNode && fOrig) {
+                            fNode.group.position.x = fOrig.x;
+                            fNode.group.position.z = fOrig.z;
+                        }
+                        self._disposeFxNode(slashMesh);
+                        resolve();
+                        return true;
+                    }
+                    return false;
+                }
+            });
+        });
     };
 
     Combat2Engine3D.prototype._spawnWaveRing = function (wx, wy, wz, colorHex, maxScale, durMs) {

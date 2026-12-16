@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T02:49:36Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T12:04:27Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -47400,160 +47400,180 @@ function playHitVFX(uid, crit, dmgType, opts) {
     var magicDt = ['fire', 'cold', 'lightning', 'force', 'radiant', 'necrotic', 'psychic', 'thunder', 'acid', 'poison'];
     if (!ranged && magicDt.indexOf(dmgType) >= 0) ranged = true;
 
-    // Avanço (lunge) do token atacante em melee ou pulso em magia/longo alcance
-    if (typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive()) {
-        window.Combat2Scene3D.playHit(uid, !!crit, dmgType, { fromUid: actorUid, ranged: ranged });
+    var skName = (skill && skill.n) || '';
+    var _is3dNow = !!(typeof window !== 'undefined' && window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive());
+    var _spdMultHit = (typeof _getCombatSpeedMultiplier === 'function') ? _getCombatSpeedMultiplier() : 1;
+    var _impactHandled = false;
+
+    function _fireLocalImpactVfxAndSurface() {
+        if (_impactHandled) return;
+        _impactHandled = true;
+        if (window._combatVfx) {
+            try {
+                if (skill) {
+                    console.log('[BOSS-VFX] playHitVFX skName=' + JSON.stringify(skName)
+                        + ' dmgType=' + dmgType
+                        + ' crit=' + !!crit
+                        + ' fromEl=' + (fromEl ? 'YES' : 'null')
+                        + ' targetEl=' + (el ? 'YES' : 'null')
+                        + ' ranged=' + ranged
+                        + ' has_combatVfx=' + !!window._combatVfx);
+                }
+                if (skName === 'Mísseis Mágicos' && fromEl) {
+                    var _mmActor = null;
+                    if (currentState && currentState.order) {
+                        for (var _mi = 0; _mi < currentState.order.length; _mi++) {
+                            var _mu = currentState.order[_mi];
+                            if (_mu && (_mu.id === actorUid || (typeof unitUidForOrderIndex === 'function' && unitUidForOrderIndex(currentState, _mi) === actorUid))) {
+                                _mmActor = _mu;
+                                break;
+                            }
+                        }
+                    }
+                    var _mmN = (typeof simMagicMissileDarts === 'function')
+                        ? (simMagicMissileDarts(skill, _mmActor) || 3) : 3;
+                    window._combatVfx.magicMissiles(fromEl, el, _mmN);
+                } else if (skName === 'Bola de Fogo') {
+                    window._combatVfx.fireballAoE(el, { aoeRadius: (skill && skill.aoeRadius) || 2 });
+                } else if ((skName === 'Mãos Flamejantes' || skName === 'Chamas das Mãos') && fromEl && typeof window._combatVfx.burningHands === 'function') {
+                    window._combatVfx.burningHands(fromEl, el);
+                } else if ((skName === 'Onda de Trovão' || skName === 'Destruição Trovejante') && typeof window._combatVfx.thunderwave === 'function') {
+                    window._combatVfx.thunderwave(el);
+                    if (typeof _shakeAppSim === 'function') _shakeAppSim('heavy');
+                } else if (skName === 'Choque Elétrico' && fromEl && typeof window._combatVfx.shockingGrasp === 'function') {
+                    window._combatVfx.shockingGrasp(fromEl, el);
+                } else if ((skName === 'Raio Gélido' || skName === 'Raio de Gelo') && fromEl) {
+                    window._combatVfx.rayOfFrost(fromEl, el, { crit: !!crit });
+                } else if ((skName === 'Explosão Arcana' || skName === 'Disparo Místico') && fromEl && typeof window._combatVfx.eldritchBlast === 'function') {
+                    window._combatVfx.eldritchBlast(fromEl, el, { crit: !!crit });
+                } else if (skName === 'Chama Sagrada' && typeof window._combatVfx.sacredFlame === 'function') {
+                    window._combatVfx.sacredFlame(el);
+                } else if ((skName === 'Invocar Raio' || skName === 'Relâmpago' || skName === 'Tempestade da Vingança') && typeof window._combatVfx.callLightning === 'function') {
+                    window._combatVfx.callLightning(el);
+                } else if (skName === 'Feixe Lunar' && typeof window._combatVfx.moonbeam === 'function') {
+                    window._combatVfx.moonbeam(el);
+                } else if (skName === 'Chicote Espinhoso' && fromEl && typeof window._combatVfx.thornWhip === 'function') {
+                    window._combatVfx.thornWhip(fromEl, el);
+                } else if (skName === 'Desintegrar' && fromEl && typeof window._combatVfx.disintegrate === 'function') {
+                    window._combatVfx.disintegrate(fromEl, el);
+                } else if (skName === 'Dedo da Morte' && fromEl && typeof window._combatVfx.fingerOfDeath === 'function') {
+                    window._combatVfx.fingerOfDeath(fromEl, el);
+                } else if ((skName === 'Chuva de Meteoros' || skName === 'Tempestade de Fogo') && typeof window._combatVfx.meteorSwarm === 'function') {
+                    window._combatVfx.meteorSwarm(el);
+                } else if (skName === 'Palavra de Poder: Matar' && typeof window._combatVfx.powerWordKill === 'function') {
+                    window._combatVfx.powerWordKill(el);
+                } else if ((skName === 'Golpe Atordoante' || skName === 'Técnica da Palma Aberta' || skName === 'Palma Trêmula') && fromEl && typeof window._combatVfx.kiStrike === 'function') {
+                    window._combatVfx.kiStrike(fromEl, el);
+                } else if (skName === 'Disparo Rápido' && fromEl) {
+                    window._combatVfx.arrowVolley(fromEl, el, 2, dmgType, { crit: !!crit });
+                } else if (skName === 'Rajada de Flechas' && fromEl) {
+                    window._combatVfx.arrowVolley(fromEl, el, 3, dmgType, { crit: !!crit });
+                } else if (skName === 'Salva de Disparos' && fromEl) {
+                    window._combatVfx.arrowVolley(fromEl, el, 4, dmgType, { crit: !!crit });
+                } else if (skName === 'Flecha de Ácido' && fromEl && typeof window._combatVfx.acidSplash === 'function') {
+                    window._combatVfx.acidSplash(fromEl, el);
+                } else if (skName === 'Raio Doentio' && fromEl && typeof window._combatVfx.poisonRay === 'function') {
+                    window._combatVfx.poisonRay(fromEl, el);
+                } else if (skName === 'Investida Furiosa') {
+                    console.log('[BOSS-VFX] Investida Furiosa v4 — rage flash + footprint trail + slash + critBurst');
+                    if (fromEl) {
+                        fromEl.classList.add('cell-rage-charge');
+                        setTimeout(function () { fromEl.classList.remove('cell-rage-charge'); }, 1000);
+                        setTimeout(function () {
+                            try { spawnBossChargeVFX(fromEl, el); } catch (eBC) {
+                                console.warn('[BOSS-VFX] spawnBossChargeVFX failed', eBC);
+                            }
+                        }, 500);
+                        setTimeout(function () {
+                            try { window._combatVfx.meleeSlash(fromEl, el, dmgType || 'slashing', { crit: !!crit }); } catch (eIF1) {}
+                        }, 1050);
+                        setTimeout(function () {
+                            try { window._combatVfx.critBurst(el, dmgType || 'slashing'); } catch (eIF2) {}
+                        }, 1350);
+                    }
+                } else if (ranged && fromEl) {
+                    window._combatVfx.projectile(fromEl, el, dmgType, { crit: !!crit });
+                } else if (['slashing', 'bludgeoning', 'piercing'].indexOf(dmgType) >= 0 && fromEl) {
+                    window._combatVfx.meleeSlash(fromEl, el, dmgType, { crit: !!crit });
+                } else {
+                    window._combatVfx.impact(el, dmgType, { crit: !!crit });
+                }
+                if (skill && currentState && currentState.order) {
+                    var _hitUnit = null;
+                    var _actUnit = null;
+                    for (var _hui = 0; _hui < currentState.order.length; _hui++) {
+                        var _hu = currentState.order[_hui];
+                        if (!_hu) continue;
+                        var _hUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(currentState, _hui) : _hu.id;
+                        if (_hu.id === uid || _hUid === uid) _hitUnit = _hu;
+                        if (actorUid && (_hu.id === actorUid || _hUid === actorUid)) _actUnit = _hu;
+                    }
+                    if (_hitUnit && _hitUnit.pos) {
+                        var _isAoeSkill = !!(skill.multiTarget || skill.isAoe || skill.aoe || skill.coneOfCold || skill.aoeShape || skill.shape || skill.aoeRadius || skill.fireball);
+                        if (_isAoeSkill && typeof spawnHexAoeExecutionBurst === 'function') {
+                            try { spawnHexAoeExecutionBurst(_actUnit, _hitUnit, skill); } catch (_eAoeB) {}
+                        }
+                        if (typeof simApplyElementalBattlefieldImpact === 'function') {
+                            var _hc = _hitUnit.pos.col, _hr = _hitUnit.pos.row;
+                            var _impRad = (skName === 'Bola de Fogo' || _isAoeSkill) ? 1 : 0;
+                            simApplyElementalBattlefieldImpact(currentState, _hc, _hr, dmgType, _impRad, Math.max(4, opts.dmg | 0 || 6), skName || 'Habilidade');
+                        }
+                    }
+                }
+                if (opts.sneakAttack) {
+                    try { window._combatVfx.shadowStrike(el); } catch (e0) {}
+                }
+                if (dmgType === 'radiant' || opts.divineSmite || (skill && (skill.divineSmite || skName.indexOf('Divin') >= 0 || skName.indexOf('Fulminante') >= 0 || skName === 'Explosão Solar'))) {
+                    setTimeout(function () { try { window._combatVfx.radiantBurst(el); } catch (e1) {} }, 80);
+                }
+                if (crit) {
+                    setTimeout(function () { try { window._combatVfx.critBurst(el, dmgType); } catch (e2) {} }, 180);
+                }
+            } catch (e) {
+                console.warn('[SIM]', 'vfx_dispatch_failed', e || '');
+            }
+        }
+        if (typeof opts.onImpact === 'function') {
+            try { opts.onImpact(); } catch (_eOnImp) {}
+        }
     }
+
+    if (_is3dNow && skName !== 'Investida Furiosa') {
+        var c3d = window.Combat2Scene3D;
+        if (skName === 'Bola de Fogo' && typeof c3d.playFireballSequence === 'function') {
+            return c3d.playFireballSequence(actorUid, uid, {
+                aoeRadius: (skill && skill.aoeRadius) || 2.5,
+                onImpact: _fireLocalImpactVfxAndSurface
+            }).then(function () {
+                return sleep(Math.round(220 / _spdMultHit));
+            });
+        }
+        if (ranged && typeof c3d.playProjectileSequence === 'function') {
+            if (fromEl && el && typeof animHexTokenAttack === 'function') {
+                try { animHexTokenAttack(fromEl, el, true); } catch (_) {}
+            }
+            return c3d.playProjectileSequence(actorUid, uid, dmgType, {
+                skillName: skName, crit: !!crit,
+                onImpact: _fireLocalImpactVfxAndSurface
+            }).then(function () {
+                return sleep(Math.round(240 / _spdMultHit));
+            });
+        }
+        if (!ranged && typeof c3d.playMeleeSequence === 'function') {
+            return c3d.playMeleeSequence(actorUid, uid, dmgType, {
+                crit: !!crit,
+                onImpact: _fireLocalImpactVfxAndSurface
+            }).then(function () {
+                return sleep(Math.round(220 / _spdMultHit));
+            });
+        }
+        c3d.playHit(uid, !!crit, dmgType, { fromUid: actorUid, ranged: ranged });
+    }
+
     if (fromEl && el && typeof animHexTokenAttack === 'function') {
         try { animHexTokenAttack(fromEl, el, ranged); } catch (_) {}
     }
-
-    if (window._combatVfx) {
-        try {
-            var skName = (skill && skill.n) || '';
-            /* [BOSS-VFX] Diagnóstico: dispatch de playHitVFX. Loga skName recebido,
-               dmgType, se vai cair em caso icônico ou fallback genérico. Filtra só
-               casos com skill (evita ruído de ataques de arma sem skill). */
-            if (skill) {
-                console.log('[BOSS-VFX] playHitVFX skName=' + JSON.stringify(skName)
-                    + ' dmgType=' + dmgType
-                    + ' crit=' + !!crit
-                    + ' fromEl=' + (fromEl ? 'YES' : 'null')
-                    + ' targetEl=' + (el ? 'YES' : 'null')
-                    + ' ranged=' + ranged
-                    + ' has_combatVfx=' + !!window._combatVfx);
-            }
-            // 1) habilidades icônicas dedicadas
-            if (skName === 'Mísseis Mágicos' && fromEl) {
-                /* 2026-06-21 (user): nº de projéteis = nº de dardos (PHB 3 + upcast,
-                   cap 7), não mais 3 fixo. simMagicMissileDarts é a contagem canônica. */
-                var _mmActor = null;
-                if (currentState && currentState.order) {
-                    for (var _mi = 0; _mi < currentState.order.length; _mi++) {
-                        var _mu = currentState.order[_mi];
-                        if (_mu && (_mu.id === actorUid || (typeof unitUidForOrderIndex === 'function' && unitUidForOrderIndex(currentState, _mi) === actorUid))) {
-                            _mmActor = _mu;
-                            break;
-                        }
-                    }
-                }
-                var _mmN = (typeof simMagicMissileDarts === 'function')
-                    ? (simMagicMissileDarts(skill, _mmActor) || 3) : 3;
-                window._combatVfx.magicMissiles(fromEl, el, _mmN);
-            } else if (skName === 'Bola de Fogo') {
-                window._combatVfx.fireballAoE(el, { aoeRadius: (skill && skill.aoeRadius) || 2 });
-            } else if ((skName === 'Mãos Flamejantes' || skName === 'Chamas das Mãos') && fromEl && typeof window._combatVfx.burningHands === 'function') {
-                window._combatVfx.burningHands(fromEl, el);
-            } else if ((skName === 'Onda de Trovão' || skName === 'Destruição Trovejante') && typeof window._combatVfx.thunderwave === 'function') {
-                window._combatVfx.thunderwave(el);
-                if (typeof _shakeAppSim === 'function') _shakeAppSim('heavy');
-            } else if (skName === 'Choque Elétrico' && fromEl && typeof window._combatVfx.shockingGrasp === 'function') {
-                window._combatVfx.shockingGrasp(fromEl, el);
-            } else if ((skName === 'Raio Gélido' || skName === 'Raio de Gelo') && fromEl) {
-                window._combatVfx.rayOfFrost(fromEl, el, { crit: !!crit });
-            } else if ((skName === 'Explosão Arcana' || skName === 'Disparo Místico') && fromEl && typeof window._combatVfx.eldritchBlast === 'function') {
-                window._combatVfx.eldritchBlast(fromEl, el, { crit: !!crit });
-            } else if (skName === 'Chama Sagrada' && typeof window._combatVfx.sacredFlame === 'function') {
-                window._combatVfx.sacredFlame(el);
-            } else if ((skName === 'Invocar Raio' || skName === 'Relâmpago' || skName === 'Tempestade da Vingança') && typeof window._combatVfx.callLightning === 'function') {
-                window._combatVfx.callLightning(el);
-            } else if (skName === 'Feixe Lunar' && typeof window._combatVfx.moonbeam === 'function') {
-                window._combatVfx.moonbeam(el);
-            } else if (skName === 'Chicote Espinhoso' && fromEl && typeof window._combatVfx.thornWhip === 'function') {
-                window._combatVfx.thornWhip(fromEl, el);
-            } else if (skName === 'Desintegrar' && fromEl && typeof window._combatVfx.disintegrate === 'function') {
-                window._combatVfx.disintegrate(fromEl, el);
-            } else if (skName === 'Dedo da Morte' && fromEl && typeof window._combatVfx.fingerOfDeath === 'function') {
-                window._combatVfx.fingerOfDeath(fromEl, el);
-            } else if ((skName === 'Chuva de Meteoros' || skName === 'Tempestade de Fogo') && typeof window._combatVfx.meteorSwarm === 'function') {
-                window._combatVfx.meteorSwarm(el);
-            } else if (skName === 'Palavra de Poder: Matar' && typeof window._combatVfx.powerWordKill === 'function') {
-                window._combatVfx.powerWordKill(el);
-            } else if ((skName === 'Golpe Atordoante' || skName === 'Técnica da Palma Aberta' || skName === 'Palma Trêmula') && fromEl && typeof window._combatVfx.kiStrike === 'function') {
-                window._combatVfx.kiStrike(fromEl, el);
-            } else if (skName === 'Disparo Rápido' && fromEl) {
-                window._combatVfx.arrowVolley(fromEl, el, 2, dmgType, { crit: !!crit });
-            } else if (skName === 'Rajada de Flechas' && fromEl) {
-                window._combatVfx.arrowVolley(fromEl, el, 3, dmgType, { crit: !!crit });
-            } else if (skName === 'Salva de Disparos' && fromEl) {
-                window._combatVfx.arrowVolley(fromEl, el, 4, dmgType, { crit: !!crit });
-            } else if (skName === 'Flecha de Ácido' && fromEl && typeof window._combatVfx.acidSplash === 'function') {
-                window._combatVfx.acidSplash(fromEl, el);
-            } else if (skName === 'Raio Doentio' && fromEl && typeof window._combatVfx.poisonRay === 'function') {
-                window._combatVfx.poisonRay(fromEl, el);
-            } else if (skName === 'Investida Furiosa') {
-                /* Phase 5b polish v4 (2026-04-26) — user feedback "barra vermelha
-                   tosca, quero pegadas correndo nível AAA". VFX REDESIGN:
-                     1. Rage flash actor 1000ms (boss enraivece)
-                     2. Custom bossChargeVFX (footprint trail boss → alvo) t=500ms
-                     3. UM slash forte no impacto (t=1050ms, sincronizado com shockwave)
-                     4. Crit burst t=1350ms
-                   Footprints ~450-700ms total + impact 100ms after last footprint.
-                   Total visivel ~1500ms — cabe nos 2800ms SIM_VFX_POST_DELAY_MS. */
-                console.log('[BOSS-VFX] Investida Furiosa v4 — rage flash + footprint trail + slash + critBurst');
-                if (fromEl) {
-                    /* Rage flash no actor: boss carregando furia (1000ms) */
-                    fromEl.classList.add('cell-rage-charge');
-                    setTimeout(function () { fromEl.classList.remove('cell-rage-charge'); }, 1000);
-                    /* Charge VFX AAA: pegadas em chamas + speed lines + dust + shockwave */
-                    setTimeout(function () {
-                        try { spawnBossChargeVFX(fromEl, el); } catch (eBC) {
-                            console.warn('[BOSS-VFX] spawnBossChargeVFX failed', eBC);
-                        }
-                    }, 500);
-                    /* UM slash forte no impacto (sincronizado com shockwave) */
-                    setTimeout(function () {
-                        try { window._combatVfx.meleeSlash(fromEl, el, dmgType || 'slashing', { crit: !!crit }); } catch (eIF1) {}
-                    }, 1050);
-                    /* Crit burst final */
-                    setTimeout(function () {
-                        try { window._combatVfx.critBurst(el, dmgType || 'slashing'); } catch (eIF2) {}
-                    }, 1350);
-                }
-            } else if (ranged && fromEl) {
-                window._combatVfx.projectile(fromEl, el, dmgType, { crit: !!crit });
-            } else if (['slashing', 'bludgeoning', 'piercing'].indexOf(dmgType) >= 0 && fromEl) {
-                window._combatVfx.meleeSlash(fromEl, el, dmgType, { crit: !!crit });
-            } else {
-                window._combatVfx.impact(el, dmgType, { crit: !!crit });
-            }
-            // Superfícies Elementais e Explosão Geométrica AoE no Tabuleiro Hexagonal (Cone, Linha, Cubo, Esfera — )
-            if (skill && currentState && currentState.order) {
-                var _hitUnit = null;
-                var _actUnit = null;
-                for (var _hui = 0; _hui < currentState.order.length; _hui++) {
-                    var _hu = currentState.order[_hui];
-                    if (!_hu) continue;
-                    var _hUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(currentState, _hui) : _hu.id;
-                    if (_hu.id === uid || _hUid === uid) _hitUnit = _hu;
-                    if (actorUid && (_hu.id === actorUid || _hUid === actorUid)) _actUnit = _hu;
-                }
-                if (_hitUnit && _hitUnit.pos) {
-                    var _isAoeSkill = !!(skill.multiTarget || skill.isAoe || skill.aoe || skill.coneOfCold || skill.aoeShape || skill.shape || skill.aoeRadius || skill.fireball);
-                    if (_isAoeSkill && typeof spawnHexAoeExecutionBurst === 'function') {
-                        try { spawnHexAoeExecutionBurst(_actUnit, _hitUnit, skill); } catch (_eAoeB) {}
-                    }
-                    if (typeof simApplyElementalBattlefieldImpact === 'function') {
-                        var _hc = _hitUnit.pos.col, _hr = _hitUnit.pos.row;
-                        var _impRad = (skName === 'Bola de Fogo' || _isAoeSkill) ? 1 : 0;
-                        simApplyElementalBattlefieldImpact(currentState, _hc, _hr, dmgType, _impRad, Math.max(4, opts.dmg | 0 || 6), skName || 'Habilidade');
-                    }
-                }
-            }
-            // 2) overlays pós-impacto
-            if (opts.sneakAttack) {
-                try { window._combatVfx.shadowStrike(el); } catch (e0) {}
-            }
-            if (dmgType === 'radiant' || opts.divineSmite || (skill && (skill.divineSmite || skName.indexOf('Divin') >= 0 || skName.indexOf('Fulminante') >= 0 || skName === 'Explosão Solar'))) {
-                setTimeout(function () { try { window._combatVfx.radiantBurst(el); } catch (e1) {} }, 80);
-            }
-            if (crit) {
-                setTimeout(function () { try { window._combatVfx.critBurst(el, dmgType); } catch (e2) {} }, 180);
-            }
-        } catch (e) {
-            console.warn('[SIM]', 'vfx_dispatch_failed', e || '');
-        }
-    }
+    _fireLocalImpactVfxAndSurface();
     return sleep(SIM_VFX_POST_DELAY_MS);
 }
 
@@ -47674,18 +47694,38 @@ async function playMagicMissileVolleyTurn(aIdx, picks, skill) {
 }
 
 /** Overlay da volley: dice roll + carrossel VS + summary + fly-out ao Continuar. */
-function showMagicMissileVolleyOverlay(actor, darts, groupList, s, perDart) {
-    /* Fallback sem Dice3D OU pref "Pular dados" (_skipAllDiceAnim): aplica o
-       dano direto e resolve instantâneo — jogador vê só o resultado final. */
+async function showMagicMissileVolleyOverlay(actor, darts, groupList, s, perDart) {
+    var _mmActorUid = (s && typeof unitUidForOrderIndex === 'function' && s.order)
+        ? unitUidForOrderIndex(s, s.order.indexOf(actor))
+        : (actor && actor.id) || 'player';
+    /* Fallback sem Dice3D OU pref "Pular dados" (_skipAllDiceAnim): SEMPRE mostra
+       os Mísseis Mágicos voando no campo 3D/2D e aplicando o dano no impacto! */
     if (!window.Dice3D || _skipAllDiceAnim) {
-        groupList.forEach(function (g) {
-            var t = s.order[g.tIdx];
-            var oldHp = t.hp;
-            var newHp = Math.max(0, oldHp - g.total);
-            applyHpAfterDamage(s, t, oldHp, newHp, {});
-            s.log.push(actor.n + ' lança Mísseis Mágicos em ' + t.n + ' (' + g.total + ' PV).');
-        });
-        return Promise.resolve();
+        if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+                && typeof window.Combat2Scene3D.playMagicMissileSequence === 'function') {
+            var _seqItems = darts.map(function (d) {
+                var tU = s && s.order ? s.order[d.tIdx] : null;
+                var tUid = (s && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, d.tIdx) : (tU && tU.id);
+                return { uid: tUid, dart: d, elT: tUid ? document.querySelector('[data-unit-id="' + tUid + '"]') : null };
+            });
+            await window.Combat2Scene3D.playMagicMissileSequence(_mmActorUid, _seqItems, {
+                count: darts.length,
+                onDartImpact: function (it) {
+                    if (it && it.dart) {
+                        applyMagicMissileDartImpact(it.dart, s, it.elT);
+                    }
+                }
+            });
+        } else {
+            groupList.forEach(function (g) {
+                var t = s.order[g.tIdx];
+                var oldHp = t.hp;
+                var newHp = Math.max(0, oldHp - g.total);
+                applyHpAfterDamage(s, t, oldHp, newHp, {});
+                s.log.push(actor.n + ' lança Mísseis Mágicos em ' + t.n + ' (' + g.total + ' PV).');
+            });
+        }
+        return;
     }
     return new Promise(function (resolve) {
         var ov = document.createElement('div');
@@ -47778,7 +47818,14 @@ function showMagicMissileVolleyOverlay(actor, darts, groupList, s, perDart) {
             continueBtn.style.display = 'none';
             dartLabel.textContent = '';
             // 1. Órbita gira mais 1s
-            await sleep(1000);
+            if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()) {
+                ov.style.transition = 'opacity 180ms ease-out';
+                ov.style.opacity = '0';
+                ov.style.pointerEvents = 'none';
+                await sleep(170);
+            } else {
+                await sleep(1000);
+            }
             // 2. Fly-out em rajada: cada míssil vai pro seu alvo
             await launchMissilesFromOrbitToTargets(ov, darts, s);
             // 3. Fecha overlay (dano já aplicado pelo launch)
@@ -47943,6 +47990,45 @@ function appendMagicMissileVolleySummary(parent, groupList, darts, s) {
 /** Fly-out em rajada: clona cada orbit-missile em #app, anima para o card do alvo,
  *  aplica dano ao chegar. Escalonamento ~140ms entre mísseis. */
 async function launchMissilesFromOrbitToTargets(ov, darts, s) {
+    if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+            && typeof window.Combat2Scene3D.playMagicMissileSequence === 'function' && s && darts && darts.length) {
+        if (ov) {
+            ov.style.opacity = '0';
+            ov.style.pointerEvents = 'none';
+        }
+        var isFbVariant = !!(darts[0] && darts[0].variant === 'fireball');
+        var _lActorIdx = (s.active_idx != null ? s.active_idx : s.p_idx);
+        var _lFromUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, _lActorIdx) : 'player';
+        if (isFbVariant) {
+            var fbDart = darts[0];
+            var fbToUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, fbDart.tIdx) : null;
+            if (fbToUid && typeof window.Combat2Scene3D.playFireballSequence === 'function') {
+                await window.Combat2Scene3D.playFireballSequence(_lFromUid, fbToUid, {
+                    aoeRadius: (fbDart.aoeRadius ? fbDart.aoeRadius * 0.65 : 2.5),
+                    onImpact: function () {
+                        var elFb = document.querySelector('[data-unit-id="' + fbToUid + '"]');
+                        applyMagicMissileDartImpact(fbDart, s, elFb);
+                    }
+                });
+                return;
+            }
+        } else {
+            var _mmItems3d = darts.map(function (d) {
+                var tU3d = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, d.tIdx) : null;
+                return { uid: tU3d, dart: d };
+            });
+            await window.Combat2Scene3D.playMagicMissileSequence(_lFromUid, _mmItems3d, {
+                count: darts.length,
+                onDartImpact: function (it) {
+                    if (it && it.dart) {
+                        var elD = it.uid ? document.querySelector('[data-unit-id="' + it.uid + '"]') : null;
+                        applyMagicMissileDartImpact(it.dart, s, elD);
+                    }
+                }
+            });
+            return;
+        }
+    }
     var host = document.getElementById('app') || document.body;
     var hostRect = host.getBoundingClientRect();
     // Orbit fica em .mm-orbit-host (sibling do container do Dice3D).
@@ -49582,18 +49668,35 @@ async function playFireballSpellTurn(aIdx, tIdx, skill) {
         }
     };
     await showFireballSpellOverlay(actor, target, dart, s);
-    // Espera o efeito de queimadura persistente rolar no card do alvo
-    // e nos respingados antes de prosseguir pra próxima ação (pulado se "Pular dados").
-    if (!_skipAllDiceAnim) await sleep(1900);
+    // Pausa leve após explosão + queimadura para absorção do impacto
+    await sleep(_skipAllDiceAnim ? 420 : 850);
     s.last = { a: actor.n, t: target.n, hit: true, dmg: targetFinalDmg, crit: false, tIdx: tIdx };
     render(s);
 }
 
-function showFireballSpellOverlay(actor, target, dart, s) {
-    /* Sem Dice3D OU pref "Pular dados": aplica o efeito (dano + AoE por TR) direto. */
+async function showFireballSpellOverlay(actor, target, dart, s) {
+    var _fbFromUid = (s && typeof unitUidForOrderIndex === 'function' && s.order)
+        ? unitUidForOrderIndex(s, s.order.indexOf(actor))
+        : (actor && actor.id) || 'player';
+    var _fbToUid = (s && typeof unitUidForOrderIndex === 'function')
+        ? unitUidForOrderIndex(s, dart.tIdx)
+        : (target && target.id);
+    /* Sem Dice3D OU pref "Pular dados": ainda assim conjura e lança a Bola de Fogo 3D até o alvo! */
     if (!window.Dice3D || _skipAllDiceAnim) {
-        applyMagicMissileDartImpact(dart, s, null);
-        return Promise.resolve();
+        if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+                && typeof window.Combat2Scene3D.playFireballSequence === 'function' && _fbToUid) {
+            await window.Combat2Scene3D.playFireballSequence(_fbFromUid, _fbToUid, {
+                aoeRadius: (dart && dart.aoeRadius ? dart.aoeRadius * 0.65 : 2.5),
+                onImpact: function () {
+                    var elFresh = document.querySelector('[data-unit-id="' + _fbToUid + '"]');
+                    applyMagicMissileDartImpact(dart, s, elFresh);
+                }
+            });
+        } else {
+            var elFallback = _fbToUid ? document.querySelector('[data-unit-id="' + _fbToUid + '"]') : null;
+            applyMagicMissileDartImpact(dart, s, elFallback);
+        }
+        return;
     }
     return new Promise(function (resolve) {
         var ov = document.createElement('div');
@@ -49754,8 +49857,23 @@ function showFireballSpellOverlay(actor, target, dart, s) {
         continueBtn.addEventListener('click', async function () {
             continueBtn.style.display = 'none';
             dartLabel.textContent = '';
-            await sleep(900);
-            await launchMissilesFromOrbitToTargets(ov, [dart], s);
+            // Esconde o modal de dados ANTES para a arena 3D ficar 100% visivel durante o lancamento!
+            ov.style.transition = 'opacity 180ms ease-out';
+            ov.style.opacity = '0';
+            ov.style.pointerEvents = 'none';
+            await sleep(170);
+            if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+                    && typeof window.Combat2Scene3D.playFireballSequence === 'function' && _fbToUid) {
+                await window.Combat2Scene3D.playFireballSequence(_fbFromUid, _fbToUid, {
+                    aoeRadius: (dart && dart.aoeRadius ? dart.aoeRadius * 0.65 : 2.5),
+                    onImpact: function () {
+                        var elFresh2 = document.querySelector('[data-unit-id="' + _fbToUid + '"]');
+                        applyMagicMissileDartImpact(dart, s, elFresh2);
+                    }
+                });
+            } else {
+                await launchMissilesFromOrbitToTargets(ov, [dart], s);
+            }
             closeOverlay();
         });
     });
@@ -57430,6 +57548,28 @@ async function animHexTokenTeleport(tokenEl, fromPos, toPos, theme) {
  *  e impactos escalonados com som, tremor e dano flutuante por dardo. */
 async function animLaunchMagicMissiles(fromEl, targetEl, darts, tU) {
     if (!fromEl || !targetEl || !darts || !darts.length) return;
+    var _mmRemUidA = fromEl.getAttribute && (fromEl.getAttribute('data-unit-id') || fromEl.getAttribute('data-unit-id-2d'));
+    var _mmRemUidT = targetEl.getAttribute && (targetEl.getAttribute('data-unit-id') || targetEl.getAttribute('data-unit-id-2d'));
+    if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
+            && typeof window.Combat2Scene3D.playMagicMissileSequence === 'function' && _mmRemUidT) {
+        if (window._combatVfx && typeof window._combatVfx.magicMissiles === 'function') {
+            try { window._combatVfx.magicMissiles(fromEl, targetEl, darts.length); } catch (_) {}
+        }
+        await window.Combat2Scene3D.playMagicMissileSequence(_mmRemUidA, _mmRemUidT, {
+            count: darts.length,
+            onDartImpact: function (_item, dIdx) {
+                var dart = darts[dIdx] || {};
+                var dmgVal = (dart.dmg != null ? dart.dmg : dart.damage) | 0;
+                if (dIdx === 0 && typeof spawnSkillImpactLabel === 'function') {
+                    try { spawnSkillImpactLabel(targetEl, '✦ MÍSSEIS MÁGICOS!', 'attack'); } catch (_) {}
+                }
+                if (typeof _spawnFloatingDmgNumber === 'function' && tU && dmgVal > 0) {
+                    try { _spawnFloatingDmgNumber(tU, dmgVal, { dmgType: 'force' }); } catch (_) {}
+                }
+            }
+        });
+        return;
+    }
     var fRect = fromEl.getBoundingClientRect();
     var tRect = targetEl.getBoundingClientRect();
     var sx = fRect.left + fRect.width / 2;
@@ -58449,7 +58589,10 @@ async function __combatAnimateOneEvent(ev) {
 
         /* 3) MISS (ERROU) */
         if (ev.hit === false) {
-            if (typeof animHexTokenAttack === 'function' && elA && elT) {
+            var _missIn3d = !!(typeof window !== 'undefined' && window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive());
+            if (_missIn3d && isRanged && typeof window.Combat2Scene3D.playProjectileSequence === 'function') {
+                await window.Combat2Scene3D.playProjectileSequence(aUid, tUid, ev.dmgType || 'piercing', { skillName: ev.skillName });
+            } else if (typeof animHexTokenAttack === 'function' && elA && elT) {
                 await animHexTokenAttack(elA, elT, isRanged);
             }
             /* [SFX 2026-04-21] miss */
@@ -58554,145 +58697,174 @@ async function __combatAnimateOneEvent(ev) {
             }
         }
 
-        // Atacante avança (lunge) em direção ao alvo em melee ou pulsa em magia/arco
-        if (typeof animHexTokenAttack === 'function' && elA && elT) {
-            await animHexTokenAttack(elA, elT, isRanged);
-        }
-
-        // SFX hit/crit/type
-        if (ev.crit && typeof sfxCrit === 'function') sfxCrit();
-        else if (typeof sfxHit === 'function') sfxHit();
-        if (ev.dmgType && typeof sfxDamageType === 'function') sfxDamageType(ev.dmgType);
-
-        // Flash e tremor no hexágono alvo
         var dmgType = ev.dmgType || 'slashing';
-        var flashCls = (typeof _dmgFlashClassSim === 'function') ? _dmgFlashClassSim(dmgType) : 'dmg-flash';
-        var shakeCls = ev.crit ? 'enemy-hit-heavy' : 'dmg-shake';
-        if (elT) {
-            elT.classList.add('hit-flash', flashCls, shakeCls);
-            if (isFireball) elT.classList.add('fb-impact-flash', 'fb-impact-shake');
-            setTimeout(function () {
-                if (elT) elT.classList.remove('hit-flash', flashCls, shakeCls, 'fb-impact-flash', 'fb-impact-shake');
-            }, 600);
-        }
-        if (typeof _shakeAppSim === 'function') {
-            _shakeAppSim(ev.crit ? 'heavy' : 'light');
-        }
-        if (ev.crit) {
-            var _appCrit = document.getElementById('app');
-            if (_appCrit) {
-                _appCrit.classList.remove('crit-vignette-flash');
-                requestAnimationFrame(function () {
-                    if (_appCrit) _appCrit.classList.add('crit-vignette-flash');
-                });
-                setTimeout(function () { if (_appCrit) _appCrit.classList.remove('crit-vignette-flash'); }, 480);
-            }
-            if (typeof spawnCritDramaticBanner === 'function') {
-                spawnCritDramaticBanner(aUnit || aU, tUnit || tU, ev);
-            }
+        var _remIn3d = !!(window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive());
+        var _remFiredFbRecently = isFireball && window.__lastRemoteFbTs
+            && (Date.now() - window.__lastRemoteFbTs < 2400)
+            && window.__lastRemoteFbActor === ev.aIdx;
+        if (isFireball && !_remFiredFbRecently) {
+            window.__lastRemoteFbTs = Date.now();
+            window.__lastRemoteFbActor = ev.aIdx;
         }
 
-        if (window.Combat2Scene3D && window.isCombat3DActive && window.isCombat3DActive() && typeof window.Combat2Scene3D.playHit === 'function') {
-            try { window.Combat2Scene3D.playHit(tUid, !!ev.crit, dmgType, { fromUid: aUid, ranged: isRanged }); } catch (_) {}
-        }
+        function _applyRemoteHitImpactSynced() {
+            if (ev.crit && typeof sfxCrit === 'function') sfxCrit();
+            else if (typeof sfxHit === 'function') sfxHit();
+            if (ev.dmgType && typeof sfxDamageType === 'function') sfxDamageType(ev.dmgType);
 
-        // Onda geométrica AoE no tabuleiro hexagonal (Esfera, Cone, Linha, Cubo)
-        if (typeof spawnHexAoeExecutionBurst === 'function') {
-            var _remCastU = aUnit || aU;
-            var _remTgtU = tUnit || tU;
-            var _remMatchedSk = null;
-            if (_remCastU && _remCastU.skills && ev.skillName) {
-                for (var _rsi = 0; _rsi < _remCastU.skills.length; _rsi++) {
-                    if (_remCastU.skills[_rsi] && _remCastU.skills[_rsi].n === ev.skillName) {
-                        _remMatchedSk = _remCastU.skills[_rsi];
-                        break;
-                    }
+            var flashCls = (typeof _dmgFlashClassSim === 'function') ? _dmgFlashClassSim(dmgType) : 'dmg-flash';
+            var shakeCls = ev.crit ? 'enemy-hit-heavy' : 'dmg-shake';
+            if (elT) {
+                elT.classList.add('hit-flash', flashCls, shakeCls);
+                if (isFireball) elT.classList.add('fb-impact-flash', 'fb-impact-shake');
+                setTimeout(function () {
+                    if (elT) elT.classList.remove('hit-flash', flashCls, shakeCls, 'fb-impact-flash', 'fb-impact-shake');
+                }, 600);
+            }
+            if (typeof _shakeAppSim === 'function') {
+                _shakeAppSim(ev.crit ? 'heavy' : 'light');
+            }
+            if (ev.crit) {
+                var _appCrit = document.getElementById('app');
+                if (_appCrit) {
+                    _appCrit.classList.remove('crit-vignette-flash');
+                    requestAnimationFrame(function () {
+                        if (_appCrit) _appCrit.classList.add('crit-vignette-flash');
+                    });
+                    setTimeout(function () { if (_appCrit) _appCrit.classList.remove('crit-vignette-flash'); }, 480);
+                }
+                if (typeof spawnCritDramaticBanner === 'function') {
+                    spawnCritDramaticBanner(aUnit || aU, tUnit || tU, ev);
                 }
             }
-            if (!_remMatchedSk && isFireball) {
-                _remMatchedSk = { n: 'Bola de Fogo', aoeShape: 'sphere', aoeRadius: 4, dmgType: 'fire' };
-            }
-            if (_remMatchedSk && (_remMatchedSk.aoeShape || _remMatchedSk.shape)) {
-                try { spawnHexAoeExecutionBurst(_remCastU, _remTgtU, _remMatchedSk); } catch (eRemAoe) {}
-            }
-        }
 
-        // Projéteis e Slashes no Canvas
-        if (window._combatVfx && elT) {
-            try {
-                if (tUnit && tUnit.pos && typeof simApplyElementalBattlefieldImpact === 'function' && currentState) {
+            if (_remIn3d && !isFireball && typeof window.Combat2Scene3D.playHit === 'function') {
+                try { window.Combat2Scene3D.playHit(tUid, !!ev.crit, dmgType, { fromUid: aUid, ranged: isRanged }); } catch (_) {}
+            }
+
+            if (typeof spawnHexAoeExecutionBurst === 'function') {
+                var _remCastU = aUnit || aU;
+                var _remTgtU = tUnit || tU;
+                var _remMatchedSk = null;
+                if (_remCastU && _remCastU.skills && ev.skillName) {
+                    for (var _rsi = 0; _rsi < _remCastU.skills.length; _rsi++) {
+                        if (_remCastU.skills[_rsi] && _remCastU.skills[_rsi].n === ev.skillName) {
+                            _remMatchedSk = _remCastU.skills[_rsi];
+                            break;
+                        }
+                    }
+                }
+                if (!_remMatchedSk && isFireball) {
+                    _remMatchedSk = { n: 'Bola de Fogo', aoeShape: 'sphere', aoeRadius: 4, dmgType: 'fire' };
+                }
+                if (_remMatchedSk && (_remMatchedSk.aoeShape || _remMatchedSk.shape)) {
+                    try { spawnHexAoeExecutionBurst(_remCastU, _remTgtU, _remMatchedSk); } catch (eRemAoe) {}
+                }
+            }
+
+            if (window._combatVfx && elT) {
+                try {
+                    if (tUnit && tUnit.pos && typeof simApplyElementalBattlefieldImpact === 'function' && currentState) {
+                        if (isFireball) {
+                            simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'fire', 1, Math.max(6, ev.dmgTotal | 0 || 8), 'Bola de Fogo');
+                        } else if (isRayOfFrost || ev.skillName === 'Raio Gélido' || ev.skillName === 'Raio de Gelo') {
+                            simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'cold', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Raio de Gelo');
+                        } else if (dmgType === 'lightning') {
+                            simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'lightning', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Eletricidade');
+                        } else if (dmgType === 'poison' || dmgType === 'acid') {
+                            simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'poison', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Ácido/Veneno');
+                        } else if (dmgType === 'thunder' || dmgType === 'force') {
+                            simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, dmgType, 0, Math.max(4, ev.dmgTotal | 0 || 6), ev.skillName || 'Impacto');
+                        }
+                    }
                     if (isFireball) {
-                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'fire', 1, Math.max(6, ev.dmgTotal | 0 || 8), 'Bola de Fogo');
-                    } else if (isRayOfFrost || ev.skillName === 'Raio Gélido' || ev.skillName === 'Raio de Gelo') {
-                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'cold', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Raio de Gelo');
-                    } else if (dmgType === 'lightning') {
-                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'lightning', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Eletricidade');
-                    } else if (dmgType === 'poison' || dmgType === 'acid') {
-                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, 'poison', 0, Math.max(4, ev.dmgTotal | 0 || 4), 'Ácido/Veneno');
-                    } else if (dmgType === 'thunder' || dmgType === 'force') {
-                        simApplyElementalBattlefieldImpact(currentState, tUnit.pos.col, tUnit.pos.row, dmgType, 0, Math.max(4, ev.dmgTotal | 0 || 6), ev.skillName || 'Impacto');
+                        window._combatVfx.fireballAoE(elT, { aoeRadius: (_remMatchedSk && _remMatchedSk.aoeRadius) || 2 });
+                    } else if (ev.skillName === 'Mãos Flamejantes' && elA && typeof window._combatVfx.burningHands === 'function') {
+                        window._combatVfx.burningHands(elA, elT);
+                    } else if ((ev.skillName === 'Onda de Trovão' || ev.skillName === 'Destruição Trovejante') && typeof window._combatVfx.thunderwave === 'function') {
+                        window._combatVfx.thunderwave(elT);
+                    } else if (ev.skillName === 'Choque Elétrico' && elA && typeof window._combatVfx.shockingGrasp === 'function') {
+                        window._combatVfx.shockingGrasp(elA, elT);
+                    } else if ((isRayOfFrost || ev.skillName === 'Raio Gélido' || ev.skillName === 'Raio de Gelo') && elA) {
+                        window._combatVfx.rayOfFrost(elA, elT, { crit: !!ev.crit });
+                    } else if ((ev.skillName === 'Explosão Arcana' || ev.skillName === 'Disparo Místico') && elA && typeof window._combatVfx.eldritchBlast === 'function') {
+                        window._combatVfx.eldritchBlast(elA, elT, { crit: !!ev.crit });
+                    } else if (ev.skillName === 'Chama Sagrada' && typeof window._combatVfx.sacredFlame === 'function') {
+                        window._combatVfx.sacredFlame(elT);
+                    } else if ((ev.skillName === 'Invocar Raio' || ev.skillName === 'Relâmpago') && typeof window._combatVfx.callLightning === 'function') {
+                        window._combatVfx.callLightning(elT);
+                    } else if (ev.skillName === 'Feixe Lunar' && typeof window._combatVfx.moonbeam === 'function') {
+                        window._combatVfx.moonbeam(elT);
+                    } else if (ev.skillName === 'Chicote Espinhoso' && elA && typeof window._combatVfx.thornWhip === 'function') {
+                        window._combatVfx.thornWhip(elA, elT);
+                    } else if (ev.skillName === 'Desintegrar' && elA && typeof window._combatVfx.disintegrate === 'function') {
+                        window._combatVfx.disintegrate(elA, elT);
+                    } else if (ev.skillName === 'Dedo da Morte' && elA && typeof window._combatVfx.fingerOfDeath === 'function') {
+                        window._combatVfx.fingerOfDeath(elA, elT);
+                    } else if ((ev.skillName === 'Chuva de Meteoros' || ev.skillName === 'Tempestade de Fogo') && typeof window._combatVfx.meteorSwarm === 'function') {
+                        window._combatVfx.meteorSwarm(elT);
+                    } else if (ev.skillName === 'Palavra de Poder: Matar' && typeof window._combatVfx.powerWordKill === 'function') {
+                        window._combatVfx.powerWordKill(elT);
+                    } else if ((ev.skillName === 'Golpe Atordoante' || ev.skillName === 'Palma Trêmula') && elA && typeof window._combatVfx.kiStrike === 'function') {
+                        window._combatVfx.kiStrike(elA, elT);
+                    } else if (ev.skillName === 'Disparo Rápido' && elA) {
+                        window._combatVfx.arrowVolley(elA, elT, 2, dmgType, { crit: !!ev.crit });
+                    } else if (ev.skillName === 'Rajada de Flechas' && elA) {
+                        window._combatVfx.arrowVolley(elA, elT, 3, dmgType, { crit: !!ev.crit });
+                    } else if (ev.skillName === 'Salva de Disparos' && elA) {
+                        window._combatVfx.arrowVolley(elA, elT, 4, dmgType, { crit: !!ev.crit });
+                    } else if (ev.skillName === 'Flecha de Ácido' && elA && typeof window._combatVfx.acidSplash === 'function') {
+                        window._combatVfx.acidSplash(elA, elT);
+                    } else if (ev.skillName === 'Raio Doentio' && elA && typeof window._combatVfx.poisonRay === 'function') {
+                        window._combatVfx.poisonRay(elA, elT);
+                    } else if (isRanged && elA) {
+                        window._combatVfx.projectile(elA, elT, dmgType, { crit: !!ev.crit });
+                    } else if (elA) {
+                        window._combatVfx.meleeSlash(elA, elT, dmgType, { crit: !!ev.crit });
+                    } else {
+                        window._combatVfx.impact(elT, dmgType, { crit: !!ev.crit });
                     }
+                    if (ev.crit && window._combatVfx.critBurst) {
+                        window._combatVfx.critBurst(elT, dmgType);
+                    }
+                    if ((ev.divineSmite || dmgType === 'radiant' || (ev.skillName && (ev.skillName.indexOf('Divin') >= 0 || ev.skillName.indexOf('Fulminante') >= 0))) && typeof window._combatVfx.radiantBurst === 'function') {
+                        window._combatVfx.radiantBurst(elT);
+                    }
+                    if (ev.sneakAttack && typeof window._combatVfx.shadowStrike === 'function') {
+                        window._combatVfx.shadowStrike(elT);
+                    }
+                } catch (_eVfx) {}
+            }
+
+            if (typeof _spawnFloatingDmgNumber === 'function' && tU) {
+                try {
+                    _spawnFloatingDmgNumber(tU, ev.dmgTotal | 0, {
+                        crit: !!ev.crit,
+                        dmgType: dmgType,
+                        immune: _isRemImm,
+                        resisted: _isRemRes,
+                        vulnerable: _isRemVuln,
+                        concPass: !!(ev.concRes ? ev.concRes.success : (ev.concentrationBroken === false)),
+                        concBroken: !!(ev.concRes ? !ev.concRes.success : (ev.concentrationBroken === true))
+                    });
+                } catch (eFCT) { console.warn('[C-REM:VFX] _spawnFloatingDmgNumber failed', eFCT); }
+            }
+
+            if (typeof _spawnOverheadImpactHealthHUD === 'function' && tU && ev.hit !== false) {
+                var _oldHpRem = ev.oldHp != null ? (ev.oldHp | 0) : (tU.hp | 0);
+                var _newHpRem = ev.newHp != null ? (ev.newHp | 0) : Math.max(0, _oldHpRem - (ev.dmgTotal | 0));
+                var _dmgAppliedRem = ev.dmgTotal != null ? (ev.dmgTotal | 0) : Math.max(0, _oldHpRem - _newHpRem);
+                if (_dmgAppliedRem > 0) {
+                    _spawnOverheadImpactHealthHUD(tU, _oldHpRem, _newHpRem, _dmgAppliedRem, { dmgType: dmgType, crit: !!ev.crit });
                 }
-                if (isFireball) {
-                    window._combatVfx.fireballAoE(elT, { aoeRadius: (_remMatchedSk && _remMatchedSk.aoeRadius) || 2 });
-                } else if (ev.skillName === 'Mãos Flamejantes' && elA && typeof window._combatVfx.burningHands === 'function') {
-                    window._combatVfx.burningHands(elA, elT);
-                } else if ((ev.skillName === 'Onda de Trovão' || ev.skillName === 'Destruição Trovejante') && typeof window._combatVfx.thunderwave === 'function') {
-                    window._combatVfx.thunderwave(elT);
-                } else if (ev.skillName === 'Choque Elétrico' && elA && typeof window._combatVfx.shockingGrasp === 'function') {
-                    window._combatVfx.shockingGrasp(elA, elT);
-                } else if ((isRayOfFrost || ev.skillName === 'Raio Gélido' || ev.skillName === 'Raio de Gelo') && elA) {
-                    window._combatVfx.rayOfFrost(elA, elT, { crit: !!ev.crit });
-                } else if ((ev.skillName === 'Explosão Arcana' || ev.skillName === 'Disparo Místico') && elA && typeof window._combatVfx.eldritchBlast === 'function') {
-                    window._combatVfx.eldritchBlast(elA, elT, { crit: !!ev.crit });
-                } else if (ev.skillName === 'Chama Sagrada' && typeof window._combatVfx.sacredFlame === 'function') {
-                    window._combatVfx.sacredFlame(elT);
-                } else if ((ev.skillName === 'Invocar Raio' || ev.skillName === 'Relâmpago') && typeof window._combatVfx.callLightning === 'function') {
-                    window._combatVfx.callLightning(elT);
-                } else if (ev.skillName === 'Feixe Lunar' && typeof window._combatVfx.moonbeam === 'function') {
-                    window._combatVfx.moonbeam(elT);
-                } else if (ev.skillName === 'Chicote Espinhoso' && elA && typeof window._combatVfx.thornWhip === 'function') {
-                    window._combatVfx.thornWhip(elA, elT);
-                } else if (ev.skillName === 'Desintegrar' && elA && typeof window._combatVfx.disintegrate === 'function') {
-                    window._combatVfx.disintegrate(elA, elT);
-                } else if (ev.skillName === 'Dedo da Morte' && elA && typeof window._combatVfx.fingerOfDeath === 'function') {
-                    window._combatVfx.fingerOfDeath(elA, elT);
-                } else if ((ev.skillName === 'Chuva de Meteoros' || ev.skillName === 'Tempestade de Fogo') && typeof window._combatVfx.meteorSwarm === 'function') {
-                    window._combatVfx.meteorSwarm(elT);
-                } else if (ev.skillName === 'Palavra de Poder: Matar' && typeof window._combatVfx.powerWordKill === 'function') {
-                    window._combatVfx.powerWordKill(elT);
-                } else if ((ev.skillName === 'Golpe Atordoante' || ev.skillName === 'Palma Trêmula') && elA && typeof window._combatVfx.kiStrike === 'function') {
-                    window._combatVfx.kiStrike(elA, elT);
-                } else if (ev.skillName === 'Disparo Rápido' && elA) {
-                    window._combatVfx.arrowVolley(elA, elT, 2, dmgType, { crit: !!ev.crit });
-                } else if (ev.skillName === 'Rajada de Flechas' && elA) {
-                    window._combatVfx.arrowVolley(elA, elT, 3, dmgType, { crit: !!ev.crit });
-                } else if (ev.skillName === 'Salva de Disparos' && elA) {
-                    window._combatVfx.arrowVolley(elA, elT, 4, dmgType, { crit: !!ev.crit });
-                } else if (ev.skillName === 'Flecha de Ácido' && elA && typeof window._combatVfx.acidSplash === 'function') {
-                    window._combatVfx.acidSplash(elA, elT);
-                } else if (ev.skillName === 'Raio Doentio' && elA && typeof window._combatVfx.poisonRay === 'function') {
-                    window._combatVfx.poisonRay(elA, elT);
-                } else if (isRanged && elA) {
-                    window._combatVfx.projectile(elA, elT, dmgType, { crit: !!ev.crit });
-                } else if (elA) {
-                    window._combatVfx.meleeSlash(elA, elT, dmgType, { crit: !!ev.crit });
-                } else {
-                    window._combatVfx.impact(elT, dmgType, { crit: !!ev.crit });
-                }
-                if (ev.crit && window._combatVfx.critBurst) {
-                    window._combatVfx.critBurst(elT, dmgType);
-                }
-                if ((ev.divineSmite || dmgType === 'radiant' || (ev.skillName && (ev.skillName.indexOf('Divin') >= 0 || ev.skillName.indexOf('Fulminante') >= 0))) && typeof window._combatVfx.radiantBurst === 'function') {
-                    window._combatVfx.radiantBurst(elT);
-                }
-                if (ev.sneakAttack && typeof window._combatVfx.shadowStrike === 'function') {
-                    window._combatVfx.shadowStrike(elT);
-                }
-            } catch (_eVfx) {}
+            }
+            if (typeof _syncTokenHpBarDom === 'function' && tU && ev.hit !== false) {
+                var _newHpDom = ev.newHp != null ? (ev.newHp | 0) : Math.max(0, (tU.hp | 0) - (ev.dmgTotal | 0));
+                _syncTokenHpBarDom(tU, _newHpDom);
+            }
         }
 
-        // Labels de impacto DOM e Números de Dano Flutuante
+        // Labels de impacto DOM + Resiliencia de tipos para o fechamento acima
         var _attackSeqSuffix = '';
         if (ev.multiAttackTotal > 1) {
             _attackSeqSuffix = ' (' + (ev.multiAttackCurrent || 1) + '/' + ev.multiAttackTotal + ')';
@@ -58714,6 +58886,31 @@ async function __combatAnimateOneEvent(ev) {
             } else if (tU.resistances && tU.resistances.some(function (res) { return String(res).toLowerCase().trim() === _cDt; })) {
                 _isRemRes = true;
             }
+        }
+
+        if (_remIn3d && isFireball && !_remFiredFbRecently && typeof window.Combat2Scene3D.playFireballSequence === 'function') {
+            await window.Combat2Scene3D.playFireballSequence(aUid, tUid, {
+                aoeRadius: 2.5,
+                onImpact: _applyRemoteHitImpactSynced
+            });
+        } else if (_remIn3d && isRanged && !isFireball && typeof window.Combat2Scene3D.playProjectileSequence === 'function') {
+            if (typeof animHexTokenAttack === 'function' && elA && elT) {
+                try { animHexTokenAttack(elA, elT, true); } catch (_) {}
+            }
+            await window.Combat2Scene3D.playProjectileSequence(aUid, tUid, dmgType, {
+                skillName: ev.skillName, crit: !!ev.crit,
+                onImpact: _applyRemoteHitImpactSynced
+            });
+        } else if (_remIn3d && !isRanged && typeof window.Combat2Scene3D.playMeleeSequence === 'function') {
+            await window.Combat2Scene3D.playMeleeSequence(aUid, tUid, dmgType, {
+                crit: !!ev.crit,
+                onImpact: _applyRemoteHitImpactSynced
+            });
+        } else {
+            if (typeof animHexTokenAttack === 'function' && elA && elT) {
+                await animHexTokenAttack(elA, elT, isRanged);
+            }
+            _applyRemoteHitImpactSynced();
         }
 
         if (typeof spawnSkillImpactLabel === 'function' && elT) {
@@ -58771,33 +58968,6 @@ async function __combatAnimateOneEvent(ev) {
             if (ev.tempHpAbsorbed > 0) {
                 spawnSkillImpactLabel(elT, '◆ PV TEMP ABSORVEU ' + (ev.tempHpAbsorbed | 0) + '!', 'buff');
             }
-        }
-        if (typeof _spawnFloatingDmgNumber === 'function' && tU) {
-            try {
-                _spawnFloatingDmgNumber(tU, ev.dmgTotal | 0, {
-                    crit: !!ev.crit,
-                    dmgType: dmgType,
-                    immune: _isRemImm,
-                    resisted: _isRemRes,
-                    vulnerable: _isRemVuln,
-                    concPass: !!(ev.concRes ? ev.concRes.success : (ev.concentrationBroken === false)),
-                    concBroken: !!(ev.concRes ? !ev.concRes.success : (ev.concentrationBroken === true))
-                });
-            } catch (eFCT) { console.warn('[C-REM:VFX] _spawnFloatingDmgNumber failed', eFCT); }
-        }
-
-        /* V1.29 (2026-10-21) — Disparo Remoto do Overhead Impact Health HUD & Zero-Latency Token Sync */
-        if (typeof _spawnOverheadImpactHealthHUD === 'function' && tU && ev.hit !== false) {
-            var _oldHpRem = ev.oldHp != null ? (ev.oldHp | 0) : (tU.hp | 0);
-            var _newHpRem = ev.newHp != null ? (ev.newHp | 0) : Math.max(0, _oldHpRem - (ev.dmgTotal | 0));
-            var _dmgAppliedRem = ev.dmgTotal != null ? (ev.dmgTotal | 0) : Math.max(0, _oldHpRem - _newHpRem);
-            if (_dmgAppliedRem > 0) {
-                _spawnOverheadImpactHealthHUD(tU, _oldHpRem, _newHpRem, _dmgAppliedRem, { dmgType: dmgType, crit: !!ev.crit });
-            }
-        }
-        if (typeof _syncTokenHpBarDom === 'function' && tU && ev.hit !== false) {
-            var _newHpDom = ev.newHp != null ? (ev.newHp | 0) : Math.max(0, (tU.hp | 0) - (ev.dmgTotal | 0));
-            _syncTokenHpBarDom(tU, _newHpDom);
         }
 
         // Pausa para o impacto visual ser absorvido antes de consolidar o DOM

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T02:33:43Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T12:04:28Z - do not edit directly, edit source -->
 
 
 
@@ -31462,6 +31462,104 @@ window.__explFetchTO = function(url, opts, ms) {
 
 
 
+  window._refreshOpenRegionalMapModal = function() {
+    try {
+      var modal = document.getElementById('regional-map-fullscreen-modal');
+      if (!modal || modal.style.display === 'none') return;
+      if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function') {
+        var rawLoc = (typeof S !== 'undefined' && S && (S.current_location_id || (S.player && S.player.current_location_id) || S.mapId))
+          || window.__EXPLORE_CURRENT_LOC_ID || window.__EXPLORE_MAP_ID || null;
+        var normLoc = (rawLoc && typeof CartShared.normalizeRegionalNodeId === 'function')
+          ? CartShared.normalizeRegionalNodeId(rawLoc) : rawLoc;
+        var curKey = (normLoc && CartShared.getLocationProvince && CartShared.getLocationProvince(normLoc))
+          ? normLoc
+          : ((typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : 'green_fields');
+        var targetProv = CartShared.getLocationProvince ? CartShared.getLocationProvince(curKey) : null;
+        var provId = (targetProv && targetProv.id) || 'plains';
+        var titleEl = document.getElementById('rfm-title');
+        var titleTxt = titleEl ? String(titleEl.textContent || '').trim().toLowerCase() : '';
+        if (titleTxt && CartShared.REGIONS_DATA) {
+          for (var rk in CartShared.REGIONS_DATA) {
+            if (Object.prototype.hasOwnProperty.call(CartShared.REGIONS_DATA, rk)) {
+              var regObj = CartShared.REGIONS_DATA[rk];
+              if (regObj && regObj.name && String(regObj.name).trim().toLowerCase() === titleTxt) {
+                provId = rk;
+                break;
+              }
+            }
+          }
+        }
+        CartShared.openRegionalMapModal(provId, curKey, { playerLocKey: curKey });
+      }
+      if (typeof _xcartDraw === 'function' && typeof _xcartCtx !== 'undefined' && _xcartCtx) {
+        try { _xcartDraw(); } catch (_ekd) {}
+      }
+    } catch (_eRefRfm) {}
+  };
+
+  window._applyExploreCartographyState = function(payload, opts) {
+    if (!payload || typeof payload !== 'object') return;
+    opts = opts || {};
+    var _S2C_CART = {
+      'city_gates': 'plains', 'whispering_woods': 'forest', 'misty_marshes': 'swamp',
+      'golden_sands': 'desert', 'underground_passage': 'cave', 'stone_peaks': 'mountain',
+      'ancient_cemetery': 'graveyard', 'frozen_waste': 'snow', 'burning_crater': 'volcanic'
+    };
+    var rawKnown = Array.isArray(payload.known_locations) ? payload.known_locations
+      : (Array.isArray(payload.kn) ? payload.kn : null);
+    if (Array.isArray(rawKnown) && rawKnown.length) {
+      var nextKnown = opts.preserveExisting && Array.isArray(window.__EXPLORE_KNOWN)
+        ? window.__EXPLORE_KNOWN.slice() : [];
+      rawKnown.forEach(function (k) {
+        if (!k) return;
+        if (nextKnown.indexOf(k) < 0) nextKnown.push(k);
+        var mapped = _S2C_CART[k];
+        if (mapped && nextKnown.indexOf(mapped) < 0) nextKnown.push(mapped);
+        if (window.CartShared && typeof CartShared.normalizeRegionalNodeId === 'function') {
+          var norm = CartShared.normalizeRegionalNodeId(k);
+          if (norm && nextKnown.indexOf(norm) < 0) nextKnown.push(norm);
+        }
+      });
+      if (!Array.isArray(window.__EXPLORE_KNOWN) || nextKnown.length >= window.__EXPLORE_KNOWN.length) {
+        window.__EXPLORE_KNOWN = nextKnown;
+        if (window.S) window.S.known_locations = window.__EXPLORE_KNOWN.slice();
+      }
+    }
+    var rawOwned = Array.isArray(payload.owned_maps) ? payload.owned_maps
+      : (Array.isArray(payload.om) ? payload.om : null);
+    if (Array.isArray(rawOwned)) {
+      window.__EXPLORE_OWNED_MAPS = rawOwned.slice();
+      if (window.S) window.S.owned_maps = rawOwned.slice();
+    }
+    var rawCur = payload.current_location_id || payload.cur || null;
+    if (rawCur) {
+      window.__EXPLORE_CURRENT_LOC_ID = String(rawCur);
+      if (window.S) {
+        window.S.current_location_id = String(rawCur);
+        if (window.S.player) {
+          window.S.player.current_location_id = String(rawCur);
+          if (window.S.player.metadata && typeof window.S.player.metadata === 'object') {
+            window.S.player.metadata.current_location_id = String(rawCur);
+          }
+        }
+      }
+    }
+    var rawDd = Array.isArray(payload.discovered_dungeons) ? payload.discovered_dungeons
+      : (Array.isArray(payload.dd) ? payload.dd : null);
+    if (Array.isArray(rawDd)) {
+      window.__EXPLORE_DISCOVERED_DUNGEONS = rawDd.slice();
+    }
+    var rawRe = (payload.road_exploration && typeof payload.road_exploration === 'object') ? payload.road_exploration
+      : ((payload.re && typeof payload.re === 'object') ? payload.re : null);
+    if (rawRe) {
+      window.__EXPLORE_ROAD_STATE = Object.assign({}, window.__EXPLORE_ROAD_STATE || {}, rawRe);
+      if (window.S) window.S.road_exploration = window.__EXPLORE_ROAD_STATE;
+    }
+    if (!opts.skipRefreshModal && typeof window._refreshOpenRegionalMapModal === 'function') {
+      window._refreshOpenRegionalMapModal();
+    }
+  };
+
   window.ExploracaoAPI = {
 
     _wired: true,
@@ -31552,33 +31650,13 @@ window.__explFetchTO = function(url, opts, ms) {
 
            seta se o campo veio (LOCAL/old server → fica null → mostra tudo). */
 
-        if (Array.isArray(res.known_locations)) {
-
-          var _S2C = { 'city_gates': 'plains', 'whispering_woods': 'forest', 'misty_marshes': 'swamp', 'golden_sands': 'desert', 'underground_passage': 'cave', 'stone_peaks': 'mountain', 'ancient_cemetery': 'graveyard', 'frozen_waste': 'snow', 'burning_crater': 'volcanic' };
-
-          window.__EXPLORE_KNOWN = [];
-          res.known_locations.forEach(function (k) {
-            if (k && window.__EXPLORE_KNOWN.indexOf(k) < 0) window.__EXPLORE_KNOWN.push(k);
-            var m = _S2C[k];
-            if (m && window.__EXPLORE_KNOWN.indexOf(m) < 0) window.__EXPLORE_KNOWN.push(m);
-          });
-          if (window.S) {
-            window.S.known_locations = window.__EXPLORE_KNOWN.slice();
-          }
-
-          console.info('[E-REM:API-INIT] known_locations=' + window.__EXPLORE_KNOWN.length + ' [' + window.__EXPLORE_KNOWN.join(',') + ']');
-
-          if (typeof _xcartDraw === 'function' && typeof _xcartCtx !== 'undefined' && _xcartCtx) { try { _xcartDraw(); } catch (_ekd) {} }
-
+        if (typeof window._applyExploreCartographyState === 'function') {
+          window._applyExploreCartographyState(res, { preserveExisting: true });
         }
-
-        if (Array.isArray(res.discovered_dungeons)) {
-          window.__EXPLORE_DISCOVERED_DUNGEONS = res.discovered_dungeons;
-          console.info('[E-REM:API-INIT] discovered_dungeons=' + window.__EXPLORE_DISCOVERED_DUNGEONS.length + ' [' + window.__EXPLORE_DISCOVERED_DUNGEONS.join(',') + ']');
+        if (Array.isArray(window.__EXPLORE_KNOWN)) {
+          console.info('[E-REM:API-INIT] known_locations=' + window.__EXPLORE_KNOWN.length + ' [' + window.__EXPLORE_KNOWN.join(',') + ']');
         }
         if (res.road_exploration && typeof res.road_exploration === 'object') {
-          window.__EXPLORE_ROAD_STATE = res.road_exploration;
-          if (window.S) window.S.road_exploration = res.road_exploration;
           console.info('[E-REM:API-INIT] road_exploration edges=' + Object.keys(res.road_exploration).length);
         }
 
@@ -31946,9 +32024,8 @@ window.__explFetchTO = function(url, opts, ms) {
 
       var res = await _get('/api/exploracao/state?token=' + encodeURIComponent(tok) + '&known=1');
 
-      if (res && res.road_exploration && typeof res.road_exploration === 'object') {
-        window.__EXPLORE_ROAD_STATE = res.road_exploration;
-        if (window.S) window.S.road_exploration = res.road_exploration;
+      if (res && typeof window._applyExploreCartographyState === 'function') {
+        window._applyExploreCartographyState(res, { preserveExisting: true });
       }
 
       return (res && Array.isArray(res.known_locations)) ? res.known_locations : null;
@@ -32161,23 +32238,8 @@ window.__explFetchTO = function(url, opts, ms) {
       var body = Object.assign({ token: tok }, payload || {});
       console.info('[E-REM:API-ROAD-DECISION] action=' + (body.action || '?') + ' edge=' + (body.edge_id || '?'));
       var res = await _post('/api/exploracao/road_decision', body);
-      if (res && res.road_exploration && typeof res.road_exploration === 'object') {
-        window.__EXPLORE_ROAD_STATE = res.road_exploration;
-        if (window.S) window.S.road_exploration = res.road_exploration;
-      }
-      if (res && Array.isArray(res.known_locations) && res.known_locations.length) {
-        var _S2C_RD = {
-          city_gates: 'plains', whispering_woods: 'forest', misty_marshes: 'swamp',
-          golden_sands: 'desert', underground_passage: 'cave', stone_peaks: 'mountain',
-          ancient_cemetery: 'graveyard', frozen_waste: 'snow', burning_crater: 'volcanic'
-        };
-        window.__EXPLORE_KNOWN = [];
-        res.known_locations.forEach(function (k) {
-          if (k && window.__EXPLORE_KNOWN.indexOf(k) < 0) window.__EXPLORE_KNOWN.push(k);
-          var m = _S2C_RD[k];
-          if (m && window.__EXPLORE_KNOWN.indexOf(m) < 0) window.__EXPLORE_KNOWN.push(m);
-        });
-        if (window.S) window.S.known_locations = window.__EXPLORE_KNOWN.slice();
+      if (res && typeof window._applyExploreCartographyState === 'function') {
+        window._applyExploreCartographyState(res, { preserveExisting: true });
       }
       return res;
     },
@@ -32907,6 +32969,10 @@ window.__applyExploreSnap = function(S, snap) {
   // Gera sessionId único pra esta sessão (usado em event_history entries)
 
   S._sessionId = Date.now();
+
+  if (typeof window._applyExploreCartographyState === 'function') {
+    window._applyExploreCartographyState(snap, { preserveExisting: true, skipRefreshModal: true });
+  }
 
   // Sincronização Sazonal e Temporal D&D 5e (Glacimir / Tempo do Reino)
 
@@ -47869,7 +47935,9 @@ function initState() {
 
   const C = CLASSES[clsKey];
 
-  const mapId = setupChoices.map;
+  const rawMapId = setupChoices.map || 'city_gates';
+  const mapId = (typeof _resolveFixedMapIdForBoot === 'function') ? _resolveFixedMapIdForBoot(rawMapId) : rawMapId;
+  setupChoices.map = mapId;
 
   LOG('BOOT', 'initState start setupChoices=', JSON.stringify(setupChoices), 'pickedClass=' + clsKey + ' (' + C.name + ')');
 
@@ -50459,11 +50527,38 @@ function _placeBiomeTileObjects(m, grid, rng, landmarkKeys, decorations, tileObj
 
 
 
+function _resolveFixedMapIdForBoot(rawId) {
+  var id = String(rawId || '').trim();
+  if (id && typeof FIXED_MAPS !== 'undefined' && FIXED_MAPS && FIXED_MAPS[id]) return id;
+  var aliases = {
+    plains: 'green_fields', cidade: 'city_gates', city: 'city_gates',
+    forest: 'whispering_woods', swamp: 'misty_marshes', misty_swamps: 'misty_marshes',
+    mountain: 'stone_peaks', cave: 'underground_passage', desert: 'golden_sands',
+    graveyard: 'ancient_cemetery', snow: 'frozen_waste', frozen_lands: 'frozen_waste',
+    volcanic: 'burning_crater', coast: 'salty_coast', badlands: 'ashen_badlands',
+    dark_mountain: 'black_peaks', eldritch_swamp: 'eldritch_mire',
+    ancient_forest: 'elder_woods', frozen_abyss: 'glacial_rift'
+  };
+  if (id && aliases[id] && typeof FIXED_MAPS !== 'undefined' && FIXED_MAPS[aliases[id]]) {
+    return aliases[id];
+  }
+  if (typeof window !== 'undefined' && window.CartShared && typeof window.CartShared.getLocationProvince === 'function') {
+    try {
+      var pv = window.CartShared.getLocationProvince(id);
+      if (pv && pv.id && aliases[pv.id] && typeof FIXED_MAPS !== 'undefined' && FIXED_MAPS[aliases[pv.id]]) {
+        return aliases[pv.id];
+      }
+    } catch (_) {}
+  }
+  return (typeof FIXED_MAPS !== 'undefined' && FIXED_MAPS && FIXED_MAPS.city_gates) ? 'city_gates' : Object.keys(FIXED_MAPS || {})[0];
+}
+
 // Gera mapa seeded + aplica landmarks (dungeons como 'D', edges como 'E')
 
 function generateMap(mapId) {
 
-  const m = FIXED_MAPS[mapId];
+  const resolvedId = _resolveFixedMapIdForBoot(mapId);
+  const m = FIXED_MAPS[resolvedId];
 
   if (!m) throw new Error('[EXPLORACAO] Mapa desconhecido: ' + mapId);
 
@@ -97789,7 +97884,11 @@ function _hydrateExploreKnown(){
 
         console.info('[E-REM:CART-KNOWN] hydrated on open: ' + window.__EXPLORE_KNOWN.length + ' [' + window.__EXPLORE_KNOWN.join(',') + ']');
 
-        if (typeof _xcartDraw === 'function' && typeof _xcartCtx !== 'undefined' && _xcartCtx) { try { _xcartDraw(); } catch (_) {} }
+        if (typeof window._refreshOpenRegionalMapModal === 'function') {
+          window._refreshOpenRegionalMapModal();
+        } else if (typeof _xcartDraw === 'function' && typeof _xcartCtx !== 'undefined' && _xcartCtx) {
+          try { _xcartDraw(); } catch (_) {}
+        }
 
       }).catch(function () {});
 
@@ -99468,7 +99567,8 @@ function _openPointcrawlDungeonDelver(dgId) {
 }
 
 function openCartography() {
-  var rawLoc = (typeof S !== 'undefined' && S && (S.current_location_id || (S.player && S.player.current_location_id) || S.mapId)) || null;
+  var rawLoc = (typeof S !== 'undefined' && S && (S.current_location_id || (S.player && S.player.current_location_id) || S.mapId))
+    || window.__EXPLORE_CURRENT_LOC_ID || window.__EXPLORE_MAP_ID || null;
   var normLoc = (rawLoc && window.CartShared && typeof CartShared.normalizeRegionalNodeId === 'function')
     ? CartShared.normalizeRegionalNodeId(rawLoc)
     : null;
@@ -99479,6 +99579,9 @@ function openCartography() {
   var pId = (targetProv && targetProv.id) || 'plains';
   if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function') {
     CartShared.openRegionalMapModal(pId, curKey, { playerLocKey: curKey });
+    if (window.__EXPLORE_MODE === 'remote' && typeof _hydrateExploreKnown === 'function') {
+      _hydrateExploreKnown();
+    }
     return;
   }
 
@@ -109070,11 +109173,7 @@ function _exposeEditorAPI() {
 document.addEventListener('DOMContentLoaded', () => {
 
   LOG('BOOT', 'DOMContentLoaded fired');
-  try {
-    if (typeof _activatePointcrawlRootMode === 'function') {
-      _activatePointcrawlRootMode();
-    }
-  } catch(eEarlyPc) { console.warn('Early pointcrawl activation:', eEarlyPc); }
+  // Pointcrawl root mode é ativado dentro do boot() APÓS decodificar snap e hidratar S (evita abrir mapa antes do snap/known_locations).
 
   try {
 
@@ -109667,6 +109766,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (snap) {
 
         setupChoices.map = snap.map_id || window.__EXPLORE_MAP_ID || 'city_gates';
+
+        if (typeof window._applyExploreCartographyState === 'function') {
+          window._applyExploreCartographyState(snap, { preserveExisting: true, skipRefreshModal: true });
+        }
 
         setupChoices.background = snap.bg || setupChoices.background;
 
