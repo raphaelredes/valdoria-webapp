@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T19:05:06Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T20:36:33Z - do not edit directly, edit source -->
 
 
 
@@ -35150,7 +35150,7 @@ const EVENTS_POOL = {
 
       'Um símbolo entalhado: a flor de lis com espadas cruzadas. A Ordem do Cisne Branco esteve aqui.',
 
-      'Restos de tinta carmim numa parede interna: contorno apagado de figura humana com braços abertos. Era oratório, não aposento.',
+      'Restos de tinta vermelha escura numa parede interna: contorno apagado de uma figura humana com braços abertos. Era uma pequena capela, não um quarto.',
 
       'Esqueleto de um lobo dentro de uma sala: morreu sob o teto desabado, esperando dono que não voltou.',
 
@@ -44064,7 +44064,7 @@ const FIXED_MAPS = {
       }
     ],
     ambient_tips: [
-      'Moedas de ouro cunhadas tilintam em sacos empilhados nas reentrâncias.',
+      'Moedas cunhadas tilintam em sacos empilhados nos cantos da parede.',
       'O odor de cera de tocha, óleo de besta e cerveja barata impregna o ar.',
       'Sussurros de sentinelas ecoam nas galerias superiores.',
       'Marcas de gazuas recentes arranham as fechaduras das grades.',
@@ -44447,7 +44447,7 @@ const FIXED_MAPS = {
       },
       { id: 'temple_altar_puzzle', col: 14, row: 9, _hex: 'O10',
         title: 'O Altar das Quatro Conchas Sagradas',
-        text: 'Em uma abside circular de mármore esverdeado, uma bacia de pedra esculpida com figuras marinhas antigas exige oferendas votivas. Quatro conchas rúnicas repousam ao lado: Maré, Sal, Coral e Pérola. A inscrição em elfo antigo diz: "O mar recolhe o sal, mas coroa a pérola."',
+        text: 'Em uma alcova redonda de mármore esverdeado, uma bacia de pedra esculpida com figuras marinhas antigas exige oferendas. Quatro conchas rúnicas repousam ao lado: Maré, Sal, Coral e Pérola. A inscrição em elfo antigo diz: "O mar recolhe o sal, mas coroa a pérola."',
         flavor: 'Enigma Sagrado das Marés · Tesouro Antigo',
         category: 'mystery',
         choices: [
@@ -47269,7 +47269,7 @@ const FIXED_MAPS = {
             desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
-              text: 'Protegidos na reentrância da fenda com vigia dobrada, todos descansam profundamente e recuperam suas forças.'
+              text: 'Protegidos no fundo da fenda com vigia dobrada, todos descansam bem e recuperam suas forças.'
             }
           }
         ]
@@ -84542,15 +84542,19 @@ function _explNormImgPath(src) {
 
   if (!src) return '';
 
+  var s = String(src);
+
+  if (s.indexOf('poi/') === 0) s = '../shared/img/' + s;
+
   var isLocal = (typeof location !== 'undefined') && (location.protocol === 'file:' || location.pathname.indexOf('/simuladores/') !== -1);
 
-  if (isLocal && src.startsWith('../shared/')) {
+  if (isLocal && s.startsWith('../shared/')) {
 
-    return '../shared/' + src.slice('../shared/'.length);
+    return '../shared/' + s.slice('../shared/'.length);
 
   }
 
-  return src;
+  return s;
 
 }
 
@@ -85214,7 +85218,53 @@ function _explEventBodyNode(ev) {
 
   }
 
-  return { npc: _explEventHeaderNpc(ev), script: script, choices: displayed };
+  var sceneImg = '';
+
+  if (ev && ev.image) {
+
+    var rawScene = String(ev.image);
+
+    var lowerScene = rawScene.toLowerCase();
+
+    var isDarkTime = (dpKey === 'night' || dpKey === 'late_night' || dpKey === 'dusk');
+
+    var isTwilightOrNight = isDarkTime || dpKey === 'dawn';
+
+    var isDaylight = (dpKey === 'day' || dpKey === 'afternoon' || dpKey === 'dawn');
+
+    var sceneOk = true;
+
+    if (lowerScene.indexOf('fountain_eternal_vigil') >= 0) {
+
+      sceneOk = isDaylight && wxKey !== 'storm';
+
+    } else if (lowerScene.indexOf('dark_mountain_stone_giant_crag') >= 0) {
+
+      sceneOk = (dpKey !== 'night' && dpKey !== 'late_night');
+
+    } else if (lowerScene.indexOf('astral_meteor_crater') >= 0 || lowerScene.indexOf('shadow_caravan_phantom') >= 0 || lowerScene.indexOf('snow_remorhaz_chasm') >= 0) {
+
+      sceneOk = isTwilightOrNight;
+
+    } else if (lowerScene.indexOf('coast_phantom_galleon') >= 0) {
+
+      sceneOk = isDarkTime || wxKey === 'fog' || wxKey === 'storm';
+
+    } else if (lowerScene.indexOf('desert_sphinx_sanctuary') >= 0) {
+
+      sceneOk = isTwilightOrNight;
+
+    }
+
+    if (sceneOk) {
+
+      sceneImg = _explNormImgPath(rawScene);
+
+    }
+
+  }
+
+  return { npc: _explEventHeaderNpc(ev), sceneImage: sceneImg, sceneAlt: (ev && ev.title) || '', sceneWeather: wxKey, scenePeriod: dpKey, script: script, choices: displayed };
 
 }
 

@@ -819,6 +819,12 @@
         return;
       }
 
+      if (stroph.type === 'image' && (stroph.src || stroph.image)) {
+        current.push(stroph);
+        currentLines += 1;
+        return;
+      }
+
       // Sub-linha de check_hint (anúncio de teste de perícia) — fica junto da estrofe
       if (stroph._checkHint) {
         if (current.length > 0) {
@@ -4027,10 +4033,12 @@
     choices.forEach(function(ch, idx) {
       var row = document.createElement('button');
       row.type = 'button';
-      row.className = 'enc-cho-row' + (isCompact ? ' enc-cho-row--compact' : '');
+      var _hasQuestTurnin = _isQuestTurninChoice(ch);
+      row.className = 'enc-cho-row' + (isCompact ? ' enc-cho-row--compact' : '') + (_hasQuestTurnin ? ' has-quest-turnin' : '');
       row.style.setProperty('--idx', idx);
       var choiceKey = ch.id || ch.cb || ('choice_' + idx);
       row.setAttribute('data-choice-id', choiceKey);
+      var _questBadgeHtml = _hasQuestTurnin ? '<span class="enc-cho-quest-badge" title="Missão pronta para entrega">?</span>' : '';
 
       var partyVotesBadge = '';
       var pVotes = ch.votes || ch.partyVotes || [];
@@ -4197,6 +4205,7 @@
             (partyVotesBadge ? partyVotesBadge : '') +
           '</span>' +
           '<span class="enc-cho-info-btn" role="button" tabindex="0" title="Ver detalhes desta opção" aria-label="Ver detalhes" style="display:none;" aria-hidden="true">ℹ</span>' +
+          _questBadgeHtml +
           '<span class="enc-cho-row-chev">›</span>';
 
         var infoBtn = row.querySelector('.enc-cho-info-btn');
@@ -4239,6 +4248,7 @@
             (dcBadge ? '<span class="enc-cho-row-meta">' + dcBadge + '</span>' : '') +
             (partyVotesBadge ? partyVotesBadge : '') +
           '</span>' +
+          _questBadgeHtml +
           '<span class="enc-cho-row-chev">›</span>';
       }
 
@@ -4408,6 +4418,64 @@
     });
   }
   if (typeof window !== 'undefined') window.wrapMarcosLoreLinks = _wrapMarcosLoreLinks;
+
+  function _isQuestTurninChoice(ch) {
+    return Boolean(ch && (ch.hasQuestTurnin === true || ch.questTurnin === true || ch.questReady === true || ch.quest_turnin === true));
+  }
+
+  function _normalizeSceneImageUrl(src) {
+    if (!src || typeof src !== 'string') return '';
+    var trimmed = src.trim();
+    if (!trimmed) return '';
+    if (trimmed.indexOf('../valdoria-webapp/') === 0 && typeof location !== 'undefined' && location.protocol !== 'file:' && location.pathname.indexOf('/simuladores/') === -1) {
+      return '/' + trimmed.slice('../valdoria-webapp/'.length);
+    }
+    return trimmed;
+  }
+
+  function _buildSceneFrameEl(src, altText, weather, period) {
+    var cleanSrc = _normalizeSceneImageUrl(src);
+    if (!cleanSrc) return null;
+    var frame = document.createElement('div');
+    frame.className = 'enc-scene-frame';
+    var wx = String(weather || '').toLowerCase();
+    var pd = String(period || '').toLowerCase();
+    if (wx === 'rain' || wx === 'storm' || wx.indexOf('chuv') >= 0 || wx.indexOf('tempest') >= 0) {
+      frame.classList.add('enc-scene-frame--rain');
+    } else if (wx === 'fog' || wx.indexOf('névoa') >= 0 || wx.indexOf('nevoa') >= 0) {
+      frame.classList.add('enc-scene-frame--fog');
+    } else if (wx.indexOf('eclipse') >= 0) {
+      frame.classList.add('enc-scene-frame--eclipse');
+    }
+    if (pd === 'night' || pd === 'late_night') {
+      frame.classList.add('enc-scene-frame--night');
+    }
+    var img = document.createElement('img');
+    img.className = 'enc-scene-img';
+    img.src = cleanSrc;
+    img.alt = altText || '';
+    img.setAttribute('loading', 'eager');
+    img.onerror = function() { frame.style.display = 'none'; };
+    frame.title = 'Toque para ampliar';
+    var _lastSceneTap = 0;
+    var _onSceneTap = function(e) {
+      if (e) {
+        if (e.stopPropagation) e.stopPropagation();
+        if (e.stopImmediatePropagation) e.stopImmediatePropagation();
+        if (e.preventDefault) e.preventDefault();
+      }
+      var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+      if (now - _lastSceneTap < 400) return;
+      _lastSceneTap = now;
+      if (typeof window.showLightbox === 'function') {
+        window.showLightbox(cleanSrc, altText || 'Cena', '');
+      }
+    };
+    frame.addEventListener('click', _onSceneTap);
+    frame.addEventListener('pointerup', _onSceneTap);
+    frame.appendChild(img);
+    return frame;
+  }
 
   function _filterReturnScript(scriptArr) {
     if (!Array.isArray(scriptArr)) return [];
@@ -5074,7 +5142,28 @@
       }
 
       var strophes = [];
+      var _hasLeadImageLine = Array.isArray(page) && page.length > 0 && page[0] && page[0].type === 'image';
+      var _topSceneUrl = dialogue.sceneImage || dialogue.scene_image;
+      if (idx === 0 && _topSceneUrl && !_hasLeadImageLine) {
+        var _sceneTopEl = _buildSceneFrameEl(
+          _topSceneUrl,
+          dialogue.sceneAlt || dialogue.choicesTitle || dialogue.title || (dialogue.npc && dialogue.npc.name) || '',
+          dialogue.sceneWeather,
+          dialogue.scenePeriod
+        );
+        if (_sceneTopEl) body.appendChild(_sceneTopEl);
+      }
       page.forEach(function(line) {
+        if (line.type === 'image' && (line.src || line.image)) {
+          var _lineSceneEl = _buildSceneFrameEl(
+            line.src || line.image,
+            line.alt || dialogue.sceneAlt || dialogue.choicesTitle || dialogue.title || '',
+            line.weather || dialogue.sceneWeather,
+            line.period || dialogue.scenePeriod
+          );
+          if (_lineSceneEl) body.appendChild(_lineSceneEl);
+          return;
+        }
         /* Script item ESTRUTURADO de recompensa (bug prólogo 2026-06-11): nó DOM
            construído pelo renderer confiável (textContent, sem innerHTML/HTML em
            texto). Estático (sem typewriter); revelado junto da página via
@@ -5586,6 +5675,14 @@
           } else {
             btn.innerHTML = _stripMetaStageSpoilers(_stripEmojis(_coinify((ch.label && String(ch.label).trim()) || 'Continuar'))) || 'Continuar';
           }
+          if (_isQuestTurninChoice(ch)) {
+            btn.className += ' has-quest-turnin';
+            var qBadge = document.createElement('span');
+            qBadge.className = 'enc-cho-quest-badge';
+            qBadge.title = 'Missão pronta para entrega';
+            qBadge.textContent = '?';
+            btn.appendChild(qBadge);
+          }
           btn.addEventListener('click', function() {
             var confirmOpts = {
               totalChoices: choices.length,
@@ -5604,10 +5701,12 @@
       } else {
         // Single primary button → opens choice-overlay
         var btn = document.createElement('button');
-        btn.className = 'enc-btn enc-btn-primary enc-btn-choose';
+        var _anyQuestTurnin = choices.some(_isQuestTurninChoice);
+        btn.className = 'enc-btn enc-btn-primary enc-btn-choose' + (_anyQuestTurnin ? ' has-quest-turnin' : '');
         var _chooseBtnText = (dialogue && dialogue.choicesBtnLabel) || 'Escolher ação';
         btn.innerHTML = '<span class="enc-btn-choose-icon">⚔</span>' +
                         '<span class="enc-btn-choose-label">' + _stripEmojis(_chooseBtnText) + '</span>' +
+                        (_anyQuestTurnin ? '<span class="enc-btn-quest-badge" title="Missão pronta para entrega">?</span>' : '') +
                         '<span class="enc-btn-choose-count">' + choices.length + '</span>';
         _openChoicesModal = function() {
           openChoices(choices, {
@@ -5878,6 +5977,10 @@
     if (data.choices) dialogue.choices = data.choices;
     if (data.choicesTitle) dialogue.choicesTitle = data.choicesTitle;
     if (data.choicesSubtitle) dialogue.choicesSubtitle = data.choicesSubtitle;
+    if (data.sceneImage) dialogue.sceneImage = data.sceneImage;
+    if (data.sceneAlt) dialogue.sceneAlt = data.sceneAlt;
+    if (data.sceneWeather) dialogue.sceneWeather = data.sceneWeather;
+    if (data.scenePeriod) dialogue.scenePeriod = data.scenePeriod;
     if (newOpts.onChoice) {
       inst.opts.onChoice = newOpts.onChoice;
       if (inst.rawOpts) inst.rawOpts.onChoice = newOpts.onChoice;

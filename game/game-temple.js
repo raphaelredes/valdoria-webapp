@@ -43,7 +43,7 @@
         very_positive: 'Padre Brevon inclina-se, primeira reverência em meses. <i>(coloca uma mão sobre seu ombro)</i> "Palavras como essas honram o Santuário. Você tem a graça dos Quatro — e o respeito de seu mais velho servo."'
       },
       confirmMsgs: {
-        narration: 'Padre Brevon move-se até o altar e acende uma vela votiva em seu nome. <i>(murmura uma prece em língua antiga)</i>',
+        narration: 'Padre Brevon vai até o altar e acende uma vela de oração em seu nome. <i>(murmura uma reza em língua antiga)</i>',
         generic: '"Os Quatro recebem sua oferta. Que sua jornada seja bendita." <i>(traça o sinal sagrado entre vocês)</i>'
       }
     };
@@ -234,11 +234,11 @@ var SERVICE_DIALOGUES_TEMPLE = {
   donate: {
     npc: {
       name: 'Acólito Theron',
-      desc: 'Iniciado · responsável pelas velas votivas hoje',
+      desc: 'Iniciado · responsável pelas velas do altar hoje',
       portrait: '../shared/img/npcs/acolito-theron.webp'
     },
     script: [
-      { type: 'narration', text: 'Theron segura o cesto de velas e pedidos votivos, tentando parecer mais solene do que sua juventude permite. Atrás dele, Irmã Elara sorri discretamente.' },
+      { type: 'narration', text: 'Theron segura o cesto de velas e pedidos de oração, tentando parecer mais sério do que a sua idade mostra. Atrás dele, Irmã Elara sorri discretamente.' },
       { type: 'speech', speaker: 'Acólito Theron', text: 'Os Quatro valorizam cada gesto sincero, irmão! Se desejar oferecer trabalho voluntário ao Santuário, fale com o Padre Brevon na sala de serviços.' }
     ],
     choices: [
