@@ -27,3 +27,7 @@ _backup/
 .hypothesis/
 data/
 logs/
+
+# Simulador DEV exclusivamente local (bloqueado de GitHub Pages / Cloudflare Pages DEV e PROD)
+simulador-dev-local.html
+local-sim/
