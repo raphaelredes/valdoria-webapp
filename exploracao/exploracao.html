@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T16:45:34Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T17:23:17Z - do not edit directly, edit source -->
 
 
 
@@ -113505,7 +113505,7 @@ function _showCampfireCompanionTopics(ally, opts) {
       label: t.label,
       isSubmenu: true,
       cb: function() {
-        _showCampfireTopicDialogue(ally, t.key, { autoOpenChoices: true, isSubmenu: true });
+        _showCampfireTopicDialogue(ally, t.key, { autoOpenChoices: false, isSubmenu: true });
       }
 
     };
@@ -113589,7 +113589,7 @@ function _showCampfireCompanionTopics(ally, opts) {
 
     }, {
 
-      autoOpenChoices: true,
+      autoOpenChoices: Boolean(opts && opts.autoOpenChoices === true),
       isSubmenu: !!(opts && opts.isSubmenu),
       isReturn: !!(opts && opts.isReturn),
       onClose: function() { window._isAtCampfire = false; }
@@ -114239,7 +114239,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
               label: '↩ Continuar sobre este assunto',
               isSubmenu: true,
               cb: function() {
-                _showCampfireTopicDialogue(ally, topicKey, { autoOpenChoices: true, isSubmenu: true });
+                _showCampfireTopicDialogue(ally, topicKey, { autoOpenChoices: false, isSubmenu: true });
               }
             });
           }

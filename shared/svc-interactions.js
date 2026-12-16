@@ -487,7 +487,7 @@
                   label: '↩ Continuar sobre este assunto',
                   isSubmenu: true,
                   isReturn: true,
-                  cb: function() { window._showAllyTopicDialogue(mIdx, aSrc.topic, { autoOpenChoices: true, isSubmenu: true }); }
+                  cb: function() { window._showAllyTopicDialogue(mIdx, aSrc.topic, { autoOpenChoices: false, isSubmenu: true }); }
                 });
               }
               var _remTopics = (typeof window._getAvailableAllyTopics === 'function') ? window._getAvailableAllyTopics(mIdx) : null;

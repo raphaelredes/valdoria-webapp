@@ -4413,8 +4413,8 @@
     opts = opts || {};
     var _renderIsExplicitNo = Boolean((opts && opts.autoOpenChoices === false) || (dialogue && dialogue.autoOpenChoices === false));
     var _renderWantsNav = !_renderIsExplicitNo && Boolean(
-      (opts && (opts.autoOpenChoices === true || opts.isSubmenu === true || opts.isReturn === true)) ||
-      (dialogue && (dialogue.autoOpenChoices === true || dialogue.isSubmenu === true || dialogue.isReturn === true))
+      (opts && opts.autoOpenChoices === true) ||
+      (dialogue && dialogue.autoOpenChoices === true)
     );
     if (!_renderWantsNav) {
       closeChoices(true);
@@ -4426,6 +4426,25 @@
        linha com { check_hint: { phrase } } ganha uma sub-linha dourada própria
        ("⚀ Sabedoria (Percepção) CD 13") logo após a estrofe — anuncia o teste
        antes das choices. Estrofe sintética flui pelo pipeline normal. */
+    function _matchSpokenQuoteOutsideHtml(raw) {
+      if (!raw || typeof raw !== 'string') return null;
+      if (/class\s*=\s*["'][^"']*\b(?:enc-reward|enc-quest|quest-card|enc-technical|enc-player-impact)\b/i.test(raw)) {
+        return null;
+      }
+      var re = /["“]([^"”]+)["”]/g;
+      var m;
+      while ((m = re.exec(raw)) !== null) {
+        var before = raw.slice(0, m.index);
+        var openTags = (before.match(/</g) || []).length;
+        var closeTags = (before.match(/>/g) || []).length;
+        if (openTags > closeTags) continue; // aspa pertence a atributo HTML (ex.: class="enc-reward")
+        var quoted = String(m[1] || '').trim();
+        if (!quoted) continue;
+        return m;
+      }
+      return null;
+    }
+
     function _normalizeScriptIntegrity(rawList, defSpeaker) {
       if (!Array.isArray(rawList)) return [];
       var norm = [];
@@ -4436,9 +4455,9 @@
         var itype = item.type;
         var text = String(item.text || '').trim();
 
-        // Caso 1: Narração contendo fala entre aspas
+        // Caso 1: Narração contendo fala entre aspas (estritamente fora de tags/blocos HTML)
         if (itype === 'narration' && text) {
-          var mQuote = text.match(/["“]([^"”]+)["”]/);
+          var mQuote = _matchSpokenQuoteOutsideHtml(text);
           if (mQuote) {
             var speechText = mQuote[1].trim();
             var prefixNarr = text.slice(0, mQuote.index).trim();
@@ -5106,7 +5125,7 @@
         // converte para o componente de recompensa canônico do jogo.
         var parsedRew = _tryParseRewardNarration(lineText);
         if (parsedRew) {
-          if (parsedRew.remainingText) {
+          if (parsedRew.remainingText && _stripTagText(parsedRew.remainingText)) {
             var isLinePlayer = line.type === 'player_speech' || !!line.is_player || line.speaker === '{player_name}' || line.speaker === '{player}' || line.speaker === 'Você' || (line.speaker === 'Aventureiro' && (!dialogue.npc || dialogue.npc.name !== 'Aventureiro')) || (pData && pData.name && line.speaker === pData.name);
             var _lineCls = (line.type === 'speech' || line.type === 'player_speech') ? ('enc-speech' + (isLinePlayer ? ' enc-speech--player' : ''))
               : (line.type === 'dm') ? 'enc-narration enc-dm'
@@ -5448,10 +5467,11 @@
       (opts && opts.autoOpenChoices === false) ||
       (dialogue && dialogue.autoOpenChoices === false)
     );
+    var _hasMultiPages = Array.isArray(pages) && pages.length > 1;
     var _isNavContext = Boolean(
-      !_isExplicitNoAutoOpen && (
-        (opts && (opts.autoOpenChoices === true || opts.isSubmenu === true || opts.isReturn === true)) ||
-        (dialogue && (dialogue.autoOpenChoices === true || dialogue.isSubmenu === true || dialogue.isReturn === true))
+      !_isExplicitNoAutoOpen && !_hasMultiPages && (
+        (opts && opts.autoOpenChoices === true) ||
+        (dialogue && dialogue.autoOpenChoices === true)
       )
     );
     var _autoOpenPending = _isNavContext;
@@ -5734,8 +5754,7 @@
         (ch.id && opts.dialogues[ch.id]) ? ch.id : null
       ));
       if (_targetNodeKey && opts.dialogues && opts.dialogues[_targetNodeKey]) {
-        var isLoreNode = (String(_targetNodeKey || '').indexOf('about_') === 0);
-        render(opts.dialogues[_targetNodeKey], Object.assign({}, opts, { autoOpenChoices: !isLoreNode }));
+        render(opts.dialogues[_targetNodeKey], Object.assign({}, opts, { autoOpenChoices: false }));
         return;
       }
       // task #70 (2026-05-20) — BACKEND DISPATCH FALLBACK
@@ -5892,11 +5911,12 @@
       (newOpts && newOpts.autoOpenChoices === false) ||
       (data && data.autoOpenChoices === false)
     );
+    var _hasMultiAttachPages = Array.isArray(newPages) && newPages.length > 1;
     var wantAutoOpen = Boolean(
-      !_isAttachExplicitNo && (
-        (newOpts && (newOpts.autoOpenChoices === true || newOpts.isSubmenu === true || newOpts.isReturn === true)) ||
-        (data && (data.autoOpenChoices === true || data.isSubmenu === true || data.isReturn === true)) ||
-        (inst.opts && (inst.opts.autoOpenChoices === true || inst.opts.isSubmenu === true || inst.opts.isReturn === true))
+      !_isAttachExplicitNo && !_hasMultiAttachPages && (
+        (newOpts && newOpts.autoOpenChoices === true) ||
+        (data && data.autoOpenChoices === true) ||
+        (inst.opts && inst.opts.autoOpenChoices === true)
       )
     );
     if (inst.opts) {

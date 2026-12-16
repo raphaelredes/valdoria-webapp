@@ -146605,7 +146605,7 @@ function _showAllyTopicsMenu(idx, opts) {
 
       isSubmenu: true,
 
-      cb: function() { _showAllyTopicDialogue(idx, t.key, { autoOpenChoices: true, isSubmenu: true }); }
+      cb: function() { _showAllyTopicDialogue(idx, t.key, { autoOpenChoices: false, isSubmenu: true }); }
 
     };
 
@@ -147008,7 +147008,7 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
   var dlg = {
 
-    autoOpenChoices: true,
+    autoOpenChoices: false,
 
     isSubmenu: true,
 
@@ -147184,7 +147184,7 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
       } else if (remInTopic.length > 0) {
 
-        replyChoices.push({ id: 'more_in_topic', label: '↩ Continuar sobre este assunto', isSubmenu: true, isReturn: true, cb: function() { _showAllyTopicDialogue(idx, topicKey, { autoOpenChoices: true, isSubmenu: true }); } });
+        replyChoices.push({ id: 'more_in_topic', label: '↩ Continuar sobre este assunto', isSubmenu: true, isReturn: true, cb: function() { _showAllyTopicDialogue(idx, topicKey, { autoOpenChoices: false, isSubmenu: true }); } });
 
       }
 
@@ -147357,7 +147357,7 @@ function _showAllyTopicDialogue(idx, topicKey, opts) {
 
       closeable: true,
 
-      autoOpenChoices: (opts && typeof opts.autoOpenChoices === 'boolean') ? opts.autoOpenChoices : true,
+      autoOpenChoices: (opts && typeof opts.autoOpenChoices === 'boolean') ? opts.autoOpenChoices : false,
 
       isSubmenu: true,
 
@@ -165419,7 +165419,7 @@ function _openCityDialogue(venue, node, p, opts){
 
       else if (data && data.node) { _resolveCityChoice(venue, data.node, ch && ch.id, p, data.npc, dlgCtx); }
 
-      else if (ch && ch.node) { _openCityDialogue(venue, ch.node, p, { autoOpenChoices: true }); }
+      else if (ch && ch.node) { _openCityDialogue(venue, ch.node, p, { autoOpenChoices: false }); }
 
       else { try { window.vEncounter.close(); } catch(_){} if (typeof refreshHud === 'function') refreshHud(); }
 
@@ -166383,7 +166383,7 @@ function _renderCityDialogue(venue, data, p, ctx){
 
         else if (node) { _resolveCityChoice(venue, node, ch && ch.id, p, data.npc, ctx); }
 
-        else if (ch && ch.node) { _openCityDialogue(venue, ch.node, p, { autoOpenChoices: true }); }
+        else if (ch && ch.node) { _openCityDialogue(venue, ch.node, p, { autoOpenChoices: false }); }
 
         else { try { window.vEncounter.close(); } catch(_){} if (typeof refreshHud === 'function') refreshHud(); }
 
@@ -167028,7 +167028,7 @@ function _handleCityDialogueResult(venue, data, p, npc, ctx, choiceId, fromNode)
 
                   cb: function() {
 
-                    _openCityDialogue(venue, currentNodeD, p, { autoOpenChoices: true });
+                    _openCityDialogue(venue, currentNodeD, p, { autoOpenChoices: false });
 
                   }
 
@@ -167168,17 +167168,27 @@ function _handleCityDialogueResult(venue, data, p, npc, ctx, choiceId, fromNode)
 
     );
 
+    var _hasSubStory = Array.isArray(data.script) && (
+
+      data.script.length > 1 ||
+
+      data.script.some(function(st){ return st && st.type === 'narration'; })
+
+    );
+
     var isMenuOrReturn = Boolean(
 
-      data.is_return ||
+      !_hasSubStory && (
 
-      isBackChoice ||
+        isBackChoice ||
 
-      isTransitionToRoot ||
+        isTransitionToRoot ||
 
-      _SVC_CATEGORY_NODES[data.node] ||
+        _SVC_CATEGORY_NODES[data.node] ||
 
-      (venue === 'recruta' && String(data.node).indexOf(':ficha') === -1)
+        (venue === 'recruta' && String(data.node).indexOf(':ficha') === -1)
+
+      )
 
     );
 
@@ -167326,7 +167336,7 @@ function _handleCityDialogueResult(venue, data, p, npc, ctx, choiceId, fromNode)
 
               cb: function() {
 
-                _openCityDialogue(venue, currentNode, p, { autoOpenChoices: true });
+                _openCityDialogue(venue, currentNode, p, { autoOpenChoices: false });
 
               }
 
