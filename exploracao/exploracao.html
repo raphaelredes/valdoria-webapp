@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T21:11:46Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T23:21:06Z - do not edit directly, edit source -->
 
 
 
@@ -85224,43 +85224,87 @@ function _explEventBodyNode(ev) {
 
     var rawScene = String(ev.image);
 
-    var lowerScene = rawScene.toLowerCase();
+    if (rawScene.indexOf('variants/') === -1) {
 
-    var isDarkTime = (dpKey === 'night' || dpKey === 'late_night' || dpKey === 'dusk');
+      var _poiMap = {
 
-    var isTwilightOrNight = isDarkTime || dpKey === 'dawn';
+        fountain_eternal_vigil: { native: 'day', vars: ['night','rain','storm','fog','snow','eclipse'] },
 
-    var isDaylight = (dpKey === 'day' || dpKey === 'afternoon' || dpKey === 'dawn');
+        coast_phantom_galleon: { native: 'storm', vars: ['day','night','rain','fog','snow','eclipse'] },
 
-    var sceneOk = true;
+        astral_meteor_crater: { native: 'night', vars: ['day','rain','storm','fog','snow','eclipse'] },
 
-    if (lowerScene.indexOf('fountain_eternal_vigil') >= 0) {
+        dark_mountain_stone_giant_crag: { native: 'fog', vars: ['day','night','rain','storm','snow','eclipse'] },
 
-      sceneOk = isDaylight && wxKey !== 'storm';
+        desert_sphinx_sanctuary: { native: 'dusk', vars: ['day','night','rain','storm','fog','eclipse'] },
 
-    } else if (lowerScene.indexOf('dark_mountain_stone_giant_crag') >= 0) {
+        shadow_caravan_phantom: { native: 'night', vars: ['day','rain','storm','fog','snow','eclipse'] },
 
-      sceneOk = (dpKey !== 'night' && dpKey !== 'late_night');
+        ancestral_graveyard: { native: 'fog', vars: ['day','night','rain','storm','snow','eclipse'] },
 
-    } else if (lowerScene.indexOf('astral_meteor_crater') >= 0 || lowerScene.indexOf('shadow_caravan_phantom') >= 0 || lowerScene.indexOf('snow_remorhaz_chasm') >= 0) {
+        korthag: { native: 'dusk', vars: ['day','night','rain','storm','fog','snow','eclipse'] },
 
-      sceneOk = isTwilightOrNight;
+        snow_remorhaz_chasm: { native: 'snow_night', vars: ['day','rain','storm','fog','eclipse'] },
 
-    } else if (lowerScene.indexOf('coast_phantom_galleon') >= 0) {
+        valkrest: { native: 'night', vars: ['day','rain','storm','fog','eclipse'] },
 
-      sceneOk = isDarkTime || wxKey === 'fog' || wxKey === 'storm';
+        valkrest_citadel: { native: 'dusk', vars: ['day','night','rain','storm','fog','eclipse'] }
 
-    } else if (lowerScene.indexOf('desert_sphinx_sanctuary') >= 0) {
+      };
 
-      sceneOk = isTwilightOrNight;
+      var _m = rawScene.match(/poi\/([a-z0-9_]+)\.webp/i);
+
+      var _stem = _m ? _m[1] : '';
+
+      var _cfg = _poiMap[_stem];
+
+      if (_cfg) {
+
+        var _isNightT = (dpKey === 'night' || dpKey === 'late_night');
+
+        var _wTarget = wxKey;
+
+        if (!_wTarget || _wTarget === 'clear') {
+
+          if (dpKey === 'dusk' && _cfg.native === 'dusk') _wTarget = null;
+
+          else if (_isNightT) _wTarget = (_cfg.native === 'night' || _cfg.native === 'snow_night') ? null : 'night';
+
+          else _wTarget = (_cfg.native === 'day') ? null : 'day';
+
+        } else {
+
+          if (_cfg.vars.indexOf(_wTarget) === -1) {
+
+            if ((_cfg.native === 'storm' && _wTarget === 'storm') || (_cfg.native === 'fog' && _wTarget === 'fog') || (_cfg.native === 'snow_night' && _wTarget === 'snow')) {
+
+              _wTarget = null;
+
+            } else if (_wTarget === 'snow' && _cfg.vars.indexOf('fog') >= 0) {
+
+              _wTarget = 'fog';
+
+            } else {
+
+              _wTarget = null;
+
+            }
+
+          }
+
+        }
+
+        if (_wTarget && _cfg.vars.indexOf(_wTarget) >= 0) {
+
+          rawScene = rawScene.replace('poi/' + _stem + '.webp', 'poi/variants/' + _stem + '_' + _wTarget + '.webp');
+
+        }
+
+      }
 
     }
 
-    if (sceneOk) {
-
-      sceneImg = _explNormImgPath(rawScene);
-
-    }
+    sceneImg = _explNormImgPath(rawScene);
 
   }
 

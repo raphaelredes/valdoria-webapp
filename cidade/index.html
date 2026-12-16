@@ -162797,6 +162797,22 @@ var _CITY_WALK_ART = {
 
     night: '/shared/img/events/walk_shrine_night.webp',
 
+    day_rain: '/shared/img/events/walk_shrine_day_rain.webp',
+
+    night_rain: '/shared/img/events/walk_shrine_night_rain.webp',
+
+    storm: '/shared/img/events/walk_shrine_storm.webp',
+
+    day_fog: '/shared/img/events/walk_shrine_day_fog.webp',
+
+    night_fog: '/shared/img/events/walk_shrine_night_fog.webp',
+
+    day_snow: '/shared/img/events/walk_shrine_day_snow.webp',
+
+    night_snow: '/shared/img/events/walk_shrine_night_snow.webp',
+
+    eclipse: '/shared/img/events/walk_shrine_eclipse.webp',
+
     alt: 'Pequeno altar de pedra na esquina com lamparina acesa e ramos de alecrim'
 
   },
@@ -162806,6 +162822,22 @@ var _CITY_WALK_ART = {
     day: '/shared/img/events/walk_patrol_day.webp',
 
     night: '/shared/img/events/walk_patrol_night.webp',
+
+    day_rain: '/shared/img/events/walk_patrol_day_rain.webp',
+
+    night_rain: '/shared/img/events/walk_patrol_night_rain.webp',
+
+    storm: '/shared/img/events/walk_patrol_storm.webp',
+
+    day_fog: '/shared/img/events/walk_patrol_day_fog.webp',
+
+    night_fog: '/shared/img/events/walk_patrol_night_fog.webp',
+
+    day_snow: '/shared/img/events/walk_patrol_day_snow.webp',
+
+    night_snow: '/shared/img/events/walk_patrol_night_snow.webp',
+
+    eclipse: '/shared/img/events/walk_patrol_eclipse.webp',
 
     alt: 'Duas sentinelas da guarda de Valdoria patrulhando uma rua de pedra'
 
@@ -162817,6 +162849,22 @@ var _CITY_WALK_ART = {
 
     night: '/shared/img/events/walk_urchin_night.webp',
 
+    day_rain: '/shared/img/events/walk_urchin_day_rain.webp',
+
+    night_rain: '/shared/img/events/walk_urchin_night_rain.webp',
+
+    storm: '/shared/img/events/walk_urchin_storm.webp',
+
+    day_fog: '/shared/img/events/walk_urchin_day_fog.webp',
+
+    night_fog: '/shared/img/events/walk_urchin_night_fog.webp',
+
+    day_snow: '/shared/img/events/walk_urchin_day_snow.webp',
+
+    night_snow: '/shared/img/events/walk_urchin_night_snow.webp',
+
+    eclipse: '/shared/img/events/walk_urchin_eclipse.webp',
+
     alt: 'Jovem ágil passando apressado por uma viela estreita de Valdoria'
 
   },
@@ -162826,6 +162874,22 @@ var _CITY_WALK_ART = {
     day: '/shared/img/events/walk_veteran_day.webp',
 
     night: '/shared/img/events/walk_veteran_night.webp',
+
+    day_rain: '/shared/img/events/walk_veteran_day_rain.webp',
+
+    night_rain: '/shared/img/events/walk_veteran_night_rain.webp',
+
+    storm: '/shared/img/events/walk_veteran_storm.webp',
+
+    day_fog: '/shared/img/events/walk_veteran_day_fog.webp',
+
+    night_fog: '/shared/img/events/walk_veteran_night_fog.webp',
+
+    day_snow: '/shared/img/events/walk_veteran_day_snow.webp',
+
+    night_snow: '/shared/img/events/walk_veteran_night_snow.webp',
+
+    eclipse: '/shared/img/events/walk_veteran_eclipse.webp',
 
     alt: 'Batedor veterano afiando um machadinho debaixo de uma cobertura de pedra'
 
@@ -162837,11 +162901,55 @@ var _CITY_WALK_ART = {
 
     night: '/shared/img/events/walk_bard_night.webp',
 
+    day_rain: '/shared/img/events/walk_bard_day_rain.webp',
+
+    night_rain: '/shared/img/events/walk_bard_night_rain.webp',
+
+    storm: '/shared/img/events/walk_bard_storm.webp',
+
+    day_fog: '/shared/img/events/walk_bard_day_fog.webp',
+
+    night_fog: '/shared/img/events/walk_bard_night_fog.webp',
+
+    day_snow: '/shared/img/events/walk_bard_day_snow.webp',
+
+    night_snow: '/shared/img/events/walk_bard_night_snow.webp',
+
+    eclipse: '/shared/img/events/walk_bard_eclipse.webp',
+
     alt: 'Trovador sentado em um barril tocando alaúde na esquina da cidade'
 
   }
 
 };
+
+
+
+function _pickWalkArtVariantKey(isNight, curWeatherDesc) {
+
+  var desc = String(curWeatherDesc || '').toLowerCase();
+
+  if (desc.indexOf('eclipse') >= 0) return 'eclipse';
+
+  if (desc.indexOf('inverno') >= 0 || desc.indexOf('neve') >= 0 || desc.indexOf('nevasc') >= 0 || desc.indexOf('congel') >= 0 || desc === 'snow') {
+
+    return isNight ? 'night_snow' : 'day_snow';
+
+  }
+
+  if (desc.indexOf('tempest') >= 0 || desc === 'storm') return 'storm';
+
+  if (desc.indexOf('chuv') >= 0 || desc === 'rain') return isNight ? 'night_rain' : 'day_rain';
+
+  if (desc.indexOf('nebl') >= 0 || desc.indexOf('névoa') >= 0 || desc.indexOf('nevoa') >= 0 || desc.indexOf('nubl') >= 0 || desc === 'fog') {
+
+    return isNight ? 'night_fog' : 'day_fog';
+
+  }
+
+  return isNight ? 'night' : 'day';
+
+}
 
 
 
@@ -162853,7 +162961,9 @@ function _resolveCityWalkScene(chosenEvent, isNight, curWeatherDesc, walkNarr, p
 
   var cfg = (_CITY_WALK_ART && chosenEvent && _CITY_WALK_ART[chosenEvent.id]) || null;
 
-  var url = cfg ? (useDarkScene ? cfg.night : cfg.day) : '';
+  var artKey = _pickWalkArtVariantKey(isNight, curWeatherDesc);
+
+  var url = cfg ? (cfg[artKey] || (useDarkScene ? cfg.night : cfg.day)) : '';
 
   var npc = (chosenEvent && chosenEvent.npc) ? Object.assign({}, chosenEvent.npc) : null;
 

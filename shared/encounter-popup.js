@@ -4441,15 +4441,19 @@
     frame.setAttribute('data-interactive', '1');
     var wx = String(weather || '').toLowerCase();
     var pd = String(period || '').toLowerCase();
-    if (wx === 'rain' || wx === 'storm' || wx.indexOf('chuv') >= 0 || wx.indexOf('tempest') >= 0) {
-      frame.classList.add('enc-scene-frame--rain');
-    } else if (wx === 'fog' || wx.indexOf('névoa') >= 0 || wx.indexOf('nevoa') >= 0) {
-      frame.classList.add('enc-scene-frame--fog');
-    } else if (wx.indexOf('eclipse') >= 0) {
-      frame.classList.add('enc-scene-frame--eclipse');
-    }
-    if (pd === 'night' || pd === 'late_night') {
-      frame.classList.add('enc-scene-frame--night');
+    var hasNativeVariant = /_(night|day_rain|night_rain|day_fog|night_fog|day_snow|night_snow|storm|eclipse)\.webp|\/variants\//i.test(cleanSrc);
+    var isIndoorScene = /\/(?:inn_cellar|esgoto|underground_caverns|wolf_den|goblin_warren|dragon_lair|lich_hall|sunken_temple|sunken_temple_naga_depths|troll_lair|crystal_depths|elf_library|forgotten_catacombs|lost_mine|bandit_vault|sultan_tomb|badlands_scorpion_tomb|beholder_crystal_abyss|black_dragon_crypt|frozen_abyss_black_ice_vault|glacial_rift_dungeon|ancient_forest_root_maze|volcanic_dragon_sanctum|volcanic_titan_forge|yeti_cave)\.webp/i.test(cleanSrc);
+    if (!hasNativeVariant && !isIndoorScene) {
+      if (wx === 'rain' || wx === 'storm' || wx.indexOf('chuv') >= 0 || wx.indexOf('tempest') >= 0) {
+        frame.classList.add('enc-scene-frame--rain');
+      } else if (wx === 'fog' || wx.indexOf('névoa') >= 0 || wx.indexOf('nevoa') >= 0) {
+        frame.classList.add('enc-scene-frame--fog');
+      } else if (wx.indexOf('eclipse') >= 0) {
+        frame.classList.add('enc-scene-frame--eclipse');
+      }
+      if (pd === 'night' || pd === 'late_night') {
+        frame.classList.add('enc-scene-frame--night');
+      }
     }
     var img = document.createElement('img');
     img.className = 'enc-scene-img';
