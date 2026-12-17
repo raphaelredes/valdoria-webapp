@@ -4720,10 +4720,10 @@
           }
         }
 
-        // 4. Divide e extrai rubricas/direções de cena (<i>(...)</i> ou <i>[...]</i> ou (...)) de dentro da fala
+        // 4. Divide e extrai rubricas/direções de cena em itálico (<i>(...)</i> ou <i>[...]</i>) de dentro da fala
         // Ex: "Cuidado com o chão. <i>(aponta com o martelo)</i> Tem prego solto."
         // Vira: Fala ("Cuidado com o chão.") -> Narração ("Aponta com o martelo.") -> Fala ("Tem prego solto.")
-        var stagePattern = /(?:<i>)?\s*[\(\[]([^()\[\]]+)[\)\]]\s*(?:<\/i>)?/g;
+        var stagePattern = /<i>\s*[\(\[]([^()\[\]]+)[\)\]]\s*<\/i>/gi;
         var hasStageMatch = stagePattern.test(rawT);
         stagePattern.lastIndex = 0;
         if (hasStageMatch) {

@@ -15238,7 +15238,7 @@
 
 
 
-      return { isForced: false, extraHours: 0, saveDC: 0, safeDays: Math.ceil(h / 8), note: 'Marcha fracionada em ' + Math.ceil(h / 8) + ' dias com ' + cc + ' acampamento(s). Risco de exaustão anulado!' };
+      return { isForced: false, extraHours: 0, saveDC: 0, safeDays: Math.ceil(h / 8), note: 'Marcha fracionada em ' + (Math.ceil(h / 8) === 1 ? '1 dia' : (Math.ceil(h / 8) + ' dias')) + ' com ' + (cc === 1 ? '1 acampamento' : (cc + ' acampamentos')) + '. Risco de exaustão anulado!' };
 
 
 
@@ -154105,7 +154105,7 @@
 
 
     var campText = (campCount > 0)
-      ? (campCount + ' Acampamento(s) com Descanso Longo · Postura: ' + (campKey === 'vigilant' ? '◆ Vigília Atenta' : (campKey === 'stealth' ? '◆ Acampamento Oculto' : '◆ Repouso Pleno')))
+      ? ((campCount === 1 ? '1 Acampamento' : (campCount + ' Acampamentos')) + ' com Descanso Longo · Postura: ' + (campKey === 'vigilant' ? '◆ Vigília Atenta' : (campKey === 'stealth' ? '◆ Acampamento Oculto' : '◆ Repouso Pleno')))
 
 
 
@@ -154255,7 +154255,7 @@
 
 
 
-    out.push('• Provisões Mínimas:  ' + ratBudget.netRations + ' Ração(ões) / ' + ratBudget.netWater + ' Galões d\'Água (' + ratBudget.partySize + ' integrantes, ' + ratBudget.travelDays + ' dia' + (ratBudget.travelDays > 1 ? 's' : '') + ')');
+    out.push('• Provisões Mínimas:  ' + (ratBudget.netRations === 1 ? '1 Ração' : (ratBudget.netRations + ' Rações')) + ' / ' + (ratBudget.netWater === 1 ? '1 Galão d\'Água' : (ratBudget.netWater + ' Galões d\'Água')) + ' (' + (ratBudget.partySize === 1 ? '1 integrante' : (ratBudget.partySize + ' integrantes')) + ', ' + ratBudget.travelDays + ' dia' + (ratBudget.travelDays > 1 ? 's' : '') + ')');
 
 
 
@@ -168125,7 +168125,7 @@
 
             speaker: 'Tibor — Provedor da Estrada',
 
-            text: 'Vai marchar para as terras ermas? O vento lá fora cobra caro de quem viaja de estômago vazio. Tenho rações secas e carne defumada de primeira qualidade embaladas para viagem. Você tem ' + curRations + ' ração(ões) na mochila e ' + gold + ' PO no bornal.'
+            text: 'Vai marchar para as terras ermas? O vento lá fora cobra caro de quem viaja de estômago vazio. Tenho rações secas e carne defumada de primeira qualidade embaladas para viagem. Você tem ' + (curRations === 1 ? '1 ração' : (curRations + ' rações')) + ' na mochila e ' + (gold === 1 ? '1 Valdorita' : (gold + ' Valdoritas')) + ' no bornal.'
 
           }
 
@@ -168295,7 +168295,7 @@
               }
             });
 
-            if (typeof vToast === 'function') vToast('+' + ch.qty + ' Rações adquiridas (' + ch.cost + ' PO pago)', 'ok');
+            if (typeof vToast === 'function') vToast('+' + ch.qty + (ch.qty === 1 ? ' Ração adquirida (' : ' Rações adquiridas (') + (ch.cost === 1 ? '1 Valdorita paga)' : (ch.cost + ' Valdoritas pagas)')), 'ok');
 
             window.vEncounter.render({
               npc: {
@@ -168311,7 +168311,7 @@
                 {
                   type: 'speech',
                   speaker: 'Tibor — Provedor da Estrada',
-                  text: 'Perfeito! Aqui estão suas ' + ch.qty + ' ração(ões) bem guardadas. Agora você tem um total de ' + totalRations + ' rações na mochila. Andarilho bem alimentado não cai em emboscada de pernas bambas!'
+                  text: 'Perfeito! Aqui ' + (ch.qty === 1 ? 'está sua 1 ração bem guardada' : ('estão suas ' + ch.qty + ' rações bem guardadas')) + '. Agora você tem um total de ' + (totalRations === 1 ? '1 ração' : (totalRations + ' rações')) + ' na mochila. Andarilho bem alimentado não cai em emboscada de pernas bambas!'
                 },
                 {
                   type: 'reward',

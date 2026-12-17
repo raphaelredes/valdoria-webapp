@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T02:37:15Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T14:12:38Z - do not edit directly, edit source -->
 
 
 
@@ -79368,7 +79368,7 @@ function _vinvExpAutoEquipSmart() {
 
     vToast(changes.length
 
-      ? '◆ Auto-equipado: ' + changes.length + ' item(ns) otimizado(s)!'
+      ? '◆ Auto-equipado: ' + changes.length + (changes.length === 1 ? ' item otimizado!' : ' itens otimizados!')
 
       : '✓ Você já está com o melhor conjunto para sua classe e raça.', 'ok');
 
@@ -89129,7 +89129,7 @@ function triggerEdgeTransition(ed) {
 
         if (tgt.dungeons && tgt.dungeons.length > 0) {
 
-          infoLines.push('<strong>Locais notáveis:</strong> ' + tgt.dungeons.length + ' masmorra(s) conhecida(s)');
+          infoLines.push('<strong>Locais notáveis:</strong> ' + tgt.dungeons.length + (tgt.dungeons.length === 1 ? ' masmorra conhecida' : ' masmorras conhecidas'));
 
         }
 
@@ -102071,7 +102071,7 @@ function openLocationPopup(mapId) {
 
       + '<div class="bc-info"><div class="bc-name">' + mat.name + '</div>'
 
-      + '<div class="bc-meta">' + (mat.uses ? mat.uses.length + ' uso(s) conhecido(s)' : '') + '</div></div>'
+      + '<div class="bc-meta">' + (mat.uses ? (mat.uses.length + (mat.uses.length === 1 ? ' uso conhecido' : ' usos conhecidos')) : '') + '</div></div>'
 
       + '<span class="bc-count">×' + (materialFoundStats[id] ? materialFoundStats[id].count : 1) + '</span>';
 

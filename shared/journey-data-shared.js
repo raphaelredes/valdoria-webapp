@@ -3257,7 +3257,7 @@ var DEPARTURES = {
         }
 
         if (!isReturn && currentRations < steps) {
-            paragraphs.push('<b>Alerta de Provisões:</b> Você possui <b>' + (currentRations === 0 ? 'nenhuma ração' : (currentRations + ' ração(ões)')) + '</b> na mochila. A marcha consome ao menos <b>' + steps + ' rações</b>. Sem comida suficiente, a comitiva será forçada a caçar na estrada sob risco de atrasos e exaustão.');
+            paragraphs.push('<b>Alerta de Provisões:</b> ' + (currentRations === 0 ? 'Você está sem rações na mochila' : (currentRations === 1 ? 'Você possui <b>1 ração</b> na mochila' : ('Você possui <b>' + currentRations + ' rações</b> na mochila'))) + '. A marcha consome ao menos <b>' + (steps === 1 ? '1 ração' : (steps + ' rações')) + '</b>. Sem comida suficiente, a comitiva será forçada a caçar na estrada sob risco de atrasos e exaustão.');
         }
 
         var script = [

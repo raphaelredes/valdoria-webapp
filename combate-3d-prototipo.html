@@ -949,8 +949,8 @@ body::before, body::after { display: none !important; }
                 else enemies++;
             }
             var label = info.tool === 'fireball' ? 'Esfera 3m' : 'Cone 4,5m';
-            var warn = allies > 0 ? ' · <span class="tb-tag-warn">Fogo amigo: ' + allies + ' aliado(s)!</span>' : '';
-            textEl.innerHTML = '<strong>' + label + ':</strong> ' + enemies + ' inimigo(s) na área' + warn;
+            var warn = allies > 0 ? ' · <span class="tb-tag-warn">Fogo amigo: ' + allies + (allies === 1 ? ' aliado!' : ' aliados!') + '</span>' : '';
+            textEl.innerHTML = '<strong>' + label + ':</strong> ' + enemies + (enemies === 1 ? ' inimigo' : ' inimigos') + ' na área' + warn;
             btnEl.textContent = 'Lançar';
             btnEl.style.display = engine.aimedAoeHex ? 'inline-flex' : 'none';
             return;

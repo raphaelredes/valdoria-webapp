@@ -439,7 +439,7 @@ function _renderArenaMain(el, d) {
         cdTurns.textContent = String(d.cooldown);
         cdText.appendChild(cdTurns);
         var cdSuffix = document.createElement('span');
-        cdSuffix.textContent = ' turno(s)';
+        cdSuffix.textContent = (Number(d.cooldown) === 1 ? ' turno' : ' turnos');
         cdText.appendChild(cdSuffix);
         cd.appendChild(cdText);
         /* Visual progress bar for cooldown */
@@ -511,7 +511,7 @@ function _renderArenaHpWarning(el, d) {
     var choices = _div('arena-hp-choices');
 
     if (d.has_potion) {
-        var potionSub = d.potion_count ? d.potion_count + ' dispon\u00edvel(is)' : 'Recuperar HP';
+        var potionSub = d.potion_count ? (d.potion_count === 1 ? '1 dispon\u00edvel' : (d.potion_count + ' dispon\u00edveis')) : 'Recuperar HP';
         choices.appendChild(_makeChoiceCard(
             '<img src="../shared/img/ui/pocao.webp" alt="" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display=\'none\'">', 'Usar Po\u00e7\u00e3o de Cura', potionSub,
             'action_use_potion_heal', 'choice-potion'
@@ -990,7 +990,7 @@ function _renderArenaRules(el, d) {
     var laws = _div('arena-rules-laws');
     laws.appendChild(_arenaLawItem('◆', 'Tempo de Recuperação',
         'Após cada combate, descanse ' + (d.cooldown_turns || 3) +
-        ' turno(s) antes de desafiar novamente.'));
+        ((d.cooldown_turns || 3) === 1 ? ' turno' : ' turnos') + ' antes de desafiar novamente.'));
     var sg = d.streak_gold_per_win || 5;
     var sx = d.streak_xp_per_win || 10;
     var cap = d.streak_cap || 5;

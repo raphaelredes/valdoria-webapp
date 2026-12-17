@@ -1469,7 +1469,7 @@
             html += '      <select id="v-camp-dice-select" style="background:#1b1510; color:#e0d0b8; border:1px solid #c4953a; border-radius:4px; padding:2px 6px;">';
             var maxDice = Math.max(1, _cfg.level || 1);
             for (var d = 1; d <= maxDice; d++) {
-                html += '        <option value="' + d + '">' + d + ' Dado(s) de Vida</option>';
+                html += '        <option value="' + d + '">' + d + (d === 1 ? ' Dado de Vida' : ' Dados de Vida') + '</option>';
             }
             html += '      </select>';
             html += '    </div>';
@@ -2314,8 +2314,8 @@
         html += '    <div class="v-party-camp-block-title">O Que Está Sendo Escolhido:</div>';
         html += '    <div class="v-party-camp-block-desc">Você está prestes a concluir a troca atômica definitiva com <strong>' + partnerName + '</strong>.</div>';
         html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); line-height:1.45; color:#e0d0b8; margin:6px 0;">';
-        html += '      <div>📤 <strong>Você Entrega:</strong> ' + myItems.length + ' item(ns) e ' + myGold + ' PO.</div>';
-        html += '      <div>📥 <strong>Você Recebe:</strong> ' + partnerItems.length + ' item(ns) e ' + partnerGold + ' PO.</div>';
+        html += '      <div>📤 <strong>Você Entrega:</strong> ' + myItems.length + (myItems.length === 1 ? ' item' : ' itens') + ' e ' + myGold + ' PO.</div>';
+        html += '      <div>📥 <strong>Você Recebe:</strong> ' + partnerItems.length + (partnerItems.length === 1 ? ' item' : ' itens') + ' e ' + partnerGold + ' PO.</div>';
         html += '    </div>';
         html += '    <div class="v-party-camp-block-benefit">✔ Transação segura garantida pelo servidor autoritativo (Two-Phase Commit).</div>';
         html += '  </div>';

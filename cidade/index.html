@@ -44083,7 +44083,7 @@ function _showStatusPopup(memberIdx){
 
       + ((m.pendingAsi > 0 && m.pendingSkills > 0) ? ' · ' : '')
 
-      + (m.pendingSkills > 0 ? ('<b>+' + m.pendingSkills + ' Magia(s)/Habilidade(s)</b>') : '')
+      + (m.pendingSkills > 0 ? ('<b>+' + m.pendingSkills + (m.pendingSkills === 1 ? ' Magia/Habilidade' : ' Magias/Habilidades') + '</b>') : '')
 
       + '</div>'
 
@@ -44899,7 +44899,7 @@ function _openLevelUpFlowFromFicha(memberIdx){
 
     html += '<button type="button" id="v-asi-confirm" class="v-btn v-btn-primary" ' + (pointsLeft > 0 ? 'disabled style="opacity:0.5; width:100%; padding:8px; cursor:not-allowed;"' : 'style="width:100%; padding:8px; cursor:pointer;"') + '>'
 
-      + (pointsLeft > 0 ? ('Distribua mais ' + pointsLeft + ' ponto(s)') : '✔ Confirmar e Salvar Atributos')
+      + (pointsLeft > 0 ? ('Distribua mais ' + (pointsLeft === 1 ? '1 ponto' : (pointsLeft + ' pontos'))) : '✔ Confirmar e Salvar Atributos')
 
       + '</button>';
 
@@ -95508,7 +95508,7 @@ function _templeServiceRemote(p, sid, s){
 
       var removedTxt = (res.removed && res.removed.length)
 
-        ? (res.removed.join(', ') + ' removido(s) ✓')
+        ? (res.removed.join(', ') + (res.removed.length === 1 ? ' removido ✓' : ' removidos ✓'))
 
         : ((sid === 'cure_poison') ? 'Corpo limpo — nada a purificar.' : 'Alma livre — nenhuma maldição.');
 
@@ -110121,7 +110121,7 @@ function _vinvAutoEquipSmart(onFinished) {
 
       vToast(changes.length
 
-        ? 'Auto-equipado: ' + changes.length + ' troca(s) — ' + changes.join(', ')
+        ? 'Auto-equipado: ' + (changes.length === 1 ? '1 troca' : (changes.length + ' trocas')) + ' — ' + changes.join(', ')
 
         : '✓ Você já está com o melhor conjunto para sua classe.');
 
@@ -112929,7 +112929,7 @@ function _doAutoEquip(){
 
   if (equipped > 0){
 
-    vToast(_uiIcoImg('sucesso','ui-ico-img') + ' ' + equipped + ' equipamento(s) otimizado(s) em ' + _getActiveTargetName() + '!');
+    vToast(_uiIcoImg('sucesso','ui-ico-img') + ' ' + (equipped === 1 ? '1 equipamento otimizado' : (equipped + ' equipamentos otimizados')) + ' em ' + _getActiveTargetName() + '!');
 
     // Consolidação client: persiste o auto-equip — player→equip.set, aliado→equip.set_ally.
 
@@ -119279,7 +119279,7 @@ function _guildResearchConfirmRemote(p, topicKey, topic, st){
 
           var emsg = (res && res.error === 'no_gold') ? 'Valdoritas insuficientes.'
 
-                   : (res && res.error === 'cooldown') ? ('A biblioteca precisa repousar (' + (res.remaining || 1) + ' turno(s)).')
+                   : (res && res.error === 'cooldown') ? ('A biblioteca precisa repousar (' + ((res.remaining || 1) === 1 ? '1 turno' : ((res.remaining || 1) + ' turnos')) + ').')
 
                    : 'Não foi possível pesquisar agora.';
 
@@ -120819,7 +120819,7 @@ function _workshopScribeMenu(p){
 
                       var emsg = (res && res.error === 'no_gold') ? 'Valdoritas insuficientes.'
 
-                               : (res && res.error === 'cooldown') ? ('Tinta arcana secando (' + (res.remaining || 1) + ' turno(s)).')
+                               : (res && res.error === 'cooldown') ? ('Tinta arcana secando (' + ((res.remaining || 1) === 1 ? '1 turno' : ((res.remaining || 1) + ' turnos')) + ').')
 
                                : (res && res.error === 'not_spellcaster') ? 'Apenas conjuradores podem escrever pergaminhos.'
 
@@ -154845,7 +154845,7 @@ function _cartRenderCarousel() {
 
     + '    <div class="cart-expedition-specs">'
 
-    + '      <span>Marcha: <strong>' + reg.days + ' dia(s)</strong></span>'
+    + '      <span>Marcha: <strong>' + (reg.days === 1 ? '1 dia' : (reg.days + ' dias')) + '</strong></span>'
 
     + '      <span>Provisões: <strong>' + (reg.days * 2) + ' rações</strong></span>'
 
@@ -155430,7 +155430,7 @@ function _cartOpenRegionLoreModal(provKey) {
 
     + '      <span style="background:rgba(180,60,30,0.25);border:1px solid rgba(220,90,50,0.5);color:#ffb890;font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;padding:2px 8px;border-radius:10px;">' + lore.danger + '</span>'
 
-    + '      <span style="background:rgba(196,149,58,0.15);border:1px solid rgba(212,168,83,0.35);color:#ffd685;font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;padding:2px 8px;border-radius:10px;">Marcha: ' + lore.marcos + ' (' + lore.days + ' dia[s])</span>'
+    + '      <span style="background:rgba(196,149,58,0.15);border:1px solid rgba(212,168,83,0.35);color:#ffd685;font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;padding:2px 8px;border-radius:10px;">Marcha: ' + lore.marcos + ' (' + (lore.days === 1 ? '1 dia' : (lore.days + ' dias')) + ')</span>'
 
     + '      <span style="background:rgba(90,140,80,0.2);border:1px solid rgba(120,180,100,0.4);color:#a8e6a0;font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));font-weight:700;padding:2px 8px;border-radius:10px;">' + lore.rations + '</span>'
 
@@ -155554,7 +155554,7 @@ function _cartOpenTiborShop(opts) {
 
       speaker: 'Tibor — Provedor da Estrada',
 
-      text: 'Vai cruzar os portões, aventureiro? O Mestre Garlen me colocou aqui exatamente pra ninguém desmaiar de barriga vazia a dois marcos das muralhas! Comida é vida na estrada — você tem ' + currentRations + ' ração(ões) na mochila. Quantas vai levar hoje?'
+      text: 'Vai cruzar os portões, aventureiro? O Mestre Garlen me colocou aqui exatamente pra ninguém desmaiar de barriga vazia a dois marcos das muralhas! Comida é vida na estrada — ' + (currentRations === 0 ? 'você está sem rações' : (currentRations === 1 ? 'você tem 1 ração' : ('você tem ' + currentRations + ' rações'))) + ' na mochila. Quantas vai levar hoje?'
 
     }
 
@@ -156019,7 +156019,7 @@ function _handleTiborPurchase(cost, qty) {
 
             speaker: 'Tibor — Provedor da Estrada',
 
-            text: 'Ih, amigo... você só tem ' + gold + ' Valdorita(s), não dá para cobrir as ' + cost + ' moedas desse fardo. O Mestre Garlen desconta do meu lombo se eu fiar! Leve uma quantidade menor que caiba no seu bolso.'
+            text: 'Ih, amigo... você só tem ' + (gold === 1 ? '1 Valdorita' : (gold + ' Valdoritas')) + ', não dá para cobrir ' + (cost === 1 ? 'a moeda' : ('as ' + cost + ' moedas')) + ' desse fardo. O Mestre Garlen desconta do meu lombo se eu fiar! Leve uma quantidade menor que caiba no seu bolso.'
 
           }
 
@@ -156141,7 +156141,7 @@ function _handleTiborPurchase(cost, qty) {
 
           speaker: 'Tibor — Provedor da Estrada',
 
-          text: 'Perfeito! Aqui estão suas ' + qty + ' ração(ões) bem guardadas. Agora você tem um total de ' + totalRations + ' rações na mochila. Andarilho bem alimentado não cai em emboscada de pernas bambas!'
+          text: 'Perfeito! Aqui estão ' + (qty === 1 ? 'sua 1 ração bem guardada' : ('suas ' + qty + ' rações bem guardadas')) + '. Agora você tem um total de ' + (totalRations === 1 ? '1 ração' : (totalRations + ' rações')) + ' na mochila. Andarilho bem alimentado não cai em emboscada de pernas bambas!'
 
         },
 
@@ -156661,7 +156661,7 @@ function _cartOpenDetailsModal(type) {
 
     text.textContent = d.narrative || 'Região de Valdoria com perigos e oportunidades.';
 
-    meta.innerHTML = '<b>Ameaça:</b> ' + (d.dangerText || 'Perigo') + '<br><b>Viagem:</b> ' + d.days + ' dia(s) · ' + (d.days * 2) + ' rações';
+    meta.innerHTML = '<b>Ameaça:</b> ' + (d.dangerText || 'Perigo') + '<br><b>Viagem:</b> ' + (d.days === 1 ? '1 dia' : (d.days + ' dias')) + ' · ' + ((d.days * 2) === 1 ? '1 ração' : ((d.days * 2) + ' rações'));
 
   } else {
 
@@ -169705,7 +169705,7 @@ function _thorneShowCustomForge(p, merchant, subTopic, opts){
 
         { type: 'speech', speaker: spkName, text: '"Sua encomenda de <b>' + order.item + '</b> está tomando forma. O mithral exige têmpera lenta e batidas precisas — qualquer pressa arruinaria a liga."' },
 
-        { type: 'narration', text: 'Prazo restante estimado: <b>' + order.daysRemaining + ' dia(s)</b> de trabalho na forja. Você pode aguardar na cidade ou explorar as redondezas.' }
+        { type: 'narration', text: 'Prazo restante estimado: <b>' + (order.daysRemaining === 1 ? '1 dia' : (order.daysRemaining + ' dias')) + '</b> de trabalho na forja. Você pode aguardar na cidade ou explorar as redondezas.' }
 
       ];
 
