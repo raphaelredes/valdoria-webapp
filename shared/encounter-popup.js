@@ -155,6 +155,10 @@
       }
     }
 
+    if (rawName && _isActivePlayerName(rawName)) {
+      return _resolvePlayerPortrait(_getActivePlayerObj());
+    }
+    var normOnlyName = rawName.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     var s = String((name || '') + ' ' + (desc || '')).toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     var hasTok = function (tok) {
@@ -172,7 +176,9 @@
     if (s.indexOf('miriana') >= 0) return '/shared/img/npcs/mestra-miriana.webp';
     if (s.indexOf('lyana') >= 0) return '/shared/img/npcs/lyana-herbalista.webp';
     if (s.indexOf('elara') >= 0) return '/shared/img/npcs/irma-elara.webp';
-    if (s.indexOf('theron') >= 0) return '/shared/img/npcs/acolito-theron.webp';
+    if (hasTok('theron') && (normOnlyName === 'theron' || s.indexOf('acolito') >= 0 || s.indexOf('novico') >= 0 || s.indexOf('templo') >= 0 || s.indexOf('altar') >= 0)) {
+      return '/shared/img/npcs/acolito-theron.webp';
+    }
     if (s.indexOf('miriel') >= 0) return '/shared/img/npcs/sacerdotisa-miriel.webp';
     if (s.indexOf('corvus') >= 0) {
       if (s.indexOf('dedos ageis') >= 0 || s.indexOf('ladin') >= 0 || s.indexOf('ladro') >= 0) return '/shared/img/npcs/corvus-ladino.webp';
@@ -877,8 +883,8 @@
     (script || []).forEach(function(stroph) {
       if (!stroph) return;
 
-      // Blocos estruturados especiais (recompensas, ficha, notificações técnicas, contratos de missão)
-      if (stroph.type === 'reward' || stroph.type === 'character_sheet' || stroph.type === 'technical' || stroph.type === 'quest_contract' || (stroph.text && _parseQuestDetails(stroph.text))) {
+      // Blocos estruturados especiais (recompensas, ficha, notificações técnicas, contratos de missão, reações da comitiva)
+      if (stroph.type === 'reward' || stroph.type === 'character_sheet' || stroph.type === 'technical' || stroph.type === 'companion_approval' || stroph.type === 'quest_contract' || (stroph.text && _parseQuestDetails(stroph.text))) {
         flushCurrent();
         if (!stroph.type || stroph.type === 'narration') stroph.type = 'quest_contract';
         pages.push([stroph]);
@@ -925,8 +931,23 @@
         currentChars += charCount;
         currentLines += sentences.length;
       } else {
-        // Estrofe longa com múltiplas sentenças: particiona em fatias legíveis
-        flushCurrent();
+        // Estrofe longa com múltiplas sentenças: combina abertura curta anterior (ex: Orientação) na 1ª fatia para evitar página órfã 1/N
+        var prefix = [];
+        var prefixWords = 0;
+        var prefixChars = 0;
+        var prefixLines = 0;
+        if (current.length > 0 && currentWords < 24 && current.length < MAX_STROPHES_PER_PAGE) {
+          prefix = current.slice();
+          prefixWords = currentWords;
+          prefixChars = currentChars;
+          prefixLines = currentLines;
+          current = [];
+          currentWords = 0;
+          currentChars = 0;
+          currentLines = 0;
+        } else {
+          flushCurrent();
+        }
 
         var chunkSentences = [];
         var chunkWords = 0;
@@ -938,14 +959,18 @@
           var c = cleanSent.length;
 
           var wouldExceedChunk = (chunkSentences.length > 0) && (
-            (chunkWords + w > MAX_PAGE_WORDS) ||
-            (chunkChars + c > MAX_PAGE_CHARS) ||
-            (chunkSentences.length >= MAX_LINES_PER_PAGE)
+            (prefixWords + chunkWords + w > MAX_PAGE_WORDS) ||
+            (prefixChars + chunkChars + c > MAX_PAGE_CHARS) ||
+            (prefixLines + chunkSentences.length >= MAX_LINES_PER_PAGE)
           );
 
           if (wouldExceedChunk) {
             var chunkStroph = Object.assign({}, stroph, { text: chunkSentences.join(' ') });
-            pages.push([chunkStroph]);
+            pages.push(prefix.length ? prefix.concat([chunkStroph]) : [chunkStroph]);
+            prefix = [];
+            prefixWords = 0;
+            prefixChars = 0;
+            prefixLines = 0;
             chunkSentences = [];
             chunkWords = 0;
             chunkChars = 0;
@@ -958,14 +983,20 @@
 
         if (chunkSentences.length > 0) {
           var finalStroph = Object.assign({}, stroph, { text: chunkSentences.join(' ') });
-          if (chunkWords >= Math.round(MAX_PAGE_WORDS * 0.65)) {
-            pages.push([finalStroph]);
+          var effWords = prefixWords + chunkWords;
+          if (effWords >= Math.round(MAX_PAGE_WORDS * 0.65)) {
+            pages.push(prefix.length ? prefix.concat([finalStroph]) : [finalStroph]);
           } else {
-            current = [finalStroph];
-            currentWords = chunkWords;
-            currentChars = chunkChars;
-            currentLines = chunkSentences.length;
+            current = prefix.length ? prefix.concat([finalStroph]) : [finalStroph];
+            currentWords = prefixWords + chunkWords;
+            currentChars = prefixChars + chunkChars;
+            currentLines = prefixLines + chunkSentences.length;
           }
+        } else if (prefix.length > 0) {
+          current = prefix;
+          currentWords = prefixWords;
+          currentChars = prefixChars;
+          currentLines = prefixLines;
         }
       }
     });
@@ -1667,23 +1698,78 @@
       .replace(/[óô]/g, 'o').replace(/ú/g, 'u')
       .replace(/[\s].*/, '');
     var ALIASES = {
+      fighter: 'guerreiro',
+      warrior: 'guerreiro',
+      guerreira: 'guerreiro',
+      wizard: 'mago',
+      maga: 'mago',
+      rogue: 'ladino',
+      ladra: 'ladino',
+      ladrao: 'ladino',
       sacerdote: 'clerigo',
       sacerdotisa: 'clerigo',
       cleric: 'clerigo',
       clerica: 'clerigo',
       cleriga: 'clerigo',
-      feiticeira: 'feiticeiro',
+      paladin: 'paladino',
       paladina: 'paladino',
-      druidesa: 'druida',
-      monja: 'monge',
-      bruxa: 'bruxo',
+      barbarian: 'barbaro',
       barbara: 'barbaro',
-      ladra: 'ladino',
-      ladrao: 'ladino',
       barbaro: 'barbaro',
+      bard: 'bardo',
+      barda: 'bardo',
+      ranger: 'patrulheiro',
+      patrulheira: 'patrulheiro',
+      warlock: 'bruxo',
+      bruxa: 'bruxo',
+      druid: 'druida',
+      druidesa: 'druida',
+      monk: 'monge',
+      monja: 'monge',
+      sorcerer: 'feiticeiro',
+      feiticeira: 'feiticeiro',
       'meio-elfo': 'aliado'
     };
     return ALIASES[k] || k || 'guerreiro';
+  }
+
+  function _getActivePlayerObj(opts) {
+    return (opts && opts.player)
+      || (typeof window !== 'undefined' && (window.CURRENT_PLAYER
+        || window.CITY_MOCK_PLAYER
+        || (window.S && (window.S.player || (window.S.playerName ? { name: window.S.playerName, char_class: window.S.playerClass, cls: window.S.playerClass, cls_key: window.S.playerClass, gender: window.S.playerGender } : null)))))
+      || null;
+  }
+
+  function _isActivePlayerName(name, opts) {
+    var raw = String(name || '').trim();
+    if (!raw) return false;
+    var p = _getActivePlayerObj(opts);
+    var pName = (p && p.name) ? String(p.name).trim() : '';
+    if (!pName) return false;
+    return raw.toLowerCase() === pName.toLowerCase();
+  }
+
+  function _resolvePlayerPortrait(pData) {
+    var p = pData || _getActivePlayerObj();
+    if (p) {
+      var explicit = p.portrait || p.avatar || '';
+      if (explicit) return _normalizePortraitPath(explicit);
+      var rawCls = p.cls_key || p.char_class || p.hero_class || p.cls || '';
+      var slug = rawCls ? _normalizeClassKey(String(rawCls)) : '';
+      var VALID_SLUGS = {
+        guerreiro: true, clerigo: true, mago: true, ladino: true,
+        paladino: true, barbaro: true, bardo: true, patrulheiro: true,
+        bruxo: true, druida: true, monge: true, feiticeiro: true
+      };
+      if (slug && VALID_SLUGS[slug]) {
+        var prefix = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:')
+          ? '../valdoria-webapp/shared/img/combat/'
+          : '/shared/img/combat/';
+        return _normalizePortraitPath(prefix + slug + '.webp');
+      }
+    }
+    return '/shared/img/combat/guerreiro.webp';
   }
 
   function _buildPlayerImpactCardEl(line) {
@@ -1846,6 +1932,93 @@
 
     card.appendChild(content);
     return card;
+  }
+
+  /* Bloco estruturado REAÇÕES DA COMITIVA (BG3 Approval/Disapproval UI).
+     Agrupa todas as aprovações e desaprovações de companheiros em uma página
+     dedicada com retratos, rótulo de postura, variação e afinidade atual. */
+  function _buildCompanionApprovalBlockEl(line) {
+    if (!line || !Array.isArray(line.items) || !line.items.length) return null;
+    var wrap = document.createElement('div');
+    wrap.className = 'enc-comp-approvals';
+
+    var titleEl = document.createElement('div');
+    titleEl.className = 'enc-comp-approvals-title';
+    titleEl.textContent = line.title || '◆ REAÇÕES DA COMITIVA ◆';
+    wrap.appendChild(titleEl);
+
+    var subEl = document.createElement('div');
+    subEl.className = 'enc-comp-approvals-sub';
+    subEl.textContent = 'Reflexo de suas escolhas entre os aliados';
+    wrap.appendChild(subEl);
+
+    var list = document.createElement('div');
+    list.className = 'enc-comp-approvals-list';
+
+    line.items.forEach(function (it) {
+      if (!it) return;
+      var delta = Number(it.delta || 0);
+      var isApprove = delta >= 0;
+      var card = document.createElement('div');
+      card.className = 'enc-comp-card ' + (isApprove ? 'enc-comp-card--approve' : 'enc-comp-card--disapprove');
+
+      var avWrap = document.createElement('div');
+      avWrap.className = 'enc-comp-portrait';
+      var resolvedAv = _normalizePortraitPath(it.avatar || '')
+        || (typeof window._npcPortraitByName === 'function' ? _normalizePortraitPath(window._npcPortraitByName(it.name || '')) : '')
+        || _normalizePortraitPath(_resolveGenericEncounterPortrait(it.name || '', it.npc_class || ''));
+      if (resolvedAv) {
+        var img = document.createElement('img');
+        img.src = resolvedAv;
+        img.alt = it.name || 'Aliado';
+        img.setAttribute('onerror', "this.onerror=null;this.src='/shared/img/ui/dialogo.webp';");
+        avWrap.appendChild(img);
+      } else {
+        avWrap.textContent = (it.name || 'A').charAt(0).toUpperCase();
+      }
+      card.appendChild(avWrap);
+
+      var info = document.createElement('div');
+      info.className = 'enc-comp-info';
+
+      var headRow = document.createElement('div');
+      headRow.className = 'enc-comp-head';
+      var nmEl = document.createElement('span');
+      nmEl.className = 'enc-comp-name';
+      nmEl.textContent = it.name || 'Companheiro';
+      headRow.appendChild(nmEl);
+      if (it.npc_class) {
+        var clsEl = document.createElement('span');
+        clsEl.className = 'enc-comp-class';
+        clsEl.textContent = String(it.npc_class);
+        headRow.appendChild(clsEl);
+      }
+      info.appendChild(headRow);
+
+      var stanceEl = document.createElement('div');
+      stanceEl.className = 'enc-comp-stance ' + (isApprove ? 'enc-comp-stance--approve' : 'enc-comp-stance--disapprove');
+      var verb = isApprove ? 'Aprovou a sua postura' : 'Desaprovou a sua postura';
+      stanceEl.textContent = verb;
+      info.appendChild(stanceEl);
+
+      var affEl = document.createElement('div');
+      affEl.className = 'enc-comp-affinity';
+      var totalAff = (it.new_affinity != null) ? String(it.new_affinity) : '?';
+      affEl.textContent = 'Afinidade total: ' + totalAff + (totalAff.indexOf('/') >= 0 ? '' : '/100');
+      info.appendChild(affEl);
+
+      card.appendChild(info);
+
+      var deltaPill = document.createElement('div');
+      deltaPill.className = 'enc-comp-delta ' + (isApprove ? 'enc-comp-delta--approve' : 'enc-comp-delta--disapprove');
+      deltaPill.textContent = (delta > 0 ? '+' : '') + delta;
+      card.appendChild(deltaPill);
+
+      list.appendChild(card);
+    });
+
+    wrap.appendChild(list);
+    return wrap;
   }
 
 
@@ -4679,6 +4852,34 @@
           }
         }
 
+        // Caso 3: Agrega reações dispersas de aprovação/desaprovação da comitiva em uma página única dedicada
+        if (itype === 'narration' && text) {
+          var appM = text.match(/^[◆◇]\s*(.+?)\s+(aprova|desaprova)\s+a\s+sua\s+postura\s*\(([+-]?\d+)\s*Afinidade\s*[·•-]\s*total\s*(\d+)\s*\/\s*100\)/i);
+          if (appM) {
+            var collectedApps = [];
+            while (i < rawList.length && rawList[i] && rawList[i].type === 'narration') {
+              var mA = String(rawList[i].text || '').trim().match(/^[◆◇]\s*(.+?)\s+(aprova|desaprova)\s+a\s+sua\s+postura\s*\(([+-]?\d+)\s*Afinidade\s*[·•-]\s*total\s*(\d+)\s*\/\s*100\)/i);
+              if (!mA) break;
+              collectedApps.push({
+                name: mA[1].trim(),
+                delta: parseInt(mA[3], 10) || (mA[2].toLowerCase() === 'aprova' ? 1 : -1),
+                new_affinity: parseInt(mA[4], 10) || 0,
+                text: String(rawList[i].text || '').trim()
+              });
+              i++;
+            }
+            if (collectedApps.length > 0) {
+              norm.push({
+                type: 'companion_approval',
+                speaker: 'mestre',
+                title: '◆ REAÇÕES DA COMITIVA ◆',
+                items: collectedApps
+              });
+              continue;
+            }
+          }
+        }
+
         norm.push(item);
         i++;
       }
@@ -4858,10 +5059,21 @@
       if (_nrmNpc) dialogue.npc = _nrmNpc;
     }
     // Guarda Anti-Incoerência no motor vEncounter (Ordem do Usuário 2026-10):
-    // Se o dialogue.script tem falas onde TODOS os falantes são um único personagem
+    // Se o dialogue.script tem falas onde TODOS os falantes são um único NPC
     // nomeado (ex: 'Lyra Cantarriba'), mas dialogue.npc tem outro nome (ex: 'Grom, o Caolho'),
     // NUNCA exibir o NPC incongruente no cabeçalho do encontro.
-    var _speeches = (_scriptIn || []).filter(function(s){ return s && s.type === 'speech' && s.speaker; });
+    // Exclui explicitamente falas do jogador (is_player / player_speech / nome do personagem)
+    // para impedir que o personagem do jogador seja promovido a NPC e ative fallback errado de retrato.
+    var _earlyPData = _getActivePlayerObj(opts);
+    var _earlyPlayerName = (_earlyPData && _earlyPData.name) ? String(_earlyPData.name).trim() : '';
+    var _speeches = (_scriptIn || []).filter(function(s){
+      if (!s || s.type !== 'speech' || !s.speaker) return false;
+      if (s.is_player) return false;
+      var spk = String(s.speaker).trim();
+      if (!spk || spk === '{player_name}' || spk === '{player}' || spk === 'Você') return false;
+      if (_earlyPlayerName && spk.toLowerCase() === _earlyPlayerName.toLowerCase()) return false;
+      return true;
+    });
     if (_speeches.length > 0) {
       var _firstSpk = _speeches[0].speaker;
       var _allSame = _speeches.every(function(s){ return s.speaker === _firstSpk; });
@@ -5162,7 +5374,7 @@
           var isMainSpeaker = !isPlayerSpeaker && !spkHit && (displayName === npcName || !firstSpeech.speaker || firstSpeech.speaker === npcName || (npcName && displayName && (npcName.indexOf(displayName + ' ') === 0 || displayName.indexOf(npcName + ' ') === 0)) || (dialogue.npc && (firstSpeech.speaker === dialogue.npc.id || firstSpeech.speaker === dialogue.npc.npc_id)));
           var spkPortrait = _normalizePortraitPath(firstSpeech.avatar || firstSpeech.portrait || '');
           var displayPortrait = isPlayerSpeaker
-            ? ((pData && (pData.portrait || pData.avatar)) || null)
+            ? (_resolvePlayerPortrait(pData) || null)
             : ((spkHit && (spkHit.portraitImg || spkHit.portrait))
               || (spkPortrait || null)
               || (isMainSpeaker && npcPortrait ? npcPortrait : null)
@@ -5248,6 +5460,16 @@
             rdiv.className = 'enc-line enc-reward-line';
             rdiv.appendChild(rel);
             body.appendChild(rdiv);
+          }
+          return;
+        }
+        if (line.type === 'companion_approval') {
+          var calEl = _buildCompanionApprovalBlockEl(line);
+          if (calEl) {
+            var calDiv = document.createElement('div');
+            calDiv.className = 'enc-line enc-comp-approvals-line';
+            calDiv.appendChild(calEl);
+            body.appendChild(calDiv);
           }
           return;
         }

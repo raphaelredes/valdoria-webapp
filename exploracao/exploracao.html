@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T18:23:32Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T19:30:25Z - do not edit directly, edit source -->
 
 
 
@@ -32716,6 +32716,11 @@ window.__applyExploreSnap = function(S, snap) {
 
     p.color = C.color;
 
+    if (!p.portrait && !p.avatar) {
+      var _portPrefix = (typeof location !== 'undefined' && location.protocol === 'file:') ? '../shared/img/combat/' : '/shared/img/combat/';
+      p.portrait = _portPrefix + clsKey + '.webp';
+    }
+
     console.info('[E-REM:BOOT] cls matched: ' + clsKey + ' (' + C.name + ')');
 
   } else {
@@ -47513,8 +47518,8 @@ const FIXED_MAPS = {
       {
         id: 'goblin_warren_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
-        title: 'Bivaque na Fenda de Ventilação',
-        text: 'Uma pequena cavidade na rocha por onde passa ar fresco da superfície oferece um ponto de bivaque protegido dos batedores goblins. As cinzas no chão permitem acender fogo rápido.',
+        title: 'Abrigo na Fenda de Ventilação',
+        text: 'Uma pequena cavidade na rocha por onde passa ar fresco da superfície oferece um abrigo protegido dos batedores goblins. As cinzas no chão permitem acender fogo rápido.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -48290,6 +48295,8 @@ function initState() {
         ico: C.letter, cls: C.name, cls_key: clsKey,
 
         color: C.color,
+
+        portrait: ((typeof location !== 'undefined' && location.protocol === 'file:') ? '../shared/img/combat/' : '/shared/img/combat/') + clsKey + '.webp',
 
         mods: C.mods, prof: C.prof,
 
@@ -76320,6 +76327,10 @@ function _appendExploreLootToInventory(lootList) {
 
         name: name,
 
+        i: name,
+
+        q: qty,
+
         quantity: qty,
 
         rarity: (typeof li === 'object' && (li.rarity || li.r)) || d.rarity || 'common',
@@ -76331,6 +76342,34 @@ function _appendExploreLootToInventory(lootList) {
         tags: (typeof li === 'object' && (li.tags || li.t)) || d.tags || []
 
       });
+
+    }
+
+    if (typeof S !== 'undefined' && S && Array.isArray(S.inventory)) {
+
+      var sFound = false;
+
+      for (var j = 0; j < S.inventory.length; j++) {
+
+        var sit = S.inventory[j];
+
+        if (sit && (sit.id === name || sit.name === name || sit.i === name)) {
+
+          if (typeof sit.count === 'number') sit.count += qty;
+
+          else if (typeof sit.q === 'number') sit.q += qty;
+
+          else sit.count = (sit.count || 1) + qty;
+
+          sFound = true;
+
+          break;
+
+        }
+
+      }
+
+      if (!sFound) S.inventory.push({ id: name, name: name, count: qty });
 
     }
 
@@ -82634,12 +82673,26 @@ function _resolveOutcomeScriptForPlayer(script, outcome, player) {
 
   if (!hasPlayer && resList.length && outcome) {
 
+    var _recentSp = (window.S && Array.isArray(window.S._recentPlayerSpeeches)) ? window.S._recentPlayerSpeeches : (window.S ? (window.S._recentPlayerSpeeches = []) : []);
     var fallbackText = pickSpeech(outcome.player_speech);
 
     if (!fallbackText) {
 
-      fallbackText = 'Mantenho os olhos abertos e o passo firme — sigo em frente com cautela.';
+      var _pool = [
+        'Agir no momento certo faz toda a diferença nestes ermos.',
+        'Cada gesto na estrada cobra atenção; fiz o que o momento pedia.',
+        'Preferi resolver sem hesitação antes que o pior acontecesse.',
+        'Assumo a responsabilidade pela escolha e sigo atento ao redor.'
+      ];
+      for (var _pi = 0; _pi < _pool.length; _pi++) {
+        if (_recentSp.indexOf(_pool[_pi]) < 0) { fallbackText = _pool[_pi]; break; }
+      }
+      if (!fallbackText) fallbackText = _pool[Math.floor(Math.random() * _pool.length)];
 
+    }
+    if (fallbackText && _recentSp.indexOf(fallbackText) < 0) {
+      _recentSp.push(fallbackText);
+      if (_recentSp.length > 6) _recentSp.shift();
     }
 
     fallbackText = _resolveGenderTokens(fallbackText, pGender);
@@ -99045,52 +99098,87 @@ function _pointcrawlOpenParty() {
   if (pp) pp.classList.add('show');
 }
 
-function _doPointcrawlForage() {
-  if (typeof S !== 'undefined' && S) {
-    S.ph = 'idle';
-    S.travelPace = 'cautious';
-    S.pace = 'cautious';
+function _showForageOutcomeModal(opts) {
+  opts = opts || {};
+  var chk = opts.check || null;
+  var ok = !!opts.success;
+  var hpGain = Number(opts.hpGain || 0);
+  var exhRed = Number(opts.exhReduced || 0);
+  var rations = Number(opts.rationsGained || 0);
+  var itemFound = String(opts.itemFound || '');
+  var limitReached = !!opts.limitReached;
+  var narrText = String(opts.narrative || '');
+  var bKey = opts.biomeKey || 'plains';
+  var bName = opts.biomeName || 'Arredores';
+
+  var script = [];
+  if (chk && typeof chk.d20 === 'number') {
+    var modVal = Number(chk.mod != null ? chk.mod : (chk.total - chk.d20)) || 0;
+    var modStr = (modVal >= 0 ? '+ ' : '- ') + Math.abs(modVal);
+    script.push({
+      type: 'narration',
+      text: '<b>Teste de Sobrevivência (CD ' + chk.dc + '):</b> d20 [' + chk.d20 + '] ' + modStr + ' = <b>' + chk.total + '</b> vs CD ' + chk.dc + ' — <b>' + (ok ? 'Sucesso' : 'Falha') + '</b>'
+    });
   }
-  if (window.__EXPLORE_MODE === 'remote' && window.ExploracaoAPI && typeof window.ExploracaoAPI.forage === 'function' && window.ExploracaoAPI.hasToken && window.ExploracaoAPI.hasToken()) {
-    _doForage();
-    setTimeout(function () {
-      if (document.body.classList.contains('pointcrawl-mode') && typeof _openCurrentNodePointcrawlHub === 'function') {
-        _openCurrentNodePointcrawlHub();
-      }
-    }, 350);
-    return;
-  }
-  // Resolutor canônico D&D 5e para modo Simulador / Pointcrawl local
-  var bKey = (typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : 'plains';
-  var forInfo = (window.CartShared && CartShared.getBiomeForageSustainability) ? CartShared.getBiomeForageSustainability(bKey) : { dc: 12, rating: 'Moderada' };
-  var dc = (forInfo && typeof forInfo.dc === 'number') ? forInfo.dc : 12;
-  var p = (typeof S !== 'undefined' && S && S.player) ? S.player : { hp: 20, mhp: 20, mods: { wis: 2 } };
-  var wisMod = (p.mods && typeof p.mods.wis === 'number') ? p.mods.wis : 2;
-  var d20 = 1 + Math.floor(Math.random() * 20);
-  var total = d20 + wisMod;
-  var ok = total >= dc;
-  var finishLocalForage = function () {
-    if (ok) {
-      var heal = 2 + Math.floor(Math.random() * 4);
-      p.hp = Math.min(p.mhp || 20, (p.hp || 20) + heal);
-      if (typeof updateHud === 'function') updateHud();
-      var msgOk = '◆ Sobrevivência ' + total + ' (d20=' + d20 + '+' + wisMod + ') vs CD ' + dc + ': Ervas e provisões coletadas (+' + heal + ' PV)!';
-      if (typeof dmNarrate === 'function') dmNarrate({ text: msgOk, type: 'event' });
-      if (typeof vToast === 'function') vToast(msgOk, 'ok', 4000);
-    } else {
-      var msgFail = '◇ Sobrevivência ' + total + ' (d20=' + d20 + '+' + wisMod + ') vs CD ' + dc + ': Nenhum suprimento próprio para consumo encontrado neste trecho.';
-      if (typeof dmNarrate === 'function') dmNarrate({ text: msgFail, type: 'ambient' });
-      if (typeof vToast === 'function') vToast(msgFail, 'warn', 4000);
+  script.push({
+    type: 'narration',
+    text: narrText || (limitReached
+      ? 'Você já vasculhou os arredores o bastante por hoje — a área precisa descansar antes de render novas colheitas.'
+      : (ok ? 'A busca pelas margens do terreno rende alimento fresco e ervas úteis para o grupo.'
+            : 'Você revira arbustos, raízes e frestas do terreno, mas não encontra nada aproveitável desta vez.'))
+  });
+
+  if (ok && !limitReached) {
+    var rewardItems = [];
+    if (rations > 0) rewardItems.push({ qty: rations, name: 'Rações de Viagem' });
+    if (itemFound && itemFound !== 'Rações de Viagem') rewardItems.push({ qty: 1, name: itemFound });
+    var effParts = [];
+    if (hpGain > 0) effParts.push('+' + hpGain + ' PV');
+    if (exhRed > 0) effParts.push('-' + exhRed + ' Exaustão');
+    if (rewardItems.length || effParts.length) {
+      script.push({
+        type: 'reward',
+        title: '◆ SUPRIMENTOS COLETADOS ◆',
+        items: rewardItems,
+        effect: effParts.join(' · ') || undefined
+      });
     }
+  }
+
+  if (window.vEncounter && typeof window.vEncounter.render === 'function') {
+    try {
+      window.vEncounter.render({
+        npc: {
+          name: 'Coleta nos Ermos',
+          desc: bName + ' · Forrageamento de Campo',
+          portrait: ''
+        },
+        script: script,
+        choices: [{ id: '__forage_ok', label: 'Continuar' }]
+      }, {
+        player: (typeof S !== 'undefined' && S) ? S.player : null,
+        closeable: true,
+        autoOpenChoices: false,
+        onChoice: function () {
+          try { window.vEncounter.close(); } catch (_) {}
+          if (typeof opts.onDone === 'function') opts.onDone();
+        }
+      });
+      return;
+    } catch (_) {}
+  }
+  if (typeof vToast === 'function') {
+    vToast(narrText || (ok ? 'Forrageamento concluído.' : 'Nada encontrado.'), ok ? 'ok' : 'warn', 4000);
+  }
+  if (typeof opts.onDone === 'function') opts.onDone();
+}
+
+function _doPointcrawlForage() {
+  window._doPointcrawlForageFromMap(function () {
     if (document.body.classList.contains('pointcrawl-mode') && typeof _openCurrentNodePointcrawlHub === 'function') {
       _openCurrentNodePointcrawlHub();
     }
-  };
-  if (typeof _animateDice3D === 'function') {
-    _animateDice3D(d20, wisMod, total, dc, ok, finishLocalForage);
-  } else {
-    finishLocalForage();
-  }
+  });
 }
 
 function _showDungeonDiscoveryModal(dg, biome, checkInfo) {
@@ -99671,41 +99759,95 @@ window._pointcrawlRunSweepFromMap = function (nodeIdOrKey, biomeObj) {
   _runLocalPerimeterSweep(orig, biomeObj);
 };
 
-window._doPointcrawlForageFromMap = function (onDoneRefresh) {
+window._doPointcrawlForageFromMap = function (onDoneRefresh, triggerBtn) {
   if (typeof S !== 'undefined' && S) {
     S.ph = 'idle';
     S.travelPace = 'cautious';
     S.pace = 'cautious';
   }
   if (window.__EXPLORE_MODE === 'remote' && window.ExploracaoAPI && typeof window.ExploracaoAPI.forage === 'function' && window.ExploracaoAPI.hasToken && window.ExploracaoAPI.hasToken()) {
-    _doForage();
-    setTimeout(function () {
-      if (typeof onDoneRefresh === 'function') onDoneRefresh();
-    }, 350);
+    _doForage({
+      onDoneRefresh: onDoneRefresh,
+      triggerBtn: triggerBtn,
+      fromMap: true
+    });
     return;
   }
   var bKey = (typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : 'plains';
+  var bName = (window._cartCurrentLocBiome && window._cartCurrentLocBiome.name) || 'Arredores';
   var forInfo = (window.CartShared && CartShared.getBiomeForageSustainability) ? CartShared.getBiomeForageSustainability(bKey) : { dc: 12, rating: 'Moderada' };
   var dc = (forInfo && typeof forInfo.dc === 'number') ? forInfo.dc : 12;
   var p = (typeof S !== 'undefined' && S && S.player) ? S.player : { hp: 20, mhp: 20, mods: { wis: 2 } };
+  var curDay = (window.CartShared && typeof CartShared.getWorldClockTime === 'function') ? (CartShared.getWorldClockTime().day || 1) : 1;
+  if (typeof S !== 'undefined' && S) {
+    if (S._localForageDay !== curDay) { S._localForageDay = curDay; S._localForageCount = 0; }
+    if ((S._localForageCount || 0) >= 3) {
+      _showForageOutcomeModal({
+        success: false,
+        limitReached: true,
+        biomeKey: bKey,
+        biomeName: bName,
+        narrative: 'Você já vasculhou os arredores o bastante hoje — aguarde um novo ciclo ou siga adiante para encontrar recursos frescos.',
+        onDone: onDoneRefresh
+      });
+      return;
+    }
+    S._localForageCount = (S._localForageCount || 0) + 1;
+  }
   var wisMod = (p.mods && typeof p.mods.wis === 'number') ? p.mods.wis : _getAbilityMod(p, 'wis');
   var d20 = 1 + Math.floor(Math.random() * 20);
   var total = d20 + wisMod;
-  var ok = total >= dc;
+  var ok = (d20 === 20) || (d20 !== 1 && total >= dc);
   var finishLocal = function () {
+    var heal = 0;
+    var exhRed = 0;
+    var ratGain = 0;
+    var itemFound = '';
     if (ok) {
-      var heal = 2 + Math.floor(Math.random() * 4);
-      p.hp = Math.min(p.mhp || 20, (p.hp || 20) + heal);
+      var rawHeal = 1 + Math.floor(Math.random() * 6) + Math.max(0, wisMod);
+      var beforeHp = Number(p.hp || 20);
+      p.hp = Math.min(Number(p.mhp || 20), beforeHp + rawHeal);
+      heal = Math.max(0, p.hp - beforeHp);
+      if (Number(p.exh || 0) > 0) {
+        p.exh = Math.max(0, Number(p.exh || 0) - 1);
+        exhRed = 1;
+      }
+      var biomeItemsMap = {
+        forest: ['Raízes Silvestres', 'Frutos Silvestres', 'Cogumelos Selvagens'],
+        plains: ['Raízes Silvestres', 'Frutos Silvestres', 'Ervas Medicinais'],
+        swamp: ['Cogumelos Selvagens', 'Raízes Silvestres'],
+        mountain: ['Ervas Medicinais', 'Raízes Silvestres'],
+        coast: ['Peixes Salgados', 'Algas Comestíveis'],
+        desert: ['Raízes Silvestres'],
+        snow: ['Raízes Silvestres'],
+        cave: ['Cogumelos Selvagens']
+      };
+      var pool = biomeItemsMap[bKey] || biomeItemsMap.plains;
+      itemFound = pool[Math.floor(Math.random() * pool.length)];
+      ratGain = (d20 === 20 || total >= dc + 5) ? 2 : 1;
+      var gained = [];
+      for (var ri = 0; ri < ratGain; ri++) gained.push('Rações de Viagem');
+      if (itemFound) gained.push(itemFound);
+      if (typeof _appendExploreLootToInventory === 'function') _appendExploreLootToInventory(gained);
       if (typeof updateHud === 'function') updateHud();
-      var msgOk = '◆ Sobrevivência ' + total + ' (d20=' + d20 + '+' + wisMod + ') vs CD ' + dc + ': Provisões coletadas (+' + heal + ' PV)!';
-      if (typeof dmNarrate === 'function') dmNarrate({ text: msgOk, type: 'event' });
-      if (typeof vToast === 'function') vToast(msgOk, 'ok', 4000);
-    } else {
-      var msgFail = '◇ Sobrevivência ' + total + ' (d20=' + d20 + '+' + wisMod + ') vs CD ' + dc + ': Nenhum suprimento encontrado neste trecho.';
-      if (typeof dmNarrate === 'function') dmNarrate({ text: msgFail, type: 'ambient' });
-      if (typeof vToast === 'function') vToast(msgFail, 'warn', 4000);
+      if (typeof onDoneRefresh === 'function') onDoneRefresh();
     }
-    if (typeof onDoneRefresh === 'function') onDoneRefresh();
+    var narr = ok
+      ? ('Você coleta +' + ratGain + (ratGain === 1 ? ' Ração de Viagem' : ' Rações de Viagem') + (itemFound ? (' e ' + itemFound) : '') + (heal > 0 ? (', recuperando +' + heal + ' PV') : '') + '.')
+      : 'Você vasculha os arredores com atenção, mas não acha alimento nem ervas próprias desta vez.';
+    if (typeof dmNarrate === 'function') dmNarrate({ text: narr, type: ok ? 'event' : 'ambient' });
+    _showForageOutcomeModal({
+      success: ok,
+      check: { d20: d20, mod: wisMod, total: total, dc: dc },
+      hpGain: heal,
+      exhReduced: exhRed,
+      rationsGained: ratGain,
+      itemFound: itemFound,
+      biomeKey: bKey,
+      biomeName: bName,
+      narrative: narr,
+      onDone: onDoneRefresh
+    });
   };
   if (typeof _animateDice3D === 'function') {
     _animateDice3D(d20, wisMod, total, dc, ok, finishLocal);
@@ -99834,7 +99976,7 @@ window._executeRoadBivouacFromMap = function (exp, fbEl, onDone) {
     if (fbEl) {
       fbEl.style.display = 'flex';
       fbEl.style.flexDirection = 'column';
-      fbEl.innerHTML = '<div class="cfm-roll-inline"><b>◆ Bivaque Rápido:</b> A comitiva descansa abrigada junto ao marco (+' + healedHp + ' PV).</div>';
+      fbEl.innerHTML = '<div class="cfm-roll-inline"><b>◆ Descanso Rápido:</b> A comitiva descansa abrigada junto ao marco (+' + healedHp + ' PV).</div>';
     }
     if (typeof onDone === 'function') onDone();
   };
@@ -100092,7 +100234,7 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
     subBtns.push('<button type="button" class="drm-act-btn secondary" id="drm-btn-vestige"><span class="enc-cho-bg3-tag drm-attr-tag">[' + bestTagAttr + ' ' + vestigeDc + ']</span> Investigar Vestígio</button>');
   }
   if (bivouacAvailable) {
-    subBtns.push('<button type="button" class="drm-act-btn secondary" id="drm-btn-bivouac">◆ Bivaque Rápido (1×)</button>');
+    subBtns.push('<button type="button" class="drm-act-btn secondary" id="drm-btn-bivouac">◆ Descanso Rápido (1×)</button>');
   }
   var subBtnsHtml = '';
   if (subBtns.length === 2) {
@@ -100266,7 +100408,7 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
       var renderBivouacFeedback = function (healedHp) {
         if (feedbackBox) {
           feedbackBox.style.display = 'flex';
-          feedbackBox.innerHTML = '<div class="drm-roll-banner"><b>◆ Bivaque Rápido Concluído:</b> Sua comitiva faz uma pausa curta abrigada junto ao marco de pedra, enfaixa ferimentos (+' + healedHp + ' PV) e observa a mudança da luz na estrada.</div>';
+          feedbackBox.innerHTML = '<div class="drm-roll-banner"><b>◆ Descanso Rápido Concluído:</b> Sua comitiva faz uma pausa curta abrigada junto ao marco de pedra, enfaixa ferimentos (+' + healedHp + ' PV) e observa a mudança da luz na estrada.</div>';
         }
         var vitEl = modal.querySelector('#drm-vitals-strip');
         if (vitEl && S && S.player) {
@@ -100731,7 +100873,7 @@ function _openPointcrawlDungeonDelver(dgId) {
   var catLabels = {
     combat: { ico: '◆', tag: 'Guarnição / Sentinelas', color: '#fca5a5' },
     trap: { ico: '◆', tag: 'Perigo / Armadilha', color: '#fdba74' },
-    discovery: { ico: '◆', tag: 'Santuário / Bivaque Seguro', color: '#86efac' },
+    discovery: { ico: '◆', tag: 'Santuário / Abrigo Seguro', color: '#86efac' },
     mystery: { ico: '◆', tag: 'Enigma / Relicário Antigo', color: '#d8b4fe' },
     boss: { ico: '◆', tag: 'Câmara do Chefe', color: '#ffd700' }
   };
@@ -100745,7 +100887,7 @@ function _openPointcrawlDungeonDelver(dgId) {
       + '  <div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;font-weight:700;margin-top:2px;">' + enc.title + '</div>'
       + '  <div style="font-size:13px;color:#a09484;line-height:1.5;margin-top:2px;">' + (enc.flavor || '') + '</div>'
       + '</div>'
-      + '<button type="button" style="background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));font-weight:700;padding:7px 12px;border-radius:4px;cursor:pointer;white-space:nowrap;">' + (enc.repeatable ? 'Bivaque' : (done ? 'Revisitada' : 'Adentrar ▸')) + '</button>'
+      + '<button type="button" style="background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));font-weight:700;padding:7px 12px;border-radius:4px;cursor:pointer;white-space:nowrap;">' + (enc.repeatable ? 'Descansar' : (done ? 'Revisitada' : 'Adentrar ▸')) + '</button>'
       + '</div>';
   }).join('');
 
@@ -100877,7 +101019,7 @@ function openCartography() {
     + '  </div>'
     + '  <div class="xcart-back-row">'
     + '    <button class="xcart-back-btn" id="xcart-close-btn" style="border-color:#ffd700;color:#ffd700;font-weight:700;" title="Inspecionar e explorar a região onde a comitiva está">Explorar Local</button>'
-    + '    <button class="xcart-back-btn" id="xcart-camp-btn" onclick="if(typeof _pointcrawlOpenCamp===\'function\')_pointcrawlOpenCamp();" title="Montar Bivaque / Acampamento (Descanso Curto, Longo e Diálogo)">Acampar</button>'
+    + '    <button class="xcart-back-btn" id="xcart-camp-btn" onclick="if(typeof _pointcrawlOpenCamp===\'function\')_pointcrawlOpenCamp();" title="Montar Acampamento / Descanso Rápido (Descanso Curto, Longo e Diálogo)">Acampar</button>'
     + '    <button class="xcart-back-btn" id="xcart-party-btn" onclick="if(typeof _pointcrawlOpenParty===\'function\')_pointcrawlOpenParty();" title="Gerenciar Comitiva, Luz e Ritmo de Marcha">Comitiva</button>'
     + '    <button class="xcart-back-btn" id="xcart-continent-btn" style="display:none;" onclick="_xcartFocusProvince(\'world\')">Continente</button>'
     + '    <button class="xcart-back-btn xcart-city-btn" id="xcart-city-btn" onclick="_cartHandleReturnToCity()" title="Voltar para os Portões de Valdoria">Retornar à Cidade</button>'
@@ -105877,27 +106019,45 @@ function _updatePaceUI() {
 
 // exaustão. Aplica o state do servidor + narra + toast com a rolagem de Sobrevivência.
 
-function _doForage() {
+function _doForage(opts) {
 
-  if (!S || S.ph !== 'idle') return;
+  opts = opts || {};
+
+  if (!S) return;
+
+  if (S.ph !== 'idle' && !opts.fromMap) return;
+
+  if (opts.fromMap) {
+    S.ph = 'idle';
+    S.travelPace = 'cautious';
+    S.pace = 'cautious';
+  }
 
   if (_curPace() !== 'cautious') { if (typeof vToast === 'function') vToast('Forragear exige o ritmo Cauteloso.', 'warn'); return; }
 
-  var btn = document.getElementById('btn-forage');
+  var btn = opts.triggerBtn || document.getElementById('btn-forage') || document.querySelector('[data-map-act="forage"]');
 
-  var _reenable = function () { if (btn) btn.disabled = false; };
+  var origLabel = btn ? btn.textContent : 'Forragear';
+
+  var _reenable = function () { if (btn) { btn.disabled = false; btn.textContent = origLabel || 'Forragear'; } };
 
   if (!window.ExploracaoAPI || typeof window.ExploracaoAPI.forage !== 'function') return;
 
-  if (btn) btn.disabled = true;
+  if (btn) { btn.disabled = true; btn.textContent = 'Forrageando...'; }
 
   window.ExploracaoAPI.forage().then(function (res) {
 
     _reenable();
 
-    if (!res || res.error) { if (typeof vToast === 'function') vToast('Não foi possível forragear agora.', 'warn'); return; }
+    if (!res || res.error) {
+      if (typeof vToast === 'function') vToast('Não foi possível forragear agora.', 'warn');
+      return;
+    }
 
-    if (res.ok === false && res.reason === 'not_cautious') { if (typeof vToast === 'function') vToast(res.message || 'Forragear exige o ritmo Cauteloso.', 'warn'); return; }
+    if (res.ok === false && res.reason === 'not_cautious') {
+      if (typeof vToast === 'function') vToast(res.message || 'Forragear exige o ritmo Cauteloso.', 'warn');
+      return;
+    }
 
     if (res.state) {
 
@@ -105915,31 +106075,99 @@ function _doForage() {
 
     var fo = res.forage || {}, chk = res.check || {};
 
+    var bKey = (typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : (S.biome || 'plains');
+
+    var bName = (window._cartCurrentLocBiome && window._cartCurrentLocBiome.name) || 'Arredores';
+
     if (fo.limit_reached) {
 
       if (typeof dmNarrate === 'function') dmNarrate({ text: res.narrative, type: 'ambient' });
 
-      if (typeof vToast === 'function') vToast(res.narrative || 'Sem mais o que colher hoje.', 'info');
+      if (opts.fromMap) {
+        _showForageOutcomeModal({
+          success: false,
+          limitReached: true,
+          biomeKey: bKey,
+          biomeName: bName,
+          narrative: res.narrative || 'Você já vasculhou os arredores o bastante hoje.',
+          onDone: opts.onDoneRefresh
+        });
+      } else if (typeof vToast === 'function') {
+        vToast(res.narrative || 'Sem mais o que colher hoje.', 'info');
+      }
 
       return;
 
     }
 
-    if (typeof dmNarrate === 'function') dmNarrate({ text: res.narrative, type: fo.success ? 'event' : 'ambient' });
+    if (fo.success) {
+      var gainedList = [];
+      var rCount = Number(fo.rations_gained || 0);
+      for (var rc = 0; rc < rCount; rc++) gainedList.push('Rações de Viagem');
+      if (fo.item_found) gainedList.push(fo.item_found);
+      if (gainedList.length && typeof _appendExploreLootToInventory === 'function') {
+        _appendExploreLootToInventory(gainedList);
+      }
+      if (typeof updateHud === 'function') updateHud();
+      if (typeof opts.onDoneRefresh === 'function') opts.onDoneRefresh();
+    }
 
-    var roll = 'Sobrevivência ' + (chk.total != null ? chk.total : '?') + ' vs CD ' + (chk.dc != null ? chk.dc : '?');
+    var finishForageUI = function () {
 
-    var msg = fo.success
+      if (typeof dmNarrate === 'function') dmNarrate({ text: res.narrative, type: fo.success ? 'event' : 'ambient' });
 
-      ? ('Forrageou: +' + fo.hp_gain + ' PV' + (fo.exh_reduced ? ' · −1 Exaustão' : '') + '  (' + roll + ')')
+      if (opts.fromMap) {
+        _showForageOutcomeModal({
+          success: !!fo.success,
+          check: chk,
+          hpGain: fo.hp_gain || 0,
+          exhReduced: fo.exh_reduced || 0,
+          rationsGained: fo.rations_gained || 0,
+          itemFound: fo.item_found || '',
+          biomeKey: bKey,
+          biomeName: bName,
+          narrative: res.narrative,
+          onDone: opts.onDoneRefresh
+        });
+      } else {
+        var roll = 'Sobrevivência ' + (chk.total != null ? chk.total : '?') + ' vs CD ' + (chk.dc != null ? chk.dc : '?');
+        var parts = [];
+        if (fo.rations_gained > 0) parts.push('+' + fo.rations_gained + ' ' + (fo.rations_gained === 1 ? 'Ração' : 'Rações'));
+        if (fo.item_found) parts.push(fo.item_found);
+        if (fo.hp_gain > 0) parts.push('+' + fo.hp_gain + ' PV');
+        if (fo.exh_reduced) parts.push('-1 Exaustão');
+        var msg = fo.success
+          ? ('Forrageou: ' + (parts.length ? parts.join(' · ') : 'Sustento encontrado') + ' (' + roll + ')')
+          : ('Nada encontrado (' + roll + ')');
+        if (typeof vToast === 'function') vToast(msg, fo.success ? 'ok' : 'warn', (typeof calcReadTime === 'function' ? calcReadTime(msg, 'toast') : 3500));
+        if (typeof opts.onDoneRefresh === 'function') opts.onDoneRefresh();
+      }
 
-      : ('Nada encontrado  (' + roll + ')');
+      scheduleRender();
 
-    if (typeof vToast === 'function') vToast(msg, fo.success ? 'ok' : 'warn', (typeof calcReadTime === 'function' ? calcReadTime(msg, 'toast') : 3500));
+    };
 
-    scheduleRender();
+    if (chk && typeof chk.d20 === 'number' && typeof _animateDice3D === 'function') {
 
-  }).catch(function (e) { _reenable(); if (typeof LOGW === 'function') LOGW('API', 'forage err=' + (e && e.message)); });
+      var modVal = Number(chk.mod != null ? chk.mod : ((chk.total || 0) - chk.d20)) || 0;
+
+      _animateDice3D(chk.d20, modVal, chk.total, chk.dc, !!fo.success, finishForageUI);
+
+    } else {
+
+      finishForageUI();
+
+    }
+
+  }).catch(function (e) {
+
+    _reenable();
+
+    if (typeof vToast === 'function') vToast('Não foi possível forragear agora.', 'warn');
+
+    if (typeof LOGW === 'function') LOGW('API', 'forage err=' + (e && e.message));
+
+  });
 
 }
 
@@ -106642,7 +106870,7 @@ function _showExploreHelp(explicitCtx) {
       ]
     },
     camp: {
-      title: 'Guia da Tela — Acampamento & Bivaque',
+      title: 'Guia da Tela — Acampamento & Descanso Rápido',
       section: 'Descanso Curto, Longo & Vigília',
       tips: [
         '<b>Descanso Curto (Breve):</b> gaste seus <b>Dados de Vida</b> para enfaixar ferimentos e recuperar PV sem precisar montar acampamento pesado.',

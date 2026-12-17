@@ -33948,7 +33948,7 @@ function _discoverySpeakerPortrait(speaker) {
 
   if (s.indexOf('elara') >= 0)   return '/shared/img/npcs/irma-elara.webp';
 
-  if (s.indexOf('theron') >= 0)  return '/shared/img/npcs/acolito-theron.webp';
+  if (s.indexOf('theron') >= 0 && (s === 'theron' || s.indexOf('acolito') >= 0 || s.indexOf('novico') >= 0 || s.indexOf('templo') >= 0 || s.indexOf('altar') >= 0)) return '/shared/img/npcs/acolito-theron.webp';
 
   if (s.indexOf('miriel') >= 0)  return '/shared/img/npcs/sacerdotisa-miriel.webp';
 

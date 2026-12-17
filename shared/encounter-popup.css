@@ -526,6 +526,140 @@ body.perf-lite #encounter-overlay.active .enc-card {
 .enc-reward-val-xp   { color: #88c878; }
 .enc-reward-val-item { font-size: clamp(14px, calc(15px * var(--v-font-scale, 1)), 17px); }
 
+/* ── Bloco REAÇÕES DA COMITIVA (Aprovações/Desaprovações agrupadas com retratos) ── */
+.enc-comp-approvals-line {
+  visibility: hidden;
+  text-align: center;
+}
+.enc-body.revealed .enc-comp-approvals-line {
+  visibility: visible;
+  animation: encRewardIn 0.45s ease both;
+}
+.enc-comp-approvals {
+  padding: 12px 10px 10px;
+  margin: 4px 0;
+  border-top: 1px solid rgba(196, 149, 58, 0.34);
+  border-bottom: 1px solid rgba(196, 149, 58, 0.34);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(196, 149, 58, 0.08) 0%, rgba(16, 13, 10, 0.6) 100%);
+}
+.enc-comp-approvals-title {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: clamp(12.5px, calc(13px * var(--v-font-scale, 1)), 14.5px);
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  color: #e8c872;
+  font-weight: 700;
+  text-align: center;
+}
+.enc-comp-approvals-sub {
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
+  color: #9f927e;
+  font-style: italic;
+  text-align: center;
+  margin: 3px 0 10px;
+}
+.enc-comp-approvals-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.enc-comp-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+  background: rgba(20, 16, 12, 0.88);
+  border: 1px solid rgba(196, 149, 58, 0.25);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+}
+.enc-comp-card--approve {
+  border-color: rgba(72, 187, 120, 0.46);
+  background: linear-gradient(90deg, rgba(22, 54, 36, 0.42) 0%, rgba(18, 15, 11, 0.92) 70%);
+}
+.enc-comp-card--disapprove {
+  border-color: rgba(224, 108, 96, 0.46);
+  background: linear-gradient(90deg, rgba(64, 24, 22, 0.42) 0%, rgba(18, 15, 11, 0.92) 70%);
+}
+.enc-comp-portrait {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(232, 200, 114, 0.6);
+  background: #17120d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e8c872;
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+}
+.enc-comp-card--approve .enc-comp-portrait { border-color: rgba(96, 210, 140, 0.72); }
+.enc-comp-card--disapprove .enc-comp-portrait { border-color: rgba(234, 114, 102, 0.72); }
+.enc-comp-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+}
+.enc-comp-info {
+  flex: 1;
+  min-width: 0;
+}
+.enc-comp-head {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.enc-comp-name {
+  font-family: 'Cinzel', serif;
+  font-size: max(13.5px, calc(13.5px * var(--v-font-scale, 1)));
+  font-weight: 700;
+  color: #f3e0b5;
+}
+.enc-comp-class {
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
+  color: #a89984;
+  font-style: italic;
+}
+.enc-comp-stance {
+  font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
+  font-weight: 600;
+  margin-top: 1px;
+}
+.enc-comp-stance--approve { color: #74d99f; }
+.enc-comp-stance--disapprove { color: #f09286; }
+.enc-comp-affinity {
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
+  color: #9b8e7b;
+  margin-top: 1px;
+}
+.enc-comp-delta {
+  flex-shrink: 0;
+  min-width: 34px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-family: 'Cinzel', serif;
+  font-size: max(13px, calc(13px * var(--v-font-scale, 1)));
+  font-weight: 700;
+  text-align: center;
+}
+.enc-comp-delta--approve {
+  color: #a7f3d0;
+  background: rgba(34, 130, 78, 0.35);
+  border: 1px solid rgba(72, 187, 120, 0.55);
+}
+.enc-comp-delta--disapprove {
+  color: #fecaca;
+  background: rgba(155, 44, 44, 0.35);
+  border: 1px solid rgba(224, 108, 96, 0.55);
+}
+
 /* ── Bloco de ALTERAÇÃO DE STATUS / NOTIFICAÇÃO TÉCNICA ──────────────
    Exibe deltas técnicos (HP/MP recuperados ou perdidos, ouro pago, buffs,
    condições removidas ou "sem efeito / saciado").

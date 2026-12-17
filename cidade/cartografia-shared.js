@@ -163625,6 +163625,10 @@
 
 
 
+      + '#v-shared-toast { z-index: 100120 !important; }'
+
+
+
       + '.cfm-header { height: 48px; min-height: 48px; background: linear-gradient(180deg, #1e150d 0%, #120d08 100%); border-bottom: 1.5px solid rgba(196, 149, 58, 0.45); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; box-sizing: border-box; z-index: 100; gap: 8px; }'
 
 
@@ -164218,16 +164222,19 @@
     var mp = Number(lp.mp != null ? lp.mp : (lp.mmp || 0));
     var mmp = Math.max(0, Number(lp.mmp || lp.max_mp || 0));
     var gold = Number(sObj.gold != null ? sObj.gold : (lp.gold || 0));
-    var inv = Array.isArray(sObj.inventory) ? sObj.inventory : (Array.isArray(lp.inventory) ? lp.inventory : []);
+    var inv = (Array.isArray(window.__EXPLORE_SERVER_INV) && window.__EXPLORE_SERVER_INV.length)
+      ? window.__EXPLORE_SERVER_INV
+      : (Array.isArray(sObj.inventory) && sObj.inventory.length ? sObj.inventory : (Array.isArray(lp.inventory) ? lp.inventory : []));
     var rations = 0;
     for (var i = 0; i < inv.length; i++) {
       var item = inv[i];
       if (typeof item === 'string') {
-        if (/ra[cç][aã]o|ration|provis/i.test(item)) rations += 1;
+        if (/ra[cç](?:[aã]o|[oõ]es)|ration|provis/i.test(item)) rations += 1;
       } else if (item && typeof item === 'object') {
-        var nm = String(item.id || item.name || '');
-        if (/ra[cç][aã]o|ration|provis/i.test(nm)) {
-          rations += Math.max(1, Number(item.qty || item.quantity || 1));
+        var nm = String(item.i || item.id || item.name || item.item || '');
+        if (/ra[cç](?:[aã]o|[oõ]es)|ration|provis/i.test(nm)) {
+          var rq = item.count != null ? item.count : (item.qty != null ? item.qty : (item.quantity != null ? item.quantity : (item.q != null ? item.q : 1)));
+          rations += Math.max(0, Number(rq) || 0);
         }
       }
     }
@@ -164835,9 +164842,8 @@
         forageBtn.onclick = function() {
           if (typeof haptic === 'function') haptic('medium');
           if (typeof window._doPointcrawlForageFromMap === 'function') {
-            window._doPointcrawlForageFromMap(_refreshLiveHudStrip);
+            window._doPointcrawlForageFromMap(_refreshLiveHudStrip, forageBtn);
           } else if (typeof window._doPointcrawlForage === 'function') {
-            closeRegionalMapModal();
             window._doPointcrawlForage();
           }
         };
@@ -165096,6 +165102,42 @@
         var discBonus = (decisionData && decisionData.discovery_bonus) || { xp: 0, gold: 0 };
         var totGold = Math.max(Number(summary.gold_gained || 0), Number(discBonus.gold || 0));
         var totXp = Math.max(Number(summary.xp_gained || 0), Number(discBonus.xp || 0));
+        var _arrNode = (Array.isArray(nodes) && nodes.find(function(nd) {
+          return nd && (nd.id === exp.toNodeId || normalizeRegionalNodeId(nd.id) === normalizeRegionalNodeId(exp.toNodeId));
+        })) || hereNode || null;
+        if (window.vEncounter && typeof window.vEncounter.render === 'function') {
+          var _arrDone = function() {
+            try { window.vEncounter.close(); } catch (_e) {}
+            if (typeof window._saveRoadExpeditionSession === 'function') window._saveRoadExpeditionSession(null);
+            dockCustom.innerHTML = '';
+            if (_arrNode) _renderIdleNodeDock(_arrNode, { openMap: true });
+          };
+          var _arrScript = [
+            { type: 'narration', text: 'A névoa se dissipa e a comitiva alcança <b>' + destTrueName + '</b> após ' + exp.totalMarcos + ' marcos de caminhada. A rota fica registrada para sempre na sua cartografia.' }
+          ];
+          if (totGold > 0 || totXp > 0) {
+            _arrScript.push({
+              type: 'reward',
+              title: '◆ RECOMPENSA ◆',
+              gold: totGold,
+              xp: totXp,
+              extra_rows: [{ kind: 'quest', val: 'Rota completa: ' + destTrueName + ' (' + exp.totalMarcos + '/' + exp.totalMarcos + ' marcos)', label: 'Cartografia' }]
+            });
+          }
+          dockCustom.innerHTML = '';
+          window.vEncounter.render({
+            npc: { name: destTrueName, desc: 'Chegada ao destino', portrait: '' },
+            script: _arrScript,
+            choices: [{ id: '__arrival_map', label: '◆ Explorar ' + destTrueName }]
+          }, {
+            player: pObj,
+            closeable: false,
+            autoOpenChoices: false,
+            handlerType: 'road_arrival',
+            onChoice: _arrDone
+          });
+          return;
+        }
         var rewardStrip = (typeof window._buildCanonicalRoadRewardHtml === 'function')
           ? window._buildCanonicalRoadRewardHtml({
               gold: totGold,
@@ -165141,7 +165183,7 @@
 
       var optBtns = [];
       if (vestAvail) optBtns.push('<button type="button" class="cfm-dock-btn" id="rfm-ms-vestige">[' + bestAttr + ' ' + vestDc + '] Vestígio</button>');
-      if (bivAvail) optBtns.push('<button type="button" class="cfm-dock-btn" id="rfm-ms-bivouac">◆ Bivaque (1×)</button>');
+      if (bivAvail) optBtns.push('<button type="button" class="cfm-dock-btn" id="rfm-ms-bivouac">◆ Descanso Rápido (1×)</button>');
       var optRowHtml = optBtns.length ? ('<div class="cfm-dock-row-2">' + optBtns.join('') + '</div>') : '';
 
       dockCustom.innerHTML = ''
