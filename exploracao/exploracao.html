@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-16T23:21:06Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T01:34:12Z - do not edit directly, edit source -->
 
 
 
@@ -107504,11 +107504,45 @@ function boot() {
 
                 // Identidade pode ter mudado → refresca HUD/render sempre.
 
+                if (typeof res.stale_corrected === 'boolean' || res.source === 'db') {
+
+                  if (_ss.weather && typeof S !== 'undefined') S.weather = _ss.weather;
+
+                  if (_ss.day_phase && typeof S !== 'undefined') S.dayPhase = _ss.day_phase;
+
+                }
+
                 try { if (typeof updateHud === 'function') updateHud(); } catch (_eHudId) {}
 
                 try { if (typeof scheduleRender === 'function') scheduleRender(); } catch (_eRenId) {}
 
                 try { if (typeof window._tryResumeRoadExpeditionAfterCombat === 'function') window._tryResumeRoadExpeditionAfterCombat(); } catch (_) {}
+
+                if (res.event && typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+
+                  try {
+
+                    S.event = Object.assign({}, res.event, { resolved: null, __remote: true });
+
+                    S.ph = 'event';
+
+                    if (typeof _explEventUsesVEncounter === 'function' && _explEventUsesVEncounter(S.event) && typeof _explShowEventVEnc === 'function') {
+
+                      _explShowEventVEnc(S.event);
+
+                    } else if (typeof openEventModal === 'function') {
+
+                      openEventModal();
+
+                    }
+
+                  } catch (eSimEv) {
+
+                    LOGW('API', 'sim_init_event_err=' + (eSimEv && eSimEv.message));
+
+                  }
+
+                }
 
                 if (res.stale_corrected || res.source === 'db') {
 

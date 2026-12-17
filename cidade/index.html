@@ -29249,6 +29249,8 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       if (typeof window._cityRevealIfReady === 'function') window._cityRevealIfReady('chars-loaded');
 
+      if (typeof window._runLocalSimDispatch === 'function') window._runLocalSimDispatch();
+
     }).catch(function(err){
 
       console.warn('[CITY] state/characters fetch failed:', err.message || err);
@@ -29546,6 +29548,8 @@ body.perf-lite .vc-action-btn { transition: none; }
         try { window.__cityResumePending = false; } catch (_e) {}
 
         if (typeof window._cityRevealIfReady === 'function') window._cityRevealIfReady('fallback-chars-loaded');
+
+        if (typeof window._runLocalSimDispatch === 'function') window._runLocalSimDispatch();
 
       }).catch(function(e){
 
@@ -139731,6 +139735,28 @@ var TIME_PERIOD_LABEL = { late_night: 'Madrugada', dawn: 'Amanhecer', day: 'Dia'
 
 
 
+function _getLocalDevSimEnvOverride(){
+
+  try {
+
+    var hn = (typeof location !== 'undefined' && location.hostname || '').toLowerCase();
+
+    if (hn !== 'localhost' && hn !== '127.0.0.1') return null;
+
+    var raw = localStorage.getItem('valdoria_dev_sim_env');
+
+    if (!raw) return null;
+
+    var obj = JSON.parse(raw);
+
+    return (obj && typeof obj === 'object') ? obj : null;
+
+  } catch(_) { return null; }
+
+}
+
+
+
 function _getCurrentGameTime(){
 
   var realNow = Date.now() / 1000;
@@ -139754,6 +139780,32 @@ function _getCurrentGameTime(){
   var month = Math.floor(dayOfYear / 30);
 
   var day = (dayOfYear % 30) + 1;
+
+  var ov = _getLocalDevSimEnvOverride();
+
+  if (ov) {
+
+    var pHours = { late_night: 2, dawn: 6, day: 10, afternoon: 14, dusk: 18, night: 21 };
+
+    if (ov.period && pHours[ov.period] != null) {
+
+      hour = pHours[ov.period];
+
+      minute = 0;
+
+    }
+
+    if (ov.weather === 'snow') {
+
+      month = 11; day = 15; dayOfYear = 345;
+
+    } else if (ov.weather && ov.weather !== 'realtime') {
+
+      month = 3; day = 12; dayOfYear = 102;
+
+    }
+
+  }
 
   return { year: year, month: month, day: day, hour: hour, minute: minute, dayOfYear: dayOfYear };
 
@@ -139780,6 +139832,30 @@ function _getGamePeriod(hour){
 // Clima determinístico baseado em day_of_year (replica TimeSystem.get_weather)
 
 function _getGameWeather(dayOfYear){
+
+  var ov = _getLocalDevSimEnvOverride();
+
+  if (ov && ov.weather && ov.weather !== 'realtime') {
+
+    var ovMap = {
+
+      eclipse: { icon: '', desc: 'Eclipse', temp: 11 },
+
+      snow: { icon: '', desc: 'Tempestade de Inverno', temp: -3 },
+
+      storm: { icon: '', desc: 'Tempestade', temp: 14 },
+
+      rain: { icon: '', desc: 'Chuvoso', temp: 16 },
+
+      fog: { icon: '', desc: 'Névoa e Geada', temp: 9 },
+
+      clear: { icon: '', desc: 'Ensolarado', temp: 22 }
+
+    };
+
+    if (ovMap[ov.weather]) return ovMap[ov.weather];
+
+  }
 
   // Seed determinística
 
@@ -163125,25 +163201,37 @@ function _startCityWalk(targetKey, proceedFn, opts) {
 
   var hasVetTips = Boolean((p && p.veteran_path_tips) || (function(){ try { return sessionStorage.getItem('valdoria_veteran_path_tips') === '1'; } catch(_) { return false; } })());
 
-  var walkPool = (_CITY_WALK_EVENTS || []).filter(function(ev){
+  var _isLocalhostForceWalk = Boolean(opts && opts.forceWalkId && typeof location !== 'undefined' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1'));
 
-    if (ev && ev.id === 'walk_veteran' && hasVetTips) return false;
+  var chosenEvent = null;
 
-    if (ev && ev.id === 'walk_bard' && isRain) return false;
+  if (_isLocalhostForceWalk) {
 
-    return true;
+    chosenEvent = (_CITY_WALK_EVENTS || []).find(function(ev){ return ev && ev.id === opts.forceWalkId; }) || null;
 
-  });
+  } else {
 
-  if (walkPool.length > 1 && window._lastCityWalkEventId) {
+    var walkPool = (_CITY_WALK_EVENTS || []).filter(function(ev){
 
-    walkPool = walkPool.filter(function(ev){ return ev && ev.id !== window._lastCityWalkEventId; });
+      if (ev && ev.id === 'walk_veteran' && hasVetTips) return false;
+
+      if (ev && ev.id === 'walk_bard' && isRain) return false;
+
+      return true;
+
+    });
+
+    if (walkPool.length > 1 && window._lastCityWalkEventId) {
+
+      walkPool = walkPool.filter(function(ev){ return ev && ev.id !== window._lastCityWalkEventId; });
+
+    }
+
+    var rollEvent = (Math.random() < 0.40);
+
+    chosenEvent = (rollEvent && walkPool.length) ? walkPool[Math.floor(Math.random() * walkPool.length)] : null;
 
   }
-
-  var rollEvent = (Math.random() < 0.40);
-
-  var chosenEvent = (rollEvent && walkPool.length) ? walkPool[Math.floor(Math.random() * walkPool.length)] : null;
 
 
 
@@ -163152,6 +163240,18 @@ function _startCityWalk(targetKey, proceedFn, opts) {
     window._lastCityWalkEventId = chosenEvent.id;
 
     var _walkSc = _resolveCityWalkScene(chosenEvent, isNight, curWeatherDesc, walkNarr, p);
+
+    if (_isLocalhostForceWalk && chosenEvent.id === 'walk_bard' && isRain) {
+
+      _walkSc = Object.assign({}, _walkSc, {
+
+        script: [{ type: 'narration', text: 'Sob chuva ou tempestade, o trovador recolhe o alaúde e deixa o barril vazio na esquina para proteger a madeira da água.' }],
+
+        choices: [{ id: 'walk_bard_sheltered', label: '↩ Seguir caminho', desc: 'Prosseguir pela praça molhada.', sNarr: 'Você segue adiante pela rua molhada.' }]
+
+      });
+
+    }
 
     vEncounter.render({
 
@@ -167985,6 +168085,55 @@ function _applyHudFromDialogue(d){
 }
 
 window._openCityDialogue = _openCityDialogue;
+window._enterMarthaCellar = _enterMarthaCellar;
+window._enterSewer = _enterSewer;
+window._enterQuestTurnin = _enterQuestTurnin;
+
+window._runLocalSimDispatch = function(explicitDispatch) {
+  try {
+    var hn = (typeof location !== 'undefined' && location.hostname || '').toLowerCase();
+    if (hn !== 'localhost' && hn !== '127.0.0.1') return;
+    var d = explicitDispatch || null;
+    if (!d) {
+      if (window.__vDevSimDispatched) return;
+      var sp = new URLSearchParams(location.search || '');
+      var raw = sp.get('sim_dispatch');
+      if (!raw) return;
+      window.__vDevSimDispatched = true;
+      sp.delete('sim_dispatch');
+      try {
+        var nextQs = sp.toString();
+        history.replaceState(null, '', location.pathname + (nextQs ? ('?' + nextQs) : ''));
+      } catch(_) {}
+      var b64 = raw.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var bin = atob(b64);
+      var bytes = new Uint8Array(bin.length);
+      for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+      var jsonStr = (typeof TextDecoder !== 'undefined') ? new TextDecoder().decode(bytes) : decodeURIComponent(escape(bin));
+      d = JSON.parse(jsonStr);
+    }
+    if (!d || typeof d !== 'object') return;
+    setTimeout(function() {
+      var p = window.CITY_MOCK_PLAYER;
+      if (d.type === 'dialogue' && typeof window._openCityDialogue === 'function') {
+        window._openCityDialogue(d.venue, d.node, p);
+      } else if (d.type === 'inn_cellar' && typeof window._enterMarthaCellar === 'function') {
+        window._enterMarthaCellar(p);
+      } else if (d.type === 'sewer' && typeof window._enterSewer === 'function') {
+        window._enterSewer(p);
+      } else if (d.type === 'quest_turnin' && typeof window._enterQuestTurnin === 'function') {
+        window._enterQuestTurnin(d.quest_id, p);
+      } else if (d.type === 'city_walk' && typeof window._startCityWalk === 'function') {
+        window._startCityWalk(d.dest || 'inn', function(){ try { if (typeof closeCityPopup === 'function') closeCityPopup(true); } catch(_){} }, { forceWalkId: d.walk_id });
+      } else if (d.type === 'arrival' && typeof window._tryArrivalEncounter === 'function') {
+        window._tryArrivalEncounter(d.action || 'open_inn');
+      }
+    }, 180);
+  } catch(e) {
+    console.warn('[LOCAL_SIM] dispatch failed', e);
+  }
+};
 
 
 
