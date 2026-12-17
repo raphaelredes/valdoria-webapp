@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T14:12:38Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T15:18:30Z - do not edit directly, edit source -->
 
 
 
@@ -13112,7 +13112,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
      Mesmo padrao da cidade (index.html ~8324). -->
 
-<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261216_dialogue_fix_v1"><\/script>');</script>
+<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261217_live_map_v1"><\/script>');</script>
 
 <!-- Canonical title screen + loading libs (USER REQUEST 2026-05-05) -->
 
@@ -31584,6 +31584,12 @@ window.__explFetchTO = function(url, opts, ms) {
 
       if (!snap.map_id) snap.map_id = window.__EXPLORE_MAP_ID || 'plains_01';
 
+      if (!snap.weather && window.CartShared && typeof CartShared.getGlobalWorldWeather === 'function') {
+
+        snap.weather = CartShared.getGlobalWorldWeather(snap.biome || snap.map_id || 'plains');
+
+      }
+
       // 2026-06-16 (fix mapa persistente): manda biome+cols+rows do FIXED_MAPS pro
 
       // server AUTO-REGISTRAR qualquer nó do mundo (acaba o unknown_map + o fallback
@@ -31802,9 +31808,21 @@ window.__explFetchTO = function(url, opts, ms) {
 
             }
 
-            if (res.state.weather && typeof _serverWeatherToClientCode === 'function') {
+            var _wxSrc = res.world_weather || (res.state && res.state.weather);
 
-              var _wcInit = _serverWeatherToClientCode(res.state.weather);
+            if (res.time && window.S) {
+
+              window.S.gameTime = res.time;
+
+              if (res.time.period) window.S.dayPhase = res.time.period;
+
+            }
+
+            if (_wxSrc && typeof _serverWeatherToClientCode === 'function') {
+
+              window.S.worldWeather = _wxSrc;
+
+              var _wcInit = _serverWeatherToClientCode(_wxSrc);
 
               if (_wcInit) {
 
@@ -86176,8 +86194,14 @@ function _explEventVEncFinish(oc) {
     setTimeout(function () { _openPointcrawlDungeonDelver(activeDg); }, 120);
   } else if (S.ph !== 'defeat' && roadExp && !roadExp.combatPending && typeof window._onRoadMarcoEventResolved === 'function') {
     setTimeout(function () { window._onRoadMarcoEventResolved(); }, 100);
-  } else if (S.ph !== 'defeat' && _returnCrossroadsNode && typeof window._openDirectionalRoadCrossroads === 'function') {
-    setTimeout(function () { window._openDirectionalRoadCrossroads(_returnCrossroadsNode); }, 120);
+  } else if (S.ph !== 'defeat' && _returnCrossroadsNode) {
+    setTimeout(function () {
+      if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') {
+        openCartography();
+      } else if (typeof window._openDirectionalRoadCrossroads === 'function') {
+        window._openDirectionalRoadCrossroads(_returnCrossroadsNode);
+      }
+    }, 120);
   }
 
 }
@@ -88401,8 +88425,14 @@ function closeEventModal() {
     setTimeout(function () { _openPointcrawlDungeonDelver(activeDg); }, 120);
   } else if (!chained && !pendingCombat && !pendingGameOver && S.ph !== 'defeat' && roadExpResolv && !roadExpResolv.combatPending && typeof window._onRoadMarcoEventResolved === 'function') {
     setTimeout(function () { window._onRoadMarcoEventResolved(); }, 100);
-  } else if (!chained && !pendingCombat && !pendingGameOver && S.ph !== 'defeat' && _returnCrossroadsNode && typeof window._openDirectionalRoadCrossroads === 'function') {
-    setTimeout(function () { window._openDirectionalRoadCrossroads(_returnCrossroadsNode); }, 120);
+  } else if (!chained && !pendingCombat && !pendingGameOver && S.ph !== 'defeat' && _returnCrossroadsNode) {
+    setTimeout(function () {
+      if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') {
+        openCartography();
+      } else if (typeof window._openDirectionalRoadCrossroads === 'function') {
+        window._openDirectionalRoadCrossroads(_returnCrossroadsNode);
+      }
+    }, 120);
   }
 
 }
@@ -92093,8 +92123,11 @@ function closePartyPopup() {
     pp.classList.remove('visible');
   }
 
-  if (document.body.classList.contains('pointcrawl-mode') && typeof _openCurrentNodePointcrawlHub === 'function') {
-    setTimeout(function () { _openCurrentNodePointcrawlHub(); }, 80);
+  if (document.body.classList.contains('pointcrawl-mode')) {
+    setTimeout(function () {
+      if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') openCartography();
+      else if (typeof _openCurrentNodePointcrawlHub === 'function') _openCurrentNodePointcrawlHub();
+    }, 80);
   }
 
 }
@@ -93385,8 +93418,11 @@ function closeCampOverlay() {
 
   try { if (window.CampFire) window.CampFire.destroy(); } catch (_) {}
 
-  if (document.body.classList.contains('pointcrawl-mode') && typeof _openCurrentNodePointcrawlHub === 'function') {
-    setTimeout(function () { _openCurrentNodePointcrawlHub(); }, 80);
+  if (document.body.classList.contains('pointcrawl-mode')) {
+    setTimeout(function () {
+      if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') openCartography();
+      else if (typeof _openCurrentNodePointcrawlHub === 'function') _openCurrentNodePointcrawlHub();
+    }, 80);
   }
 
 }
@@ -98326,7 +98362,11 @@ function _showDungeonDiscoveryModal(dg, biome, checkInfo) {
 
   document.getElementById('incur-disc-close-btn').addEventListener('click', function(){
     if (modal.parentNode) modal.parentNode.removeChild(modal);
-    if (typeof _openCurrentNodePointcrawlHub === 'function') _openCurrentNodePointcrawlHub();
+    if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') {
+      openCartography();
+    } else if (typeof _openCurrentNodePointcrawlHub === 'function') {
+      _openCurrentNodePointcrawlHub();
+    }
   });
 }
 
@@ -98460,9 +98500,9 @@ function _formatMarcosPips(cleared, total) {
 
 function _getRoadDaylightAndWeatherLabels() {
   var dp = (typeof S !== 'undefined' && S && S.dayPhase) ? String(S.dayPhase).toLowerCase() : 'day';
-  var dpLabel = { dawn: 'Alvorada', day: 'Dia Claro', dusk: 'Entardecer', night: 'Noite' }[dp] || 'Dia';
+  var dpLabel = { late_night: 'Madrugada', dawn: 'Amanhecer', day: 'Dia', afternoon: 'Tarde', dusk: 'Entardecer', night: 'Noite' }[dp] || 'Dia';
   var w = (typeof S !== 'undefined' && S && S.weather) ? String(S.weather).toLowerCase() : 's';
-  var wLabel = { s: 'Céu Limpo', clear: 'Céu Limpo', r: 'Chuva', rain: 'Chuva', f: 'Névoa', fog: 'Névoa', t: 'Tempestade', storm: 'Tempestade', snow: 'Nevasca' }[w] || 'Estável';
+  var wLabel = { s: 'Céu Limpo', clear: 'Céu Limpo', r: 'Chuva', rain: 'Chuva', f: 'Névoa Densa', fog: 'Névoa Densa', t: 'Tempestade', storm: 'Tempestade', snow: 'Nevasca' }[w] || 'Estável';
   return { dayLabel: dpLabel, weatherLabel: wLabel };
 }
 
@@ -98622,14 +98662,18 @@ function _runLocalPerimeterSweep(originInfo, biomeObj) {
             { type: 'narration', text: 'Teste de ' + attrName + ' (CD ' + dc + '): d20 [' + d20 + '] ' + (bestMod >= 0 ? '+ ' + bestMod : '- ' + Math.abs(bestMod)) + ' = ' + total + ' vs CD ' + dc + ' — Falha.' },
             { type: 'narration', text: 'Você encontra rastros recentes entre as fendas e raízes de ' + regName + ', mas a passagem principal segue oculta. Uma nova busca revelará a entrada com segurança.' }
           ],
-          choices: [{ id: 'back_roads', label: 'Voltar à Encruzilhada' }],
+          choices: [{ id: 'back_roads', label: 'Voltar ao Mapa' }],
           inline: true
         }, {
           player: S.player,
           autoOpenChoices: false,
           onChoice: function () {
             if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close();
-            window._openDirectionalRoadCrossroads(originInfo.nodeId);
+            if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function') {
+              CartShared.openRegionalMapModal(originInfo.provKey, originInfo.nodeId, { playerLocKey: originInfo.nodeId });
+            } else {
+              window._openDirectionalRoadCrossroads(originInfo.nodeId);
+            }
           }
         });
       }
@@ -98680,11 +98724,15 @@ function _runLocalPerimeterSweep(originInfo, biomeObj) {
   }
 
   var localEv = _pickLocalBiomeRoadEvent(localBiome);
-  if (localEv && typeof openEventModal === 'function') {
+  if (localEv) {
     S.biome = localBiome;
     S.event = Object.assign({}, localEv, { resolved: null, __returnToCrossroadsNode: originInfo.nodeId });
     S.ph = 'event';
-    openEventModal();
+    if (typeof _explEventUsesVEncounter === 'function' && _explEventUsesVEncounter(S.event)) {
+      _explShowEventVEnc(S.event);
+    } else if (typeof openEventModal === 'function') {
+      openEventModal();
+    }
   } else {
     window._openDirectionalRoadCrossroads(originInfo.nodeId);
   }
@@ -98772,6 +98820,13 @@ function _startOrAdvanceRoadStep(road, originInfo, nextMarcoIndex) {
       if (res.state && typeof _explSyncStateFromServer === 'function') {
         _explSyncStateFromServer(res.state);
       }
+      var _rsWx = res.world_weather || (res.state && res.state.weather);
+      if (_rsWx && typeof _serverWeatherToClientCode === 'function' && typeof S !== 'undefined' && S) {
+        S.worldWeather = _rsWx;
+        var _rsCode = _serverWeatherToClientCode(_rsWx);
+        if (_rsCode && typeof _applyWeatherCode === 'function') _applyWeatherCode(_rsCode, false);
+        else if (_rsCode) S.weather = _rsCode;
+      }
       exp.lastOmen = res.omen || null;
       _saveRoadExpeditionSession(exp);
 
@@ -98814,11 +98869,322 @@ function _startOrAdvanceRoadStep(road, originInfo, nextMarcoIndex) {
   }
 }
 
+window._pointcrawlOpenCamp = _pointcrawlOpenCamp;
+window._pointcrawlOpenParty = _pointcrawlOpenParty;
+window._resolveCurrentRegionalOrigin = _resolveCurrentRegionalOrigin;
+window._getDungeonsForBiomeNode = _getDungeonsForBiomeNode;
+window._getAllPotentialDungeonsForBiomeNode = _getAllPotentialDungeonsForBiomeNode;
+window._isDungeonDiscovered = _isDungeonDiscovered;
+window._getAbilityMod = _getAbilityMod;
+window._startOrAdvanceRoadStep = _startOrAdvanceRoadStep;
+window._saveRoadExpeditionSession = _saveRoadExpeditionSession;
+window._buildCanonicalRoadRewardHtml = _buildCanonicalRoadRewardHtml;
+window._openPointcrawlDungeonDelver = _openPointcrawlDungeonDelver;
+
+window._pointcrawlRunSweepFromMap = function (nodeIdOrKey, biomeObj) {
+  var orig = _resolveCurrentRegionalOrigin(nodeIdOrKey);
+  _runLocalPerimeterSweep(orig, biomeObj);
+};
+
+window._doPointcrawlForageFromMap = function (onDoneRefresh) {
+  if (typeof S !== 'undefined' && S) {
+    S.ph = 'idle';
+    S.travelPace = 'cautious';
+    S.pace = 'cautious';
+  }
+  if (window.__EXPLORE_MODE === 'remote' && window.ExploracaoAPI && typeof window.ExploracaoAPI.forage === 'function' && window.ExploracaoAPI.hasToken && window.ExploracaoAPI.hasToken()) {
+    _doForage();
+    setTimeout(function () {
+      if (typeof onDoneRefresh === 'function') onDoneRefresh();
+    }, 350);
+    return;
+  }
+  var bKey = (typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : 'plains';
+  var forInfo = (window.CartShared && CartShared.getBiomeForageSustainability) ? CartShared.getBiomeForageSustainability(bKey) : { dc: 12, rating: 'Moderada' };
+  var dc = (forInfo && typeof forInfo.dc === 'number') ? forInfo.dc : 12;
+  var p = (typeof S !== 'undefined' && S && S.player) ? S.player : { hp: 20, mhp: 20, mods: { wis: 2 } };
+  var wisMod = (p.mods && typeof p.mods.wis === 'number') ? p.mods.wis : _getAbilityMod(p, 'wis');
+  var d20 = 1 + Math.floor(Math.random() * 20);
+  var total = d20 + wisMod;
+  var ok = total >= dc;
+  var finishLocal = function () {
+    if (ok) {
+      var heal = 2 + Math.floor(Math.random() * 4);
+      p.hp = Math.min(p.mhp || 20, (p.hp || 20) + heal);
+      if (typeof updateHud === 'function') updateHud();
+      var msgOk = '◆ Sobrevivência ' + total + ' (d20=' + d20 + '+' + wisMod + ') vs CD ' + dc + ': Provisões coletadas (+' + heal + ' PV)!';
+      if (typeof dmNarrate === 'function') dmNarrate({ text: msgOk, type: 'event' });
+      if (typeof vToast === 'function') vToast(msgOk, 'ok', 4000);
+    } else {
+      var msgFail = '◇ Sobrevivência ' + total + ' (d20=' + d20 + '+' + wisMod + ') vs CD ' + dc + ': Nenhum suprimento encontrado neste trecho.';
+      if (typeof dmNarrate === 'function') dmNarrate({ text: msgFail, type: 'ambient' });
+      if (typeof vToast === 'function') vToast(msgFail, 'warn', 4000);
+    }
+    if (typeof onDoneRefresh === 'function') onDoneRefresh();
+  };
+  if (typeof _animateDice3D === 'function') {
+    _animateDice3D(d20, wisMod, total, dc, ok, finishLocal);
+  } else {
+    finishLocal();
+  }
+};
+
+window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl, onDone) {
+  if (!exp) return;
+  if (!Array.isArray(exp.vestigesChecked)) exp.vestigesChecked = [];
+  exp.vestigesChecked.push(exp.marcoIndex);
+  _saveRoadExpeditionSession(exp);
+
+  var p = (typeof S !== 'undefined' && S && S.player) || { hp: 20, mhp: 20 };
+  var wisMod = _getAbilityMod(p, 'wis');
+  var intMod = _getAbilityMod(p, 'int');
+  var isRemote = (window.__EXPLORE_MODE === 'remote'
+    && window.ExploracaoAPI
+    && typeof window.ExploracaoAPI.hasToken === 'function'
+    && window.ExploracaoAPI.hasToken()
+    && typeof window.ExploracaoAPI.roadDecision === 'function');
+
+  var showResult = function (chk, narrativeText, deltaObj) {
+    var modSign = chk.mod >= 0 ? ('+ ' + chk.mod) : ('- ' + Math.abs(chk.mod));
+    var rollHeader = 'Teste de ' + (chk.skill_label || 'Investigação') + ' (CD ' + chk.dc + '): d20 [' + chk.d20 + '] ' + modSign + ' = ' + chk.total + ' vs CD ' + chk.dc + ' — ' + (chk.success ? 'Sucesso' : 'Falha');
+    var rewHtml = (deltaObj && (deltaObj.gold > 0 || deltaObj.xp > 0))
+      ? _buildCanonicalRoadRewardHtml({
+          gold: deltaObj.gold || 0,
+          xp: deltaObj.xp || 0,
+          cartography: chk.success ? ('Atalho demarcado no Marco ' + exp.marcoIndex) : ''
+        })
+      : '';
+    if (fbEl) {
+      fbEl.style.display = 'flex';
+      fbEl.style.flexDirection = 'column';
+      fbEl.style.gap = '6px';
+      fbEl.innerHTML = '<div class="cfm-roll-inline"><b>' + rollHeader + '</b><br>' + narrativeText + '</div>' + rewHtml;
+    }
+    if (typeof onDone === 'function') onDone();
+  };
+
+  var doLocalRoll = function () {
+    var d20 = 1 + Math.floor(Math.random() * 20);
+    var useInt = intMod >= wisMod;
+    var modVal = useInt ? intMod : wisMod;
+    var tot = d20 + modVal;
+    var ok = tot >= vestigeDc;
+    var chkLocal = {
+      d20: d20, mod: modVal, total: tot, dc: vestigeDc, success: ok,
+      skill_label: useInt ? 'Investigação' : 'Sobrevivência'
+    };
+    var deltaLocal = { xp: ok ? 20 : 5, gold: ok ? 5 : 0, hp: ok ? 0 : -2 };
+    var narrLocal = ok
+      ? 'Entre as pedras laterais da estrada, você decifra marcas antigas, registra um atalho no mapa e recupera moedas ocultas.'
+      : 'O barranco cede sob suas botas ao afastar a mata fechada. Você recua com escoriações leves (-2 PV).';
+    var doneLocalAnim = function () {
+      if (S && S.player) {
+        S.player.xp = Number(S.player.xp || 0) + deltaLocal.xp;
+        S.gold = Number(S.gold || 0) + deltaLocal.gold;
+        S.player.gold = S.gold;
+        if (!ok) S.player.hp = Math.max(1, Number(S.player.hp || 10) - 2);
+        if (typeof updateHud === 'function') updateHud();
+      }
+      if (ok && window.CartShared && typeof CartShared.recordLocalRoadProgress === 'function') {
+        CartShared.recordLocalRoadProgress(exp.edgeId, {
+          marcos_cleared: exp.marcoIndex,
+          total_marcos: exp.totalMarcos,
+          shortcut: true,
+          clue: 'Atalho cartografado no Marco ' + exp.marcoIndex
+        });
+      }
+      showResult(chkLocal, narrLocal, deltaLocal);
+    };
+    if (typeof _animateDice3D === 'function') {
+      _animateDice3D(d20, modVal, tot, vestigeDc, ok, doneLocalAnim);
+    } else {
+      doneLocalAnim();
+    }
+  };
+
+  if (isRemote) {
+    window.ExploracaoAPI.roadDecision({
+      action: 'investigate_vestige',
+      from_node: exp.fromServerId,
+      to_node: exp.toServerId,
+      edge_id: exp.edgeId,
+      marco_index: exp.marcoIndex,
+      total_marcos: exp.totalMarcos,
+      biome: exp.biome
+    }).then(function (res) {
+      if (!res || !res.ok || !res.check) {
+        doLocalRoll();
+        return;
+      }
+      if (res.state && typeof _explSyncStateFromServer === 'function') {
+        _explSyncStateFromServer(res.state);
+      }
+      var chk = res.check;
+      var doneAnim = function () { showResult(chk, res.narrative || '', res.delta || {}); };
+      if (typeof _animateDice3D === 'function') {
+        _animateDice3D(chk.d20, chk.mod, chk.total, chk.dc, chk.success, doneAnim);
+      } else {
+        doneAnim();
+      }
+    }).catch(function () {
+      doLocalRoll();
+    });
+    return;
+  }
+  doLocalRoll();
+};
+
+window._executeRoadBivouacFromMap = function (exp, fbEl, onDone) {
+  if (!exp) return;
+  exp.bivouacUsed = true;
+  _saveRoadExpeditionSession(exp);
+  var p = (typeof S !== 'undefined' && S && S.player) || { hp: 20, mhp: 20 };
+  var isRemote = (window.__EXPLORE_MODE === 'remote'
+    && window.ExploracaoAPI
+    && typeof window.ExploracaoAPI.hasToken === 'function'
+    && window.ExploracaoAPI.hasToken()
+    && typeof window.ExploracaoAPI.roadDecision === 'function');
+
+  var renderFb = function (healedHp) {
+    if (fbEl) {
+      fbEl.style.display = 'flex';
+      fbEl.style.flexDirection = 'column';
+      fbEl.innerHTML = '<div class="cfm-roll-inline"><b>◆ Bivaque Rápido:</b> A comitiva descansa abrigada junto ao marco (+' + healedHp + ' PV).</div>';
+    }
+    if (typeof onDone === 'function') onDone();
+  };
+
+  var doLocalBiv = function () {
+    var conMod = _getAbilityMod(p, 'con');
+    var heal = Math.max(2, (1 + Math.floor(Math.random() * 8)) + conMod);
+    var beforeHp = Number(p.hp || 10);
+    p.hp = Math.min(Number(p.mhp || 20), beforeHp + heal);
+    if (typeof tickDayPhase === 'function') { try { tickDayPhase(); } catch (_) {} }
+    if (typeof updateHud === 'function') updateHud();
+    renderFb(Math.max(0, p.hp - beforeHp));
+  };
+
+  if (isRemote) {
+    window.ExploracaoAPI.roadDecision({
+      action: 'bivouac',
+      from_node: exp.fromServerId,
+      to_node: exp.toServerId,
+      edge_id: exp.edgeId,
+      marco_index: exp.marcoIndex,
+      total_marcos: exp.totalMarcos
+    }).then(function (res) {
+      if (res && res.state && typeof _explSyncStateFromServer === 'function') {
+        _explSyncStateFromServer(res.state);
+      }
+      if (!res || !res.ok) {
+        doLocalBiv();
+        return;
+      }
+      renderFb((res && res.bivouac && res.bivouac.healed_hp) || 0);
+    }).catch(function () {
+      doLocalBiv();
+    });
+    return;
+  }
+  doLocalBiv();
+};
+
+window._executeRoadReturnFromMap = function (exp, summary, onDone) {
+  if (!exp) return;
+  var p = (typeof S !== 'undefined' && S && S.player) || {};
+  var provOrigin = (exp.originInfo && exp.originInfo.provKey) || 'plains';
+  var isRemote = (window.__EXPLORE_MODE === 'remote'
+    && window.ExploracaoAPI
+    && typeof window.ExploracaoAPI.hasToken === 'function'
+    && window.ExploracaoAPI.hasToken()
+    && typeof window.ExploracaoAPI.roadDecision === 'function');
+
+  var finish = function (retSum) {
+    _saveRoadExpeditionSession(null);
+    var gGold = Number((retSum && retSum.gold_gained) || 0);
+    var gXp = Number((retSum && retSum.xp_gained) || 0);
+    if (typeof vToast === 'function') {
+      vToast('Retorno em segurança para ' + ((exp.originInfo && exp.originInfo.nodeName) || 'Origem') + (gXp || gGold ? (' (+' + gXp + ' XP, +' + gGold + ' Val.)') : '') + '.', 'ok', 4200);
+    }
+    if (typeof onDone === 'function') onDone(provOrigin, exp.fromNodeId);
+  };
+
+  if (isRemote) {
+    window.ExploracaoAPI.roadDecision({
+      action: 'return',
+      from_node: exp.fromServerId,
+      to_node: exp.toServerId,
+      edge_id: exp.edgeId,
+      marco_index: exp.marcoIndex,
+      total_marcos: exp.totalMarcos
+    }).then(function (res) {
+      if (res && res.state && typeof _explSyncStateFromServer === 'function') {
+        _explSyncStateFromServer(res.state);
+      }
+      finish((res && res.expedition_summary) || summary);
+    }).catch(function () {
+      finish(summary);
+    });
+    return;
+  }
+  var nowGold = (typeof S !== 'undefined' && S) ? Number(S.gold != null ? S.gold : (p.gold || 0)) : 0;
+  var nowXp = Number(p.xp || 0);
+  finish({
+    gold_gained: Math.max(0, nowGold - Number(exp.startGold || 0)),
+    xp_gained: Math.max(0, nowXp - Number(exp.startXp || 0))
+  });
+};
+
 function _renderRoadMilestoneDecisionModal(exp, decisionData) {
   _injectDirectionalRoadStyles();
   _closeDirectionalRoadModal();
 
   var isCompleted = !!(decisionData && decisionData.completed) || (exp.marcoIndex >= exp.totalMarcos);
+  if (isCompleted) {
+    _saveRoadExpeditionSession(null);
+    var destTrueNameComp = (decisionData && decisionData.destination_name) || exp.toNodeTrueName || exp.toNodeId;
+    var destProvKeyComp = exp.toProvinceKey || (exp.originInfo && exp.originInfo.provKey) || 'plains';
+    if (typeof S !== 'undefined' && S) {
+      S.current_location_id = exp.toServerId || exp.toNodeId;
+      if (S.player) {
+        S.player.current_location_id = S.current_location_id;
+        if (S.player.metadata) S.player.metadata.current_location_id = S.current_location_id;
+      }
+      if (typeof _cartResolveMapId === 'function') {
+        S.mapId = _cartResolveMapId(exp.toNodeId);
+      }
+      window.__EXPLORE_CURRENT_LOC_ID = S.current_location_id;
+      window.__EXPLORE_MAP_ID = S.mapId || S.current_location_id;
+      if (typeof window._applyExploreCartographyState === 'function') {
+        window._applyExploreCartographyState(
+          { current_location_id: S.current_location_id, known_locations: [exp.toServerId, exp.toNodeId] },
+          { preserveExisting: true, skipRefreshModal: true }
+        );
+      }
+      var allBComp = (window.CartShared && CartShared.CART_BIOMES) || [];
+      var destBiomeComp = (window.CartShared && typeof CartShared.resolveRegionalBiomeNode === 'function')
+        ? CartShared.resolveRegionalBiomeNode(exp.toNodeId, destProvKeyComp)
+        : (Array.isArray(allBComp) ? allBComp.find(function (b) { return b && (b.key === exp.toNodeId || b.id === exp.toNodeId || b.key === exp.toServerId); }) : null);
+      if (destBiomeComp) window._cartCurrentLocBiome = destBiomeComp;
+    }
+    if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function') {
+      CartShared.openRegionalMapModal(destProvKeyComp, exp.toNodeId, {
+        playerLocKey: exp.toNodeId,
+        activeExpedition: Object.assign({}, exp, { marcoIndex: exp.totalMarcos }),
+        decisionData: Object.assign({ completed: true, destination_name: destTrueNameComp }, decisionData || {})
+      });
+      return;
+    }
+  } else if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function') {
+    var provOriginLive = (exp.originInfo && exp.originInfo.provKey) || 'plains';
+    CartShared.openRegionalMapModal(provOriginLive, exp.fromNodeId, {
+      playerLocKey: exp.fromNodeId,
+      activeExpedition: exp,
+      decisionData: decisionData || {}
+    });
+    return;
+  }
+
   var p = (typeof S !== 'undefined' && S && S.player) || { hp: 20, mhp: 20, mp: 10, mmp: 10 };
   var curGold = (typeof S !== 'undefined' && S) ? Number(S.gold != null ? S.gold : (p.gold || 0)) : 0;
   var curXp = Number(p.xp || 0);
@@ -99365,6 +99731,13 @@ window._openDirectionalRoadCrossroads = function (fromNodeOrBiome, preselectEdge
   }
 
   var originInfo = _resolveCurrentRegionalOrigin(fromNodeOrBiome);
+  if (document.body.classList.contains('pointcrawl-mode') && window.CartShared && typeof CartShared.openRegionalMapModal === 'function') {
+    CartShared.openRegionalMapModal(originInfo.provKey, originInfo.nodeId, {
+      playerLocKey: originInfo.nodeId,
+      preselectEdgeId: preselectEdgeId || null
+    });
+    return;
+  }
   var pObj = (typeof S !== 'undefined' && S && S.player) || {};
   var roads = (window.CartShared && typeof CartShared.getOutgoingRoadsForNode === 'function')
     ? CartShared.getOutgoingRoadsForNode(originInfo.nodeId, originInfo.provKey, pObj)
@@ -99626,8 +99999,11 @@ function _openPointcrawlDungeonDelver(dgId) {
     window._activeDungeonDelverId = null;
     try { sessionStorage.removeItem('vld_active_dg_delver'); } catch (_) {}
     if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
-    if (document.body.classList.contains('pointcrawl-mode') && typeof _openCurrentNodePointcrawlHub === 'function') {
-      setTimeout(function () { _openCurrentNodePointcrawlHub(); }, 60);
+    if (document.body.classList.contains('pointcrawl-mode')) {
+      setTimeout(function () {
+        if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') openCartography();
+        else if (typeof _openCurrentNodePointcrawlHub === 'function') _openCurrentNodePointcrawlHub();
+      }, 60);
     }
   }
   modal.querySelector('#pcd-close-btn').onclick = closePcd;
@@ -109516,6 +109892,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (_wVal) setupChoices.weather = _normalizeWeatherCode(_wVal);
 
+      else if (window.CartShared && typeof CartShared.getGlobalWorldWeather === 'function') {
+
+        var _gwLoc = CartShared.getGlobalWorldWeather(qs.get('biome') || qs.get('map_id') || setupChoices.map || 'plains');
+
+        var _gwMap = { clear: 's', rain: 'r', fog: 'f', storm: 't', snow: 'snow' };
+
+        setupChoices.weather = _gwMap[_gwLoc] || 's';
+
+      }
+
       if (qs.get('ld_phase')) setupChoices.phase = qs.get('ld_phase');
 
       if (qs.get('ld_bg')) setupChoices.background = qs.get('ld_bg');
@@ -109999,6 +110385,14 @@ document.addEventListener('DOMContentLoaded', () => {
         setupChoices.weather = _normalizeWeatherCode(_wR);
 
         LOG('BOOT', 'REMOTE weather set/override from journey/URL: ' + setupChoices.weather);
+
+      } else if (window.CartShared && typeof CartShared.getGlobalWorldWeather === 'function') {
+
+        var _gwRem = CartShared.getGlobalWorldWeather(_qsR.get('biome') || _qsR.get('map_id') || setupChoices.map || 'plains');
+
+        var _gwMapR = { clear: 's', rain: 'r', fog: 'f', storm: 't', snow: 'snow' };
+
+        setupChoices.weather = _gwMapR[_gwRem] || 's';
 
       }
 

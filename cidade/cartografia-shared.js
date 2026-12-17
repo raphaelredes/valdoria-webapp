@@ -163384,6 +163384,213 @@
 
   }
 
+  // === Clima Global Compartilhado e Relógio Diegético (Paridade Python <-> JS) ===
+  var WORLD_EPOCH_REAL = 1704067200;
+  var WORLD_GAME_SPEED = 6;
+  var WORLD_EPOCH_GAME_YEAR = 842;
+
+  var _PERIOD_LABELS_PT = {
+    late_night: 'Madrugada',
+    dawn: 'Amanhecer',
+    day: 'Dia',
+    afternoon: 'Tarde',
+    dusk: 'Entardecer',
+    night: 'Noite'
+  };
+
+  var _PERIOD_ICON_SLUGS = {
+    late_night: 'period-night',
+    dawn: 'period-dawn',
+    day: 'period-noon',
+    afternoon: 'period-noon',
+    dusk: 'period-dusk',
+    night: 'period-night'
+  };
+
+  var _PROVINCE_WX_ALIASES = {
+    city: 'plains', city_gates: 'plains', green_fields: 'plains', plains: 'plains', meadow: 'plains', steppe: 'plains',
+    forest: 'forest', whispering_woods: 'forest', ancient_forest: 'forest', elder_woods: 'forest',
+    swamp: 'swamp', misty_marshes: 'swamp', bog: 'swamp', eldritch_mire: 'swamp',
+    mountain: 'mountain', stone_peaks: 'mountain', dark_mountain: 'mountain', black_peaks: 'mountain',
+    cave: 'cave', underground_passage: 'cave', underground: 'cave', dungeon: 'cave',
+    coast: 'coast', seaside: 'coast', shore: 'coast', beach: 'coast', salty_coast: 'coast',
+    desert: 'desert', golden_sands: 'desert', dunes: 'desert', ashen_badlands: 'desert',
+    graveyard: 'graveyard', ancient_cemetery: 'graveyard', cemetery: 'graveyard',
+    snow: 'snow', frozen_waste: 'snow', frozen_abyss: 'snow', tundra: 'snow', glacial_rift: 'snow',
+    volcanic: 'volcanic', burning_crater: 'volcanic', lava: 'volcanic'
+  };
+
+  var _GLOBAL_PROVINCE_WX_WEIGHTS = {
+    plains:    [['clear', 42], ['rain', 24], ['fog', 14], ['storm', 14], ['snow', 6]],
+    forest:    [['clear', 35], ['rain', 26], ['fog', 22], ['storm', 12], ['snow', 5]],
+    swamp:     [['clear', 20], ['rain', 34], ['fog', 30], ['storm', 12], ['snow', 4]],
+    mountain:  [['clear', 26], ['rain', 16], ['fog', 20], ['storm', 18], ['snow', 20]],
+    cave:      [['clear', 36], ['fog', 30], ['rain', 20], ['storm', 10], ['snow', 4]],
+    coast:     [['clear', 36], ['rain', 26], ['fog', 18], ['storm', 16], ['snow', 4]],
+    desert:    [['clear', 56], ['rain', 10], ['fog', 12], ['storm', 18], ['snow', 4]],
+    graveyard: [['clear', 18], ['rain', 24], ['fog', 38], ['storm', 14], ['snow', 6]],
+    snow:      [['clear', 15], ['rain', 10], ['fog', 18], ['storm', 17], ['snow', 40]],
+    volcanic:  [['clear', 30], ['rain', 12], ['fog', 26], ['storm', 26], ['snow', 6]]
+  };
+
+  var _GLOBAL_WINTER_WX_WEIGHTS = {
+    plains:    [['clear', 25], ['snow', 35], ['fog', 20], ['rain', 10], ['storm', 10]],
+    forest:    [['clear', 20], ['snow', 35], ['fog', 25], ['rain', 10], ['storm', 10]],
+    swamp:     [['clear', 15], ['fog', 35], ['rain', 25], ['snow', 15], ['storm', 10]],
+    mountain:  [['clear', 15], ['snow', 45], ['storm', 20], ['fog', 15], ['rain', 5]],
+    cave:      [['clear', 30], ['fog', 35], ['rain', 15], ['storm', 10], ['snow', 10]],
+    coast:     [['clear', 22], ['rain', 24], ['fog', 22], ['storm', 18], ['snow', 14]],
+    desert:    [['clear', 50], ['fog', 15], ['storm', 15], ['rain', 10], ['snow', 10]],
+    graveyard: [['clear', 14], ['fog', 36], ['snow', 25], ['rain', 15], ['storm', 10]],
+    snow:      [['clear', 10], ['snow', 50], ['storm', 25], ['fog', 10], ['rain', 5]],
+    volcanic:  [['clear', 26], ['fog', 28], ['storm', 24], ['rain', 10], ['snow', 12]]
+  };
+
+  var _WEATHER_UI_META = {
+    clear: { code: 'clear', shortCode: 's', label: 'Céu Limpo', iconSlug: 'weather-sunny', color: '#ffd685', border: 'rgba(255,214,133,0.45)', bg: 'rgba(42,30,14,0.78)', hint: 'Visibilidade plena pelos caminhos da região.' },
+    rain:  { code: 'rain',  shortCode: 'r', label: 'Chuva',     iconSlug: 'weather-rain',  color: '#7dd3fc', border: 'rgba(125,211,252,0.45)', bg: 'rgba(15,32,48,0.82)', hint: 'Chuva contínua deixa trilhas úmidas e o horizonte fechado.' },
+    fog:   { code: 'fog',   shortCode: 'f', label: 'Névoa Densa', iconSlug: 'weather-fog', color: '#cbd5e1', border: 'rgba(203,213,225,0.45)', bg: 'rgba(26,32,40,0.82)', hint: 'Névoa espessa envolve vales e reduz o alcance visual.' },
+    storm: { code: 'storm', shortCode: 't', label: 'Tempestade', iconSlug: 'weather-storm', color: '#a5b4fc', border: 'rgba(165,180,252,0.5)', bg: 'rgba(22,22,44,0.84)', hint: 'Rajadas intensas e trovões exigem marcha atenta.' },
+    snow:  { code: 'snow',  shortCode: 'snow', label: 'Nevasca', iconSlug: 'weather-snow',  color: '#e0f2fe', border: 'rgba(224,242,254,0.5)', bg: 'rgba(18,34,46,0.84)', hint: 'Neve e geada cobrem as rotas e testam o vigor.' }
+  };
+
+  function _resolveSharedAssetUrl(relPath) {
+    var clean = String(relPath || '').replace(/^\/+/, '');
+    if (typeof window !== 'undefined' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+      var pName = String(window.location.pathname || '');
+      if (pName.indexOf('/simuladores/') >= 0) {
+        return 'shared/' + clean;
+      }
+      return '/shared/' + clean;
+    }
+    return 'shared/' + clean;
+  }
+
+  function _getPeriodForHourShared(h) {
+    if (h < 5) return 'late_night';
+    if (h < 8) return 'dawn';
+    if (h < 12) return 'day';
+    if (h < 17) return 'afternoon';
+    if (h < 20) return 'dusk';
+    return 'night';
+  }
+
+  function _normalizeWxCodeShared(raw) {
+    var w = String(raw || 'clear').trim().toLowerCase();
+    var map = {
+      s: 'clear', clear: 'clear', sunny: 'clear', limpo: 'clear', sol: 'clear',
+      r: 'rain', rain: 'rain', rainy: 'rain', chuva: 'rain', chuvoso: 'rain',
+      f: 'fog', fog: 'fog', foggy: 'fog', nevoa: 'fog', 'névoa': 'fog', 'neblina': 'fog',
+      t: 'storm', storm: 'storm', stormy: 'storm', tempestade: 'storm',
+      snow: 'snow', snowy: 'snow', neve: 'snow', nevasca: 'snow'
+    };
+    return map[w] || 'clear';
+  }
+
+  function normalizeProvinceForWeather(provOrBiome) {
+    var raw = String(provOrBiome || 'plains').trim().toLowerCase();
+    if (_PROVINCE_WX_ALIASES[raw]) return _PROVINCE_WX_ALIASES[raw];
+    var keys = ['plains', 'forest', 'swamp', 'mountain', 'cave', 'coast', 'desert', 'graveyard', 'snow', 'volcanic'];
+    for (var i = 0; i < keys.length; i++) {
+      if (raw.indexOf(keys[i]) === 0) return keys[i];
+    }
+    return 'plains';
+  }
+
+  function _fnv1a32(seedText) {
+    var h = 0x811C9DC5;
+    var str = String(seedText || '');
+    for (var i = 0; i < str.length; i++) {
+      var code = str.charCodeAt(i);
+      if (code > 127) continue;
+      h ^= code;
+      h = Math.imul(h, 0x01000193) >>> 0;
+    }
+    return h >>> 0;
+  }
+
+  function getWorldClockTime(realNowSec) {
+    var realNow = (typeof realNowSec === 'number' && !isNaN(realNowSec)) ? realNowSec : (Date.now() / 1000);
+    var elapsedGame = (realNow - WORLD_EPOCH_REAL) * WORLD_GAME_SPEED;
+    var totalMinutes = Math.floor(elapsedGame / 60);
+    var totalHours = Math.floor(totalMinutes / 60);
+    var totalDays = Math.floor(totalHours / 24);
+    var hour = ((totalHours % 24) + 24) % 24;
+    var dRaw = ((totalDays % 360) + 360) % 360;
+    var monthIdx = Math.floor(dRaw / 30);
+    var day = (dRaw % 30) + 1;
+    var year = WORLD_EPOCH_GAME_YEAR + Math.floor(totalDays / 360);
+    var dayOfYear = (monthIdx * 30) + day;
+    var period = _getPeriodForHourShared(hour);
+
+    var ov = (typeof window !== 'undefined' && typeof window._getLocalDevSimEnvOverride === 'function')
+      ? window._getLocalDevSimEnvOverride()
+      : null;
+    if (ov && ov.period && _PERIOD_LABELS_PT[ov.period]) {
+      period = ov.period;
+    } else if (typeof window !== 'undefined' && window.S && window.S.gameTime && window.S.gameTime.period && _PERIOD_LABELS_PT[window.S.gameTime.period]) {
+      if (ov && ov.period) period = ov.period;
+    }
+    return {
+      year: year,
+      monthIdx: monthIdx,
+      day: day,
+      dayOfYear: dayOfYear,
+      hour: hour,
+      period: period,
+      periodLabel: _PERIOD_LABELS_PT[period] || 'Dia',
+      periodIconSlug: _PERIOD_ICON_SLUGS[period] || 'period-noon'
+    };
+  }
+
+  function getGlobalWorldWeather(provOrBiome, opts) {
+    opts = opts || {};
+    var ov = (typeof window !== 'undefined' && typeof window._getLocalDevSimEnvOverride === 'function')
+      ? window._getLocalDevSimEnvOverride()
+      : null;
+    if (ov && ov.weather && ov.weather !== 'realtime') {
+      return _normalizeWxCodeShared(ov.weather);
+    }
+    if (typeof window !== 'undefined' && window.__FORCE_WORLD_WEATHER) {
+      return _normalizeWxCodeShared(window.__FORCE_WORLD_WEATHER);
+    }
+    var clk = (opts.gameYear != null && opts.dayOfYear != null && opts.period)
+      ? { year: opts.gameYear, dayOfYear: opts.dayOfYear, period: opts.period }
+      : getWorldClockTime(opts.realNowSec);
+    var prov = normalizeProvinceForWeather(provOrBiome);
+    var isWinter = Number(clk.dayOfYear) >= 300 || Number(clk.dayOfYear) < 45;
+    var table = isWinter ? _GLOBAL_WINTER_WX_WEIGHTS : _GLOBAL_PROVINCE_WX_WEIGHTS;
+    var weights = table[prov] || _GLOBAL_PROVINCE_WX_WEIGHTS.plains;
+    var roll = _fnv1a32(String(clk.year) + ':' + String(clk.dayOfYear) + ':' + String(clk.period) + ':' + prov) % 100;
+    var acc = 0;
+    for (var i = 0; i < weights.length; i++) {
+      acc += weights[i][1];
+      if (roll < acc) return weights[i][0];
+    }
+    return weights[0][0];
+  }
+
+  function getWeatherUiMeta(weatherCode) {
+    var norm = _normalizeWxCodeShared(weatherCode);
+    return _WEATHER_UI_META[norm] || _WEATHER_UI_META.clear;
+  }
+
+  function getProvinceWeatherImageUrl(provKey, weatherCode, fallbackBaseImg) {
+    var pk = normalizeProvinceForWeather(provKey);
+    var wx = _normalizeWxCodeShared(weatherCode);
+    if (wx && wx !== 'clear') {
+      return _resolveSharedAssetUrl('img/map/provinces/variants/' + pk + '_' + wx + '.webp?v=20261217a');
+    }
+    if (fallbackBaseImg) {
+      if (typeof window !== 'undefined' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+        return fallbackBaseImg.indexOf('/') === 0 ? fallbackBaseImg : ('/' + fallbackBaseImg);
+      }
+      return fallbackBaseImg;
+    }
+    var fname = (pk === 'plains') ? 'plains_v2.webp?v=20261030b' : (pk + '.webp?v=20261030b');
+    return _resolveSharedAssetUrl('img/map/provinces/' + fname);
+  }
+
 
 
 
@@ -163538,7 +163745,51 @@
 
 
 
-      + '.cfm-fog-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; transition: opacity 0.3s ease; }';
+      + '.cfm-fog-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; transition: opacity 0.3s ease; }'
+      + '.cfm-live-hud { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; padding: 6px 12px; background: linear-gradient(180deg, #17100a 0%, #100b07 100%); border-bottom: 1px solid rgba(196, 149, 58, 0.32); font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color: #e2d6c2; z-index: 95; flex-shrink: 0; box-sizing: border-box; }'
+      + '.cfm-hud-stats { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; min-width: 0; }'
+      + '.cfm-stat-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(28, 20, 13, 0.9); border: 1px solid rgba(196, 149, 58, 0.35); border-radius: 5px; padding: 2px 7px; font-weight: 700; white-space: nowrap; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); }'
+      + '.cfm-env-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 5px; padding: 2px 8px; font-weight: 700; white-space: nowrap; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); margin-left: auto; }'
+      + '.cfm-env-ico { width: 13px; height: 13px; object-fit: contain; display: inline-block; flex-shrink: 0; }'
+      + '.cfm-climate-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 12px; background: rgba(16, 12, 8, 0.96); border-bottom: 1px solid rgba(196, 149, 58, 0.28); font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color: #d2be90; z-index: 95; flex-shrink: 0; flex-wrap: wrap; }'
+      + '.cfm-climate-hint { flex: 1 1 180px; min-width: 0; color: #cbb68c; line-height: 1.3; }'
+      + '.cfm-trails-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 12; pointer-events: none; overflow: visible; }'
+      + '.cfm-trail-casing { stroke: rgba(8, 6, 4, 0.85); stroke-width: 2.2; stroke-linecap: round; fill: none; pointer-events: none; vector-effect: non-scaling-stroke; }'
+      + '.cfm-trail-line { stroke: rgba(255, 214, 133, 0.72); stroke-width: 1.25; stroke-dasharray: 2.4 1.6; stroke-linecap: round; fill: none; pointer-events: none; vector-effect: non-scaling-stroke; transition: stroke 0.15s ease, stroke-width 0.15s ease; }'
+      + '.cfm-trail-line.is-completed { stroke: rgba(134, 239, 172, 0.78); stroke-dasharray: none; }'
+      + '.cfm-trail-line.active { stroke: #ffd700; stroke-width: 2.1; stroke-dasharray: none; filter: drop-shadow(0 0 4px rgba(255, 215, 0, 0.75)); }'
+      + '.cfm-trail-hit { stroke: transparent; stroke-width: 7; stroke-linecap: round; fill: none; pointer-events: stroke; cursor: pointer; }'
+      + '.cfm-trail-pin { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; cursor: pointer; z-index: 62; display: inline-flex; align-items: center; gap: 4px; background: linear-gradient(180deg, rgba(36, 25, 14, 0.96), rgba(18, 12, 7, 0.98)); border: 1.5px solid rgba(255, 214, 133, 0.78); border-radius: 999px; padding: 3px 8px; color: #ffd685; font-family: "Cinzel", Georgia, serif; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700; white-space: nowrap; max-width: 148px; overflow: hidden; text-overflow: ellipsis; box-shadow: 0 3px 10px rgba(0,0,0,0.92); touch-action: manipulation; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }'
+      + '.cfm-trail-pin::before { content: ""; position: absolute; inset: -6px; }'
+      + '.cfm-trail-pin:active { transform: translate(-50%, -50%) scale(0.95); }'
+      + '.cfm-trail-pin.active { border-color: #ffd700; background: linear-gradient(180deg, #523816, #2b1b0a); color: #fff4d2; box-shadow: 0 0 14px rgba(255, 215, 0, 0.85); transform: translate(-50%, -50%) scale(1.06); z-index: 68; }'
+      + '.cfm-trail-pin.is-frontier { border-style: dashed; }'
+      + '.cfm-trail-pin-arrow { font-size: 12px; color: #fbbf24; flex-shrink: 0; }'
+      + '.cfm-trail-pin-meta { font-family: Georgia, serif; font-size: 11px; color: #e2d6c2; font-weight: 600; }'
+      + '.cfm-party-march-pin { position: absolute; transform: translate(-50%, -70%); z-index: 55; pointer-events: none; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.95)); }'
+      + '.cfm-party-march-pin img { width: 32px; height: auto; display: block; }'
+      + '.cfm-drawer.cfm-drawer-col { flex-direction: column; align-items: stretch; gap: 7px; padding: 9px 12px max(10px, env(safe-area-inset-bottom, 10px)) 12px !important; }'
+      + '.cfm-dock-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 8px; flex-wrap: wrap; }'
+      + '.cfm-dock-title { font-family: "Cinzel", Georgia, serif; font-size: max(13.5px, calc(14px * var(--v-font-scale, 1))); font-weight: 700; color: #ffd685; min-width: 0; flex: 1 1 auto; line-height: 1.25; }'
+      + '.cfm-dock-sub { font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #cbb68c; line-height: 1.42; }'
+      + '.cfm-dock-badges { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }'
+      + '.cfm-tier-pill { font-family: "Cinzel", Georgia, serif; font-size: 11px; font-weight: 700; border-radius: 4px; padding: 2px 6px; white-space: nowrap; }'
+      + '.cfm-action-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }'
+      + '.cfm-dock-btn { font-family: "Cinzel", Georgia, serif; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 700; color: #ffd685; background: linear-gradient(180deg, #322315 0%, #1d140c 100%); border: 1px solid rgba(196, 149, 58, 0.55); border-radius: 6px; padding: 9px 6px; cursor: pointer; touch-action: manipulation; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 214, 133, 0.14); text-align: center; transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'
+      + '.cfm-dock-btn:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.75); }'
+      + '.cfm-dock-btn.primary { background: linear-gradient(180deg, #5c401a 0%, #33220d 100%); border: 1.5px solid #ffd685; color: #fff4d2; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 10px rgba(196, 149, 58, 0.3); }'
+      + '.cfm-dock-btn.danger { background: linear-gradient(180deg, #3a1a14 0%, #220e0a 100%); border: 1px solid rgba(220, 100, 80, 0.65); color: #fca5a5; }'
+      + '.cfm-dock-btn.subtle { background: linear-gradient(180deg, #241b13 0%, #150f0a 100%); border-color: rgba(196, 149, 58, 0.35); color: #d2be90; }'
+      + '.cfm-dock-btn:disabled { opacity: 0.5; cursor: not-allowed; }'
+      + '.cfm-pace-bar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }'
+      + '.cfm-pace-btn { font-family: "Cinzel", Georgia, serif; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 700; color: #cbb68c; background: rgba(24, 17, 11, 0.9); border: 1px solid rgba(196, 149, 58, 0.3); border-radius: 5px; padding: 6px 4px; cursor: pointer; touch-action: manipulation; }'
+      + '.cfm-pace-btn.active { color: #ffd685; border-color: #ffd685; background: rgba(74, 52, 22, 0.88); box-shadow: 0 0 8px rgba(196, 149, 58, 0.35); }'
+      + '.cfm-dock-row-2 { display: flex; align-items: stretch; gap: 6px; width: 100%; }'
+      + '.cfm-dock-row-2 > .cfm-dock-btn { flex: 1; }'
+      + '.cfm-dock-row-2 > .cfm-dock-btn.is-back { flex: 0 0 auto; padding-left: 12px; padding-right: 12px; }'
+      + '.cfm-omen-box { background: rgba(18, 13, 8, 0.92); border: 1px solid rgba(196, 149, 58, 0.32); border-left: 3px solid #c4953a; border-radius: 5px; padding: 6px 9px; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #e2d6c2; line-height: 1.44; max-height: 76px; overflow-y: auto; }'
+      + '.cfm-roll-inline { background: rgba(28, 22, 14, 0.95); border: 1px solid rgba(196, 149, 58, 0.45); border-radius: 5px; padding: 6px 9px; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #ffd685; line-height: 1.45; }'
+      + '@media (max-width: 390px) { .cfm-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }';
 
 
 
@@ -163942,6 +164193,148 @@
 
 
 
+  function _collectExploreHudData(pObj) {
+    var sObj = (typeof window !== 'undefined' && window.S) ? window.S : {};
+    var lp = (sObj && sObj.player) || pObj || {};
+    var hp = Number(lp.hp != null ? lp.hp : (lp.mhp || 20));
+    var mhp = Math.max(1, Number(lp.mhp || lp.max_hp || 20));
+    var mp = Number(lp.mp != null ? lp.mp : (lp.mmp || 0));
+    var mmp = Math.max(0, Number(lp.mmp || lp.max_mp || 0));
+    var gold = Number(sObj.gold != null ? sObj.gold : (lp.gold || 0));
+    var inv = Array.isArray(sObj.inventory) ? sObj.inventory : (Array.isArray(lp.inventory) ? lp.inventory : []);
+    var rations = 0;
+    for (var i = 0; i < inv.length; i++) {
+      var item = inv[i];
+      if (typeof item === 'string') {
+        if (/ra[cç][aã]o|ration|provis/i.test(item)) rations += 1;
+      } else if (item && typeof item === 'object') {
+        var nm = String(item.id || item.name || '');
+        if (/ra[cç][aã]o|ration|provis/i.test(nm)) {
+          rations += Math.max(1, Number(item.qty || item.quantity || 1));
+        }
+      }
+    }
+    var hpRatio = hp / mhp;
+    var hpColor = (hpRatio <= 0.25) ? '#fca5a5' : (hpRatio <= 0.5 ? '#fde047' : '#86efac');
+    return { hp: hp, mhp: mhp, mp: mp, mmp: mmp, gold: gold, rations: rations, hpColor: hpColor };
+  }
+
+  function _renderEnvBadgeHtml(clk, wxMeta) {
+    var perUrl = _resolveSharedAssetUrl('img/ui/topbar/' + clk.periodIconSlug + '.webp');
+    var wxUrl = _resolveSharedAssetUrl('img/ui/topbar/' + wxMeta.iconSlug + '.webp');
+    return '<span class="cfm-env-pill" style="color:' + wxMeta.color + ';border:1px solid ' + wxMeta.border + ';background:' + wxMeta.bg + ';">'
+      + '<img class="cfm-env-ico" src="' + perUrl + '" alt="" onerror="this.style.display=\'none\'">'
+      + '<span>' + clk.periodLabel + '</span>'
+      + '<span style="opacity:0.55;">·</span>'
+      + '<img class="cfm-env-ico" src="' + wxUrl + '" alt="" onerror="this.style.display=\'none\'">'
+      + '<span>' + wxMeta.label + '</span>'
+      + '</span>';
+  }
+
+  function _buildMapPinCoords(outgoingRoads, discoveredNodes, provKey, known, ownedMaps) {
+    var placed = [];
+    (discoveredNodes || []).forEach(function(dn) {
+      var px = (dn.x <= 1 ? dn.x * 100 : dn.x);
+      var py = (dn.y <= 1 ? dn.y * 100 : dn.y);
+      placed.push({ x: px, y: py, hw: 10, hh: 6 });
+      // Reserva zona do badge abaixo do pino para não sobrepor trilhas
+      placed.push({ x: px, y: py + 8.5, hw: 23, hh: 6.5 });
+    });
+    var items = [];
+    for (var i = 0; i < (outgoingRoads || []).length; i++) {
+      var r = outgoingRoads[i];
+      var fx = (r.fromX || 0.5) * 100;
+      var fy = (r.fromY || 0.5) * 100;
+      var tx = (r.toX || 0.5) * 100;
+      var ty = (r.toY || 0.5) * 100;
+      var dx = tx - fx;
+      var dy = ty - fy;
+      var fullDist = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ux = dx / fullDist;
+      var uy = dy / fullDist;
+      var destKnown = !r.isFrontier && isNodeDiscovered(r.toNodeId, provKey, known, ownedMaps);
+      var totalM = Math.max(1, r.totalMarcos || 3);
+      var clrM = Math.max(0, r.marcosCleared || 0);
+      var frac = r.completed ? 1 : Math.min(1, clrM / totalM);
+
+      var tBear = (r.bearing && r.bearing.label) || 'Rumo';
+      var tLblLen = destKnown ? Math.min(15, (r.toNodeTrueName || tBear).length) : tBear.length;
+      var myHw = Math.max(13, Math.min(20, 6 + tLblLen * 1.35));
+      var myHh = 5.5;
+      var minX = Math.max(12, myHw + 2);
+      var maxX = Math.min(88, 98 - myHw);
+
+      var reachDist = Math.min(fullDist * 0.80, Math.max(23, fullDist * frac));
+      var bx = destKnown ? ((fx + tx) / 2) : Math.max(minX, Math.min(maxX, fx + ux * reachDist));
+      var by = destKnown ? ((fy + ty) / 2) : Math.max(8, Math.min(91, fy + uy * reachDist));
+
+      function _hasCollision(cx, cy) {
+        for (var pIdx = 0; pIdx < placed.length; pIdx++) {
+          var pBox = placed[pIdx];
+          if (Math.abs(cx - pBox.x) < (myHw + (pBox.hw || 15)) * 0.88 && Math.abs(cy - pBox.y) < (myHh + (pBox.hh || 5.5))) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      if (_hasCollision(bx, by)) {
+        var baseAng = Math.atan2(dy, dx);
+        var offsets = [
+          [ux * 7, uy * 7],
+          [-ux * 3, -uy * 3 + 9],
+          [-uy * 11, ux * 11],
+          [uy * 11, -ux * 11],
+          [Math.cos(baseAng + 0.35) * 28 - (bx - fx), Math.sin(baseAng + 0.35) * 24 - (by - fy)],
+          [Math.cos(baseAng - 0.35) * 28 - (bx - fx), Math.sin(baseAng - 0.35) * 24 - (by - fy)],
+          [Math.cos(baseAng + 0.55) * 32 - (bx - fx), Math.sin(baseAng + 0.55) * 27 - (by - fy)],
+          [Math.cos(baseAng - 0.55) * 32 - (bx - fx), Math.sin(baseAng - 0.55) * 27 - (by - fy)]
+        ];
+        for (var oi = 0; oi < offsets.length; oi++) {
+          var candX = Math.max(minX, Math.min(maxX, bx + offsets[oi][0]));
+          var candY = Math.max(8, Math.min(91, by + offsets[oi][1]));
+          if (!_hasCollision(candX, candY)) {
+            bx = candX;
+            by = candY;
+            break;
+          }
+        }
+      }
+      placed.push({ x: bx, y: by, hw: myHw, hh: myHh });
+
+      var lineEndX = destKnown ? tx : bx;
+      var lineEndY = destKnown ? ty : by;
+
+      items.push({
+        idx: i,
+        road: r,
+        destKnown: destKnown,
+        fx: fx,
+        fy: fy,
+        tx: tx,
+        ty: ty,
+        lineEndX: lineEndX,
+        lineEndY: lineEndY,
+        bx: bx,
+        by: by,
+        frac: frac,
+        totalM: totalM,
+        clrM: clrM
+      });
+    }
+    return items;
+  }
+
+  function _formatMarcoPipsText(cleared, total) {
+    var tot = Math.max(1, Number(total) || 3);
+    var clr = Math.max(0, Math.min(tot, Number(cleared) || 0));
+    var out = '';
+    for (var i = 0; i < tot; i++) {
+      out += (i < clr) ? '●' : '○';
+    }
+    return out;
+  }
+
   function openRegionalMapModal(provKey, initialNodeId, options) {
 
 
@@ -164158,23 +164551,15 @@
 
 
 
-    var rawSrc = reg.img || ('shared/img/map/provinces/' + (key === 'plains' ? 'plains_v2.webp?v=20261030b' : (key + '.webp?v=20261030b')));
-
-
-
+    var baseRawSrc = reg.img || ('shared/img/map/provinces/' + (key === 'plains' ? 'plains_v2.webp?v=20261030b' : (key + '.webp?v=20261030b')));
     if (typeof window !== 'undefined' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
-
-
-
-      if (rawSrc.indexOf('shared/') === 0) rawSrc = '/' + rawSrc;
-
-
-
-      else if (rawSrc.indexOf('../valdoria-webapp/') === 0) rawSrc = rawSrc.replace('../valdoria-webapp/', '/');
-
-
-
+      if (baseRawSrc.indexOf('shared/') === 0) baseRawSrc = '/' + baseRawSrc;
+      else if (baseRawSrc.indexOf('../valdoria-webapp/') === 0) baseRawSrc = baseRawSrc.replace('../valdoria-webapp/', '/');
     }
+    var worldClk = getWorldClockTime();
+    var worldWx = getGlobalWorldWeather(key);
+    var wxMeta = getWeatherUiMeta(worldWx);
+    var rawSrc = getProvinceWeatherImageUrl(key, worldWx, baseRawSrc);
 
 
 
@@ -164232,398 +164617,595 @@
 
 
 
+    if (!isInsideCity && typeof window !== 'undefined' && window.S) {
+      window.S.worldWeather = worldWx;
+      if (!window.S.weather || !window.S.__manualWeatherOverride) {
+        window.S.weather = wxMeta.shortCode;
+      }
+    }
+
+    var envBadgeHtml = _renderEnvBadgeHtml(worldClk, wxMeta);
+    var hudStripHtml = '';
+    if (!isInsideCity) {
+      var hudStats = _collectExploreHudData(pObj);
+      hudStripHtml = ''
+        + '<div class="cfm-live-hud" id="rfm-live-hud">'
+        + '  <div class="cfm-hud-stats" id="rfm-hud-stats">'
+        + '    <span class="cfm-stat-pill" style="color:' + hudStats.hpColor + ';">PV ' + hudStats.hp + '/' + hudStats.mhp + '</span>'
+        + (hudStats.mmp > 0 ? ('<span class="cfm-stat-pill" style="color:#93c5fd;">PM ' + hudStats.mp + '/' + hudStats.mmp + '</span>') : '')
+        + '    <span class="cfm-stat-pill" style="color:#e2d6c2;">Rações ' + hudStats.rations + '</span>'
+        + '    <span class="cfm-stat-pill" style="color:#ffd685;">' + hudStats.gold + ' Val.</span>'
+        + '  </div>'
+        +    envBadgeHtml
+        + '</div>';
+    } else {
+      hudStripHtml = ''
+        + '<div class="cfm-climate-bar" id="rfm-climate-bar">'
+        + '  <span class="cfm-climate-hint">' + wxMeta.hint + '</span>'
+        +    envBadgeHtml
+        + '</div>';
+    }
+
     modal.innerHTML = ''
-
-
-
       + '<div class="cfm-header">'
-
-
-
       + '  <div class="cfm-header-title" id="rfm-header-title">'
-
-
-
       + '    <span>' + reg.name + '</span>'
-
-
-
       + '  </div>'
-
-
-
       + '  <button type="button" class="cfm-close-btn" id="rfm-close-btn">' + (isInsideCity ? '✕ Fechar mapa' : '✕ Cidade') + '</button>'
-
-
-
       + '</div>'
-
-
-
+      + hudStripHtml
       + '<div class="cfm-viewport">'
-
-
-
       + '  <div class="cfm-stage">'
-
-
-
       + '    <img class="cfm-img" id="rfm-img" src="' + rawSrc + '" alt="' + reg.name + '">'
-
-
-
       + '    <canvas class="cfm-fog-canvas" id="rfm-fog-canvas"></canvas>'
-
-
-
+      + '    <svg class="cfm-trails-svg" id="rfm-trails-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'
       + '    <div class="cfm-pins-layer" id="rfm-pins-layer"></div>'
-
-
-
       + '  </div>'
-
-
-
       + '</div>'
-
-
-
-      + '<div class="cfm-drawer" id="rfm-drawer">'
-
-
-
-      + '  <div class="cfm-drawer-info">'
-
-
-
+      + '<div class="cfm-drawer' + (isInsideCity ? '' : ' cfm-drawer-col') + '" id="rfm-drawer">'
+      + '  <div class="cfm-drawer-info" id="rfm-drawer-legacy-info"' + (isInsideCity ? '' : ' style="display:none;"') + '>'
       + '    <div class="cfm-drawer-name" id="rfm-drawer-name"><span class="cfm-prompt-hint">Toque em um local no mapa</span></div>'
-
-
-
       + '  </div>'
-
-
-
       + '  <button type="button" class="cfm-drawer-action-btn" id="rfm-drawer-act-btn" style="display:none;"></button>'
-
-
-
+      + '  <div id="rfm-dock-custom" style="' + (isInsideCity ? 'display:none;' : 'display:flex;flex-direction:column;gap:7px;width:100%;') + '"></div>'
       + '</div>';
 
-
-
-
-
-
-
     var imgEl = modal.querySelector('#rfm-img');
-
-
-
+    var svgLayer = modal.querySelector('#rfm-trails-svg');
     var pinsLayer = modal.querySelector('#rfm-pins-layer');
-
-
-
+    var drawerEl = modal.querySelector('#rfm-drawer');
+    var drawerLegacyInfo = modal.querySelector('#rfm-drawer-legacy-info');
     var drawerName = modal.querySelector('#rfm-drawer-name');
-
-
-
     var drawerBtn = modal.querySelector('#rfm-drawer-act-btn');
-
-
-
-
-
-
+    var dockCustom = modal.querySelector('#rfm-dock-custom');
 
     var closeBtn = modal.querySelector('#rfm-close-btn');
-
-    closeBtn.onclick = function() {
-
-      if (isInsideCity) {
-
-        closeRegionalMapModal();
-
-        if (typeof _cartRenderCarousel === 'function') {
-
-          _cartRenderCarousel();
-
+    if (closeBtn) {
+      closeBtn.onclick = function() {
+        if (isInsideCity) {
+          closeRegionalMapModal();
+          if (typeof _cartRenderCarousel === 'function') {
+            _cartRenderCarousel();
+          }
+        } else {
+          handleReturnToCity();
         }
+      };
+    }
 
-      } else {
+    if (imgEl) {
+      imgEl.onerror = function() {
+        var pkWx = normalizeProvinceForWeather(key);
+        var varRel = 'img/map/provinces/variants/' + pkWx + '_' + worldWx + '.webp';
+        var fallbacks = [
+          (worldWx !== 'clear') ? ('shared/' + varRel) : null,
+          (worldWx !== 'clear') ? ('../shared/' + varRel) : null,
+          (worldWx !== 'clear') ? ('../valdoria-webapp/shared/' + varRel) : null,
+          baseRawSrc,
+          reg.altImg,
+          'shared/img/map/provinces/' + (key === 'plains' ? 'plains_v2.webp' : (key + '.webp')),
+          '/shared/img/map/provinces/' + (key === 'plains' ? 'plains_v2.webp' : (key + '.webp')),
+          '../shared/img/map/provinces/' + (key === 'plains' ? 'plains_v2.webp' : (key + '.webp'))
+        ].filter(Boolean);
+        for (var i = 0; i < fallbacks.length; i++) {
+          if (this.src.indexOf(fallbacks[i]) === -1) {
+            this.src = fallbacks[i];
+            break;
+          }
+        }
+      };
+    }
 
-        handleReturnToCity();
 
+
+
+
+
+
+    var outgoingRoads = [];
+    var activeExp = (options && options.activeExpedition) || null;
+    var activeDecision = (options && options.decisionData) || null;
+    var isArrivalMode = !!(activeExp && ((activeDecision && activeDecision.completed) || Number(activeExp.marcoIndex || 0) >= Number(activeExp.totalMarcos || 3)));
+    var isMidTrail = !!(activeExp && !isArrivalMode && Number(activeExp.marcoIndex || 0) > 0);
+    var selectedTrailEdgeId = null;
+
+    function _setPinAndTrailActive(pinDataId, trailEdgeId) {
+      if (pinsLayer && pinsLayer.querySelectorAll) {
+        var pins = pinsLayer.querySelectorAll('.cfm-pin');
+        pins.forEach(function(p) {
+          p.classList.toggle('active', !!pinDataId && p.getAttribute('data-id') === pinDataId);
+        });
+        var tPins = pinsLayer.querySelectorAll('.cfm-trail-pin');
+        tPins.forEach(function(tp) {
+          tp.classList.toggle('active', !!trailEdgeId && tp.getAttribute('data-edge-id') === trailEdgeId);
+        });
+      }
+      if (svgLayer && svgLayer.querySelectorAll) {
+        var lines = svgLayer.querySelectorAll('.cfm-trail-line');
+        lines.forEach(function(ln) {
+          ln.classList.toggle('active', !!trailEdgeId && ln.getAttribute('data-edge-id') === trailEdgeId);
+        });
+      }
+      selectedTrailEdgeId = trailEdgeId || null;
+    }
+
+    function _refreshLiveHudStrip() {
+      var hudEl = modal.querySelector('#rfm-live-hud');
+      if (!hudEl || isInsideCity) return;
+      var st = _collectExploreHudData(pObj);
+      var clkNow = getWorldClockTime();
+      var wxNow = getGlobalWorldWeather(key);
+      var metaNow = getWeatherUiMeta(wxNow);
+      hudEl.innerHTML = ''
+        + '<div class="cfm-hud-stats" id="rfm-hud-stats">'
+        + '  <span class="cfm-stat-pill" style="color:' + st.hpColor + ';">PV ' + st.hp + '/' + st.mhp + '</span>'
+        + (st.mmp > 0 ? ('<span class="cfm-stat-pill" style="color:#93c5fd;">PM ' + st.mp + '/' + st.mmp + '</span>') : '')
+        + '  <span class="cfm-stat-pill" style="color:#e2d6c2;">Rações ' + st.rations + '</span>'
+        + '  <span class="cfm-stat-pill" style="color:#ffd685;">' + st.gold + ' Val.</span>'
+        + '</div>'
+        + _renderEnvBadgeHtml(clkNow, metaNow);
+    }
+
+    function _renderIdleNodeDock(n) {
+      if (!dockCustom || isInsideCity) return;
+      _setPinAndTrailActive(n.id, null);
+      if (drawerEl) drawerEl.classList.add('cfm-drawer-col');
+      if (drawerLegacyInfo) drawerLegacyInfo.style.display = 'none';
+      if (drawerBtn) drawerBtn.style.display = 'none';
+      dockCustom.style.display = 'flex';
+
+      var targetBiome = resolveRegionalBiomeNode(n.id, key) || n;
+      var discDgs = (typeof window._getDungeonsForBiomeNode === 'function') ? window._getDungeonsForBiomeNode(targetBiome) : [];
+      var potDgs = (typeof window._getAllPotentialDungeonsForBiomeNode === 'function') ? window._getAllPotentialDungeonsForBiomeNode(targetBiome) : [];
+      var hasHiddenIncursion = potDgs.some(function(dg) {
+        return typeof window._isDungeonDiscovered === 'function' ? !window._isDungeonDiscovered(dg.id) : false;
+      });
+      var sObj = (typeof window !== 'undefined' && window.S) ? window.S : {};
+      var liveP = (sObj && sObj.player) || pObj || {};
+      var wisMod = (typeof window._getAbilityMod === 'function') ? window._getAbilityMod(liveP, 'wis') : 0;
+      var intMod = (typeof window._getAbilityMod === 'function') ? window._getAbilityMod(liveP, 'int') : 0;
+      var sweepAttr = (intMod >= wisMod) ? 'INT' : 'SAB';
+      var sweepLabel = hasHiddenIncursion ? ('[' + sweepAttr + ' 12] Vasculhar') : 'Vasculhar';
+
+      var dgBarHtml = '';
+      if (discDgs.length > 0) {
+        dgBarHtml = discDgs.map(function(dg) {
+          return '<button type="button" class="cfm-dock-btn danger" data-map-dg="' + dg.id + '">◆ Incursão: ' + dg.name + ' ▸</button>';
+        }).join('');
+      }
+      var hasOut = outgoingRoads.length > 0;
+      var hintText = hasOut ? 'Toque em uma trilha no mapa para marchar ou aja aqui:' : 'Arredores seguros para preparar a comitiva:';
+
+      dockCustom.innerHTML = ''
+        + '<div class="cfm-dock-head">'
+        + '  <div class="cfm-dock-title">' + n.name + '</div>'
+        + '  <div class="cfm-dock-badges">'
+        + '    <span class="cfm-tier-pill" style="color:#ffd685;border:1px solid rgba(255,214,133,0.45);background:rgba(50,34,14,0.75);">Posição Atual</span>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="cfm-dock-sub">' + hintText + '</div>'
+        + dgBarHtml
+        + '<div class="cfm-action-grid">'
+        + '  <button type="button" class="cfm-dock-btn primary" data-map-act="sweep">' + sweepLabel + '</button>'
+        + '  <button type="button" class="cfm-dock-btn" data-map-act="forage">Forragear</button>'
+        + '  <button type="button" class="cfm-dock-btn" data-map-act="camp">Acampar</button>'
+        + '  <button type="button" class="cfm-dock-btn" data-map-act="party">Comitiva</button>'
+        + '</div>';
+
+      dockCustom.querySelectorAll('[data-map-dg]').forEach(function(btn) {
+        btn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          var dgId = btn.getAttribute('data-map-dg');
+          closeRegionalMapModal();
+          if (typeof window._openPointcrawlDungeonDelver === 'function') {
+            window._openPointcrawlDungeonDelver(dgId);
+          }
+        };
+      });
+
+      var sweepBtn = dockCustom.querySelector('[data-map-act="sweep"]');
+      if (sweepBtn) {
+        sweepBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          closeRegionalMapModal();
+          if (typeof window._pointcrawlRunSweepFromMap === 'function') {
+            window._pointcrawlRunSweepFromMap(n.id, targetBiome);
+          } else if (typeof window._triggerPointcrawlRegionalEvent === 'function') {
+            window._triggerPointcrawlRegionalEvent(targetBiome);
+          }
+        };
+      }
+      var forageBtn = dockCustom.querySelector('[data-map-act="forage"]');
+      if (forageBtn) {
+        forageBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          if (typeof window._doPointcrawlForageFromMap === 'function') {
+            window._doPointcrawlForageFromMap(_refreshLiveHudStrip);
+          } else if (typeof window._doPointcrawlForage === 'function') {
+            closeRegionalMapModal();
+            window._doPointcrawlForage();
+          }
+        };
+      }
+      var campBtn = dockCustom.querySelector('[data-map-act="camp"]');
+      if (campBtn) {
+        campBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('light');
+          closeRegionalMapModal();
+          if (typeof window._pointcrawlOpenCamp === 'function') {
+            window._pointcrawlOpenCamp();
+          }
+        };
+      }
+      var partyBtn = dockCustom.querySelector('[data-map-act="party"]');
+      if (partyBtn) {
+        partyBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('light');
+          closeRegionalMapModal();
+          if (typeof window._pointcrawlOpenParty === 'function') {
+            window._pointcrawlOpenParty();
+          }
+        };
+      }
+    }
+
+    function _selectRegionalTrail(r, originNodeRef) {
+      if (!r || !dockCustom || isInsideCity) return;
+      _setPinAndTrailActive(null, r.edgeId);
+      if (drawerEl) drawerEl.classList.add('cfm-drawer-col');
+      if (drawerLegacyInfo) drawerLegacyInfo.style.display = 'none';
+      if (drawerBtn) drawerBtn.style.display = 'none';
+      dockCustom.style.display = 'flex';
+
+      var curPace = (typeof window.S !== 'undefined' && window.S && window.S.travelPace) || window._roadSelectedPace || 'normal';
+      if (['cautious', 'normal', 'fast'].indexOf(curPace) < 0) curPace = 'normal';
+      window._roadSelectedPace = curPace;
+
+      var nextMarco = (r.completed || r.marcosCleared >= r.totalMarcos) ? 1 : (r.marcosCleared + 1);
+      var arrowG = (r.bearing && (r.bearing.arrow || r.bearing.glyph)) || '→';
+      var bearLbl = (r.bearing && r.bearing.label) || 'Adiante';
+      var marchLabel = '◆ Seguir Rumo ' + arrowG + ' (Marco ' + nextMarco + '/' + r.totalMarcos + ') ▸';
+      if (!r.completed && r.marcosCleared > 0 && r.marcosCleared < r.totalMarcos) {
+        marchLabel = '◆ Retomar ' + arrowG + ' (Marco ' + nextMarco + '/' + r.totalMarcos + ') ▸';
+      } else if (r.completed) {
+        marchLabel = '→ Percorrer Rota (' + bearLbl + ') ▸';
       }
 
-    };
+      var clueText = (Array.isArray(r.clues) && r.clues.length)
+        ? r.clues[r.clues.length - 1]
+        : (r.entryOmen || 'Trilha antiga marcada por pedras gastas pelo tempo.');
+      var destTxt = r.displayDestName || ('Rumo ' + bearLbl);
+      var marcosBadge = '<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + r.totalMarcos + ' marcos</span>';
 
+      dockCustom.innerHTML = ''
+        + '<div class="cfm-dock-head">'
+        + '  <div class="cfm-dock-title">' + arrowG + ' ' + r.roadName + '</div>'
+        + '  <div class="cfm-dock-badges">'
+        + '    <span class="cfm-tier-pill" style="color:' + r.dangerBadgeColor + ';border:1px solid ' + r.dangerBorderColor + ';background:' + r.dangerBgColor + ';">' + r.recommendedLevelLabel + ' · ' + r.dangerTierLabel + '</span>'
+        + '    <span class="cfm-tier-pill" style="color:#ffd685;border:1px solid rgba(196,149,58,0.4);background:rgba(24,18,12,0.85);">' + _formatMarcoPipsText(r.marcosCleared, r.totalMarcos) + ' ' + marcosBadge + '</span>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="cfm-dock-sub"><b>Destino:</b> ' + destTxt + ' · ' + clueText + '</div>'
+        + '<div class="cfm-pace-bar">'
+        + '  <button type="button" class="cfm-pace-btn' + (curPace === 'cautious' ? ' active' : '') + '" data-rfm-pace="cautious">Cauteloso (+2 Per.)</button>'
+        + '  <button type="button" class="cfm-pace-btn' + (curPace === 'normal' ? ' active' : '') + '" data-rfm-pace="normal">Normal</button>'
+        + '  <button type="button" class="cfm-pace-btn' + (curPace === 'fast' ? ' active' : '') + '" data-rfm-pace="fast">Audaz</button>'
+        + '</div>'
+        + '<div class="cfm-dock-row-2">'
+        + '  <button type="button" class="cfm-dock-btn subtle is-back" id="rfm-trail-back-btn">← Voltar</button>'
+        + '  <button type="button" class="cfm-dock-btn primary" id="rfm-trail-march-btn">' + marchLabel + '</button>'
+        + '</div>';
 
+      dockCustom.querySelectorAll('[data-rfm-pace]').forEach(function(pBtn) {
+        pBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('light');
+          var np = pBtn.getAttribute('data-rfm-pace') || 'normal';
+          window._roadSelectedPace = np;
+          if (typeof window.S !== 'undefined' && window.S) {
+            window.S.travelPace = np;
+            window.S.pace = np;
+          }
+          dockCustom.querySelectorAll('[data-rfm-pace]').forEach(function(b) {
+            b.classList.toggle('active', b.getAttribute('data-rfm-pace') === np);
+          });
+        };
+      });
 
-
-
-
-
-        imgEl.onerror = function() {
-
-
-
-      var fallbacks = [
-
-
-
-        reg.altImg,
-
-
-
-        'shared/img/map/provinces/' + (key === 'plains' ? 'plains_v2.webp' : (key + '.webp')),
-
-
-
-        '/shared/img/map/provinces/' + (key === 'plains' ? 'plains_v2.webp' : (key + '.webp')),
-
-
-
-        '../shared/img/map/provinces/' + (key === 'plains' ? 'plains_v2.webp' : (key + '.webp'))
-
-
-
-      ].filter(Boolean);
-
-
-
-      for (var i = 0; i < fallbacks.length; i++) {
-
-
-
-        if (this.src.indexOf(fallbacks[i]) === -1) {
-
-
-
-          this.src = fallbacks[i];
-
-
-
-          break;
-
-
-
-        }
-
-
-
+      var backBtn = dockCustom.querySelector('#rfm-trail-back-btn');
+      if (backBtn) {
+        backBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('light');
+          var fallbackOrig = originNodeRef || nodes.find(function(nd) {
+            return pLoc && normalizeRegionalNodeId(nd.id) === normalizeRegionalNodeId(pLoc);
+          }) || nodes[0];
+          if (fallbackOrig) _renderIdleNodeDock(fallbackOrig);
+        };
       }
 
+      var marchBtn = dockCustom.querySelector('#rfm-trail-march-btn');
+      if (marchBtn) {
+        marchBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          closeRegionalMapModal();
+          var originInfo = (typeof window._resolveCurrentRegionalOrigin === 'function')
+            ? window._resolveCurrentRegionalOrigin(r.fromNodeId)
+            : { nodeId: r.fromNodeId, provKey: key, provName: reg.name, nodeName: (originNodeRef && originNodeRef.name) || 'Origem' };
+          if (typeof window._startOrAdvanceRoadStep === 'function') {
+            window._startOrAdvanceRoadStep(r, originInfo, nextMarco);
+          } else if (typeof window._openDirectionalRoadCrossroads === 'function') {
+            window._openDirectionalRoadCrossroads(r.fromNodeId, r.edgeId);
+          }
+        };
+      }
+    }
 
+    function _renderMilestoneDock(exp, decisionData) {
+      if (!dockCustom || !exp || isInsideCity) return;
+      _setPinAndTrailActive(isArrivalMode ? (exp.toNodeId || null) : null, isArrivalMode ? null : exp.edgeId);
+      if (drawerEl) drawerEl.classList.add('cfm-drawer-col');
+      if (drawerLegacyInfo) drawerLegacyInfo.style.display = 'none';
+      if (drawerBtn) drawerBtn.style.display = 'none';
+      dockCustom.style.display = 'flex';
 
-    };
+      var sObj = (typeof window !== 'undefined' && window.S) ? window.S : {};
+      var liveP = (sObj && sObj.player) || pObj || {};
+      var curGold = Number(sObj.gold != null ? sObj.gold : (liveP.gold || 0));
+      var curXp = Number(liveP.xp || 0);
+      var summary = (decisionData && decisionData.expedition_summary) || {
+        xp_gained: Math.max(0, curXp - Number(exp.startXp || 0)),
+        gold_gained: Math.max(0, curGold - Number(exp.startGold || 0))
+      };
 
+      if (isArrivalMode) {
+        var destTrueName = (decisionData && decisionData.destination_name) || exp.toNodeTrueName || exp.toNodeId;
+        var discBonus = (decisionData && decisionData.discovery_bonus) || { xp: 0, gold: 0 };
+        var totGold = Math.max(Number(summary.gold_gained || 0), Number(discBonus.gold || 0));
+        var totXp = Math.max(Number(summary.xp_gained || 0), Number(discBonus.xp || 0));
+        var rewardStrip = (typeof window._buildCanonicalRoadRewardHtml === 'function')
+          ? window._buildCanonicalRoadRewardHtml({
+              gold: totGold,
+              xp: totXp,
+              cartography: 'Rota Completa: ' + destTrueName + ' (' + exp.totalMarcos + '/' + exp.totalMarcos + ' Marcos)'
+            })
+          : '<div class="cfm-roll-inline"><b>◆ TRAVESSIA CONCLUÍDA:</b> +' + totXp + ' XP · +' + totGold + ' Valdoritas</div>';
 
+        dockCustom.innerHTML = ''
+          + '<div class="cfm-dock-head">'
+          + '  <div class="cfm-dock-title" style="color:#86efac;">◆ CHEGADA: ' + destTrueName + '</div>'
+          + '  <div class="cfm-dock-badges"><span class="cfm-tier-pill" style="color:#86efac;border:1px solid rgba(134,239,172,0.45);background:rgba(20,45,30,0.75);">' + _formatMarcoPipsText(exp.totalMarcos, exp.totalMarcos) + ' Desbravado</span></div>'
+          + '</div>'
+          + rewardStrip
+          + '<button type="button" class="cfm-dock-btn primary" id="rfm-ms-explore-dest">◆ Explorar ' + destTrueName + ' ▸</button>';
 
+        var expDestBtn = dockCustom.querySelector('#rfm-ms-explore-dest');
+        if (expDestBtn) {
+          expDestBtn.onclick = function() {
+            if (typeof haptic === 'function') haptic('medium');
+            if (typeof window._saveRoadExpeditionSession === 'function') window._saveRoadExpeditionSession(null);
+            var destProvKey = exp.toProvinceKey || key;
+            openRegionalMapModal(destProvKey, exp.toNodeId, { playerLocKey: exp.toNodeId });
+          };
+        }
+        return;
+      }
 
+      var omenObj = (decisionData && decisionData.omen_ahead) || exp.lastOmen || {
+        passive_score: 12,
+        dc: 12,
+        text: (exp.road && exp.road.entryOmen) || 'Os marcos antigos seguem rumo ao horizonte encoberto.'
+      };
+      var bivAvail = (decisionData && typeof decisionData.bivouac_available === 'boolean') ? decisionData.bivouac_available : !exp.bivouacUsed;
+      var vestAvail = (decisionData && typeof decisionData.vestige_available === 'boolean')
+        ? decisionData.vestige_available
+        : (!Array.isArray(exp.vestigesChecked) || exp.vestigesChecked.indexOf(exp.marcoIndex) < 0);
+      var wisMod = (typeof window._getAbilityMod === 'function') ? window._getAbilityMod(liveP, 'wis') : 0;
+      var intMod = (typeof window._getAbilityMod === 'function') ? window._getAbilityMod(liveP, 'int') : 0;
+      var bestAttr = (intMod >= wisMod) ? 'INT' : 'SAB';
+      var vestDc = (omenObj && omenObj.dc) ? omenObj.dc : 12;
+      var originName = (exp.originInfo && exp.originInfo.nodeName) || 'Origem';
 
+      var optBtns = [];
+      if (vestAvail) optBtns.push('<button type="button" class="cfm-dock-btn" id="rfm-ms-vestige">[' + bestAttr + ' ' + vestDc + '] Vestígio</button>');
+      if (bivAvail) optBtns.push('<button type="button" class="cfm-dock-btn" id="rfm-ms-bivouac">◆ Bivaque (1×)</button>');
+      var optRowHtml = optBtns.length ? ('<div class="cfm-dock-row-2">' + optBtns.join('') + '</div>') : '';
 
+      dockCustom.innerHTML = ''
+        + '<div class="cfm-dock-head">'
+        + '  <div class="cfm-dock-title">Marco ' + exp.marcoIndex + '/' + exp.totalMarcos + ' · ' + exp.roadName + '</div>'
+        + '  <div class="cfm-dock-badges"><span class="cfm-tier-pill" style="color:#ffd685;border:1px solid rgba(196,149,58,0.45);background:rgba(36,24,12,0.85);">+' + Number(summary.xp_gained || 0) + ' XP · +' + Number(summary.gold_gained || 0) + ' Val.</span></div>'
+        + '</div>'
+        + '<div class="cfm-omen-box"><b>Sinais (Per. Passiva ' + (omenObj.passive_score || 12) + '):</b> ' + (omenObj.text || '') + '</div>'
+        + '<div id="rfm-ms-feedback" style="display:none;"></div>'
+        + '<button type="button" class="cfm-dock-btn primary" id="rfm-ms-continue">◆ Continuar Rumo ' + (exp.bearingArrow || '→') + ' (Marco ' + (exp.marcoIndex + 1) + '/' + exp.totalMarcos + ') ▸</button>'
+        + optRowHtml
+        + '<button type="button" class="cfm-dock-btn subtle" id="rfm-ms-return">← Retornar em Segurança para ' + originName + '</button>';
+
+      var contBtn = dockCustom.querySelector('#rfm-ms-continue');
+      if (contBtn) {
+        contBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          closeRegionalMapModal();
+          if (typeof window._startOrAdvanceRoadStep === 'function') {
+            window._startOrAdvanceRoadStep(exp.road, exp.originInfo, exp.marcoIndex + 1);
+          }
+        };
+      }
+      var vestBtn = dockCustom.querySelector('#rfm-ms-vestige');
+      if (vestBtn) {
+        vestBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          vestBtn.disabled = true;
+          var fbEl = dockCustom.querySelector('#rfm-ms-feedback');
+          if (typeof window._executeRoadVestigeFromMap === 'function') {
+            window._executeRoadVestigeFromMap(exp, vestDc, bestAttr, fbEl, function() {
+              _refreshLiveHudStrip();
+              if (vestBtn.parentNode) vestBtn.parentNode.removeChild(vestBtn);
+            });
+          }
+        };
+      }
+      var bivBtn = dockCustom.querySelector('#rfm-ms-bivouac');
+      if (bivBtn) {
+        bivBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          bivBtn.disabled = true;
+          var fbEl = dockCustom.querySelector('#rfm-ms-feedback');
+          if (typeof window._executeRoadBivouacFromMap === 'function') {
+            window._executeRoadBivouacFromMap(exp, fbEl, function() {
+              _refreshLiveHudStrip();
+              if (bivBtn.parentNode) bivBtn.parentNode.removeChild(bivBtn);
+            });
+          }
+        };
+      }
+      var retBtn = dockCustom.querySelector('#rfm-ms-return');
+      if (retBtn) {
+        retBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          if (typeof window._executeRoadReturnFromMap === 'function') {
+            window._executeRoadReturnFromMap(exp, summary, function(provOrigin, fromNode) {
+              openRegionalMapModal(provOrigin || key, fromNode || exp.fromNodeId, { playerLocKey: fromNode || exp.fromNodeId });
+            });
+          }
+        };
+      }
+    }
 
     function _selectRegionalNode(n) {
-
-
-
-      drawerName.textContent = n.name;
-
-
+      if (drawerName) drawerName.textContent = n.name;
 
       var isHere = !isInsideCity && !!(pLoc && normalizeRegionalNodeId(pLoc) === normalizeRegionalNodeId(n.id));
 
-
-
-      if (isHere) {
-
-
-
-        drawerBtn.textContent = 'Explorar';
-
-
-
-        drawerBtn.className = 'cfm-drawer-action-btn cfm-btn-action-here';
-
-
-
-        drawerBtn.style.display = 'inline-flex';
-
-
-
-        drawerBtn.onclick = function() {
-
-
-
-          if (typeof haptic === 'function') haptic('medium');
-
-
-
-          closeRegionalMapModal();
-
-          var targetBiome = resolveRegionalBiomeNode(n.id, key) || n;
-
-
-
-          if (typeof _openCurrentNodePointcrawlHub === 'function') {
-
-
-
-            _openCurrentNodePointcrawlHub(targetBiome);
-
-
-
-          } else if (typeof _openCartLocationPopup === 'function') {
-
-
-
-            _openCartLocationPopup(targetBiome);
-
-
-
-          } else if (typeof _triggerPointcrawlRegionalEvent === 'function') {
-
-
-
-            _triggerPointcrawlRegionalEvent(targetBiome);
-
-
-
-          } else {
-
-
-
-            if (typeof window.vToast === 'function') {
-
-
-
-              window.vToast('Explorando ' + n.name + '...');
-
-
-
-            } else if (typeof window.showToast === 'function') {
-
-
-
-              window.showToast('Explorando ' + n.name + '...');
-
-
-
-            }
-
-
-
-          }
-
-
-
-        };
-
-
-
-      } else {
-
-
-
-        drawerBtn.textContent = _getGrammarMoveButtonLabel(n.name);
-
-
-
-        drawerBtn.className = 'cfm-drawer-action-btn';
-
-
-
-        drawerBtn.style.display = 'inline-flex';
-
-
-
-        drawerBtn.onclick = function() {
-
-
-
-          if (typeof haptic === 'function') haptic('medium');
-
-
-
-          confirmTravel(n, function() {
-
-            closeRegionalMapModal();
-
-
-
-            if (isInsideCity && typeof _travelToBiome === 'function') {
-
-              _travelToBiome(n.id, n.name);
-
-            } else if (typeof _cartTravelTo === 'function') {
-
-              _cartTravelTo(n.id);
-
-            } else if (typeof _travelToBiome === 'function') {
-
-              _travelToBiome(n.id, n.name);
-
-            } else if (typeof startCityJourney === 'function') {
-
-              var destUrl = (typeof _buildExploracaoUrl === 'function') ? _buildExploracaoUrl(n.id) : null;
-
-              startCityJourney(n.id, n.name, destUrl, { confirm: false });
-
-            } else if (typeof doAction === 'function') {
-
-              doAction('cart_' + n.id);
-
-            } else {
-
-              if (typeof window.vToast === 'function') {
-
-                window.vToast('Partindo para explorar ' + n.name + '...');
-
-              } else if (typeof window.showToast === 'function') {
-
-                window.showToast('Partindo para explorar ' + n.name + '...');
-
-              }
-
-            }
-
-          }, function() {
-
-            // Cancelado / Voltar ao Mapa: permanece no mapa regional
-
-          }, { isInsideCity: isInsideCity, region: reg, provKey: key });
-
-
-
-        };
-
-
-
+      if (!isInsideCity && dockCustom) {
+        if (isHere) {
+          _renderIdleNodeDock(n);
+          return;
+        }
+        var normTarget = normalizeRegionalNodeId(n.id);
+        var connectingRoad = outgoingRoads.find(function(rd) {
+          return rd.toNodeId === n.id || normalizeRegionalNodeId(rd.toNodeId) === normTarget;
+        });
+        if (connectingRoad) {
+          _selectRegionalTrail(connectingRoad);
+          return;
+        }
+        _setPinAndTrailActive(n.id, null);
+        if (drawerEl) drawerEl.classList.add('cfm-drawer-col');
+        if (drawerLegacyInfo) drawerLegacyInfo.style.display = 'none';
+        if (drawerBtn) drawerBtn.style.display = 'none';
+        dockCustom.style.display = 'flex';
+        var distLabel = _getGrammarMoveButtonLabel(n.name);
+        dockCustom.innerHTML = ''
+          + '<div class="cfm-dock-head">'
+          + '  <div class="cfm-dock-title">' + n.name + '</div>'
+          + (n.tier ? ('<span class="cfm-tier-pill" style="color:#ffd685;border:1px solid rgba(196,149,58,0.45);background:rgba(36,24,12,0.85);">ND ' + n.tier + '</span>') : '')
+          + '</div>'
+          + (n.desc ? ('<div class="cfm-dock-sub">' + n.desc + '</div>') : '')
+          + '<div class="cfm-dock-row-2">'
+          + '  <button type="button" class="cfm-dock-btn subtle is-back" id="rfm-node-back-btn">← Voltar</button>'
+          + '  <button type="button" class="cfm-dock-btn primary" id="rfm-node-go-btn">' + distLabel + '</button>'
+          + '</div>';
+        var nBackBtn = dockCustom.querySelector('#rfm-node-back-btn');
+        if (nBackBtn) {
+          nBackBtn.onclick = function() {
+            var curHereNode = nodes.find(function(nd) {
+              return pLoc && normalizeRegionalNodeId(nd.id) === normalizeRegionalNodeId(pLoc);
+            }) || nodes[0];
+            if (curHereNode) _renderIdleNodeDock(curHereNode);
+          };
+        }
+        var nGoBtn = dockCustom.querySelector('#rfm-node-go-btn');
+        if (nGoBtn) {
+          nGoBtn.onclick = function() {
+            if (typeof haptic === 'function') haptic('medium');
+            confirmTravel(n, function() {
+              closeRegionalMapModal();
+              if (typeof _cartTravelTo === 'function') _cartTravelTo(n.id);
+              else if (typeof _travelToBiome === 'function') _travelToBiome(n.id, n.name);
+            }, function() {}, { isInsideCity: isInsideCity, region: reg, provKey: key });
+          };
+        }
+        return;
       }
 
-
-
-
-
-
+      if (isHere) {
+        drawerBtn.textContent = 'Explorar';
+        drawerBtn.className = 'cfm-drawer-action-btn cfm-btn-action-here';
+        drawerBtn.style.display = 'inline-flex';
+        drawerBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          closeRegionalMapModal();
+          var targetBiome = resolveRegionalBiomeNode(n.id, key) || n;
+          if (typeof _openCurrentNodePointcrawlHub === 'function') {
+            _openCurrentNodePointcrawlHub(targetBiome);
+          } else if (typeof _openCartLocationPopup === 'function') {
+            _openCartLocationPopup(targetBiome);
+          } else if (typeof _triggerPointcrawlRegionalEvent === 'function') {
+            _triggerPointcrawlRegionalEvent(targetBiome);
+          } else {
+            if (typeof window.vToast === 'function') {
+              window.vToast('Explorando ' + n.name + '...');
+            } else if (typeof window.showToast === 'function') {
+              window.showToast('Explorando ' + n.name + '...');
+            }
+          }
+        };
+      } else {
+        drawerBtn.textContent = _getGrammarMoveButtonLabel(n.name);
+        drawerBtn.className = 'cfm-drawer-action-btn';
+        drawerBtn.style.display = 'inline-flex';
+        drawerBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          confirmTravel(n, function() {
+            closeRegionalMapModal();
+            if (isInsideCity && typeof _travelToBiome === 'function') {
+              _travelToBiome(n.id, n.name);
+            } else if (typeof _cartTravelTo === 'function') {
+              _cartTravelTo(n.id);
+            } else if (typeof _travelToBiome === 'function') {
+              _travelToBiome(n.id, n.name);
+            } else if (typeof startCityJourney === 'function') {
+              var destUrl = (typeof _buildExploracaoUrl === 'function') ? _buildExploracaoUrl(n.id) : null;
+              startCityJourney(n.id, n.name, destUrl, { confirm: false });
+            } else if (typeof doAction === 'function') {
+              doAction('cart_' + n.id);
+            } else {
+              if (typeof window.vToast === 'function') {
+                window.vToast('Partindo para explorar ' + n.name + '...');
+              } else if (typeof window.showToast === 'function') {
+                window.showToast('Partindo para explorar ' + n.name + '...');
+              }
+            }
+          }, function() {
+            // Cancelado / Voltar ao Mapa: permanece no mapa regional
+          }, { isInsideCity: isInsideCity, region: reg, provKey: key });
+        };
+      }
 
       var pins = pinsLayer.querySelectorAll('.cfm-pin');
-
-
-
       pins.forEach(function(p) {
-
-
-
         p.classList.toggle('active', p.getAttribute('data-id') === n.id);
-
-
-
       });
-
-
-
     }
 
 
@@ -164728,7 +165310,7 @@
 
 
 
-      if (isHere) {
+      if (isHere && !isMidTrail) {
 
 
 
@@ -164836,13 +165418,140 @@
 
 
 
-    // Pinos de Ponta de Nevoa para estradas parcialmente desbravadas (0 < marcos < total)
+    // Trilhas interativas a partir do nó atual (Opção 1: Mapa Vivo & Trilhas)
+    var normPLocInit = pLoc ? normalizeRegionalNodeId(pLoc) : null;
+    var hereNode = (!isInsideCity && normPLocInit)
+      ? nodes.find(function(nd) { return nd.id === pLoc || normalizeRegionalNodeId(nd.id) === normPLocInit; })
+      : null;
+    if (!isInsideCity && hereNode && typeof getOutgoingRoadsForNode === 'function') {
+      outgoingRoads = getOutgoingRoadsForNode(hereNode.id, key, pObj);
+    }
 
+    var trailCoords = (!isInsideCity && outgoingRoads.length > 0 && !isMidTrail)
+      ? _buildMapPinCoords(outgoingRoads, nodes, key, known, ownedMaps)
+      : [];
+
+    var activeOutgoingEdgeIds = {};
+    if (svgLayer) {
+      var svgParts = [];
+      if (isMidTrail && activeExp && activeExp.road && !isInsideCity) {
+        var mr = activeExp.road;
+        var mfx = (mr.fromX != null ? mr.fromX : 0.3) * 100;
+        var mfy = (mr.fromY != null ? mr.fromY : 0.3) * 100;
+        var mtx = (mr.toX != null ? mr.toX : 0.7) * 100;
+        var mty = (mr.toY != null ? mr.toY : 0.7) * 100;
+        var mFrac = Math.max(0.15, Math.min(0.95, Number(activeExp.marcoIndex || 1) / Math.max(1, Number(activeExp.totalMarcos || 3))));
+        var mex = mfx + (mtx - mfx) * mFrac;
+        var mey = mfy + (mty - mfy) * mFrac;
+        svgParts.push('<line class="cfm-trail-casing" x1="' + mfx.toFixed(2) + '" y1="' + mfy.toFixed(2) + '" x2="' + mex.toFixed(2) + '" y2="' + mey.toFixed(2) + '"></line>');
+        svgParts.push('<line class="cfm-trail-line active" data-edge-id="' + activeExp.edgeId + '" x1="' + mfx.toFixed(2) + '" y1="' + mfy.toFixed(2) + '" x2="' + mex.toFixed(2) + '" y2="' + mey.toFixed(2) + '"></line>');
+      }
+      for (var tIdx = 0; tIdx < trailCoords.length; tIdx++) {
+        var tc = trailCoords[tIdx];
+        var tr = tc.road;
+        activeOutgoingEdgeIds[tr.edgeId] = true;
+        var clsLine = 'cfm-trail-line' + (tr.completed ? ' is-completed' : '');
+        svgParts.push(
+          '<g>'
+          + '<line class="cfm-trail-casing" x1="' + tc.fx.toFixed(2) + '" y1="' + tc.fy.toFixed(2) + '" x2="' + tc.lineEndX.toFixed(2) + '" y2="' + tc.lineEndY.toFixed(2) + '"></line>'
+          + '<line class="' + clsLine + '" data-edge-id="' + tr.edgeId + '" x1="' + tc.fx.toFixed(2) + '" y1="' + tc.fy.toFixed(2) + '" x2="' + tc.lineEndX.toFixed(2) + '" y2="' + tc.lineEndY.toFixed(2) + '"></line>'
+          + '<line class="cfm-trail-hit" data-trail-idx="' + tc.idx + '" x1="' + tc.fx.toFixed(2) + '" y1="' + tc.fy.toFixed(2) + '" x2="' + tc.lineEndX.toFixed(2) + '" y2="' + tc.lineEndY.toFixed(2) + '"></line>'
+          + '</g>'
+        );
+      }
+      svgLayer.innerHTML = svgParts.join('');
+      if (svgLayer.querySelectorAll) {
+        svgLayer.querySelectorAll('.cfm-trail-hit').forEach(function(hitEl) {
+          hitEl.addEventListener('click', function(ev) {
+            ev.stopPropagation();
+            if (typeof haptic === 'function') haptic('light');
+            var rIdx = parseInt(hitEl.getAttribute('data-trail-idx'), 10);
+            if (outgoingRoads[rIdx]) _selectRegionalTrail(outgoingRoads[rIdx], hereNode);
+          });
+        });
+      }
+    }
+
+    for (var tpIdx = 0; tpIdx < trailCoords.length; tpIdx++) {
+      (function(tcItem) {
+        var r = tcItem.road;
+        var tPin = document.createElement('button');
+        tPin.type = 'button';
+        tPin.className = 'cfm-trail-pin' + (!tcItem.destKnown ? ' is-frontier' : '');
+        tPin.setAttribute('data-edge-id', r.edgeId);
+        tPin.style.left = tcItem.bx.toFixed(1) + '%';
+        tPin.style.top = tcItem.by.toFixed(1) + '%';
+        var tArrow = (r.bearing && (r.bearing.arrow || r.bearing.glyph)) || '→';
+        var tBear = (r.bearing && r.bearing.label) || 'Rumo';
+        var tShortLabel = tcItem.destKnown
+          ? (r.toNodeTrueName && r.toNodeTrueName.length > 14 ? (r.toNodeTrueName.slice(0, 13) + '…') : r.toNodeTrueName)
+          : tBear;
+        tPin.innerHTML = ''
+          + '<span class="cfm-trail-pin-arrow">' + tArrow + '</span>'
+          + '<span>' + tShortLabel + '</span>'
+          + '<span class="cfm-trail-pin-meta">' + tcItem.clrM + '/' + tcItem.totalM + '</span>';
+        tPin.addEventListener('click', function(ev) {
+          ev.stopPropagation();
+          if (typeof haptic === 'function') haptic('light');
+          _selectRegionalTrail(r, hereNode);
+        });
+        pinsLayer.appendChild(tPin);
+      })(trailCoords[tpIdx]);
+    }
+
+    if (isMidTrail && activeExp && activeExp.road && !isInsideCity) {
+      var mRd = activeExp.road;
+      var mpFx = (mRd.fromX != null ? mRd.fromX : 0.3) * 100;
+      var mpFy = (mRd.fromY != null ? mRd.fromY : 0.3) * 100;
+      var mpTx = (mRd.toX != null ? mRd.toX : 0.7) * 100;
+      var mpTy = (mRd.toY != null ? mRd.toY : 0.7) * 100;
+      var mpFrac = Math.max(0.15, Math.min(0.95, Number(activeExp.marcoIndex || 1) / Math.max(1, Number(activeExp.totalMarcos || 3))));
+      var mpX = mpFx + (mpTx - mpFx) * mpFrac;
+      var mpY = mpFy + (mpTy - mpFy) * mpFrac;
+      var marchPin = document.createElement('div');
+      marchPin.className = 'cfm-party-march-pin';
+      marchPin.style.left = mpX.toFixed(1) + '%';
+      marchPin.style.top = mpY.toFixed(1) + '%';
+      var mFlagSrc = _resolveSharedAssetUrl('img/map/player-pin.webp');
+      marchPin.innerHTML = '<img src="' + mFlagSrc + '" alt="Comitiva em Marcha" onerror="if(this.src.indexOf(\'../shared/\')===-1)this.src=\'../shared/img/map/player-pin.webp\';">';
+      pinsLayer.appendChild(marchPin);
+    }
+
+    // Pinos de Ponta de Nevoa para estradas parcialmente desbravadas (0 < marcos < total)
     var roadSegments = getRegionRoadsForFog(key, pObj);
+    if (isMidTrail && activeExp && activeExp.edgeId && activeExp.road) {
+      var hasSeg = roadSegments.some(function(s) { return s.edgeId === activeExp.edgeId; });
+      var expFrac = Math.max(0.15, Math.min(1, Number(activeExp.marcoIndex || 1) / Math.max(1, Number(activeExp.totalMarcos || 3))));
+      if (!hasSeg && activeExp.road.fromX != null) {
+        roadSegments.push({
+          edgeId: activeExp.edgeId,
+          roadName: activeExp.roadName || 'Estrada',
+          fromNodeId: activeExp.fromNodeId,
+          toNodeId: activeExp.toNodeId,
+          isFrontier: true,
+          x0: activeExp.road.fromX,
+          y0: activeExp.road.fromY,
+          x1: activeExp.road.toX,
+          y1: activeExp.road.toY,
+          frac: expFrac,
+          marcosCleared: Number(activeExp.marcoIndex || 1),
+          totalMarcos: Number(activeExp.totalMarcos || 3),
+          isFull: false,
+          bearing: { glyph: activeExp.bearingArrow || '→' }
+        });
+      } else {
+        roadSegments.forEach(function(s) {
+          if (s.edgeId === activeExp.edgeId && s.frac < expFrac) {
+            s.frac = expFrac;
+            s.marcosCleared = Math.max(s.marcosCleared || 0, Number(activeExp.marcoIndex || 1));
+          }
+        });
+      }
+    }
 
     roadSegments.forEach(function(seg) {
 
-      if (seg.isFull || seg.marcosCleared <= 0) return;
+      if (seg.isFull || seg.marcosCleared <= 0 || activeOutgoingEdgeIds[seg.edgeId]) return;
 
       var tipX = (seg.x0 + (seg.x1 - seg.x0) * seg.frac) * 100;
 
@@ -164874,7 +165583,7 @@
 
         if (typeof haptic === 'function') haptic('light');
 
-        drawerName.textContent = seg.bearing.glyph + ' ' + seg.roadName + ' (' + seg.marcosCleared + '/' + seg.totalMarcos + ' Marcos)';
+        if (drawerName) drawerName.textContent = seg.bearing.glyph + ' ' + seg.roadName + ' (' + seg.marcosCleared + '/' + seg.totalMarcos + ' Marcos)';
 
         var pins = pinsLayer.querySelectorAll('.cfm-pin');
         pins.forEach(function(p) {
@@ -164882,6 +165591,14 @@
         });
 
         var playerAtOrigin = !isInsideCity && !!(pLoc && normalizeRegionalNodeId(pLoc) === normalizeRegionalNodeId(seg.fromNodeId));
+
+        if (!isInsideCity && playerAtOrigin && outgoingRoads.length) {
+          var matchRd = outgoingRoads.find(function(rd) { return rd.edgeId === seg.edgeId; });
+          if (matchRd) {
+            _selectRegionalTrail(matchRd, hereNode);
+            return;
+          }
+        }
 
         if (playerAtOrigin && typeof window !== 'undefined' && typeof window._openDirectionalRoadCrossroads === 'function') {
 
@@ -165054,7 +165771,7 @@
       }
     }
 
-    // Seleção inicial: se informado ou se o aventureiro estiver em um dos nós desta região
+    // Seleção inicial: se informado, expedição ativa ou nó atual do aventureiro
     var normPLoc = pLoc ? normalizeRegionalNodeId(pLoc) : null;
     var normInitialId = initialNodeId ? normalizeRegionalNodeId(initialNodeId) : null;
     var foundNode = null;
@@ -165068,8 +165785,19 @@
         return item.id === pLoc || normalizeRegionalNodeId(item.id) === normPLoc;
       });
     }
-    if (foundNode) {
+    if (!isInsideCity && activeExp && dockCustom) {
+      _renderMilestoneDock(activeExp, activeDecision);
+    } else if (!isInsideCity && options && options.preselectEdgeId && outgoingRoads.length) {
+      var preRoad = outgoingRoads.find(function(rd) { return rd.edgeId === options.preselectEdgeId; });
+      if (preRoad) {
+        _selectRegionalTrail(preRoad, hereNode || foundNode);
+      } else if (foundNode) {
+        _selectRegionalNode(foundNode);
+      }
+    } else if (foundNode) {
       _selectRegionalNode(foundNode);
+    } else if (!isInsideCity && hereNode) {
+      _renderIdleNodeDock(hereNode);
     }
 
     modal.style.display = 'flex';
@@ -165084,8 +165812,8 @@
       }
     };
 
-    if (typeof window !== 'undefined') {
-      if (window._rfmResizeHandler) {
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      if (window._rfmResizeHandler && typeof window.removeEventListener === 'function') {
         window.removeEventListener('resize', window._rfmResizeHandler);
       }
       window._rfmResizeHandler = _rfmResizeHandler;
@@ -165123,7 +165851,9 @@
 
     if (typeof window !== 'undefined' && window._rfmResizeHandler) {
 
-      window.removeEventListener('resize', window._rfmResizeHandler);
+      if (typeof window.removeEventListener === 'function') {
+        window.removeEventListener('resize', window._rfmResizeHandler);
+      }
 
       window._rfmResizeHandler = null;
 
@@ -165324,6 +166054,16 @@
 
 
     getRegionRoadsForFog: getRegionRoadsForFog,
+
+    getWorldClockTime: getWorldClockTime,
+
+    getGlobalWorldWeather: getGlobalWorldWeather,
+
+    getWeatherUiMeta: getWeatherUiMeta,
+
+    getProvinceWeatherImageUrl: getProvinceWeatherImageUrl,
+
+    normalizeProvinceForWeather: normalizeProvinceForWeather,
 
 
 

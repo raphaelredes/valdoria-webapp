@@ -27145,7 +27145,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     // pra garantir que cidade ↔ exploracao tenham mapas IDÊNTICOS.
 
-    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261216_dialogue_fix_v1"><\/script>');
+    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261217_live_map_v1"><\/script>');
 
   </script>
 
@@ -140005,17 +140005,17 @@ function _getGameWeather(dayOfYear){
 
     var ovMap = {
 
-      eclipse: { icon: '', desc: 'Eclipse', temp: 11 },
+      eclipse: { icon: '', desc: 'Eclipse', temp: 11, code: 'clear' },
 
-      snow: { icon: '', desc: 'Tempestade de Inverno', temp: -3 },
+      snow: { icon: '', desc: 'Tempestade de Inverno', temp: -3, code: 'snow' },
 
-      storm: { icon: '', desc: 'Tempestade', temp: 14 },
+      storm: { icon: '', desc: 'Tempestade', temp: 14, code: 'storm' },
 
-      rain: { icon: '', desc: 'Chuvoso', temp: 16 },
+      rain: { icon: '', desc: 'Chuvoso', temp: 16, code: 'rain' },
 
-      fog: { icon: '', desc: 'Névoa e Geada', temp: 9 },
+      fog: { icon: '', desc: 'Névoa e Geada', temp: 9, code: 'fog' },
 
-      clear: { icon: '', desc: 'Ensolarado', temp: 22 }
+      clear: { icon: '', desc: 'Ensolarado', temp: 22, code: 'clear' }
 
     };
 
@@ -140023,41 +140023,93 @@ function _getGameWeather(dayOfYear){
 
   }
 
-  // Seed determinística
+  var tNow = (typeof _getCurrentGameTime === 'function') ? _getCurrentGameTime() : { dayOfYear: dayOfYear, hour: 12, year: TIME_EPOCH_GAME_YEAR };
 
-  var seed = dayOfYear + TIME_EPOCH_GAME_YEAR;
+  var doy = (typeof dayOfYear === 'number' && !isNaN(dayOfYear)) ? dayOfYear : (tNow.dayOfYear || 1);
 
-  function rng(){ var x = Math.sin(seed++) * 10000; return x - Math.floor(x); }
+  var isWinter = doy >= 300 || doy < 45;
 
-  var isWinter = dayOfYear >= 300 || dayOfYear < 45;
+  var baseTemp = isWinter ? 5 : (doy < 150 ? 18 : (doy < 240 ? 25 : 12));
 
-  var baseTemp = isWinter ? 5 : (dayOfYear < 150 ? 18 : (dayOfYear < 240 ? 25 : 12));
+  var tempSeed = doy + (tNow.year || TIME_EPOCH_GAME_YEAR);
 
-  var temp = baseTemp + Math.floor(rng() * 9) - 4;
+  var tempOffset = Math.floor(((Math.sin(tempSeed) * 10000) - Math.floor(Math.sin(tempSeed) * 10000)) * 7) - 3;
 
-  if (rng() < 0.001) return { icon: '', desc: 'Eclipse', temp: temp - 10 };
+  var temp = baseTemp + tempOffset;
 
-  var roll = rng();
+  var worldWx = 'clear';
 
-  if (isWinter) {
+  if (window.CartShared && typeof CartShared.getGlobalWorldWeather === 'function') {
 
-    if (roll < 0.25) return { icon: '', desc: 'Céu Frio e Límpido', temp: temp + 1 };
+    worldWx = CartShared.getGlobalWorldWeather('plains');
 
-    if (roll < 0.55) return { icon: '', desc: 'Névoa e Geada', temp: temp - 1 };
+  } else {
 
-    if (roll < 0.80) return { icon: '', desc: 'Chuva Congelante', temp: temp - 2 };
+    var period = (typeof _getGamePeriod === 'function') ? _getGamePeriod(tNow.hour || 12) : 'day';
 
-    return { icon: '', desc: 'Tempestade de Inverno', temp: temp - 4 };
+    var seedStr = String(tNow.year || TIME_EPOCH_GAME_YEAR) + ':' + String(doy) + ':' + String(period) + ':plains';
+
+    var h = 0x811C9DC5;
+
+    for (var si = 0; si < seedStr.length; si++) {
+
+      h ^= seedStr.charCodeAt(si);
+
+      h = Math.imul(h, 0x01000193) >>> 0;
+
+    }
+
+    var roll = (h >>> 0) % 100;
+
+    var wTbl = isWinter
+
+      ? [['clear', 25], ['snow', 35], ['fog', 20], ['rain', 10], ['storm', 10]]
+
+      : [['clear', 42], ['rain', 24], ['fog', 14], ['storm', 14], ['snow', 6]];
+
+    var acc = 0;
+
+    for (var wi = 0; wi < wTbl.length; wi++) {
+
+      acc += wTbl[wi][1];
+
+      if (roll < acc) { worldWx = wTbl[wi][0]; break; }
+
+    }
 
   }
 
-  if (roll < 0.4)  return { icon: '', desc: 'Ensolarado', temp: temp + 2 };
+  var wxTable = isWinter
 
-  if (roll < 0.7)  return { icon: '', desc: 'Nublado',    temp: temp };
+    ? {
 
-  if (roll < 0.9)  return { icon: '', desc: 'Chuvoso',    temp: temp - 3 };
+        clear: { icon: '', desc: 'Céu Frio e Límpido', temp: temp + 1, code: 'clear' },
 
-  return { icon: '', desc: 'Tempestade', temp: temp - 5 };
+        fog:   { icon: '', desc: 'Névoa e Geada', temp: temp - 1, code: 'fog' },
+
+        rain:  { icon: '', desc: 'Chuva Congelante', temp: temp - 2, code: 'rain' },
+
+        storm: { icon: '', desc: 'Tempestade de Inverno', temp: temp - 4, code: 'storm' },
+
+        snow:  { icon: '', desc: 'Nevasca', temp: Math.min(0, temp - 5), code: 'snow' }
+
+      }
+
+    : {
+
+        clear: { icon: '', desc: 'Ensolarado', temp: temp + 2, code: 'clear' },
+
+        fog:   { icon: '', desc: 'Névoa Densa', temp: temp - 2, code: 'fog' },
+
+        rain:  { icon: '', desc: 'Chuvoso', temp: temp - 3, code: 'rain' },
+
+        storm: { icon: '', desc: 'Tempestade', temp: temp - 5, code: 'storm' },
+
+        snow:  { icon: '', desc: 'Nevasca', temp: Math.min(2, temp - 8), code: 'snow' }
+
+      };
+
+  return wxTable[worldWx] || wxTable.clear;
 
 }
 
@@ -140125,9 +140177,15 @@ var TOPBAR_WEATHER_PNG = {
 
   'neve':                  'weather-snow',
 
+  'nevasca':               'weather-snow',
+
   'nevoa':                 'weather-fog',
 
   'névoa':                 'weather-fog',
+
+  'névoa densa':           'weather-fog',
+
+  'nevoa densa':           'weather-fog',
 
   'névoa e geada':         'weather-fog',
 
@@ -140305,6 +140363,14 @@ function _getWeatherNarrative(wDesc, period, temp) {
 
     return 'Ventos fortes uivam entre as torres e sacodem os toldos da praça. Trovões ecoam além das muralhas e relâmpagos cortam o céu fechado. A maioria dos moradores e andarilhos busca abrigo seguro nas tavernas.';
 
+  } else if (d.indexOf('nevasca') >= 0 || d.indexOf('neve') >= 0) {
+
+    return 'Flocos de neve densos cobrem os telhados de pedra e as muralhas de Valdoria sob um céu alvo. O hálito condensa no ar gelado enquanto braseiros são acesos nas esquinas.';
+
+  } else if (d.indexOf('névoa') >= 0 || d.indexOf('nevoa') >= 0 || d.indexOf('neblina') >= 0) {
+
+    return 'Uma névoa espessa desliza das colinas pelas ruas antigas de Valdoria, envolvendo torres e pontes em penumbra prateada e abafando o som dos passos.';
+
   } else if (d.indexOf('eclipse') >= 0) {
 
     return 'Uma penumbra pesada e misteriosa cobre Valdoria em pleno dia. Um halo escuro cerca o sol, e um calafrio estranho percorre as ruas da cidade. Sacerdotes do Templo cantam preces de proteção aos deuses antigos.';
@@ -140368,6 +140434,30 @@ function _getWeatherMechanics(wDesc) {
       cond: 'Ventos fortes e lamaçal',
 
       effect: 'Desvantagem em ataques à distância com armas de projéteis. Deslocamento em descampados fora dos muros é considerado terreno difícil.'
+
+    };
+
+  } else if (d.indexOf('nevasca') >= 0 || d.indexOf('neve') >= 0) {
+
+    return {
+
+      vis: 'Visibilidade Reduzida (12m)',
+
+      cond: 'Frio intenso e solo nevado',
+
+      effect: 'Deslocamento fora das estradas principais exige cautela redobrada. Testes de Constituição podem ser exigidos em longas marchas sem abrigo.'
+
+    };
+
+  } else if (d.indexOf('névoa') >= 0 || d.indexOf('nevoa') >= 0 || d.indexOf('neblina') >= 0) {
+
+    return {
+
+      vis: 'Área Levemente/Densamente Obscurecida',
+
+      cond: 'Neblina fechada no vale',
+
+      effect: 'Reduz o alcance visual nos ermos e nas muralhas. Cautela ao seguir trilhas afastadas e encontros repentinos à curta distância.'
 
     };
 
@@ -154803,6 +154893,13 @@ function _cartRenderCarousel() {
 
     : '<div class="cart-expedition-badge">' + (reg.dangerText || ('Nível ' + (reg.days || 1))) + '</div>';
 
+  var wxRegHtml = '';
+  if (window.CartShared && typeof CartShared.getGlobalWorldWeather === 'function' && typeof CartShared.getWeatherUiMeta === 'function') {
+    var rWxCode = CartShared.getGlobalWorldWeather(currentKey);
+    var rWxMeta = CartShared.getWeatherUiMeta(rWxCode);
+    wxRegHtml = '<div class="cart-expedition-badge" style="left:8px;right:auto;background:' + rWxMeta.bg + ';border:1px solid ' + rWxMeta.border + ';color:' + rWxMeta.color + ';">Clima: ' + rWxMeta.label + '</div>';
+  }
+
 
 
   var dotsHtml = '';
@@ -154822,6 +154919,8 @@ function _cartRenderCarousel() {
     + '  <div class="cart-expedition-art" onclick="_cartOpenRegionMap(\'' + currentKey + '\')" style="background-image: url(\'' + rawSrc + '\');cursor:pointer;">'
 
     + '    <div class="cart-expedition-gradient"></div>'
+
+    +      wxRegHtml
 
     +      badgeHtml
 
