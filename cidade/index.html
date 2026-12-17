@@ -33666,7 +33666,98 @@ var _NAMED_NPC_PORTRAITS = {
   'meia noite': 'npcs/animal2.webp',
   'pombos': 'npcs/animal1.webp',
   'galinha': 'npcs/animal2.webp',
+  'tibor': 'npcs/tibor-provedor.webp',
+  'tibor provedor': 'npcs/tibor-provedor.webp',
+  'tibor provedor da estrada': 'npcs/tibor-provedor.webp',
+  'tibor provedor de marcha': 'npcs/tibor-provedor.webp',
+  'padre aldwynn': 'npcs/padre-aldwynn.webp',
+  'aldwynn': 'npcs/padre-aldwynn.webp',
+  'corvus o dedos ageis': 'npcs/corvus-ladino.webp',
+  'corvus dedos ageis': 'npcs/corvus-ladino.webp',
+  'miriana': 'npcs/mestra-miriana.webp',
+  'mestre thessil': 'npcs/mestre-thessil.webp',
+  'thessil': 'npcs/mestre-thessil.webp',
+  'selene': 'adventurers/selene-cleriga.webp',
+  'selene a estudiosa': 'npcs/selene-estudiosa.webp',
+  'selene estudiosa': 'npcs/selene-estudiosa.webp',
+  'teren': 'adventurers/teren-guerreiro.webp',
+  'aldor': 'adventurers/aldor-mago.webp',
+  'kael o patrulheiro': 'adventurers/kael-patrulheiro.webp',
+  'clarim': 'adventurers/clarim-bardo.webp',
+  'isolde': 'adventurers/isolde-paladina.webp',
+  'isolde paladina': 'adventurers/isolde-paladina.webp',
+  'isolde viajante': 'npcs/isolde-viajante.webp',
+  'isolde a viajante': 'npcs/isolde-viajante.webp',
+  'rurik': 'adventurers/rurik-barbaro.webp',
+  'liora': 'adventurers/liora-druida.webp',
+  'zenn': 'adventurers/zenn-monge.webp',
+  'nyx': 'adventurers/nyx-feiticeiro.webp',
+  'mael': 'adventurers/mael-bruxo.webp',
+  'kaelen da guarda': 'adventurers/kaelen-guarda.webp',
+  'lyra silvershade': 'adventurers/lyra-silvershade.webp',
+  'goran martelo de ferro': 'adventurers/goran-martelo-de-ferro.webp',
+  'goran': 'adventurers/goran-martelo-de-ferro.webp',
+  'vespera oakhaven': 'adventurers/vespera-oakhaven.webp',
+  'vespera': 'adventurers/vespera-oakhaven.webp',
+  'kaelith raiz verde': 'adventurers/kaelith-raiz-verde.webp',
+  'kaelith': 'adventurers/kaelith-raiz-verde.webp',
+  'rook das sombras': 'adventurers/rook-das-sombras.webp',
+  'rook': 'adventurers/rook-das-sombras.webp',
+  'irmao dorian': 'adventurers/irmao-dorian.webp',
+  'dorian': 'adventurers/irmao-dorian.webp',
+  'finnigan rapsodo': 'adventurers/finnigan-rapsodo.webp',
+  'finnigan': 'adventurers/finnigan-rapsodo.webp',
+  'thorgar furia do gelo': 'adventurers/thorgar-furia-do-gelo.webp',
+  'morwenna das brumas': 'adventurers/morwenna-das-brumas.webp',
+  'morwenna': 'adventurers/morwenna-das-brumas.webp',
+  'mestre zephyr': 'adventurers/mestre-zephyr.webp',
+  'zephyr': 'adventurers/mestre-zephyr.webp',
+  'ignis cinzento': 'adventurers/ignis-cinzento.webp'
 
+};
+
+var _COMPANION_ALLY_PORTRAITS = {
+  teren: 'teren-guerreiro',
+  wrenna: 'adv_027',
+  aldor: 'aldor-mago',
+  selene: 'selene-cleriga',
+  kael: 'kael-patrulheiro',
+  clarim: 'clarim-bardo',
+  isolde: 'isolde-paladina',
+  rurik: 'rurik-barbaro',
+  liora: 'liora-druida',
+  zenn: 'zenn-monge',
+  nyx: 'nyx-feiticeiro',
+  mael: 'mael-bruxo',
+  kaelen: 'kaelen-guarda',
+  lyra: 'lyra-silvershade',
+  goran: 'goran-martelo-de-ferro',
+  vespera: 'vespera-oakhaven',
+  kaelith: 'kaelith-raiz-verde',
+  rook: 'rook-das-sombras',
+  dorian: 'irmao-dorian',
+  irmaodorian: 'irmao-dorian',
+  finnigan: 'finnigan-rapsodo',
+  thorgar: 'thorgar-furia-do-gelo',
+  morwenna: 'morwenna-das-brumas',
+  zephyr: 'mestre-zephyr',
+  mestrezephyr: 'mestre-zephyr',
+  ignis: 'ignis-cinzento'
+};
+
+var _ALLY_CLASS_PORTRAITS = {
+  guerreiro: 'teren-guerreiro',
+  ladino: 'adv_027',
+  mago: 'aldor-mago',
+  clerigo: 'selene-cleriga',
+  patrulheiro: 'kael-patrulheiro',
+  bardo: 'clarim-bardo',
+  paladino: 'isolde-paladina',
+  barbaro: 'rurik-barbaro',
+  druida: 'liora-druida',
+  monge: 'zenn-monge',
+  feiticeiro: 'nyx-feiticeiro',
+  bruxo: 'mael-bruxo'
 };
 
 function _resolveAllyPortraitUrl(m) {
@@ -33675,13 +33766,26 @@ function _resolveAllyPortraitUrl(m) {
 
   if (m.png) return m.png;
 
-  var port = m.port || (m.id && String(m.id).indexOf('adv_') === 0 ? m.id : null);
+  var rawId = m.id ? String(m.id) : '';
+  var port = m.port || (/^adv_\d+$/.test(rawId) ? rawId : null);
 
   if (!port && m.name) {
 
-    var n = String(m.name).toLowerCase().trim().replace(/[^a-z0-9]/g, '');
+    var normName = String(m.name).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    var flat = normName.replace(/\s+/g, '');
+    var firstTok = normName.split(' ')[0] || '';
+    port = _COMPANION_ALLY_PORTRAITS[flat] || _COMPANION_ALLY_PORTRAITS[firstTok] || null;
 
-    if (n.indexOf('wrenna') === 0) port = 'adv_027';
+  }
+
+  if (!port && m.cls) {
+
+    var normCls = String(m.cls).toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]/g, '');
+    port = _ALLY_CLASS_PORTRAITS[normCls] || null;
 
   }
 
@@ -34081,6 +34185,28 @@ function _discoverySpeakerPortrait(speaker) {
   if (s.indexOf('ferreir') >= 0 || s.indexOf('durgan') >= 0) return '/shared/img/npcs/durgan.webp';
 
   if (s.indexOf('escriba') >= 0 || s.indexOf('escrivã') >= 0) return '/shared/img/npcs/severus-escriba.webp';
+
+  if (s.indexOf('tibor') >= 0) return '/shared/img/npcs/tibor-provedor.webp';
+
+  if (s.indexOf('aldwynn') >= 0) return '/shared/img/npcs/padre-aldwynn.webp';
+
+  if (s.indexOf('miriana') >= 0) return '/shared/img/npcs/mestra-miriana.webp';
+
+  if (s.indexOf('thessil') >= 0) return '/shared/img/npcs/mestre-thessil.webp';
+
+  if (s.indexOf('corvus') >= 0) {
+    if (s.indexOf('dedos ageis') >= 0 || s.indexOf('dedos ágeis') >= 0 || s.indexOf('ladin') >= 0 || s.indexOf('ladr') >= 0) {
+      return '/shared/img/npcs/corvus-ladino.webp';
+    }
+    return '/shared/img/merchants/corvus-veltharion.webp';
+  }
+
+  if (s.indexOf('selene') >= 0) {
+    if (s.indexOf('estudios') >= 0 || s.indexOf('pântano') >= 0 || s.indexOf('pantano') >= 0 || s.indexOf('planar') >= 0) {
+      return '/shared/img/npcs/selene-estudiosa.webp';
+    }
+    return '/shared/img/adventurers/selene-cleriga.webp';
+  }
 
   // Sumo Sacerdote / sacerdot — usa padre-brevon como sacerdote clérigo do templo
 
@@ -62479,7 +62605,7 @@ function _buildGatesMockData(player){
 
   var wanderingNpcs = [
 
-    { id: 'tibor', name: 'Tibor — Provedor de Marcha', desc: 'Assistente de Suprimentos dos Armazéns de Garlen', cb: 'gates_buy_rations' }
+    { id: 'tibor', name: 'Tibor — Provedor de Marcha', desc: 'Assistente de Suprimentos dos Armazéns de Garlen', portraitImg: '/shared/img/npcs/tibor-provedor.webp', cb: 'gates_buy_rations' }
 
   ];
 
@@ -155524,7 +155650,7 @@ function _cartOpenTiborShop(opts) {
 
         desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
 
-        portrait: '/shared/img/npcs/mercador-apressado.webp'
+        portrait: '/shared/img/npcs/tibor-provedor.webp'
 
       },
 
@@ -155795,9 +155921,9 @@ window._cartOpenTiborShop = _cartOpenTiborShop;
     anchor.id = 'tibor-cart-alert';
     anchor.className = 'tibor-cart-alert-anchor v10-active' + (isFixed ? ' fixed-bottom' : '');
 
-    var portraitPath = '/shared/img/npcs/mercador-apressado.webp';
+    var portraitPath = '/shared/img/npcs/tibor-provedor.webp';
     if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-      portraitPath = '/shared/img/npcs/mercador-apressado.webp';
+      portraitPath = '/shared/img/npcs/tibor-provedor.webp';
     }
 
     var text = opts.text || 'Carroça cheia, estrada leve! O caminho consome rações. Não vá cruzar os portões de barriga vazia!';
@@ -155883,7 +156009,7 @@ function _handleTiborPurchase(cost, qty) {
 
           desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
 
-          portrait: '/shared/img/npcs/mercador-apressado.webp'
+          portrait: '/shared/img/npcs/tibor-provedor.webp'
 
         },
 
@@ -155997,7 +156123,7 @@ function _handleTiborPurchase(cost, qty) {
 
         desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
 
-        portrait: '/shared/img/npcs/mercador-apressado.webp'
+        portrait: '/shared/img/npcs/tibor-provedor.webp'
 
       },
 
@@ -156099,7 +156225,7 @@ function _showTiborStarvationAdvice() {
 
         desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
 
-        portrait: '/shared/img/npcs/mercador-apressado.webp'
+        portrait: '/shared/img/npcs/tibor-provedor.webp'
 
       },
 
@@ -156195,7 +156321,7 @@ function _showTiborTechnicalRules() {
 
         desc: 'Mecânicas de Marcha, Ração & Inanição',
 
-        portrait: '/shared/img/npcs/mercador-apressado.webp'
+        portrait: '/shared/img/npcs/tibor-provedor.webp'
 
       },
 

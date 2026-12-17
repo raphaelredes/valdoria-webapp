@@ -141,32 +141,42 @@
       if (typeof window._npcPortraitByName === 'function') {
         try {
           var p1 = window._npcPortraitByName(rawName);
-          if (p1) return _normalizePortraitPath(p1);
+          if (p1 && String(p1).indexOf('ui/dialogo.webp') < 0) return _normalizePortraitPath(p1);
         } catch (_e1) {}
       }
       if (typeof window._discoverySpeakerPortrait === 'function') {
         try {
           var p2 = window._discoverySpeakerPortrait(rawName);
-          if (p2) return _normalizePortraitPath(p2);
+          if (p2 && String(p2).indexOf('ui/dialogo.webp') < 0) return _normalizePortraitPath(p2);
         } catch (_e2) {}
       }
     }
 
     var s = String((name || '') + ' ' + (desc || '')).toLowerCase()
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var hasTok = function (tok) {
+      return new RegExp('(?:^|[^a-z0-9])' + tok + '(?:$|[^a-z0-9])').test(s);
+    };
 
-    // 1. Mapeamento por Personagens Conhecidos de Valdoria:
+    // 1. Mapeamento por Personagens Conhecidos de Valdoria (sempre antes da taxonomia genérica):
     if (s.indexOf('braun') >= 0) return '/shared/img/npcs/braun-batedor.webp';
     if (s.indexOf('aldric') >= 0 || s.indexOf('joran') >= 0) return '/shared/img/npcs/guarda-aldric.webp';
     if (s.indexOf('brevon') >= 0) return '/shared/img/npcs/padre-brevon.webp';
+    if (s.indexOf('aldwynn') >= 0) return '/shared/img/npcs/padre-aldwynn.webp';
     if (s.indexOf('hadric') >= 0) return '/shared/img/npcs/hadric-cacador.webp';
     if (s.indexOf('malakor') >= 0) return '/shared/img/npcs/malakor-livreiro.webp';
     if (s.indexOf('tavira') >= 0) return '/shared/img/npcs/mestra-tavira.webp';
+    if (s.indexOf('miriana') >= 0) return '/shared/img/npcs/mestra-miriana.webp';
     if (s.indexOf('lyana') >= 0) return '/shared/img/npcs/lyana-herbalista.webp';
     if (s.indexOf('elara') >= 0) return '/shared/img/npcs/irma-elara.webp';
     if (s.indexOf('theron') >= 0) return '/shared/img/npcs/acolito-theron.webp';
     if (s.indexOf('miriel') >= 0) return '/shared/img/npcs/sacerdotisa-miriel.webp';
-    if (s.indexOf('corvus') >= 0) return '/shared/img/merchants/corvus-veltharion.webp';
+    if (s.indexOf('corvus') >= 0) {
+      if (s.indexOf('dedos ageis') >= 0 || s.indexOf('ladin') >= 0 || s.indexOf('ladro') >= 0) return '/shared/img/npcs/corvus-ladino.webp';
+      if (s.indexOf('livreir') >= 0) return '/shared/img/npcs/corvus-livreiro.webp';
+      return '/shared/img/merchants/corvus-veltharion.webp';
+    }
+    if (s.indexOf('tibor') >= 0) return '/shared/img/npcs/tibor-provedor.webp';
     if (s.indexOf('garlen') >= 0) return '/shared/img/merchants/garlen.webp';
     if (s.indexOf('vorhan') >= 0) return '/shared/img/npcs/mestre-vorhan.webp';
     if (s.indexOf('garrick') >= 0) return '/shared/img/npcs/mestre-garrick.webp';
@@ -181,14 +191,58 @@
     if (s.indexOf('torvin') >= 0) return '/shared/img/npcs/torvin-trabalhador.webp';
     if (s.indexOf('aldenmar') >= 0 || s.indexOf('aldwin') >= 0) return '/shared/img/npcs/aldenmar-banqueiro.webp';
     if (s.indexOf('quinto') >= 0) return '/shared/img/npcs/quinto-queijeiro.webp';
-    if (s.indexOf('nila') >= 0) return '/shared/img/npcs/nila-alquimista.webp';
-    if (s.indexOf('orion') >= 0) return '/shared/img/npcs/orion-livreiro.webp';
-    if (s.indexOf('gep') >= 0) return '/shared/img/npcs/gep-brinquedeiro.webp';
-    if (s.indexOf('ruby') >= 0) return '/shared/img/npcs/ruby-joalheira.webp';
+    if (hasTok('nila')) return '/shared/img/npcs/nila-alquimista.webp';
+    if (hasTok('orion')) return '/shared/img/npcs/orion-livreiro.webp';
+    if (hasTok('gep')) return '/shared/img/npcs/gep-brinquedeiro.webp';
+    if (hasTok('ruby')) return '/shared/img/npcs/ruby-joalheira.webp';
     if (s.indexOf('varneth') >= 0) return '/shared/img/npcs/varneth-cartografo.webp';
     if (s.indexOf('marilia') >= 0) return '/shared/img/npcs/marilia-fruteira.webp';
     if (s.indexOf('bertran') >= 0) return '/shared/img/npcs/bertran-pregador.webp';
     if (s.indexOf('wrenna') >= 0) return '/shared/img/adventurers/adv_027.webp';
+    if (hasTok('selene')) {
+      if (s.indexOf('estudios') >= 0 || s.indexOf('pantano') >= 0 || s.indexOf('planar') >= 0 || s.indexOf('nevoa') >= 0) {
+        return '/shared/img/npcs/selene-estudiosa.webp';
+      }
+      return '/shared/img/adventurers/selene-cleriga.webp';
+    }
+    if (hasTok('isolde')) {
+      if (s.indexOf('viajante') >= 0 || s.indexOf('bussola') >= 0 || s.indexOf('mapa') >= 0) return '/shared/img/npcs/isolde-viajante.webp';
+      return '/shared/img/adventurers/isolde-paladina.webp';
+    }
+    if (hasTok('thorgar')) {
+      if (s.indexOf('furia') >= 0 || s.indexOf('gelo') >= 0 || s.indexOf('barbar') >= 0) return '/shared/img/adventurers/thorgar-furia-do-gelo.webp';
+      return '/shared/img/npcs/thorgar-brandhelm.webp';
+    }
+    if (hasTok('lyra')) {
+      if (s.indexOf('silvershade') >= 0 || s.indexOf('ladin') >= 0 || s.indexOf('sombra') >= 0) return '/shared/img/adventurers/lyra-silvershade.webp';
+      if (s.indexOf('herbal') >= 0) return '/shared/img/npcs/lyana-herbalista.webp';
+      if (s.indexOf('costur') >= 0) return '/shared/img/npcs/lyra-costureira.webp';
+      return '/shared/img/npcs/lyra-bardisa.webp';
+    }
+    if (s.indexOf('kaelen da guarda') >= 0 || (hasTok('kaelen') && s.indexOf('anciao') < 0 && s.indexOf('refugiad') < 0)) {
+      return '/shared/img/adventurers/kaelen-guarda.webp';
+    }
+    if (hasTok('kaelith')) return '/shared/img/adventurers/kaelith-raiz-verde.webp';
+    if (s.indexOf('jovem kael') >= 0) return '/shared/img/npcs/brenn-aprendiz.webp';
+    if (hasTok('kael')) return '/shared/img/adventurers/kael-patrulheiro.webp';
+    if (s.indexOf('ignis cinzento') >= 0 || (hasTok('ignis') && (s.indexOf('feiticeir') >= 0 || s.indexOf('cinz') >= 0))) {
+      return '/shared/img/adventurers/ignis-cinzento.webp';
+    }
+    if (hasTok('teren')) return '/shared/img/adventurers/teren-guerreiro.webp';
+    if (hasTok('aldor')) return '/shared/img/adventurers/aldor-mago.webp';
+    if (hasTok('clarim')) return '/shared/img/adventurers/clarim-bardo.webp';
+    if (hasTok('rurik')) return '/shared/img/adventurers/rurik-barbaro.webp';
+    if (hasTok('liora')) return '/shared/img/adventurers/liora-druida.webp';
+    if (hasTok('zenn')) return '/shared/img/adventurers/zenn-monge.webp';
+    if (hasTok('nyx')) return '/shared/img/adventurers/nyx-feiticeiro.webp';
+    if (hasTok('mael')) return '/shared/img/adventurers/mael-bruxo.webp';
+    if (hasTok('goran')) return '/shared/img/adventurers/goran-martelo-de-ferro.webp';
+    if (hasTok('vespera')) return '/shared/img/adventurers/vespera-oakhaven.webp';
+    if (hasTok('rook')) return '/shared/img/adventurers/rook-das-sombras.webp';
+    if (hasTok('dorian')) return '/shared/img/adventurers/irmao-dorian.webp';
+    if (hasTok('finnigan')) return '/shared/img/adventurers/finnigan-rapsodo.webp';
+    if (hasTok('morwenna')) return '/shared/img/adventurers/morwenna-das-brumas.webp';
+    if (hasTok('zephyr')) return '/shared/img/adventurers/mestre-zephyr.webp';
 
     // 2. Taxonomia Temática por Papel e Profissão de Fantasia D&D 5e:
     // Batedor / Patrulheiro / Rastreador / Guia / Caçador / Veterano
@@ -218,6 +272,9 @@
         s.indexOf('irma') >= 0 || s.indexOf('acolito') >= 0 || s.indexOf('monge') >= 0 ||
         s.indexOf('templo') >= 0 || s.indexOf('devoto') >= 0 || s.indexOf('santuar') >= 0 ||
         s.indexOf('nicho') >= 0 || s.indexOf('votivo') >= 0 || s.indexOf('reliquia') >= 0) {
+      if (s.indexOf('cleriga') >= 0 || s.indexOf('sacerdotisa') >= 0 || s.indexOf('irma') >= 0) {
+        return '/shared/img/npcs/sacerdotisa-miriel.webp';
+      }
       return '/shared/img/npcs/padre-brevon.webp';
     }
     // Mercador / Comerciante / Vendedor / Feirante / Tendista / Fruteira / Negociante
