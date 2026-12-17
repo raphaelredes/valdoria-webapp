@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T16:15:43Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T18:23:32Z - do not edit directly, edit source -->
 
 
 
@@ -12584,6 +12584,18 @@ body.remote-mode #debug-hud { display: none !important; }
 
 }
 
+.camp-screen.phase-afternoon .camp-sky {
+
+  background: linear-gradient(180deg, #1f4e84 0%, #5c92c0 45%, #dcb076 100%) !important;
+
+}
+
+.camp-screen.phase-late_night .camp-sky {
+
+  background: linear-gradient(180deg, #040812 0%, #0b1529 50%, #172742 100%) !important;
+
+}
+
 .camp-screen.phase-dawn.biome-cave .camp-sky {
 
   background: linear-gradient(180deg, #050505 0%, #181818 100%) !important;
@@ -12717,6 +12729,14 @@ body.remote-mode #debug-hud { display: none !important; }
   z-index: 1;
 
   opacity: 0.9;
+
+}
+
+.camp-screen.has-camp-canvas .camp-scene::before,
+
+.camp-screen.has-camp-canvas .camp-scene::after {
+
+  display: none !important;
 
 }
 
@@ -18026,9 +18046,11 @@ window.__onIntroTap = function() {
 
   <div class="camp-screen" id="camp-screen" role="dialog" aria-label="Acampamento">
 
-    <div class="camp-scene">
+      <div class="camp-scene">
 
-      <div class="camp-hud">
+        <canvas class="camp-scene-canvas" id="camp-scene-canvas"></canvas>
+
+        <div class="camp-hud">
 
         <div class="camp-hud-bar">
 
@@ -18098,6 +18120,20 @@ window.__onIntroTap = function() {
 
         <div class="camp-title-biome" id="camp-biome-text">Planície Aberta · Dia</div>
 
+        <div class="camp-difficulty-bar diff-easy" id="camp-difficulty-bar">
+
+          <div class="camp-diff-head">
+
+            <span class="camp-diff-badge" id="camp-diff-badge">◆ Dificuldade: Fácil · Céu Limpo</span>
+
+            <span class="camp-diff-dc" id="camp-diff-dc">Sem teste extra</span>
+
+          </div>
+
+          <div class="camp-diff-desc" id="camp-diff-desc">Céu aberto e terreno estável. Fogueira firma com facilidade e descanso completo sem teste extra.</div>
+
+        </div>
+
       </div>
 
 
@@ -18141,6 +18177,8 @@ window.__onIntroTap = function() {
             <span class="camp-chip camp-chip-heal" id="camp-short-formula">1d8 + CON</span>
 
             <span class="camp-chip camp-chip-hd" id="camp-short-hd-badge">HD: 1/1</span>
+
+            <span class="camp-chip camp-chip-wx-safe" id="camp-short-weather-chip" style="display:none;"></span>
 
           </div>
 
@@ -18190,7 +18228,9 @@ window.__onIntroTap = function() {
 
             <span class="camp-chip camp-chip-exh" id="camp-long-exh-chip">-1 Exaustão</span>
 
-            <span class="camp-chip camp-chip-gear">Barraca/Kit</span>
+            <span class="camp-chip camp-chip-gear" id="camp-long-gear-chip">Barraca/Kit</span>
+
+            <span class="camp-chip camp-chip-wx-safe" id="camp-long-weather-chip">Repouso Seguro</span>
 
           </div>
 
@@ -92636,6 +92676,296 @@ function _darkenHex(hex, factor) {
 
 
 
+function _campCanonicalWeather(raw) {
+
+  var s = String(raw || '').toLowerCase().trim();
+
+  if (!s || s === 's' || s === 'clear' || s === 'sunny' || s === 'limpo') return 'clear';
+
+  if (s === 'r' || s === 'rain' || s === 'chuva' || s === 'light_rain') return 'rain';
+
+  if (s === 't' || s === 'storm' || s === 'tempestade' || s === 'heavy_rain' || s === 'sandstorm') return 'storm';
+
+  if (s === 'f' || s === 'fog' || s === 'neblina' || s === 'nevoa' || s === 'névoa') return 'fog';
+
+  if (s === 'snow' || s === 'blizzard' || s === 'neve' || s === 'nevasca') return 'snow';
+
+  return 'clear';
+
+}
+
+
+
+function _campPlayerHasItem(itemName) {
+
+  try {
+
+    if (typeof playerInventory === 'object' && playerInventory && Number(playerInventory[itemName] || 0) > 0) return true;
+
+    if (window.S && Array.isArray(window.S.inventory)) {
+
+      for (var i = 0; i < window.S.inventory.length; i++) {
+
+        var it = window.S.inventory[i];
+
+        if ((typeof it === 'string' && it === itemName) || (it && (it.i === itemName || it.name === itemName) && Number(it.q || 1) > 0)) return true;
+
+      }
+
+    }
+
+    if (window.S && window.S.player && Array.isArray(window.S.player.inventory)) {
+
+      if (window.S.player.inventory.indexOf(itemName) >= 0) return true;
+
+    }
+
+  } catch (_) {}
+
+  return false;
+
+}
+
+
+
+function _getCampWeatherDifficulty(weather, dayPhase, isConfined) {
+
+  var phase = String(dayPhase || 'day').toLowerCase().trim();
+
+  if (isConfined) {
+
+    return {
+
+      weather: 'confined', dayPhase: phase, isConfined: true,
+
+      tier: 'easy', tierLabel: 'Abrigo Seguro', weatherLabel: 'Ambiente Confinado',
+
+      baseDc: 0, dc: 0, nightMod: 0, skill: '', skillLabel: '',
+
+      shortMod: 0, shortRequireCheck: false, shortDc: 0,
+
+      longHpPct: 1.0, longMpPct: 1.0, longFailAddsExh: false,
+
+      gearBonusKit: 0, gearBonusTent: 0,
+
+      summary: 'Paredes rochosas protegem o grupo do tempo exterior. Repouso sem penalidades.',
+
+      failSummary: ''
+
+    };
+
+  }
+
+  var wx = _campCanonicalWeather(weather);
+
+  var table = {
+
+    clear: {
+
+      tier: 'easy', tierLabel: 'Fácil', weatherLabel: 'Céu Limpo',
+
+      baseDc: 0, skill: '', skillLabel: '', shortMod: 0, shortRequireCheck: false, shortDc: 0,
+
+      longHpPct: 1.0, longMpPct: 1.0, longFailAddsExh: false, gearBonusKit: 0, gearBonusTent: 0,
+
+      summary: 'Céu aberto e terreno estável. Fogueira firma com facilidade e descanso completo sem teste extra.',
+
+      failSummary: ''
+
+    },
+
+    fog: {
+
+      tier: 'moderate', tierLabel: 'Moderada', weatherLabel: 'Névoa Densa',
+
+      baseDc: 11, skill: 'survival', skillLabel: 'Sobrevivência', shortMod: 0, shortRequireCheck: false, shortDc: 0,
+
+      longHpPct: 0.75, longMpPct: 0.75, longFailAddsExh: false, gearBonusKit: 2, gearBonusTent: 1,
+
+      summary: 'Bruma úmida reduz a visibilidade e pede Sobrevivência para montar abrigo seco e pleno.',
+
+      failSummary: 'Friagem úmida prejudica o sono: recupera 75% do PV e PM faltantes e mantém a Exaustão.'
+
+    },
+
+    rain: {
+
+      tier: 'hard', tierLabel: 'Difícil', weatherLabel: 'Chuva',
+
+      baseDc: 13, skill: 'survival', skillLabel: 'Sobrevivência', shortMod: -1, shortRequireCheck: false, shortDc: 0,
+
+      longHpPct: 0.60, longMpPct: 0.60, longFailAddsExh: false, gearBonusKit: 3, gearBonusTent: 2,
+
+      summary: 'Chuva contínua molha a lenha (-1 no descanso breve) e exige Sobrevivência para manter o abrigo seco.',
+
+      failSummary: 'Água infiltra sob a lona: recupera 60% do PV e PM faltantes e não reduz Exaustão.'
+
+    },
+
+    snow: {
+
+      tier: 'severe', tierLabel: 'Severa', weatherLabel: 'Nevasca',
+
+      baseDc: 15, skill: 'con', skillLabel: 'Constituição', shortMod: -2, shortRequireCheck: false, shortDc: 0,
+
+      longHpPct: 0.50, longMpPct: 0.50, longFailAddsExh: true, gearBonusKit: 3, gearBonusTent: 2,
+
+      summary: 'Frio cortante enfraquece pausas rápidas (-2 no descanso breve) e testa Constituição contra a geada.',
+
+      failSummary: 'Frio severo limita a recuperação a 50% do PV/PM faltantes, mantém a Exaustão e pode agravar fadiga em falha grave.'
+
+    },
+
+    storm: {
+
+      tier: 'extreme', tierLabel: 'Extrema', weatherLabel: 'Tempestade',
+
+      baseDc: 16, skill: 'survival', skillLabel: 'Sobrevivência', shortMod: 0, shortRequireCheck: true, shortDc: 15,
+
+      longHpPct: 0.50, longMpPct: 0.50, longFailAddsExh: true, gearBonusKit: 3, gearBonusTent: 1,
+
+      summary: 'Ventos e raios castigam a área: exige Sobrevivência tanto na pausa breve quanto para firmar o acampamento.',
+
+      failSummary: 'Rajadas rasgam a proteção: recupera 50% do PV/PM faltantes, não reduz Exaustão e arrisca +1 Exaustão em falha grave.'
+
+    }
+
+  };
+
+  var spec = Object.assign({}, table[wx] || table.clear);
+
+  var nightMod = (spec.baseDc > 0 && (phase === 'night' || phase === 'late_night')) ? 1 : 0;
+
+  spec.weather = wx;
+
+  spec.dayPhase = phase;
+
+  spec.isConfined = false;
+
+  spec.nightMod = nightMod;
+
+  spec.dc = spec.baseDc > 0 ? (spec.baseDc + nightMod) : 0;
+
+  if (spec.shortRequireCheck && nightMod) spec.shortDc += 1;
+
+  return spec;
+
+}
+
+
+
+function _resolveCampEnvironment() {
+
+  var curBiome = String((typeof S !== 'undefined' && S && (S.biome || (S.mapDef && S.mapDef.biome))) || 'plains').toLowerCase();
+
+  var isConfined = !!(curBiome === 'cave' || curBiome === 'dungeon' || (typeof S !== 'undefined' && S && S.mapDef && (S.mapDef.dungeon || S.mapDef.is_dungeon)));
+
+  var ov = (typeof window._getLocalDevSimEnvOverride === 'function') ? window._getLocalDevSimEnvOverride() : null;
+
+  var isPointcrawl = !!(typeof document !== 'undefined' && document.body && document.body.classList.contains('pointcrawl-mode'));
+
+  var provKey = curBiome;
+
+  try {
+
+    if (typeof _resolveCurrentRegionalOrigin === 'function') {
+
+      var orig = _resolveCurrentRegionalOrigin();
+
+      if (orig && orig.provKey) provKey = orig.provKey;
+
+    }
+
+  } catch (_) {}
+
+
+
+  var period = '';
+
+  if (ov && ov.period) {
+
+    period = String(ov.period).toLowerCase();
+
+  } else if (typeof S !== 'undefined' && S && S.gameTime && S.gameTime.period) {
+
+    period = String(S.gameTime.period).toLowerCase();
+
+  } else if ((isPointcrawl || (typeof window !== 'undefined' && window.__EXPLORE_MODE === 'remote')) && window.CartShared && typeof CartShared.getWorldClockTime === 'function') {
+
+    var clk = CartShared.getWorldClockTime();
+
+    if (clk && clk.period) period = String(clk.period).toLowerCase();
+
+  }
+
+  if (!period) period = String((typeof S !== 'undefined' && S && S.dayPhase) || 'day').toLowerCase();
+
+  if (period === 'morning') period = 'day';
+
+  if (period === 'evening') period = 'dusk';
+
+
+
+  var wx = 'clear';
+
+  if (!isConfined) {
+
+    if (ov && ov.weather && ov.weather !== 'realtime') {
+
+      wx = _campCanonicalWeather(ov.weather);
+
+    } else if (isPointcrawl && window.CartShared && typeof CartShared.getGlobalWorldWeather === 'function') {
+
+      wx = _campCanonicalWeather(CartShared.getGlobalWorldWeather(provKey));
+
+    } else if (typeof S !== 'undefined' && S && (S.worldWeather || S.weather)) {
+
+      wx = _campCanonicalWeather(S.worldWeather || S.weather);
+
+    } else if (window.CartShared && typeof CartShared.getGlobalWorldWeather === 'function') {
+
+      wx = _campCanonicalWeather(CartShared.getGlobalWorldWeather(provKey));
+
+    }
+
+  }
+
+  var wxToClient = { clear: 's', rain: 'r', fog: 'f', storm: 't', snow: 'snow' };
+
+  var wCode = wxToClient[wx] || 's';
+
+
+
+  var hasKit = _campPlayerHasItem('Kit de Acampamento');
+
+  var hasTent = _campPlayerHasItem('Barraca');
+
+  var hasShelter = hasKit || hasTent;
+
+  var isMidRoad = !!(typeof window !== 'undefined' && window._activeRoadExpedition && !isConfined);
+
+  var diff = _getCampWeatherDifficulty(wx, period, isConfined);
+
+  diff.gearName = hasKit ? 'Kit de Acampamento' : (hasTent ? 'Barraca' : '');
+
+  diff.gearBonus = hasKit ? diff.gearBonusKit : (hasTent ? diff.gearBonusTent : 0);
+
+  return {
+
+    biome: curBiome, provKey: provKey, isConfined: isConfined,
+
+    period: period, weather: wx, wCode: wCode,
+
+    hasKit: hasKit, hasTent: hasTent, hasShelter: hasShelter,
+
+    isMidRoad: isMidRoad, difficulty: diff
+
+  };
+
+}
+
+
+
 function _updateCampHud() {
 
   const p = S && S.player;
@@ -92731,6 +93061,128 @@ function _updateCampDetails() {
   if (longExhChip) {
 
     longExhChip.textContent = (p.exh || 0) > 0 ? '◆ -1 Exaustão (' + p.exh + ')' : '◆ 0 Exaustão';
+
+  }
+
+
+
+  const env = _resolveCampEnvironment();
+
+  const diff = env.difficulty;
+
+  const diffBar = document.getElementById('camp-difficulty-bar');
+
+  const diffBadge = document.getElementById('camp-diff-badge');
+
+  const diffDc = document.getElementById('camp-diff-dc');
+
+  const diffDesc = document.getElementById('camp-diff-desc');
+
+  if (diffBar) {
+
+    diffBar.className = 'camp-difficulty-bar diff-' + diff.tier;
+
+  }
+
+  if (diffBadge) {
+
+    diffBadge.textContent = '◆ Dificuldade: ' + diff.tierLabel;
+
+  }
+
+  if (diffDc) {
+
+    if (diff.dc > 0) {
+
+      diffDc.textContent = diff.skillLabel + ' CD ' + diff.dc;
+
+    } else {
+
+      diffDc.textContent = diff.isConfined ? 'Protegido' : 'Sem teste extra';
+
+    }
+
+  }
+
+  if (diffDesc) {
+
+    var nightTxt = (diff.dc > 0 && diff.nightMod > 0) ? ' Inclui +1 noturno.' : '';
+
+    var gearTxt = (diff.dc > 0 && diff.gearBonus > 0) ? (' ' + diff.gearName + ' (+' + diff.gearBonus + ').') : '';
+
+    diffDesc.textContent = diff.summary + nightTxt + gearTxt;
+
+  }
+
+
+
+  const shortWxChip = document.getElementById('camp-short-weather-chip');
+
+  if (shortWxChip) {
+
+    if (diff.shortRequireCheck) {
+
+      shortWxChip.style.display = 'inline-block';
+
+      shortWxChip.className = 'camp-chip camp-chip-wx-danger';
+
+      shortWxChip.textContent = diff.skillLabel + ' CD ' + diff.shortDc;
+
+    } else if (diff.shortMod < 0) {
+
+      shortWxChip.style.display = 'inline-block';
+
+      shortWxChip.className = 'camp-chip camp-chip-wx-warn';
+
+      shortWxChip.textContent = diff.shortMod + ' Cura (' + diff.weatherLabel + ')';
+
+    } else {
+
+      shortWxChip.style.display = 'none';
+
+    }
+
+  }
+
+
+
+  const longGearChip = document.getElementById('camp-long-gear-chip');
+
+  if (longGearChip) {
+
+    if (env.hasKit) {
+
+      longGearChip.textContent = diff.gearBonusKit > 0 ? ('Kit (+' + diff.gearBonusKit + ')') : 'Kit Pronto';
+
+    } else if (env.hasTent) {
+
+      longGearChip.textContent = diff.gearBonusTent > 0 ? ('Barraca (+' + diff.gearBonusTent + ')') : 'Barraca Pronta';
+
+    } else {
+
+      longGearChip.textContent = 'Barraca/Kit';
+
+    }
+
+  }
+
+  const longWxChip = document.getElementById('camp-long-weather-chip');
+
+  if (longWxChip) {
+
+    if (diff.dc > 0) {
+
+      longWxChip.className = 'camp-chip ' + (diff.tier === 'extreme' || diff.tier === 'severe' ? 'camp-chip-wx-danger' : 'camp-chip-wx-warn');
+
+      longWxChip.textContent = diff.skillLabel + ' CD ' + diff.dc;
+
+    } else {
+
+      longWxChip.className = 'camp-chip camp-chip-wx-safe';
+
+      longWxChip.textContent = diff.isConfined ? 'Abrigo Seguro' : 'Tempo Favorável';
+
+    }
 
   }
 
@@ -93336,29 +93788,47 @@ function openCampOverlay() {
 
 
 
-  var curBiome = (S && (S.biome || (S.mapDef && S.mapDef.biome))) || 'plains';
+  var env = _resolveCampEnvironment();
 
-  var tileInfo = _getCampTileInfo(curTile, curBiome);
+  var curBiome = env.biome;
 
-  var currentPhase = (S && S.dayPhase) || 'day';
+  var isPointcrawl = !!(typeof document !== 'undefined' && document.body && document.body.classList.contains('pointcrawl-mode'));
+
+  var tileInfo = _getCampTileInfo((isPointcrawl && !env.isMidRoad && curTile === 'E') ? '.' : curTile, curBiome);
+
+  if (env.isMidRoad) {
+
+    tileInfo = { cls: 'trail', name: 'Margem da Estrada' };
+
+  }
 
 
 
-  // 2026-09-17: Reconhecimento e aplicação do clima no acampamento (Chuva, Tempestade, Névoa, Neve, Céu Limpo)
+  // Sincroniza estado global para que topbar/mapa/acampamento nunca divirjam
 
-  var wCode = (S && S.weather) || 's';
+  if (typeof S !== 'undefined' && S) {
 
-  var weatherCls = 'weather-clear';
+    if (S.dayPhase !== env.period) S.dayPhase = env.period;
 
-  var weatherLabel = 'Céu Limpo';
+    if (!env.isConfined && S.weather !== env.wCode) {
 
-  if (wCode === 'r' || wCode === 'rain') { weatherCls = 'weather-rain'; weatherLabel = 'Chuva'; }
+      S.weather = env.wCode;
 
-  else if (wCode === 't' || wCode === 'storm') { weatherCls = 'weather-storm'; weatherLabel = 'Tempestade'; }
+      S.worldWeather = env.weather;
 
-  else if (wCode === 'f' || wCode === 'fog') { weatherCls = 'weather-fog'; weatherLabel = 'Névoa'; }
+    }
 
-  else if (wCode === 'snow') { weatherCls = 'weather-snow'; weatherLabel = 'Neve'; }
+    if (typeof updateHud === 'function') { try { updateHud(); } catch (_) {} }
+
+  }
+
+
+
+  var currentPhase = env.period;
+
+  var weatherCls = 'weather-' + env.weather;
+
+  var weatherLabel = env.difficulty.weatherLabel || 'Céu Limpo';
 
 
 
@@ -93368,13 +93838,25 @@ function openCampOverlay() {
 
     const mapDef = S && S.mapDef;
 
-    var phaseNames = { day: 'Dia', dusk: 'Entardecer', dawn: 'Alvorada', night: 'Noite' };
+    var phaseNames = { late_night: 'Madrugada', dawn: 'Amanhecer', day: 'Dia', afternoon: 'Tarde', dusk: 'Entardecer', night: 'Noite' };
 
-    var phaseStr = phaseNames[currentPhase] || currentPhase;
+    var phaseStr = phaseNames[currentPhase] || 'Dia';
 
-    var mapName = (mapDef && mapDef.name) ? mapDef.name : (curBiome || '');
+    var placeName = '';
 
-    biomeEl.textContent = tileInfo.name + (mapName ? (' · ' + mapName) : '') + ' · ' + weatherLabel + ' · ' + phaseStr;
+    if (env.isMidRoad && window._activeRoadExpedition && window._activeRoadExpedition.roadName) {
+
+      placeName = window._activeRoadExpedition.roadName;
+
+    } else if (isPointcrawl && typeof _resolveCurrentRegionalOrigin === 'function') {
+
+      try { placeName = _resolveCurrentRegionalOrigin().nodeName || ''; } catch (_) {}
+
+    }
+
+    if (!placeName) placeName = (mapDef && mapDef.name) ? mapDef.name : (curBiome || '');
+
+    biomeEl.textContent = tileInfo.name + (placeName ? (' · ' + placeName) : '') + ' · ' + weatherLabel + ' · ' + phaseStr;
 
   }
 
@@ -93384,7 +93866,7 @@ function openCampOverlay() {
 
 
 
-  // Aplica classe do hexágono atual (hex-forest, hex-ruins, hex-mountain, etc.)
+  // Aplica classes do hexágono, bioma, ciclo (6 ciclos) e clima
 
   ov.className = ov.className.replace(/\bhex-[\w-]+\b/g, '').trim();
 
@@ -93392,73 +93874,113 @@ function openCampOverlay() {
 
 
 
-  // Remove biome-* classes antigas e adiciona a do bioma atual (fallback)
-
   ov.className = ov.className.replace(/\bbiome-\w+/g, '').trim();
 
   ov.classList.add('biome-' + curBiome);
 
 
 
-  // Aplica classe da fase do dia (phase-day, phase-dusk, phase-dawn, phase-night)
-
-  ov.className = ov.className.replace(/\bphase-\w+/g, '').trim();
+  ov.className = ov.className.replace(/\bphase-[\w-]+\b/g, '').trim();
 
   ov.classList.add('phase-' + currentPhase);
 
 
 
-  // 2026-09-17: Aplica classe do clima atual (weather-rain, weather-storm, weather-fog, weather-snow, weather-clear)
-
   ov.className = ov.className.replace(/\bweather-[\w-]+\b/g, '').trim();
 
   ov.classList.add(weatherCls);
+
+  ov.classList.add('has-camp-canvas');
 
 
 
   ov.classList.add('active');
 
-  // Particle fire canvas (explore-camp-fire.js carregado no <head>)
+
+
+  // Inicia diorama Canvas 2D + sistema de partículas da fogueira sincronizados ao tempo/clima
+
+  function _bootCampVisuals() {
+
+    const sceneCanvas = document.getElementById('camp-scene-canvas');
+
+    if (sceneCanvas && window.CampScene && typeof window.CampScene.init === 'function') {
+
+      window.CampScene.init(sceneCanvas, {
+
+        biome: curBiome,
+
+        hexCls: tileInfo.cls,
+
+        weather: env.weather,
+
+        period: env.period,
+
+        hasShelter: env.hasShelter,
+
+        hasKit: env.hasKit,
+
+        isMidRoad: env.isMidRoad,
+
+        isConfined: env.isConfined
+
+      });
+
+    }
+
+    const fireCanvas = document.getElementById('camp-fire-canvas');
+
+    if (fireCanvas && window.CampFire && typeof window.CampFire.init === 'function') {
+
+      window.CampFire.init(fireCanvas, {
+
+        weather: env.weather,
+
+        period: env.period,
+
+        isConfined: env.isConfined
+
+      });
+
+    }
+
+  }
+
+
 
   try {
 
-    const canvas = document.getElementById('camp-fire-canvas');
+    if (window.CampFire && window.CampScene) {
 
-    if (canvas) {
+      _bootCampVisuals();
 
-      if (window.CampFire) {
+    } else {
 
-        window.CampFire.init(canvas);
+      var _retries = 0;
 
-      } else {
+      var _campTimer = setInterval(function() {
 
-        var _retries = 0;
+        _retries++;
 
-        var _campTimer = setInterval(function() {
+        if (window.CampFire) {
 
-          _retries++;
+          clearInterval(_campTimer);
 
-          if (window.CampFire) {
+          _bootCampVisuals();
 
-            clearInterval(_campTimer);
+        } else if (_retries > 25) {
 
-            window.CampFire.init(canvas);
+          clearInterval(_campTimer);
 
-          } else if (_retries > 25) {
+        }
 
-            clearInterval(_campTimer);
-
-          }
-
-        }, 80);
-
-      }
+      }, 80);
 
     }
 
   } catch (e) {
 
-    console.warn('[CAMP] fire init failed:', e);
+    console.warn('[CAMP] scene/fire init failed:', e);
 
   }
 
@@ -93482,13 +94004,20 @@ function closeCampOverlay() {
 
   }
 
+  try { if (window.CampScene) window.CampScene.destroy(); } catch (_) {}
+
   try { if (window.CampFire) window.CampFire.destroy(); } catch (_) {}
 
   if (document.body.classList.contains('pointcrawl-mode')) {
+
     setTimeout(function () {
+
       if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') openCartography();
+
       else if (typeof _openCurrentNodePointcrawlHub === 'function') _openCurrentNodePointcrawlHub();
+
     }, 80);
+
   }
 
 }
@@ -94063,7 +94592,51 @@ function _persistLocalStats() {
 
 
 
-function _doOfflineShortRest(p) {
+function _campComputeCheck(p, skillKey, dc, gearBonus) {
+
+  var d20 = _rollDie(20);
+
+  var abKey = (skillKey === 'con') ? 'con' : 'wis';
+
+  var baseMod = (p.mods && typeof p.mods[abKey] === 'number')
+
+    ? p.mods[abKey]
+
+    : ((p.abilities && typeof p.abilities[abKey] === 'number') ? p.abilities[abKey] : 0);
+
+  var profs = Array.isArray(p.proficiency) ? p.proficiency : (Array.isArray(p.proficiencies) ? p.proficiencies : []);
+
+  var profMap = {};
+
+  for (var i = 0; i < profs.length; i++) profMap[String(profs[i]).toLowerCase()] = true;
+
+  var profBonus = 0;
+
+  if (skillKey === 'survival' && (profMap.survival || profMap['sobrevivência'] || profMap.wis)) {
+
+    profBonus = 2 + Math.floor(Math.max(0, (p.level || 1) - 1) / 4);
+
+  } else if (skillKey === 'con' && profMap.con) {
+
+    profBonus = 2 + Math.floor(Math.max(0, (p.level || 1) - 1) / 4);
+
+  }
+
+  var totalMod = baseMod + profBonus + (gearBonus || 0);
+
+  var total = d20 + totalMod;
+
+  return { d20: d20, totalMod: totalMod, total: total, dc: dc, success: total >= dc, margin: total - dc };
+
+}
+
+
+
+function _runLocalShortRest(p, isOffline) {
+
+  var env = _resolveCampEnvironment();
+
+  var diff = env.difficulty;
 
   var dieSides = _shortRestDieFor(p.cls_key);
 
@@ -94071,11 +94644,31 @@ function _doOfflineShortRest(p) {
 
   var roll = _rollDie(dieSides);
 
-  var heal = Math.max(1, roll + conMod);
+  var baseHeal = Math.max(1, roll + conMod);
+
+  var shortChk = diff.shortRequireCheck ? _campComputeCheck(p, diff.skill || 'survival', diff.shortDc || 15, 0) : null;
+
+  var finalHeal = baseHeal;
+
+  var wxNote = '';
+
+  if (shortChk && !shortChk.success) {
+
+    finalHeal = Math.max(1, Math.floor(baseHeal / 2));
+
+    wxNote = ' · ' + diff.weatherLabel + ' (falha abrigo: cura /2)';
+
+  } else if (diff.shortMod < 0) {
+
+    finalHeal = Math.max(1, baseHeal + diff.shortMod);
+
+    wxNote = ' · ' + diff.weatherLabel + ' (' + diff.shortMod + ' PV)';
+
+  }
 
   var preHp = p.hp;
 
-  var projHp = Math.min(p.mhp, p.hp + heal);
+  var projHp = Math.min(p.mhp, p.hp + finalHeal);
 
   var actual = projHp - preHp;
 
@@ -94083,41 +94676,77 @@ function _doOfflineShortRest(p) {
 
 
 
-  _animateHealDie(dieSides, roll, conMod, actual, fullHp, function () {
+  function _playHealPhase() {
 
-    p.hp = projHp;
+    _animateHealDie(dieSides, roll, conMod, actual, fullHp, function () {
 
-    p.hd = Math.max(0, (p.hd || 0) - 1);
+      p.hp = projHp;
 
-    var fullHpNote = (actual === 0 && p.hp === p.mhp) ? ' (HP já cheio — HD gasto)' : '';
+      p.hd = Math.max(0, (p.hd || 0) - 1);
 
-    var status = document.getElementById('camp-footer-status');
+      var fullHpNote = (actual === 0 && p.hp === p.mhp) ? ' (HP já cheio — HD gasto)' : '';
 
-    var msg = 'Descanso Curto (Offline): 1d' + dieSides + '=' + roll
+      var status = document.getElementById('camp-footer-status');
 
-      + '+CON(' + (conMod >= 0 ? '+' : '') + conMod + ') = +' + actual
+      var prefix = isOffline ? 'Descanso Curto (Offline): ' : 'Descanso Curto: ';
 
-      + ' HP' + fullHpNote + '. Agora ' + p.hp + '/' + p.mhp + '. HD ' + p.hd + '/' + (p.mhd || '?');
+      var msg = prefix + '1d' + dieSides + '=' + roll
 
-    if (status) status.textContent = msg;
+        + '+CON(' + (conMod >= 0 ? '+' : '') + conMod + ')'
 
-    if (typeof vToast === 'function') vToast(msg, actual > 0 ? 'success' : 'info');
+        + (actual !== baseHeal && actual > 0 ? ' [clima -> +' + actual + ']' : (' = +' + actual))
 
-    _persistLocalStats();
+        + ' HP' + fullHpNote + wxNote + '. Agora ' + p.hp + '/' + p.mhp + '. HD ' + p.hd + '/' + (p.mhd || '?');
 
-    if (typeof window.__queueOfflineAction === 'function') {
+      if (status) status.textContent = msg;
 
-      window.__queueOfflineAction({ type: 'rest_short', ts: Date.now() });
+      if (typeof vToast === 'function') vToast(msg, actual > 0 ? 'success' : 'info');
 
-    }
+      try {
 
-    _updateCampHud();
+        window.serverLog && window.serverLog('exploracao', 'info', isOffline ? 'camp_short_done_offline' : 'camp_short_done_local',
 
-    _updateCampDetails();
+          { roll: roll, conMod: conMod, heal_actual: actual, hp: p.hp, hd: p.hd, weather: env.weather });
 
-    if (typeof updateHud === 'function') updateHud();
+      } catch (_) {}
 
-  });
+      _persistLocalStats();
+
+      if (isOffline && typeof window.__queueOfflineAction === 'function') {
+
+        window.__queueOfflineAction({ type: 'rest_short', ts: Date.now() });
+
+      }
+
+      _updateCampHud();
+
+      _updateCampDetails();
+
+      if (typeof updateHud === 'function') updateHud();
+
+    });
+
+  }
+
+
+
+  if (shortChk && typeof _animateDice3D === 'function') {
+
+    _animateDice3D(shortChk.d20, shortChk.totalMod, shortChk.total, shortChk.dc, shortChk.success, _playHealPhase);
+
+  } else {
+
+    _playHealPhase();
+
+  }
+
+}
+
+
+
+function _doOfflineShortRest(p) {
+
+  _runLocalShortRest(p, true);
 
 }
 
@@ -94125,7 +94754,7 @@ function _doOfflineShortRest(p) {
 
 // H2: aplica o resultado AUTORITATIVO do servidor (cliente só renderiza).
 
-function _applyServerShortRest(p, healed, serverState, banter) {
+function _applyServerShortRest(p, healed, serverState, banter, campWeather, campCheck) {
 
   var preHp = p.hp;
 
@@ -94145,13 +94774,31 @@ function _applyServerShortRest(p, healed, serverState, banter) {
 
   var conMod = (typeof healed.con_mod === 'number') ? healed.con_mod : 0;
 
-  var rawRoll = (typeof healed.rolled === 'number') ? Math.max(0, healed.rolled - conMod) : null;
+  var rawRoll = (typeof healed.raw_die === 'number')
+
+    ? healed.raw_die
+
+    : ((typeof healed.rolled === 'number') ? Math.max(0, healed.rolled - conMod) : null);
 
   var fullHpNote = (actual === 0 && p.hp === p.mhp) ? ' (HP já cheio — HD gasto)' : '';
 
   var rollTxt = (rawRoll !== null ? '1d' + die + '=' + rawRoll : '1d' + die)
 
     + '+CON(' + (conMod >= 0 ? '+' : '') + conMod + ')';
+
+  var wxMod = (typeof healed.weather_mod === 'number') ? healed.weather_mod : 0;
+
+  var wxNote = '';
+
+  if (wxMod < 0 && campWeather) {
+
+    wxNote = ' · ' + (campWeather.weather_label || 'Clima') + ' (' + wxMod + ' PV)';
+
+  } else if (campCheck && !campCheck.success) {
+
+    wxNote = ' · Tempestade (abrigo precário: cura /2)';
+
+  }
 
   var status = document.getElementById('camp-footer-status');
 
@@ -94165,7 +94812,7 @@ function _applyServerShortRest(p, healed, serverState, banter) {
 
   }
 
-  var msg = 'Descanso Curto: ' + rollTxt + ' = +' + actual + ' HP' + fullHpNote
+  var msg = 'Descanso Curto: ' + rollTxt + ' = +' + actual + ' HP' + fullHpNote + wxNote
 
     + '. Agora ' + p.hp + '/' + p.mhp + '. HD ' + p.hd + '/' + (p.mhd || '?') + allyNote;
 
@@ -94301,11 +94948,15 @@ function _promptCampActionConfirm(actionType, onConfirm) {
 
 
 
+  var env = _resolveCampEnvironment();
+
+  var diff = env.difficulty;
+
   if (actionType === 'short') {
 
     if (titleEl) titleEl.textContent = 'Descanso Curto';
 
-    if (durationEl) durationEl.textContent = 'Duração: Pausa breve de repouso';
+    if (durationEl) durationEl.textContent = 'Duração: Pausa breve · ' + diff.weatherLabel;
 
     if (iconEl) iconEl.textContent = '◆';
 
@@ -94316,6 +94967,20 @@ function _promptCampActionConfirm(actionType, onConfirm) {
     _addFact('◆', '<strong>Custo:</strong> Consome 1 Dado de Vida (disponível: ' + curHd + '/' + maxHd + ')');
 
     _addFact('◆', '<strong>Cura esperada:</strong> 1d' + dieSides + ' ' + conStr + ' PV (rolagem autoritativa 3D)');
+
+    if (diff.shortRequireCheck) {
+
+      _addFact('◇', '<strong>Clima (' + diff.tierLabel + '):</strong> ' + diff.skillLabel + ' CD ' + diff.shortDc + ' para abrigar-se (falha reduz cura à metade).');
+
+    } else if (diff.shortMod < 0) {
+
+      _addFact('◇', '<strong>Clima (' + diff.tierLabel + '):</strong> ' + diff.weatherLabel + ' aplica ' + diff.shortMod + ' PV na pausa (mín. 1).');
+
+    } else {
+
+      _addFact('◆', '<strong>Clima (' + diff.tierLabel + '):</strong> ' + diff.weatherLabel + ' — rendimento pleno sem penalidade.');
+
+    }
 
     _addFact('◇', '<strong>Tempo:</strong> Consome parte do ciclo de viagem atual');
 
@@ -94347,7 +95012,7 @@ function _promptCampActionConfirm(actionType, onConfirm) {
 
     if (titleEl) titleEl.textContent = 'Descanso Longo';
 
-    if (durationEl) durationEl.textContent = 'Duração: Repouso pleno do dia';
+    if (durationEl) durationEl.textContent = 'Duração: Repouso pleno · ' + diff.weatherLabel;
 
     if (iconEl) iconEl.textContent = '◆';
 
@@ -94357,15 +95022,27 @@ function _promptCampActionConfirm(actionType, onConfirm) {
 
     var hdRec = Math.max(1, Math.floor(maxHd / 2));
 
-    _addFact('✦', '<strong>Recuperação total:</strong> 100% de PV (' + maxHp + ') e PM (' + maxMp + ')');
+    _addFact('✦', '<strong>Recuperação base:</strong> 100% de PV (' + maxHp + ') e PM (' + maxMp + ') em descanso bem-sucedido');
 
     _addFact('◆', '<strong>Dados de Vida:</strong> Recupera metade do limite (+ ' + hdRec + ' HD, até máx ' + maxHd + ')');
 
-    _addFact('◆', '<strong>Condições:</strong> Reduz 1 nível de Exaustão (atual: ' + curExh + ') e remove efeitos temporários');
+    if (diff.dc > 0) {
+
+      var gearBonusTxt = diff.gearBonus > 0 ? (' · ' + diff.gearName + ' (+' + diff.gearBonus + ')') : '';
+
+      var nightNote = diff.nightMod > 0 ? ' (inclui +1 noturno)' : '';
+
+      _addFact('◇', '<strong>Dificuldade ' + diff.tierLabel + ' (' + diff.weatherLabel + '):</strong> Teste de ' + diff.skillLabel + ' CD ' + diff.dc + nightNote + gearBonusTxt + '. ' + diff.failSummary);
+
+    } else {
+
+      _addFact('◆', '<strong>Dificuldade ' + diff.tierLabel + ':</strong> ' + diff.summary);
+
+    }
 
     _addFact('◆', '<strong>Equipamento:</strong> Exige Barraca ou Kit de Acampamento no inventário para o campo');
 
-    _addFact('◆', '<strong>Tempo:</strong> Avança para o próximo ciclo do dia');
+    _addFact('◆', '<strong>Tempo:</strong> Avança para o próximo ciclo do dia (atual: ' + (curExh > 0 ? ('Exaustão ' + curExh) : 'sem Exaustão') + ')');
 
 
 
@@ -94375,7 +95052,7 @@ function _promptCampActionConfirm(actionType, onConfirm) {
 
         warnEl.style.display = 'block';
 
-        warnEl.innerHTML = 'ℹ️ <strong>Nota:</strong> Você já se encontra com todas as energias e dados de vida no máximo.';
+        warnEl.innerHTML = '◆ <strong>Nota:</strong> Você já se encontra com todas as energias e dados de vida no máximo.';
 
       }
 
@@ -94539,7 +95216,7 @@ function doShortRest() {
 
       var _con = (typeof _h.con_mod === 'number') ? _h.con_mod : 0;
 
-      var _raw = (typeof _h.rolled === 'number') ? Math.max(0, _h.rolled - _con) : null;
+      var _raw = (typeof _h.raw_die === 'number') ? _h.raw_die : ((typeof _h.rolled === 'number') ? Math.max(0, _h.rolled - _con) : null);
 
       var _preHp = p.hp;
 
@@ -94551,11 +95228,29 @@ function doShortRest() {
 
       var _full = (_actual === 0 && _projHp >= p.mhp);
 
-      _animateHealDie(_die, _raw, _con, _actual, _full, function () {
+      var _runShortDie = function () {
 
-        _applyServerShortRest(p, res.healed, res.state, res.campfire_banter);
+        _animateHealDie(_die, _raw, _con, _actual, _full, function () {
 
-      });
+          _applyServerShortRest(p, res.healed, res.state, res.campfire_banter, res.camp_weather, res.camp_check);
+
+        });
+
+      };
+
+      if (res.camp_check && typeof res.camp_check.d20 === 'number' && typeof _animateDice3D === 'function') {
+
+        var _chk = res.camp_check;
+
+        var _chkMod = (_chk.modifier || 0) + (_chk.proficiency_bonus || 0) + (_chk.gear_bonus || 0);
+
+        _animateDice3D(_chk.d20, _chkMod, _chk.total, _chk.dc, _chk.success, _runShortDie);
+
+      } else {
+
+        _runShortDie();
+
+      }
 
     }).catch(function(err){
 
@@ -94571,63 +95266,7 @@ function doShortRest() {
 
 
 
-  // LOCAL (file://) — DEV tool: rola no cliente com o hit_die CORRETO por classe
-
-  // (antes d8 fixo). Não-autoritativo; só pra testar visualmente sem bot.
-
-  // 2026-07-05: também anima o Dado de Vida em 3D (paridade com REMOTE); a
-
-  // aplicação de HP/HD roda no callback ao fim da animação.
-
-  const dieSides = _shortRestDieFor(p.cls_key);
-
-  const conMod = (p.mods && typeof p.mods.con === 'number') ? p.mods.con : 0;
-
-  const roll = _rollDie(dieSides);
-
-  const heal = Math.max(1, roll + conMod);
-
-  const preHp = p.hp;
-
-  const projHp = Math.min(p.mhp, p.hp + heal);
-
-  const actual = projHp - preHp;
-
-  const fullHp = (actual === 0 && projHp >= p.mhp);
-
-  _animateHealDie(dieSides, roll, conMod, actual, fullHp, function () {
-
-    p.hp = projHp;
-
-    p.hd = Math.max(0, (p.hd || 0) - 1);
-
-    const fullHpNote = (actual === 0 && p.hp === p.mhp) ? ' (HP já cheio — HD gasto)' : '';
-
-    const status = document.getElementById('camp-footer-status');
-
-    const msg = 'Descanso Curto: 1d' + dieSides + '=' + roll
-
-      + '+CON(' + (conMod >= 0 ? '+' : '') + conMod + ') = +' + actual
-
-      + ' HP' + fullHpNote + '. Agora ' + p.hp + '/' + p.mhp + '. HD ' + p.hd + '/' + (p.mhd || '?');
-
-    if (status) status.textContent = msg;
-
-    if (typeof vToast === 'function') vToast(msg, actual > 0 ? 'success' : 'info');
-
-    try { window.serverLog && window.serverLog('exploracao', 'info', 'camp_short_done_local',
-
-      { roll: roll, conMod: conMod, heal_actual: actual, hp: p.hp, hd: p.hd }); } catch (_) {}
-
-    _persistLocalStats();
-
-    _updateCampHud();
-
-    _updateCampDetails();
-
-    if (typeof updateHud === 'function') updateHud();
-
-  });
+  _runLocalShortRest(p, false);
 
 }
 
@@ -94663,29 +95302,39 @@ function doLongRest() {
 
 
 
-  function _finalizeLongRestUI(healHp, healMp, hdGain, hadConds) {
+  function _finalizeLongRestUI(healHp, healMp, hdGain, hadConds, campCheck, campWeather) {
 
-    const fullNote = (healHp === 0 && healMp === 0 && hdGain === 0 && preExh === 0 && !hadConds)
+    const fullNote = (healHp === 0 && healMp === 0 && hdGain === 0 && preExh === 0 && !hadConds && (!campCheck || campCheck.success))
 
       ? ' (já totalmente descansado)' : '';
 
     const status = document.getElementById('camp-footer-status');
 
-    const msg = 'Descanso Longo: HP+' + healHp + ', MP+' + healMp
+    const wxLabel = (campWeather && (campWeather.weather_label || campWeather.weatherLabel)) || '';
 
-      + ', HD+' + hdGain + ', Exaustão ' + (preExh > 0 ? '-1' : 'ok')
+    const partialFailed = !!(campCheck && campCheck.success === false);
+
+    const exhDelta = (p.exh || 0) - preExh;
+
+    const exhNote = exhDelta < 0 ? '-1' : (exhDelta > 0 ? ('+' + exhDelta + ' (frio/tempo severo)') : (partialFailed ? 'mantida' : 'ok'));
+
+    const headerNote = partialFailed ? ('Descanso Longo (Parcial' + (wxLabel ? ' — ' + wxLabel : '') + '): ') : 'Descanso Longo: ';
+
+    const msg = headerNote + 'HP+' + healHp + ', MP+' + healMp
+
+      + ', HD+' + hdGain + ', Exaustão ' + exhNote
 
       + (hadConds ? ', Condições curadas' : '') + fullNote;
 
     if (status) status.textContent = msg;
 
-    const hadEffect = (healHp + healMp + hdGain) > 0 || preExh > 0 || hadConds;
+    const hadEffect = (healHp + healMp + hdGain) > 0 || exhDelta < 0 || hadConds;
 
-    if (typeof vToast === 'function') vToast(msg, hadEffect ? 'success' : 'info');
+    if (typeof vToast === 'function') vToast(msg, partialFailed ? 'warn' : (hadEffect ? 'success' : 'info'));
 
     try { window.serverLog && window.serverLog('exploracao', 'info', 'camp_long_done',
 
-      { heal_hp: healHp, heal_mp: healMp, hd_gain: hdGain, exh_after: p.exh }); } catch (_) {}
+      { heal_hp: healHp, heal_mp: healMp, hd_gain: hdGain, exh_after: p.exh, partial: partialFailed }); } catch (_) {}
 
     _persistLocalStats();
 
@@ -94721,75 +95370,93 @@ function doLongRest() {
 
         console.info('[CAMP] rest_long server ok healed_hp=' + (res.healed && res.healed.hp));
 
-        if (res.state) {
+        var _applyLongResp = function () {
 
-          if (typeof res.state.hp === 'number') p.hp = res.state.hp;
+          if (res.state) {
 
-          if (typeof res.state.mp === 'number') p.mp = res.state.mp;
+            if (typeof res.state.hp === 'number') p.hp = res.state.hp;
 
-          if (typeof res.state.hit_dice === 'number') p.hd = res.state.hit_dice;
+            if (typeof res.state.mp === 'number') p.mp = res.state.mp;
 
-          if (typeof res.state.exhaustion === 'number') p.exh = res.state.exhaustion;
+            if (typeof res.state.hit_dice === 'number') p.hd = res.state.hit_dice;
+
+            if (typeof res.state.exhaustion === 'number') p.exh = res.state.exhaustion;
+
+          } else {
+
+            p.hp = p.mhp; p.mp = p.mmp;
+
+            p.exh = Math.max(0, preExh - 1);
+
+            p.hd = Math.min((p.mhd || 2), preHd + Math.max(1, Math.floor((p.mhd || 2) / 2)));
+
+          }
+
+          if (Array.isArray(p.conditions)) p.conditions = [];
+
+          else if (p.conditions && typeof p.conditions === 'object') p.conditions = {};
+
+          const healHp = (res.healed && typeof res.healed.hp === 'number') ? res.healed.hp : (p.hp - preHp);
+
+          const healMp = (res.healed && typeof res.healed.mp === 'number') ? res.healed.mp : (p.mp - preMp);
+
+          const hdGain = p.hd - preHd;
+
+          _finalizeLongRestUI(healHp, healMp, hdGain, _hadConds, res.camp_check, res.camp_weather);
+
+          if (res.healed && res.healed.allies_restored && res.healed.allies_restored.length > 0) {
+
+            var aNames = res.healed.allies_restored.map(function(ar){ return ar.name; }).join(', ');
+
+            var cst = document.getElementById('camp-footer-status');
+
+            if (cst) cst.textContent = (cst.textContent || '') + ' · Comitiva recuperada: ' + aNames;
+
+          }
+
+          if (res.campfire_banter && (res.campfire_banter.speech || res.campfire_banter.narration)) {
+
+            setTimeout(function() {
+
+              if (typeof vToast === 'function') {
+
+                var bTxt = res.campfire_banter.speech ? ('◆ ' + res.campfire_banter.speaker + ': "' + res.campfire_banter.speech + '"') : ('◆ ' + res.campfire_banter.speaker + ': ' + res.campfire_banter.narration);
+
+                vToast(bTxt, 'info');
+
+              }
+
+              if (res.campfire_banter.affinity_gained) {
+
+                setTimeout(function() {
+
+                  if (typeof vToast === 'function') {
+
+                    vToast('✦ ' + res.campfire_banter.speaker + ' aprova (+1 afinidade)', 'ok');
+
+                  }
+
+                }, 900);
+
+              }
+
+            }, 700);
+
+          }
+
+        };
+
+        if (res.camp_check && typeof res.camp_check.d20 === 'number' && typeof _animateDice3D === 'function') {
+
+          var _lc = res.camp_check;
+
+          var _lcMod = (_lc.modifier || 0) + (_lc.proficiency_bonus || 0) + (_lc.gear_bonus || 0);
+
+          _animateDice3D(_lc.d20, _lcMod, _lc.total, _lc.dc, _lc.success, _applyLongResp);
 
         } else {
 
-          p.hp = p.mhp; p.mp = p.mmp;
-
-          p.exh = Math.max(0, preExh - 1);
-
-          p.hd = Math.min((p.mhd || 2), preHd + Math.max(1, Math.floor((p.mhd || 2) / 2)));
-
-        }
-
-        if (Array.isArray(p.conditions)) p.conditions = [];
-
-        else if (p.conditions && typeof p.conditions === 'object') p.conditions = {};
-
-        const healHp = (res.healed && typeof res.healed.hp === 'number') ? res.healed.hp : (p.hp - preHp);
-
-        const healMp = (res.healed && typeof res.healed.mp === 'number') ? res.healed.mp : (p.mp - preMp);
-
-        const hdGain = p.hd - preHd;
-
-        _finalizeLongRestUI(healHp, healMp, hdGain, _hadConds);
-
-        if (res.healed && res.healed.allies_restored && res.healed.allies_restored.length > 0) {
-
-          var aNames = res.healed.allies_restored.map(function(ar){ return ar.name; }).join(', ');
-
-          var cst = document.getElementById('camp-footer-status');
-
-          if (cst) cst.textContent = (cst.textContent || '') + ' · Comitiva recuperada: ' + aNames;
-
-        }
-
-        if (res.campfire_banter && (res.campfire_banter.speech || res.campfire_banter.narration)) {
-
-          setTimeout(function() {
-
-            if (typeof vToast === 'function') {
-
-              var bTxt = res.campfire_banter.speech ? ('◆ ' + res.campfire_banter.speaker + ': "' + res.campfire_banter.speech + '"') : ('◆ ' + res.campfire_banter.speaker + ': ' + res.campfire_banter.narration);
-
-              vToast(bTxt, 'info');
-
-            }
-
-            if (res.campfire_banter.affinity_gained) {
-
-              setTimeout(function() {
-
-                if (typeof vToast === 'function') {
-
-                  vToast('✦ ' + res.campfire_banter.speaker + ' aprova (+1 afinidade)', 'ok');
-
-                }
-
-              }, 900);
-
-            }
-
-          }, 700);
+          _applyLongResp();
 
         }
 
@@ -94831,35 +95498,87 @@ function doLongRest() {
 
 
 
-  if (Array.isArray(p.conditions)) p.conditions = [];
+  const env = _resolveCampEnvironment();
 
-  else if (p.conditions && typeof p.conditions === 'object') p.conditions = {};
+  const diff = env.difficulty;
 
-  p.hp = p.mhp;
-
-  p.mp = p.mmp;
-
-  p.exh = Math.max(0, preExh - 1);
-
-  const hdRecover = Math.max(1, Math.floor((p.mhd || 2) / 2));
-
-  p.hd = Math.min((p.mhd || 2), preHd + hdRecover);
-
-  const healHp = p.hp - preHp;
-
-  const healMp = p.mp - preMp;
-
-  const hdGain = p.hd - preHd;
+  const localChk = (diff.dc > 0) ? _campComputeCheck(p, diff.skill || 'survival', diff.dc, diff.gearBonus || 0) : null;
 
 
 
-  if (_isRemote && navigator && navigator.onLine === false && typeof window.__queueOfflineAction === 'function') {
+  function _applyLocalLongRest() {
 
-    window.__queueOfflineAction({ type: 'rest_long', ts: Date.now() });
+    if (Array.isArray(p.conditions)) p.conditions = [];
+
+    else if (p.conditions && typeof p.conditions === 'object') p.conditions = {};
+
+    if (localChk && !localChk.success) {
+
+      const missHp = Math.max(0, p.mhp - preHp);
+
+      const missMp = Math.max(0, (p.mmp || 0) - preMp);
+
+      const addHp = missHp > 0 ? Math.max(1, Math.floor(missHp * (diff.longHpPct || 0.6))) : 0;
+
+      const addMp = missMp > 0 ? Math.max(1, Math.floor(missMp * (diff.longMpPct || 0.6))) : 0;
+
+      p.hp = Math.min(p.mhp, preHp + addHp);
+
+      p.mp = Math.min((p.mmp || 0), preMp + addMp);
+
+      if (diff.longFailAddsExh && (localChk.margin <= -5 || localChk.d20 === 1)) {
+
+        p.exh = Math.min(5, preExh + 1);
+
+      } else {
+
+        p.exh = preExh;
+
+      }
+
+    } else {
+
+      p.hp = p.mhp;
+
+      p.mp = p.mmp;
+
+      p.exh = Math.max(0, preExh - 1);
+
+    }
+
+    const hdRecover = Math.max(1, Math.floor((p.mhd || 2) / 2));
+
+    p.hd = Math.min((p.mhd || 2), preHd + hdRecover);
+
+    const healHp = p.hp - preHp;
+
+    const healMp = p.mp - preMp;
+
+    const hdGain = p.hd - preHd;
+
+
+
+    if (_isRemote && navigator && navigator.onLine === false && typeof window.__queueOfflineAction === 'function') {
+
+      window.__queueOfflineAction({ type: 'rest_long', ts: Date.now() });
+
+    }
+
+    _finalizeLongRestUI(healHp, healMp, hdGain, _hadConds, localChk, diff);
 
   }
 
-  _finalizeLongRestUI(healHp, healMp, hdGain, _hadConds);
+
+
+  if (localChk && typeof _animateDice3D === 'function') {
+
+    _animateDice3D(localChk.d20, localChk.totalMod, localChk.total, localChk.dc, localChk.success, _applyLocalLongRest);
+
+  } else {
+
+    _applyLocalLongRest();
+
+  }
 
 }
 
@@ -103886,7 +104605,7 @@ function updateTopBar() {
 
 
 
-  const phaseName = { day: 'Dia', dusk: 'Entardecer', night: 'Noite', dawn: 'Aurora', torches: 'Penumbra' };
+  const phaseName = { late_night: 'Madrugada', dawn: 'Amanhecer', day: 'Dia', afternoon: 'Tarde', dusk: 'Entardecer', night: 'Noite', torches: 'Penumbra' };
 
   const phaseEl = document.getElementById('top-phase');
 
@@ -103978,13 +104697,17 @@ const TB_WEATHER_INFO = {
 
 const TB_PHASE_INFO = {
 
+  late_night: { ico: '', name: 'Madrugada',  desc: 'Silêncio profundo e frio noturno antes do alvorecer.', effects: ['Escuridão quase total (Tocha/Luz essencial)', 'Acampamento em clima adverso fica +1 mais difícil', 'Frio intenso em regiões abertas', 'Predadores noturnos em patrulha'] },
+
   day:     { ico: '',  name: 'Dia',        desc: 'O sol no zênite ilumina tudo. Aventureiros estão em vantagem.', effects: ['Visibilidade total', 'Encontros mortos-vivos raros', 'NPCs amigáveis estão ativos (Persuasão CD padrão)', 'Fácil descansar com segurança'] },
+
+  afternoon: { ico: '', name: 'Tarde',     desc: 'Sol pleno da tarde banhando as estradas e campos.', effects: ['Visibilidade ampla e clima claro', 'Marcha regular sem penalidades noturnas', 'Aventureiros descansam sem acréscimo noturno'] },
 
   dusk:    { ico: '', name: 'Entardecer',  desc: 'O sol declina, lançando sombras longas. A transição.', effects: ['Visibilidade começa a cair', 'Encontros aumentam ligeiramente', 'Hora de buscar abrigo', 'Mortos-vivos começam a despertar'] },
 
-  night:   { ico: '', name: 'Noite',       desc: 'A escuridão domina. Caçadores noturnos estão à solta.', effects: ['Visibilidade muito reduzida (sem Tocha/Luz)', 'Encontros mortos-vivos e predadores frequentes', 'Salvaguardas de Sabedoria contra medo (CD 12)', 'Descanso requer vigília'] },
+  night:   { ico: '', name: 'Noite',       desc: 'A escuridão domina. Caçadores noturnos estão à solta.', effects: ['Visibilidade muito reduzida (sem Tocha/Luz)', 'Encontros mortos-vivos e predadores frequentes', 'Acampamento sob clima adverso fica +1 mais difícil', 'Descanso requer vigília'] },
 
-  dawn:    { ico: '', name: 'Aurora',      desc: 'O primeiro raio dourado. Esperança renova.', effects: ['Visibilidade volta gradualmente', 'Mortos-vivos recuam', 'Bônus pra cura matinal (+1d4 HP)', 'NPCs camponeses começam o dia'] },
+  dawn:    { ico: '', name: 'Amanhecer',   desc: 'O primeiro raio dourado. Esperança renova.', effects: ['Visibilidade volta gradualmente', 'Mortos-vivos recuam', 'Bônus pra cura matinal (+1d4 HP)', 'NPCs camponeses começam o dia'] },
 
   torches: { ico: '◆', name: 'Luz de Tochas / Penumbra', desc: 'O interior não recebe luz solar direta. A iluminação é gerada por tochas e braseiros.', effects: ['Penumbra fora do raio direto das tochas', 'Tochas ativas ampliam o raio de visão e afastam emboscadas', 'Fontes mágicas de luz clareiam a escuridão circundante'] },
 
@@ -109970,6 +110693,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (qs.get('ld_phase')) setupChoices.phase = qs.get('ld_phase');
 
+      else if (window.CartShared && typeof CartShared.getWorldClockTime === 'function') {
+
+        var _clkLocal = CartShared.getWorldClockTime();
+
+        if (_clkLocal && _clkLocal.period) setupChoices.phase = _clkLocal.period;
+
+      }
+
       if (qs.get('ld_bg')) setupChoices.background = qs.get('ld_bg');
 
       if (qs.get('ld_align')) setupChoices.alignment = qs.get('ld_align');
@@ -110459,6 +111190,14 @@ document.addEventListener('DOMContentLoaded', () => {
         var _gwMapR = { clear: 's', rain: 'r', fog: 'f', storm: 't', snow: 'snow' };
 
         setupChoices.weather = _gwMapR[_gwRem] || 's';
+
+      }
+
+      if (window.CartShared && typeof CartShared.getWorldClockTime === 'function' && !_qsR.get('ld_phase')) {
+
+        var _clkRem = CartShared.getWorldClockTime();
+
+        if (_clkRem && _clkRem.period) setupChoices.phase = _clkRem.period;
 
       }
 

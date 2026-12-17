@@ -12,13 +12,29 @@
   display: flex;
 }
 
-/* ── Scene (top half: fire + sky) ── */
+/* ── Scene (top half: layered diorama + animated campfire) ── */
 .camp-scene {
   position: relative;
   flex-shrink: 0;
-  height: clamp(200px, 35vh, 320px);
+  height: clamp(195px, 29vh, 245px);
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 60%, var(--v-gold-08) 0%, transparent 50%), #0a0808;
+}
+.camp-scene-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  display: block;
+}
+.camp-screen.has-camp-canvas .camp-sky,
+.camp-screen.has-camp-canvas .camp-moon,
+.camp-screen.has-camp-canvas .camp-scenery,
+.camp-screen.has-camp-canvas .camp-weather-layer,
+.camp-screen.has-camp-canvas .camp-ground {
+  display: none !important;
 }
 
 /* HUD bars — Frosted Glass Medieval Panel */
@@ -210,6 +226,26 @@
   opacity: 0.95;
 }
 
+.camp-screen.phase-afternoon .camp-scene {
+  background:
+    radial-gradient(ellipse at 50% 70%, rgba(245, 168, 48, 0.14) 0%, transparent 60%),
+    linear-gradient(180deg, transparent 40%, rgba(35, 25, 15, 0.8) 75%, #18120c 100%);
+}
+.camp-screen.phase-afternoon .camp-sky {
+  background: linear-gradient(180deg, #1f4e84 0%, #5c92c0 45%, #dcb076 100%);
+}
+.camp-screen.phase-afternoon .camp-star {
+  display: none !important;
+}
+.camp-screen.phase-late_night .camp-sky {
+  background: linear-gradient(180deg, #040812 0%, #0b1529 50%, #172742 100%);
+}
+.camp-screen.phase-late_night .camp-star {
+  opacity: 0.78;
+}
+.camp-screen.phase-late_night .camp-moon {
+  opacity: 0.72;
+}
 .camp-screen.phase-night .camp-star {
   opacity: 0.6;
 }
@@ -631,14 +667,14 @@
   box-shadow: inset 0 1px 4px rgba(255, 100, 30, 0.5);
 }
 
-/* Fire area — layered ON TOP of terrain and scenery */
+/* Fire area — layered ON TOP of terrain and stone hearth ring */
 .camp-fire-area {
   position: absolute;
-  bottom: 8px;
+  bottom: 0px;
   left: 50%;
   transform: translateX(-50%);
   width: 200px;
-  height: 200px;
+  height: 196px;
   z-index: 6;
   pointer-events: none;
 }
@@ -648,14 +684,14 @@
    + inner hot bed flicker via ::after */
 .camp-ground-glow {
   position: absolute;
-  bottom: -6px;
+  bottom: 2px;
   left: 50%;
   transform: translateX(-50%);
-  width: 260px; height: 60px;
+  width: 240px; height: 48px;
   border-radius: 50%;
   background:
-    radial-gradient(ellipse 50% 60% at 50% 55%, rgba(255,200,80,0.35) 0%, transparent 70%),
-    radial-gradient(ellipse, rgba(255,120,20,0.22) 0%, rgba(255,80,10,0.12) 35%, transparent 75%);
+    radial-gradient(ellipse 50% 60% at 50% 55%, rgba(255,200,80,0.30) 0%, transparent 70%),
+    radial-gradient(ellipse, rgba(255,120,20,0.20) 0%, rgba(255,80,10,0.10) 35%, transparent 75%);
   animation: camp-glow-pulse 2.4s ease-in-out infinite alternate;
   filter: blur(1px);
   z-index: 1;
@@ -681,22 +717,22 @@
 /* Logs */
 .camp-logs {
   position: absolute;
-  bottom: 8px;
+  bottom: 12px;
   left: 50%;
   transform: translateX(-50%);
-  width: 96px; height: 26px;
+  width: 66px; height: 22px;
   z-index: 2;
 }
 .camp-log {
   position: absolute;
-  height: 11px;
-  border-radius: 5px;
-  background: linear-gradient(90deg, #2e1a0c, #5a3820, #2e1a0c);
-  box-shadow: 0 2px 5px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,200,100,0.2);
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #241308, #57331b, #1d0e06);
+  box-shadow: 0 2px 5px rgba(0,0,0,0.75), inset 0 1px 1px rgba(255,180,85,0.24);
 }
-.camp-log:nth-child(1) { width: 68px; bottom: 0;  left: 8px;  transform: rotate(-10deg); }
-.camp-log:nth-child(2) { width: 62px; bottom: 3px; left: 24px; transform: rotate(14deg); }
-.camp-log:nth-child(3) { width: 52px; bottom: 9px; left: 20px; transform: rotate(-4deg); }
+.camp-log:nth-child(1) { width: 48px; bottom: 0;  left: 4px;  transform: rotate(-12deg); }
+.camp-log:nth-child(2) { width: 44px; bottom: 2px; left: 18px; transform: rotate(16deg); }
+.camp-log:nth-child(3) { width: 38px; bottom: 6px; left: 14px; transform: rotate(-3deg); }
 .camp-log-ember {
   position: absolute;
   bottom: 8px;
@@ -764,13 +800,13 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
 /* Camp Header Banner (noble presentation above action cards) */
 .camp-header-banner {
   text-align: center;
-  margin-bottom: 10px;
-  padding-bottom: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
   border-bottom: 1px solid rgba(196, 149, 58, 0.18);
   flex-shrink: 0;
 }
 .camp-title-badge {
-  font-size: 15px;
+  font-size: 14.5px;
   font-family: var(--v-font-display, 'Cinzel', serif);
   color: var(--v-gold, #c4953a);
   letter-spacing: 3px;
@@ -782,14 +818,89 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   font-family: var(--v-font, 'Marcellus', serif);
   color: #a09484;
-  margin-top: 3px;
-  letter-spacing: 0.5px;
+  margin-top: 2px;
+  letter-spacing: 0.4px;
 }
+
+/* Weather & Camp Difficulty Strip */
+.camp-difficulty-bar {
+  margin-top: 6px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: left;
+  background: rgba(18, 14, 10, 0.72);
+  border: 1px solid rgba(196, 149, 58, 0.28);
+}
+.camp-diff-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.camp-diff-badge {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.camp-diff-dc {
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #e2d7c5;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.camp-diff-desc {
+  font-family: var(--v-font, 'Marcellus', serif);
+  font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1)));
+  color: #cabca6;
+  line-height: 1.4;
+}
+.camp-difficulty-bar.diff-easy {
+  background: linear-gradient(135deg, rgba(24, 52, 30, 0.55) 0%, rgba(14, 24, 16, 0.78) 100%);
+  border-color: rgba(74, 222, 128, 0.30);
+}
+.camp-difficulty-bar.diff-easy .camp-diff-badge { color: #86efac; }
+.camp-difficulty-bar.diff-moderate {
+  background: linear-gradient(135deg, rgba(28, 44, 62, 0.58) 0%, rgba(14, 22, 30, 0.80) 100%);
+  border-color: rgba(147, 197, 253, 0.34);
+}
+.camp-difficulty-bar.diff-moderate .camp-diff-badge { color: #93c5fd; }
+.camp-difficulty-bar.diff-hard {
+  background: linear-gradient(135deg, rgba(64, 44, 16, 0.62) 0%, rgba(28, 18, 8, 0.84) 100%);
+  border-color: rgba(251, 191, 36, 0.40);
+}
+.camp-difficulty-bar.diff-hard .camp-diff-badge { color: #fcd34d; }
+.camp-difficulty-bar.diff-severe {
+  background: linear-gradient(135deg, rgba(62, 34, 22, 0.65) 0%, rgba(28, 16, 12, 0.85) 100%);
+  border-color: rgba(251, 146, 60, 0.48);
+}
+.camp-difficulty-bar.diff-severe .camp-diff-badge { color: #fdba74; }
+.camp-difficulty-bar.diff-extreme {
+  background: linear-gradient(135deg, rgba(68, 20, 22, 0.68) 0%, rgba(30, 10, 12, 0.86) 100%);
+  border-color: rgba(248, 113, 113, 0.52);
+}
+.camp-difficulty-bar.diff-extreme .camp-diff-badge { color: #fca5a5; }
+.camp-chip-wx-warn { color: #fdba74; border-color: rgba(251, 146, 60, 0.32); background: rgba(251, 146, 60, 0.12); }
+.camp-chip-wx-danger { color: #fca5a5; border-color: rgba(248, 113, 113, 0.38); background: rgba(248, 113, 113, 0.14); }
+.camp-chip-wx-safe { color: #86efac; border-color: rgba(74, 222, 128, 0.28); background: rgba(74, 222, 128, 0.10); }
 
 /* ── Cards section (bottom half) ── */
 .camp-cards {
   flex: 1;
-  padding: 12px 16px 14px;
+  padding: 10px 14px 12px;
   display: flex;
   flex-direction: column;
   background: linear-gradient(180deg, #120e0a 0%, #0d0a07 60%, #080605 100%);
@@ -801,13 +912,13 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
 
 .camp-card {
   border-radius: 12px;
-  padding: 12px 14px;
+  padding: 10px 12px;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   position: relative;
   user-select: none;
   -webkit-user-select: none;
