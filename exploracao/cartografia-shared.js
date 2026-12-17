@@ -163795,9 +163795,9 @@
       + '.cfm-city-float-tip { position: absolute; bottom: max(12px, env(safe-area-inset-bottom, 12px)); left: 50%; transform: translateX(-50%); z-index: 35; background: rgba(14, 10, 7, 0.88); border: 1px solid rgba(196, 149, 58, 0.45); border-radius: 999px; padding: 5px 13px; color: #e2d6c2; font-family: "Cinzel", Georgia, serif; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.88); }'
       + '.cfm-local-view { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 12px; background: linear-gradient(180deg, rgba(16, 18, 24, 0.96) 0%, rgba(18, 13, 9, 0.99) 100%); overflow-y: auto; overflow-x: hidden; box-sizing: border-box; }'
       + '.cfm-local-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }'
-      + '.cfm-local-hero { position: relative; min-height: 172px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(196, 149, 58, 0.5); background: #0e0b08; flex-shrink: 0; }'
-      + '.cfm-local-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }'
-      + '.cfm-local-hero-overlay { position: relative; z-index: 2; min-height: 172px; padding: 12px; background: linear-gradient(180deg, rgba(10, 12, 18, 0.12) 0%, rgba(12, 10, 8, 0.92) 100%); display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; }'
+      + '.cfm-local-banner { position: relative; min-height: 172px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(196, 149, 58, 0.5); background: #0e0b08; flex-shrink: 0; }'
+      + '.cfm-local-banner img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }'
+      + '.cfm-local-banner-overlay { position: relative; z-index: 2; min-height: 172px; padding: 12px; background: linear-gradient(180deg, rgba(10, 12, 18, 0.12) 0%, rgba(12, 10, 8, 0.92) 100%); display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; }'
       + '.cfm-local-kicker { font-family: "Cinzel", Georgia, serif; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700; color: #ffd685; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 3px; }'
       + '.cfm-local-title { font-family: "Cinzel", Georgia, serif; font-size: max(17px, calc(17px * var(--v-font-scale, 1))); font-weight: 700; color: #ffe8ad; text-transform: uppercase; line-height: 1.2; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }'
       + '.cfm-local-desc { margin-top: 5px; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #e2d6c2; line-height: 1.42; }'
@@ -164935,9 +164935,9 @@
 
       localViewEl.innerHTML = ''
         + '<div class="cfm-local-main">'
-        + '  <div class="cfm-local-hero">'
-        + '    <img id="rfm-local-hero-img" src="' + rawSrc + '" alt="' + n.name + '">'
-        + '    <div class="cfm-local-hero-overlay">'
+        + '  <div class="cfm-local-banner">'
+        + '    <img id="rfm-local-banner-img" src="' + rawSrc + '" alt="' + n.name + '">'
+        + '    <div class="cfm-local-banner-overlay">'
         + '      <div class="cfm-local-kicker">◆ Posição Atual · ' + reg.name + '</div>'
         + '      <div class="cfm-local-title">' + n.name + '</div>'
         + '      <div class="cfm-local-desc">' + nodeDesc + '</div>'
@@ -164955,9 +164955,9 @@
         + '</div>'
         + '<button type="button" class="cfm-dock-btn primary" id="rfm-open-fullscreen-map" style="min-height:42px;">' + mapBtnLabel + '</button>';
 
-      var heroImgEl = localViewEl.querySelector('#rfm-local-hero-img');
-      if (heroImgEl && imgEl && typeof imgEl.onerror === 'function') {
-        heroImgEl.onerror = imgEl.onerror;
+      var bannerImgEl = localViewEl.querySelector('#rfm-local-banner-img');
+      if (bannerImgEl && imgEl && typeof imgEl.onerror === 'function') {
+        bannerImgEl.onerror = imgEl.onerror;
       }
       _wireNodeActionButtons(localViewEl, n, targetBiome);
 
