@@ -26457,7 +26457,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
       <canvas id="travel-canvas"></canvas>
 
-      <button class="v-skip-btn" id="travel-skip-btn">Pular &gt;&gt;</button>
+      <button class="v-skip-btn" id="travel-skip-btn">Pular ▸</button>
 
     </div>
 
@@ -150868,6 +150868,8 @@ function _travelToBiome(mapIdOrBiome, displayName){
     // Fallback (sem journey): direto pra anim
 
     var _fbBiome = (typeof _cityTravelInfo === 'function' ? _cityTravelInfo(mapId).biome : mapId);
+    var _fbClock = (window.CartShared && typeof window.CartShared.getWorldClockTime === 'function') ? window.CartShared.getWorldClockTime() : null;
+    var _fbWx = (window.CartShared && typeof window.CartShared.getGlobalWorldWeather === 'function') ? window.CartShared.getGlobalWorldWeather(_fbBiome) : null;
 
     playTravelAnimation(_fbBiome, displayName, function(){
 
@@ -150879,7 +150881,7 @@ function _travelToBiome(mapIdOrBiome, displayName){
 
       setTimeout(function(){ window.location.href = url; }, 30);
 
-    });
+    }, { weather: _fbWx, period: _fbClock && _fbClock.period, provinceKey: _fbBiome });
 
   }
 
@@ -151319,7 +151321,10 @@ function _cityJourneyArrive(biome, displayName, url, meta) {
 
   }
 
-  if (typeof playTravelAnimation === 'function') playTravelAnimation(realBiome, displayName, _doRedirect);
+  var _arrClock = (window.CartShared && typeof window.CartShared.getWorldClockTime === 'function') ? window.CartShared.getWorldClockTime() : null;
+  var _arrWx = w || ((window.CartShared && typeof window.CartShared.getGlobalWorldWeather === 'function') ? window.CartShared.getGlobalWorldWeather(realBiome) : null);
+
+  if (typeof playTravelAnimation === 'function') playTravelAnimation(realBiome, displayName, _doRedirect, { weather: _arrWx, period: _arrClock && _arrClock.period, provinceKey: realBiome });
 
   else _doRedirect();
 
