@@ -120,15 +120,18 @@
      de Diálogo de Valdoria (/shared/img/ui/dialogo.webp), preservando a imersão. */
   var _ENC_IMG_ONERR = "onerror=\"this.onerror=null;this.src='/shared/img/ui/dialogo.webp';\"";
 
+  var _DEAD_CLASS_NPC_PORTRAIT_RE = /\/shared\/img\/npcs\/(?:guerreiro|clerigo|mago|ladino|paladino|barbaro|bardo|patrulheiro|bruxo|druida|monge|feiticeiro)(?:_portrait)?\.webp$/i;
   function _normalizePortraitPath(p) {
     if (!p || typeof p !== 'string') return p;
-    if (p.indexOf('../valdoria-webapp/') === 0) {
+    var trimmed = p.trim();
+    if (_DEAD_CLASS_NPC_PORTRAIT_RE.test(trimmed)) return '';
+    if (trimmed.indexOf('../valdoria-webapp/') === 0) {
       if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-        return p;
+        return trimmed;
       }
-      return p.replace(/^\.\.\/valdoria-webapp\//, '/');
+      return trimmed.replace(/^\.\.\/valdoria-webapp\//, '/');
     }
-    return p;
+    return trimmed;
   }
 
   /* Ordem do Usuário 2026-10: SISTEMA DE RETRATO DEDICADO & IDENTIDADE TEMÁTICA DE VALDORIA.
@@ -199,8 +202,8 @@
     if (s.indexOf('marilia') >= 0) return '/shared/img/npcs/marilia-fruteira.webp';
     if (s.indexOf('bertran') >= 0) return '/shared/img/npcs/bertran-pregador.webp';
     if (s.indexOf('wrenna') >= 0) return '/shared/img/adventurers/adv_027.webp';
-    if (hasTok('selene')) {
-      if (s.indexOf('estudios') >= 0 || s.indexOf('pantano') >= 0 || s.indexOf('planar') >= 0 || s.indexOf('nevoa') >= 0) {
+    if (hasTok('selene') || hasTok('selena')) {
+      if (s.indexOf('estudios') >= 0 || s.indexOf('pantano') >= 0 || s.indexOf('planar') >= 0 || s.indexOf('nevoa') >= 0 || s.indexOf('veu') >= 0 || s.indexOf('fenda') >= 0) {
         return '/shared/img/npcs/selene-estudiosa.webp';
       }
       return '/shared/img/adventurers/selene-cleriga.webp';
@@ -245,6 +248,9 @@
     if (hasTok('zephyr')) return '/shared/img/adventurers/mestre-zephyr.webp';
 
     // 2. Taxonomia Temática por Papel e Profissão de Fantasia D&D 5e:
+    if (s.indexOf('forasteir') >= 0) {
+      return '/shared/img/npcs/plaza/square_wanderer.webp';
+    }
     // Batedor / Patrulheiro / Rastreador / Guia / Caçador / Veterano
     if (s.indexOf('batedor') >= 0 || s.indexOf('patrulh') >= 0 || s.indexOf('rastreador') >= 0 ||
         s.indexOf('guia') >= 0 || s.indexOf('cacador') >= 0 || s.indexOf('veteran') >= 0) {
@@ -405,6 +411,9 @@
       out.portrait = _normalizePortraitPath(_resolveGenericEncounterPortrait(out.name, out.desc));
     } else {
       out.portrait = _normalizePortraitPath(out.portrait);
+      if (!out.portrait) {
+        out.portrait = _normalizePortraitPath(_resolveGenericEncounterPortrait(out.name, out.desc));
+      }
     }
     return out;
   }
@@ -4875,7 +4884,7 @@
         }
       }
     }
-    var npcPortrait = (dialogue.npc && dialogue.npc.portrait) || '';
+    var npcPortrait = _normalizePortraitPath((dialogue.npc && dialogue.npc.portrait) || '') || '';
     /* Sessão #28 (2026-05-24): suporte a portraitHTML — HTML pronto (ex: SVG
        sprite ou <img> de PNG de classe) em vez de URL pra <img src=...>.
        Quando portraitHTML é passado, lightbox é desabilitado (faz sentido
@@ -5151,9 +5160,11 @@
           var playerDesc = _formatPlayerClassAndSubclass(pData);
           var displayDesc = isPlayerSpeaker ? playerDesc : ((spkHit && spkHit.desc) || npcDesc);
           var isMainSpeaker = !isPlayerSpeaker && !spkHit && (displayName === npcName || !firstSpeech.speaker || firstSpeech.speaker === npcName || (npcName && displayName && (npcName.indexOf(displayName + ' ') === 0 || displayName.indexOf(npcName + ' ') === 0)) || (dialogue.npc && (firstSpeech.speaker === dialogue.npc.id || firstSpeech.speaker === dialogue.npc.npc_id)));
+          var spkPortrait = _normalizePortraitPath(firstSpeech.avatar || firstSpeech.portrait || '');
           var displayPortrait = isPlayerSpeaker
             ? ((pData && (pData.portrait || pData.avatar)) || null)
             : ((spkHit && (spkHit.portraitImg || spkHit.portrait))
+              || (spkPortrait || null)
               || (isMainSpeaker && npcPortrait ? npcPortrait : null)
               || (typeof window._npcPortraitByName === 'function' ? window._npcPortraitByName(displayName) : null)
               || (npcPortrait || null)

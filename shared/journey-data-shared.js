@@ -3152,7 +3152,7 @@ var DEPARTURES = {
                 label: 'Andarilho',
                 badge: '[Andarilho: ~' + distLeft + distUnit + ']',
                 speech: 'Minha memória para relevos e mapas não falha. Esta crista de terra nos deixa a cerca de ' + distLeft + distUnit + ' do nosso objetivo.',
-                speaker: 'Forasteiro'
+                speaker: 'Forasteira'
             };
         }
 

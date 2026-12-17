@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T15:47:56Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T16:15:43Z - do not edit directly, edit source -->
 
 
 
@@ -32922,7 +32922,15 @@ window.__applyExploreSnap = function(S, snap) {
 
         level: a.level || 1,
 
-        race: a.race || 'humano'
+        race: a.race || 'humano',
+
+        port: a.port || '',
+
+        portrait: a.portrait || '',
+
+        avatar: a.avatar || '',
+
+        gender: a.gender || ''
 
       };
 
@@ -84582,6 +84590,53 @@ function _explNormImgPath(src) {
 
 }
 
+var _EXPL_ALLY_SLUGS = {
+  selene: 'selene-cleriga', selena: 'selene-cleriga', wrenna: 'adv_027',
+  teren: 'teren-guerreiro', aldor: 'aldor-mago', kael: 'kael-patrulheiro',
+  clarim: 'clarim-bardo', isolde: 'isolde-paladina', rurik: 'rurik-barbaro',
+  liora: 'liora-druida', zenn: 'zenn-monge', nyx: 'nyx-feiticeiro', mael: 'mael-bruxo'
+};
+
+function _explResolveAllyPortraitUrl(allyOrName, rawUrl) {
+  var candidate = String(rawUrl || '').trim();
+  if (candidate && !/\/shared\/img\/npcs\/(?:guerreiro|clerigo|mago|ladino|paladino|barbaro|bardo|patrulheiro|bruxo|druida|monge|feiticeiro)(?:_portrait)?\.webp$/i.test(candidate)) {
+    if (candidate.indexOf('/') === -1 && candidate.indexOf('.webp') === -1) {
+      return _explNormImgPath('../shared/img/adventurers/' + candidate + '.webp');
+    }
+    return _explNormImgPath(candidate);
+  }
+  var allyObj = (allyOrName && typeof allyOrName === 'object') ? allyOrName : null;
+  if (allyObj) {
+    var objRaw = allyObj.portrait || allyObj.avatar || '';
+    if (objRaw && !/\/shared\/img\/npcs\/(?:guerreiro|clerigo|mago|ladino|paladino|barbaro|bardo|patrulheiro|bruxo|druida|monge|feiticeiro)(?:_portrait)?\.webp$/i.test(objRaw)) {
+      return _explNormImgPath(objRaw);
+    }
+    if (allyObj.port) {
+      var ps = String(allyObj.port).replace(/\.webp$/i, '');
+      return _explNormImgPath(ps.indexOf('/') >= 0 ? ps : ('../shared/img/adventurers/' + ps + '.webp'));
+    }
+  }
+  var rawNm = allyObj ? (allyObj.name || '') : String(allyOrName || '');
+  var normNm = rawNm.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  var tok = normNm.replace(/[^a-z0-9]+/g, ' ').trim().split(' ')[0] || '';
+  if (typeof _getLivingWildernessCompanions === 'function' && !allyObj && rawNm) {
+    var comps = _getLivingWildernessCompanions();
+    for (var ci = 0; ci < comps.length; ci++) {
+      var c = comps[ci];
+      if (!c || !c.name) continue;
+      var cNorm = String(c.name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+      if (cNorm === normNm || (tok && cNorm.indexOf(tok) === 0)) {
+        var foundPort = _explResolveAllyPortraitUrl(c, '');
+        if (foundPort) return foundPort;
+      }
+    }
+  }
+  if (tok && _EXPL_ALLY_SLUGS[tok]) {
+    return _explNormImgPath('../shared/img/adventurers/' + _EXPL_ALLY_SLUGS[tok] + '.webp');
+  }
+  return '';
+}
+
 
 
 // Fallback temático estruturado para retratos de eventos sem imagem explícita
@@ -84635,6 +84690,17 @@ function _explResolveFallbackEventPortrait(ev) {
 
 
   if (speaker) {
+
+    if (speaker.indexOf('selene') !== -1 || speaker.indexOf('selena') !== -1) {
+      if (speaker.indexOf('estudios') !== -1 || speaker.indexOf('veu') !== -1 || speaker.indexOf('véu') !== -1 || speaker.indexOf('fenda') !== -1 || speaker.indexOf('pantano') !== -1 || speaker.indexOf('pântano') !== -1) {
+        return '../shared/img/npcs/selene-estudiosa.webp';
+      }
+      return '../shared/img/adventurers/selene-cleriga.webp';
+    }
+
+    if (speaker.indexOf('forasteir') !== -1) {
+      return '../shared/img/npcs/plaza/square_wanderer.webp';
+    }
 
     if (speaker.indexOf('aldo') !== -1 || speaker.indexOf('refug') !== -1 || speaker.indexOf('campon') !== -1) {
 
@@ -92864,7 +92930,7 @@ function _renderWildernessCompanionBanterScene(banter, proceedAfterFn) {
 
     title: (banter.npc && banter.npc.title) || banter.companion_name,
 
-    portrait: banter.companion_avatar || ''
+    portrait: _explResolveAllyPortraitUrl(banter.companion_name, banter.companion_avatar || (banter.npc && banter.npc.portrait)) || ''
 
   };
 
@@ -113995,9 +114061,9 @@ function _showCampfireCompanionTopics(ally, opts) {
 
   var displayName = (ally.name || 'Companheiro').split(/\s+/)[0];
 
-  var allyPort = ally.portrait || ally.port || null;
+  var allyPort = _explResolveAllyPortraitUrl(ally, ally.portrait || ally.port) || null;
 
-  var _campFemReTop = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena)$/i;
+  var _campFemReTop = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|selene|selena)$/i;
   var allyGender = ally.gender ? String(ally.gender).toLowerCase() : (_campFemReTop.test(displayName) ? 'female' : 'male');
 
   ally._campfireTopicsDone = ally._campfireTopicsDone || {};
@@ -114134,9 +114200,9 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
   var displayName = (ally.name || 'Companheiro').split(/\s+/)[0];
 
-  var allyPort = ally.portrait || ally.port || null;
+  var allyPort = _explResolveAllyPortraitUrl(ally, ally.portrait || ally.port) || null;
 
-  var _campFemRe = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena)$/i;
+  var _campFemRe = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|selene|selena)$/i;
   var allyGender = ally.gender ? String(ally.gender).toLowerCase() : (_campFemRe.test(displayName) ? 'female' : 'male');
   var isAllyFem = (allyGender === 'f' || allyGender === 'female' || allyGender === 'fem' || allyGender === 'feminino');
   var isPlayerFem = Boolean(window.S && window.S.player && /^(?:f|female|fem|feminino|mulher)$/i.test(String(window.S.player.gender || '').trim()));

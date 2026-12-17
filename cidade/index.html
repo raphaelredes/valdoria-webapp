@@ -33680,6 +33680,11 @@ var _NAMED_NPC_PORTRAITS = {
   'selene': 'adventurers/selene-cleriga.webp',
   'selene a estudiosa': 'npcs/selene-estudiosa.webp',
   'selene estudiosa': 'npcs/selene-estudiosa.webp',
+  'selena': 'adventurers/selene-cleriga.webp',
+  'selena a estudiosa': 'npcs/selene-estudiosa.webp',
+  'selena estudiosa': 'npcs/selene-estudiosa.webp',
+  'forasteira': 'npcs/plaza/square_wanderer.webp',
+  'forasteiro': 'npcs/plaza/square_wanderer.webp',
   'teren': 'adventurers/teren-guerreiro.webp',
   'aldor': 'adventurers/aldor-mago.webp',
   'kael o patrulheiro': 'adventurers/kael-patrulheiro.webp',
@@ -33721,6 +33726,7 @@ var _COMPANION_ALLY_PORTRAITS = {
   wrenna: 'adv_027',
   aldor: 'aldor-mago',
   selene: 'selene-cleriga',
+  selena: 'selene-cleriga',
   kael: 'kael-patrulheiro',
   clarim: 'clarim-bardo',
   isolde: 'isolde-paladina',
@@ -33801,7 +33807,7 @@ window._resolveAllyPortraitUrl = _resolveAllyPortraitUrl;
 
 
 
-var _ALLY_FEM_FIRST_NAMES_RE = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|kira|sariyah|aria|selene|vespera|lyana|martha|elara|velithra|mirena|sylthara|greta|tessa|nyssa|berta)$/i;
+var _ALLY_FEM_FIRST_NAMES_RE = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|kira|sariyah|aria|selene|selena|vespera|lyana|martha|elara|velithra|mirena|sylthara|greta|tessa|nyssa|berta)$/i;
 function _isAllyFemale(m) {
   if (!m) return false;
   var g = String(m.gender || '').trim().toLowerCase();
@@ -34201,7 +34207,7 @@ function _discoverySpeakerPortrait(speaker) {
     return '/shared/img/merchants/corvus-veltharion.webp';
   }
 
-  if (s.indexOf('selene') >= 0) {
+  if (s.indexOf('selene') >= 0 || s.indexOf('selena') >= 0) {
     if (s.indexOf('estudios') >= 0 || s.indexOf('pântano') >= 0 || s.indexOf('pantano') >= 0 || s.indexOf('planar') >= 0) {
       return '/shared/img/npcs/selene-estudiosa.webp';
     }
@@ -163636,11 +163642,8 @@ function _getActivePartyCompanions() {
 
         var cClass = String(gm.cls || 'guerreiro').toLowerCase();
 
-        var cPort = (cId === 'adv_027' || String(gm.name || '').toLowerCase().indexOf('wrenna') === 0)
-
-          ? '/shared/img/adventurers/adv_027.webp'
-
-          : (gm.port ? (String(gm.port).indexOf('/') >= 0 ? gm.port : ('/shared/img/adventurers/' + gm.port + '.webp')) : ('/shared/img/npcs/' + cClass + '_portrait.webp'));
+        var cPort = (typeof _resolveAllyPortraitUrl === 'function' ? _resolveAllyPortraitUrl({ id: cId, name: gm.name, cls: cClass, port: gm.port || gm.portrait_slug || '' }) : null)
+          || (gm.avatar || '/shared/img/adventurers/adv_001.webp');
 
         comps.push({
 
@@ -163684,11 +163687,10 @@ function _getActivePartyCompanions() {
 
       var cClass = String(st.class || 'guerreiro').toLowerCase();
 
-      var cPort = (pid === 'adv_027' || String(st.name || '').toLowerCase().indexOf('wrenna') === 0)
-
-        ? '/shared/img/adventurers/adv_027.webp'
-
-        : (st.avatar || ('/shared/img/npcs/' + cClass + '_portrait.webp'));
+      var _stPort = (st.avatar && !/\/npcs\/(?:guerreiro|clerigo|mago|ladino|paladino|barbaro|bardo|patrulheiro|bruxo|druida|monge|feiticeiro)(?:_portrait)?\.webp$/i.test(st.avatar)) ? st.avatar : '';
+      var cPort = _stPort
+        || (typeof _resolveAllyPortraitUrl === 'function' ? _resolveAllyPortraitUrl({ id: String(pid), name: st.name || pid, cls: cClass, port: st.portrait_slug || st.port || '' }) : null)
+        || '/shared/img/adventurers/adv_001.webp';
 
       comps.push({
 
