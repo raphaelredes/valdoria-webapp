@@ -37792,13 +37792,11 @@ function _showFirstTimeTutorial(stepIdx){
 
       + '#first-tut-card::before,#first-tut-card::after{'
 
-      + '  content:"";position:absolute;width:14px;height:14px;'
+      + '  content:"";position:absolute;width:14px;height:14px;pointer-events:none;outline:none}'
 
-      + '  border:1.5px solid rgba(196,149,58,0.7);pointer-events:none}'
+      + '#first-tut-card::before{top:8px;left:8px;border-width:1.5px 0 0 1.5px;border-style:solid none none solid;border-color:rgba(196,149,58,0.7) transparent transparent rgba(196,149,58,0.7);border-top-left-radius:8px}'
 
-      + '#first-tut-card::before{top:8px;left:8px;border-right:0;border-bottom:0;border-top-left-radius:8px}'
-
-      + '#first-tut-card::after{bottom:8px;right:8px;border-left:0;border-top:0;border-bottom-right-radius:8px}'
+      + '#first-tut-card::after{bottom:8px;right:8px;border-width:0 1.5px 1.5px 0;border-style:none solid solid none;border-color:transparent rgba(196,149,58,0.7) rgba(196,149,58,0.7) transparent;border-bottom-right-radius:8px}'
 
       + '#first-tut-step{display:flex;justify-content:center;gap:5px;margin-bottom:8px;'
 

@@ -1264,27 +1264,29 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   transition: transform 220ms ease-in, opacity 200ms ease-in;
 }
 
-/* Decorative scrollwork in card corners. */
+/* Decorative scrollwork in card corners (explicit 2-side borders prevent currentcolor box leak). */
 .enc-cho-card::before,
 .enc-cho-card::after {
   content: '';
   position: absolute;
   top: 6px;
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--v-gold-55);
+  width: 14px;
+  height: 14px;
   pointer-events: none;
+  outline: none;
 }
 .enc-cho-card::before {
   left: 6px;
-  border-right: none;
-  border-bottom: none;
+  border-width: 1px 0 0 1px;
+  border-style: solid none none solid;
+  border-color: var(--v-gold-55) transparent transparent var(--v-gold-55);
   border-radius: var(--v-radius-sm, 6px) 0 0 0;
 }
 .enc-cho-card::after {
   right: 6px;
-  border-left: none;
-  border-bottom: none;
+  border-width: 1px 1px 0 0;
+  border-style: solid solid none none;
+  border-color: var(--v-gold-55) var(--v-gold-55) transparent transparent;
   border-radius: 0 var(--v-radius-sm, 6px) 0 0;
 }
 
