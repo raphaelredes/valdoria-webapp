@@ -2392,6 +2392,44 @@ LOG SINK (Fase 7):
 
       }
 
+      /* Frame desktop fica travado em 385x641 (<=720px de altura): replica as regras compactas do Telegram Desktop */
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) #city-group-panel { padding: 2px 4px !important; gap: 3px !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .cgp-card.v8-style { height: 74px !important; min-height: 74px !important; max-height: 74px !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .cgp-card.empty { height: 74px !important; min-height: 74px !important; max-height: 74px !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .cgp-card.v8-style.cgp-card--solo { min-height: 68px !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .cgp-card { padding: 2px var(--v-space-sm, 4px) !important; gap: 1px !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-screen { padding-top: var(--v-space-sm, 4px) !important; padding-bottom: var(--v-space-sm, 4px) !important; gap: var(--v-space-sm, 4px) !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-loc-grid { gap: var(--v-space-sm, 4px) !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-loc { padding: 6px var(--v-space-sm, 4px) !important; min-height: 56px !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-loc .hl-ico svg { width: 22px !important; height: 22px !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-loc .hl-nm { font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))) !important; line-height: 1.15 !important; margin-top: var(--v-space-xs, 2px) !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) #hub-quest-hint,
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-quest-hint { padding: var(--v-space-sm, 4px) var(--v-space-md, 8px) !important; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))) !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-cta-partir,
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) [data-action="partir"] { padding: var(--v-space-md, 8px) var(--v-space-lg, 12px) !important; font-size: max(13px, calc(13px * var(--v-font-scale, 1))) !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-quests-list .quest-row,
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-quest-row { padding: var(--v-space-sm, 4px) var(--v-space-md, 8px) !important; font-size: max(11.5px, calc(12px * var(--v-font-scale, 1))) !important; }
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-stats,
+
+      html.sim-prod:not(.sim-tg):not(.sim-embed) .hub-stats-row { padding: var(--v-space-sm, 4px) 6px !important; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))) !important; gap: var(--v-space-sm, 4px) !important; }
+
     }
 
     /* Touch device (smartphone real): sem moldura — preenche full viewport.
