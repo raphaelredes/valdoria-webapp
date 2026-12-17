@@ -163793,6 +163793,19 @@
       + '.cfm-pin.is-near-top .cfm-pin-tap-hint { bottom: auto; top: calc(100% + 7px); }'
       + '.cfm-pin.active .cfm-pin-tap-hint { display: block; }'
       + '.cfm-city-float-tip { position: absolute; bottom: max(12px, env(safe-area-inset-bottom, 12px)); left: 50%; transform: translateX(-50%); z-index: 35; background: rgba(14, 10, 7, 0.88); border: 1px solid rgba(196, 149, 58, 0.45); border-radius: 999px; padding: 5px 13px; color: #e2d6c2; font-family: "Cinzel", Georgia, serif; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.88); }'
+      + '.cfm-local-view { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; padding: 12px; background: linear-gradient(180deg, rgba(16, 18, 24, 0.96) 0%, rgba(18, 13, 9, 0.99) 100%); overflow-y: auto; overflow-x: hidden; box-sizing: border-box; }'
+      + '.cfm-local-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; }'
+      + '.cfm-local-hero { position: relative; min-height: 172px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(196, 149, 58, 0.5); background: #0e0b08; flex-shrink: 0; }'
+      + '.cfm-local-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }'
+      + '.cfm-local-hero-overlay { position: relative; z-index: 2; min-height: 172px; padding: 12px; background: linear-gradient(180deg, rgba(10, 12, 18, 0.12) 0%, rgba(12, 10, 8, 0.92) 100%); display: flex; flex-direction: column; justify-content: flex-end; box-sizing: border-box; }'
+      + '.cfm-local-kicker { font-family: "Cinzel", Georgia, serif; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700; color: #ffd685; letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 3px; }'
+      + '.cfm-local-title { font-family: "Cinzel", Georgia, serif; font-size: max(17px, calc(17px * var(--v-font-scale, 1))); font-weight: 700; color: #ffe8ad; text-transform: uppercase; line-height: 1.2; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }'
+      + '.cfm-local-desc { margin-top: 5px; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #e2d6c2; line-height: 1.42; }'
+      + '.cfm-local-wx-hint { font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color: #cbb68c; background: rgba(24, 17, 11, 0.72); border: 1px solid rgba(196, 149, 58, 0.28); border-radius: 6px; padding: 6px 9px; line-height: 1.38; }'
+      + '.cfm-local-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; width: 100%; }'
+      + '.cfm-local-actions .cfm-dock-btn { min-height: 40px; padding: 8px 10px; }'
+      + '.cfm-map-compact-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; flex-wrap: wrap; }'
+      + '.cfm-map-compact-hint { font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color: #cbb68c; flex: 1 1 140px; text-align: right; }'
       + '@media (max-width: 390px) { .cfm-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }';
 
 
@@ -164240,9 +164253,9 @@
     (discoveredNodes || []).forEach(function(dn) {
       var px = (dn.x <= 1 ? dn.x * 100 : dn.x);
       var py = (dn.y <= 1 ? dn.y * 100 : dn.y);
-      placed.push({ x: px, y: py, hw: 10, hh: 6 });
-      // Reserva zona do badge abaixo do pino para não sobrepor trilhas
-      placed.push({ x: px, y: py + 8.5, hw: 23, hh: 6.5 });
+      placed.push({ x: px, y: py - 1.5, hw: 11, hh: 7.5 });
+      // Reserva zona do badge abaixo do pino para nunca encavalar trilhas
+      placed.push({ x: px, y: py + 8.5, hw: 21, hh: 6.5 });
     });
     var items = [];
     for (var i = 0; i < (outgoingRoads || []).length; i++) {
@@ -164263,19 +164276,19 @@
 
       var tBear = (r.bearing && r.bearing.label) || 'Rumo';
       var tLblLen = destKnown ? Math.min(15, (r.toNodeTrueName || tBear).length) : tBear.length;
-      var myHw = Math.max(13, Math.min(20, 6 + tLblLen * 1.35));
+      var myHw = Math.max(13, Math.min(19.5, 6 + tLblLen * 1.25));
       var myHh = 5.5;
-      var minX = Math.max(12, myHw + 2);
-      var maxX = Math.min(88, 98 - myHw);
+      var minX = Math.max(13, myHw + 1.5);
+      var maxX = Math.min(87, 98.5 - myHw);
 
-      var reachDist = Math.min(fullDist * 0.80, Math.max(23, fullDist * frac));
+      var reachDist = Math.min(fullDist * 0.85, Math.max(28, fullDist * frac));
       var bx = destKnown ? ((fx + tx) / 2) : Math.max(minX, Math.min(maxX, fx + ux * reachDist));
-      var by = destKnown ? ((fy + ty) / 2) : Math.max(8, Math.min(91, fy + uy * reachDist));
+      var by = destKnown ? ((fy + ty) / 2) : Math.max(9, Math.min(91, fy + uy * reachDist));
 
       function _hasCollision(cx, cy) {
         for (var pIdx = 0; pIdx < placed.length; pIdx++) {
           var pBox = placed[pIdx];
-          if (Math.abs(cx - pBox.x) < (myHw + (pBox.hw || 15)) * 0.88 && Math.abs(cy - pBox.y) < (myHh + (pBox.hh || 5.5))) {
+          if (Math.abs(cx - pBox.x) < (myHw + (pBox.hw || 15)) && Math.abs(cy - pBox.y) < (myHh + (pBox.hh || 5.5))) {
             return true;
           }
         }
@@ -164284,24 +164297,24 @@
 
       if (_hasCollision(bx, by)) {
         var baseAng = Math.atan2(dy, dx);
-        var offsets = [
-          [ux * 7, uy * 7],
-          [-ux * 3, -uy * 3 + 9],
-          [-uy * 11, ux * 11],
-          [uy * 11, -ux * 11],
-          [Math.cos(baseAng + 0.35) * 28 - (bx - fx), Math.sin(baseAng + 0.35) * 24 - (by - fy)],
-          [Math.cos(baseAng - 0.35) * 28 - (bx - fx), Math.sin(baseAng - 0.35) * 24 - (by - fy)],
-          [Math.cos(baseAng + 0.55) * 32 - (bx - fx), Math.sin(baseAng + 0.55) * 27 - (by - fy)],
-          [Math.cos(baseAng - 0.55) * 32 - (bx - fx), Math.sin(baseAng - 0.55) * 27 - (by - fy)]
-        ];
-        for (var oi = 0; oi < offsets.length; oi++) {
-          var candX = Math.max(minX, Math.min(maxX, bx + offsets[oi][0]));
-          var candY = Math.max(8, Math.min(91, by + offsets[oi][1]));
-          if (!_hasCollision(candX, candY)) {
-            bx = candX;
-            by = candY;
-            break;
+        var radSteps = [reachDist, 32, 37, 42];
+        var angSteps = [0, 0.28, -0.28, 0.54, -0.54, 0.82, -0.82];
+        var resolvedSpot = null;
+        for (var ri = 0; ri < radSteps.length && !resolvedSpot; ri++) {
+          for (var ai = 0; ai < angSteps.length; ai++) {
+            var rad = radSteps[ri];
+            var ang = baseAng + angSteps[ai];
+            var candX = Math.max(minX, Math.min(maxX, fx + Math.cos(ang) * rad));
+            var candY = Math.max(9, Math.min(91, fy + Math.sin(ang) * rad));
+            if (!_hasCollision(candX, candY)) {
+              resolvedSpot = [candX, candY];
+              break;
+            }
           }
+        }
+        if (resolvedSpot) {
+          bx = resolvedSpot[0];
+          by = resolvedSpot[1];
         }
       }
       placed.push({ x: bx, y: by, hw: myHw, hh: myHh });
@@ -164658,7 +164671,8 @@
       + '  <button type="button" class="cfm-close-btn" id="rfm-close-btn">' + (isInsideCity ? '✕ Fechar mapa' : '✕ Cidade') + '</button>'
       + '</div>'
       + hudStripHtml
-      + '<div class="cfm-viewport">'
+      + (isInsideCity ? '' : '<div class="cfm-local-view" id="rfm-local-view" style="display:none;"></div>')
+      + '<div class="cfm-viewport" id="rfm-viewport">'
       + '  <div class="cfm-stage">'
       + '    <img class="cfm-img" id="rfm-img" src="' + rawSrc + '" alt="' + reg.name + '">'
       + '    <canvas class="cfm-fog-canvas" id="rfm-fog-canvas"></canvas>'
@@ -164675,6 +164689,8 @@
       + '  <div id="rfm-dock-custom" style="' + (isInsideCity ? 'display:none;' : 'display:flex;flex-direction:column;gap:7px;width:100%;') + '"></div>'
       + '</div>';
 
+    var localViewEl = modal.querySelector('#rfm-local-view');
+    var viewportEl = modal.querySelector('#rfm-viewport');
     var imgEl = modal.querySelector('#rfm-img');
     var svgLayer = modal.querySelector('#rfm-trails-svg');
     var pinsLayer = modal.querySelector('#rfm-pins-layer');
@@ -164686,6 +164702,8 @@
     var drawerBtn = modal.querySelector('#rfm-drawer-act-btn');
     var dockCustom = modal.querySelector('#rfm-dock-custom');
     var citySelectedNodeId = null;
+    var activeLocalNode = null;
+    var isLocalArrivalMode = false;
 
     if (isInsideCity && stageElRoot && typeof stageElRoot.addEventListener === 'function') {
       stageElRoot.addEventListener('click', function() {
@@ -164787,13 +164805,107 @@
         + _renderEnvBadgeHtml(clkNow, metaNow);
     }
 
-    function _renderIdleNodeDock(n) {
+    function _wireNodeActionButtons(container, n, targetBiome) {
+      if (!container) return;
+      container.querySelectorAll('[data-map-dg]').forEach(function(btn) {
+        btn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          var dgId = btn.getAttribute('data-map-dg');
+          closeRegionalMapModal();
+          if (typeof window._openPointcrawlDungeonDelver === 'function') {
+            window._openPointcrawlDungeonDelver(dgId);
+          }
+        };
+      });
+
+      var sweepBtn = container.querySelector('[data-map-act="sweep"]');
+      if (sweepBtn) {
+        sweepBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          closeRegionalMapModal();
+          if (typeof window._pointcrawlRunSweepFromMap === 'function') {
+            window._pointcrawlRunSweepFromMap(n.id, targetBiome);
+          } else if (typeof window._triggerPointcrawlRegionalEvent === 'function') {
+            window._triggerPointcrawlRegionalEvent(targetBiome);
+          }
+        };
+      }
+      var forageBtn = container.querySelector('[data-map-act="forage"]');
+      if (forageBtn) {
+        forageBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('medium');
+          if (typeof window._doPointcrawlForageFromMap === 'function') {
+            window._doPointcrawlForageFromMap(_refreshLiveHudStrip);
+          } else if (typeof window._doPointcrawlForage === 'function') {
+            closeRegionalMapModal();
+            window._doPointcrawlForage();
+          }
+        };
+      }
+      var campBtn = container.querySelector('[data-map-act="camp"]');
+      if (campBtn) {
+        campBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('light');
+          closeRegionalMapModal();
+          if (typeof window._pointcrawlOpenCamp === 'function') {
+            window._pointcrawlOpenCamp();
+          }
+        };
+      }
+      var partyBtn = container.querySelector('[data-map-act="party"]');
+      if (partyBtn) {
+        partyBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('light');
+          closeRegionalMapModal();
+          if (typeof window._pointcrawlOpenParty === 'function') {
+            window._pointcrawlOpenParty();
+          }
+        };
+      }
+    }
+
+    function _renderFullscreenMapDock(n) {
       if (!dockCustom || isInsideCity) return;
       _setPinAndTrailActive(n.id, null);
       if (drawerEl) drawerEl.classList.add('cfm-drawer-col');
       if (drawerLegacyInfo) drawerLegacyInfo.style.display = 'none';
       if (drawerBtn) drawerBtn.style.display = 'none';
       dockCustom.style.display = 'flex';
+      var locName = (n && n.name) || 'Local Atual';
+      var hasOut = outgoingRoads.length > 0;
+      dockCustom.innerHTML = ''
+        + '<div class="cfm-map-compact-bar">'
+        + '  <button type="button" class="cfm-dock-btn subtle is-back" id="rfm-back-to-local">← Voltar para ' + locName + '</button>'
+        + '  <span class="cfm-map-compact-hint">' + (hasOut ? 'Toque em uma trilha no mapa' : 'Nenhuma trilha adjacente aberta') + '</span>'
+        + '</div>';
+      var backLocalBtn = dockCustom.querySelector('#rfm-back-to-local');
+      if (backLocalBtn) {
+        backLocalBtn.onclick = function() {
+          if (typeof haptic === 'function') haptic('light');
+          _renderIdleNodeDock(n, { showLocal: true });
+        };
+      }
+    }
+
+    function _setLocalArrivalMode(showLocal, n) {
+      if (isInsideCity || !localViewEl || !viewportEl) return;
+      isLocalArrivalMode = !!showLocal;
+      if (!showLocal) {
+        localViewEl.style.display = 'none';
+        viewportEl.style.display = 'flex';
+        if (drawerEl) drawerEl.style.display = 'flex';
+        if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+          window.requestAnimationFrame(function() {
+            if (typeof _renderRegionalFog === 'function') _renderRegionalFog();
+          });
+        }
+        return;
+      }
+
+      activeLocalNode = n;
+      viewportEl.style.display = 'none';
+      if (drawerEl) drawerEl.style.display = 'none';
+      localViewEl.style.display = 'flex';
 
       var targetBiome = resolveRegionalBiomeNode(n.id, key) || n;
       var discDgs = (typeof window._getDungeonsForBiomeNode === 'function') ? window._getDungeonsForBiomeNode(targetBiome) : [];
@@ -164815,83 +164927,64 @@
         }).join('');
       }
       var hasOut = outgoingRoads.length > 0;
-      var hintText = hasOut ? 'Toque em uma trilha no mapa para marchar ou aja aqui:' : 'Arredores seguros para preparar a comitiva:';
+      var outCount = outgoingRoads.length;
+      var mapBtnLabel = hasOut
+        ? ('◈ Abrir Mapa e Trilhas (' + outCount + (outCount === 1 ? ' rota' : ' rotas') + ') ▸')
+        : '◈ Abrir Mapa Regional ▸';
+      var nodeDesc = n.desc || reg.narrative || 'Arredores prontos para exploração ou preparação da comitiva.';
 
-      dockCustom.innerHTML = ''
-        + '<div class="cfm-dock-head">'
-        + '  <div class="cfm-dock-title">' + n.name + '</div>'
-        + '  <div class="cfm-dock-badges">'
-        + '    <span class="cfm-tier-pill" style="color:#ffd685;border:1px solid rgba(255,214,133,0.45);background:rgba(50,34,14,0.75);">Posição Atual</span>'
+      localViewEl.innerHTML = ''
+        + '<div class="cfm-local-main">'
+        + '  <div class="cfm-local-hero">'
+        + '    <img id="rfm-local-hero-img" src="' + rawSrc + '" alt="' + n.name + '">'
+        + '    <div class="cfm-local-hero-overlay">'
+        + '      <div class="cfm-local-kicker">◆ Posição Atual · ' + reg.name + '</div>'
+        + '      <div class="cfm-local-title">' + n.name + '</div>'
+        + '      <div class="cfm-local-desc">' + nodeDesc + '</div>'
+        + '    </div>'
+        + '  </div>'
+        +    (wxMeta && wxMeta.hint ? ('<div class="cfm-local-wx-hint">' + wxMeta.hint + '</div>') : '')
+        +    dgBarHtml
+        + '  <div class="cfm-dock-sub">Ações nos arredores deste marco:</div>'
+        + '  <div class="cfm-local-actions">'
+        + '    <button type="button" class="cfm-dock-btn primary" data-map-act="sweep">' + sweepLabel + '</button>'
+        + '    <button type="button" class="cfm-dock-btn" data-map-act="forage">Forragear</button>'
+        + '    <button type="button" class="cfm-dock-btn" data-map-act="camp">Acampar</button>'
+        + '    <button type="button" class="cfm-dock-btn" data-map-act="party">Comitiva</button>'
         + '  </div>'
         + '</div>'
-        + '<div class="cfm-dock-sub">' + hintText + '</div>'
-        + dgBarHtml
-        + '<div class="cfm-action-grid">'
-        + '  <button type="button" class="cfm-dock-btn primary" data-map-act="sweep">' + sweepLabel + '</button>'
-        + '  <button type="button" class="cfm-dock-btn" data-map-act="forage">Forragear</button>'
-        + '  <button type="button" class="cfm-dock-btn" data-map-act="camp">Acampar</button>'
-        + '  <button type="button" class="cfm-dock-btn" data-map-act="party">Comitiva</button>'
-        + '</div>';
+        + '<button type="button" class="cfm-dock-btn primary" id="rfm-open-fullscreen-map" style="min-height:42px;">' + mapBtnLabel + '</button>';
 
-      dockCustom.querySelectorAll('[data-map-dg]').forEach(function(btn) {
-        btn.onclick = function() {
-          if (typeof haptic === 'function') haptic('medium');
-          var dgId = btn.getAttribute('data-map-dg');
-          closeRegionalMapModal();
-          if (typeof window._openPointcrawlDungeonDelver === 'function') {
-            window._openPointcrawlDungeonDelver(dgId);
-          }
-        };
-      });
+      var heroImgEl = localViewEl.querySelector('#rfm-local-hero-img');
+      if (heroImgEl && imgEl && typeof imgEl.onerror === 'function') {
+        heroImgEl.onerror = imgEl.onerror;
+      }
+      _wireNodeActionButtons(localViewEl, n, targetBiome);
 
-      var sweepBtn = dockCustom.querySelector('[data-map-act="sweep"]');
-      if (sweepBtn) {
-        sweepBtn.onclick = function() {
+      var openMapBtn = localViewEl.querySelector('#rfm-open-fullscreen-map');
+      if (openMapBtn) {
+        openMapBtn.onclick = function() {
           if (typeof haptic === 'function') haptic('medium');
-          closeRegionalMapModal();
-          if (typeof window._pointcrawlRunSweepFromMap === 'function') {
-            window._pointcrawlRunSweepFromMap(n.id, targetBiome);
-          } else if (typeof window._triggerPointcrawlRegionalEvent === 'function') {
-            window._triggerPointcrawlRegionalEvent(targetBiome);
-          }
-        };
-      }
-      var forageBtn = dockCustom.querySelector('[data-map-act="forage"]');
-      if (forageBtn) {
-        forageBtn.onclick = function() {
-          if (typeof haptic === 'function') haptic('medium');
-          if (typeof window._doPointcrawlForageFromMap === 'function') {
-            window._doPointcrawlForageFromMap(_refreshLiveHudStrip);
-          } else if (typeof window._doPointcrawlForage === 'function') {
-            closeRegionalMapModal();
-            window._doPointcrawlForage();
-          }
-        };
-      }
-      var campBtn = dockCustom.querySelector('[data-map-act="camp"]');
-      if (campBtn) {
-        campBtn.onclick = function() {
-          if (typeof haptic === 'function') haptic('light');
-          closeRegionalMapModal();
-          if (typeof window._pointcrawlOpenCamp === 'function') {
-            window._pointcrawlOpenCamp();
-          }
-        };
-      }
-      var partyBtn = dockCustom.querySelector('[data-map-act="party"]');
-      if (partyBtn) {
-        partyBtn.onclick = function() {
-          if (typeof haptic === 'function') haptic('light');
-          closeRegionalMapModal();
-          if (typeof window._pointcrawlOpenParty === 'function') {
-            window._pointcrawlOpenParty();
-          }
+          _renderIdleNodeDock(n, { openMap: true });
         };
       }
     }
 
+    function _renderIdleNodeDock(n, dockOpts) {
+      if (!dockCustom || isInsideCity) return;
+      dockOpts = dockOpts || {};
+      var wantMap = !!(dockOpts.openMap || !localViewEl);
+      if (!wantMap) {
+        _setLocalArrivalMode(true, n);
+        return;
+      }
+      _setLocalArrivalMode(false, n);
+      _renderFullscreenMapDock(n);
+    }
+
     function _selectRegionalTrail(r, originNodeRef) {
       if (!r || !dockCustom || isInsideCity) return;
+      _setLocalArrivalMode(false, originNodeRef || activeLocalNode);
       _setPinAndTrailActive(null, r.edgeId);
       if (drawerEl) drawerEl.classList.add('cfm-drawer-col');
       if (drawerLegacyInfo) drawerLegacyInfo.style.display = 'none';
@@ -164959,7 +165052,7 @@
           var fallbackOrig = originNodeRef || nodes.find(function(nd) {
             return pLoc && normalizeRegionalNodeId(nd.id) === normalizeRegionalNodeId(pLoc);
           }) || nodes[0];
-          if (fallbackOrig) _renderIdleNodeDock(fallbackOrig);
+          if (fallbackOrig) _renderIdleNodeDock(fallbackOrig, { openMap: true });
         };
       }
 
@@ -164982,6 +165075,7 @@
 
     function _renderMilestoneDock(exp, decisionData) {
       if (!dockCustom || !exp || isInsideCity) return;
+      _setLocalArrivalMode(false, null);
       _setPinAndTrailActive(isArrivalMode ? (exp.toNodeId || null) : null, isArrivalMode ? null : exp.edgeId);
       if (drawerEl) drawerEl.classList.add('cfm-drawer-col');
       if (drawerLegacyInfo) drawerLegacyInfo.style.display = 'none';
@@ -165152,7 +165246,7 @@
             var curHereNode = nodes.find(function(nd) {
               return pLoc && normalizeRegionalNodeId(nd.id) === normalizeRegionalNodeId(pLoc);
             }) || nodes[0];
-            if (curHereNode) _renderIdleNodeDock(curHereNode);
+            if (curHereNode) _renderIdleNodeDock(curHereNode, { openMap: true });
           };
         }
         var nGoBtn = dockCustom.querySelector('#rfm-node-go-btn');
@@ -165826,9 +165920,14 @@
         _selectRegionalNode(foundNode);
       }
     } else if (foundNode && !isInsideCity) {
-      _selectRegionalNode(foundNode);
+      var isInitialHere = !!(normPLoc && normalizeRegionalNodeId(foundNode.id) === normPLoc);
+      if (isInitialHere && options && options.openMap) {
+        _renderIdleNodeDock(foundNode, { openMap: true });
+      } else {
+        _selectRegionalNode(foundNode);
+      }
     } else if (!isInsideCity && hereNode) {
-      _renderIdleNodeDock(hereNode);
+      _renderIdleNodeDock(hereNode, { openMap: !!(options && options.openMap) });
     }
 
     modal.style.display = 'flex';
