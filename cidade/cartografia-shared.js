@@ -163789,6 +163789,10 @@
       + '.cfm-dock-row-2 > .cfm-dock-btn.is-back { flex: 0 0 auto; padding-left: 12px; padding-right: 12px; }'
       + '.cfm-omen-box { background: rgba(18, 13, 8, 0.92); border: 1px solid rgba(196, 149, 58, 0.32); border-left: 3px solid #c4953a; border-radius: 5px; padding: 6px 9px; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #e2d6c2; line-height: 1.44; max-height: 76px; overflow-y: auto; }'
       + '.cfm-roll-inline { background: rgba(28, 22, 14, 0.95); border: 1px solid rgba(196, 149, 58, 0.45); border-radius: 5px; padding: 6px 9px; font-size: max(12px, calc(12px * var(--v-font-scale, 1))); color: #ffd685; line-height: 1.45; }'
+      + '.cfm-pin-tap-hint { display: none; position: absolute; bottom: calc(100% + 7px); left: 50%; transform: translateX(-50%); background: linear-gradient(180deg, #4b3416 0%, #24180b 100%); border: 1.5px solid #ffd685; border-radius: 999px; color: #fff4d2; font-family: "Cinzel", Georgia, serif; font-size: max(11px, calc(11px * var(--v-font-scale, 1))); font-weight: 700; padding: 3px 9px; white-space: nowrap; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.92), 0 0 10px rgba(255, 214, 133, 0.45); pointer-events: none; z-index: 60; }'
+      + '.cfm-pin.is-near-top .cfm-pin-tap-hint { bottom: auto; top: calc(100% + 7px); }'
+      + '.cfm-pin.active .cfm-pin-tap-hint { display: block; }'
+      + '.cfm-city-float-tip { position: absolute; bottom: max(12px, env(safe-area-inset-bottom, 12px)); left: 50%; transform: translateX(-50%); z-index: 35; background: rgba(14, 10, 7, 0.88); border: 1px solid rgba(196, 149, 58, 0.45); border-radius: 999px; padding: 5px 13px; color: #e2d6c2; font-family: "Cinzel", Georgia, serif; font-size: max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight: 600; white-space: nowrap; pointer-events: none; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.88); }'
       + '@media (max-width: 390px) { .cfm-action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }';
 
 
@@ -163891,7 +163895,7 @@
 
       kicker = document.createElement('div');
 
-      kicker.style.cssText = 'font-family:"Cinzel", Georgia, serif; font-size:max(12px, calc(12px * var(--v-font-scale, 1))); letter-spacing:2px; color:#ffd685; font-weight:700; text-transform:uppercase; margin-bottom:4px; text-shadow:0 1px 3px rgba(0,0,0,0.8); flex-shrink:0;';
+      kicker.style.cssText = 'font-family:"Cinzel", Georgia, serif; font-size:max(12px, calc(12px * var(--v-font-scale, 1))); letter-spacing:2px; color:#ffd685; font-weight:700; text-transform:uppercase; margin-bottom:4px; padding:0 32px; text-shadow:0 1px 3px rgba(0,0,0,0.8); flex-shrink:0;';
 
       kicker.textContent = opts.kicker.toUpperCase();
 
@@ -164660,9 +164664,10 @@
       + '    <canvas class="cfm-fog-canvas" id="rfm-fog-canvas"></canvas>'
       + '    <svg class="cfm-trails-svg" id="rfm-trails-svg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>'
       + '    <div class="cfm-pins-layer" id="rfm-pins-layer"></div>'
+      + (isInsideCity ? '<div class="cfm-city-float-tip" id="rfm-city-float-tip">Toque em um local para selecionar</div>' : '')
       + '  </div>'
       + '</div>'
-      + '<div class="cfm-drawer' + (isInsideCity ? '' : ' cfm-drawer-col') + '" id="rfm-drawer">'
+      + '<div class="cfm-drawer' + (isInsideCity ? '' : ' cfm-drawer-col') + '" id="rfm-drawer"' + (isInsideCity ? ' style="display:none;"' : '') + '>'
       + '  <div class="cfm-drawer-info" id="rfm-drawer-legacy-info"' + (isInsideCity ? '' : ' style="display:none;"') + '>'
       + '    <div class="cfm-drawer-name" id="rfm-drawer-name"><span class="cfm-prompt-hint">Toque em um local no mapa</span></div>'
       + '  </div>'
@@ -164673,11 +164678,27 @@
     var imgEl = modal.querySelector('#rfm-img');
     var svgLayer = modal.querySelector('#rfm-trails-svg');
     var pinsLayer = modal.querySelector('#rfm-pins-layer');
+    var cityFloatTip = modal.querySelector('#rfm-city-float-tip');
+    var stageElRoot = modal.querySelector('.cfm-stage');
     var drawerEl = modal.querySelector('#rfm-drawer');
     var drawerLegacyInfo = modal.querySelector('#rfm-drawer-legacy-info');
     var drawerName = modal.querySelector('#rfm-drawer-name');
     var drawerBtn = modal.querySelector('#rfm-drawer-act-btn');
     var dockCustom = modal.querySelector('#rfm-dock-custom');
+    var citySelectedNodeId = null;
+
+    if (isInsideCity && stageElRoot && typeof stageElRoot.addEventListener === 'function') {
+      stageElRoot.addEventListener('click', function() {
+        if (!citySelectedNodeId) return;
+        citySelectedNodeId = null;
+        if (pinsLayer && pinsLayer.querySelectorAll) {
+          pinsLayer.querySelectorAll('.cfm-pin').forEach(function(p) {
+            p.classList.remove('active');
+          });
+        }
+        if (cityFloatTip) cityFloatTip.textContent = 'Toque em um local para selecionar';
+      });
+    }
 
     var closeBtn = modal.querySelector('#rfm-close-btn');
     if (closeBtn) {
@@ -165114,7 +165135,7 @@
         if (drawerLegacyInfo) drawerLegacyInfo.style.display = 'none';
         if (drawerBtn) drawerBtn.style.display = 'none';
         dockCustom.style.display = 'flex';
-        var distLabel = _getGrammarMoveButtonLabel(n.name);
+        var distLabel = _getGrammarMoveButtonLabel(n.name) + ' ' + n.name + ' ▸';
         dockCustom.innerHTML = ''
           + '<div class="cfm-dock-head">'
           + '  <div class="cfm-dock-title">' + n.name + '</div>'
@@ -165148,6 +165169,49 @@
         return;
       }
 
+      function _launchConfirmedCityTravel(n) {
+        if (typeof haptic === 'function') haptic('medium');
+        confirmTravel(n, function() {
+          closeRegionalMapModal();
+          if (isInsideCity && typeof _travelToBiome === 'function') {
+            _travelToBiome(n.id, n.name);
+          } else if (typeof _cartTravelTo === 'function') {
+            _cartTravelTo(n.id);
+          } else if (typeof _travelToBiome === 'function') {
+            _travelToBiome(n.id, n.name);
+          } else if (typeof startCityJourney === 'function') {
+            var destUrl = (typeof _buildExploracaoUrl === 'function') ? _buildExploracaoUrl(n.id) : null;
+            startCityJourney(n.id, n.name, destUrl, { confirm: false });
+          } else if (typeof doAction === 'function') {
+            doAction('cart_' + n.id);
+          } else {
+            if (typeof window.vToast === 'function') {
+              window.vToast('Partindo para explorar ' + n.name + '...');
+            } else if (typeof window.showToast === 'function') {
+              window.showToast('Partindo para explorar ' + n.name + '...');
+            }
+          }
+        }, function() {
+          // Cancelado / Voltar ao Mapa: permanece no mapa regional com o local selecionado
+        }, { isInsideCity: isInsideCity, region: reg, provKey: key });
+      }
+
+      if (isInsideCity) {
+        var wasSelected = (citySelectedNodeId === n.id);
+        citySelectedNodeId = n.id;
+        var pinsCity = pinsLayer.querySelectorAll('.cfm-pin');
+        pinsCity.forEach(function(p) {
+          p.classList.toggle('active', p.getAttribute('data-id') === n.id);
+        });
+        if (cityFloatTip) {
+          cityFloatTip.textContent = n.name + ' · Toque no pino novamente para ir ▸';
+        }
+        if (wasSelected) {
+          _launchConfirmedCityTravel(n);
+        }
+        return;
+      }
+
       if (isHere) {
         drawerBtn.textContent = 'Explorar';
         drawerBtn.className = 'cfm-drawer-action-btn cfm-btn-action-here';
@@ -165171,34 +165235,11 @@
           }
         };
       } else {
-        drawerBtn.textContent = _getGrammarMoveButtonLabel(n.name);
+        drawerBtn.textContent = _getGrammarMoveButtonLabel(n.name) + ' ' + n.name;
         drawerBtn.className = 'cfm-drawer-action-btn';
         drawerBtn.style.display = 'inline-flex';
         drawerBtn.onclick = function() {
-          if (typeof haptic === 'function') haptic('medium');
-          confirmTravel(n, function() {
-            closeRegionalMapModal();
-            if (isInsideCity && typeof _travelToBiome === 'function') {
-              _travelToBiome(n.id, n.name);
-            } else if (typeof _cartTravelTo === 'function') {
-              _cartTravelTo(n.id);
-            } else if (typeof _travelToBiome === 'function') {
-              _travelToBiome(n.id, n.name);
-            } else if (typeof startCityJourney === 'function') {
-              var destUrl = (typeof _buildExploracaoUrl === 'function') ? _buildExploracaoUrl(n.id) : null;
-              startCityJourney(n.id, n.name, destUrl, { confirm: false });
-            } else if (typeof doAction === 'function') {
-              doAction('cart_' + n.id);
-            } else {
-              if (typeof window.vToast === 'function') {
-                window.vToast('Partindo para explorar ' + n.name + '...');
-              } else if (typeof window.showToast === 'function') {
-                window.showToast('Partindo para explorar ' + n.name + '...');
-              }
-            }
-          }, function() {
-            // Cancelado / Voltar ao Mapa: permanece no mapa regional
-          }, { isInsideCity: isInsideCity, region: reg, provKey: key });
+          _launchConfirmedCityTravel(n);
         };
       }
 
@@ -165359,21 +165400,11 @@
 
 
       } else {
-
-
-
+        if (topPct < 15) pin.classList.add('is-near-top');
         pin.innerHTML = ''
-
-
-
+          + (isInsideCity ? '<div class="cfm-pin-tap-hint">Toque para partir ▸</div>' : '')
           + '<div class="cfm-pin-reticle"></div>'
-
-
-
           + '<div class="cfm-pin-badge">' + n.name + '</div>';
-
-
-
       }
 
 
@@ -165794,7 +165825,7 @@
       } else if (foundNode) {
         _selectRegionalNode(foundNode);
       }
-    } else if (foundNode) {
+    } else if (foundNode && !isInsideCity) {
       _selectRegionalNode(foundNode);
     } else if (!isInsideCity && hereNode) {
       _renderIdleNodeDock(hereNode);
