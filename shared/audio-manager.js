@@ -90,6 +90,7 @@ function _injectCSS(){const style=document.createElement('style');style.textCont
                 box-shadow: 0 -4px 16px rgba(0,0,0,0.5);
                 max-width: 300px;
                 width: calc(100% - 32px);
+                box-sizing: border-box;
             }
             .va-popup-icon {
                 width: 30px;
@@ -125,11 +126,16 @@ function _injectCSS(){const style=document.createElement('style');style.textCont
                 align-items: center;
                 gap: 8px;
                 width: 100%;
+                min-width: 0;
+                box-sizing: border-box;
             }
             .va-popup-slider {
                 -webkit-appearance: none;
                 appearance: none;
                 flex: 1;
+                min-width: 0;
+                width: 100%;
+                box-sizing: border-box;
                 height: 36px;
                 background: transparent;
                 outline: none;

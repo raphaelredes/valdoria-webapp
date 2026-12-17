@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T01:34:12Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T02:37:15Z - do not edit directly, edit source -->
 
 
 
@@ -1742,11 +1742,17 @@
 
                || !!window.TelegramWebviewProxyProto;
 
+    var isEmbedded = (qs.get('sim_embed') === '1');
+
+    try { if (window.self !== window.top) isEmbedded = true; } catch (_) { isEmbedded = true; }
+
     var isDev = !isTG && ((location.protocol === 'file:') || qs.get('dev') === '1');
 
     document.documentElement.classList.add(isDev ? 'sim-dev' : 'sim-prod');
 
     if (isTG) document.documentElement.classList.add('sim-tg');
+
+    if (isEmbedded) document.documentElement.classList.add('sim-embed');
 
     if (!isDev) {
 
@@ -2493,19 +2499,19 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
 @media (hover: hover) and (pointer: fine) {
 
-  html.sim-prod:not(.sim-tg) {
+  html.sim-prod:not(.sim-tg):not(.sim-embed) {
 
-    /* Override CSS vars pra match auth dims */
+    /* Override CSS vars pra coincidir 100% com o Telegram Desktop (385x641) */
 
-    --sim-frame-w: min(100vw, 430px) !important;
+    --sim-frame-w: min(100vw, 385px) !important;
 
-    --sim-frame-h: min(100dvh - 32px, 932px) !important;
+    --sim-frame-h: min(100dvh - 32px, 641px) !important;
 
     /* Fundo limpo em torno do frame: vinheta escura unica, fixa ao viewport e SEM
 
        tiling (fix sessao #76). Os radial-gradients brown/purple antigos herdavam
 
-       background-repeat 'repeat' e, como o <html> e travado em 430px e a sua
+       background-repeat 'repeat' e, como o <html> e travado em 385px e a sua
 
        background propaga pro canvas do viewport, TILAVAM -> "quadrados marrons"
 
@@ -2521,9 +2527,9 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
   }
 
-  html.sim-prod:not(.sim-tg) #frame {
+  html.sim-prod:not(.sim-tg):not(.sim-embed) #frame {
 
-    /* Frame ÉPICO — gold border 2px + radius 18px + dark ring + gold glow */
+    /* Frame ÉPICO — dimensões idênticas ao viewport interno do Telegram Desktop (385x641) */
 
     border: 2px solid var(--v-gold, #c4953a) !important;
 
@@ -2539,9 +2545,9 @@ html.sim-prod #frame { margin: 0 auto !important; }
 
       inset 0 0 0 1px rgba(255, 220, 140, 0.35) !important;
 
-    max-height: min(100dvh - 32px, 932px) !important;
+    max-height: min(100dvh - 32px, 641px) !important;
 
-    height: min(100dvh - 32px, 932px) !important;
+    height: min(100dvh - 32px, 641px) !important;
 
   }
 

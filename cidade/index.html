@@ -1190,11 +1190,17 @@ LOG SINK (Fase 7):
 
                  || !!window.TelegramWebviewProxyProto;
 
+      var isEmbedded = (qs.get('sim_embed') === '1');
+
+      try { if (window.self !== window.top) isEmbedded = true; } catch (_) { isEmbedded = true; }
+
       var cls = isDev ? 'sim-dev' : 'sim-prod';
 
       document.documentElement.classList.add(cls);
 
       if (isTG) document.documentElement.classList.add('sim-tg');
+
+      if (isEmbedded) document.documentElement.classList.add('sim-embed');
 
     } catch (_) {
 
@@ -2314,13 +2320,13 @@ LOG SINK (Fase 7):
 
     @media (hover: hover) and (pointer: fine) {
 
-      html.sim-prod:not(.sim-tg) {
+      html.sim-prod:not(.sim-tg):not(.sim-embed) {
 
-        /* Override CSS vars do simulador pra match auth dims */
+        /* Override CSS vars do simulador pra coincidir 100% com o Telegram Desktop (385x641) */
 
-        --sim-frame-w: min(100vw, 430px) !important;
+        --sim-frame-w: min(100vw, 385px) !important;
 
-        --sim-frame-h: min(100dvh - 32px, 932px) !important;
+        --sim-frame-h: min(100dvh - 32px, 641px) !important;
 
         /* Background ÉPICO em torno do frame (mimetiza valdoria-design.css L2060) */
 
@@ -2350,17 +2356,17 @@ LOG SINK (Fase 7):
 
       }
 
-      html.sim-prod:not(.sim-tg) body {
+      html.sim-prod:not(.sim-tg):not(.sim-embed) body {
 
-        /* Frame ÉPICO — gold border 2px + radius 18px + dark ring + gold glow */
+        /* Frame ÉPICO — dimensões idênticas ao viewport interno do Telegram Desktop (385x641) */
 
-        max-width: min(100vw, 430px) !important;
+        max-width: min(100vw, 385px) !important;
 
-        width: min(100vw, 430px) !important;
+        width: min(100vw, 385px) !important;
 
-        max-height: min(100dvh - 32px, 932px) !important;
+        max-height: min(100dvh - 32px, 641px) !important;
 
-        height: min(100dvh - 32px, 932px) !important;
+        height: min(100dvh - 32px, 641px) !important;
 
         margin: 0 !important;
 
@@ -2378,9 +2384,7 @@ LOG SINK (Fase 7):
 
           inset 0 0 0 1px rgba(255, 220, 140, 0.35) !important;
 
-        overflow-y: auto !important;
-
-        overflow-x: hidden !important;
+        overflow: hidden !important;
 
         position: relative !important;
 

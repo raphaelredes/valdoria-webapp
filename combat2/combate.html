@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-16T16:10:55Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-17T02:37:24Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -433,11 +433,14 @@
                     || !!window.TelegramWebviewProxy
                     || !!window.TelegramWebviewProxyProto;
     var isTG = inTg || isTGEarly;
+    var isEmbedded = (qs.get('sim_embed') === '1');
+    try { if (window.self !== window.top) isEmbedded = true; } catch (_) { isEmbedded = true; }
     var isDev = !isTG && ((location.protocol === 'file:') || qs.get('dev') === '1');
     document.documentElement.classList.add(isDev ? 'sim-dev' : 'sim-prod');
-    // Marca `sim-tg` quando dentro do Telegram → CSS desabilita moldura épica
-    // via `html.sim-prod:not(.sim-tg)`.
+    // Marca `sim-tg` / `sim-embed` quando dentro do Telegram ou iframe → CSS desabilita moldura épica
+    // via `html.sim-prod:not(.sim-tg):not(.sim-embed)`.
     if (isTG) document.documentElement.classList.add('sim-tg');
+    if (isEmbedded) document.documentElement.classList.add('sim-embed');
     if (!isDev) {
       document.addEventListener('DOMContentLoaded', function() {
         var p = document.getElementById('sim-log-panel');
@@ -1320,12 +1323,12 @@ html.sim-prod .sim-side-panel { display: none !important; }
    (2026-05-18 CRITICAL FIX: moldura nunca dentro do Telegram WebApp).
    ============================================================ */
 @media (hover: hover) and (pointer: fine) {
-  html.sim-prod:not(.sim-tg).sim-combat-root,
-  html.sim-prod:not(.sim-tg) {
-    --sim-frame-w: min(100vw, 430px) !important;
-    --sim-frame-h: min(100dvh - 32px, 932px) !important;
+  html.sim-prod:not(.sim-tg):not(.sim-embed).sim-combat-root,
+  html.sim-prod:not(.sim-tg):not(.sim-embed) {
+    --sim-frame-w: min(100vw, 385px) !important;
+    --sim-frame-h: min(100dvh - 32px, 641px) !important;
     /* Fundo limpo em torno do frame: vinheta unica, fixa, SEM tiling (fix sessao
-       #76). Quando .sim-combat-root, o <html> fica 430px e a sua background
+       #76). Quando .sim-combat-root, o <html> fica 385px e a sua background
        propaga pro canvas do viewport -> os gradients brown/purple com repeat
        default TILAVAM -> "quadrados marrons" tosco. Agora 1 vinheta no-repeat. */
     background: radial-gradient(ellipse at 50% 35%, #1a1510 0%, #0a0806 70%, #050302 100%) !important;
@@ -1333,10 +1336,10 @@ html.sim-prod .sim-side-panel { display: none !important; }
     background-repeat: no-repeat !important;
     background-size: cover !important;
   }
-  html.sim-prod:not(.sim-tg).sim-combat-root {
-    max-width: min(100vw, 430px) !important;
-    max-height: min(100dvh - 32px, 932px) !important;
-    height: min(100dvh - 32px, 932px) !important;
+  html.sim-prod:not(.sim-tg):not(.sim-embed).sim-combat-root {
+    max-width: min(100vw, 385px) !important;
+    max-height: min(100dvh - 32px, 641px) !important;
+    height: min(100dvh - 32px, 641px) !important;
     margin: var(--v-space-xl, 16px) auto !important;
     border: 2px solid var(--v-gold, #c4953a) !important;
     border-radius: 18px !important;
