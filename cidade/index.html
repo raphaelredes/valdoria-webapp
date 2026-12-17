@@ -139721,7 +139721,7 @@ function _syncPartyWithGroupMembers(partyList) {
 
         gender: _a.gender || _a.g || (_a.id === 'adv_027' || String(_a.name || '').toLowerCase().indexOf('wrenna') === 0 ? 'female' : ''),
 
-        port: _a.port || (_a.id && String(_a.id).indexOf('adv_') === 0 ? _a.id : null),
+        port: _a.port || (_a.id && /^adv_\d+$/.test(String(_a.id)) ? _a.id : null),
 
         pers: _a.pers || _a.archetype || '',
 
