@@ -1993,10 +1993,33 @@
       nmEl.className = 'enc-comp-name';
       nmEl.textContent = it.name || 'Companheiro';
       headRow.appendChild(nmEl);
-      if (it.npc_class) {
+      var _compClsText = it.npc_class ? String(it.npc_class) : '';
+      if (!_compClsText && typeof window !== 'undefined') {
+        var _nmLow = String(it.name || '').toLowerCase().trim();
+        var _partyPools = [];
+        if (window.S && Array.isArray(window.S.party)) _partyPools = _partyPools.concat(window.S.party);
+        if (window.S && Array.isArray(window.S.allies)) _partyPools = _partyPools.concat(window.S.allies);
+        if (window.S && window.S.player && window.S.player.party_status && typeof window.S.player.party_status === 'object') {
+          Object.keys(window.S.player.party_status).forEach(function (pk) {
+            var pv = window.S.player.party_status[pk];
+            if (pv && typeof pv === 'object') _partyPools.push(pv);
+          });
+        }
+        var _matchedComp = _partyPools.find(function (pc) {
+          return pc && pc.name && String(pc.name).toLowerCase().trim() === _nmLow;
+        });
+        if (_matchedComp) {
+          var _rawC = _matchedComp.class_label || _matchedComp.npc_class || _matchedComp.cls || _matchedComp.class || '';
+          if (_rawC) {
+            var _cStr = String(_rawC).trim();
+            _compClsText = _cStr.charAt(0).toUpperCase() + _cStr.slice(1);
+          }
+        }
+      }
+      if (_compClsText) {
         var clsEl = document.createElement('span');
         clsEl.className = 'enc-comp-class';
-        clsEl.textContent = String(it.npc_class);
+        clsEl.textContent = _compClsText;
         headRow.appendChild(clsEl);
       }
       info.appendChild(headRow);

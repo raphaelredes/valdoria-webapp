@@ -165034,9 +165034,18 @@
       var clueText = (Array.isArray(r.clues) && r.clues.length)
         ? r.clues[r.clues.length - 1]
         : (r.entryOmen || 'Trilha antiga marcada por pedras gastas pelo tempo.');
-      var _rumorList = (window.S && Array.isArray(window.S.roadRumors) && window.S.roadRumors)
-        || (Array.isArray(window.__EXPLORE_ROAD_RUMORS) && window.__EXPLORE_ROAD_RUMORS)
-        || [];
+      var _rumorList = [];
+      if (window.S && Array.isArray(window.S.roadRumors) && window.S.roadRumors.length) {
+        _rumorList = window.S.roadRumors;
+      } else if (Array.isArray(window.__EXPLORE_ROAD_RUMORS) && window.__EXPLORE_ROAD_RUMORS.length) {
+        _rumorList = window.__EXPLORE_ROAD_RUMORS;
+      } else {
+        try {
+          var _rawR = sessionStorage.getItem('vld_road_rumors_v1');
+          var _parsedR = _rawR ? JSON.parse(_rawR) : null;
+          if (Array.isArray(_parsedR)) _rumorList = _parsedR;
+        } catch (_eR) {}
+      }
       var _matchingRumor = _rumorList.find(function(rm) {
         if (!rm || rm.triggered) return false;
         var rEdges = Array.isArray(rm.edge_ids) ? rm.edge_ids : [];

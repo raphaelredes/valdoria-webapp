@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-18T20:00:09Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-18T20:14:26Z - do not edit directly, edit source -->
 
 
 
@@ -31710,6 +31710,11 @@ window.__explFetchTO = function(url, opts, ms) {
         }
         if (res.road_exploration && typeof res.road_exploration === 'object') {
           console.info('[E-REM:API-INIT] road_exploration edges=' + Object.keys(res.road_exploration).length);
+        }
+        if (res.state && Array.isArray(res.state.road_rumors)) {
+          if (typeof S !== 'undefined' && S) S.roadRumors = res.state.road_rumors.slice();
+          window.__EXPLORE_ROAD_RUMORS = res.state.road_rumors.slice();
+          try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(res.state.road_rumors)); } catch (_) {}
         }
 
         /* Server-Only State (regra #0): o inventário da exploração vem do SERVIDOR no
