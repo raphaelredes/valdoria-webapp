@@ -164260,9 +164260,9 @@
     (discoveredNodes || []).forEach(function(dn) {
       var px = (dn.x <= 1 ? dn.x * 100 : dn.x);
       var py = (dn.y <= 1 ? dn.y * 100 : dn.y);
-      placed.push({ x: px, y: py - 1.5, hw: 11, hh: 7.5 });
+      placed.push({ x: px, y: py - 1.5, hw: 11.5, hh: 8 });
       // Reserva zona do badge abaixo do pino para nunca encavalar trilhas
-      placed.push({ x: px, y: py + 8.5, hw: 21, hh: 6.5 });
+      placed.push({ x: px, y: py + 10.0, hw: 22.5, hh: 7.5 });
     });
     var items = [];
     for (var i = 0; i < (outgoingRoads || []).length; i++) {
@@ -164302,27 +164302,47 @@
         return false;
       }
 
+      function _overlapArea(cx, cy) {
+        var area = 0;
+        for (var pIdx = 0; pIdx < placed.length; pIdx++) {
+          var pBox = placed[pIdx];
+          var ox = Math.max(0, (myHw + (pBox.hw || 15)) - Math.abs(cx - pBox.x));
+          var oy = Math.max(0, (myHh + (pBox.hh || 5.5)) - Math.abs(cy - pBox.y));
+          area += ox * oy;
+        }
+        return area;
+      }
+
       if (_hasCollision(bx, by)) {
         var baseAng = Math.atan2(dy, dx);
-        var radSteps = [reachDist, 32, 37, 42];
-        var angSteps = [0, 0.28, -0.28, 0.54, -0.54, 0.82, -0.82];
+        var radSteps = [reachDist, 32, 38, 44, 50, 56];
+        var angSteps = [0, 0.16, -0.16, 0.30, -0.30, 0.44, -0.44];
+        var wantSouth = dy > 2;
+        var wantNorth = dy < -2;
         var resolvedSpot = null;
+        var bestSpot = [bx, by];
+        var bestScore = _overlapArea(bx, by) + ((wantSouth && by < fy + 2) || (wantNorth && by > fy - 2) ? 2000 : 0);
         for (var ri = 0; ri < radSteps.length && !resolvedSpot; ri++) {
           for (var ai = 0; ai < angSteps.length; ai++) {
             var rad = radSteps[ri];
             var ang = baseAng + angSteps[ai];
             var candX = Math.max(minX, Math.min(maxX, fx + Math.cos(ang) * rad));
             var candY = Math.max(9, Math.min(91, fy + Math.sin(ang) * rad));
-            if (!_hasCollision(candX, candY)) {
+            var wrongHalf = (wantSouth && candY < fy + 2) || (wantNorth && candY > fy - 2);
+            var ov = _overlapArea(candX, candY);
+            if (ov === 0 && !wrongHalf) {
               resolvedSpot = [candX, candY];
               break;
             }
+            var score = ov + (wrongHalf ? 2000 : 0);
+            if (score < bestScore) {
+              bestScore = score;
+              bestSpot = [candX, candY];
+            }
           }
         }
-        if (resolvedSpot) {
-          bx = resolvedSpot[0];
-          by = resolvedSpot[1];
-        }
+        bx = resolvedSpot ? resolvedSpot[0] : bestSpot[0];
+        by = resolvedSpot ? resolvedSpot[1] : bestSpot[1];
       }
       placed.push({ x: bx, y: by, hw: myHw, hh: myHh });
 
@@ -164882,7 +164902,7 @@
       dockCustom.innerHTML = ''
         + '<div class="cfm-map-compact-bar">'
         + '  <button type="button" class="cfm-dock-btn subtle is-back" id="rfm-back-to-local">← Voltar para ' + locName + '</button>'
-        + '  <span class="cfm-map-compact-hint">' + (hasOut ? 'Toque em uma trilha no mapa' : 'Nenhuma trilha adjacente aberta') + '</span>'
+        + '  <span class="cfm-map-compact-hint">' + (hasOut ? 'Toque em uma trilha' : 'Sem trilhas abertas') + '</span>'
         + '</div>';
       var backLocalBtn = dockCustom.querySelector('#rfm-back-to-local');
       if (backLocalBtn) {
@@ -165014,6 +165034,18 @@
       var clueText = (Array.isArray(r.clues) && r.clues.length)
         ? r.clues[r.clues.length - 1]
         : (r.entryOmen || 'Trilha antiga marcada por pedras gastas pelo tempo.');
+      var _rumorList = (window.S && Array.isArray(window.S.roadRumors) && window.S.roadRumors)
+        || (Array.isArray(window.__EXPLORE_ROAD_RUMORS) && window.__EXPLORE_ROAD_RUMORS)
+        || [];
+      var _matchingRumor = _rumorList.find(function(rm) {
+        if (!rm || rm.triggered) return false;
+        var rEdges = Array.isArray(rm.edge_ids) ? rm.edge_ids : [];
+        var rNodes = Array.isArray(rm.to_nodes) ? rm.to_nodes : [];
+        return rEdges.indexOf(r.edgeId) >= 0 || rNodes.indexOf(r.toNodeId) >= 0;
+      });
+      var _rumorHtml = (_matchingRumor && _matchingRumor.label)
+        ? ('<div style="margin-top:4px;color:#ffd685;font-size:12px;"><b>◆ ' + String(_matchingRumor.label) + '</b></div>')
+        : '';
       var destTxt = r.displayDestName || ('Rumo ' + bearLbl);
       var marcosBadge = '<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + r.totalMarcos + ' marcos</span>';
 
@@ -165025,7 +165057,7 @@
         + '    <span class="cfm-tier-pill" style="color:#ffd685;border:1px solid rgba(196,149,58,0.4);background:rgba(24,18,12,0.85);">' + _formatMarcoPipsText(r.marcosCleared, r.totalMarcos) + ' ' + marcosBadge + '</span>'
         + '  </div>'
         + '</div>'
-        + '<div class="cfm-dock-sub"><b>Destino:</b> ' + destTxt + ' · ' + clueText + '</div>'
+        + '<div class="cfm-dock-sub"><b>Destino:</b> ' + destTxt + ' · ' + clueText + _rumorHtml + '</div>'
         + '<div class="cfm-pace-bar">'
         + '  <button type="button" class="cfm-pace-btn' + (curPace === 'cautious' ? ' active' : '') + '" data-rfm-pace="cautious">Cauteloso (+2 Per.)</button>'
         + '  <button type="button" class="cfm-pace-btn' + (curPace === 'normal' ? ' active' : '') + '" data-rfm-pace="normal">Normal</button>'
@@ -165124,9 +165156,13 @@
               extra_rows: [{ kind: 'quest', val: 'Rota completa: ' + destTrueName + ' (' + exp.totalMarcos + '/' + exp.totalMarcos + ' marcos)', label: 'Cartografia' }]
             });
           }
+          var _arrSceneSrc = _resolveSharedAssetUrl('img/map/locations/' + (exp.toNodeId || 'plains') + '.webp');
           dockCustom.innerHTML = '';
           window.vEncounter.render({
-            npc: { name: destTrueName, desc: 'Chegada ao destino', portrait: '' },
+            npc: { name: 'Chegada ao Destino', desc: destTrueName, portrait: '', hidePortrait: true },
+            noNpcPortrait: true,
+            sceneImage: _arrSceneSrc,
+            sceneAlt: destTrueName,
             script: _arrScript,
             choices: [{ id: '__arrival_map', label: '◆ Explorar ' + destTrueName }]
           }, {

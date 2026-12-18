@@ -359,10 +359,16 @@
     if (s.indexOf('beco') >= 0 || s.indexOf('sombras') >= 0) return '/shared/img/city/beco-banner.webp';
     if (s.indexOf('praca') >= 0 || s.indexOf('praça') >= 0) return '/shared/img/city/praca-banner.webp';
 
-    // 3.8. Termos Abstratos, Ações da Comitiva e Instrumentos (NUNCA associar a NPC fantasma):
+    // 3.8. Termos Abstratos, Títulos Genéricos de Evento, Ações da Comitiva e Instrumentos (NUNCA associar a NPC fantasma):
     if (s.indexOf('navega') >= 0 || s.indexOf('orienta') >= 0 || s.indexOf('bussola') >= 0 ||
         s.indexOf('cartograf') >= 0 || s.indexOf('mente agucad') >= 0 || s.indexOf('mente agud') >= 0 ||
-        s.indexOf('comitiva') >= 0 || s.indexOf('marcha') >= 0 || s.indexOf('expedicao') >= 0) {
+        s.indexOf('comitiva') >= 0 || s.indexOf('marcha') >= 0 || s.indexOf('expedicao') >= 0 ||
+        normOnlyName === 'descoberta' || normOnlyName === 'acontecimento' ||
+        normOnlyName === 'encontro no ermo' || normOnlyName === 'ameaca no caminho' ||
+        normOnlyName === 'perigo iminente' || normOnlyName === 'presenca suspeita' ||
+        normOnlyName === 'rastro misterioso' || normOnlyName === 'ecos do passado' ||
+        normOnlyName === 'refugio provisorio' || normOnlyName === 'chegada ao destino' ||
+        normOnlyName === 'coleta nos ermos') {
       return null;
     }
 
@@ -4852,36 +4858,51 @@
           }
         }
 
-        // Caso 3: Agrega reações dispersas de aprovação/desaprovação da comitiva em uma página única dedicada
-        if (itype === 'narration' && text) {
-          var appM = text.match(/^[◆◇]\s*(.+?)\s+(aprova|desaprova)\s+a\s+sua\s+postura\s*\(([+-]?\d+)\s*Afinidade\s*[·•-]\s*total\s*(\d+)\s*\/\s*100\)/i);
-          if (appM) {
-            var collectedApps = [];
-            while (i < rawList.length && rawList[i] && rawList[i].type === 'narration') {
-              var mA = String(rawList[i].text || '').trim().match(/^[◆◇]\s*(.+?)\s+(aprova|desaprova)\s+a\s+sua\s+postura\s*\(([+-]?\d+)\s*Afinidade\s*[·•-]\s*total\s*(\d+)\s*\/\s*100\)/i);
-              if (!mA) break;
-              collectedApps.push({
-                name: mA[1].trim(),
-                delta: parseInt(mA[3], 10) || (mA[2].toLowerCase() === 'aprova' ? 1 : -1),
-                new_affinity: parseInt(mA[4], 10) || 0,
-                text: String(rawList[i].text || '').trim()
-              });
-              i++;
-            }
-            if (collectedApps.length > 0) {
-              norm.push({
-                type: 'companion_approval',
-                speaker: 'mestre',
-                title: '◆ REAÇÕES DA COMITIVA ◆',
-                items: collectedApps
-              });
-              continue;
-            }
-          }
-        }
+        // Caso 3: Ignorado aqui — todas as reações de aprovação/desaprovação são consolidadas abaixo
 
         norm.push(item);
         i++;
+      }
+
+      // Consolidação global (mesmo não adjacentes): agrupa todas as narrações de aprovação/desaprovação
+      // da comitiva em uma única página dedicada, posicionada logo antes do primeiro bloco reward.
+      var _appRe = /^[◆◇]\s*(.+?)\s+(aprova|desaprova)\s+a\s+sua\s+postura\s*\(([+-]?\d+)\s*Afinidade\s*[·•-]\s*total\s*(\d+)\s*\/\s*100\)/i;
+      var _mergedApps = [];
+      var _filteredNorm = [];
+      norm.forEach(function (it) {
+        if (!it) return;
+        if (it.type === 'companion_approval' && Array.isArray(it.items)) {
+          it.items.forEach(function (ai) { if (ai) _mergedApps.push(ai); });
+          return;
+        }
+        if (it.type === 'narration' && it.text) {
+          var _mA = String(it.text).trim().match(_appRe);
+          if (_mA) {
+            _mergedApps.push({
+              name: _mA[1].trim(),
+              delta: parseInt(_mA[3], 10) || (_mA[2].toLowerCase() === 'aprova' ? 1 : -1),
+              new_affinity: parseInt(_mA[4], 10) || 0,
+              text: String(it.text).trim()
+            });
+            return;
+          }
+        }
+        _filteredNorm.push(it);
+      });
+      if (_mergedApps.length > 0) {
+        var _compBlock = {
+          type: 'companion_approval',
+          speaker: 'mestre',
+          title: '◆ REAÇÕES DA COMITIVA ◆',
+          items: _mergedApps
+        };
+        var _rewIdx = _filteredNorm.findIndex(function (x) { return x && x.type === 'reward'; });
+        if (_rewIdx >= 0) {
+          _filteredNorm.splice(_rewIdx, 0, _compBlock);
+        } else {
+          _filteredNorm.push(_compBlock);
+        }
+        return _filteredNorm;
       }
       return norm;
     }
@@ -5160,10 +5181,9 @@
       _portraitCls += ' enc-portrait-fallback';
       _portraitTitle = ' title="Evento"';
     }
+    var _hideNpcPortrait = !!(dialogue.noNpcPortrait || (dialogue.npc && dialogue.npc.hidePortrait));
     header.innerHTML =
-      '<div class="' + _portraitCls + '"' + _portraitTitle + '>' +
-        _portraitInner +
-      '</div>' +
+      (_hideNpcPortrait ? '' : ('<div class="' + _portraitCls + '"' + _portraitTitle + (_hasPortraitImg || _hasPortraitHTML ? '' : ' style="display:none"') + '>' + _portraitInner + '</div>')) +
       '<div class="enc-meta">' +
         '<div class="enc-name">' + _sanitizeDialogueHTML(npcName) + (affinityBadge ? ' ' + affinityBadge : '') + '</div>' +
         '<div class="enc-desc">' + _sanitizeDialogueHTML(npcDesc) + '</div>' +

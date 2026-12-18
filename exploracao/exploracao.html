@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-17T19:30:25Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-18T20:00:09Z - do not edit directly, edit source -->
 
 
 
@@ -45975,7 +45975,7 @@ const FIXED_MAPS = {
         id: 'dragon_lair_campfire', col: 10, row: 13, _hex: 'K14',
         repeatable: true,
         title: 'Refúgio da Fenda Térmica',
-        text: 'Uma cavidade natural na parede de basalto oferece abrigo do vento violento que sopra pelo desfiladeiro. O calor das rochas vulcânicas aquece o ar e permite um bivaque seguro antes do ninho dracônico.',
+        text: 'Uma cavidade natural na parede de basalto oferece abrigo do vento violento que sopra pelo desfiladeiro. O calor das rochas vulcânicas aquece o ar e permite um descanso seguro antes do ninho dracônico.',
         flavor: 'Acampamento - K14 - Repouso',
         category: 'discovery',
         choices: [
@@ -85709,7 +85709,15 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
 
     } : null,
 
-    loot: outcome.loot || []
+    loot: outcome.loot || [],
+
+    return_to_city: !!outcome.return_to_city,
+
+    return_to_node: outcome.return_to_node || null,
+
+    grants_directional_rumors: !!outcome.grants_directional_rumors,
+
+    road_rumors: (typeof _buildLocalDirectionalRumors === 'function') ? _buildLocalDirectionalRumors(ch, outcome) : []
 
   };
 
@@ -86203,6 +86211,24 @@ function _explShowOutcomeVEnc(ev, oc) {
 
   if (rb) script.push(rb);
 
+  // Se o servidor devolveu aprovações estruturadas fora do script, injeta bloco dedicado
+  if (oc && Array.isArray(oc.companion_approvals) && oc.companion_approvals.length && !script.some(function (l) { return l && l.type === 'companion_approval'; })) {
+    var _caBlock = {
+      type: 'companion_approval',
+      speaker: 'mestre',
+      title: '◆ REAÇÕES DA COMITIVA ◆',
+      items: oc.companion_approvals
+    };
+    var _rPos = script.findIndex(function (l) { return l && l.type === 'reward'; });
+    if (_rPos >= 0) script.splice(_rPos, 0, _caBlock);
+    else script.push(_caBlock);
+  }
+
+  // Persiste rumores direcionais concedidos (modo remoto e simulador local)
+  if (oc && Array.isArray(oc.road_rumors) && oc.road_rumors.length && typeof _recordDirectionalRumors === 'function') {
+    _recordDirectionalRumors(oc.road_rumors);
+  }
+
   var node = {
 
     npc: _explEventHeaderNpc(ev),
@@ -86260,6 +86286,12 @@ function _explSyncStateFromServer(state) {
     if (typeof state.exhaustion === 'number' && S.player) S.player.exh = state.exhaustion;
 
     if (Array.isArray(state.conditions) && S.player) S.player.conditions = state.conditions.slice();
+
+    if (Array.isArray(state.road_rumors)) {
+      S.roadRumors = state.road_rumors.slice();
+      window.__EXPLORE_ROAD_RUMORS = S.roadRumors;
+      try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(S.roadRumors)); } catch (_) {}
+    }
 
     if (state.char_class && S.player) {
 
@@ -86348,6 +86380,40 @@ function _explEventVEncFinish(oc) {
       try { sessionStorage.setItem('vld_preselect_road_edge', ''); } catch (_) {}
     }
     _explFinalizeCombatRedirect(oc);
+  } else if (S.ph !== 'defeat' && oc && oc.return_to_city) {
+    _saveRoadExpeditionSession(null);
+    if (typeof vToast === 'function') vToast('Escolta concluída! Retornando aos Portões de Valdoria.', 'ok', 3500);
+    setTimeout(function () {
+      if (typeof _returnToCityNow === 'function') _returnToCityNow();
+    }, 150);
+  } else if (S.ph !== 'defeat' && oc && oc.return_to_node) {
+    var _escDest = String(oc.return_to_node).trim();
+    _saveRoadExpeditionSession(null);
+    if (_escDest && typeof S !== 'undefined' && S) {
+      S.current_location_id = _escDest;
+      if (S.player) {
+        S.player.current_location_id = _escDest;
+        if (S.player.metadata) S.player.metadata.current_location_id = _escDest;
+      }
+      if (typeof _cartResolveMapId === 'function') S.mapId = _cartResolveMapId(_escDest);
+      window.__EXPLORE_CURRENT_LOC_ID = _escDest;
+      window.__EXPLORE_MAP_ID = S.mapId || _escDest;
+      if (typeof window._applyExploreCartographyState === 'function') {
+        window._applyExploreCartographyState(
+          { current_location_id: _escDest, known_locations: [_escDest] },
+          { preserveExisting: true, skipRefreshModal: true }
+        );
+      }
+    }
+    setTimeout(function () {
+      var _escProvObj = (window.CartShared && CartShared.getLocationProvince && CartShared.getLocationProvince(_escDest)) || null;
+      var _escProvKey = (_escProvObj && _escProvObj.id) || 'plains';
+      if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function') {
+        CartShared.openRegionalMapModal(_escProvKey, _escDest, { playerLocKey: _escDest });
+      } else if (typeof openCartography === 'function') {
+        openCartography();
+      }
+    }, 150);
   } else if (S.ph !== 'defeat' && window._activeDungeonDelverId && typeof _openPointcrawlDungeonDelver === 'function') {
     var activeDg = window._activeDungeonDelverId;
     setTimeout(function () { _openPointcrawlDungeonDelver(activeDg); }, 120);
@@ -99147,12 +99213,19 @@ function _showForageOutcomeModal(opts) {
 
   if (window.vEncounter && typeof window.vEncounter.render === 'function') {
     try {
+      var _forageImgBase = (typeof location !== 'undefined' && location.protocol === 'file:')
+        ? './shared/img/map/locations/'
+        : '/shared/img/map/locations/';
       window.vEncounter.render({
         npc: {
           name: 'Coleta nos Ermos',
           desc: bName + ' · Forrageamento de Campo',
-          portrait: ''
+          portrait: '',
+          hidePortrait: true
         },
+        noNpcPortrait: true,
+        sceneImage: _forageImgBase + bKey + '.webp',
+        sceneAlt: bName,
         script: script,
         choices: [{ id: '__forage_ok', label: 'Continuar' }]
       }, {
@@ -99379,13 +99452,143 @@ function _getRoadDaylightAndWeatherLabels() {
   return { dayLabel: dpLabel, weatherLabel: wLabel };
 }
 
-function _pickLocalBiomeRoadEvent(biomeKey) {
+var _LOCAL_RUMOR_PACKS = {
+  plains_darian: [
+    {
+      id: 'rumor_darian_south_bandits',
+      source: 'Darian, o Andarilho',
+      edge_ids: ['green_fields__bandit_fortress', 'bandit_fortress__green_fields'],
+      to_nodes: ['bandit_fortress'],
+      biomes: ['plains'],
+      event_ids: ['plains_bandit_ambush_01', 'plains_bandit_negotiate_01', 'plains_bandit_crossroads_01'],
+      label: 'Rumor de Darian: bandidos armando tocaia (Sul · 3 marcos)'
+    },
+    {
+      id: 'rumor_darian_east_orcs',
+      source: 'Darian, o Andarilho',
+      edge_ids: ['green_fields__orc_tribe', 'orc_tribe__green_fields'],
+      to_nodes: ['orc_tribe'],
+      biomes: ['plains'],
+      event_ids: ['plains_orc_raid_01', 'plains_orc_warband_01', 'plains_caravan_merchant_01'],
+      label: 'Rumor de Darian: batedores orcs e caravana (Leste · 2 marcos)'
+    },
+    {
+      id: 'rumor_darian_north_woods',
+      source: 'Darian, o Andarilho',
+      edge_ids: ['green_fields__forest', 'forest__green_fields'],
+      to_nodes: ['forest'],
+      biomes: ['forest', 'plains'],
+      event_ids: ['forest_wolf_ambush_01', 'forest_dire_wolf_01', 'plains_wolf_pack_hunt_01', 'plains_hidden_ravine_01'],
+      label: 'Rumor de Darian: alcateias e atalhos (Norte · 2 marcos)'
+    }
+  ],
+  desert_rumors: [
+    {
+      id: 'rumor_desert_oasis_route',
+      source: 'Rumores das Dunas',
+      edge_ids: ['salty_coast__desert', 'desert__salty_coast', 'desert__sunken_tomb', 'sunken_tomb__desert'],
+      to_nodes: ['desert', 'sunken_tomb'],
+      biomes: ['desert'],
+      event_ids: ['desert_caravan_oasis_01', 'desert_buried_treasure_01', 'desert_warded_tomb_01'],
+      label: 'Rumor das dunas: oásis oculto e relíquias (2 marcos)'
+    },
+    {
+      id: 'rumor_desert_bandits',
+      source: 'Rumores das Dunas',
+      edge_ids: ['bandit_fortress__desert', 'desert__bandit_fortress', 'desert__sunken_tomb', 'sunken_tomb__desert'],
+      to_nodes: ['desert', 'sunken_tomb'],
+      biomes: ['desert'],
+      event_ids: ['desert_bandit_pass_01', 'desert_nomad_raid_01'],
+      label: 'Rumor das dunas: salteadores nas gargantas de areia'
+    }
+  ]
+};
+
+function _getActiveDirectionalRumors() {
+  if (typeof S !== 'undefined' && S && Array.isArray(S.roadRumors)) return S.roadRumors;
+  if (Array.isArray(window.__EXPLORE_ROAD_RUMORS)) return window.__EXPLORE_ROAD_RUMORS;
+  try {
+    var raw = sessionStorage.getItem('vld_road_rumors_v1');
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        window.__EXPLORE_ROAD_RUMORS = parsed;
+        if (typeof S !== 'undefined' && S) S.roadRumors = parsed;
+        return parsed;
+      }
+    }
+  } catch (_) {}
+  return [];
+}
+
+function _recordDirectionalRumors(rumors) {
+  if (!Array.isArray(rumors) || !rumors.length) return;
+  var cur = _getActiveDirectionalRumors().slice();
+  rumors.forEach(function (rm) {
+    if (!rm || !rm.id) return;
+    var entry = Object.assign({ triggered: false }, rm);
+    var idx = cur.findIndex(function (x) { return x && x.id === entry.id; });
+    if (idx >= 0) cur[idx] = entry;
+    else cur.push(entry);
+  });
+  if (cur.length > 12) cur = cur.slice(-12);
+  window.__EXPLORE_ROAD_RUMORS = cur;
+  if (typeof S !== 'undefined' && S) S.roadRumors = cur;
+  try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(cur)); } catch (_) {}
+  if (typeof vToast === 'function') vToast('Rumores de estrada anotados no Mapa Regional.', 'info', 3400);
+}
+
+function _buildLocalDirectionalRumors(ch, outcome) {
+  if (outcome && Array.isArray(outcome.road_rumors) && outcome.road_rumors.length) {
+    return outcome.road_rumors.slice();
+  }
+  if (!outcome || !outcome.grants_directional_rumors) return [];
+  var evId = String((typeof S !== 'undefined' && S && S.event && S.event.id) || '').toLowerCase();
+  var raw = (String(outcome.text || '') + ' ' + JSON.stringify(outcome.script || '')).toLowerCase();
+  if (evId === 'plains_traveling_bard_01' || raw.indexOf('darian') >= 0 || raw.indexOf('campos verdes') >= 0) {
+    return _LOCAL_RUMOR_PACKS.plains_darian.map(function (r) { return Object.assign({}, r); });
+  }
+  if (evId.indexOf('desert_') === 0 || raw.indexOf('salteadores') >= 0 || raw.indexOf('oásis') >= 0) {
+    return _LOCAL_RUMOR_PACKS.desert_rumors.map(function (r) { return Object.assign({}, r); });
+  }
+  return [];
+}
+
+function _pickLocalBiomeRoadEvent(biomeKey, edgeId, toNodeId) {
   var pLvl = (typeof S !== 'undefined' && S && S.player && (S.player.level || S.player.lvl)) || 1;
   if (!window._roadSeenLocalEvents) window._roadSeenLocalEvents = {};
+  var db = window.__EXPLORACAO_EVENTS;
+
+  // Prioriza rumor direcional ativo compatível com esta rota/direção (paridade com o servidor)
+  var rumors = _getActiveDirectionalRumors();
+  if (rumors.length && db && typeof db === 'object') {
+    for (var ri = 0; ri < rumors.length; ri++) {
+      var rm = rumors[ri];
+      if (!rm || rm.triggered) continue;
+      var rEdges = Array.isArray(rm.edge_ids) ? rm.edge_ids : [];
+      var rNodes = Array.isArray(rm.to_nodes) ? rm.to_nodes : [];
+      var rBiomes = Array.isArray(rm.biomes) ? rm.biomes : [];
+      var match = (edgeId && rEdges.indexOf(edgeId) >= 0)
+        || (toNodeId && rNodes.indexOf(toNodeId) >= 0)
+        || (!edgeId && !toNodeId && rBiomes.indexOf(biomeKey) >= 0);
+      if (!match) continue;
+      var rmIds = (rm.event_ids || []).filter(function (eid) { return !!db[eid]; });
+      if (rmIds.length) {
+        var pickedEid = rmIds[Math.floor(Math.random() * rmIds.length)];
+        rm.triggered = true;
+        rm.triggered_event_id = pickedEid;
+        try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(rumors)); } catch (_) {}
+        var rmEv = Object.assign({}, db[pickedEid], { id: pickedEid, rumor_match: rm.label || '' });
+        var rmIsComb = (typeof _isCombatEvent === 'function') ? _isCombatEvent(rmEv) : !!(rmEv.combat);
+        if (!rmIsComb) window._roadSeenLocalEvents[pickedEid] = true;
+        return rmEv;
+      }
+    }
+  }
+
   var candidates = [];
   var fallbackCombat = [];
 
-  var db = window.__EXPLORACAO_EVENTS;
   if (db && typeof db === 'object') {
     Object.keys(db).forEach(function (evId) {
       var ev = db[evId];
@@ -99693,6 +99896,11 @@ function _startOrAdvanceRoadStep(road, originInfo, nextMarcoIndex) {
       if (res.state && typeof _explSyncStateFromServer === 'function') {
         _explSyncStateFromServer(res.state);
       }
+      if (Array.isArray(res.active_rumors)) {
+        S.roadRumors = res.active_rumors.slice();
+        window.__EXPLORE_ROAD_RUMORS = S.roadRumors;
+        try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(S.roadRumors)); } catch (_) {}
+      }
       var _rsWx = res.world_weather || (res.state && res.state.weather);
       if (_rsWx && typeof _serverWeatherToClientCode === 'function' && typeof S !== 'undefined' && S) {
         S.worldWeather = _rsWx;
@@ -99728,7 +99936,7 @@ function _startOrAdvanceRoadStep(road, originInfo, nextMarcoIndex) {
   }
 
   // Modo Simulador / Local: usa encontros reais de bioma de __EXPLORACAO_EVENTS / EVENTS_POOL
-  var evLocal = _pickLocalBiomeRoadEvent(exp.biome);
+  var evLocal = _pickLocalBiomeRoadEvent(exp.biome, exp.edgeId, exp.toNodeId);
   if (evLocal) {
     S.event = Object.assign({}, evLocal, { resolved: null, __roadExpedition: true });
     S.ph = 'event';
@@ -99945,6 +100153,11 @@ window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl,
       }
       if (res.state && typeof _explSyncStateFromServer === 'function') {
         _explSyncStateFromServer(res.state);
+      }
+      if (Array.isArray(res.active_rumors)) {
+        S.roadRumors = res.active_rumors.slice();
+        window.__EXPLORE_ROAD_RUMORS = S.roadRumors;
+        try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(S.roadRumors)); } catch (_) {}
       }
       var chk = res.check;
       var doneAnim = function () { showResult(chk, res.narrative || '', res.delta || {}); };
@@ -106910,7 +107123,7 @@ function _showExploreHelp(explicitCtx) {
       section: 'Sobrevivência & Descoberta',
       tips: [
         '<b>Jornada pelos Ermos:</b> toque em qualquer localidade ou marco no Mapa Regional para inspecionar rotas, clima, perigos naturais e iniciar a marcha estratégica entre regiões.',
-        '<b>Explorar Região Atual:</b> toque no pino onde a comitiva está (ou em <b>Explorar Local</b>) para investigar trilhas, descobrir masmorras ocultas, forragear suprimentos e montar bivaque.',
+        '<b>Explorar Região Atual:</b> toque no pino onde a comitiva está (ou em <b>Explorar Local</b>) para investigar trilhas, descobrir masmorras ocultas, forragear suprimentos e fazer um descanso rápido.',
         '<b>Acampar &amp; Comitiva:</b> use os botões inferiores para montar acampamento (Descanso Curto/Longo) ou ajustar o ritmo de marcha e iluminação.'
       ]
     }

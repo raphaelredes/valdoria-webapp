@@ -29,7 +29,7 @@
   /* Layout */
   position: fixed;
   inset: 0;
-  z-index: 9500; /* fallback se browser não suporta top-layer */
+  z-index: 100080; /* fallback acima do mapa regional (99999) se browser não suporta top-layer */
   display: none;
   align-items: center;
   justify-content: center;
@@ -1324,7 +1324,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   /* Layout */
   position: fixed;
   inset: 0;
-  z-index: 9750; /* fallback se browser não suporta top-layer */
+  z-index: 100090; /* fallback acima de #encounter-overlay se browser não suporta top-layer */
   display: none;
   align-items: center;
   justify-content: center;
@@ -2044,7 +2044,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   overflow: visible;
   position: fixed;
   inset: 0;
-  z-index: 9800;
+  z-index: 100095;
   display: none;
   align-items: center;
   justify-content: center;
