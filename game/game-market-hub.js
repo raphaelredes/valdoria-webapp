@@ -70,7 +70,7 @@ if (!window._SVC_CONFIG_MARKET) {
    ajustado pra indicar que dialogue é narrativo (acessar via hub cards). */
 var MERCHANT_NPCS_MARKET = {
   thorne: {
-    npc: { name: 'Thorne', desc: 'Armeiro · vende lâminas há trinta e cinco anos', portrait: '../shared/img/npcs/thorne-armeiro.webp' },
+    npc: { name: 'Thorne', desc: 'Armeiro · vende lâminas há trinta e cinco anos', portrait: '../shared/img/merchants/thorne.webp' },
     quote: '"Aço carbono de Valdoria. Sem desconto."',
     cb: 'market_interact_menu_blacksmith',
     script: [
@@ -83,7 +83,7 @@ var MERCHANT_NPCS_MARKET = {
     ]
   },
   mirena: {
-    npc: { name: 'Mirena', desc: 'Alquimista · três gerações de frascos e elixires', portrait: '../shared/img/npcs/mirena-armadureira.webp' },
+    npc: { name: 'Mirena', desc: 'Alquimista · três gerações de frascos e elixires', portrait: '../shared/img/merchants/mirena.webp' },
     quote: '"Cuidado com os frascos! Eles são frágeis."',
     cb: 'market_interact_menu_alchemist',
     script: [
@@ -96,7 +96,7 @@ var MERCHANT_NPCS_MARKET = {
     ]
   },
   velithra: {
-    npc: { name: 'Velithra', desc: 'Joalheira · gemas raras e encaixes perfeitos', portrait: '../shared/img/npcs/velithra-alquimista.webp' },
+    npc: { name: 'Velithra', desc: 'Joalheira · gemas raras e encaixes perfeitos', portrait: '../shared/img/merchants/velithra.webp' },
     quote: '"Gemas raras e encaixes perfeitos. Cada pedra tem seu poder."',
     cb: 'market_interact_menu_jeweler',
     script: [
@@ -109,20 +109,20 @@ var MERCHANT_NPCS_MARKET = {
     ]
   },
   corvus: {
-    npc: { name: 'Corvus', desc: 'Livreiro · colecionador de tomos por trinta anos', portrait: '../shared/img/npcs/corvus-livreiro.webp' },
-    quote: '"Tenho dois grimórios menores, se você for mago."',
+    npc: { name: 'Corvus', desc: 'Cartógrafo · mapeou do Vale às Montanhas do Norte', portrait: '../shared/img/merchants/corvus-veltharion.webp' },
+    quote: '"Mapas, rotas e segredos... tudo tem seu preço, amigo."',
     cb: 'market_interact_menu_cartographer',
     script: [
-      { type: 'narration', text: 'Corvus mantém uma barraca improvavelmente alta, empilhada com livros encadernados em couro de várias cores. Pergaminhos enrolados em cilindros de osso. Pena de corvo no tinteiro.' },
-      { type: 'speech', speaker: 'Corvus', text: 'Livro comum, dez Valdoritas. Tomo raro, cinquenta. Pergaminho mágico, varia muito. <i>(toca uma lombada gasta)</i> Tenho dois grimórios menores, se você for mago e tiver aval do Escriba Thessil.' }
+      { type: 'narration', text: 'Corvus mantém uma barraca ordenada, repleta de mapas enrolados em tubos de couro etiquetados, bússolas de bronze polido e uma lupa de cristal sobre um mapa desdobrado.' },
+      { type: 'speech', speaker: 'Corvus', text: 'Mapas variam por região. <i>(consulta o estoque)</i> Rotas comerciais, ferramentas de navegação, luneta e bússola. Tudo que evita se perder nos ermos.' }
     ],
     choices: [
-      { id: 'books', label: 'Ver livros e tomos', cb: 'market_interact_menu_cartographer' },
+      { id: 'maps',  label: 'Ver mapas disponíveis', cb: 'market_interact_menu_cartographer' },
       { id: 'leave', label: '"Outra hora."', cb: 'close' }
     ]
   },
   bjorn: {
-    npc: { name: 'Bjorn', desc: 'Seleiro e Artesão · equipamentos para as terras selvagens', portrait: '../shared/img/npcs/bjorn-comerciante.webp' },
+    npc: { name: 'Bjorn', desc: 'Seleiro e Artesão · equipamentos para as terras selvagens', portrait: '../shared/img/merchants/bjorn-anao.webp' },
     quote: '"Nas terras selvagens, bom equipamento vale mais que ouro."',
     cb: 'market_interact_menu_tentmaker',
     script: [
@@ -135,15 +135,15 @@ var MERCHANT_NPCS_MARKET = {
     ]
   },
   garlen: {
-    npc: { name: 'Garlen', desc: 'Cartógrafo · mapeou do Vale às Montanhas do Norte', portrait: '../shared/img/npcs/garlen-cartografo.webp' },
-    quote: '"Masmorra Antiga (com armadilhas marcadas), cento e vinte."',
+    npc: { name: 'Garlen', desc: 'Cambista · câmbio, suprimentos e reservas comerciais', portrait: '../shared/img/merchants/garlen.webp' },
+    quote: '"Cada moeda tem o seu peso e o seu momento."',
     cb: 'market_interact_menu_cartographer',
     script: [
-      { type: 'narration', text: 'Garlen tem uma barraca menor que as outras, mas mais ordenada. Mapas enrolados em tubos de couro etiquetados. Bússolas de bronze polido alinhadas. Lupa de cristal sobre um mapa da Floresta Esquecida desdobrado, marcado com X vermelhos.' },
-      { type: 'speech', speaker: 'Garlen', text: 'Mapas variam por região. <i>(consulta o estoque)</i> Floresta Esquecida, vinte. Montanhas do Norte, cinquenta. Masmorra Antiga (com armadilhas marcadas), cento e vinte. Contratos antigos, valor negociado.' }
+      { type: 'narration', text: 'Garlen mantém uma banca enxuta e precisa, com balança de latão, livros de câmbio e cofres pequenos selados a cera.' },
+      { type: 'speech', speaker: 'Garlen', text: 'Câmbio justo e estoque contado. <i>(ajusta os pesos da balança)</i> Precisando de mapas e rotas, procure o cartógrafo Corvus; para acertos de câmbio, fale comigo.' }
     ],
     choices: [
-      { id: 'maps',  label: 'Ver mapas disponíveis', cb: 'market_interact_menu_cartographer' },
+      { id: 'maps',  label: 'Ver serviços do mercado', cb: 'market_interact_menu_cartographer' },
       { id: 'leave', label: '"Outra hora."', cb: 'close' }
     ]
   }

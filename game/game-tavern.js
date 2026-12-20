@@ -33,7 +33,7 @@
    'tavern_<svc>_open' / 'tavern_drinks_open' — NÃO os '_menu' do process_action.
    Manter estes em sincronia com _buildTavernMockData. (Boato simples removido #72.) */
 var TAVERN_SVC_META = {
-  'tavern_drinks_open':      { icon: '../shared/img/services/svc-bebidas.webp',      meta: 'Recupera HP/MP' },
+  'tavern_drinks_open':      { icon: '../shared/img/services/svc-bebidas.webp',      meta: 'Recupera PV/PM' },
   'tavern_mercenaries_open': { icon: '../shared/img/services/svc-mercenarios.webp',  meta: 'Contratar por dia' },
   'tavern_adventurers_open': { icon: '../shared/img/services/svc-exploradores.webp', meta: 'Especialistas de campo' },
   'tavern_games_open':       { icon: '../shared/img/services/svc-dados.webp',        meta: 'Apostar nos dados' },

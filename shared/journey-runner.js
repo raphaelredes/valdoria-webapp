@@ -991,11 +991,13 @@
       p.conditions[cond.id] = { id: cond.id, label: cond.label, desc: cond.desc };
     }
     try {
+      var _jcCid = (p && (p.char_id || p.id)) || '';
+      var _jcKey = _jcCid ? ('valdoria_journey_conditions_' + _jcCid) : 'valdoria_journey_conditions';
       var saved = [];
-      try { saved = JSON.parse(sessionStorage.getItem('valdoria_journey_conditions') || '[]'); } catch (_) {}
+      try { saved = JSON.parse(sessionStorage.getItem(_jcKey) || '[]'); } catch (_) {}
       if (!Array.isArray(saved)) saved = [];
       if (saved.indexOf(cond.id) < 0) saved.push(cond.id);
-      sessionStorage.setItem('valdoria_journey_conditions', JSON.stringify(saved));
+      sessionStorage.setItem(_jcKey, JSON.stringify(saved));
     } catch (_) {}
   }
 
@@ -1014,7 +1016,10 @@
       if (dmg > 0 && p) {
         p.hp = Math.max(0, (p.hp || 0) - dmg);
         dmgApplied = dmg;
-        try { sessionStorage.setItem('valdoria_journey_hp', String(p.hp)); } catch (_) {}
+        try {
+          var _jhCid = (p && (p.char_id || p.id)) || '';
+          sessionStorage.setItem(_jhCid ? ('valdoria_journey_hp_' + _jhCid) : 'valdoria_journey_hp', String(p.hp));
+        } catch (_) {}
         if (typeof j.opts.refreshHud === 'function') { try { j.opts.refreshHud(); } catch (e) {} }
       }
       var pickedCond = _pickBiomeHazardCondition(j.biome, hz, ch);
@@ -1173,7 +1178,10 @@
           }
           if (p) {
             p.hp = Math.max(1, Math.floor((p.hpMax || p.max_hp || 28) / 4));
-            try { sessionStorage.setItem('valdoria_journey_hp', String(p.hp)); } catch (_) {}
+            try {
+              var _jdCid = (p && (p.char_id || p.id)) || '';
+              sessionStorage.setItem(_jdCid ? ('valdoria_journey_hp_' + _jdCid) : 'valdoria_journey_hp', String(p.hp));
+            } catch (_) {}
           }
           if (typeof j.opts.toast === 'function') { try { j.opts.toast('Você foi derrotado na jornada. Socorro nos Portões.', 'warn'); } catch (e) {} }
           if (typeof j.opts.refreshHud === 'function') { try { j.opts.refreshHud(); } catch (e) {} }

@@ -180,8 +180,8 @@ var HAZARDS = {
             lawful: 'Você ancora-se em código e dever. As vozes não têm âncora pra puxar você.',
             chaotic: 'Você ri das vozes em alta voz. O choque do som humano dispersa o feitiço.'
           },
-          fNarr: 'Por um instante você reconhece a voz da sua mãe. Você para. Quando volta a si, sangue escorre do nariz e há horas que você não anda.', dmg: 3,
-          condition: { id: 'exhaustion', icon: '⏳', label: 'Exausto (Fadiga Nv. 1)', desc: 'Exaustão Nível 1: Desvantagem em testes de atributo e perícias durante a exploração.' } },
+          fNarr: 'Por um instante você reconhece a voz da sua mãe. Você para. Quando volta a si, sangue escorre do nariz e a luz já mudou há muito tempo.', dmg: 3,
+          condition: { id: 'exhaustion', icon: '◇', label: 'Exausto (Fadiga Nv. 1)', desc: 'Exaustão Nível 1: Desvantagem em testes de atributo e perícias durante a exploração.' } },
         { i: '◆', t: 'Prece de proteção sagrada', stat: 'wis', dc: 11,
           requires_class: ['clerigo', 'paladino'],
           desc: 'Invocar bênção radiante que purifica o ar de espíritos zombeteiros.',
@@ -214,8 +214,8 @@ var HAZARDS = {
             patrulheiro: 'Você lê o pântano como página aberta. Em segundos identifica a trilha de javali que cruza o atoleiro — pisa firme onde eles pisaram, sem afundar.',
             druida: 'A floresta indica onde pisar. As raízes da carvalho-mãe se firmam ligeiramente onde sua bota toca, oferecendo apoio.'
           },
-          fNarr: 'Você afunda até as canelas. Vinte minutos de pânico depois, sai sujo, exausto, com algo se mexendo dentro da bota.', dmg: 2,
-          condition: { id: 'exhaustion', icon: '⏳', label: 'Exausto (Fadiga Nv. 1)', desc: 'Exaustão Nível 1: Desvantagem em testes de atributo e perícias durante a exploração.' } },
+          fNarr: 'Você afunda até as canelas. Após longos momentos de sufoco, sai sujo, exausto, com algo se mexendo dentro da bota.', dmg: 2,
+          condition: { id: 'exhaustion', icon: '◇', label: 'Exausto (Fadiga Nv. 1)', desc: 'Exaustão Nível 1: Desvantagem em testes de atributo e perícias durante a exploração.' } },
         { i: '◆', t: 'Salto atlético sobre as pedras', stat: 'str', dc: 12,
           desc: 'Impulso vigoroso para alcançar a margem de pedras secas.',
           sNarr: 'Com força atlética explosiva, você projeta o corpo além da lama viscosa e aterrissa com firmeza sobre terra seca.',

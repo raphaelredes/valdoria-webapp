@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T20:16:01Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T23:03:29Z - do not edit directly, edit source -->
 
 
 
@@ -32305,6 +32305,10 @@ window.__explFetchTO = function(url, opts, ms) {
         window._applyExploreCartographyState(res, { preserveExisting: true });
       }
       return res;
+    },
+
+    cityAction: async function(payload) {
+      return await _post('/api/game/city-action', payload || {});
     },
 
     // Helper diagnóstico (pra console dev): true se motor_token presente.
@@ -81483,6 +81487,13 @@ function _pickRandomEnemyForBiome() {
 
    combate.html aparecer (handoff contínuo). Safe-DOM (sem innerHTML). */
 
+function _hideCombatLoadOverlay() {
+  try {
+    var ov = document.getElementById('_combat-load-ov');
+    if (ov && ov.parentNode) ov.parentNode.removeChild(ov);
+  } catch (_) {}
+}
+
 function _showCombatLoadOverlay() {
 
   try {
@@ -82089,16 +82100,22 @@ function triggerCombatScreen(cfg) {
             window.location.href = d.redirect_url;
           } else {
             console.error('[E-REM:COMBAT] stage_combat sem redirect — abortando em REMOTE');
+            _hideCombatLoadOverlay();
+            window.__valdoria_transitioning = false;
             if (typeof vToast === 'function') vToast('Não foi possível iniciar o combate agora. Tente novamente.', 'err');
           }
         })
         .catch(function (e) {
           window.__explStageCombatInFlight = false;
+          _hideCombatLoadOverlay();
+          window.__valdoria_transitioning = false;
           console.error('[E-REM:COMBAT] stage_combat erro', (e && e.message) || e);
           if (typeof vToast === 'function') vToast('Falha de rede ao iniciar o combate. Tente novamente.', 'err');
         });
       return;
     }
+    _hideCombatLoadOverlay();
+    window.__valdoria_transitioning = false;
     if (typeof vToast === 'function') vToast('Sessão remota indisponível para iniciar combate.', 'err');
     return;
 
@@ -88772,7 +88789,6 @@ async function triggerReturnToCity(opts) {
        fica preso e bloqueia interaction. */
 
     if (window._vTransitionLoader) window._vTransitionLoader.hide();
-    S.ph = _prevPhRet;
 
     // Toast de erro (se vToast disponivel via shared) OU alert inline
 
@@ -89507,6 +89523,8 @@ async function confirmEdgeTransition(_skipJourney) {
                       && !!window.__EXPLORE_API_BASE);
 
   if (_isRemoteEdge && ed && ed.targetMap) {
+
+    var _prevPhRet = S.ph;
 
     LOG('EDGE', 'remote edge_travel target=' + ed.targetMap);
 
@@ -93425,11 +93443,11 @@ function _maybeTriggerWildernessCompanionBanter(triggerType, proceedAfterFn) {
 
 
 
-  if (window.__EXPLORE_MODE === 'remote' && typeof _post === 'function') {
+  if (window.__EXPLORE_MODE === 'remote' && window.ExploracaoAPI && typeof window.ExploracaoAPI.cityAction === 'function') {
 
     window._encounterActive = true;
 
-    _post('/api/game/city-action', { intent: 'companion.spontaneous_banter', venue: 'exploracao' })
+    window.ExploracaoAPI.cityAction({ intent: 'companion.spontaneous_banter', venue: 'exploracao' })
 
       .then(function(res){
 
@@ -93519,9 +93537,9 @@ function _renderWildernessCompanionBanterScene(banter, proceedAfterFn) {
 
 
 
-      if (window.__EXPLORE_MODE === 'remote' && typeof _post === 'function') {
+      if (window.__EXPLORE_MODE === 'remote' && window.ExploracaoAPI && typeof window.ExploracaoAPI.cityAction === 'function') {
 
-        _post('/api/game/city-action', {
+        window.ExploracaoAPI.cityAction({
 
           intent: 'companion.banter_choice',
 
@@ -107186,7 +107204,7 @@ function _showExploreHelp(explicitCtx) {
       title: 'Guia da Tela — Comitiva & Marcha',
       section: 'Ritmo, Luz & Funções do Grupo',
       tips: [
-        '<b>Ritmo de Marcha:</b> <b>Furtivo</b> (18 mi/dia, permite forragear e evitar emboscadas), <b>Normal</b> (24 mi/dia, equilibrado) ou <b>Rápido</b> (30 mi/dia, −5 na Percepção Passiva).',
+        '<b>Ritmo de Marcha:</b> <b>Furtivo</b> (passo cauteloso, permite forragear e evitar emboscadas), <b>Normal</b> (equilibrado) ou <b>Rápido</b> (marcha acelerada, −5 na Percepção Passiva).',
         '<b>Papéis de Viagem:</b> distribua funções entre Sentinela (alerta), Guia (orientação), Caçador (suprimentos) e Cartógrafo.',
         '<b>Tochas &amp; Luz:</b> acenda tochas ao viajar à noite ou em ambientes subterrâneos.'
       ]

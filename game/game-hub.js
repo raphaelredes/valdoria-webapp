@@ -708,7 +708,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'square_investigate_open';
 
-    } else if (destKey === 'market' || /mercado|thorne|mirena|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
+    } else if (destKey === 'market' || /mercado|thorne|mirena|velithra|bjorn|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
 
       targetLandmark = 'loc_market';
 
@@ -762,7 +762,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'gates_guard_open';
 
-    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras|velithra/i.test(qTitle)) {
+    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras/i.test(qTitle)) {
 
       targetLandmark = 'loc_sewer';
 

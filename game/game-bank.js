@@ -146,7 +146,7 @@ var SERVICE_DIALOGUES_BANK = {
     npc: ALDWIN_DIALOGUE.npc,
     script: [
       { type: 'narration', text: 'Aldwin para, monóculo já na mão. Pousa-o lentamente sobre o livro de tarja, abre uma gaveta inferior do balcão, retira três contratos lacrados em pergaminho amarelado. Aldwin tem o olhar de quem já viu cada tipo de aventureiro entrar pela porta jurando que pagaria.' },
-      { type: 'speech', speaker: 'Aldwin de Tholram', text: 'Empréstimo é coisa séria, viajante. <i>(separa os três contratos sobre o mármore)</i> Temos o Adiantamento (50 V, dez por cento por quarenta turnos), o Crédito Mercantil (200 V, quinze por cento por oitenta turnos) e o Acordo da Guilda (500 V, vinte por cento por cento e vinte turnos).' }
+      { type: 'speech', speaker: 'Aldwin de Tholram', text: 'Empréstimo é coisa séria, viajante. <i>(separa os três contratos sobre o mármore)</i> Temos o Adiantamento (50 V, dez por cento por quarenta turnos), o Crédito Mercantil (200 V, quinze por cento por oitenta turnos) e o Acordo da Guilda (500 V, vinte por cento no prazo de cento e vinte turnos).' }
     ],
     choices: [
       { id: 'l_100',  label: 'Adiantamento · 50 V · juros 10% (40 turnos)',   cb: 'loan-confirm',

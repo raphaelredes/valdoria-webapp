@@ -57799,9 +57799,9 @@ function _buildMarketMockData(player){
 
   }
 
-  // Mercado fecha das 22:00 às 06:00 (vigília noturna)
-
-  var closed = (h < 6 || h >= 22);
+  // Mercado fecha durante a Madrugada e fim da Noite (vigília noturna)
+  var _curP = (typeof _getTimePeriod === 'function') ? _getTimePeriod(h) : ((h < 5) ? 'late_night' : (h < 8) ? 'dawn' : (h < 12) ? 'day' : (h < 17) ? 'afternoon' : (h < 20) ? 'dusk' : 'night');
+  var closed = (_curP === 'late_night' || (h >= 22));
 
   if (closed) {
 
@@ -62609,7 +62609,7 @@ function _buildGatesMockData(player){
 
   var wanderingNpcs = [
 
-    { id: 'tibor', venue: 'gates', name: 'Tibor — Provedor de Marcha', desc: 'Assistente de Suprimentos dos Armazéns de Garlen', portraitImg: '/shared/img/npcs/tibor-provedor.webp', cb: 'gates_buy_rations' }
+    { id: 'tibor', venue: 'gates', name: 'Tibor — Provedor da Estrada', desc: 'Assistente de Suprimentos dos Armazéns de Garlen', portraitImg: '/shared/img/npcs/tibor-provedor.webp', cb: 'gates_buy_rations' }
 
   ];
 
@@ -73784,19 +73784,14 @@ var SQUARE_FLAVOR_BY_PERIOD = {
 
 
 function _squarePeriodKey(){
-
-  var h = new Date().getHours();
-
-  if (h < 6) return 'night';
-
-  if (h < 12) return 'dawn';
-
-  if (h < 18) return 'day';
-
-  if (h < 22) return 'dusk';
-
+  var _gTime = (typeof _getCurrentGameTime === 'function') ? _getCurrentGameTime() : null;
+  var h = (_gTime && typeof _gTime.hour === 'number') ? _gTime.hour : new Date().getHours();
+  if (h < 5) return 'late_night';
+  if (h < 8) return 'dawn';
+  if (h < 12) return 'day';
+  if (h < 17) return 'afternoon';
+  if (h < 20) return 'dusk';
   return 'night';
-
 }
 
 
@@ -83966,7 +83961,7 @@ var PLAZA_OFFER_EVENTS = [
 
       { type: 'narration', text: 'Um homem magro de chapéu de aba caída se aproxima com uma bandeja de pequenos copos de cerâmica.' },
 
-      { type: 'speech', speaker: 'Bertran', text: '— Pst. Aventureiro. <i>(ele baixa a voz como se fosse confidencial)</i> Cortesia da Taverna do Urso Cego — gole de hidromel novo. Tô divulgando pelas ruas.' },
+      { type: 'speech', speaker: 'Bertran', text: '— Pst. Aventureiro. <i>(ele baixa a voz como se fosse confidencial)</i> Cortesia da Taverna do Javali Bêbado — gole de hidromel novo. Tô divulgando pelas ruas.' },
 
       { type: 'speech', speaker: 'Bertran', text: '— Receita do estalajadeiro. Mel das colinas + ervas que ele não revela. Se gostar, passa lá depois — primeira caneca tem 20% de desconto pra quem provou na rua.' }
 
@@ -96280,7 +96275,7 @@ function _bankShowItemDepositPopup(p){
 
                        '<b>' + item.name + '</b> arquivado no <b>Cofre #047</b>. Total: <b>' +
 
-                       window._bankItems.length + ' item(s)</b> sob custódia.',
+                       window._bankItems.length + (window._bankItems.length === 1 ? ' item</b> sob custódia.' : ' itens</b> sob custódia.'),
 
             deltas: [],
 
@@ -96370,7 +96365,7 @@ function _bankShowItemWithdrawPopup(p){
 
                        '<b>' + item.name + '</b> recuperado. Cofre #047: <b>' +
 
-                       window._bankItems.length + ' item(s)</b> restantes.',
+                       window._bankItems.length + (window._bankItems.length === 1 ? ' item</b> restante.' : ' itens</b> restantes.'),
 
             deltas: [],
 
@@ -119225,7 +119220,7 @@ function _guildResearchRemote(p){
 
       _showInfoPopup({ icon: '<img src="../shared/img/npcs/braun-quartelmestre.webp" alt="Veterano Braun" style="width:38px;height:38px;object-fit:cover;border-radius:50%;border:1px solid rgba(196,149,58,0.5);">', npc: 'Veterano Braun', title: 'Biblioteca da Guilda',
 
-        desc: '<i>Braun balança a cabeça: "Os tomos precisam de repouso. Volte em <b>' + (st.cooldown_remaining || 1) + '</b> turno(s)."</i>',
+        desc: '<i>Eirik balança a cabeça: "Os tomos precisam de repouso. Volte em <b>' + (st.cooldown_remaining || 1) + '</b> ' + ((st.cooldown_remaining || 1) === 1 ? 'turno' : 'turnos') + '."</i>',
 
         onConfirm: function(){} });
 
@@ -120767,7 +120762,7 @@ function _workshopScribeMenu(p){
 
           icon: _heralIco('ic-escriba'), npc: 'Escriba de Pergaminhos', title: 'Tinta Arcana Secando',
 
-          desc: 'A tinta arcana ainda precisa secar antes da próxima escrita.<br><br>Volte em <b>' + (st.cooldown_remaining || 1) + '</b> turno(s).',
+          desc: 'A tinta arcana ainda precisa secar antes da próxima escrita.<br><br>Volte em <b>' + (st.cooldown_remaining || 1) + '</b> ' + ((st.cooldown_remaining || 1) === 1 ? 'turno' : 'turnos') + '.',
 
           onConfirm: function(){}
 
@@ -123079,11 +123074,19 @@ function _gatesShowPrep(p, opts){
                 return;
               }
               if (res.gold != null) p.gold = res.gold;
-              if (Array.isArray(res.inventory)) p.inventory = res.inventory.slice();
-              if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
-                var _exR = MOCK_PLAYER_INVENTORY.find(function(x){ return x && (x.n === _grantName || x.name === _grantName); });
-                if (_exR) _exR.q = (_exR.q || 0) + _grantQty;
-                else MOCK_PLAYER_INVENTORY.push({ n: _grantName, q: _grantQty });
+              if (Array.isArray(res.inventory)) {
+                p.inventory = res.inventory.slice();
+                if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
+                  var _countsP = {};
+                  for (var _ciP = 0; _ciP < res.inventory.length; _ciP++) {
+                    var _itP = res.inventory[_ciP];
+                    var _nmP = (typeof _itP === 'string') ? _itP : ((_itP && (_itP.name || _itP.n || _itP.item_id)) || '');
+                    var _qtP = (typeof _itP === 'string') ? 1 : (Number(_itP && (_itP.quantity != null ? _itP.quantity : (_itP.qty != null ? _itP.qty : _itP.q))) || 1);
+                    if (_nmP) _countsP[_nmP] = (_countsP[_nmP] || 0) + _qtP;
+                  }
+                  MOCK_PLAYER_INVENTORY.length = 0;
+                  Object.keys(_countsP).forEach(function(k){ MOCK_PLAYER_INVENTORY.push({ n: k, q: _countsP[k] }); });
+                }
               }
               if (typeof _syncInventoryToLocalStorage === 'function') { try { _syncInventoryToLocalStorage(); } catch(_){} }
               if (typeof refreshHud === 'function') { try { refreshHud(); } catch(_){} }
@@ -132140,7 +132143,7 @@ var SUBSCREEN_DATA = {
 
   'tavern': {
 
-    header: 'Taverna do Urso Cego',
+    header: 'Taverna do Javali Bêbado',
 
     flavor: 'Cheiro de cerveja. Fumaça de tabaco. Bardos cantam ao fundo. Grom limpa canecas no balcão.',
 
@@ -132408,7 +132411,7 @@ var SUBSCREEN_DATA = {
 
   'tavern_drinks': {
 
-    header: 'Bebidas — Urso Cego',
+    header: 'Bebidas — Javali Bêbado',
 
     flavor: 'Grom mostra os barris. "Cada bebida tem seu efeito... mas cuidado com a ressaca."',
 
@@ -150140,7 +150143,7 @@ SUBSCREEN_DATA['city_more'] = {
 
   buttons: [
 
-    [_heralIco('ic-taverna'), 'Taverna do Urso Cego', 'Grom + bebidas', 'nav:tavern'],
+    [_heralIco('ic-taverna'), 'Taverna do Javali Bêbado', 'Grom + bebidas', 'nav:tavern'],
 
     [_heralIco('ic-mochila'), 'Estalagem Lua Prateada', 'Martha + descanso', 'nav:inn'],
 
@@ -151119,6 +151122,17 @@ function startCityJourney(mapId, displayName, finalUrl, opts) {
           return;
         }
         if (typeof vToast === 'function') vToast('Você foi socorrido de volta aos Portões de Valdoria.', 'warn');
+        try {
+          var _mp = (typeof p !== 'undefined' && p) ? p : (window.MOCK_PLAYER || null);
+          if (_mp) {
+            var _maxHpDef = Number(_mp.hpMax || _mp.max_hp || _mp.mhp || 28) || 28;
+            _mp.hp = Math.max(1, Math.floor(_maxHpDef / 4));
+            try {
+              var _jCid = (typeof _charId === 'function' ? _charId() : (_mp.char_id || ''));
+              sessionStorage.setItem(_jCid ? ('valdoria_journey_hp_' + _jCid) : 'valdoria_journey_hp', String(_mp.hp));
+            } catch (_) {}
+          }
+        } catch (_) {}
         if (typeof refreshHud === 'function') refreshHud();
       },
 
@@ -155878,9 +155892,7 @@ function _cartOpenTiborShop(opts) {
 
   } else {
 
-    // Fallback simples caso vEncounter não esteja disponível
-
-    _handleTiborPurchase(2, 5);
+    if (typeof vToast === 'function') vToast('Banca de provisões indisponível no momento.', 'warn');
 
   }
 
@@ -156296,8 +156308,21 @@ function _handleTiborPurchase(cost, qty) {
         return;
       }
       if (res.gold != null) p.gold = res.gold;
-      if (Array.isArray(res.inventory)) p.inventory = res.inventory.slice();
-      if (typeof _addItemToInventory === 'function') _addItemToInventory('Rações de Viagem', qty);
+      if (Array.isArray(res.inventory)) {
+        p.inventory = res.inventory.slice();
+        if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
+          var _countsT = {};
+          for (var _ciT = 0; _ciT < res.inventory.length; _ciT++) {
+            var _itT = res.inventory[_ciT];
+            var _nmT = (typeof _itT === 'string') ? _itT : ((_itT && (_itT.name || _itT.n || _itT.item_id)) || '');
+            var _qtT = (typeof _itT === 'string') ? 1 : (Number(_itT && (_itT.quantity != null ? _itT.quantity : (_itT.qty != null ? _itT.qty : _itT.q))) || 1);
+            if (_nmT) _countsT[_nmT] = (_countsT[_nmT] || 0) + _qtT;
+          }
+          MOCK_PLAYER_INVENTORY.length = 0;
+          Object.keys(_countsT).forEach(function(k){ MOCK_PLAYER_INVENTORY.push({ n: k, q: _countsT[k] }); });
+        }
+        if (typeof _syncInventoryToLocalStorage === 'function') { try { _syncInventoryToLocalStorage(); } catch(_){} }
+      }
       if (typeof refreshHud === 'function') { try { refreshHud(); } catch (_) {} }
       _showTiborSuccess(_sumRationsNow());
     }).catch(function(){
@@ -157435,7 +157460,7 @@ function _cartShowTooltip(b, mx, my){
 
   var distHtml = (b.isOrigin || b.key === 'plains') ? '' :
 
-    '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:#e6d3a3;margin-top:2px;">📏 ~' + distMilhas + ' milhas (~' + marcos + ' marcos · ~' + horas + 'h a pé)</div>';
+    '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:#e6d3a3;margin-top:2px;">◆ ~' + marcos + (marcos === 1 ? ' marco' : ' marcos') + ' (' + (horas <= 8 ? 'travessia breve' : (horas <= 16 ? 'marcha moderada' : 'longa jornada')) + ')</div>';
 
 
 
@@ -157827,7 +157852,8 @@ function _openCartLocationPopup(biome){
 
   var curTime = (typeof _getCurrentGameTime === 'function') ? _getCurrentGameTime() : null;
 
-  var isNight = curTime && (curTime.hour < 6 || curTime.hour >= 20);
+  var _jP = (curTime && curTime.period) || '';
+  var isNight = _jP ? (_jP === 'night' || _jP === 'late_night') : !!(curTime && (curTime.hour < 5 || curTime.hour >= 20));
 
 
 
@@ -158021,7 +158047,7 @@ function _openCartLocationPopup(biome){
 
     + '<p>' + (biome.desc || 'Um destino misterioso aguarda você além das fronteiras.') + '</p>'
 
-    + (rec ? '<div class="clp-meta"><b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + encounterRisk.color + ';">' + encounterRisk.label + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + distMilhas + ' milhas (<span id="clp-meta-hours">~' + horasViagem + 'h de marcha</span>)</div>' : '')
+    + (rec ? '<div class="clp-meta"><b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + encounterRisk.color + ';">' + encounterRisk.label + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + marcos + (marcos === 1 ? ' marco' : ' marcos') + ' (<span id="clp-meta-hours">' + (horasViagem <= 8 ? 'travessia breve' : (horasViagem <= 16 ? 'marcha moderada' : 'longa jornada')) + '</span>)</div>' : '')
 
     + weatherHtml
 
@@ -158615,11 +158641,11 @@ function _openCartLocationPopup(biome){
 
         if (tType === 'foot') {
 
-          transNote.textContent = 'A Pé (Infantaria): 3 milhas/hora · Carga padrão em mochilas e armas prontas.';
+          transNote.textContent = 'A Pé (Infantaria): passo regular · Carga padrão em mochilas e armas prontas.';
 
         } else if (tType === 'horse') {
 
-          transNote.textContent = 'Montaria (Cavalos de Viagem): +33% de velocidade em estrada · Reduz horas de viagem.';
+          transNote.textContent = 'Montaria (Cavalos de Viagem): +33% de velocidade em estrada · Encurta a travessia.';
 
         } else {
 
@@ -158839,7 +158865,7 @@ function _openCartLocationPopup(biome){
 
       if (metaEl) {
 
-        metaEl.innerHTML = '<b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + (newRisk ? newRisk.color : '#a3e635') + ';">' + (newRisk ? newRisk.label : '') + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + distMilhas + ' milhas (<span id="clp-meta-hours">~' + curHours + 'h de marcha</span>)';
+        metaEl.innerHTML = '<b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + (newRisk ? newRisk.color : '#a3e635') + ';">' + (newRisk ? newRisk.label : '') + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + marcos + (marcos === 1 ? ' marco' : ' marcos') + ' (<span id="clp-meta-hours">' + (curHours <= 8 ? 'travessia breve' : (curHours <= 16 ? 'marcha moderada' : 'longa jornada')) + '</span>)';
 
       }
 
@@ -158871,15 +158897,15 @@ function _openCartLocationPopup(biome){
 
         if (pType === 'stealth') {
 
-          paceNote.textContent = 'Marcha Furtiva (18 milhas/dia · ~' + curHours + 'h): Comitiva avança em sigilo (+50% tempo). Permite surpreender inimigos ou evitar emboscadas; vantagem em testes de Sobrevivência para forragear suprimentos.';
+          paceNote.textContent = 'Marcha Furtiva (passo cauteloso): Comitiva avança em sigilo. Permite surpreender inimigos ou evitar emboscadas; vantagem em testes de Sobrevivência para forragear suprimentos.';
 
         } else if (pType === 'fast') {
 
-          paceNote.textContent = 'Marcha Rápida (30 milhas/dia · ~' + curHours + 'h): Marcha acelerada (-25% tempo), porém comitiva sofre penalidade de -5 na Percepção Passiva (maior risco de emboscadas).';
+          paceNote.textContent = 'Marcha Rápida (passo acelerado): Deslocamento ágil, porém comitiva sofre penalidade de -5 na Percepção Passiva (maior risco de emboscadas).';
 
         } else {
 
-          paceNote.textContent = 'Ritmo Normal (24 milhas/dia · ~' + curHours + 'h): Equilíbrio entre velocidade de deslocamento e prontidão tática passiva.';
+          paceNote.textContent = 'Ritmo Normal (passo equilibrado): Equilíbrio entre velocidade de deslocamento e prontidão tática passiva.';
 
         }
 
@@ -170566,7 +170592,7 @@ var CHANCE_ENCOUNTERS = [
 
     script: [
 
-      { type: 'narration', text: 'Você cruza a porta da Taverna do Urso Cego. O cheiro de hidromel e fumaça de carvalho toma seus sentidos. Antes que possa procurar uma mesa, uma voz rouca chama você do canto mais escuro.' },
+      { type: 'narration', text: 'Você cruza a porta da Taverna do Javali Bêbado. O cheiro de hidromel e fumaça de carvalho toma seus sentidos. Antes que possa procurar uma mesa, uma voz rouca chama você do canto mais escuro.' },
 
       { type: 'speech', speaker: 'Vorhan, o Veterano', text: '— Ei... você aí. Sente-se um pouco.' },
 
@@ -170598,7 +170624,7 @@ var CHANCE_ENCOUNTERS = [
 
           stat: 'intelligence', dc: 12,
 
-          npc_label: 'Taverna do Urso Cego',
+          npc_label: 'Taverna do Javali Bêbado',
 
           icon: _heralIco('ic-guerreiro'),
 
@@ -170624,7 +170650,7 @@ var CHANCE_ENCOUNTERS = [
 
           stat: 'charisma', dc: 11,
 
-          npc_label: 'Taverna do Urso Cego',
+          npc_label: 'Taverna do Javali Bêbado',
 
           icon: _heralIco('ic-guerreiro'),
 
@@ -170822,7 +170848,7 @@ var CHANCE_ENCOUNTERS = [
 
           stat: 'charisma', dc: 12,
 
-          npc_label: 'Taverna do Urso Cego',
+          npc_label: 'Taverna do Javali Bêbado',
 
           icon: _heralIco('ic-bardo'),
 
@@ -170848,7 +170874,7 @@ var CHANCE_ENCOUNTERS = [
 
           stat: 'intelligence', dc: 13,
 
-          npc_label: 'Taverna do Urso Cego',
+          npc_label: 'Taverna do Javali Bêbado',
 
           icon: _heralIco('ic-bardo'),
 
@@ -171142,7 +171168,7 @@ var CHANCE_ENCOUNTERS = [
 
           stat: 'strength', dc: 11,
 
-          npc_label: 'Taverna do Urso Cego',
+          npc_label: 'Taverna do Javali Bêbado',
 
           icon: _heralIco('ic-guerreiro'),
 
@@ -171168,7 +171194,7 @@ var CHANCE_ENCOUNTERS = [
 
           stat: 'charisma', dc: 12,
 
-          npc_label: 'Taverna do Urso Cego',
+          npc_label: 'Taverna do Javali Bêbado',
 
           icon: _heralIco('ic-guerreiro'),
 
@@ -171462,13 +171488,18 @@ function _playCityWalkAnimation(opts, onComplete) {
 
   // ── PERIOD + WEATHER ──────────────────────────────────────────────
 
-  var hr = (new Date()).getHours();
+  var _cwTime = (typeof _getCurrentGameTime === 'function') ? _getCurrentGameTime() : null;
+  var hr = (_cwTime && typeof _cwTime.hour === 'number') ? _cwTime.hour : (new Date()).getHours();
 
-  var period = (hr >= 5 && hr < 8) ? 'dawn' :
+  var period = (hr < 5) ? 'late_night' :
 
-               (hr >= 8 && hr < 17) ? 'day' :
+               (hr < 8) ? 'dawn' :
 
-               (hr >= 17 && hr < 20) ? 'dusk' : 'night';
+               (hr < 12) ? 'day' :
+
+               (hr < 17) ? 'afternoon' :
+
+               (hr < 20) ? 'dusk' : 'night';
 
   var weatherDesc = '';
 
@@ -172356,7 +172387,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
     var baseY = H * 0.68;
 
-    var WINDOWS_LIT = (period === 'night' || period === 'dusk' || period === 'dawn');
+    var WINDOWS_LIT = (period === 'night' || period === 'late_night' || period === 'dusk' || period === 'dawn');
 
     for (var i = 0; i < midHouses.length; i++) {
 
@@ -173070,7 +173101,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
     // tocha apagada na parede ficaria sem propósito visual).
 
-    var TORCHES_LIT = (period === 'night' || period === 'dusk');
+    var TORCHES_LIT = (period === 'night' || period === 'late_night' || period === 'dusk');
 
     if (TORCHES_LIT) {
 
@@ -173528,7 +173559,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
     var lightFromLeft = (PAL.celestial === 'sun' && period !== 'dusk');
 
-    var hiC = period === 'day' ? 'rgba(255,250,235,0.18)' :
+    var hiC = (period === 'day' || period === 'afternoon') ? 'rgba(255,250,235,0.18)' :
 
               period === 'dusk' ? 'rgba(255,180,120,0.12)' :
 
@@ -174450,7 +174481,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
       // Halos atmosféricos em torno das tochas (light scattering)
 
-      if ((period === 'night' || period === 'dusk') && torches.length) {
+      if ((period === 'night' || period === 'late_night' || period === 'dusk') && torches.length) {
 
         ctx.save();
 
