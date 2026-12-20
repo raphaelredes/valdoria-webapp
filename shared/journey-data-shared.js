@@ -51,7 +51,7 @@ var STARVATION_HAZARD = {
       badge: '[SOBREVIVÊNCIA CD 12]',
       desc: 'Dedicar tempo extra para vasculhar o mato atrás de raízes comestíveis e caça miúda (Sobrevivência CD 12).',
       isDetour: true,
-      sNarr: 'Você localiza raízes nutritivas e abate duas lebres com tiro certeiro. A refeição improvisada sacia o grupo, mas o desvio adiciona marcos ao percurso.',
+      sNarr: 'Você localiza raízes nutritivas e abate duas lebres com tiro certeiro. A refeição improvisada sacia o grupo e permite retomar a marcha.',
       fNarr: 'Você revira troncos podres e arbustos secos sem encontrar nada além de espinhos e folhas amargas. A fraqueza física cobra o preço da inanição.',
       dmg: 4,
       condition: { id: 'exhaustion', icon: '⏳', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
@@ -1475,11 +1475,11 @@ var HAZARDS_EXTRA = {
       choices: [
         { i: '◆', t: 'Conversar gentilmente', stat: null,
           desc: 'Atualizar ela sobre eventos da cidade.',
-          sNarr: 'Você passa cinco minutos. Ela te conta dos bandidos do trigal — onde se escondem, quando atacam, quantos são. "Sabe-se quem vem peço descanso na minha casa, dos vai vir." Atalho útil pra próximas vezes.',
+          sNarr: 'Você passa alguns instantes conversando. Ela conta sobre os salteadores do trigal — onde se escondem, quando atacam e quantos são. "Quem ajuda gente simples sempre acha abrigo nesta estrada." Atalho útil para próximas viagens.',
           fNarr: '' },
         { i: '◆', t: 'Ajudar com os baldes', stat: 'str', dc: 11,
           desc: 'Carregar até a casa dela — ato de bondade simples.',
-          sNarr: 'Você ergue os baldes com facilidade. Ela aponta a casinha a uma centena de metros. Em troca, ela te dá pão fresco da manhã. <i>+5 HP recuperados quando comer.</i>',
+          sNarr: 'Você ergue os baldes com facilidade. Ela aponta a casinha logo adiante. Em troca, entrega pão fresco da manhã. <i>+5 PV recuperados quando comer.</i>',
           fNarr: 'Você quase derruba um balde. Ela ri — "deixa pra eu mesma, viajante. Boa intenção contou." Você segue.', dmg: 0 },
         { i: '◆', t: 'Grupo ajuda no transporte da água', stat: null,
           requires_ally: true,
@@ -1675,8 +1675,8 @@ var HAZARDS_EXTRA = {
           fNarr: 'Você se mexe demais. A carpa foge. Ele balança a cabeça, mas sem rancor: "Tudo bem. Segue em paz, jovem."', dmg: 0 },
         { i: '◆', t: 'Oferecer isca ou anzol da mochila', stat: null,
           requires_ally: true,
-          requires_item: ['anzol', 'isca', 'ração', 'peixe', 'provisões'],
-          consume_item: ['anzol', 'isca', 'ração', 'peixe', 'provisões'],
+          requires_item: ['anzol', 'isca', 'peixe'],
+          consume_item: ['anzol', 'isca', 'peixe'],
           speech: '"Trago anzóis reforçados na bagagem. Pegue um de presente para sua pescaria."',
           desc: 'Seu parceiro tira uma isca e anzol da bolsa de viagem e oferece gentilmente ao veterano.',
           sNarr: 'O ancião aceita o anzol reforçado com um largo sorriso desdentado: "Que a comitiva de vocês tenha a bênção das águas calmas! Vão pelo banco de areia."',
@@ -1739,7 +1739,7 @@ var HAZARDS_EXTRA = {
   desert: [
     { title: 'Caravana Distante',
       enemyId: 'bandit_leader',
-      npc: { name: 'Bandidos do Deserto', enemyId: 'bandit_leader', desc: 'Saqueadores disfarçados de mascates nas dunas', portrait: '../shared/img/npcs/kragor-bandido.webp' },
+      npc: { name: 'Caravana das Dunas', enemyId: 'bandit_leader', desc: 'Viajantes montados sob o sol escaldante', portrait: '../shared/img/npcs/kragor-bandido.webp' },
       script: [
         { type: 'narration', text: 'Você vê uma caravana cerca de um marco adiante — pequenos pontos escuros no horizonte. Cinco camelos, talvez seis figuras humanas. Eles também te viram.' },
         { type: 'narration', text: 'Mercadores legítimos, ou bandidos vestidos? No deserto, nem sempre dá pra saber até estar perto.' }

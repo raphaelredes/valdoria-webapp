@@ -139,7 +139,7 @@ var MERCHANT_NPCS_MARKET = {
     quote: '"Masmorra Antiga (com armadilhas marcadas), cento e vinte."',
     cb: 'market_interact_menu_cartographer',
     script: [
-      { type: 'narration', text: 'Garlen tem uma barraca menor que as outras, mas mais ordenada. Mapas enrolados em tubos de couro etiquetados. Bússolas de bronze polido alinhadas. Lupa de cristal sobre uma carta da Floresta Esquecida desdobrada, marcada com X vermelhos.' },
+      { type: 'narration', text: 'Garlen tem uma barraca menor que as outras, mas mais ordenada. Mapas enrolados em tubos de couro etiquetados. Bússolas de bronze polido alinhadas. Lupa de cristal sobre um mapa da Floresta Esquecida desdobrado, marcado com X vermelhos.' },
       { type: 'speech', speaker: 'Garlen', text: 'Mapas variam por região. <i>(consulta o estoque)</i> Floresta Esquecida, vinte. Montanhas do Norte, cinquenta. Masmorra Antiga (com armadilhas marcadas), cento e vinte. Contratos antigos, valor negociado.' }
     ],
     choices: [
@@ -379,7 +379,9 @@ function renderMarketHub(container, data) {
         if (row) merchantsContainer.appendChild(row);
       } else {
         // Fallback: render como service card pra mercadores não-mapeados (transient NPCs)
-        var fallback = vCity.serviceGrid([merchant]);
+        var mCopy = {}; for (var mk in merchant) mCopy[mk] = merchant[mk];
+        mCopy.venue = mCopy.venue || 'market';
+        var fallback = vCity.serviceGrid([mCopy]);
         merchantsContainer.appendChild(fallback);
       }
     });
@@ -394,12 +396,12 @@ function renderMarketHub(container, data) {
     /* 2026-05-21 — substitui emoji icon por PNG canonical via MARKET_SVC_META. */
     var extrasWithPng = data.extras.map(function(svc){
       var meta = MARKET_SVC_META[svc.cb];
+      var copy = {}; for (var k in svc) copy[k] = svc[k];
+      copy.venue = copy.venue || 'market';
       if (meta && meta.icon) {
-        var copy = {}; for (var k in svc) copy[k] = svc[k];
         copy.icon = meta.icon;
-        return copy;
       }
-      return svc;
+      return copy;
     });
     body.appendChild(vCity.serviceGrid(extrasWithPng));
   }

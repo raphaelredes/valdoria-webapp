@@ -127,11 +127,11 @@
       },
       {
         type: 'speech',
-        text: 'Como você é novo por aqui, convém entender como as pessoas desta região medem as distâncias. Sei que em outras terras o povo tem o costume de contar o caminho por léguas, milhas exatas ou passos... mas aqui em Valdoria a gente só fala em <b>marcos</b>.'
+        text: 'Como você é novo por aqui, convém entender como as pessoas desta região medem as distâncias. Sei que em outras terras o povo conta em léguas, milhas exatas ou passos... mas aqui em Valdoria a gente só fala em <b>marcos</b>.'
       },
       {
         type: 'speech',
-        text: 'Essa medida tem história. Quando os primeiros fundadores desbravaram este vale selvagem, eles cravavam monólitos pesados de basalto negro nas margens das trilhas. Cada marco mede a distância percorrida em cerca de <b>uma hora de marcha firme e decidida</b> a pé — coisa de umas três milhas em terreno firme.'
+        text: 'Essa medida tem história. Quando os primeiros fundadores desbravaram este vale selvagem, eles cravavam monólitos pesados de basalto negro nas margens das trilhas. Cada marco mede a distância percorrida em <b>uma hora de marcha firme e decidida</b> a pé em terreno firme.'
       },
       {
         type: 'speech',
@@ -148,7 +148,7 @@
         name: 'Capitão Aldric',
         desc: 'Vigia dos Portões de Valdoria',
         portrait: (typeof location !== 'undefined' && location.protocol === 'file:')
-          ? '../shared/img/npcs/guarda-aldric.webp'
+          ? (String(location.href || '').indexOf('/simuladores/') >= 0 ? '../valdoria-webapp/shared/img/npcs/guarda-aldric.webp' : '../shared/img/npcs/guarda-aldric.webp')
           : '/shared/img/npcs/guarda-aldric.webp'
       },
       script: scriptLines,
@@ -208,7 +208,7 @@
         '<div class="enc-cd-section">' +
           '<div class="enc-cd-section-title" style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#ffd685;">O Que é um Marco?</div>' +
           '<div class="enc-cd-box" style="font-size:13.5px; line-height:1.58; color:#e0d4bc;">' +
-            'Em Valdoria e nas terras ermas, as distâncias entre povoados, ruínas e refúgios não são medidas em milhas frias ou léguas distantes, mas em <b>Marcos de Marcha</b>. ' +
+            'Em Valdoria e nas terras ermas, as distâncias entre povoados, ruínas e refúgios são medidas em <b>Marcos de Marcha</b>. ' +
             'Cada marco corresponde à distância média coberta em aproximadamente <b>uma marcha contínua e resoluta</b> a pé em terreno padrão.' +
           '</div>' +
         '</div>' +
@@ -216,7 +216,7 @@
           '<div class="enc-cd-section-title" style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#ffd685;">Origem Histórica</div>' +
           '<div class="enc-cd-flavor" style="font-size:13.5px; line-height:1.58; color:#c4b69c;">' +
             'A tradição remonta aos pioneiros da fundação, que erguiam monólitos talhados de basalto escuro ao longo das trilhas para balizar o avanço das caravanas. ' +
-            'Em terras distantes é comum medir jornadas por milhas ou léguas exatas, mas o relevo imprevisível de Valdoria consagrou o marco como a medida viva dos aventureiros.' +
+            'Em terras distantes há quem use réguas de agrimensor, mas o relevo imprevisível de Valdoria consagrou o marco como a medida viva dos aventureiros.' +
           '</div>' +
         '</div>' +
         '<div class="enc-cd-section">' +
@@ -452,9 +452,9 @@
     var j = _j; if (!j) return;
     j.step++;
     if (j.distRemaining != null) {
-      j.distRemaining = Math.max(0, j.distTotal - (j.step * 3));
+      j.distRemaining = Math.max(0, j.distRemaining - 3);
     }
-    if (j.step > j.total || (j.distRemaining != null && j.distRemaining <= 0)) {
+    if (j.step > j.total) {
       _arrive();
       return;
     }
@@ -736,7 +736,12 @@
       }
     }
     var roll = JD().resolveJourneyCheck ? JD().resolveJourneyCheck(p, ch, checkOpts) : null;
-    if (!roll) { _outcome(hz, ch, true, null); return; }
+    if (!roll) {
+      var _fbMod = (global.DndRules && DndRules.statMod && p) ? DndRules.statMod(p, (ch && ch.stat) || 'wis') : 0;
+      var _fbD20 = Math.floor(Math.random() * 20) + 1;
+      var _fbDc = (ch && ch.dc) || 12;
+      roll = { stat: (ch && ch.stat) || 'wis', d20: _fbD20, mod: _fbMod, prof: 0, total: _fbD20 + _fbMod, dc: _fbDc, success: (_fbD20 === 20) || (_fbD20 !== 1 && (_fbD20 + _fbMod) >= _fbDc) };
+    }
     _dice(roll, function () { _outcome(hz, ch, roll.success, roll); });
   }
 
@@ -764,12 +769,20 @@
   function _renderHostileFleeEscape(hz, enemyId, foeName) {
     var j = _j; if (!j) return;
     var p = _player();
-    var dexMod = (global.DndRules && DndRules.statMod && p) ? DndRules.statMod(p, 'dex') : 0;
-    var dc = 12;
-    var d20 = Math.floor(Math.random() * 20) + 1;
-    var total = d20 + dexMod;
-    var escaped = (d20 === 20) || (d20 !== 1 && total >= dc);
-    var rollObj = { stat: 'dex', d20: d20, mod: dexMod, prof: 0, total: total, dc: dc, success: escaped };
+    var _fleeOpts = {};
+    if (p && (p.exhaustion >= 1)) _fleeOpts.disadvantage = true;
+    var rollObj = (JD().resolveJourneyCheck)
+      ? JD().resolveJourneyCheck(p, { stat: 'dex', skill: 'acrobatics', dc: 12 }, _fleeOpts)
+      : { stat: 'dex', d20: Math.floor(Math.random() * 20) + 1, mod: ((global.DndRules && DndRules.statMod && p) ? DndRules.statMod(p, 'dex') : 0), prof: 0, total: 0, dc: 12, success: false };
+    if (rollObj.total === 0) {
+      rollObj.total = rollObj.d20 + rollObj.mod;
+      rollObj.success = (rollObj.d20 === 20) || (rollObj.d20 !== 1 && rollObj.total >= rollObj.dc);
+    }
+    var dc = rollObj.dc || 12;
+    var d20 = rollObj.d20;
+    var dexMod = (rollObj.mod || 0) + (rollObj.prof || 0);
+    var total = rollObj.total;
+    var escaped = !!rollObj.success;
     _dice(rollObj, function () {
       if (!escaped) {
         var failLines = [
@@ -863,7 +876,8 @@
     function _finish() { if (_done) return; _done = true; if (typeof onDone === 'function') onDone(); }
     function _showResult() {
       while (resEl.firstChild) resEl.removeChild(resEl.firstChild);
-      var rollNote = (roll.advantage ? ' com Vantagem (' + roll.rolls.join(', ') + ')' : (roll.disadvantage ? ' com Desvantagem (' + roll.rolls.join(', ') + ')' : ''));
+      var _rList = Array.isArray(roll.rolls) ? roll.rolls.join(', ') : String(roll.d20);
+      var rollNote = (roll.advantage ? ' com Vantagem (' + _rList + ')' : (roll.disadvantage ? ' com Desvantagem (' + _rList + ')' : ''));
       resEl.appendChild(_mk('div', 'font-size:max(11.5px, calc(12px * var(--v-font-scale,1)));color:#a09484;letter-spacing:1.5px;margin-bottom:6px;', 'Rolagem d20' + rollNote + ' ' + (modTotal >= 0 ? '+' : '') + modTotal + ' = ' + roll.total + ' vs CD ' + roll.dc));
       var statusTxt = roll.d20 === 20 ? 'ACERTO CRÍTICO!' : roll.d20 === 1 ? 'FALHA CRÍTICA' : (roll.success ? 'Sucesso' : 'Falha');
       var statusColor = roll.success ? '#7ad06b' : '#d85848';
@@ -1036,13 +1050,14 @@
     if (success && targetCh && targetCh.giveItem) {
       if (p) {
         p.inventory = p.inventory || [];
-        if (p.inventory.indexOf(targetCh.giveItem) < 0) {
-          p.inventory.push(targetCh.giveItem);
-        }
+        var _hasGiven = p.inventory.some(function(x){ return (typeof x === 'string' ? x : (x && (x.name || x.n || x.id))) === targetCh.giveItem; });
+        if (!_hasGiven) p.inventory.push(targetCh.giveItem);
       }
+      body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◆ RECOMPENSA ◆</div><div class="enc-reward-row"><div class="enc-reward-val">◆ +1 ' + targetCh.giveItem + '</div><div class="enc-reward-sub">ITEM</div></div></div>';
       try {
         var inv = JSON.parse(localStorage.getItem('player_inventory') || '[]');
-        if (Array.isArray(inv) && inv.indexOf(targetCh.giveItem) < 0) {
+        var _hasLS = Array.isArray(inv) && inv.some(function(x){ return (typeof x === 'string' ? x : (x && (x.name || x.n || x.id))) === targetCh.giveItem; });
+        if (Array.isArray(inv) && !_hasLS) {
           inv.push(targetCh.giveItem);
           localStorage.setItem('player_inventory', JSON.stringify(inv));
         }

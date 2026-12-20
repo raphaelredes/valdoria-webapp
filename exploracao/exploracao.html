@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T17:16:21Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T17:38:45Z - do not edit directly, edit source -->
 
 
 
@@ -32130,9 +32130,10 @@ window.__explFetchTO = function(url, opts, ms) {
 
       }
 
-      // Consome o token localmente mesmo se server retornou erro
-
-      window.__EXPLORE_MOTOR_TOKEN = '';
+      // Só limpa o token quando o servidor confirmou ou respondeu 404 (permite retry em erro transitório)
+      if (res && (res.ok || res._http_error === 404 || res.error === 'unknown_token')) {
+        window.__EXPLORE_MOTOR_TOKEN = '';
+      }
 
       return res;
 
@@ -73033,7 +73034,10 @@ function isValidMove(col, row) {
 
   const p = S.player;
 
-  if (p.hp <= 0 || p.exh >= 6) return false;
+  if (p.hp <= 0 || p.exh >= 5) return false;
+  if (S.event) return false;
+  var _condArr = Array.isArray(p.conditions) ? p.conditions : [];
+  if (_condArr.some(function(c){ return /paralyz|stun|unconscious|petrif|grappl|restrain|paralis|atordoad|inconscient|petrific|agarrad|contid/i.test(String(c || '')); })) return false;
 
   if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return false;
 
@@ -86168,25 +86172,55 @@ function _explOutcomeRewardBlock(oc) {
 
   if (Array.isArray(oc.loot) && oc.loot.length) {
 
-    var seen = {};
+    var counts = {};
 
     oc.loot.forEach(function (li) {
 
-      var n = li && (li.item_id || li.name || li.id);
+      var n = (typeof li === 'string') ? li : (li && (li.item_id || li.name || li.id));
 
-      if (n && !seen[n]) { seen[n] = 1; items.push(n); }
+      var q = (li && typeof li === 'object') ? (Number(li.qty || li.q || 1) || 1) : 1;
+
+      if (n) counts[n] = (counts[n] || 0) + q;
+
+    });
+
+    Object.keys(counts).forEach(function (n) {
+
+      items.push(counts[n] > 1 ? (counts[n] + 'x ' + n) : n);
 
     });
 
   }
 
-  var hasReward = (d.gold > 0) || (d.xp > 0) || (d.hp > 0) || (d.mp > 0) || items.length;
+  var consumed = [];
+
+  if (Array.isArray(oc.consumed_items) && oc.consumed_items.length) {
+
+    oc.consumed_items.forEach(function (ci) {
+
+      var cn = ci && (ci.item || ci.item_id || ci.name);
+
+      var cq = (ci && Number(ci.qty || ci.q || 1)) || 1;
+
+      if (cn) consumed.push((cq > 1 ? ('-' + cq + 'x ') : '-') + cn);
+
+    });
+
+  }
+
+  var hasReward = (d.gold !== 0 && d.gold != null) || (d.xp > 0) || (d.hp !== 0 && d.hp != null) || (d.mp !== 0 && d.mp != null) || items.length || consumed.length;
 
   if (!hasReward) return null;
 
   var rb = { type: 'reward' };
 
+  if (d.gold < 0 && items.length) {
+    rb.title = '◆ ITENS ADQUIRIDOS ◆';
+    rb.item_label = 'Item Adquirido';
+  }
+
   if (d.gold > 0) rb.gold = d.gold;
+  else if (d.gold < 0) rb.gold_cost = Math.abs(d.gold);
 
   if (d.xp > 0) rb.xp = d.xp;
 
@@ -86195,8 +86229,12 @@ function _explOutcomeRewardBlock(oc) {
   var eff = [];
 
   if (d.hp > 0) eff.push('+' + d.hp + ' PV');
+  else if (d.hp < 0) eff.push('◇ ' + d.hp + ' PV');
 
   if (d.mp > 0) eff.push('+' + d.mp + ' Mana');
+  else if (d.mp < 0) eff.push('◇ ' + d.mp + ' Mana');
+
+  if (consumed.length) eff.push('◇ Consumo: ' + consumed.join(', '));
 
   if (eff.length) rb.effect = eff.join(' · ');
 
@@ -87098,7 +87136,7 @@ function _envModifiers(skill, weather, dayPhase) {
 
   if (skill === 'stealth' || skill === 'dex' || skill === 'acrobatics') {
 
-    if (dayPhase === 'night' || dayPhase === 'dusk') advantage = true;
+    if (dayPhase === 'night' || dayPhase === 'late_night' || dayPhase === 'dusk') advantage = true;
 
   }
 
@@ -87108,9 +87146,9 @@ function _envModifiers(skill, weather, dayPhase) {
 
     if (weather === 'f') disadvantage = true;
 
-    if (dayPhase === 'night') dcMod += 2;
+    if (dayPhase === 'night' || dayPhase === 'late_night') dcMod += 2;
 
-    if (dayPhase === 'dawn' || dayPhase === 'day') {
+    if (dayPhase === 'dawn' || dayPhase === 'day' || dayPhase === 'afternoon') {
 
       // padrão — sem mod
 
@@ -88680,6 +88718,8 @@ function closeEventModal() {
 
 
 function triggerDefeat(reason) {
+
+  if (S.ph === 'defeat') return;
 
   LOG('DEFEAT', 'triggerDefeat reason=' + reason + ' hp=' + S.player.hp + ' exh=' + S.player.exh);
 
@@ -90361,6 +90401,14 @@ function classCanTakeChoice(ch, clsKey, bg, align, allies) {
 
 
 
+  // Checagem de Valdoritas requeridas/consumidas
+  var _curGoldChk = Number((typeof S !== 'undefined' && S.gold != null) ? S.gold : ((typeof S !== 'undefined' && S.player && S.player.gold) || 0));
+  if (ch.requires_gold != null && _curGoldChk < Number(ch.requires_gold || 0)) return false;
+  if (ch.consume_gold != null && _curGoldChk < Number(ch.consume_gold || 0)) return false;
+  if (ch.requires_gold == null && ch.consume_gold == null && ch.outcome_ok && Number(ch.outcome_ok.reward_gold || 0) < 0) {
+    if (_curGoldChk < Math.abs(Number(ch.outcome_ok.reward_gold))) return false;
+  }
+
   // Checagem de itens requeridos ou consumidos
 
   if (ch.requires_item) {
@@ -90451,7 +90499,13 @@ function hasRequiredItem(req) {
 
     var eNorm = norm(eName);
 
-    if (eNorm === targetNorm || eNorm.indexOf(targetNorm) !== -1 || targetNorm.indexOf(eNorm) !== -1) {
+    if (!eNorm) continue;
+
+    if (eNorm === targetNorm) {
+
+      count += eQty;
+
+    } else if (targetNorm.indexOf('pocao cura') < 0 && eNorm.indexOf('pocao cura') < 0 && targetNorm.split(' ').length === 1 && eNorm.split(' ')[0] === targetNorm) {
 
       count += eQty;
 
@@ -92069,15 +92123,23 @@ function _returnToCityNow() {
 
   }
 
+  var _retRedirectDone = false;
+  var _retFailsafeTimer = null;
+  function _doRedirectOnce() {
+    if (_retRedirectDone) return;
+    _retRedirectDone = true;
+    if (_retFailsafeTimer) { clearTimeout(_retFailsafeTimer); _retFailsafeTimer = null; }
+    _doRedirect();
+  }
   try {
 
     if (typeof ExploracaoAPI !== 'undefined' && ExploracaoAPI && ExploracaoAPI.finish
 
         && ExploracaoAPI.hasToken && ExploracaoAPI.hasToken()) {
 
-      ExploracaoAPI.finish().then(_doRedirect).catch(_doRedirect);
+      ExploracaoAPI.finish().then(_doRedirectOnce).catch(_doRedirectOnce);
 
-      setTimeout(_doRedirect, 8500);  // failsafe amplo para concluir persistência em redes lentas
+      _retFailsafeTimer = setTimeout(_doRedirectOnce, 8500);  // failsafe amplo para concluir persistência em redes lentas
 
     } else if (location.protocol !== 'file:' && window.__EXPLORE_MODE === 'remote'
 
@@ -95308,27 +95370,41 @@ function doShortRest() {
 
     if (navigator && navigator.onLine === false) {
 
-      _doOfflineShortRest(p);
+      if (typeof vToast === 'function') vToast('Sem conexão para confirmar o descanso curto.', 'warn');
 
       return;
 
     }
 
+    if (window.__campShortResting) return;
+
+    window.__campShortResting = true;
+
     window.ExploracaoAPI.restShort().then(function(res){
 
-      if (!res || !res.ok || !res.healed) { _doOfflineShortRest(p); return; }
+      if (!res || !res.ok || !res.healed) {
+        window.__campShortResting = false;
+        var _srErr = (res && res.message) || 'Não foi possível realizar o descanso curto agora.';
+        if (typeof vToast === 'function') vToast(_srErr, 'warn');
+        var _srSt = document.getElementById('camp-footer-status');
+        if (_srSt) _srSt.textContent = _srErr;
+        return;
+      }
 
       if (res.healed.no_hit_dice) {
 
+        window.__campShortResting = false;
+
         var st = document.getElementById('camp-footer-status');
 
-        var m = 'Sem Dado de Vida disponível. Use Descanso Longo.';
+        var m = (res.healed.mp > 0) ? ('Mana restaurada (+' + res.healed.mp + ' PM). Sem Dado de Vida disponível.') : 'Sem Dado de Vida disponível. Use Descanso Longo.';
 
         if (st) st.textContent = m;
 
         if (typeof vToast === 'function') vToast('' + m, 'warn');
 
         if (res.state && typeof res.state.hit_dice === 'number') p.hd = res.state.hit_dice;
+        if (res.state && typeof res.state.mp === 'number') p.mp = res.state.mp;
 
         _persistLocalStats();
 
@@ -95370,6 +95446,8 @@ function doShortRest() {
 
         _animateHealDie(_die, _raw, _con, _actual, _full, function () {
 
+          window.__campShortResting = false;
+
           _applyServerShortRest(p, res.healed, res.state, res.campfire_banter, res.camp_weather, res.camp_check);
 
         });
@@ -95392,9 +95470,11 @@ function doShortRest() {
 
     }).catch(function(err){
 
-      console.warn('[CAMP] rest_short server err, using resilient offline rest:', err);
+      window.__campShortResting = false;
 
-      _doOfflineShortRest(p);
+      console.warn('[CAMP] rest_short server err:', err);
+
+      if (typeof vToast === 'function') vToast('Falha de rede ao confirmar o descanso curto.', 'warn');
 
     });
 
@@ -95490,7 +95570,12 @@ function doLongRest() {
 
   const _isRemote = (window.__EXPLORE_MODE === 'remote' && window.ExploracaoAPI && typeof window.ExploracaoAPI.restLong === 'function');
 
-  if (_isRemote && (!navigator || navigator.onLine !== false)) {
+  if (_isRemote) {
+
+    if (navigator && navigator.onLine === false) {
+      if (typeof vToast === 'function') vToast('Sem conexão para confirmar o acampamento.', 'warn');
+      return;
+    }
 
     if (window.__campLongResting) return;
 
@@ -95502,13 +95587,13 @@ function doLongRest() {
 
     window.ExploracaoAPI.restLong().then(function(res){
 
-      window.__campLongResting = false;
-
       if (res && res.ok) {
 
         console.info('[CAMP] rest_long server ok healed_hp=' + (res.healed && res.healed.hp));
 
         var _applyLongResp = function () {
+
+          window.__campLongResting = false;
 
           if (res.state) {
 
@@ -95520,7 +95605,11 @@ function doLongRest() {
 
             if (typeof res.state.exhaustion === 'number') p.exh = res.state.exhaustion;
 
-          } else {
+            if (Array.isArray(res.state.conditions)) p.conditions = res.state.conditions.slice();
+
+            if (res.state.day_phase) { S.dayPhase = res.state.day_phase; }
+
+          } else if (!(res.camp_check && res.camp_check.success === false)) {
 
             p.hp = p.mhp; p.mp = p.mmp;
 
@@ -95528,11 +95617,13 @@ function doLongRest() {
 
             p.hd = Math.min((p.mhd || 2), preHd + Math.max(1, Math.floor((p.mhd || 2) / 2)));
 
+            if (Array.isArray(p.conditions)) p.conditions = [];
+
+            else if (p.conditions && typeof p.conditions === 'object') p.conditions = {};
+
           }
 
-          if (Array.isArray(p.conditions)) p.conditions = [];
-
-          else if (p.conditions && typeof p.conditions === 'object') p.conditions = {};
+          const _clearedConds = (res.healed && Array.isArray(res.healed.conditions_cleared)) ? (res.healed.conditions_cleared.length > 0) : (_hadConds && !(res.camp_check && res.camp_check.success === false));
 
           const healHp = (res.healed && typeof res.healed.hp === 'number') ? res.healed.hp : (p.hp - preHp);
 
@@ -95540,9 +95631,19 @@ function doLongRest() {
 
           const hdGain = p.hd - preHd;
 
-          _finalizeLongRestUI(healHp, healMp, hdGain, _hadConds, res.camp_check, res.camp_weather);
+          _finalizeLongRestUI(healHp, healMp, hdGain, _clearedConds, res.camp_check, res.camp_weather);
 
           if (res.healed && res.healed.allies_restored && res.healed.allies_restored.length > 0) {
+
+            if (Array.isArray(S.allies)) {
+              res.healed.allies_restored.forEach(function(ar){
+                var _alMatch = S.allies.find(function(al){ return al && (String(al.id || al.npc_id || '') === String(ar.id) || al.name === ar.name); });
+                if (_alMatch) {
+                  if (typeof ar.hp_after === 'number') _alMatch.hp = ar.hp_after;
+                  if (typeof ar.hit_dice === 'number') _alMatch.hit_dice = ar.hit_dice;
+                }
+              });
+            }
 
             var aNames = res.healed.allies_restored.map(function(ar){ return ar.name; }).join(', ');
 
@@ -95558,7 +95659,8 @@ function doLongRest() {
 
               if (typeof vToast === 'function') {
 
-                var bTxt = res.campfire_banter.speech ? ('◆ ' + res.campfire_banter.speaker + ': "' + res.campfire_banter.speech + '"') : ('◆ ' + res.campfire_banter.speaker + ': ' + res.campfire_banter.narration);
+                var _bSpk = res.campfire_banter.speaker || 'Comitiva';
+                var bTxt = res.campfire_banter.speech ? ('◆ ' + _bSpk + ': "' + res.campfire_banter.speech + '"') : ('◆ ' + _bSpk + ': ' + res.campfire_banter.narration);
 
                 vToast(bTxt, 'info');
 
@@ -95599,6 +95701,8 @@ function doLongRest() {
         }
 
       } else {
+
+        window.__campLongResting = false;
 
         const refuseMsg = (res && res.message) || (res && res.reason === 'no_camp_gear'
 
@@ -100136,8 +100240,9 @@ window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl,
         S.player.xp = Number(S.player.xp || 0) + deltaLocal.xp;
         S.gold = Number(S.gold || 0) + deltaLocal.gold;
         S.player.gold = S.gold;
-        if (!ok) S.player.hp = Math.max(1, Number(S.player.hp || 10) - 2);
+        if (!ok) S.player.hp = Math.max(0, Number(S.player.hp || 10) - 2);
         if (typeof updateHud === 'function') updateHud();
+        if (S.player.hp <= 0 && typeof triggerDefeat === 'function') { triggerDefeat('Você sucumbiu na estrada.'); return; }
       }
       if (ok && window.CartShared && typeof CartShared.recordLocalRoadProgress === 'function') {
         CartShared.recordLocalRoadProgress(exp.edgeId, {
@@ -100167,11 +100272,15 @@ window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl,
       biome: exp.biome
     }).then(function (res) {
       if (!res || !res.ok || !res.check) {
-        doLocalRoll();
+        if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível investigar o vestígio agora.', 'warn');
         return;
       }
       if (res.state && typeof _explSyncStateFromServer === 'function') {
         _explSyncStateFromServer(res.state);
+      }
+      if (res.died || (res.state && typeof res.state.hp === 'number' && res.state.hp <= 0)) {
+        if (typeof triggerDefeat === 'function') triggerDefeat('Você sucumbiu na estrada.');
+        return;
       }
       if (Array.isArray(res.active_rumors)) {
         S.roadRumors = res.active_rumors.slice();
@@ -100186,7 +100295,7 @@ window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl,
         doneAnim();
       }
     }).catch(function () {
-      doLocalRoll();
+      if (typeof vToast === 'function') vToast('Falha de rede ao investigar o vestígio.', 'warn');
     });
     return;
   }
@@ -100463,7 +100572,7 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
 
   var subBtns = [];
   if (vestigeAvailable) {
-    subBtns.push('<button type="button" class="drm-act-btn secondary" id="drm-btn-vestige"><span class="enc-cho-bg3-tag drm-attr-tag">[' + bestTagAttr + ' ' + vestigeDc + ']</span> Investigar Vestígio</button>');
+    subBtns.push('<button type="button" class="drm-act-btn secondary" id="drm-btn-vestige"><span class="enc-cho-bg3-tag drm-attr-tag">◆ [' + bestTagAttr + ' ' + vestigeDc + ']</span> Investigar Vestígio</button>');
   }
   if (bivouacAvailable) {
     subBtns.push('<button type="button" class="drm-act-btn secondary" id="drm-btn-bivouac">◆ Descanso Rápido (1×)</button>');
@@ -100575,8 +100684,9 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
             S.player.xp = Number(S.player.xp || 0) + deltaLocal.xp;
             S.gold = Number(S.gold || 0) + deltaLocal.gold;
             S.player.gold = S.gold;
-            if (!ok) S.player.hp = Math.max(1, Number(S.player.hp || 10) - 2);
+            if (!ok) S.player.hp = Math.max(0, Number(S.player.hp || 10) - 2);
             if (typeof updateHud === 'function') updateHud();
+            if (S.player.hp <= 0 && typeof triggerDefeat === 'function') { triggerDefeat('Você sucumbiu na estrada.'); return; }
           }
           if (ok && window.CartShared && typeof CartShared.recordLocalRoadProgress === 'function') {
             CartShared.recordLocalRoadProgress(exp.edgeId, {
@@ -100606,11 +100716,15 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
           biome: exp.biome
         }).then(function (res) {
           if (!res || !res.ok || !res.check) {
-            doLocalVestigeRoll();
+            if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível investigar o vestígio agora.', 'warn');
             return;
           }
           if (res.state && typeof _explSyncStateFromServer === 'function') {
             _explSyncStateFromServer(res.state);
+          }
+          if (res.died || (res.state && typeof res.state.hp === 'number' && res.state.hp <= 0)) {
+            if (typeof triggerDefeat === 'function') triggerDefeat('Você sucumbiu na estrada.');
+            return;
           }
           var chk = res.check;
           var doneAnim = function () { showVestigeResult(chk, res.narrative || '', res.delta || {}); };
@@ -100620,7 +100734,7 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
             doneAnim();
           }
         }).catch(function () {
-          doLocalVestigeRoll();
+          if (typeof vToast === 'function') vToast('Falha de rede ao investigar o vestígio.', 'warn');
         });
         return;
       }
@@ -100675,12 +100789,12 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
             _explSyncStateFromServer(res.state);
           }
           if (!res || !res.ok) {
-            doLocalBivouac();
+            if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível acampar agora.', 'warn');
             return;
           }
           renderBivouacFeedback((res && res.bivouac && res.bivouac.healed_hp) || 0);
         }).catch(function () {
-          doLocalBivouac();
+          if (typeof vToast === 'function') vToast('Falha de rede ao acampar na estrada.', 'warn');
         });
         return;
       }
@@ -100735,12 +100849,16 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
         marco_index: exp.marcoIndex,
         total_marcos: exp.totalMarcos
       }).then(function (res) {
-        if (res && res.state && typeof _explSyncStateFromServer === 'function') {
+        if (!res || !res.ok) {
+          if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível registrar o retorno agora.', 'warn');
+          return;
+        }
+        if (res.state && typeof _explSyncStateFromServer === 'function') {
           _explSyncStateFromServer(res.state);
         }
         finishReturnModal((res && res.expedition_summary) || summary);
       }).catch(function () {
-        finishReturnModal(summary);
+        if (typeof vToast === 'function') vToast('Falha de rede ao registrar o retorno.', 'warn');
       });
       return;
     }
@@ -102776,7 +102894,7 @@ function _xcartPopulateWaypointsList(filter, query) {
       + '    <span style="font-size:22px;">' + (b.ico || '◆') + '</span>'
       + '    <div>'
       + '      <div style="font-family:Cinzel,serif;font-weight:700;color:#f4d49a;font-size:13px;">' + (b.regionalName || b.name) + ' ' + badge + '</div>'
-      + '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:#a09484;">' + provName + ' · ~' + distMilhas + ' milhas (<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span>)</div>'
+      + '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:#a09484;">' + provName + ' · <span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span></div>'
       + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));color:#fcd34d;font-style:italic;margin-top:2px;">◆ "' + CartShared.getLocNote(b.key) + '"</div>' : '')
       + '    </div>'
       + '  </div>'
@@ -103428,7 +103546,7 @@ function _xcartShowTooltip(b, mx, my){
   var noteHtml = customNote ? '<div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:#fcd34d;margin-top:2px;font-style:italic;background:rgba(255,215,0,0.12);padding:3px 6px;border-radius:3px;">◆ Nota: "' + customNote + '"</div>' : '';
 
   var distHtml = (b.isOrigin || b.key === 'plains') ? '' :
-    '<div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:#e6d3a3;margin-top:2px;">~' + distMilhas + ' milhas (<span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span> · ~' + horas + 'h a pé)</div>';
+    '<div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:#e6d3a3;margin-top:2px;"><span class="marcos-lore-link" role="button" tabindex="0" title="Toque para entender a medida em Marcos">~' + marcos + ' marcos</span> · ' + (marcos <= 6 ? 'travessia breve' : (marcos <= 12 ? 'marcha moderada' : 'longa jornada')) + '</div>';
 
   var vm = (_xcartEngine && typeof _xcartEngine.getViewMode === 'function') ? _xcartEngine.getViewMode() : { mode: 'world' };
   var hintText = (vm.mode === 'world') ? 'Duplo clique para Mapa Regional' : 'Duplo clique para Iniciar Viagem';
@@ -108201,7 +108319,7 @@ function bindQuickActions() {
 
   document.addEventListener('click', (e) => {
 
-    if (!lightWrap.contains(e.target)) lightWrap.classList.remove('open');
+    if (lightWrap && !lightWrap.contains(e.target)) lightWrap.classList.remove('open');
 
   });
 

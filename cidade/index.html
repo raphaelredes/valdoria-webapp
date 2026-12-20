@@ -151158,7 +151158,8 @@ function _cityLaunchJourneyCombat(rs) {
 
   };
 
-  try { localStorage.setItem('valdoria_journey_resume', JSON.stringify(saveObj)); } catch (e) {}
+  var _cIdJr = (window.__CITY_AUTH && (window.__CITY_AUTH.char || window.__CITY_AUTH.char_id)) || window._charId || 'default';
+  try { localStorage.setItem('valdoria_journey_resume_' + _cIdJr, JSON.stringify(saveObj)); } catch (e) {}
 
   if (typeof _logCity === 'function') _logCity('journey combat triggered -> enemy=' + rs.enemyId + ' map=' + rs.mapId);
 
@@ -151176,7 +151177,9 @@ function _cityLaunchJourneyCombat(rs) {
 
     }
 
-    fetch((a.api || '') + '/api/exploracao/journey_combat', {
+    var _jcApiBase = String(a.api || '').replace(/\/+$/, '');
+    var _jcCharId = a.char || a.char_id || window._charId || '';
+    fetch(_jcApiBase + '/api/exploracao/journey_combat', {
 
       method: 'POST',
 
@@ -151193,6 +151196,8 @@ function _cityLaunchJourneyCombat(rs) {
         token: a.token,
 
         user_id: a.uid,
+
+        char_id: _jcCharId || undefined,
 
         map_id: rs.mapId,
 
@@ -151266,6 +151271,10 @@ function _cityLaunchJourneyCombatFallback(rs) {
 
   var _cIdFb = a.char || a.char_id || window._charId || '';
   if (_cIdFb) q.set('char', _cIdFb);
+  if (a.uid) q.set('user_id', a.uid);
+  if (a.api) q.set('api_base', String(a.api).replace(/\/+$/, ''));
+  if (rs.mapId) q.set('map_id', rs.mapId);
+  if (a.env) q.set('env', a.env);
 
   window.__valdoria_transitioning = true;
 
@@ -156309,7 +156318,7 @@ function _handleTiborPurchase(cost, qty) {
 
           title: '◆ ITENS ADQUIRIDOS ◆',
 
-          items: ['+' + qty + ' Rações de Viagem'],
+          items: [qty === 1 ? '+1 Ração de Viagem' : ('+' + qty + ' Rações de Viagem')],
 
           gold_cost: cost,
 
@@ -156439,7 +156448,7 @@ function _showTiborStarvationAdvice() {
 
         if (ch && ch.id === 'back_to_shop') {
 
-          _cartOpenTiborShop({ autoOpenChoices: true });
+          _cartOpenTiborShop({ autoOpenChoices: true, _keepOnDone: true });
 
         } else if (ch && ch.id === 'tech_rules') {
 
@@ -156547,7 +156556,7 @@ function _showTiborTechnicalRules() {
 
         if (ch && ch.id === 'back_to_shop') {
 
-          _cartOpenTiborShop({ autoOpenChoices: true });
+          _cartOpenTiborShop({ autoOpenChoices: true, _keepOnDone: true });
 
         } else {
 
@@ -182510,7 +182519,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'square_investigate_open';
 
-    } else if (destKey === 'market' || /mercado|thorne|ferreiro|mirena|sylvi|erlan/i.test(qTitle)) {
+    } else if (destKey === 'market' || /mercado|thorne|ferreiro|mirena|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
 
       targetLandmark = 'loc_market';
 
@@ -182564,15 +182573,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'gates_guard_open';
 
-    } else if (destKey === 'market' || /mercado|velithra|corvus|mirena|comércio|feira/i.test(qTitle)) {
-
-      targetLandmark = 'loc_market';
-
-      targetDistrict = 'city_market';
-
-      destKey = 'market';
-
-    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras/i.test(qTitle)) {
+    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras|velithra/i.test(qTitle)) {
 
       targetLandmark = 'loc_sewer';
 
@@ -182660,7 +182661,7 @@ function _getReadyQuestDeliveryLocations() {
 
       res.npcNames[npcName.toLowerCase()] = true;
 
-      var simpleName = npcName.toLowerCase().replace(/^(mestra|irmã|capitã|guarda|vigia|mestre)\s+/, '').split(/[\s,]/)[0];
+      var simpleName = npcName.toLowerCase().replace(/^(mestra|mestre|irmã|irmão|capitã|capitão|guarda|vigia|padre|acólito|sacerdotisa|sumo-sacerdote|oráculo|dom|dona|sir|frei|lorde|lady)\s+/, '').split(/[\s,]/)[0];
 
       if (simpleName) res.npcNames[simpleName] = true;
 

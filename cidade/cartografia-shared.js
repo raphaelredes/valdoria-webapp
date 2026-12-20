@@ -163529,7 +163529,7 @@
     if (ov && ov.period && _PERIOD_LABELS_PT[ov.period]) {
       period = ov.period;
     } else if (typeof window !== 'undefined' && window.S && window.S.gameTime && window.S.gameTime.period && _PERIOD_LABELS_PT[window.S.gameTime.period]) {
-      if (ov && ov.period) period = ov.period;
+      period = window.S.gameTime.period;
     }
     return {
       year: year,
@@ -163583,6 +163583,9 @@
     }
     if (fallbackBaseImg) {
       if (typeof window !== 'undefined' && window.location && (window.location.protocol === 'http:' || window.location.protocol === 'https:')) {
+        if (String(window.location.pathname || '').indexOf('/simuladores/') >= 0 && fallbackBaseImg.indexOf('shared/') === 0) {
+          return '/valdoria-webapp/' + fallbackBaseImg;
+        }
         return fallbackBaseImg.indexOf('/') === 0 ? fallbackBaseImg : ('/' + fallbackBaseImg);
       }
       return fallbackBaseImg;
@@ -169518,9 +169521,11 @@
     anchor.id = 'tibor-cart-alert';
     anchor.className = 'tibor-cart-alert-anchor v10-active' + (isFixed ? ' fixed-bottom' : '');
 
-    var portraitPath = '/shared/img/npcs/mercador-apressado.webp';
+    var portraitPath = '/shared/img/npcs/tibor-provedor.webp';
     if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
-      portraitPath = 'shared/img/npcs/mercador-apressado.webp';
+      portraitPath = (String(window.location.href || '').indexOf('/simuladores/') >= 0)
+        ? '../valdoria-webapp/shared/img/npcs/tibor-provedor.webp'
+        : '../shared/img/npcs/tibor-provedor.webp';
     }
 
     var text = opts.text || 'Carroça cheia, estrada leve! O caminho consome rações. Não vá cruzar os portões de barriga vazia!';
@@ -169528,19 +169533,32 @@
     var btnLabel = opts.btnLabel || 'Ver Provisões';
 
     anchor.innerHTML = ''
-      + '<div class="tibor-bubble-avatar" onclick="window._onTiborAlertClick(' + (opts.onDone ? '{onDone:' + opts.onDone + '}' : '') + ')" title="Tibor · Provedor da Estrada">'
+      + '<div class="tibor-bubble-avatar" title="Tibor · Provedor da Estrada">'
       + '  <img src="' + portraitPath + '" alt="Tibor">'
       + '</div>'
       + '<div class="tibor-speech-bubble">'
       + '  <div class="bubble-speaker">'
       + '    <span>' + speaker + '</span>'
-      + '    <button type="button" class="bubble-close-btn" onclick="window._dismissTiborAlert(event)" title="Dispensar">✕</button>'
+      + '    <button type="button" class="bubble-close-btn" title="Dispensar">✕</button>'
       + '  </div>'
       + '  <div class="bubble-text">' + text + '</div>'
       + '  <div class="bubble-cta">'
-      + '    <button type="button" class="bubble-btn" onclick="window._onTiborAlertClick(' + (opts.onDone ? '{onDone:' + opts.onDone + '}' : '') + ')">' + btnLabel + '</button>'
+      + '    <button type="button" class="bubble-btn">' + btnLabel + '</button>'
       + '  </div>'
       + '</div>';
+    var _ta = anchor.querySelector('.tibor-bubble-avatar');
+    var _tb = anchor.querySelector('.bubble-btn');
+    var _tc = anchor.querySelector('.bubble-close-btn');
+    var _tClick = function() {
+      if (typeof window._onTiborAlertClick === 'function') {
+        window._onTiborAlertClick(opts && opts.onDone ? { onDone: opts.onDone } : undefined);
+      }
+    };
+    if (_ta) _ta.addEventListener('click', _tClick);
+    if (_tb) _tb.addEventListener('click', _tClick);
+    if (_tc) _tc.addEventListener('click', function(ev) {
+      if (typeof window._dismissTiborAlert === 'function') window._dismissTiborAlert(ev);
+    });
 
     container.appendChild(anchor);
     _playTiborCartSound();

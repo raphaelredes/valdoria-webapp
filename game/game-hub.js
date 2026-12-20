@@ -708,7 +708,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'square_investigate_open';
 
-    } else if (destKey === 'market' || /mercado|thorne|ferreiro|mirena|sylvi|erlan/i.test(qTitle)) {
+    } else if (destKey === 'market' || /mercado|thorne|ferreiro|mirena|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
 
       targetLandmark = 'loc_market';
 
@@ -762,15 +762,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'gates_guard_open';
 
-    } else if (destKey === 'market' || /mercado|velithra|corvus|mirena|comércio|feira/i.test(qTitle)) {
-
-      targetLandmark = 'loc_market';
-
-      targetDistrict = 'city_market';
-
-      destKey = 'market';
-
-    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras/i.test(qTitle)) {
+    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras|velithra/i.test(qTitle)) {
 
       targetLandmark = 'loc_sewer';
 
@@ -858,7 +850,7 @@ function _getReadyQuestDeliveryLocations() {
 
       res.npcNames[npcName.toLowerCase()] = true;
 
-      var simpleName = npcName.toLowerCase().replace(/^(mestra|irmã|capitã|guarda|vigia|mestre)\s+/, '').split(/[\s,]/)[0];
+      var simpleName = npcName.toLowerCase().replace(/^(mestra|mestre|irmã|irmão|capitã|capitão|guarda|vigia|padre|acólito|sacerdotisa|sumo-sacerdote|oráculo|dom|dona|sir|frei|lorde|lady)\s+/, '').split(/[\s,]/)[0];
 
       if (simpleName) res.npcNames[simpleName] = true;
 

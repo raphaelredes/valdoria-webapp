@@ -131,6 +131,16 @@
       }
       return trimmed.replace(/^\.\.\/valdoria-webapp\//, '/');
     }
+    if (trimmed.indexOf('../shared/') === 0) {
+      if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+        var _href = String(window.location.href || '');
+        if (_href.indexOf('/simuladores/') >= 0) {
+          return '../valdoria-webapp/shared/' + trimmed.slice('../shared/'.length);
+        }
+        return trimmed;
+      }
+      return '/shared/' + trimmed.slice('../shared/'.length);
+    }
     return trimmed;
   }
 
@@ -1199,10 +1209,10 @@
      achar a imagem WebP da recompensa. */
   function _rewardItemSlug(name) {
     try {
-      var clean = String(name).replace(/^\+?\s*\d+\s*x?\s*/i, '');
+      var clean = String(name).replace(/^[◆◇\s+-]*\s*\d*\s*x?\s*/i, '').replace(/\s*\(\d+\s*dias?\)/i, '');
       var slug = clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-      if (slug === 'racao-de-viagem' || slug === 'racoes' || slug === 'racao') return 'racoes-de-viagem';
+      if (slug === 'racao-de-viagem' || slug === 'racao-viagem' || slug === 'racoes-viagem' || slug === 'racoes' || slug === 'racao' || slug === 'provisoes') return 'racoes-de-viagem';
       return slug;
     } catch (_e) { return ''; }
   }
@@ -1230,9 +1240,12 @@
         img.loading = 'lazy';
         var base = (window.vItemsConfig && window.vItemsConfig.pngBase) || '';
         if (!base) {
-          base = (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:')
-            ? '../valdoria-webapp/shared/img/items/'
-            : '/shared/img/items/';
+          if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+            var _ihref = String(window.location.href || '');
+            base = (_ihref.indexOf('/valdoria-webapp/') >= 0) ? '../shared/img/items/' : '../valdoria-webapp/shared/img/items/';
+          } else {
+            base = '/shared/img/items/';
+          }
         }
         img.src = base + slug + '.webp';
         img.setAttribute('onerror', "this.style.display='none';if(this.parentNode)this.parentNode.innerHTML='<span class=\"vitem-placeholder-symbol\" style=\"font-size:1.2em;color:#dfbf78;font-weight:700;\">◆</span>';");
@@ -1254,11 +1267,16 @@
     if (line.quest_accept || line.quest) {
       rows.push(['quest', String(line.quest_accept || line.quest), 'Missão Aceita']);
     }
-    if (line.gold && line.gold > 0) rows.push(['gold', '+' + (line.gold | 0) + ' Valdoritas', 'Tesouro']);
+    if (line.gold && line.gold > 0) {
+      var _gAmt = (line.gold | 0);
+      rows.push(['gold', '+' + _gAmt + (_gAmt === 1 ? ' Valdorita' : ' Valdoritas'), 'Tesouro']);
+    }
     if (line.gold_cost && line.gold_cost > 0) {
-      rows.push(['gold', '-' + (line.gold_cost | 0) + ' Valdoritas', 'Custo Pago']);
+      var _gcAmt = (line.gold_cost | 0);
+      rows.push(['gold', '◇ -' + _gcAmt + (_gcAmt === 1 ? ' Valdorita' : ' Valdoritas'), 'Custo Pago']);
     } else if (line.cost && line.cost > 0 && !(line.gold && line.gold > 0)) {
-      rows.push(['gold', '-' + (line.cost | 0) + ' Valdoritas', 'Custo Pago']);
+      var _cAmt = (line.cost | 0);
+      rows.push(['gold', '◇ -' + _cAmt + (_cAmt === 1 ? ' Valdorita' : ' Valdoritas'), 'Custo Pago']);
     }
     if (line.xp && line.xp > 0) rows.push(['xp', '+' + (line.xp | 0) + ' XP', 'Experiência']);
     (line.items || []).forEach(function (it) {
@@ -4453,12 +4471,12 @@
         if (_isParenAction && !ch.cost && !ch.itemName) subText = '';
         if (_choLabel.indexOf(':') !== -1 && !hasSpeech) {
           var lp = _choLabel.split(':');
-          titleText = lp[0].trim();
+          titleText = (tagPill ? (tagPill + ' ') : '') + lp[0].trim();
           subText = lp.slice(1).join(':').trim();
-        } else if (ch.id === 'jrn_go') {
+        } else if (ch.id === 'jrn_go' && !ch.label) {
           titleText = 'Partir em marcha padrão';
           subText = 'Ritmo normal da estrada · Sem bônus';
-        } else if (ch.id === 'jrn_cancel') {
+        } else if (ch.id === 'jrn_cancel' && !ch.label) {
           titleText = 'Permanecer na cidade';
           subText = 'Suspender viagem em segurança';
         } else if (ch.desc && (!hasSpeech || ch.cost || ch.itemName) && (!_isParenAction || ch.cost || ch.itemName)) {
@@ -4984,12 +5002,17 @@
           return;
         }
 
-        // 2. Extrai notificações mecânicas <b>...</b> da fala para não serem ditas pelo personagem
+        // 2. Extrai apenas notificações mecânicas explícitas <b>...</b> (nunca remove ênfase normal da fala)
         var mechTags = [];
-        rawT = rawT.replace(/\s*<b>([\s\S]*?)<\/b>\.?/gi, function(_, inner) {
+        rawT = rawT.replace(/\s*<b>([\s\S]*?)<\/b>\.?/gi, function(fullMatch, inner) {
           var cleanTag = String(inner || '').replace(/^\s*[—–-]\s*/, '').trim();
-          if (cleanTag) mechTags.push('<b>' + cleanTag + '</b>');
-          return '';
+          var isMech = /^(\+\d+\s*(XP|PV|PM|Valdoritas?)|-\d+\s*(PV|PM|Valdoritas?)|Teste de\b|Rolagem\b|\[.*(?:CD|ATR|FOR|DES|CON|INT|SAB|CAR)\b|◆|◇)/i.test(cleanTag)
+            || /^\s*<b>\s*[—–-]/i.test(fullMatch);
+          if (cleanTag && isMech) {
+            mechTags.push('<b>' + cleanTag + '</b>');
+            return '';
+          }
+          return fullMatch;
         }).trim();
 
         // 3. Narração em 3ª pessoa antes de fala entre aspas (ex: Wrenna sorri suavemente. "Filosofia interessante...")
@@ -5429,13 +5452,15 @@
           var descElNpc = header.querySelector('.enc-desc');
           if (descElNpc) descElNpc.textContent = dialogue.npc.desc || '';
           var portImgNpc = header.querySelector('.enc-portrait img');
+          var portElNpcWrap = header.querySelector('.enc-portrait');
           if (portImgNpc && dialogue.npc.portrait) {
             portImgNpc.src = dialogue.npc.portrait;
+            if (portElNpcWrap) portElNpcWrap.style.display = '';
           } else if (dialogue.npc.portrait) {
-            var portElNpc = header.querySelector('.enc-portrait');
-            if (portElNpc) {
-              portElNpc.innerHTML = '<img src="' + String(dialogue.npc.portrait).replace(/"/g, '&quot;') + '" alt="" ' + _ENC_IMG_ONERR + '>';
-              portElNpc.className = 'enc-portrait';
+            if (portElNpcWrap) {
+              portElNpcWrap.style.display = '';
+              portElNpcWrap.innerHTML = '<img src="' + String(dialogue.npc.portrait).replace(/"/g, '&quot;') + '" alt="" ' + _ENC_IMG_ONERR + '>';
+              portElNpcWrap.className = 'enc-portrait';
             }
           }
         } else {
@@ -5500,13 +5525,15 @@
         var descElDef = header.querySelector('.enc-desc');
         if (descElDef) descElDef.textContent = dialogue.npc.desc || '';
         var portImgDef = header.querySelector('.enc-portrait img');
+        var portElDefWrap = header.querySelector('.enc-portrait');
         if (portImgDef && dialogue.npc.portrait) {
           portImgDef.src = dialogue.npc.portrait;
+          if (portElDefWrap) portElDefWrap.style.display = '';
         } else if (dialogue.npc.portrait) {
-          var portElDef = header.querySelector('.enc-portrait');
-          if (portElDef) {
-            portElDef.innerHTML = '<img src="' + String(dialogue.npc.portrait).replace(/"/g, '&quot;') + '" alt="" ' + _ENC_IMG_ONERR + '>';
-            portElDef.className = 'enc-portrait';
+          if (portElDefWrap) {
+            portElDefWrap.style.display = '';
+            portElDefWrap.innerHTML = '<img src="' + String(dialogue.npc.portrait).replace(/"/g, '&quot;') + '" alt="" ' + _ENC_IMG_ONERR + '>';
+            portElDefWrap.className = 'enc-portrait';
           }
         }
       } else if (!hasSpeech) {
