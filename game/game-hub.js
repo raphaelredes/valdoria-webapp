@@ -708,7 +708,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'square_investigate_open';
 
-    } else if (destKey === 'market' || /mercado|thorne|ferreiro|mirena|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
+    } else if (destKey === 'market' || /mercado|thorne|mirena|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
 
       targetLandmark = 'loc_market';
 
@@ -716,7 +716,7 @@ function _getReadyQuestDeliveryLocations() {
 
       destKey = 'market';
 
-    } else if (destKey === 'workshop' || /oficina|forja/i.test(qTitle)) {
+    } else if (destKey === 'workshop' || /oficina|ferreiro|garrick|forja/i.test(qTitle)) {
 
       targetLandmark = 'loc_workshop';
 
@@ -724,7 +724,7 @@ function _getReadyQuestDeliveryLocations() {
 
       destKey = 'workshop';
 
-    } else if (destKey === 'bank' || /banco|cofre/i.test(qTitle)) {
+    } else if (destKey === 'bank' || /banco|cofre|aldwin/i.test(qTitle)) {
 
       targetLandmark = 'loc_bank';
 
@@ -809,22 +809,6 @@ function _getReadyQuestDeliveryLocations() {
       targetDistrict = 'city_high';
 
       destKey = 'runes';
-
-    } else if (destKey === 'workshop' || /oficina|ferreiro|garrick|forja/i.test(qTitle)) {
-
-      targetLandmark = 'loc_workshop';
-
-      targetDistrict = 'city_market';
-
-      destKey = 'workshop';
-
-    } else if (destKey === 'bank' || /banco|cofre|aldwin/i.test(qTitle)) {
-
-      targetLandmark = 'loc_bank';
-
-      targetDistrict = 'city_market';
-
-      destKey = 'bank';
 
     } else if (destKey === 'festival' || /festival|jogos|olmiro/i.test(qTitle)) {
 
@@ -1478,7 +1462,7 @@ function _buildHubAlly(a) {
 
         var deadLbl = _hubDiv('ha-dead');
 
-        deadLbl.textContent = '\uD83D\uDC80';
+        deadLbl.textContent = 'Caído';
 
         info.appendChild(deadLbl);
 
@@ -1551,7 +1535,7 @@ function _cityLocIconHTML(cb, fallbackIco) {
 
     if (cb && CITY_LOC_PNG_AVAILABLE[cb]) {
 
-        var base = '../valdoria-webapp/shared/img/city/';
+        var base = '/shared/img/city/';
 
         var loc = (typeof location !== 'undefined') ? location.href : '';
 

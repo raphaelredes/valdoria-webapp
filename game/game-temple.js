@@ -356,7 +356,7 @@ function _tmpBuildNpcRow(data) {
   chev.textContent = '›';
   row.appendChild(chev);
   var _tReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
-  if ((data && data.hasQuestTurnin) || (_tReady && ((_tReady.venueKeys && _tReady.venueKeys.temple) || (_tReady.npcNames && (_tReady.npcNames['padre brevon'] || _tReady.npcNames.brevon || _tReady.npcNames.aldric))))) {
+  if ((data && data.hasQuestTurnin) || (_tReady && (_tReady.venueKeys && _tReady.venueKeys.temple))) {
     row.classList.add('has-quest-turnin');
     var _tQb = vCity.el('div', 'hlc-quest-turnin-badge');
     _tQb.textContent = '?';
@@ -377,7 +377,18 @@ function _tmpBuildNpcRow(data) {
       return;
     }
     if (typeof window.vEncounter === 'object' && window.vEncounter.render) {
-      window.vEncounter.render(BREVON_DIALOGUE, { dialogues: SERVICE_DIALOGUES_TEMPLE, autoOpenChoices: false });
+      var _bvP = window.CITY_MOCK_PLAYER || {};
+      var _bvKey = 'vld_tmp_vis_' + (_bvP.char_id || _bvP.id || 'default') + '_brevon';
+      var _bvSeen = false;
+      try { _bvSeen = localStorage.getItem(_bvKey) === '1'; } catch (_) {}
+      var _bvDlg = Object.assign({ venue: 'temple' }, BREVON_DIALOGUE);
+      if (_bvSeen && Array.isArray(BREVON_DIALOGUE.script)) {
+        var _bvSp = BREVON_DIALOGUE.script.filter(function (l) { return l && l.type === 'speech'; });
+        _bvDlg.script = _bvSp.length ? _bvSp : [{ type: 'speech', speaker: 'Padre Brevon', text: 'As portas do altar permanecem abertas. Como posso ajudar?' }];
+      } else {
+        try { localStorage.setItem(_bvKey, '1'); } catch (_) {}
+      }
+      window.vEncounter.render(_bvDlg, { venue: 'temple', dialogues: SERVICE_DIALOGUES_TEMPLE, autoOpenChoices: _bvSeen });
     }
   });
 
@@ -559,7 +570,18 @@ function _tmpBuildServices(services) {
         var dialogue = SERVICE_DIALOGUES_TEMPLE[dialogueKey];
         if (dialogue && typeof window.vEncounter === 'object' && window.vEncounter.render) {
           window._SVC_CONFIG = window._SVC_CONFIG_TEMPLE;
-          window.vEncounter.render(dialogue, { dialogues: SERVICE_DIALOGUES_TEMPLE, autoOpenChoices: false });
+          var _tsP = window.CITY_MOCK_PLAYER || {};
+          var _tsKey = 'vld_tmp_vis_' + (_tsP.char_id || _tsP.id || 'default') + '_' + dialogueKey;
+          var _tsSeen = false;
+          try { _tsSeen = localStorage.getItem(_tsKey) === '1'; } catch (_) {}
+          var _tsDlg = Object.assign({ venue: 'temple' }, dialogue);
+          if (_tsSeen && Array.isArray(dialogue.script)) {
+            var _tsSp = dialogue.script.filter(function (l) { return l && l.type === 'speech'; });
+            _tsDlg.script = _tsSp.length ? _tsSp : [{ type: 'speech', speaker: (dialogue.npc && dialogue.npc.name) || 'Templo', text: 'Deseja prosseguir com este serviço?' }];
+          } else {
+            try { localStorage.setItem(_tsKey, '1'); } catch (_) {}
+          }
+          window.vEncounter.render(_tsDlg, { venue: 'temple', dialogues: SERVICE_DIALOGUES_TEMPLE, autoOpenChoices: _tsSeen });
         } else if (typeof vCity.act === 'function') {
           console.warn('[TEMPLE] no dialogue mapped for cb=' + svc.cb + ', fallback vCity.act');
           vCity.act(svc.cb);

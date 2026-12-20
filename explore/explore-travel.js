@@ -54,6 +54,7 @@ var _TRAVEL_WEATHER_LABELS = {
 };
 
 var _travelRaf = 0;
+var _activeTravelCancel = null;
 var _travelDetail = (function () {
   var t = (typeof window !== 'undefined' && window._valdoriaPerformanceTier) || 'full';
   return t === 'lite' ? 0 : (t === 'medium' ? 1 : 2);
@@ -280,7 +281,12 @@ function playTravelAnimation(biome, regionName, onComplete, opts) {
     return;
   }
 
+  if (typeof _activeTravelCancel === 'function') {
+    try { _activeTravelCancel(); } catch (_eTc) {}
+    _activeTravelCancel = null;
+  }
   var ctx = canvas.getContext('2d');
+  if (!ctx) { onComplete(); return; }
   var dpr = (_travelDetail === 0) ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
   var w = Math.min(window.innerWidth, 430);
   var h = Math.min(window.innerHeight, 932);
@@ -330,18 +336,24 @@ function playTravelAnimation(biome, regionName, onComplete, opts) {
 
   var _skipTimer = null;
   var _endTimer = null;
-  var finish = function () {
+  var _cancelTravel = function () {
     if (_done) return;
     _done = true;
     if (_skipTimer) { clearTimeout(_skipTimer); _skipTimer = null; }
     if (_endTimer) { clearTimeout(_endTimer); _endTimer = null; }
-    if (window._dbg) console.debug('[EXPLORE] travel arrival', { biome: biome, region: regionName });
-    cancelAnimationFrame(_travelRaf);
+    if (_travelRaf) { cancelAnimationFrame(_travelRaf); _travelRaf = 0; }
     if (skipBtn) {
       skipBtn.classList.remove('visible');
       skipBtn.onclick = null;
     }
     overlay.classList.remove('active');
+  };
+  _activeTravelCancel = _cancelTravel;
+  var finish = function () {
+    if (_done) return;
+    _cancelTravel();
+    if (_activeTravelCancel === _cancelTravel) _activeTravelCancel = null;
+    if (window._dbg) console.debug('[EXPLORE] travel arrival', { biome: biome, region: regionName });
     onComplete();
   };
 
@@ -361,7 +373,7 @@ function playTravelAnimation(biome, regionName, onComplete, opts) {
     }
     _lastFrameTs = timestamp;
 
-    var elapsed = timestamp - startTime;
+    var elapsed = Math.max(0, timestamp - startTime);
     var progress = Math.min(1, elapsed / DURATION);
     var zoom = 1.0 + progress * 0.03;
 
@@ -1892,7 +1904,7 @@ function _drawCompassRose(ctx, w, h, elapsed, progress) {
   ctx.arc(0, 0, 1.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.rotate(-rot);
-  ctx.font = "bold 7px 'Cinzel', serif";
+  ctx.font = "bold 11px 'Cinzel', serif";
   ctx.fillStyle = 'rgba(235,95,80,0.85)';
   ctx.textAlign = 'center';
   ctx.fillText('N', 0, -r - 5);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T17:38:45Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T20:16:01Z - do not edit directly, edit source -->
 
 
 
@@ -104,7 +104,7 @@
 
   Boss danger banner topbar                  updateBossDangerBanner     18536
 
-  HUD HP/MP/XP                               updateHud                  34681
+  HUD PV/PM/XP                               updateHud                  34681
 
   Top-bar bioma/weather/phase                updateTopBar               34850
 
@@ -5863,7 +5863,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
    Posicionado absolute FORA do container hud-float (lateral direita,
 
-   encostado mas não sobrepondo o conteúdo HP/MP/EXAUS/XP/VALD.).
+   encostado mas não sobrepondo o conteúdo PV/PM/EXAUS/XP/VALD.).
 
    right: -24px coloca o botão imediatamente à direita do limite do
 
@@ -26490,7 +26490,7 @@ body.perf-lite .stub-popup-voice { animation: none; }
 
 /* A3.3 B1 (#90): parser UNICO de reward-string (era 2 copias que so casavam
 
-   Valdoritas). Estende pra XP / HP / exaustao — antes '+30 XP', '+2 HP',
+   Valdoritas). Estende pra XP / HP / exaustao — antes '+30 XP', '+2 PV',
 
    '-1 exaustao' eram EXIBIDOS na badge dourada e nunca aplicados. Strings de
 
@@ -31361,14 +31361,12 @@ window.__explFetchTO = function(url, opts, ms) {
   function _bearer() {
 
     var _tok = window.__EXPLORE_TOKEN
-
       || (typeof window._getExploreSessionToken === 'function' ? window._getExploreSessionToken() : '')
-
       || window.__EXPLORE_MOTOR_TOKEN
-
       || '';
-
-    return { 'Authorization': 'Bearer ' + _tok, 'Content-Type': 'application/json' };
+    var _hdrs = { 'Content-Type': 'application/json' };
+    if (_tok) _hdrs['Authorization'] = 'Bearer ' + _tok;
+    return _hdrs;
 
   }
 
@@ -31432,7 +31430,7 @@ window.__explFetchTO = function(url, opts, ms) {
 
           + ' err=' + ((data && data.error) || '?') + ' ms=' + dt);
 
-        return { _http_error: resp.status, error: (data && data.error) || 'http_' + resp.status };
+        return { _http_error: resp.status, error: (data && data.error) || 'http_' + resp.status, message: (data && data.message) || '', reason: (data && data.reason) || '' };
 
       }
 
@@ -31484,7 +31482,7 @@ window.__explFetchTO = function(url, opts, ms) {
 
           + ' err=' + ((data && data.error) || '?') + ' ms=' + dt);
 
-        return { _http_error: resp.status, error: (data && data.error) || 'http_' + resp.status };
+        return { _http_error: resp.status, error: (data && data.error) || 'http_' + resp.status, message: (data && data.message) || '', reason: (data && data.reason) || '' };
 
       }
 
@@ -32040,7 +32038,7 @@ window.__explFetchTO = function(url, opts, ms) {
 
     // POST /api/exploracao/journey_combat — stagea o combate de EMBOSCADA de VIAGEM
 
-    // no SERVIDOR (origin='exploracao') -> /api/combat2/complete persiste HP/MP/XP +
+    // no SERVIDOR (origin='exploracao') -> /api/combat2/complete persiste PV/PM/XP +
 
     // roteia a DERROTA pro Templo. Server-Is-Authority #0 (antes era LOCAL = mana nao
 
@@ -32108,35 +32106,28 @@ window.__explFetchTO = function(url, opts, ms) {
 
 
 
-    // POST /api/exploracao/finish
-
+    // POST /api/exploracao/finish (deduped)
     finish: async function() {
-
       var tok = _motorToken();
-
       if (!tok) return { error: 'no_motor_token' };
-
+      if (window.__explFinishInFlight) return window.__explFinishInFlight;
       console.info('[E-REM:API-FINISH] send motor_tok=' + tok.slice(0, 8) + '...');
-
-      var res = await _post('/api/exploracao/finish', { token: tok });
-
-      if (res && res.ok) {
-
-        console.info('[E-REM:API-FINISH] ok steps=' + (res.state ? res.state.steps : '?')
-
-          + ' xp=' + (res.rewards_hint ? res.rewards_hint.xp : 0)
-
-          + ' gold=' + (res.rewards_hint ? res.rewards_hint.gp : 0));
-
-      }
-
-      // Só limpa o token quando o servidor confirmou ou respondeu 404 (permite retry em erro transitório)
-      if (res && (res.ok || res._http_error === 404 || res.error === 'unknown_token')) {
-        window.__EXPLORE_MOTOR_TOKEN = '';
-      }
-
-      return res;
-
+      window.__explFinishInFlight = _post('/api/exploracao/finish', { token: tok }).then(function(res){
+        window.__explFinishInFlight = null;
+        if (res && res.ok) {
+          console.info('[E-REM:API-FINISH] ok steps=' + (res.state ? res.state.steps : '?')
+            + ' xp=' + (res.rewards_hint ? res.rewards_hint.xp : 0)
+            + ' gold=' + (res.rewards_hint ? res.rewards_hint.gp : 0));
+        }
+        if (res && (res.ok || res._http_error === 404 || res.error === 'unknown_token')) {
+          window.__EXPLORE_MOTOR_TOKEN = '';
+        }
+        return res;
+      }).catch(function(err){
+        window.__explFinishInFlight = null;
+        throw err;
+      });
+      return window.__explFinishInFlight;
     },
 
 
@@ -32177,7 +32168,7 @@ window.__explFetchTO = function(url, opts, ms) {
 
     /* M13 (Fase 2 ritmo): FORRAGEAR (Cauteloso) — POST /api/exploracao/forage.
 
-       Teste de Sobrevivência server-authoritative; recupera PV + reduz exaustão. */
+       Teste de Sobrevivência server-authoritative; recupera PV e rações de viagem. */
 
     forage: async function() {
 
@@ -32264,28 +32255,25 @@ window.__explFetchTO = function(url, opts, ms) {
        o SERVIDOR valida regras D&D 5e e persiste no Player.equipment. */
 
     equip: async function(equipment) {
-
+      var tok = _motorToken();
+      if (!tok) return { error: 'no_motor_token' };
       console.info('[E-REM:API-EQUIP] send equipment keys=' + Object.keys(equipment || {}).join(','));
-
-      var res = await _post('/api/exploracao/equip', { equipment: equipment });
-
+      var res = await _post('/api/exploracao/equip', { token: tok, equipment: equipment });
       if (res && res.ok) {
-
         console.info('[E-REM:API-EQUIP] ok ac=' + res.ac);
-
       }
-
       return res;
-
     },
 
 
 
     discoverDungeon: async function(dungeonId, locationId) {
+      var tok = _motorToken();
+      if (!tok) return { ok: false, error: 'no_motor_token' };
       console.info('[E-REM:API-DISCOVER-DGN] send dg=' + dungeonId + ' loc=' + locationId);
       try {
         var res = await _post('/api/exploracao/discover_dungeon', {
-          token: _motorToken(),
+          token: tok,
           dungeon_id: dungeonId,
           location_id: locationId
         });
@@ -32339,100 +32327,68 @@ window.__explFetchTO = function(url, opts, ms) {
 
 // Resiliência de Conexão (Online/Offline) — Fila de Ações e Recuperação Automática de Estado
 
+function _offlineQueueKey() {
+  var _cid = (window.S && S.player && (S.player.char_id || S.player.id)) || '';
+  return _cid ? ('valdoria_offline_actions_v1_' + _cid) : 'valdoria_offline_actions_v1';
+}
+
 window.__queueOfflineAction = function(action) {
-
   try {
-
-    var raw = localStorage.getItem('valdoria_offline_actions_v1');
-
+    var key = _offlineQueueKey();
+    var raw = localStorage.getItem(key);
     var q = raw ? JSON.parse(raw) : [];
-
     if (!Array.isArray(q)) q = [];
-
     q.push(action);
-
-    localStorage.setItem('valdoria_offline_actions_v1', JSON.stringify(q));
-
+    localStorage.setItem(key, JSON.stringify(q));
     console.info('[OFFLINE_QUEUE] Ação enfileirada:', action.type);
-
   } catch (e) {
-
     console.warn('[OFFLINE_QUEUE] Falha ao enfileirar ação offline:', e);
-
   }
-
 };
 
-
-
 window.__flushOfflineQueue = async function() {
-
+  if (window.__offlineQueueFlushing) return;
+  window.__offlineQueueFlushing = true;
   try {
-
-    var raw = localStorage.getItem('valdoria_offline_actions_v1');
-
+    var key = _offlineQueueKey();
+    var raw = localStorage.getItem(key);
     if (!raw) return;
-
     var q = JSON.parse(raw);
-
     if (!Array.isArray(q) || q.length === 0) return;
-
     console.info('[OFFLINE_QUEUE] Sincronizando ' + q.length + ' ações offline com o servidor...');
-
+    var synced = 0;
     while (q.length > 0) {
-
       var act = q[0];
-
-      if (act.type === 'rest_short') {
-
-        if (window.ExploracaoAPI && typeof window.ExploracaoAPI.restShort === 'function') {
-
-          var res = await window.ExploracaoAPI.restShort();
-
-          if (res && res.ok && window.S && S.player && typeof _applyServerShortRest === 'function') {
-
-            _applyServerShortRest(S.player, res.healed, res.state);
-
-          }
-
+      var res = null;
+      if (act.type === 'rest_short' && window.ExploracaoAPI && typeof window.ExploracaoAPI.restShort === 'function') {
+        res = await window.ExploracaoAPI.restShort();
+        if (res && res.ok && window.S && S.player && typeof _applyServerShortRest === 'function') {
+          _applyServerShortRest(S.player, res.healed, res.state);
         }
-
-      } else if (act.type === 'rest_long') {
-
-        if (window.ExploracaoAPI && typeof window.ExploracaoAPI.restLong === 'function') {
-
-          await window.ExploracaoAPI.restLong();
-
-        }
-
-      } else if (act.type === 'use_item' && act.item) {
-
-        if (window.ExploracaoAPI && typeof window.ExploracaoAPI.useItem === 'function') {
-
-          await window.ExploracaoAPI.useItem(act.item);
-
-        }
-
+      } else if (act.type === 'rest_long' && window.ExploracaoAPI && typeof window.ExploracaoAPI.restLong === 'function') {
+        res = await window.ExploracaoAPI.restLong();
+      } else if (act.type === 'use_item' && act.item && window.ExploracaoAPI && typeof window.ExploracaoAPI.useItem === 'function') {
+        res = await window.ExploracaoAPI.useItem(act.item);
+      } else {
+        res = { ok: false, error: 'unsupported_action' };
       }
-
+      if (!res || res._network_error || res._timeout || (res._http_error && res._http_error >= 500)) {
+        break;
+      }
       q.shift();
-
-      localStorage.setItem('valdoria_offline_actions_v1', JSON.stringify(q));
-
+      if (res && res.ok) synced++;
+      localStorage.setItem(key, JSON.stringify(q));
     }
-
-    localStorage.removeItem('valdoria_offline_actions_v1');
-
-    if (typeof vToast === 'function') {
-
-      vToast('Ações offline sincronizadas com o servidor.', 'info', 3000);
-
+    if (q.length === 0) {
+      localStorage.removeItem(key);
+      if (synced > 0 && typeof vToast === 'function') {
+        vToast('Ações offline sincronizadas com o servidor.', 'info', 3000);
+      }
     }
-
   } catch (e) {
-
     console.warn('[OFFLINE_QUEUE] Erro no flush da fila offline:', e);
-
+  } finally {
+    window.__offlineQueueFlushing = false;
   }
 
 };
@@ -32647,7 +32603,7 @@ window.__exploreRewards = {
 
   // ao final da sessão. Sem isso, __buildRewardsDelta retornava 0 mesmo após
 
-  // gains de eventos. Server só recebia HP/MP delta, perdendo XP/gold.
+  // gains de eventos. Server só recebia PV/PM delta, perdendo XP/gold.
 
   xp_start: null,
 
@@ -33110,7 +33066,7 @@ window.__applyExploreSnap = function(S, snap) {
 
 
 
-// Helper: aplica delta de combate (HP/MP/conditions) em S.player. Chamado no
+// Helper: aplica delta de combate (PV/PM/conditions) em S.player. Chamado no
 
 // boot quando o user retorna de combate.html (URL tem ?delta=b64).
 
@@ -33244,7 +33200,7 @@ window.__hydrateStateFromRemote = function(S) {
 
     if (delta) window.__applyExploreDelta(S, delta);
 
-    // Captura HP/MP/HD/exh pós-hidratação como baseline pro tracker de rewards.
+    // Captura PV/PM/HD/exh pós-hidratação como baseline pro tracker de rewards.
 
     window.__rewardsCaptureStart(S.player);
 
@@ -34934,7 +34890,7 @@ const EVENTS_POOL = {
 
           text: 'Runas de Silvaena, deusa menor da floresta. Uma bênção desce — e um lampejo do próximo local de culto, nas Ruínas Élficas.',
 
-          reward: '+2 HP',
+          reward: '+2 PV',
 
           starts_quest: {
 
@@ -35188,7 +35144,7 @@ const EVENTS_POOL = {
 
         desc: 'Entoar um canto sagrado de acalanto — melodias divinas acalmam crianças.',
 
-        outcome_ok: { text: 'Ela adormece em seu ombro em paz. Uma vida foi consolada.', reward: 'Bênção: +2 HP máximo sessão' },
+        outcome_ok: { text: 'Ela adormece em seu ombro em paz. Uma vida foi consolada.', reward: 'Bênção: +2 PV máximo sessão' },
 
         outcome_fail: { text: 'Sua voz assusta. Ela se encolhe mais.' } },
 
@@ -35298,7 +35254,7 @@ const EVENTS_POOL = {
 
         desc: 'Sentar-se nas ruínas e oferecer prece pelos mortos anônimos.',
 
-        outcome_ok: { text: 'Uma presença acolhedora desce. Você sente que honrou algo antigo.', reward: 'Bênção: +2 HP máximo sessão' },
+        outcome_ok: { text: 'Uma presença acolhedora desce. Você sente que honrou algo antigo.', reward: 'Bênção: +2 PV máximo sessão' },
 
         outcome_fail: { text: 'Apenas vento. Os mortos não respondem hoje.' } },
 
@@ -35916,7 +35872,7 @@ const EVENTS_POOL = {
 
         desc: 'Oração simples pelo guerreiro caído.',
 
-        outcome_ok: { text: 'Paz desce sobre o corpo. Você sente gratidão silenciosa.', reward: 'Bênção: +1 HP máximo sessão' },
+        outcome_ok: { text: 'Paz desce sobre o corpo. Você sente gratidão silenciosa.', reward: 'Bênção: +1 PV máximo sessão' },
 
         outcome_fail: { text: 'Apenas vento.' } },
 
@@ -36000,7 +35956,7 @@ const EVENTS_POOL = {
 
           ],
 
-          reward: 'Bênção: +1 HP máximo esta jornada'
+          reward: 'Bênção: +1 PV máximo esta jornada'
 
         },
 
@@ -36524,7 +36480,7 @@ const EVENTS_POOL = {
 
           recruit_ally: { id: 'brin_ranger', name: 'Brin', cls: 'ranger', role: 'Rastreador' },
 
-          reward: 'Bênção: +2 HP máximo sessão'
+          reward: 'Bênção: +2 PV máximo sessão'
 
         },
 
@@ -36986,7 +36942,7 @@ const EVENTS_POOL = {
 
           text: 'Palavra divina rompe o chão. A entidade recua sem se manifestar. O cultista desmaia.',
 
-          reward: 'Bênção: +2 HP máximo sessão',
+          reward: 'Bênção: +2 PV máximo sessão',
 
           starts_quest: {
 
@@ -37420,7 +37376,7 @@ const EVENTS_POOL = {
 
         desc: 'Invocar luz divina — necromantes não suportam.',
 
-        outcome_ok: { text: 'Ele recua ardendo sob a luz. Foge. O cemitério respira.', reward: 'Bênção: +3 HP máximo sessão' },
+        outcome_ok: { text: 'Ele recua ardendo sob a luz. Foge. O cemitério respira.', reward: 'Bênção: +3 PV máximo sessão' },
 
         outcome_fail: { text: 'Ele canaliza sombra. Você resiste mal.', hp_loss: 4 } },
 
@@ -42422,7 +42378,7 @@ const FIXED_MAPS = {
 
         choices: [
 
-          { id: 'short_rest', label: '⏸ Descanso Curto (gasta 1 HD)',
+          { id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
 
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
 
@@ -42432,7 +42388,7 @@ const FIXED_MAPS = {
 
           { id: 'long_rest', label: 'Descanso Longo (1× por masmorra)',
 
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
 
             outcome_ok: { _long_rest: true,
 
@@ -43750,12 +43706,12 @@ const FIXED_MAPS = {
         flavor: 'Acampamento · J12 · Repouso',
         category: 'discovery',
         choices: [
-          { id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+          { id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: { _short_rest: true,
               text: 'Você se senta junto às chamas crepitantes e recupera o fôlego. As feridas fecham sob o calor reconfortante.' } },
           { id: 'long_rest', label: 'Descanso Longo (1× por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: { _long_rest: true,
               text: 'A comitiva organiza turnos de sentinela junto à fogueira e descansa plenamente. Todos acordam alertas e revigorados.' } },
           { label: 'Harmonizar com os espíritos da floresta',
@@ -44009,12 +43965,12 @@ const FIXED_MAPS = {
         flavor: 'Acampamento · K14 · Repouso',
         category: 'discovery',
         choices: [
-          { id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+          { id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: { _short_rest: true,
               text: 'Você se acomoda junto ao braseiro aquecido. As dores musculares se acalmam e o fôlego retorna.' } },
           { id: 'long_rest', label: 'Descanso Longo (1× por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: { _long_rest: true,
               text: 'Com vigília atenta nos corredores, a comitiva completa o repouso pleno e acorda revigorada.' } },
           { id: 'camp_companion_banter', label: '◆ Dialogar com a Comitiva ao Redor do Fogo',
@@ -44239,12 +44195,12 @@ const FIXED_MAPS = {
         flavor: 'Acampamento · K14 · Repouso',
         category: 'discovery',
         choices: [
-          { id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+          { id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: { _short_rest: true,
               text: 'Você descansa recostado no granito maciço. O calor das brasas renova sua disposição.' } },
           { id: 'long_rest', label: 'Descanso Longo (1× por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: { _long_rest: true,
               text: 'A comitiva organiza vigília dupla com tochas protegidas e descansa plenamente. Todos acordam vigorosos e prontos para descer ao poço.' } },
           { id: 'camp_companion_banter', label: '◆ Dialogar com a Comitiva ao Redor do Fogo',
@@ -44465,12 +44421,12 @@ const FIXED_MAPS = {
         flavor: 'Acampamento · K14 · Repouso',
         category: 'discovery',
         choices: [
-          { id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+          { id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: { _short_rest: true,
               text: 'Você descansa as pernas cansadas na pedra seca. O calor das brasas dissipa o calafrio da água podre.' } },
           { id: 'long_rest', label: 'Descanso Longo (1× por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: { _long_rest: true,
               text: 'Com sentinela atenta sobre os degraus secos, o grupo completa o repouso pleno e renova seus feitiços e energias.' } },
           { id: 'camp_companion_banter', label: '◆ Dialogar com a Comitiva ao Redor do Fogo',
@@ -45526,12 +45482,12 @@ const FIXED_MAPS = {
         flavor: 'Acampamento · K14 · Repouso',
         category: 'discovery',
         choices: [
-          { id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+          { id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: { _short_rest: true,
               text: 'Você aquece as mãos junto ao braseiro consagrado e sente o frio cadavérico deixar seus ossos.' } },
           { id: 'long_rest', label: 'Descanso Longo (1× por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: { _long_rest: true,
               text: 'Sob a proteção dos selos de prata da capela, a comitiva repousa plenamente e restaura suas forças.' } },
           { id: 'camp_companion_banter', label: '◆ Dialogar com a Comitiva ao Redor do Fogo',
@@ -45732,7 +45688,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -45741,7 +45697,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Sob o círculo consagrado, a comitiva mantém vigília atenta e completa o repouso pleno, renovando suas forças e magias.'
@@ -45991,7 +45947,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -46000,7 +45956,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com sentinelas discretas observando a fumaça, a comitiva descansa plenamente e se prepara para o fogo do dragão.'
@@ -46188,7 +46144,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -46197,7 +46153,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com vigília atenta aos uivos da nevasca, o grupo completa o repouso pleno e se revigora plenamente.'
@@ -46385,7 +46341,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -46394,7 +46350,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'A comitiva descansa plenamente sob vigília armada, pronta para o embate contra o monstro regenerativo.'
@@ -46585,7 +46541,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -46594,7 +46550,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com sentinelas discretas observando as sombras dos obeliscos, a comitiva descansa plenamente.'
@@ -46781,7 +46737,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -46790,7 +46746,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'A comitiva completa o repouso pleno em vigília contra os vapores tóxicos.'
@@ -46977,7 +46933,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -46986,7 +46942,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Sob a paz do santuário arcânico, a comitiva repousa plenamente e renova seus canais mágicos.'
@@ -47164,7 +47120,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -47173,7 +47129,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com sentinelas atentas vigiando as brechas das muralhas, a comitiva descansa profundamente e recupera suas forças vitais.'
@@ -47345,7 +47301,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -47354,7 +47310,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Protegidos no fundo da fenda com vigia dobrada, todos descansam bem e recuperam suas forças.'
@@ -47535,7 +47491,7 @@ const FIXED_MAPS = {
         category: 'discovery',
         choices: [
           {
-            id: 'short_rest', label: 'Descanso Curto (gasta 1 HD)',
+            id: 'short_rest', label: 'Descanso Curto (gasta 1 DV)',
             desc: 'Recupera 1d8 + CON PV. Gasta 1 Dado de Vida (DV).',
             outcome_ok: {
               _short_rest: true,
@@ -47544,7 +47500,7 @@ const FIXED_MAPS = {
           },
           {
             id: 'long_rest', label: 'Descanso Longo (1x por masmorra)',
-            desc: 'HP/MP cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
+            desc: 'PV/PM cheios + remove 1 nível de Exaustão. Apenas 1 vez nesta masmorra.',
             outcome_ok: {
               _long_rest: true,
               text: 'Com vigília armada e tochas veladas, a comitiva descansa plenamente.'
@@ -48217,7 +48173,7 @@ function initState() {
 
       // (d8 avg = 5 + CON ~ 8/nivel; d12 = 7 + CON ~ 10/nivel).
 
-      // Nova formula: +6 HP/nivel (avg d8 + CON +1 simplificado).
+      // Nova formula: +6 PV/nivel (avg d8 + CON +1 simplificado).
 
       // Lvl 1: 12 / Lvl 5: 36 / Lvl 12: 78 / Lvl 20: 126.
 
@@ -74078,7 +74034,7 @@ function onMoveEnd(col, row) {
 
   // X-4.3: em REMOTE, sincroniza com motor server (fire-and-forget).
 
-  // Server pode: (a) retornar state atualizado (HP/MP/gold/visible),
+  // Server pode: (a) retornar state atualizado (PV/PM/gold/visible),
 
   // (b) retornar event rolado → abre modal com o event do servidor.
 
@@ -74106,7 +74062,7 @@ function onMoveEnd(col, row) {
 
       window.__pendingExplorationSync = null;
 
-      // Sync state HP/MP/gold/xp + visible do servidor
+      // Sync state PV/PM/gold/xp + visible do servidor
 
       if (res.state) {
 
@@ -76535,7 +76491,7 @@ function _processChoiceOutcome(choice, outcome, isSuccess) {
 
   }
 
-  // 3. PADRAO_LOCAIS — feedback VISÍVEL de ganhos/perdas + atualizar HUD (HP/MP/ouro).
+  // 3. PADRAO_LOCAIS — feedback VISÍVEL de ganhos/perdas + atualizar HUD (PV/PM/ouro).
 
   //    Antes: a escolha aplicava o efeito mas o jogador não via nada acontecer.
 
@@ -82095,7 +82051,7 @@ function triggerCombatScreen(cfg) {
 
     // ENCENA o combate no SERVIDOR (token+api → __COMBAT_IS_REMOTE_SESSION →
 
-    // '✓ Continuar' → POST /api/combat2/complete persiste HP/MP/XP/loot). ANTES
+    // '✓ Continuar' → POST /api/combat2/complete persiste PV/PM/XP/loot). ANTES
 
     // ia direto pro /combat2/?from=exploracao SEM token → '↩ Voltar à Exploração'
 
@@ -82110,66 +82066,41 @@ function triggerCombatScreen(cfg) {
     var _api = (window.__EXPLORE_API_BASE || '').replace(/\/$/, '');
 
     if (_motorTok && _api) {
-
-      fetch(_api + '/api/exploracao/stage_combat', {
-
+      if (window.__explStageCombatInFlight) return;
+      window.__explStageCombatInFlight = true;
+      window.__explFetchTO(_api + '/api/exploracao/stage_combat', {
         method: 'POST',
-
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (_authTok || _motorTok) },
-
         body: JSON.stringify({
-
           token: _motorTok,
-
           enemy: cfg.enemyId || 'goblin',
-
           count: (cfg.enemyCount || cfg.count || undefined),
-
           surprise: !!cfg.surprise,
-
           narrative: cfg.narrative || '',
-
           weather: simWeatherName,
-
           biome: S.biome || 'forest'
-
         })
-
-      }).then(function (r) { return r.ok ? r.json() : null; })
-
+      }, 12000).then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
-
+          window.__explStageCombatInFlight = false;
           if (d && d.redirect_url) {
-
             console.info('[E-REM:COMBAT] server-staged combat → ' + String(d.redirect_url).slice(0, 64));
-
+            window.__valdoria_transitioning = true;
             window.location.href = d.redirect_url;
-
           } else {
-
-            console.error('[E-REM:COMBAT] stage_combat sem redirect — fallback client-side (rewards podem NÃO persistir)');
-
-            window.location.href = '/combat2/?' + params.toString();
-
+            console.error('[E-REM:COMBAT] stage_combat sem redirect — abortando em REMOTE');
+            if (typeof vToast === 'function') vToast('Não foi possível iniciar o combate agora. Tente novamente.', 'err');
           }
-
         })
-
         .catch(function (e) {
-
-          console.error('[E-REM:COMBAT] stage_combat erro — fallback client-side', (e && e.message) || e);
-
-          window.location.href = '/combat2/?' + params.toString();
-
+          window.__explStageCombatInFlight = false;
+          console.error('[E-REM:COMBAT] stage_combat erro', (e && e.message) || e);
+          if (typeof vToast === 'function') vToast('Falha de rede ao iniciar o combate. Tente novamente.', 'err');
         });
-
       return;
-
     }
-
-    // Sem token (não deveria em REMOTE) — fallback client-side.
-
-    window.location.href = '/combat2/?' + params.toString();
+    if (typeof vToast === 'function') vToast('Sessão remota indisponível para iniciar combate.', 'err');
+    return;
 
   } else if (window.location.protocol === 'file:') {
 
@@ -83805,16 +83736,7 @@ function resolveChoice(idx) {
     var extraPayload = { event_id: (S.event && S.event.id) || '' };
     window.ExploracaoAPI.eventChoice(idx, extraPayload).then(function(res) {
       if (!res || res.error) {
-        if (res && res.error === 'no_pending_event') {
-          LOGW('API', 'event_choice no_pending_event -> fallback local resolve');
-          if (ch.skill) {
-            rollSkillCheck(ch, function (success, total) { applyChoiceOutcome(ch, success, total, ch.dc); });
-          } else {
-            applyChoiceOutcome(ch, true, null, null);
-          }
-          return;
-        }
-        _remoteEventChoiceError(res && res.error);  // M6: não fabrica — erro recuperável
+        _remoteEventChoiceError(res && res.error);
         return;
       }
 
@@ -84536,64 +84458,39 @@ function _remoteShowOutcome(ch, oc) {
         var _api = (window.__EXPLORE_API_BASE || '').replace(/\/$/, '');
 
         if (window.__EXPLORE_MODE === 'remote' && _motorTok && _api) {
-
-          fetch(_api + '/api/exploracao/stage_combat', {
-
+          if (window.__explStageCombatInFlight) return;
+          window.__explStageCombatInFlight = true;
+          window.__explFetchTO(_api + '/api/exploracao/stage_combat', {
             method: 'POST',
-
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (_authTok || _motorTok) },
-
             body: JSON.stringify({
-
               token: _motorTok,
-
               enemy: oc.combat_trigger.enemy_id,
-
               count: (oc.combat_trigger.enemy_count || undefined),
-
               surprise: !!oc.combat_trigger.surprise
-
             })
-
-          }).then(function (r) { return r.ok ? r.json() : null; })
-
+          }, 12000).then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) {
-
+              window.__explStageCombatInFlight = false;
               if (d && d.redirect_url) {
-
                 console.info('[E-REM:COMBAT] re-staged via stage_combat → ' + String(d.redirect_url).slice(0, 64));
-
                 window.__valdoria_transitioning = true;
-
                 window.location.href = d.redirect_url;
-
               } else {
-
                 console.error('[E-REM:COMBAT] stage_combat sem redirect — abortando (NÃO lança combate tokenless)');
-
                 if (typeof vToast === 'function') vToast('Não foi possível iniciar o combate. Tente se mover de novo.', 'err');
-
               }
-
             })
-
             .catch(function (e) {
-
+              window.__explStageCombatInFlight = false;
               console.error('[E-REM:COMBAT] stage_combat erro', (e && e.message) || e);
-
               if (typeof vToast === 'function') vToast('Não foi possível iniciar o combate. Tente se mover de novo.', 'err');
-
             });
-
           return;
-
         }
-
-        // file:// LOCAL (simulador) — relativo é OK (mesmo diretório).
-
         window.__valdoria_transitioning = true;
-
-        window.location.href = 'combate.html?enemy=' + encodeURIComponent(oc.combat_trigger.enemy_id);
+        var _cUrl1 = (window.location.protocol === 'file:' ? 'combate.html?enemy=' : '/combat2/combate.html?enemy=') + encodeURIComponent(oc.combat_trigger.enemy_id);
+        window.location.href = _cUrl1;
 
       } catch (_) {}
 
@@ -85240,7 +85137,7 @@ function _explEventBodyNode(ev) {
 
   if (ev.tech && ev.tech.text) {
 
-    script.push({ type: 'narration', text: '<b>' + (ev.tech.label || 'Mecanica') + '</b> — ' + ev.tech.text });
+    script.push({ type: 'narration', text: '<b>' + (ev.tech.label || 'Mecânica') + '</b> — ' + ev.tech.text });
 
   }
 
@@ -85884,7 +85781,7 @@ function _explEventVEncResolve(ev, ch) {
 
     }
 
-  }, 10000);
+  }, 13500);
 
 
 
@@ -85898,9 +85795,9 @@ function _explEventVEncResolve(ev, ch) {
 
     if (!res || res.error) {
 
-      LOGW('API', 'vencounter_event_choice remote error=' + ((res && res.error) || 'unknown') + ' -> fallback local resolve');
+      LOGW('API', 'vencounter_event_choice remote error=' + ((res && res.error) || 'unknown'));
 
-      _explLocalVEncResolve(ev, realCh);
+      _explEventVEncError(ev, (res && res.error) || 'unknown');
 
       return;
 
@@ -85956,9 +85853,9 @@ function _explEventVEncResolve(ev, ch) {
 
     clearTimeout(safetyTimeout);
 
-    LOGW('API', 'vencounter_event_choice remote rejected err=' + ((e && e.message) || 'rejected') + ' -> fallback local resolve');
+    LOGW('API', 'vencounter_event_choice remote rejected err=' + ((e && e.message) || 'rejected'));
 
-    _explLocalVEncResolve(ev, realCh);
+    _explEventVEncError(ev, (e && e.message) || 'rejected');
 
   });
 
@@ -86072,7 +85969,7 @@ function _explDungeonVEncResolve(ev, ch) {
 
     }
 
-  }, 10000);
+  }, 13500);
 
 
 
@@ -86100,9 +85997,9 @@ function _explDungeonVEncResolve(ev, ch) {
 
     if (!res || res.error) {
 
-      LOGW('API', 'vencounter_dungeon remote error=' + ((res && res.error) || 'unknown') + ' -> fallback local resolve');
+      LOGW('API', 'vencounter_dungeon remote error=' + ((res && res.error) || 'unknown'));
 
-      _explLocalVEncResolve(ev, realCh);
+      _explEventVEncError(ev, (res && res.error) || 'unknown');
 
       return;
 
@@ -86150,9 +86047,9 @@ function _explDungeonVEncResolve(ev, ch) {
 
     clearTimeout(safetyTimeout);
 
-    LOGW('API', 'vencounter_dungeon remote rejected err=' + ((e && e.message) || 'rejected') + ' -> fallback local resolve');
+    LOGW('API', 'vencounter_dungeon remote rejected err=' + ((e && e.message) || 'rejected'));
 
-    _explLocalVEncResolve(ev, realCh);
+    _explEventVEncError(ev, (e && e.message) || 'rejected');
 
   });
 
@@ -86320,7 +86217,7 @@ function _explShowOutcomeVEnc(ev, oc) {
 
 
 
-// Aplica o state autoritativo do servidor no cliente (HP/MP/gold/xp/exh/cond).
+// Aplica o state autoritativo do servidor no cliente (PV/PM/gold/xp/exh/cond).
 
 function _explSyncStateFromServer(state) {
 
@@ -86523,54 +86420,34 @@ function _explFinalizeCombatRedirect(oc) {
       var _api = (window.__EXPLORE_API_BASE || '').replace(/\/$/, '');
 
       if (window.__EXPLORE_MODE === 'remote' && _motorTok && _api) {
-
-        fetch(_api + '/api/exploracao/stage_combat', {
-
+        if (window.__explStageCombatInFlight) return;
+        window.__explStageCombatInFlight = true;
+        window.__explFetchTO(_api + '/api/exploracao/stage_combat', {
           method: 'POST',
-
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (_authTok || _motorTok) },
-
           body: JSON.stringify({
-
             token: _motorTok, enemy: oc.combat_trigger.enemy_id,
-
             count: (oc.combat_trigger.enemy_count || undefined),
-
             surprise: !!oc.combat_trigger.surprise
-
           })
-
-        }).then(function (r) { return r.ok ? r.json() : null; })
-
+        }, 12000).then(function (r) { return r.ok ? r.json() : null; })
           .then(function (d) {
-
+            window.__explStageCombatInFlight = false;
             if (d && d.redirect_url) {
-
               window.__valdoria_transitioning = true;
-
               window.location.href = d.redirect_url;
-
             } else if (typeof vToast === 'function') {
-
-              vToast('Nao foi possivel iniciar o combate. Tente se mover de novo.', 'err');
-
+              vToast('Não foi possível iniciar o combate. Tente se mover de novo.', 'err');
             }
-
           })
-
           .catch(function () {
-
-            if (typeof vToast === 'function') vToast('Nao foi possivel iniciar o combate. Tente se mover de novo.', 'err');
-
+            window.__explStageCombatInFlight = false;
+            if (typeof vToast === 'function') vToast('Não foi possível iniciar o combate. Tente se mover de novo.', 'err');
           });
-
         return;
-
       }
-
       window.__valdoria_transitioning = true;
-
-      window.location.href = 'combate.html?enemy=' + encodeURIComponent(oc.combat_trigger.enemy_id);
+      window.location.href = (window.location.protocol === 'file:' ? 'combate.html?enemy=' : '/combat2/combate.html?enemy=') + encodeURIComponent(oc.combat_trigger.enemy_id);
 
     } catch (_) {}
 
@@ -86846,7 +86723,7 @@ function _explShowTileOutcomeVEnc(rt, choice, outcome, rollResult) {
 
   if (outcome.tech && outcome.tech.text) {
 
-    script.push({ type: 'narration', text: '<b>' + (outcome.tech.label || 'Mecanica') + '</b> — ' + outcome.tech.text });
+    script.push({ type: 'narration', text: '<b>' + (outcome.tech.label || 'Mecânica') + '</b> — ' + outcome.tech.text });
 
   }
 
@@ -88042,7 +87919,7 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
     }
 
-    /* A3.3 B1 (#90): parser compartilhado — '+30 XP', '+2 HP', '-1 exaustao'
+    /* A3.3 B1 (#90): parser compartilhado — '+30 XP', '+2 PV', '-1 exaustao'
 
        eram exibidos na badge e nunca aplicados neste path. */
 
@@ -88805,6 +88682,7 @@ async function triggerReturnToCity(opts) {
   try { sessionStorage.removeItem('vld_active_road_exp_v1'); } catch (_) {}
   try { sessionStorage.removeItem('vld_active_dg_delver'); } catch (_) {}
 
+  var _prevPhRet = S.ph;
   S.ph = 'return';
 
 
@@ -88894,6 +88772,7 @@ async function triggerReturnToCity(opts) {
        fica preso e bloqueia interaction. */
 
     if (window._vTransitionLoader) window._vTransitionLoader.hide();
+    S.ph = _prevPhRet;
 
     // Toast de erro (se vToast disponivel via shared) OU alert inline
 
@@ -89748,6 +89627,7 @@ async function confirmEdgeTransition(_skipJourney) {
        (se fluxo for bem-sucedido) ou seu proprio toast de erro. */
 
     if (window._vTransitionLoader) window._vTransitionLoader.hide();
+    S.ph = _prevPhRet;
 
     // Fallback: se edge travel falhou, retorna à cidade
 
@@ -92137,9 +92017,26 @@ function _returnToCityNow() {
 
         && ExploracaoAPI.hasToken && ExploracaoAPI.hasToken()) {
 
-      ExploracaoAPI.finish().then(_doRedirectOnce).catch(_doRedirectOnce);
+      ExploracaoAPI.finish().then(function(resF){
+        if (resF && !resF.ok && resF._http_error !== 404 && resF.error !== 'unknown_token' && resF.error !== 'no_motor_token'
+            && location.protocol !== 'file:' && window.__EXPLORE_MODE === 'remote' && typeof triggerReturnToCity === 'function') {
+          if (_retFailsafeTimer) { clearTimeout(_retFailsafeTimer); _retFailsafeTimer = null; }
+          _retRedirectDone = true;
+          triggerReturnToCity({ reason: 'finish_error_fallback' });
+          return;
+        }
+        _doRedirectOnce();
+      }).catch(function(){
+        if (location.protocol !== 'file:' && window.__EXPLORE_MODE === 'remote' && typeof triggerReturnToCity === 'function') {
+          if (_retFailsafeTimer) { clearTimeout(_retFailsafeTimer); _retFailsafeTimer = null; }
+          _retRedirectDone = true;
+          triggerReturnToCity({ reason: 'finish_catch_fallback' });
+          return;
+        }
+        _doRedirectOnce();
+      });
 
-      _retFailsafeTimer = setTimeout(_doRedirectOnce, 8500);  // failsafe amplo para concluir persistência em redes lentas
+      _retFailsafeTimer = setTimeout(_doRedirectOnce, 13500);  // acima do timeout de 12s para concluir persistência em redes lentas
 
     } else if (location.protocol !== 'file:' && window.__EXPLORE_MODE === 'remote'
 
@@ -92197,7 +92094,9 @@ function _journeyLaunchRareCombat(resumeState) {
 
   if (resumeState) { for (var k in resumeState) { if (Object.prototype.hasOwnProperty.call(resumeState, k)) rs[k] = resumeState[k]; } }
 
-  try { localStorage.setItem('valdoria_journey_resume', JSON.stringify(rs)); }
+  var _jrCidSave = (window.S && S.player && (S.player.char_id || S.player.id)) || '';
+  var _jrKeySave = _jrCidSave ? ('valdoria_journey_resume_' + _jrCidSave) : 'valdoria_journey_resume';
+  try { localStorage.setItem(_jrKeySave, JSON.stringify(rs)); }
 
   catch (e) { console.warn('[JOURNEY] resume save failed', e); }
 
@@ -92227,7 +92126,7 @@ function _journeyLaunchRareCombat(resumeState) {
 
   // SERVER-AUTHORITY (SUPREME RULE #0, 2026-06-16): em REMOTE, stagea o combate no
 
-  // SERVIDOR (origin='exploracao') -> /api/combat2/complete PERSISTE HP/MP/XP e
+  // SERVIDOR (origin='exploracao') -> /api/combat2/complete PERSISTE PV/PM/XP e
 
   // ROTEIA a DERROTA pro Templo. Antes era 100% LOCAL (triggerCombatScreen sem
 
@@ -92339,13 +92238,15 @@ function _checkJourneyResume(_attempt) {
 
   }
 
+  var _jrCidRead = (window.S && S.player && (S.player.char_id || S.player.id)) || '';
+  var _jrKeyRead = _jrCidRead ? ('valdoria_journey_resume_' + _jrCidRead) : 'valdoria_journey_resume';
   var raw;
 
-  try { raw = localStorage.getItem('valdoria_journey_resume'); } catch (e) { return; }
+  try { raw = localStorage.getItem(_jrKeyRead) || localStorage.getItem('valdoria_journey_resume'); } catch (e) { return; }
 
   if (!raw) return;
 
-  try { localStorage.removeItem('valdoria_journey_resume'); } catch (e) {}
+  try { localStorage.removeItem(_jrKeyRead); localStorage.removeItem('valdoria_journey_resume'); } catch (e) {}
 
   var jr;
 
@@ -92400,7 +92301,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
 // ============================================================================
 
-// Mostra HP/MP/nivel de cada membro do grupo de maneira compacta. Aliados nao
+// Mostra PV/PM/nivel de cada membro do grupo de maneira compacta. Aliados nao
 
 // tem level/mp explicito (estado simplificado): a interface omite quando
 
@@ -93404,7 +93305,7 @@ function _updateCampDetails() {
 
   if (longD) {
 
-    longD.textContent = 'HP/MP totais + metade dos HD' + ((p.exh || 0) > 0 ? ' + Exaustão -1' : '');
+    longD.textContent = 'PV/PM totais + metade dos DV' + ((p.exh || 0) > 0 ? ' + Exaustão -1' : '');
 
   }
 
@@ -96762,7 +96663,7 @@ const MATERIALS_DB = {
 
   troll_hide: { name: 'Couro de Troll', icon: '', desc: 'Pele regenerativa de troll — ainda pulsa levemente.',
 
-    uses: ['Curtume especial: 40 Valdoritas', 'Armadura regenerativa (reforça +3 HP após rest)'] },
+    uses: ['Curtume especial: 40 Valdoritas', 'Armadura regenerativa (reforça +3 PV após rest)'] },
 
   // X-6.5.51AB (2026-04-26): bone_club adicionado pra troll/cave_troll known_drops.
 
@@ -100188,10 +100089,9 @@ window._doPointcrawlForageFromMap = function (onDoneRefresh, triggerBtn) {
 };
 
 window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl, onDone) {
-  if (!exp) return;
+  if (!exp || window.__roadVestigeInFlight) return;
   if (!Array.isArray(exp.vestigesChecked)) exp.vestigesChecked = [];
-  exp.vestigesChecked.push(exp.marcoIndex);
-  _saveRoadExpeditionSession(exp);
+  if (exp.vestigesChecked.indexOf(exp.marcoIndex) >= 0) return;
 
   var p = (typeof S !== 'undefined' && S && S.player) || { hp: 20, mhp: 20 };
   var wisMod = _getAbilityMod(p, 'wis');
@@ -100262,6 +100162,7 @@ window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl,
   };
 
   if (isRemote) {
+    window.__roadVestigeInFlight = true;
     window.ExploracaoAPI.roadDecision({
       action: 'investigate_vestige',
       from_node: exp.fromServerId,
@@ -100271,10 +100172,13 @@ window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl,
       total_marcos: exp.totalMarcos,
       biome: exp.biome
     }).then(function (res) {
+      window.__roadVestigeInFlight = false;
       if (!res || !res.ok || !res.check) {
         if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível investigar o vestígio agora.', 'warn');
         return;
       }
+      exp.vestigesChecked.push(exp.marcoIndex);
+      _saveRoadExpeditionSession(exp);
       if (res.state && typeof _explSyncStateFromServer === 'function') {
         _explSyncStateFromServer(res.state);
       }
@@ -100295,17 +100199,18 @@ window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl,
         doneAnim();
       }
     }).catch(function () {
+      window.__roadVestigeInFlight = false;
       if (typeof vToast === 'function') vToast('Falha de rede ao investigar o vestígio.', 'warn');
     });
     return;
   }
+  exp.vestigesChecked.push(exp.marcoIndex);
+  _saveRoadExpeditionSession(exp);
   doLocalRoll();
 };
 
 window._executeRoadBivouacFromMap = function (exp, fbEl, onDone) {
-  if (!exp) return;
-  exp.bivouacUsed = true;
-  _saveRoadExpeditionSession(exp);
+  if (!exp || exp.bivouacUsed || window.__roadBivouacInFlight) return;
   var p = (typeof S !== 'undefined' && S && S.player) || { hp: 20, mhp: 20 };
   var isRemote = (window.__EXPLORE_MODE === 'remote'
     && window.ExploracaoAPI
@@ -100323,6 +100228,8 @@ window._executeRoadBivouacFromMap = function (exp, fbEl, onDone) {
   };
 
   var doLocalBiv = function () {
+    exp.bivouacUsed = true;
+    _saveRoadExpeditionSession(exp);
     var conMod = _getAbilityMod(p, 'con');
     var heal = Math.max(2, (1 + Math.floor(Math.random() * 8)) + conMod);
     var beforeHp = Number(p.hp || 10);
@@ -100333,6 +100240,7 @@ window._executeRoadBivouacFromMap = function (exp, fbEl, onDone) {
   };
 
   if (isRemote) {
+    window.__roadBivouacInFlight = true;
     window.ExploracaoAPI.roadDecision({
       action: 'bivouac',
       from_node: exp.fromServerId,
@@ -100341,16 +100249,22 @@ window._executeRoadBivouacFromMap = function (exp, fbEl, onDone) {
       marco_index: exp.marcoIndex,
       total_marcos: exp.totalMarcos
     }).then(function (res) {
+      window.__roadBivouacInFlight = false;
       if (res && res.state && typeof _explSyncStateFromServer === 'function') {
         _explSyncStateFromServer(res.state);
       }
       if (!res || !res.ok) {
-        doLocalBiv();
+        if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível fazer um descanso rápido agora.', 'warn');
         return;
+      }
+      if (res.bivouac && res.bivouac.used_hit_die) {
+        exp.bivouacUsed = true;
+        _saveRoadExpeditionSession(exp);
       }
       renderFb((res && res.bivouac && res.bivouac.healed_hp) || 0);
     }).catch(function () {
-      doLocalBiv();
+      window.__roadBivouacInFlight = false;
+      if (typeof vToast === 'function') vToast('Falha de rede ao acampar na estrada.', 'warn');
     });
     return;
   }
@@ -100358,7 +100272,7 @@ window._executeRoadBivouacFromMap = function (exp, fbEl, onDone) {
 };
 
 window._executeRoadReturnFromMap = function (exp, summary, onDone) {
-  if (!exp) return;
+  if (!exp || window.__roadReturnInFlight) return;
   var p = (typeof S !== 'undefined' && S && S.player) || {};
   var provOrigin = (exp.originInfo && exp.originInfo.provKey) || 'plains';
   var isRemote = (window.__EXPLORE_MODE === 'remote'
@@ -100378,6 +100292,7 @@ window._executeRoadReturnFromMap = function (exp, summary, onDone) {
   };
 
   if (isRemote) {
+    window.__roadReturnInFlight = true;
     window.ExploracaoAPI.roadDecision({
       action: 'return',
       from_node: exp.fromServerId,
@@ -100386,12 +100301,18 @@ window._executeRoadReturnFromMap = function (exp, summary, onDone) {
       marco_index: exp.marcoIndex,
       total_marcos: exp.totalMarcos
     }).then(function (res) {
-      if (res && res.state && typeof _explSyncStateFromServer === 'function') {
+      window.__roadReturnInFlight = false;
+      if (!res || !res.ok) {
+        if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível registrar o retorno agora.', 'warn');
+        return;
+      }
+      if (res.state && typeof _explSyncStateFromServer === 'function') {
         _explSyncStateFromServer(res.state);
       }
       finish((res && res.expedition_summary) || summary);
     }).catch(function () {
-      finish(summary);
+      window.__roadReturnInFlight = false;
+      if (typeof vToast === 'function') vToast('Falha de rede ao registrar o retorno.', 'warn');
     });
     return;
   }
@@ -100407,7 +100328,9 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
   _injectDirectionalRoadStyles();
   _closeDirectionalRoadModal();
 
-  var isCompleted = !!(decisionData && decisionData.completed) || (exp.marcoIndex >= exp.totalMarcos);
+  var isCompleted = (decisionData && typeof decisionData.completed === 'boolean')
+    ? decisionData.completed
+    : (window.__EXPLORE_MODE !== 'remote' && exp.marcoIndex >= exp.totalMarcos);
   if (isCompleted) {
     _saveRoadExpeditionSession(null);
     var destTrueNameComp = (decisionData && decisionData.destination_name) || exp.toNodeTrueName || exp.toNodeId;
@@ -100628,16 +100551,17 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
     && typeof window.ExploracaoAPI.roadDecision === 'function');
 
   modal.querySelector('#drm-btn-continue').onclick = function () {
+    var cb = modal.querySelector('#drm-btn-continue');
+    if (cb) { cb.disabled = true; cb.style.opacity = '0.5'; }
     _startOrAdvanceRoadStep(exp.road, exp.originInfo, exp.marcoIndex + 1);
   };
 
   var vestigeBtn = modal.querySelector('#drm-btn-vestige');
   if (vestigeBtn) {
     vestigeBtn.onclick = function () {
+      if (vestigeBtn.disabled) return;
       vestigeBtn.disabled = true;
       vestigeBtn.style.opacity = '0.5';
-      exp.vestigesChecked.push(exp.marcoIndex);
-      _saveRoadExpeditionSession(exp);
 
       var showVestigeResult = function (chk, narrativeText, deltaObj) {
         var modSign = chk.mod >= 0 ? ('+ ' + chk.mod) : ('- ' + Math.abs(chk.mod));
@@ -100716,9 +100640,13 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
           biome: exp.biome
         }).then(function (res) {
           if (!res || !res.ok || !res.check) {
+            vestigeBtn.disabled = false;
+            vestigeBtn.style.opacity = '';
             if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível investigar o vestígio agora.', 'warn');
             return;
           }
+          exp.vestigesChecked.push(exp.marcoIndex);
+          _saveRoadExpeditionSession(exp);
           if (res.state && typeof _explSyncStateFromServer === 'function') {
             _explSyncStateFromServer(res.state);
           }
@@ -100734,11 +100662,15 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
             doneAnim();
           }
         }).catch(function () {
+          vestigeBtn.disabled = false;
+          vestigeBtn.style.opacity = '';
           if (typeof vToast === 'function') vToast('Falha de rede ao investigar o vestígio.', 'warn');
         });
         return;
       }
 
+      exp.vestigesChecked.push(exp.marcoIndex);
+      _saveRoadExpeditionSession(exp);
       doLocalVestigeRoll();
     };
   }
@@ -100746,10 +100678,9 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
   var bivBtn = modal.querySelector('#drm-btn-bivouac');
   if (bivBtn) {
     bivBtn.onclick = function () {
+      if (bivBtn.disabled) return;
       bivBtn.disabled = true;
       bivBtn.style.opacity = '0.5';
-      exp.bivouacUsed = true;
-      _saveRoadExpeditionSession(exp);
 
       var renderBivouacFeedback = function (healedHp) {
         if (feedbackBox) {
@@ -100789,16 +100720,26 @@ function _renderRoadMilestoneDecisionModal(exp, decisionData) {
             _explSyncStateFromServer(res.state);
           }
           if (!res || !res.ok) {
+            bivBtn.disabled = false;
+            bivBtn.style.opacity = '';
             if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível acampar agora.', 'warn');
             return;
           }
+          if (res.bivouac && res.bivouac.used_hit_die) {
+            exp.bivouacUsed = true;
+            _saveRoadExpeditionSession(exp);
+          }
           renderBivouacFeedback((res && res.bivouac && res.bivouac.healed_hp) || 0);
         }).catch(function () {
+          bivBtn.disabled = false;
+          bivBtn.style.opacity = '';
           if (typeof vToast === 'function') vToast('Falha de rede ao acampar na estrada.', 'warn');
         });
         return;
       }
 
+      exp.bivouacUsed = true;
+      _saveRoadExpeditionSession(exp);
       doLocalBivouac();
     };
   }
@@ -100905,12 +100846,16 @@ window._onRoadMarcoEventResolved = function () {
       total_marcos: exp.totalMarcos,
       biome: exp.biome
     }).then(function (res) {
-      if (res && res.state && typeof _explSyncStateFromServer === 'function') {
+      if (!res || !res.ok) {
+        if (typeof vToast === 'function') vToast((res && res.message) || 'Não foi possível confirmar o marco agora.', 'warn');
+        return;
+      }
+      if (res.state && typeof _explSyncStateFromServer === 'function') {
         _explSyncStateFromServer(res.state);
       }
-      _renderRoadMilestoneDecisionModal(exp, res || {});
+      _renderRoadMilestoneDecisionModal(exp, res);
     }).catch(function () {
-      _renderRoadMilestoneDecisionModal(exp, {});
+      if (typeof vToast === 'function') vToast('Falha de rede ao confirmar o marco.', 'warn');
     });
     return;
   }
@@ -107700,7 +107645,7 @@ function bindQuickActions() {
 
   }
 
-  // Toggle hud-float (HP/MP/EXAUS/XP/GOLD) — espelho do btn-minimap-toggle.
+  // Toggle hud-float (PV/PM/EXAUS/XP/GOLD) — espelho do btn-minimap-toggle.
 
   // ▲ quando expandido (vai recolher pra cima); ▼ quando recolhido (vai expandir pra baixo).
 
@@ -108333,7 +108278,7 @@ function bindQuickActions() {
           } else if (typeof _returnToCityNow === 'function') {
             _returnToCityNow();
           } else {
-            window.location.replace('../cidade/');
+            window.location.replace('/cidade/' + (location.search || ''));
           }
         };
         if (window.__DEFEAT_RETURN_URL) {
@@ -109016,7 +108961,7 @@ function boot() {
 
             // faltando, URL strippada, cache, etc), aplica o state do DB
 
-            // sobrescrevendo o que veio do snap/defaults. Jogador vê HP/MP
+            // sobrescrevendo o que veio do snap/defaults. Jogador vê PV/PM
 
             // corretos sem precisar fazer NADA (refresh, voltar pra cidade,
 
@@ -109362,7 +109307,7 @@ function boot() {
 
     // ─── State Checkpoint (AAA persistence — USER REQUEST 2026-05-04) ───
 
-    // Heartbeat 30s + sendBeacon ao fechar. Persiste HP/MP/posição/gold
+    // Heartbeat 30s + sendBeacon ao fechar. Persiste PV/PM/posição/gold
 
     // pra que ao reabrir o WebApp o player volte exatamente no mesmo hex
 
@@ -114060,7 +114005,7 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
 
        [VERBOSE]      bootstrap + hooks status
 
-       [STATE-DIFF]   diff de S.player + S a cada 250ms (HP/MP/gold/xp/col/row/etc)
+       [STATE-DIFF]   diff de S.player + S a cada 250ms (PV/PM/gold/xp/col/row/etc)
 
        [PHASE-CHG]    transicao de S.ph (idle ↔ event ↔ combat etc)
 

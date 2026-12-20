@@ -62609,7 +62609,7 @@ function _buildGatesMockData(player){
 
   var wanderingNpcs = [
 
-    { id: 'tibor', name: 'Tibor — Provedor de Marcha', desc: 'Assistente de Suprimentos dos Armazéns de Garlen', portraitImg: '/shared/img/npcs/tibor-provedor.webp', cb: 'gates_buy_rations' }
+    { id: 'tibor', venue: 'gates', name: 'Tibor — Provedor de Marcha', desc: 'Assistente de Suprimentos dos Armazéns de Garlen', portraitImg: '/shared/img/npcs/tibor-provedor.webp', cb: 'gates_buy_rations' }
 
   ];
 
@@ -63101,7 +63101,7 @@ var GATES_PREP_ITEMS = [
 
   { id: 'torches', icon: _heralIco('ic-tochas'),  name: 'Tochas (5)',        cost: 5,  desc: 'Iluminam masmorras escuras.' },
 
-  { id: 'rope',    icon: _heralIco('ic-cordas'),  name: 'Corda 15m',         cost: 10, desc: 'Útil pra escalar / amarrar.' },
+  { id: 'rope',    icon: _heralIco('ic-cordas'),  name: 'Corda de Cânhamo (15m)', cost: 10, desc: 'Útil para escalar / amarrar.' },
 
   { id: 'potion',  icon: _heralIco('ic-poção'),   name: 'Poção de Cura',  cost: 50, desc: 'Restaura 2d4+2 PV em combate.' }
 
@@ -123044,46 +123044,58 @@ function _gatesShowPrep(p, opts){
         cost: it.cost,
 
         onConfirm: function(){
-
-          var preGold = p.gold;
-
-          if (!_pay(p, it.cost)) return;
-
-          // Entrega real do item adquirido na bolsa (rações 7 dias = 7 unidades de Ração de Viagem)
-          var _grantName = it.id === 'rations' ? 'Rações de Viagem' : (it.id === 'torches' ? 'Tocha' : it.name);
+          var _grantName = it.id === 'rations' ? 'Rações de Viagem' : (it.id === 'torches' ? 'Tocha' : (it.id === 'rope' ? 'Corda de Cânhamo (15m)' : it.name));
           var _grantQty = it.id === 'rations' ? 7 : (it.id === 'torches' ? 5 : 1);
-          if (Array.isArray(p.inventory)) {
-            for (var _gi = 0; _gi < _grantQty; _gi++) p.inventory.push(_grantName);
-          } else {
-            p.inventory = [];
-            for (var _gi2 = 0; _gi2 < _grantQty; _gi2++) p.inventory.push(_grantName);
-          }
-          if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
-            var _exIt = MOCK_PLAYER_INVENTORY.find(function(x){ return x && (x.n === _grantName || x.name === _grantName); });
-            if (_exIt) _exIt.q = (_exIt.q || 0) + _grantQty;
-            else MOCK_PLAYER_INVENTORY.push({ n: _grantName, q: _grantQty });
-          }
-
-          var _costLine = it.cost === 1 ? '-1 Valdorita' : ('-' + it.cost + ' Valdoritas');
-          var _itemLine = _grantQty > 1 ? ('+' + _grantQty + 'x ' + _grantName) : ('+1 ' + _grantName);
-          _showServiceResultPopup({
-
-            icon: it.icon, npc: 'Aldric',
-
-            narrative: '<i>Aldric anota no livro de saída e entrega o pacote.</i><div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◆ ITENS ADQUIRIDOS ◆</div><div class="enc-reward-row"><div class="enc-reward-val">◆ ' + _itemLine + '</div><div class="enc-reward-sub">ITEM ADQUIRIDO</div></div><div class="enc-reward-row"><div class="enc-reward-val">◇ ' + _costLine + '</div><div class="enc-reward-sub">CUSTO PAGO</div></div></div>',
-
-            deltas: [{ type:'gold', label:'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold,1), bar: false }],
-
-            onContinue: function(){
-
-              // Volta pra prep popup (mesmo contexto: beforeTravel ou não)
-
-              _gatesShowPrep(p, opts);
-
+          var _finishPrepBuy = function(preGold){
+            var _costLine = it.cost === 1 ? '-1 Valdorita' : ('-' + it.cost + ' Valdoritas');
+            var _itemLine = _grantQty > 1 ? ('+' + _grantQty + 'x ' + _grantName) : ('+1 ' + _grantName);
+            _showServiceResultPopup({
+              icon: it.icon, npc: 'Aldric',
+              narrative: '<i>Aldric anota no livro de saída e entrega o pacote.</i><div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◆ ITENS ADQUIRIDOS ◆</div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-item">◆</span><div class="enc-reward-col"><div class="enc-reward-val">' + _itemLine + '</div><div class="enc-reward-lbl">ITEM ADQUIRIDO</div></div></div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-gold"><span class="vi vi-coin"></span></span><div class="enc-reward-col"><div class="enc-reward-val">' + _costLine + '</div><div class="enc-reward-lbl">CUSTO PAGO</div></div></div></div>',
+              deltas: [{ type:'gold', label:'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold,1), bar: false }],
+              onContinue: function(){ _gatesShowPrep(p, opts); }
+            });
+          };
+          var _applyLocalPrep = function(){
+            if (Array.isArray(p.inventory)) {
+              for (var _gi = 0; _gi < _grantQty; _gi++) p.inventory.push(_grantName);
+            } else {
+              p.inventory = [];
+              for (var _gi2 = 0; _gi2 < _grantQty; _gi2++) p.inventory.push(_grantName);
             }
-
-          });
-
+            if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
+              var _exIt = MOCK_PLAYER_INVENTORY.find(function(x){ return x && (x.n === _grantName || x.name === _grantName); });
+              if (_exIt) _exIt.q = (_exIt.q || 0) + _grantQty;
+              else MOCK_PLAYER_INVENTORY.push({ n: _grantName, q: _grantQty });
+            }
+            if (typeof _syncInventoryToLocalStorage === 'function') { try { _syncInventoryToLocalStorage(); } catch(_){} }
+          };
+          var preGold = p.gold;
+          var _isRemPrep = (typeof window._isRemote === 'function' && window._isRemote() && window.vCityServer && typeof window.vCityServer.cityAction === 'function');
+          if (_isRemPrep) {
+            window.vCityServer.cityAction('service.gates_prep_buy', { item_id: it.id }).then(function(res){
+              if (!res || !res.ok) {
+                if (typeof vToast === 'function') vToast((res && res.error === 'insufficient_gold') ? 'Valdoritas insuficientes.' : 'Não foi possível concluir a compra agora.', 'warn');
+                return;
+              }
+              if (res.gold != null) p.gold = res.gold;
+              if (Array.isArray(res.inventory)) p.inventory = res.inventory.slice();
+              if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
+                var _exR = MOCK_PLAYER_INVENTORY.find(function(x){ return x && (x.n === _grantName || x.name === _grantName); });
+                if (_exR) _exR.q = (_exR.q || 0) + _grantQty;
+                else MOCK_PLAYER_INVENTORY.push({ n: _grantName, q: _grantQty });
+              }
+              if (typeof _syncInventoryToLocalStorage === 'function') { try { _syncInventoryToLocalStorage(); } catch(_){} }
+              if (typeof refreshHud === 'function') { try { refreshHud(); } catch(_){} }
+              _finishPrepBuy(preGold);
+            }).catch(function(){
+              if (typeof vToast === 'function') vToast('Falha de rede ao concluir a compra.', 'warn');
+            });
+            return;
+          }
+          if (!_pay(p, it.cost)) return;
+          _applyLocalPrep();
+          _finishPrepBuy(preGold);
         }
 
       });
@@ -149956,7 +149968,7 @@ function openCityExitModal(){
 
     + '      <span class="ico"></span>'
 
-    + '      <div class="info"><div class="label">Abrir Mapa de Valdoria</div><div class="desc">Pergaminho com 9 biomas conhecidos. Toca um destino pra viajar.</div></div>'
+    + '      <div class="info"><div class="label">Abrir Mapa de Valdoria</div><div class="desc">Mapa com os 15 biomas do reino. Toque em um destino para viajar.</div></div>'
 
     + '    </button>'
 
@@ -151096,6 +151108,20 @@ function startCityJourney(mapId, displayName, finalUrl, opts) {
 
       onArrive: function (biome, dn, meta) { _cityJourneyArrive(info.biome, displayName, finalUrl, meta); },
 
+      onDefeat: function () {
+        var _isRemDef = (typeof window._isRemote === 'function' && window._isRemote());
+        if (_isRemDef && window.vCityServer && typeof window.vCityServer.cityAction === 'function') {
+          window.vCityServer.cityAction('service.temple_awakening', {}).then(function(){
+            if (typeof _showCityHub === 'function') _showCityHub();
+          }).catch(function(){
+            if (typeof _showCityHub === 'function') _showCityHub();
+          });
+          return;
+        }
+        if (typeof vToast === 'function') vToast('Você foi socorrido de volta aos Portões de Valdoria.', 'warn');
+        if (typeof refreshHud === 'function') refreshHud();
+      },
+
       onCancel: function () {
 
         if (typeof _logCity === 'function') _logCity('city journey cancelled');
@@ -151565,7 +151591,7 @@ function renderCartographyCanvas(el){
 
     + '        <button class="cam-filter-pill" data-filter="quests" type="button">📜 Contratos</button>'
 
-    + '        <button class="cam-filter-pill" data-filter="mapped" type="button">🗺️ Cartas</button>'
+    + '        <button class="cam-filter-pill" data-filter="mapped" type="button">◆ Mapas</button>'
 
     + '        <button class="cam-filter-pill" data-filter="pinned" type="button">📌 Fixados</button>'
 
@@ -151641,11 +151667,11 @@ function renderCartographyCanvas(el){
 
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#fde047;font-size:max(12.5px,calc(13px * var(--v-font-scale,1)));margin-bottom:4px;">RITMOS DE MARCHA</div>'
 
-    + '          <p style="margin:2px 0;"><b>Furtivo (18 milhas/dia):</b> -33% velocidade, +50% tempo. Permite usar Furtividade para surpreender inimigos ou evitar emboscadas; vantagem em Sobrevivência para forragear alimentos nos ermos.</p>'
+    + '          <p style="margin:2px 0;"><b>Furtivo (marcha lenta):</b> Avanço discreto com mais tempo de trajeto. Permite usar Furtividade para surpreender inimigos ou evitar emboscadas; vantagem em Sobrevivência para forragear alimentos nos ermos.</p>'
 
-    + '          <p style="margin:2px 0;"><b>Normal (24 milhas/dia):</b> Ritmo canônico de comitiva. Velocidade equilibrada sem penalidades na Percepção Passiva.</p>'
+    + '          <p style="margin:2px 0;"><b>Normal (marcha equilibrada):</b> Ritmo padrão de comitiva. Velocidade equilibrada sem penalidades na Percepção Passiva.</p>'
 
-    + '          <p style="margin:2px 0;"><b>Rápido (30 milhas/dia):</b> +33% velocidade, -25% tempo. A comitiva corre em marcha forçada; penalidade de -5 na Percepção Passiva (maior chance de emboscadas).</p>'
+    + '          <p style="margin:2px 0;"><b>Rápido (marcha acelerada):</b> Avanço forçado em menos tempo. Impõe penalidade de -5 na Percepção Passiva (maior chance de emboscadas).</p>'
 
     + '        </div>'
 
@@ -151677,7 +151703,7 @@ function renderCartographyCanvas(el){
 
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#fde047;font-size:13px;margin-bottom:4px;">MODOS DE TRANSPORTE & CARAVANAS</div>'
 
-    + '          <p style="margin:2px 0;"><b>A Pé:</b> 3 milhas/hora padrão. Mochilas e armas prontas.<br><b>Montaria:</b> +33% de velocidade em estradas (4 milhas/h). Reduz o tempo total de viagem.<br><b>Caravana:</b> 3 milhas/h com carruagens fortificadas. Reduz em -10% o risco de emboscadas noturnas no acampamento.</p>'
+    + '          <p style="margin:2px 0;"><b>A Pé:</b> Passo padrão. Mochilas e armas prontas.<br><b>Montaria:</b> Deslocamento acelerado em estradas firmes, reduzindo o esforço total da viagem.<br><b>Caravana:</b> Carruagens fortificadas que reduzem em -10% o risco de emboscadas noturnas no acampamento.</p>'
 
     + '        </div>'
 
@@ -151693,7 +151719,7 @@ function renderCartographyCanvas(el){
 
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#ffd700;font-size:13px;margin-bottom:4px;">RÉGUA CARTOGRÁFICA & ASTROLÁBIO DE NAVEGAÇÃO</div>'
 
-    + '          <p style="margin:2px 0;"><b>Régua & Azimute (Tecla X):</b> Ativa a régua de medição tática. Ao mover o cursor ou clicar em nós, calcula a distância em <i>Milhas, Léguas e Quilômetros</i>, o rumo nos 16 ventos náuticos e a duração da marcha a pé, a cavalo ou de caravana.<br><b>Rosa dos Ventos Dinâmica:</b> O astrolábio no canto superior projeta um ponteiro dourado vivo em direção ao destino selecionado.<br><b>Copiar Itinerário:</b> No popup de viagem, o botão <i>Copiar Rota</i> gera um manifesto de expedição formatado em texto para a prancheta.</p>'
+    + '          <p style="margin:2px 0;"><b>Régua & Azimute (Tecla X):</b> Ativa a régua de medição tática. Ao mover o cursor ou clicar em nós, calcula a distância em <i>Marcos</i>, o rumo nos 16 ventos e a estimativa de marcha a pé, a cavalo ou de caravana.<br><b>Rosa dos Ventos Dinâmica:</b> O astrolábio no canto superior projeta um ponteiro dourado vivo em direção ao destino selecionado.<br><b>Copiar Itinerário:</b> No popup de viagem, o botão <i>Copiar Rota</i> gera um manifesto de expedição formatado em texto para a prancheta.</p>'
 
     + '        </div>'
 
@@ -153609,11 +153635,11 @@ function _wireCartEvents(){
 
           + '<span>Províncias: <b style="color:#fff;">' + expSt.discoveredCount + '/' + expSt.totalProvinces + '</b> (' + expSt.explorationPercent + '%)</span>'
 
-          + '<span>Cartas: <b style="color:#67e8f9;">' + expSt.ownedMapsCount + '</b></span>'
+          + '<span>Mapas: <b style="color:#67e8f9;">' + expSt.ownedMapsCount + '</b></span>'
 
           + '<span>Santuários: <b style="color:#a3e635;">' + expSt.sanctuariesCount + '</b></span>'
 
-          + '<span>Milhas: <b style="color:#fde047;">' + expSt.totalMilesMapped + ' mi</b></span>';
+          + '<span>Marcos: <b style="color:#fde047;">' + Math.max(0, Math.round((expSt.totalMilesMapped || 0) / 3)) + '</b></span>';
 
       }
 
@@ -153931,7 +153957,7 @@ function _cartPopulateWaypointsList(filter, query) {
 
       + '      <div style="font-family:Cinzel,serif;font-weight:700;color:#f4d49a;font-size:max(13px,calc(13.5px * var(--v-font-scale,1)));">' + (b.regionalName || b.name) + ' ' + badge + '</div>'
 
-      + '      <div style="font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:#a09484;">' + provName + ' · ~' + distMilhas + ' milhas (~' + marcos + ' marcos)</div>'
+      + '      <div style="font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:#a09484;">' + provName + ' · ~' + marcos + (marcos === 1 ? ' marco' : ' marcos') + '</div>'
 
       + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:max(12.5px,calc(12.5px * var(--v-font-scale,1)));color:#fcd34d;font-style:italic;margin-top:2px;">📝 "' + CartShared.getLocNote(b.key) + '"</div>' : '')
 
@@ -154986,7 +155012,7 @@ function _cartRenderCarousel() {
 
     + '      <span>Marcha: <strong>' + (reg.days === 1 ? '1 dia' : (reg.days + ' dias')) + '</strong></span>'
 
-    + '      <span>Provisões: <strong>' + (reg.days * 2) + ' rações</strong></span>'
+    + '      <span>Provisões: <strong>' + ((reg.days || 1) * Math.max(1, 1 + ((p && Array.isArray(p.party)) ? p.party.length : ((p && Array.isArray(p.allies)) ? p.allies.length : 0)))) + ' rações</strong></span>'
 
     + '      <button type="button" class="cart-rations-quick-btn" onclick="_cartOpenTiborShop()" title="Abastecer rações com Tibor nos Portões">+ Provisões</button>'
 
@@ -155022,20 +155048,24 @@ function _cartRenderCarousel() {
 
     + '</div>';
 
-  // 2026-11-07: Alerta Diegético do Tibor (Versão 10: O Sacolejo da Carroça)
+  var _partySizeCar = 1 + ((p && Array.isArray(p.party)) ? p.party.length : ((p && Array.isArray(p.allies)) ? p.allies.length : 0));
+  var _neededCar = (reg.days || 1) * Math.max(1, _partySizeCar);
+
+  var inv = (typeof window !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY) && (!p || !Array.isArray(p.inventory) || p.inventory.length === 0))
+    ? window.MOCK_PLAYER_INVENTORY
+    : ((p && Array.isArray(p.inventory)) ? p.inventory : []);
   var currentRations = 0;
-  var inv = (p && Array.isArray(p.inventory)) ? p.inventory : ((typeof window !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY)) ? window.MOCK_PLAYER_INVENTORY : []);
   inv.forEach(function(it) {
     if (!it) return;
     var n = (typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
     if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
-      var q = (typeof it === 'object' && it.q != null) ? it.q : 1;
+      var q = (typeof it === 'object' && (it.q != null || it.qty != null)) ? Number(it.q != null ? it.q : it.qty) : 1;
       if (n.indexOf('7 dias') >= 0) q = q * 7;
       currentRations += q;
     }
   });
 
-  var neededRations = (reg.days || 1) * 2;
+  var neededRations = _neededCar;
   if (currentRations < neededRations) {
     if (typeof showTiborCartAlert === 'function') {
       showTiborCartAlert({
@@ -155663,44 +155693,36 @@ function _cartOpenTiborShop(opts) {
   var p = (typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) || {};
 
   var currentRations = 0;
-
-  if (typeof MOCK_PLAYER_INVENTORY !== 'undefined') {
-
-    var rac = MOCK_PLAYER_INVENTORY.find(function(it){
-
-      var n = String((it && (it.n || it.name)) || '').toLowerCase();
-
-      return n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0;
-
-    });
-
-    if (rac) currentRations = rac.q || 0;
-
-  }
-
-
-
-  var script = [
-
-    {
-
-      type: 'narration',
-
-      text: 'Tibor arruma fardos de lona impermeável e amarras de couro sobre uma banca de madeira ao lado dos Portões de Valdoria. Ele abre um sorriso largo ao ver você se aproximar da carroça de provisões.'
-
-    },
-
-    {
-
-      type: 'speech',
-
-      speaker: 'Tibor — Provedor da Estrada',
-
-      text: 'Vai cruzar os portões, aventureiro? O Mestre Garlen me colocou aqui exatamente pra ninguém desmaiar de barriga vazia a dois marcos das muralhas! Comida é vida na estrada — ' + (currentRations === 0 ? 'você está sem rações' : (currentRations === 1 ? 'você tem 1 ração' : ('você tem ' + currentRations + ' rações'))) + ' na mochila. Quantas vai levar hoje?'
-
+  var _tInvSrc = (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY) && MOCK_PLAYER_INVENTORY.length > 0)
+    ? MOCK_PLAYER_INVENTORY : ((p && Array.isArray(p.inventory)) ? p.inventory : []);
+  _tInvSrc.forEach(function(it){
+    if (!it) return;
+    var n = String(typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
+    if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
+      var q = (typeof it === 'object' && (it.q != null || it.qty != null)) ? Number(it.q != null ? it.q : it.qty) : 1;
+      if (n.indexOf('7 dias') >= 0) q *= 7;
+      currentRations += q;
     }
+  });
 
-  ];
+  var _tVisKey = 'vld_tibor_vis_' + (p.char_id || p.id || 'default');
+  var _tSeen = false;
+  try { _tSeen = localStorage.getItem(_tVisKey) === '1'; } catch (_) {}
+  var script = [];
+  if (!_tSeen) {
+    try { localStorage.setItem(_tVisKey, '1'); } catch (_) {}
+    script.push({
+      type: 'narration',
+      text: 'Tibor arruma fardos de lona impermeável e amarras de couro sobre uma banca de madeira ao lado dos Portões de Valdoria. Ele abre um sorriso largo ao ver você se aproximar da carroça de provisões.'
+    });
+  }
+  script.push({
+    type: 'speech',
+    speaker: 'Tibor — Provedor da Estrada',
+    text: (_tSeen ? 'De volta à banca! ' : 'Vai cruzar os portões, aventureiro? O Mestre Garlen me colocou aqui exatamente para ninguém desmaiar de barriga vazia a dois marcos das muralhas! ')
+      + (currentRations === 0 ? 'Você está sem rações' : (currentRations === 1 ? 'Você tem 1 ração' : ('Você tem ' + currentRations + ' rações')))
+      + ' na mochila. Quantas vai levar hoje?'
+  });
 
 
 
@@ -155808,8 +155830,12 @@ function _cartOpenTiborShop(opts) {
 
       player: p,
 
-      autoOpenChoices: autoOpen,
-
+      autoOpenChoices: autoOpen || _tSeen,
+      onClose: function() {
+        var _tCbCls = window._tiborOnDone;
+        window._tiborOnDone = null;
+        if (typeof _tCbCls === 'function') { try { _tCbCls(); } catch (_) {} }
+      },
       onChoice: function(ch) {
 
         if (!ch || ch.id === 'close_shop') {
@@ -156149,233 +156175,150 @@ window._cartOpenTiborShop = _cartOpenTiborShop;
 
 
 function _handleTiborPurchase(cost, qty) {
-
+  var _allowedPacks = { 1: 1, 5: 2, 10: 4 };
+  qty = parseInt(qty, 10);
+  if (!_allowedPacks.hasOwnProperty(qty)) {
+    if (typeof vToast === 'function') vToast('Fardo de provisões inválido.', 'warn');
+    return;
+  }
+  cost = _allowedPacks[qty];
   var p = (typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) || {};
+  var gold = (p && p.gold != null) ? Number(p.gold) : 0;
 
-  var gold = (p && p.gold != null) ? p.gold : 50;
-
-
-
-  if (gold < cost) {
-
+  var _showTiborNoGold = function(curGold) {
     if (window.vEncounter && typeof vEncounter.render === 'function') {
-
       vEncounter.render({
-
         npc: {
-
           name: 'Tibor — Provedor da Estrada',
-
           desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
-
           portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/npcs/tibor-provedor.webp' : '/shared/img/npcs/tibor-provedor.webp'
-
         },
-
         script: [
-
           {
-
             type: 'speech',
-
             speaker: 'Tibor — Provedor da Estrada',
-
-            text: 'Ih, amigo... você só tem ' + (gold === 1 ? '1 Valdorita' : (gold + ' Valdoritas')) + ', não dá para cobrir ' + (cost === 1 ? 'a moeda' : ('as ' + cost + ' moedas')) + ' desse fardo. O Mestre Garlen desconta do meu lombo se eu fiar! Leve uma quantidade menor que caiba no seu bolso.'
-
+            text: 'Ih, amigo... você só tem ' + (curGold === 1 ? '1 Valdorita' : (curGold + ' Valdoritas')) + ', não dá para cobrir ' + (cost === 1 ? 'a moeda' : ('as ' + cost + ' moedas')) + ' desse fardo. O Mestre Garlen desconta do meu lombo se eu fiar! Leve uma quantidade menor que caiba no seu bolso.'
           }
-
         ],
-
         choices: [
-
           { id: 'try_again', label: 'Escolher outra quantidade', desc: 'Ver opções mais em conta.' },
-
           { id: 'exit', label: '↩ Voltar', desc: 'Retornar aos preparativos.' }
-
         ],
-
         choicesTitle: 'Moedas Insuficientes',
-
         compact: true
-
       }, {
-
         player: p,
-
         autoOpenChoices: false,
-
         onChoice: function(ch) {
-
           if (ch && ch.id === 'try_again') {
-
             _cartOpenTiborShop({ autoOpenChoices: true, _keepOnDone: true });
-
           } else {
-
-            if (window.vEncounter && typeof window.vEncounter.close === 'function') {
-
-              window.vEncounter.close();
-
-            }
-
+            if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close();
             var _tCbNoGold = window._tiborOnDone;
             window._tiborOnDone = null;
-            if (typeof _tCbNoGold === 'function') {
-              _tCbNoGold();
-            } else if (typeof _cartRenderCarousel === 'function') {
-              _cartRenderCarousel();
-            }
-
+            if (typeof _tCbNoGold === 'function') _tCbNoGold();
+            else if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
           }
-
         }
-
       });
-
     }
+  };
 
-    return;
-
-  }
-
-
-
-  // Efetua a compra
-
-  p.gold = Math.max(0, gold - cost);
-
-  if (typeof _addItemToInventory === 'function') {
-
-    _addItemToInventory('Rações de Viagem', qty);
-
-  } else if (typeof MOCK_PLAYER_INVENTORY !== 'undefined') {
-
-    var existing = MOCK_PLAYER_INVENTORY.find(function(it){ return it && it.n === 'Rações de Viagem'; });
-
-    if (existing) existing.q = (existing.q || 0) + qty;
-
-    else MOCK_PLAYER_INVENTORY.push({ n: 'Rações de Viagem', q: qty });
-
-  }
-
-
-
-  var totalRations = 0;
-
-  if (typeof MOCK_PLAYER_INVENTORY !== 'undefined') {
-
-    var rac = MOCK_PLAYER_INVENTORY.find(function(it){
-
-      var n = String((it && (it.n || it.name)) || '').toLowerCase();
-
-      return n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0;
-
+  var _sumRationsNow = function() {
+    var total = 0;
+    var src = (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY) && MOCK_PLAYER_INVENTORY.length > 0)
+      ? MOCK_PLAYER_INVENTORY : ((p && Array.isArray(p.inventory)) ? p.inventory : []);
+    src.forEach(function(it){
+      if (!it) return;
+      var n = String(typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
+      if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
+        var q = (typeof it === 'object' && (it.q != null || it.qty != null)) ? Number(it.q != null ? it.q : it.qty) : 1;
+        if (n.indexOf('7 dias') >= 0) q *= 7;
+        total += q;
+      }
     });
+    return total;
+  };
 
-    if (rac) totalRations = rac.q || 0;
-
-  }
-
-
-
-  if (window.vEncounter && typeof vEncounter.render === 'function') {
-
+  var _showTiborSuccess = function(totalRations) {
+    if (!(window.vEncounter && typeof vEncounter.render === 'function')) return;
     vEncounter.render({
-
       npc: {
-
         name: 'Tibor — Provedor da Estrada',
-
         desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
-
         portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/npcs/tibor-provedor.webp' : '/shared/img/npcs/tibor-provedor.webp'
-
       },
-
       script: [
-
         {
-
-          type: 'narration',
-
-          text: 'Tibor amarra o fardo de rações com corda de cânhamo impermeável e o entrega a você com presteza. Moedas de ouro tintilam na caixinha de madeira do rapaz.'
-
-        },
-
-        {
-
           type: 'speech',
-
           speaker: 'Tibor — Provedor da Estrada',
-
           text: 'Perfeito! Aqui estão ' + (qty === 1 ? 'sua 1 ração bem guardada' : ('suas ' + qty + ' rações bem guardadas')) + '. Agora você tem um total de ' + (totalRations === 1 ? '1 ração' : (totalRations + ' rações')) + ' na mochila. Andarilho bem alimentado não cai em emboscada de pernas bambas!'
-
         },
-
         {
-
           type: 'reward',
-
           title: '◆ ITENS ADQUIRIDOS ◆',
-
           items: [qty === 1 ? '+1 Ração de Viagem' : ('+' + qty + ' Rações de Viagem')],
-
           gold_cost: cost,
-
           item_label: 'Item Adquirido'
-
         }
-
       ],
-
       choices: [
-
         { id: 'buy_more', label: 'Comprar mais provisões', desc: 'Abastecer ainda mais rações para a comitiva.' },
-
         { id: 'done', label: '↩ Pronto para partir', desc: 'Retornar à seleção de expedições.' }
-
       ],
-
       choicesTitle: 'Compra Realizada com Sucesso',
-
       compact: true
-
     }, {
-
       player: p,
-
       autoOpenChoices: false,
-
       onChoice: function(ch) {
-
         if (ch && ch.id === 'buy_more') {
-
           _cartOpenTiborShop({ autoOpenChoices: true, _keepOnDone: true });
-
         } else {
-
-          if (window.vEncounter && typeof window.vEncounter.close === 'function') {
-
-            window.vEncounter.close();
-
-          }
-
+          if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close();
           var _tCbDone = window._tiborOnDone;
           window._tiborOnDone = null;
-          if (typeof _tCbDone === 'function') {
-            _tCbDone();
-          } else if (typeof _cartRenderCarousel === 'function') {
-            _cartRenderCarousel();
-          }
-
+          if (typeof _tCbDone === 'function') _tCbDone();
+          else if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
         }
-
       }
-
     });
+  };
 
+  if (gold < cost) { _showTiborNoGold(gold); return; }
+
+  var _isRemTibor = (typeof window._isRemote === 'function' && window._isRemote() && window.vCityServer && typeof window.vCityServer.cityAction === 'function');
+  if (_isRemTibor) {
+    window.vCityServer.cityAction('service.gates_buy_rations', { qty: qty }).then(function(res){
+      if (!res || !res.ok) {
+        if (res && res.error === 'insufficient_gold') { _showTiborNoGold(res.gold != null ? res.gold : gold); return; }
+        if (typeof vToast === 'function') vToast('Não foi possível registrar a compra com Tibor.', 'warn');
+        return;
+      }
+      if (res.gold != null) p.gold = res.gold;
+      if (Array.isArray(res.inventory)) p.inventory = res.inventory.slice();
+      if (typeof _addItemToInventory === 'function') _addItemToInventory('Rações de Viagem', qty);
+      if (typeof refreshHud === 'function') { try { refreshHud(); } catch (_) {} }
+      _showTiborSuccess(_sumRationsNow());
+    }).catch(function(){
+      if (typeof vToast === 'function') vToast('Falha de rede ao comprar provisões.', 'warn');
+    });
+    return;
   }
 
+  p.gold = Math.max(0, gold - cost);
+  if (typeof _addItemToInventory === 'function') {
+    _addItemToInventory('Rações de Viagem', qty);
+  } else if (typeof MOCK_PLAYER_INVENTORY !== 'undefined') {
+    var existing = MOCK_PLAYER_INVENTORY.find(function(it){ return it && it.n === 'Rações de Viagem'; });
+    if (existing) existing.q = (existing.q || 0) + qty;
+    else MOCK_PLAYER_INVENTORY.push({ n: 'Rações de Viagem', q: qty });
+  }
+  if (Array.isArray(p.inventory)) {
+    for (var _ri = 0; _ri < qty; _ri++) p.inventory.push('Rações de Viagem');
+  }
+  if (typeof refreshHud === 'function') { try { refreshHud(); } catch (_) {} }
+  _showTiborSuccess(_sumRationsNow());
 }
 
 window._handleTiborPurchase = _handleTiborPurchase;
@@ -160541,7 +160484,11 @@ document.addEventListener('DOMContentLoaded', function(){
 
   // onde o resume ficaria stale. Idempotente.
 
-  try { localStorage.removeItem('valdoria_journey_resume'); } catch (e) {}
+  var _jrCidClean = (window.CITY_MOCK_PLAYER && (window.CITY_MOCK_PLAYER.char_id || window.CITY_MOCK_PLAYER.id)) || '';
+  try {
+    localStorage.removeItem('valdoria_journey_resume');
+    if (_jrCidClean) localStorage.removeItem('valdoria_journey_resume_' + _jrCidClean);
+  } catch (e) {}
 
 });
 
@@ -182519,7 +182466,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'square_investigate_open';
 
-    } else if (destKey === 'market' || /mercado|thorne|ferreiro|mirena|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
+    } else if (destKey === 'market' || /mercado|thorne|mirena|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
 
       targetLandmark = 'loc_market';
 
@@ -182527,7 +182474,7 @@ function _getReadyQuestDeliveryLocations() {
 
       destKey = 'market';
 
-    } else if (destKey === 'workshop' || /oficina|forja/i.test(qTitle)) {
+    } else if (destKey === 'workshop' || /oficina|ferreiro|garrick|forja/i.test(qTitle)) {
 
       targetLandmark = 'loc_workshop';
 
@@ -182535,7 +182482,7 @@ function _getReadyQuestDeliveryLocations() {
 
       destKey = 'workshop';
 
-    } else if (destKey === 'bank' || /banco|cofre/i.test(qTitle)) {
+    } else if (destKey === 'bank' || /banco|cofre|aldwin/i.test(qTitle)) {
 
       targetLandmark = 'loc_bank';
 
@@ -182620,22 +182567,6 @@ function _getReadyQuestDeliveryLocations() {
       targetDistrict = 'city_high';
 
       destKey = 'runes';
-
-    } else if (destKey === 'workshop' || /oficina|ferreiro|garrick|forja/i.test(qTitle)) {
-
-      targetLandmark = 'loc_workshop';
-
-      targetDistrict = 'city_market';
-
-      destKey = 'workshop';
-
-    } else if (destKey === 'bank' || /banco|cofre|aldwin/i.test(qTitle)) {
-
-      targetLandmark = 'loc_bank';
-
-      targetDistrict = 'city_market';
-
-      destKey = 'bank';
 
     } else if (destKey === 'festival' || /festival|jogos|olmiro/i.test(qTitle)) {
 
@@ -182786,6 +182717,7 @@ function _isServiceQuestTurnin(venueKey, svc, readyLocs) {
     if (names['brael'] && (/batedor|brael/i.test(lbl) || /scout/i.test(cb))) return true;
 
     if ((names['tomás'] || names['tomas']) && (/sentinela|tomás|ameias/i.test(lbl) || /patrol/i.test(cb))) return true;
+    if (names['tibor'] && (/tibor|provisões|rações/i.test(lbl) || /gates_buy_rations/i.test(cb))) return true;
 
   } else if (vKey === 'arena') {
 

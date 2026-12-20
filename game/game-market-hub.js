@@ -54,7 +54,7 @@ if (!window._SVC_CONFIG_MARKET) {
     },
     confirmMsgs: {
       narration: 'O mercador embala a compra com cuidado.',
-      generic: '"Bom proveito. Que serva bem."'
+      generic: '"Bom proveito. Que sirva bem."'
     }
   };
 }
@@ -222,16 +222,40 @@ function _mktBuildMerchantRow(npcKey, merchantData) {
     row.appendChild(qb);
   }
 
+  // Helper de primeira visita: nunca repetir narração teatral em retornos
+  function _mktVisitedKey(k) {
+    var p = window.CITY_MOCK_PLAYER || {};
+    var cid = p.char_id || p.id || 'default';
+    return 'vld_mkt_vis_' + cid + '_' + k;
+  }
+  function _mktBuildScriptForVisit(key, def) {
+    var full = (def && Array.isArray(def.script)) ? def.script : [];
+    var vk = _mktVisitedKey(key);
+    var seen = false;
+    try { seen = localStorage.getItem(vk) === '1'; } catch (_) {}
+    if (!seen) {
+      try { localStorage.setItem(vk, '1'); } catch (_) {}
+      return full;
+    }
+    var shortOnly = full.filter(function (l) { return l && l.type === 'speech'; });
+    if (shortOnly.length) return shortOnly;
+    return [{ type: 'speech', speaker: (def.npc && def.npc.name) || 'Mercador', text: 'De volta? O que procura hoje?' }];
+  }
+
   // Click → open PADRAO_ALDRIC dialogue
   function openMerchantDlg(opts) {
     if (typeof window.vEncounter === 'object' && window.vEncounter.render) {
+      var _prevSvcCfg = window._SVC_CONFIG;
       window._SVC_CONFIG = window._SVC_CONFIG_MARKET;
       window.vEncounter.render({
+        venue: 'market',
         npc: npcDef.npc,
-        script: npcDef.script,
+        script: _mktBuildScriptForVisit(npcKey, npcDef),
         choices: npcDef.choices
       }, {
+        venue: 'market',
         autoOpenChoices: Boolean(opts && opts.autoOpenChoices === true),
+        onClose: function () { window._SVC_CONFIG = _prevSvcCfg; },
         /* sessão #76 FIX: as choices usavam cb 'market_interact_menu_<role>' —
            cbs de BACKEND que NÃO estão registrados no client-mock → clicar
            "Ver inventário/poções/mapas" não fazia NADA (bug reportado: Thorne,
@@ -240,14 +264,18 @@ function _mktBuildMerchantRow(npcKey, merchantData) {
            — npcKey é chave de CANON_MARKET_SHOPS (thorne/garlen/etc.). */
         onChoice: function(ch){
           try { window.vEncounter.close(); } catch(_e){}
+          window._SVC_CONFIG = _prevSvcCfg;
           if (ch && ch.id !== 'leave' && (ch.cb || '') !== 'close'
               && typeof window._showShopPopup === 'function') {
             if (window._popupStack && Array.isArray(window._popupStack)) {
-              window._popupStack.push({
-                onClose: function() {
-                  setTimeout(function() { openMerchantDlg({ autoOpenChoices: true }); }, 50);
-                }
-              });
+              var _mkStackKey = 'market_dlg_' + npcKey;
+              if (window._popupStack[window._popupStack.length - 1] !== _mkStackKey) {
+                window._popupStack.push(_mkStackKey);
+              }
+              if (!window._popupRestoreFns) window._popupRestoreFns = {};
+              window._popupRestoreFns[_mkStackKey] = function () {
+                setTimeout(function () { openMerchantDlg({ autoOpenChoices: true }); }, 50);
+              };
             }
             window._showShopPopup(npcKey);
           }

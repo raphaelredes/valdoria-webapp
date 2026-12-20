@@ -49,22 +49,22 @@ var STARVATION_HAZARD = {
       t: 'Forragear raízes e caçar nos arredores',
       stat: 'wis', dc: 12, tag: 'SOBREVIVÊNCIA',
       badge: '[SOBREVIVÊNCIA CD 12]',
-      desc: 'Dedicar tempo extra para vasculhar o mato atrás de raízes comestíveis e caça miúda (Sobrevivência CD 12).',
+      desc: 'Dedicar tempo extra para vasculhar o mato atrás de raízes comestíveis e caça miúda.',
       isDetour: true,
       sNarr: 'Você localiza raízes nutritivas e abate duas lebres com tiro certeiro. A refeição improvisada sacia o grupo e permite retomar a marcha.',
       fNarr: 'Você revira troncos podres e arbustos secos sem encontrar nada além de espinhos e folhas amargas. A fraqueza física cobra o preço da inanição.',
       dmg: 4,
-      condition: { id: 'exhaustion', icon: '⏳', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
+      condition: { id: 'exhaustion', icon: '◇', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
     },
     {
       t: 'Apertar o cinto e marchar em jejum forçado',
       stat: 'con', dc: 13, tag: 'CONSTITUIÇÃO',
       badge: '[CONSTITUIÇÃO CD 13]',
-      desc: 'Apertar as correias da armadura e tentar suportar a fraqueza física sem parar a marcha (Constituição CD 13).',
+      desc: 'Apertar as correias da armadura e tentar suportar a fraqueza física sem parar a marcha.',
       sNarr: 'Seu vigor físico de aventureiro resiste à privação de alimento por hoje. A marcha continua.',
       fNarr: 'A fome drena suas forças. Tonturas e cãibras diminuem seus reflexos. Você sofre dano de fraqueza corporal.',
       dmg: 5,
-      condition: { id: 'exhaustion', icon: '⏳', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
+      condition: { id: 'exhaustion', icon: '◇', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
     }
   ]
 };
@@ -2499,33 +2499,39 @@ var DEPARTURES = {
         return false;
     }
 
-    // Consome atômico 1 unidade do item da mochila do aventureiro
+    // Consome atômico 1 unidade do item da mochila do aventureiro (ou de um aliado se o jogador não tiver)
     function consumeItem(player, itemSpec) {
         if (!itemSpec || !player) return null;
         var targets = Array.isArray(itemSpec) ? itemSpec : [itemSpec];
-        var inv = player.inventory;
-        if (!Array.isArray(inv)) return null;
-
-        for (var tIdx = 0; tIdx < targets.length; tIdx++) {
-            var target = targets[tIdx];
-            for (var i = 0; i < inv.length; i++) {
-                var it = inv[i];
-                var name = typeof it === 'string' ? it : (it && (it.name || it.i || it.item || it.id || ''));
-                if (_itemMatches(name, target)) {
-                    var consumedName = name;
-                    if (typeof it === 'string') {
-                        inv.splice(i, 1);
-                    } else if (it && typeof it === 'object') {
-                        var qty = parseInt(it.q || it.qty || it.count || 1, 10);
-                        if (qty > 1) {
-                            if (it.q != null) it.q = qty - 1;
-                            if (it.qty != null) it.qty = qty - 1;
-                            if (it.count != null) it.count = qty - 1;
-                        } else {
+        var pools = [];
+        if (Array.isArray(player.inventory)) pools.push(player.inventory);
+        var allies = Array.isArray(player.allies) ? player.allies : (Array.isArray(player.party) ? player.party : []);
+        for (var a = 0; a < allies.length; a++) {
+            if (allies[a] && Array.isArray(allies[a].inventory)) pools.push(allies[a].inventory);
+        }
+        for (var pIdx = 0; pIdx < pools.length; pIdx++) {
+            var inv = pools[pIdx];
+            for (var tIdx = 0; tIdx < targets.length; tIdx++) {
+                var target = targets[tIdx];
+                for (var i = 0; i < inv.length; i++) {
+                    var it = inv[i];
+                    var name = typeof it === 'string' ? it : (it && (it.name || it.i || it.item || it.id || ''));
+                    if (_itemMatches(name, target)) {
+                        var consumedName = name;
+                        if (typeof it === 'string') {
                             inv.splice(i, 1);
+                        } else if (it && typeof it === 'object') {
+                            var qty = parseInt(it.q || it.qty || it.count || 1, 10);
+                            if (qty > 1) {
+                                if (it.q != null) it.q = qty - 1;
+                                if (it.qty != null) it.qty = qty - 1;
+                                if (it.count != null) it.count = qty - 1;
+                            } else {
+                                inv.splice(i, 1);
+                            }
                         }
+                        return consumedName;
                     }
-                    return consumedName;
                 }
             }
         }

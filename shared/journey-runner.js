@@ -343,15 +343,23 @@
           } else if (ch && ch.id === 'jrn_buy_provisions_tibor') {
             var _encOv = document.getElementById('encounter-overlay');
             if (_encOv) _encOv.style.display = 'none';
+            var _resumedTibor = false;
             var resumeJourney = function () {
+              if (_resumedTibor) return;
+              _resumedTibor = true;
               if (_encOv) _encOv.style.display = '';
               if (_j && typeof _confirm === 'function') _confirm();
             };
-            if (typeof global._cartOpenTiborShop === 'function') {
-              global._cartOpenTiborShop({ onDone: resumeJourney });
-            } else if (typeof _cartOpenTiborShop === 'function') {
-              _cartOpenTiborShop({ onDone: resumeJourney });
-            } else {
+            try {
+              if (typeof global._cartOpenTiborShop === 'function') {
+                global._cartOpenTiborShop({ onDone: resumeJourney });
+              } else if (typeof _cartOpenTiborShop === 'function') {
+                _cartOpenTiborShop({ onDone: resumeJourney });
+              } else {
+                resumeJourney();
+              }
+            } catch (_eTibor) {
+              _log('tibor shop error: ' + _eTibor.message);
               resumeJourney();
             }
           } else if (ch && ch.isPrep) {
@@ -427,6 +435,10 @@
       paceNarr = isGrp
         ? 'Marchando em ritmo furtivo, a comitiva avança com passos comedidos e sentidos aguçados pelas sombras...'
         : 'Marchando em ritmo furtivo, você avança com passos comedidos e sentidos aguçados pelas sombras...';
+    } else if (pace === 'cautious') {
+      paceNarr = isGrp
+        ? 'Em passo cauteloso, a comitiva observa o terreno, as curvas e cada vestígio antes de seguir adiante...'
+        : 'Em passo cauteloso, você observa o terreno, as curvas e cada vestígio antes de seguir adiante...';
     } else if (pace === 'fast') {
       paceNarr = isGrp
         ? 'Em marcha acelerada, os aventureiros forçam o passo nas estradas para cobrir a distância com rapidez máxima...'
@@ -490,7 +502,7 @@
             sNarr: 'Você localiza raízes nutritivas e abate duas lebres com tiro certeiro. A refeição improvisada sacia o grupo, mas o desvio adiciona marcos ao percurso.',
             fNarr: 'Você revira troncos podres e arbustos secos sem encontrar nada além de espinhos e folhas amargas. A fraqueza física cobra o preço da inanição.',
             dmg: 4,
-            condition: { id: 'exhaustion', icon: '⏳', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
+            condition: { id: 'exhaustion', icon: '◇', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
           },
           {
             t: 'Apertar o cinto e marchar em jejum forçado',
@@ -500,7 +512,7 @@
             sNarr: 'Seu vigor físico de aventureiro resiste à privação de alimento por hoje. A marcha continua.',
             fNarr: 'A fome drena suas forças. Tonturas e cãibras diminuem seus reflexos. Você sofre dano de fraqueza corporal.',
             dmg: 5,
-            condition: { id: 'exhaustion', icon: '⏳', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
+            condition: { id: 'exhaustion', icon: '◇', label: 'Exausto por Fome (Fadiga Nv. 1)', desc: 'Exaustão por inanição: Desvantagem em testes de atributo e perícias até se alimentar.' }
           }
         ]
       };
@@ -623,7 +635,15 @@
       inline: true,
       onChoice: function () {
         var cb = j.opts.onCombat;
-        if (typeof cb === 'function') { try { cb(jinfo); } catch (e) { _log('onCombat failed: ' + e.message); } }
+        _close();
+        if (typeof cb === 'function') {
+          try { cb(jinfo); } catch (e) {
+            _log('onCombat failed: ' + e.message);
+            if (j.opts && typeof j.opts.toast === 'function') {
+              try { j.opts.toast('Não foi possível iniciar o combate agora.', 'warn'); } catch (_) {}
+            }
+          }
+        }
       }
     });
   }
@@ -636,7 +656,6 @@
     var distLeft = (j.distRemaining != null) ? j.distRemaining : Math.max(0, (j.total - j.step) * 3);
     var distTotal = j.distTotal || (j.total * 3) || 9;
     var isNear = (distLeft <= 0 || j.step >= j.total);
-    var distUnit = (distLeft === 1) ? ' marco' : ' marcos';
 
     var p = _player();
     var ori = (JD().getMarchOrientation) ? JD().getMarchOrientation(p, j) : { hasSpecialist: false };
@@ -688,9 +707,29 @@
       if (isNear) {
         sensoryText = 'As muralhas e marcos de <b>' + j.displayName + '</b> já se erguem no horizonte. A marcha aproxima-se do seu fim.';
       } else if (ratio > 0.6) {
-        sensoryText = 'O sol segue firme no céu; a estrada estende-se adiante e o destino ainda requer muitas horas de passos resolutos além das colinas.';
+        var _pNow = (global.CartShared && typeof global.CartShared.getWorldClockTime === 'function')
+          ? (global.CartShared.getWorldClockTime().period || 'day') : 'day';
+        var _skyMap = {
+          late_night: 'A madrugada silenciosa envolve a estrada; ',
+          dawn: 'As primeiras luzes do amanhecer tingem o horizonte; ',
+          day: 'O céu limpo do dia acompanha a estrada; ',
+          afternoon: 'A luz da tarde acompanha a estrada; ',
+          dusk: 'O entardecer tinge de âmbar a estrada; ',
+          night: 'A noite estrelada cobre a estrada; '
+        };
+        sensoryText = (_skyMap[_pNow] || _skyMap.day) + 'o caminho estende-se adiante e o destino ainda requer um longo trecho de passos resolutos além das colinas.';
       } else if (ratio > 0.25) {
-        sensoryText = 'A tarde declina e as sombras se alongam na poeira. A fadiga começa a pesar nas pernas, revelando que metade do trajeto ficou para trás.';
+        var _pMid = (global.CartShared && typeof global.CartShared.getWorldClockTime === 'function')
+          ? (global.CartShared.getWorldClockTime().period || 'afternoon') : 'afternoon';
+        var _midMap = {
+          late_night: 'O frio da madrugada pesa sobre os ombros e o silêncio se adensa.',
+          dawn: 'A brisa fresca da aurora sopra pela trilha.',
+          day: 'A claridade plena ilumina cada curva da poeira.',
+          afternoon: 'A tarde avança e as sombras se alongam na poeira.',
+          dusk: 'As sombras do entardecer se alongam na poeira.',
+          night: 'A penumbra da noite envolve as margens do caminho.'
+        };
+        sensoryText = (_midMap[_pMid] || _midMap.afternoon) + ' A fadiga começa a pesar nas pernas, revelando que metade do trajeto ficou para trás.';
       } else {
         sensoryText = 'Pequenos marcos e fumaça ao longe denunciam a proximidade de território conhecido. O trecho final da marcha está diante da comitiva.';
       }
@@ -702,7 +741,9 @@
       script: script,
       choices: [{ id: 'jrn_cont', label: buttonLabel }],
       inline: true,
-      onChoice: function () { _step(); }
+      onChoice: function () {
+        if (isNear) { _arrive(); } else { _step(); }
+      }
     });
   }
 
@@ -735,12 +776,17 @@
         checkOpts.disadvantage = true;
       }
     }
+    var _needsCheck = !!(ch && ch.stat && ch.dc != null);
+    if (!_needsCheck) {
+      _outcome(hz, ch, true, null);
+      return;
+    }
     var roll = JD().resolveJourneyCheck ? JD().resolveJourneyCheck(p, ch, checkOpts) : null;
     if (!roll) {
-      var _fbMod = (global.DndRules && DndRules.statMod && p) ? DndRules.statMod(p, (ch && ch.stat) || 'wis') : 0;
+      var _fbMod = (global.DndRules && DndRules.statMod && p) ? DndRules.statMod(p, ch.stat) : 0;
       var _fbD20 = Math.floor(Math.random() * 20) + 1;
-      var _fbDc = (ch && ch.dc) || 12;
-      roll = { stat: (ch && ch.stat) || 'wis', d20: _fbD20, mod: _fbMod, prof: 0, total: _fbD20 + _fbMod, dc: _fbDc, success: (_fbD20 === 20) || (_fbD20 !== 1 && (_fbD20 + _fbMod) >= _fbDc) };
+      var _fbDc = ch.dc;
+      roll = { stat: ch.stat, d20: _fbD20, mod: _fbMod, prof: 0, total: _fbD20 + _fbMod, dc: _fbDc, success: (_fbD20 === 20) || (_fbD20 !== 1 && (_fbD20 + _fbMod) >= _fbDc) };
     }
     _dice(roll, function () { _outcome(hz, ch, roll.success, roll); });
   }
@@ -753,7 +799,7 @@
       for (var i = 0; i < hz.choices.length; i++) {
         var c = hz.choices[i];
         if (c && c.enemyId) return c.enemyId;
-        if (c && c.isCombat) return c.enemyId || 'bandit_leader';
+        if (c && c.isCombat && c.enemyId) return c.enemyId;
       }
     }
     return null;
@@ -774,8 +820,8 @@
     var rollObj = (JD().resolveJourneyCheck)
       ? JD().resolveJourneyCheck(p, { stat: 'dex', skill: 'acrobatics', dc: 12 }, _fleeOpts)
       : { stat: 'dex', d20: Math.floor(Math.random() * 20) + 1, mod: ((global.DndRules && DndRules.statMod && p) ? DndRules.statMod(p, 'dex') : 0), prof: 0, total: 0, dc: 12, success: false };
-    if (rollObj.total === 0) {
-      rollObj.total = rollObj.d20 + rollObj.mod;
+    if (rollObj.total == null) {
+      rollObj.total = rollObj.d20 + (rollObj.mod || 0) + (rollObj.prof || 0);
       rollObj.success = (rollObj.d20 === 20) || (rollObj.d20 !== 1 && rollObj.total >= rollObj.dc);
     }
     var dc = rollObj.dc || 12;
@@ -836,7 +882,13 @@
       onChoice: function () {
         var cb = j.opts.onCombat;
         if (typeof cb === 'function') {
-          try { cb(jinfo); } catch (e) { _log('onCombat failed: ' + e.message); }
+          _close();
+          try { cb(jinfo); } catch (e) {
+            _log('onCombat failed: ' + e.message);
+            if (j.opts && typeof j.opts.toast === 'function') {
+              try { j.opts.toast('Não foi possível iniciar o combate agora.', 'warn'); } catch (_) {}
+            }
+          }
         } else {
           _outcome(hz, ch, false, null);
         }
@@ -873,7 +925,9 @@
     try { if (typeof ov.showModal === 'function' && !ov.open) ov.showModal(); } catch (_e) {}
     ov.classList.add('active');
     var _done = false;
-    function _finish() { if (_done) return; _done = true; if (typeof onDone === 'function') onDone(); }
+    function _finish() { if (_done) return; _done = true; ov.removeEventListener('cancel', _onDiceCancel); if (typeof onDone === 'function') onDone(); }
+    function _onDiceCancel(ev) { if (ev && typeof ev.preventDefault === 'function') ev.preventDefault(); if (actEl.style.opacity === '1') _finish(); }
+    ov.addEventListener('cancel', _onDiceCancel);
     function _showResult() {
       while (resEl.firstChild) resEl.removeChild(resEl.firstChild);
       var _rList = Array.isArray(roll.rolls) ? roll.rolls.join(', ') : String(roll.d20);
@@ -909,20 +963,20 @@
     if (ch && ch.condition) return ch.condition;
     var text = (((hz && hz.title) || '') + ' ' + ((ch && (ch.fNarr || ch.desc)) || '')).toLowerCase();
     if (text.indexOf('veneno') !== -1 || text.indexOf('peconha') !== -1 || text.indexOf('picada') !== -1 || text.indexOf('gas') !== -1 || text.indexOf('podre') !== -1 || text.indexOf('esporo') !== -1) {
-      return { id: 'poisoned', icon: '🧪', label: 'Envenenado', desc: 'Desvantagem em jogadas de ataque e testes de atributo durante a exploração.' };
+      return { id: 'poisoned', icon: '◇', label: 'Envenenado', desc: 'Desvantagem em jogadas de ataque e testes de atributo durante a exploração.' };
     }
     if (text.indexOf('torc') !== -1 || text.indexOf('tornozelo') !== -1 || text.indexOf('queda') !== -1 || text.indexOf('tropec') !== -1 || text.indexOf('escorreg') !== -1 || text.indexOf('lama') !== -1 || text.indexOf('atoleiro') !== -1 || text.indexOf('raiz') !== -1) {
-      return { id: 'sprained', icon: '🦶', label: 'Torção no Tornozelo (−3m)', desc: 'Deslocamento reduzido em 3m e desvantagem em testes de Destreza durante a exploração.' };
+      return { id: 'sprained', icon: '◇', label: 'Torção no Tornozelo (−3m)', desc: 'Deslocamento reduzido em 3m e desvantagem em testes de Destreza durante a exploração.' };
     }
     if (text.indexOf('vento') !== -1 || text.indexOf('frio') !== -1 || text.indexOf('gelo') !== -1 || text.indexOf('sede') !== -1 || text.indexOf('cansac') !== -1 || text.indexOf('exaust') !== -1 || text.indexOf('afund') !== -1 || text.indexOf('tempestade') !== -1) {
-      return { id: 'exhaustion', icon: '⏳', label: 'Exausto (Fadiga Nv. 1)', desc: 'Exaustão Nível 1: Desvantagem em testes de atributo e perícias durante a exploração.' };
+      return { id: 'exhaustion', icon: '◇', label: 'Exausto (Fadiga Nv. 1)', desc: 'Exaustão Nível 1: Desvantagem em testes de atributo e perícias durante a exploração.' };
     }
     if (text.indexOf('impacto') !== -1 || text.indexOf('pancada') !== -1 || text.indexOf('galho') !== -1 || text.indexOf('rocha') !== -1 || text.indexOf('pedra') !== -1) {
-      return { id: 'bruised', icon: '💥', label: 'Contusão Muscular (−1)', desc: 'Penalidade em testes físicos de Força e Constituição durante a exploração.' };
+      return { id: 'bruised', icon: '◇', label: 'Contusão Muscular (−1)', desc: 'Penalidade em testes físicos de Força e Constituição durante a exploração.' };
     }
     // Chance de fadiga leve em viagens com biomas desafiadores
     if (Math.random() < 0.45) {
-      return { id: 'exhaustion', icon: '⏳', label: 'Exausto (Fadiga Nv. 1)', desc: 'Exaustão Nível 1: Desvantagem em testes de atributo e perícias durante a exploração.' };
+      return { id: 'exhaustion', icon: '◇', label: 'Exausto (Fadiga Nv. 1)', desc: 'Exaustão Nível 1: Desvantagem em testes de atributo e perícias durante a exploração.' };
     }
     return null;
   }
@@ -1002,7 +1056,7 @@
       var cautiousMitigation = (j.pace === 'cautious' || (j.opts && j.opts.stance === 'cautious')) ? 1 : 0;
       var detourMarcos = Math.max(1, dieRoll - cautiousMitigation);
       j.distRemaining = (j.distRemaining || 0) + detourMarcos;
-      j.total = (j.total || 3) + 1;
+      j.total = Math.max((j.total || 3) + 1, j.step + Math.ceil(j.distRemaining / 3));
 
       var mitTag = cautiousMitigation ? ' <i>(−1 Marcha Cautelosa)</i>' : '';
       var fumbleTag = isSevereFailure ? ' <b>[FALHA SEVERA]</b>' : '';
@@ -1012,17 +1066,20 @@
     // Concessão, consumo e recuperação de itens e ouro em eventos de jornada (Ordem do Usuário 2026-10)
     var targetCh = (ch && ch._haz) || ch;
 
+    var _jCid = (p && (p.char_id || p.id)) || '';
+    var _jKey = function (base) { return _jCid ? (base + '_' + _jCid) : base; };
+
     // Consumo atômico de itens da mochila (evita cobrar suborno/troca não efetivada em falha quando há combate)
     var _skipConsumeOnFail = (!success && _findHazardEnemyId(hz) && targetCh && !targetCh.consume_on_fail);
     if (targetCh && targetCh.consume_item && JD().consumeItem && !_skipConsumeOnFail) {
       var itemConsumed = JD().consumeItem(p, targetCh.consume_item);
       if (itemConsumed) {
-        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◇ CONSUMO ◇</div><div class="enc-reward-row"><div class="enc-reward-val">◇ -1x ' + itemConsumed + '</div><div class="enc-reward-sub">ITEM CONSUMIDO</div></div></div>';
+        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◇ CONSUMO ◇</div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-effect">◇</span><div class="enc-reward-col"><div class="enc-reward-val">-1 ' + itemConsumed + '</div><div class="enc-reward-lbl">ITEM CONSUMIDO</div></div></div></div>';
         try {
           if (global.S && S.player && S.player !== p) {
             S.player.inventory = p.inventory;
           }
-          localStorage.setItem('player_inventory', JSON.stringify(p.inventory || []));
+          localStorage.setItem(_jKey('player_inventory'), JSON.stringify(p.inventory || []));
         } catch (_) {}
         if (typeof j.opts.refreshHud === 'function') { try { j.opts.refreshHud(); } catch (e) {} }
       }
@@ -1032,7 +1089,7 @@
     if (targetCh && targetCh.consume_gold && JD().consumeGold && !_skipConsumeOnFail) {
       var goldPaid = JD().consumeGold(p, targetCh.consume_gold);
       if (goldPaid > 0) {
-        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◇ DESPESA ◇</div><div class="enc-reward-row"><div class="enc-reward-val">◇ -' + goldPaid + (goldPaid === 1 ? ' Valdorita' : ' Valdoritas') + '</div><div class="enc-reward-sub">CUSTO PAGO</div></div></div>';
+        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◇ DESPESA ◇</div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-gold"><span class="vi vi-coin"></span></span><div class="enc-reward-col"><div class="enc-reward-val">-' + goldPaid + (goldPaid === 1 ? ' Valdorita' : ' Valdoritas') + '</div><div class="enc-reward-lbl">CUSTO PAGO</div></div></div></div>';
         try {
           if (global.S && S.player && S.player !== p) {
             S.player.gold = p.gold;
@@ -1048,24 +1105,30 @@
     }
 
     if (success && targetCh && targetCh.giveItem) {
+      var _itemGranted = false;
       if (p) {
         p.inventory = p.inventory || [];
         var _hasGiven = p.inventory.some(function(x){ return (typeof x === 'string' ? x : (x && (x.name || x.n || x.id))) === targetCh.giveItem; });
-        if (!_hasGiven) p.inventory.push(targetCh.giveItem);
+        if (!_hasGiven) {
+          p.inventory.push(targetCh.giveItem);
+          _itemGranted = true;
+        }
       }
-      body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◆ RECOMPENSA ◆</div><div class="enc-reward-row"><div class="enc-reward-val">◆ +1 ' + targetCh.giveItem + '</div><div class="enc-reward-sub">ITEM</div></div></div>';
+      if (_itemGranted) {
+        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◆ RECOMPENSA ◆</div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-item">◆</span><div class="enc-reward-col"><div class="enc-reward-val">+1 ' + targetCh.giveItem + '</div><div class="enc-reward-lbl">ITEM</div></div></div></div>';
+      }
       try {
-        var inv = JSON.parse(localStorage.getItem('player_inventory') || '[]');
+        var inv = JSON.parse(localStorage.getItem(_jKey('player_inventory')) || '[]');
         var _hasLS = Array.isArray(inv) && inv.some(function(x){ return (typeof x === 'string' ? x : (x && (x.name || x.n || x.id))) === targetCh.giveItem; });
         if (Array.isArray(inv) && !_hasLS) {
           inv.push(targetCh.giveItem);
-          localStorage.setItem('player_inventory', JSON.stringify(inv));
+          localStorage.setItem(_jKey('player_inventory'), JSON.stringify(inv));
         }
       } catch (_) {}
     }
     if (success && targetCh && targetCh.flag) {
       if (p) p[targetCh.flag] = true;
-      try { localStorage.setItem('valdoria_' + targetCh.flag, '1'); } catch (_) {}
+      try { localStorage.setItem(_jKey('valdoria_' + targetCh.flag), '1'); } catch (_) {}
     }
     if (JD().detectWeather && narr) {
       var wNarr = JD().detectWeather(narr);
@@ -1108,15 +1171,17 @@
             try { j.opts.onDefeat(); } catch (e) {}
             return;
           }
-          if (p) p.hp = Math.max(1, Math.floor((p.hpMax || p.max_hp || 28) / 4));
+          if (p) {
+            p.hp = Math.max(1, Math.floor((p.hpMax || p.max_hp || 28) / 4));
+            try { sessionStorage.setItem('valdoria_journey_hp', String(p.hp)); } catch (_) {}
+          }
           if (typeof j.opts.toast === 'function') { try { j.opts.toast('Você foi derrotado na jornada. Socorro nos Portões.', 'warn'); } catch (e) {} }
           if (typeof j.opts.refreshHud === 'function') { try { j.opts.refreshHud(); } catch (e) {} }
         }
       });
       return;
     }
-    // Recompensas de XP / Ouro / Itens estruturadas (Ordem do Usuário 2026-10):
-    var targetCh = (ch && ch._haz) || ch;
+    // Recompensas estruturadas de XP (nunca extrair XP por regex de texto arbitrário)
     var rewardXp = 0;
     var rewardReason = '';
     if (success) {
@@ -1124,19 +1189,11 @@
         rewardXp = targetCh.xp;
         rewardReason = targetCh.xpReason || '';
       }
-      var xpMatch = body.match(/(\+?\d+)\s*XP(?:\s+(?:por|de|—|-)\s+([^.<]+))?/i);
-      if (xpMatch) {
-        if (!rewardXp) rewardXp = parseInt(xpMatch[1].replace('+', ''), 10);
-        if (!rewardReason && xpMatch[2]) rewardReason = xpMatch[2].trim();
-        body = body.replace(/<i>\s*\+?\d+\s*XP[^<]*<\/i>/gi, '')
-                   .replace(/\+?\d+\s*XP(?:\s+(?:por|de|—|-)\s+[^.<]+)?\.?/gi, '')
-                   .replace(/\s{2,}/g, ' ').trim();
-      }
       if (rewardXp > 0 && p) {
         p.xp = (p.xp || 0) + rewardXp;
         try {
-          var savedXp = parseInt(localStorage.getItem('player_xp') || '0', 10);
-          localStorage.setItem('player_xp', String(savedXp + rewardXp));
+          var savedXp = parseInt(localStorage.getItem(_jKey('player_xp')) || '0', 10);
+          localStorage.setItem(_jKey('player_xp'), String(savedXp + rewardXp));
         } catch (_) {}
         if (typeof j.opts.toast === 'function') {
           j.opts.toast('+' + rewardXp + ' XP — ' + (rewardReason || 'Experiência adquirida'), 'info');

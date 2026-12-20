@@ -363,8 +363,14 @@
         house:     { far: '#223320', mid: '#192616', groundTop: '#2d3921', groundBot: '#10160b', rim: '#50643a', accent: '#8a6b48' },
         bones:     { far: '#383028', mid: '#26201a', groundTop: '#362d24', groundBot: '#120f0b', rim: '#615243', accent: '#c9bca3' },
         crystals:  { far: '#191228', mid: '#120c1f', groundTop: '#211730', groundBot: '#08050d', rim: '#5b3982', accent: '#a855f7' },
-        dungeon:   { far: '#1a1820', mid: '#131117', groundTop: '#211e26', groundBot: '#09080b', rim: '#474252', accent: '#f59e0b' },
-        cave:      { far: '#16141e', mid: '#0f0d16', groundTop: '#1c1924', groundBot: '#07060a', rim: '#3f3a4f', accent: '#60a5fa' }
+        dungeon:        { far: '#1a1820', mid: '#131117', groundTop: '#211e26', groundBot: '#09080b', rim: '#474252', accent: '#f59e0b' },
+        cave:           { far: '#16141e', mid: '#0f0d16', groundTop: '#1c1924', groundBot: '#07060a', rim: '#3f3a4f', accent: '#60a5fa' },
+        ancient_forest: { far: '#102418', mid: '#0a1911', groundTop: '#13261a', groundBot: '#060c08', rim: '#28523a', accent: '#5fd48e' },
+        badlands:       { far: '#4b2a1c', mid: '#381d13', groundTop: '#572f1d', groundBot: '#1f1009', rim: '#915035', accent: '#d97745' },
+        coast:          { far: '#1c3b4c', mid: '#142c3a', groundTop: '#7a694c', groundBot: '#292217', rim: '#4f8da6', accent: '#e0c694' },
+        dark_mountain:  { far: '#191a24', mid: '#11121a', groundTop: '#20212b', groundBot: '#0a0b10', rim: '#3e4157', accent: '#7c82a6' },
+        eldritch_swamp: { far: '#182423', mid: '#101819', groundTop: '#1c2628', groundBot: '#070c0c', rim: '#3b5c58', accent: '#64d1a8' },
+        frozen_abyss:   { far: '#152538', mid: '#0e1928', groundTop: '#243c54', groundBot: '#0b1420', rim: '#6ca6cc', accent: '#bce6ff' }
     };
 
     function _buildCampEnvPalette(opts) {
@@ -1181,6 +1187,7 @@
         opts = opts || {};
         _scCanvas = canvas;
         _scCtx = canvas.getContext('2d');
+        if (!_scCtx) return;
 
         var rect = (canvas.parentElement && canvas.parentElement.getBoundingClientRect)
             ? canvas.parentElement.getBoundingClientRect()

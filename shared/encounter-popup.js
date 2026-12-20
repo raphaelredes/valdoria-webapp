@@ -1209,7 +1209,7 @@
      achar a imagem WebP da recompensa. */
   function _rewardItemSlug(name) {
     try {
-      var clean = String(name).replace(/^[◆◇\s+-]*\s*\d*\s*x?\s*/i, '').replace(/\s*\(\d+\s*dias?\)/i, '');
+      var clean = String(name).replace(/^[◆◇\s+-]*(?:\d+\s*x?\s*)?/i, '').replace(/\s*\(\d+\s*dias?\)/i, '');
       var slug = clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
       if (slug === 'racao-de-viagem' || slug === 'racao-viagem' || slug === 'racoes-viagem' || slug === 'racoes' || slug === 'racao' || slug === 'provisoes') return 'racoes-de-viagem';
@@ -1289,8 +1289,8 @@
           itName = (q > 1 ? ('+' + q + ' ') : '+1 ') + baseName;
           if (it.label) itLabel = it.label;
         } else {
-          itName = String(it);
-          if (itName.indexOf('+') !== 0) itName = '+1 ' + itName;
+          itName = String(it).trim();
+          if (!/^(?:\+\s*\d+|\d+\s*x\b|\d+\s+)/i.test(itName)) itName = '+1 ' + itName;
         }
         if (!itLabel) {
           if (itName.toLowerCase().indexOf('mapa') >= 0 || itName.toLowerCase().indexOf('pergaminho') >= 0) {
@@ -1927,7 +1927,7 @@
     acBadge.textContent = '◆ ' + (p.ac || 10) + ' CA';
     metaRow.appendChild(acBadge);
 
-    var resName = (p.resName || p.resourceName || (window.DndRules && DndRules.classResourceName && DndRules.classResourceName(clsKey)) || 'MP');
+    var resName = (p.resName || p.resourceName || (window.DndRules && DndRules.classResourceName && DndRules.classResourceName(clsKey)) || 'PM');
     var curRes = (p.mp != null) ? p.mp : (p.resource != null ? p.resource : null);
     var maxRes = (p.mpMax != null) ? p.mpMax : (p.resourceMax != null ? p.resourceMax : (p.mmp != null ? p.mmp : null));
     if (maxRes && maxRes > 0) {
@@ -2440,8 +2440,8 @@
       travel: 'Quanto maior o valor, mais consistente é o aventureiro em superar as armaduras de monstros de elite e chefes de masmorra.',
       rules: 'Calculado pela soma do Bônus de Proficiência do nível com o Modificador do Atributo da arma (Força ou Destreza). Rolagem: d20 + Bônus vs CA do inimigo.'
     },
-    'DC Mag.': {
-      name: 'Classe de Dificuldade Mágica (DC Mag.)',
+    'CD Mag.': {
+      name: 'Classe de Dificuldade Mágica (CD Mag.)',
       sub: 'Poder e Resistência de Feitiços',
       desc: 'A dificuldade imposta aos inimigos para resistirem aos feitiços e preces lançados por este conjurador.',
       travel: 'Magias com CD alta tornam muito difícil que os adversários esquivem de bolas de fogo, resistam a paralisias ou anulem bênçãos.',
@@ -3448,7 +3448,7 @@
     if (ch.prof != null) vitals.push(['Prof.', String(ch.prof).indexOf('+') === 0 ? String(ch.prof) : ('+' + (ch.prof | 0))]);
     if (ch.speed) vitals.push(['Desl.', String(ch.speed).split(' ')[0]]);
     if (ch.attack_bonus) vitals.push(['Ataque', String(ch.attack_bonus)]);
-    if (ch.spell_dc) vitals.push(['DC Mag.', String(ch.spell_dc)]);
+    if (ch.spell_dc) vitals.push(['CD Mag.', String(ch.spell_dc)]);
     if (ch.hit_die) vitals.push(['Dado Vida', String(ch.hit_die)]);
     else if (ch.mp != null && (ch.mp | 0) > 0) vitals.push(['PM', String(ch.mp | 0)]);
 

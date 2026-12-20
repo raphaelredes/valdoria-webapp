@@ -135,7 +135,7 @@ var SERVICE_DIALOGUES_BANK = {
         resultText: '"Saldo total retirado, descontados dois por cento da Casa. Boa jornada, viajante."' },
       { id: 'w_persuade', label: '"Taxa menor pra cliente fiel?" · Persuasão CD 15', check: { skill: 'persuasion', dc: 15 },
         resultNarration: 'Aldwin considera por um momento, olhando para você com atenção na balança. <i>(assente devagar)</i>',
-        resultText: '"Fidelidade tem seu valor, admito. Reduzo a taxa à metade desta retirada — um por cento, não dois." <i>(corrige o lance no livro)</i> "A Casa de Tholram lembra de quem volta. Que volte mais vezes."',
+        resultText: '"Fidelidade tem seu valor, admito — ainda que a tabela da Casa siga rígida hoje, anotarei seu nome para futuras concessões." <i>(faz uma marca no livro)</i> "A Casa de Tholram lembra de quem volta."',
         resultNarrationFail: 'Aldwin pousa o carimbo e olha por cima dos óculos meia-lua. <i>(paciente, mas firme)</i>',
         resultTextFail: '"Fidelidade se mede em anos, amigo, não em visitas. <i>(sela a bolsa)</i> A taxa é dois por cento — para o mendigo e para o Conde, igual. É o que mantém a Casa de pé."' },
       { id: 'back_aldwin', label: '↩ "Voltar aos outros serviços do banco."', cb: 'return_venue_root' },
@@ -187,7 +187,7 @@ var SERVICE_DIALOGUES_BANK = {
       { id: 's_month', label: 'Guardar 1 mês · 18V (10% desconto)', cb: 'store-confirm', renownDelta: +1,
         resultNarration: 'Aldwin escolhe um cofre médio, no segundo nível. <i>(testa as três fechaduras antes de selar)</i>',
         resultText: '"Trinta dias, dezoito Valdoritas — desconto da fidelidade. <i>(carimba o recibo)</i> O item fica em cofre mais seguro, com duas chaves auxiliares." <b>Item armazenado. +1 Renome.</b>' },
-      { id: 's_year',  label: 'Guardar 1 ano · 200V (Honored+)', cb: 'store-confirm', renownDelta: +3,
+      { id: 's_year',  label: 'Guardar 1 ano · 200V (Honrado+)', cb: 'store-confirm', renownDelta: +3,
         resultNarration: 'Aldwin curva-se levemente. Conduz você à câmara dos cofres principais, no andar de cima. Quatro guardas postados.',
         resultText: '"Trezentos e sessenta dias, duzentas Valdoritas. <i>(seleciona o cofre nobre)</i> A Casa de Tholram garante a salvaguarda. Quem deposita por um ano, recebe o anel auxiliar para acesso de emergência." <b>Item armazenado no Cofre Real. +3 Renome.</b>' },
       { id: 's_persuade', label: '"Sou cliente antigo, dispense a primeira semana" · Persuasão CD 16', check: { skill: 'persuasion', dc: 16 },
@@ -272,7 +272,7 @@ var SERVICE_DIALOGUES_BANK = {
         resultTextFail: '"Confiança sem papel é poesia, amigo. E a Casa de Tholram não financia poetas. <i>(empurra o contrato de volta)</i> Assine, ou a porta é aquela."' },
       { id: 'in_insight', label: '"Já houve fraude com este Seguro?" · Intuição CD 14', check: { skill: 'insight', dc: 14 },
         resultNarration: 'A pausa de Aldwin antes de responder dura meio segundo a mais que o habitual. É resposta suficiente.',
-        resultText: '"Uma vez. <i>(baixa a voz)</i> Um suposto morto que voltou a respirar quando o herdeiro veio cobrar. A Casa pagou o Revivify... e depois cobrou dele em juízo cada moeda, com juros. Não houve segunda vez."',
+        resultText: '"Uma vez. <i>(baixa a voz)</i> Um suposto morto que voltou a respirar quando o herdeiro veio cobrar. A Casa pagou a ressurreição... e depois cobrou dele em juízo cada moeda, com juros. Não houve segunda vez."',
         resultNarrationFail: 'O rosto de Aldwin é um livro-razão fechado. Nenhuma linha se move.',
         resultTextFail: '"A Casa de Tholram honra seus contratos desde antes do seu avô nascer. <i>(ajusta os óculos)</i> Se houve percalços, morreram nos arquivos. Próxima pergunta."' },
       { id: 'in_rude', label: '"Vocês banqueiros só vendem medo."', cb: 'opinion-rude', renownDelta: -3 },
@@ -284,20 +284,20 @@ var SERVICE_DIALOGUES_BANK = {
     npc: ALDWIN_DIALOGUE.npc,
     script: [
       { type: 'narration', text: 'Aldwin pousa o livro de tarja, abre uma gaveta lateral, retira um mapa enrolado com fita carmesim. Desenrola-o sobre o balcão de mármore — Valdoria e seus arredores, marcados em tinta sépia, com pequenos selos vermelhos indicando propriedades disponíveis.' },
-      { type: 'speech', speaker: 'Aldwin de Tholram', text: 'Comprar terreno é investir em pedra que dura mais que a memória. <i>(aponta quatro regiões marcadas)</i> Casa modesta na cidade baixa, mil Valdoritas. Quinta nas margens, cinco mil. Torre fortificada, quinze mil — leva cem dias. Stronghold completo no Quarteirão dos Cravos, cinquenta mil, quatrocentos dias.' }
+      { type: 'speech', speaker: 'Aldwin de Tholram', text: 'Comprar terreno é investir em pedra que dura mais que a memória. <i>(aponta quatro regiões marcadas)</i> Casa modesta na cidade baixa, mil Valdoritas. Quinta nas margens, cinco mil. Torre fortificada, quinze mil — leva cem dias. Fortaleza completa no Quarteirão dos Cravos, cinquenta mil, quatrocentos dias.' }
     ],
     choices: [
       // task #84: resultText específico por tipo de propriedade (cohesão).
-      { id: 'e_house',  label: 'Casa (Hovel) · 1000V', cb: 'estate-confirm', renownDelta: +2,
+      { id: 'e_house',  label: 'Casa Modesta · 1000V', cb: 'estate-confirm', renownDelta: +2,
         resultNarration: 'Aldwin marca no mapa a Casa modesta na cidade baixa — duas portas, lareira pequena, jardim de ervas. <i>(passa a escritura assinada pelo Conde)</i>',
-        resultText: '"Mil Valdoritas, Casa registrada em seu nome. <i>(carimba o pergaminho)</i> Cidade baixa, perto do mercado. <b> — Hovel: lareira modesta, dois cômodos. Geração: 1 sp/dia. +2 Renome da Casa.</b>"' },
-      { id: 'e_farm',   label: 'Quinta (Cottage) · 5000V', cb: 'estate-confirm', renownDelta: +3,
+        resultText: '"Mil Valdoritas, Casa registrada em seu nome. <i>(carimba o pergaminho)</i> Cidade baixa, perto do mercado. <b>Casebre: lareira modesta, dois cômodos. Renda: 1 prata/dia. +2 Renome da Casa.</b>"' },
+      { id: 'e_farm',   label: 'Quinta · 5000V', cb: 'estate-confirm', renownDelta: +3,
         resultNarration: 'Aldwin marca a Quinta nas margens do rio — três hectares, casa principal, celeiro, dois empregados inclusos.',
-        resultText: '"Cinco mil Valdoritas. Quinta nas margens do Vale do Cervo. <i>(entrega escritura selada)</i> Empregados pagos, colheita garantida. <b>Cottage: 5 cômodos. Geração: 2 sp/dia. +3 Renome da Casa.</b>"' },
+        resultText: '"Cinco mil Valdoritas. Quinta nas margens do Vale do Cervo. <i>(entrega escritura selada)</i> Empregados pagos, colheita garantida. <b>Quinta: 5 cômodos. Renda: 2 pratas/dia. +3 Renome da Casa.</b>"' },
       { id: 'e_tower',  label: 'Torre · 15000V · 100 dias', cb: 'estate-confirm', renownDelta: +3,
         resultNarration: 'Aldwin entrega plantas arquitetônicas — torre fortificada com porão de cofre, três andares, salão de audiência. <i>(prazo de cem dias de construção)</i>',
-        resultText: '"Quinze mil Valdoritas, mais cem dias de construção. <i>(carimba o contrato)</i> A Casa supervisiona obras. Quando concluída, gera 1 Valdorita/dia + base de operações fortificada. <b>Tower +3 Renome da Casa.</b>"' },
-      { id: 'e_stronghold', label: 'Stronghold · 50000V · 400 dias · CD 20 Persuasão', check: { skill: 'persuasion', dc: 20 },
+        resultText: '"Quinze mil Valdoritas, mais cem dias de construção. <i>(carimba o contrato)</i> A Casa supervisiona obras. Quando concluída, gera 1 Valdorita/dia + base de operações fortificada. <b>Torre +3 Renome da Casa.</b>"' },
+      { id: 'e_stronghold', label: 'Fortaleza · 50000V · 400 dias · CD 20 Persuasão', check: { skill: 'persuasion', dc: 20 },
         resultNarration: 'Aldwin desce do banco e abre um armário trancado a chave dupla. Lá dentro, plantas que poucos clientes da Casa já viram.',
         resultText: '"Cinquenta mil, quatrocentos dias, e um pedaço do mapa com seu nome. <i>(desenrola a planta da fortaleza)</i> A Casa raramente apresenta este portfólio. Reúna o capital, amigo — a papelada estará pronta quando o ouro estiver."',
         resultNarrationFail: 'Aldwin sequer se move na direção do armário. O monóculo permanece fixo no livro-razão.',
@@ -454,7 +454,18 @@ function _bnkBuildNpcRow(data) {
     }
     if (typeof window.vEncounter === 'object' && window.vEncounter.render) {
       window._SVC_CONFIG = window._SVC_CONFIG_BANK;
-      window.vEncounter.render(ALDWIN_DIALOGUE, { dialogues: SERVICE_DIALOGUES_BANK, autoOpenChoices: false });
+      var _bkP = window.CITY_MOCK_PLAYER || {};
+      var _bkKey = 'vld_bnk_vis_' + (_bkP.char_id || _bkP.id || 'default') + '_aldwin';
+      var _bkSeen = false;
+      try { _bkSeen = localStorage.getItem(_bkKey) === '1'; } catch (_) {}
+      var _bkDlg = Object.assign({ venue: 'bank' }, ALDWIN_DIALOGUE);
+      if (_bkSeen && Array.isArray(ALDWIN_DIALOGUE.script)) {
+        var _bkSp = ALDWIN_DIALOGUE.script.filter(function (l) { return l && l.type === 'speech'; });
+        _bkDlg.script = _bkSp.length ? _bkSp : [{ type: 'speech', speaker: 'Aldwin de Tholram', text: 'De volta ao balcão da Casa de Tholram. Como posso servi-lo?' }];
+      } else {
+        try { localStorage.setItem(_bkKey, '1'); } catch (_) {}
+      }
+      window.vEncounter.render(_bkDlg, { venue: 'bank', dialogues: SERVICE_DIALOGUES_BANK, autoOpenChoices: _bkSeen });
     }
   });
 
@@ -557,7 +568,18 @@ function _bnkBuildServices(services) {
         var dialogue = SERVICE_DIALOGUES_BANK[dialogueKey];
         if (dialogue && typeof window.vEncounter === 'object' && window.vEncounter.render) {
           window._SVC_CONFIG = window._SVC_CONFIG_BANK;
-          window.vEncounter.render(dialogue, { dialogues: SERVICE_DIALOGUES_BANK, autoOpenChoices: false });
+          var _bsP = window.CITY_MOCK_PLAYER || {};
+          var _bsKey = 'vld_bnk_vis_' + (_bsP.char_id || _bsP.id || 'default') + '_' + dialogueKey;
+          var _bsSeen = false;
+          try { _bsSeen = localStorage.getItem(_bsKey) === '1'; } catch (_) {}
+          var _bsDlg = Object.assign({ venue: 'bank' }, dialogue);
+          if (_bsSeen && Array.isArray(dialogue.script)) {
+            var _bsSp = dialogue.script.filter(function (l) { return l && l.type === 'speech'; });
+            _bsDlg.script = _bsSp.length ? _bsSp : [{ type: 'speech', speaker: 'Aldwin de Tholram', text: 'Qual operação deseja realizar?' }];
+          } else {
+            try { localStorage.setItem(_bsKey, '1'); } catch (_) {}
+          }
+          window.vEncounter.render(_bsDlg, { venue: 'bank', dialogues: SERVICE_DIALOGUES_BANK, autoOpenChoices: _bsSeen });
         } else if (typeof vCity.act === 'function') {
           console.warn('[BANK] no dialogue mapped for cb=' + svc.cb + ', fallback vCity.act');
           vCity.act(svc.cb);

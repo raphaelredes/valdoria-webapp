@@ -13734,7 +13734,7 @@
 
 
 
-    if (phase === 'night') {
+    if (phase === 'night' || phase === 'late_night') {
 
 
 
@@ -13742,7 +13742,7 @@
 
 
 
-      ctx.fillStyle = 'rgba(8, 16, 32, 0.25)';
+      ctx.fillStyle = (phase === 'late_night') ? 'rgba(4, 8, 18, 0.36)' : 'rgba(8, 16, 32, 0.25)';
 
 
 
@@ -16358,11 +16358,11 @@
 
 
 
-      ? (isHover ? (lvlRange + ' · ~' + distMilhas + ' mi · ' + threatBadge + (sanctBadge ? ' · ' + sanctBadge : '')) : (sanctBadge ? lvlRange + ' · ' + sanctBadge : lvlRange))
+      ? (isHover ? (lvlRange + ' · ~' + marcos + (marcos === 1 ? ' marco' : ' marcos') + ' · ' + threatBadge + (sanctBadge ? ' · ' + sanctBadge : '')) : (sanctBadge ? lvlRange + ' · ' + sanctBadge : lvlRange))
 
 
 
-      : (isHover ? ('~' + distMilhas + ' mi · ~' + horas + 'h · ' + threatBadge + (sanctBadge ? ' · ' + sanctBadge : '')) : (sanctBadge || ''));
+      : (isHover ? ('~' + marcos + (marcos === 1 ? ' marco' : ' marcos') + ' · ' + threatBadge + (sanctBadge ? ' · ' + sanctBadge : '')) : (sanctBadge || ''));
 
 
 
@@ -17350,7 +17350,7 @@
 
 
 
-          _drawCampsiteWaypoint(ctx, cnx, cny, 'Descanso Longo · 8h');
+          _drawCampsiteWaypoint(ctx, cnx, cny, 'Descanso Longo');
 
 
 
@@ -17406,7 +17406,7 @@
 
 
 
-          _drawCampsiteWaypoint(ctx, cx0, cy0, 'Acampamento · 8h');
+          _drawCampsiteWaypoint(ctx, cx0, cy0, 'Acampamento');
 
 
 
@@ -17970,7 +17970,7 @@
 
 
 
-    ctx.fillText('⛺', x, y - 14);
+    ctx.save(); ctx.fillStyle = '#d4a850'; ctx.strokeStyle = '#3b2410'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, y - 20); ctx.lineTo(x + 8, y - 8); ctx.lineTo(x - 8, y - 8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#241508'; ctx.beginPath(); ctx.moveTo(x, y - 14); ctx.lineTo(x + 3, y - 8); ctx.lineTo(x - 3, y - 8); ctx.closePath(); ctx.fill(); ctx.restore();
 
 
 
@@ -18027,152 +18027,6 @@
 
 
     return; // Removida a escala "5 MARCOS (~15 MILHAS)" conforme solicitacao do usuario
-
-
-
-    ctx.save();
-
-
-
-    var isProv = (viewMode === 'province');
-
-
-
-    var barW = isProv ? 68 : 84;
-
-
-
-    var x0 = 16;
-
-
-
-    var y0 = h - 68;
-
-
-
-    var label = isProv ? '5 Marcos (~15 Milhas)' : '25 Marcos (~75 Milhas)';
-
-
-
-
-
-
-
-    // Caixa de fundo translúcida estilo manuscrito
-
-
-
-    ctx.fillStyle = 'rgba(24, 16, 9, 0.78)';
-
-
-
-    ctx.strokeStyle = 'rgba(196, 149, 58, 0.45)';
-
-
-
-    ctx.lineWidth = 1;
-
-
-
-    ctx.beginPath();
-
-
-
-    if (ctx.roundRect) ctx.roundRect(x0 - 6, y0 - 18, barW + 12, 26, 4);
-
-
-
-    else ctx.rect(x0 - 6, y0 - 18, barW + 12, 26);
-
-
-
-    ctx.fill();
-
-
-
-    ctx.stroke();
-
-
-
-
-
-
-
-    // Régua milimétrica com terminais
-
-
-
-    ctx.strokeStyle = '#ffd685';
-
-
-
-    ctx.lineWidth = 1.4;
-
-
-
-    ctx.beginPath();
-
-
-
-    ctx.moveTo(x0, y0);
-
-
-
-    ctx.lineTo(x0 + barW, y0);
-
-
-
-    ctx.moveTo(x0, y0 - 4); ctx.lineTo(x0, y0 + 4);
-
-
-
-    ctx.moveTo(x0 + barW / 2, y0 - 3); ctx.lineTo(x0 + barW / 2, y0 + 3);
-
-
-
-    ctx.moveTo(x0 + barW, y0 - 4); ctx.lineTo(x0 + barW, y0 + 4);
-
-
-
-    ctx.stroke();
-
-
-
-
-
-
-
-    // Texto Cinzel ouro
-
-
-
-    ctx.font = '700 11px Cinzel, serif';
-
-
-
-    ctx.fillStyle = '#ffd685';
-
-
-
-    ctx.textAlign = 'left';
-
-
-
-    ctx.shadowColor = 'rgba(0,0,0,0.9)';
-
-
-
-    ctx.shadowBlur = 4;
-
-
-
-    ctx.fillText(label, x0, y0 - 6);
-
-
-
-    ctx.restore();
-
-
 
   }
 
