@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T16:14:23Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T16:22:48Z - do not edit directly, edit source -->
 
 
 
@@ -35628,7 +35628,7 @@ const EVENTS_POOL = {
 
         outcome_ok: {
 
-          text: 'Você encontra o covil numa caverna rasa, meia légua na mata. Dois filhotes dormem lá. Informação crucial.',
+          text: 'Você encontra o covil numa caverna rasa, a menos de um marco na mata. Dois filhotes dormem lá. Informação crucial.',
 
           info: 'Covil do lobo: caverna rasa ao norte',
 
@@ -39282,7 +39282,7 @@ const EVENTS_POOL = {
 
           desc: 'Confiar no instinto — algo na sombra parecia respirar. Recuar sem virar as costas.',
 
-          ok: 'Você sente o instinto antes da mente — algo na sombra estava observando, talvez respirando devagar. Recua passo a passo, calcanhar primeiro, mantendo o olhar fixo na entrada. A escolha era certeira: a léguas adiante encontra restos de viajante menos cauteloso. Seu prudência foi a diferença entre estrada e covil.', okXp: [4, 8],
+          ok: 'Você sente o instinto antes da mente — algo na sombra estava observando, talvez respirando devagar. Recua passo a passo, calcanhar primeiro, mantendo o olhar fixo na entrada. A escolha era certeira: alguns marcos adiante encontra restos de viajante menos cauteloso. Sua prudência foi a diferença entre estrada e covil.', okXp: [4, 8],
 
           fail: 'Você recua mas o cascalho solto trai os pés — escorrega, bate o cotovelo, derruba pequena cascata de pedras. Levanta xingando baixo, joelho ralado, com a humilhação dupla de ter sido cauteloso e ainda assim atrapalhado. Pelo menos saiu inteiro.', failHp: 1 }
 
@@ -98132,10 +98132,10 @@ function _openCartLocationPopup(biome){
     + questBannerHtml
     + '<h2>' + (biome.regionalName || biome.name) + '</h2>'
     + '<p>' + (biome.desc || 'Um destino misterioso aguarda você além das fronteiras.') + '</p>'
-    + (rec ? '<div class="clp-meta"><b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + encounterRisk.color + ';">' + encounterRisk.label + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + distMilhas + ' milhas (<span id="clp-meta-hours">~' + horasViagem + 'h de marcha</span>)</div>' : '')
+    + (rec ? '<div class="clp-meta"><b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + encounterRisk.color + ';">' + encounterRisk.label + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ' + marcos + ' marco' + (marcos === 1 ? '' : 's') + ' (<span id="clp-meta-hours">' + (marcos <= 2 ? 'travessia breve' : (marcos <= 4 ? 'marcha moderada' : 'longa jornada')) + '</span>)</div>' : '')
     + weatherHtml
     + (isCurrent && typeof _buildPointcrawlCurrentNodeActionsHtml === 'function' ? _buildPointcrawlCurrentNodeActionsHtml(biome) : '')
-    + '<details class="clp-compendium-drawer" style="display:none;"><summary>Compêndio Geomorfológico, Sinais & Bivaques dos Ermos</summary></details>'
+    + '<details class="clp-compendium-drawer" style="display:none;"><summary>Compêndio Geomorfológico, Sinais & Acampamentos dos Ermos</summary></details>'
     + '</div>'
     + '<div class="clp-buttons">'
     + (isCurrent
@@ -98430,9 +98430,9 @@ function _openCartLocationPopup(biome){
       if (typeof ValdoriaAudio !== 'undefined' && ValdoriaAudio.playSFX) ValdoriaAudio.playSFX('sfx_click');
       if (transNote) {
         if (tType === 'foot') {
-          transNote.textContent = '◆ A Pé (Infantaria): 3 milhas/hora · Carga padrão em mochilas e armas prontas.';
+          transNote.textContent = '◆ A Pé (Infantaria): Passada cadenciada · Carga padrão em mochilas e armas prontas.';
         } else if (tType === 'horse') {
-          transNote.textContent = '◆ Montaria (Cavalos de Viagem): +33% de velocidade em estrada · Reduz horas de viagem.';
+          transNote.textContent = '◆ Montaria (Cavalos de Viagem): Deslocamento ágil em estrada · Reduz o cansaço da marcha.';
         } else {
           transNote.textContent = '◆ Caravana / Carroça: Tendas e provisões protegidas (-10% no risco de emboscada).';
         }
@@ -98442,7 +98442,7 @@ function _openCartLocationPopup(biome){
       var speedMult = (tType === 'horse') ? 1.33 : 1.0;
       var curHours = Math.max(1, Math.round(distMilhas / (baseMph * speedMult)));
       var hoursEl = el.querySelector('#clp-meta-hours');
-      if (hoursEl) hoursEl.textContent = '~' + curHours + 'h de marcha';
+      if (hoursEl) hoursEl.textContent = (curHours <= 6 ? 'travessia breve' : (curHours <= 14 ? 'marcha moderada' : 'longa jornada'));
 
       var newRiskT = (window.CartShared && CartShared.calcEncounterRisk)
         ? CartShared.calcEncounterRisk(biome, { pace: pType, isNight: isNight, weather: curWeather, hours: curHours, campStance: window._cartSelectedCampStance || 'vigilant', formation: window._cartSelectedFormation || 'standard', transport: tType })
@@ -98543,11 +98543,11 @@ function _openCartLocationPopup(biome){
       var newRisk = (window.CartShared && CartShared.calcEncounterRisk) ? CartShared.calcEncounterRisk(biome, { pace: pType, isNight: isNight, weather: curWeather, hours: curHours }) : null;
       var metaEl = el.querySelector('.clp-meta');
       if (metaEl) {
-        metaEl.innerHTML = '<b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + (newRisk ? newRisk.color : '#a3e635') + ';">' + (newRisk ? newRisk.label : '') + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ~' + distMilhas + ' milhas (<span id="clp-meta-hours">~' + curHours + 'h de marcha</span>)';
+        metaEl.innerHTML = '<b>Nível Sugerido:</b> ' + rec + '<br><b>Avaliação de Ameaça:</b> ' + threatBadge + '<br><span style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));color:#d2be90;font-style:italic;">' + stanceTip + '</span><br><b>Risco de Emboscada:</b> <span id="clp-risk-badge" style="font-weight:700;color:' + (newRisk ? newRisk.color : '#a3e635') + ';">' + (newRisk ? newRisk.label : '') + '</span><br><b>Bioma:</b> ' + biomePT + ' · <b>Distância:</b> ' + marcos + ' marco' + (marcos === 1 ? '' : 's') + ' (<span id="clp-meta-hours">' + (curHours <= 6 ? 'travessia breve' : (curHours <= 14 ? 'marcha moderada' : 'longa jornada')) + '</span>)';
       }
 
       var paceRationsNote = (curHours <= 8)
-        ? '◆ Suprimentos: Viagem de 1 dia de marcha leve (sem necessidade de descanso longo na estrada).'
+        ? '◆ Suprimentos: Travessia curta (sem necessidade de descanso longo na estrada).'
         : (curHours <= 16)
           ? '◆ Suprimentos: 1 Ração de viagem por aventureiro · 1 Descanso Longo em acampamento selvagem.'
           : '◆ Suprimentos: ~' + Math.ceil(curHours / 12) + ' Rações de viagem por aventureiro · Marcha árdua com paradas em terrenos hostis.';
@@ -98559,11 +98559,11 @@ function _openCartLocationPopup(biome){
 
       if (paceNote) {
         if (pType === 'stealth') {
-          paceNote.textContent = 'Marcha Furtiva (18 milhas/dia · ~' + curHours + 'h): Comitiva avança em sigilo (+50% tempo). Permite surpreender inimigos ou evitar emboscadas; vantagem em testes de Sobrevivência para forragear suprimentos.';
+          paceNote.textContent = 'Marcha Furtiva (passo cauteloso): Comitiva avança em sigilo. Permite surpreender inimigos ou evitar emboscadas; vantagem em testes de Sobrevivência para forragear suprimentos.';
         } else if (pType === 'fast') {
-          paceNote.textContent = 'Marcha Rápida (30 milhas/dia · ~' + curHours + 'h): Marcha acelerada (-25% tempo), porém comitiva sofre penalidade de -5 na Percepção Passiva (maior risco de emboscadas).';
+          paceNote.textContent = 'Marcha Rápida (passo acelerado): Deslocamento ágil, porém comitiva sofre penalidade de -5 na Percepção Passiva (maior risco de emboscadas).';
         } else {
-          paceNote.textContent = 'Ritmo Normal (24 milhas/dia · ~' + curHours + 'h): Equilíbrio entre velocidade de deslocamento e prontidão tática passiva.';
+          paceNote.textContent = 'Ritmo Normal (passo equilibrado): Equilíbrio entre velocidade de deslocamento e prontidão tática passiva.';
         }
       }
       var synCardP = el.querySelector('#clp-synergy-card');
@@ -101326,9 +101326,9 @@ function openCartography() {
     + '      <div class="cam-grid" style="max-height:58vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:12px;text-align:left;font-size:13.5px;color:#d2be90;line-height:1.55;">'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#fde047;font-size:13px;margin-bottom:4px;">RITMOS DE MARCHA</div>'
-    + '          <p style="margin:2px 0;"><b>Furtivo (18 milhas/dia):</b> -33% velocidade, +50% tempo. Permite usar Furtividade para surpreender inimigos ou evitar emboscadas; vantagem em Sobrevivência para forragear alimentos nos ermos.</p>'
-    + '          <p style="margin:2px 0;"><b>Normal (24 milhas/dia):</b> Ritmo canônico de comitiva. Velocidade equilibrada sem penalidades na Percepção Passiva.</p>'
-    + '          <p style="margin:2px 0;"><b>Rápido (30 milhas/dia):</b> +33% velocidade, -25% tempo. A comitiva corre em marcha forçada; penalidade de -5 na Percepção Passiva (maior chance de emboscadas).</p>'
+    + '          <p style="margin:2px 0;"><b>Furtivo (passo cauteloso):</b> Menor velocidade e maior sigilo. Permite usar Furtividade para surpreender inimigos ou evitar emboscadas; vantagem em Sobrevivência para forragear alimentos nos ermos.</p>'
+    + '          <p style="margin:2px 0;"><b>Normal (passo equilibrado):</b> Ritmo canônico de comitiva. Velocidade equilibrada sem penalidades na Percepção Passiva.</p>'
+    + '          <p style="margin:2px 0;"><b>Rápido (passo acelerado):</b> Maior velocidade com menor vigília. A comitiva corre em marcha forçada; penalidade de -5 na Percepção Passiva (maior chance de emboscadas).</p>'
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#93c5fd;font-size:13px;margin-bottom:4px;">VIAGEM NOTURNA & VISÃO NO ESCURO</div>'
@@ -101344,7 +101344,7 @@ function openCartography() {
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#fde047;font-size:13px;margin-bottom:4px;">MODOS DE TRANSPORTE & CARAVANAS</div>'
-    + '          <p style="margin:2px 0;"><b>A Pé:</b> 3 milhas/hora padrão. Mochilas e armas prontas.<br><b>Montaria:</b> +33% de velocidade em estradas (4 milhas/h). Reduz o tempo total de viagem.<br><b>Caravana:</b> 3 milhas/h com carruagens fortificadas. Reduz em -10% o risco de emboscadas noturnas no acampamento.</p>'
+    + '          <p style="margin:2px 0;"><b>A Pé:</b> Passada padrão com mochilas e armas prontas.<br><b>Montaria:</b> Deslocamento ágil em estradas e menor cansaço na viagem.<br><b>Caravana:</b> Carruagens fortificadas; reduz em -10% o risco de emboscadas noturnas no acampamento.</p>'
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#c084fc;font-size:13px;margin-bottom:4px;">ATIVIDADES & FUNÇÕES DE VIAGEM</div>'
@@ -101352,7 +101352,7 @@ function openCartography() {
     + '        </div>'
     + '        <div style="background:rgba(25,18,10,0.6);border:1px solid rgba(196,149,58,0.25);border-radius:4px;padding:8px;">'
     + '          <div style="font-family:Cinzel,serif;font-weight:700;color:#ffd700;font-size:13px;margin-bottom:4px;">RÉGUA CARTOGRÁFICA & ASTROLÁBIO DE NAVEGAÇÃO</div>'
-    + '          <p style="margin:2px 0;"><b>Régua & Azimute (Tecla X):</b> Ativa a régua de medição tática. Ao mover o cursor ou clicar em nós, calcula a distância em <i>Milhas, Léguas e Quilômetros</i>, o rumo nos 16 ventos náuticos e a duração da marcha a pé, a cavalo ou de caravana.<br><b>Rosa dos Ventos Dinâmica:</b> O astrolábio no canto superior projeta um ponteiro dourado vivo em direção ao destino selecionado.<br><b>Copiar Itinerário:</b> No popup de viagem, o botão <i>Copiar Rota</i> gera um manifesto de expedição formatado em texto para a prancheta.</p>'
+    + '          <p style="margin:2px 0;"><b>Régua & Azimute (Tecla X):</b> Ativa a régua de medição tática. Ao mover o cursor ou clicar em nós, calcula a distância em <i>Marcos de Estrada</i>, o rumo nos 16 ventos náuticos e o esforço da marcha a pé, a cavalo ou de caravana.<br><b>Rosa dos Ventos Dinâmica:</b> O astrolábio no canto superior projeta um ponteiro dourado vivo em direção ao destino selecionado.<br><b>Copiar Itinerário:</b> No popup de viagem, o botão <i>Copiar Rota</i> gera um manifesto de expedição formatado em texto para a prancheta.</p>'
     + '        </div>'
     + '      </div>'
     + '    </div>'

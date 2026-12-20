@@ -778,7 +778,7 @@ var HAZARDS = {
         { i: '◆', t: 'Navegação solar e bússola', stat: 'int', dc: 11,
           desc: 'Manter a linha de marcha pelas sombras projetadas no solo, ignorando o brilho ao longe.',
           sNarr: 'Conferindo as sombras do sol com precisão matemática, você confirma que o brilho fica fora da rota e mantém o passo firme.',
-          fNarr: 'A reverberação do calor faz suas medições hesitarem por uma milha.', dmg: 1 },
+          fNarr: 'A reverberação do calor faz suas medições hesitarem por um marco inteiro.', dmg: 1 },
         { i: '◆', t: 'Conferência mútua com companheiros', stat: 'wis', dc: 10,
           requires_ally: true,
           desc: 'Pedir que o parceiro analise a visão do oásis por outro ângulo.',
@@ -1532,7 +1532,7 @@ var HAZARDS_EXTRA = {
           fNarr: 'O esforço acelerado drena suas energias e cansa as pernas.', dmg: 2 }
       ] },
 
-    { title: 'Bivaque dos Guardas da Fronteira',
+    { title: 'Acampamento dos Guardas da Fronteira',
       npc: { name: 'Bravok, o Sargento da Fronteira', desc: 'Veterano em vigília nas terras abertas', portrait: '../shared/img/npcs/bravok-sargento.webp' },
       script: [
         { type: 'narration', text: 'Uma paliçada de estacas e uma tenda com as cores de Valdoria marcam o posto avançado da patrulha real.' },
