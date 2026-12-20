@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-18T20:14:26Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T15:59:45Z - do not edit directly, edit source -->
 
 
 
@@ -85192,17 +85192,22 @@ function _explEventBodyNode(ev) {
 
   var chosenScript = null;
 
-  if (ev.script_by_weather && typeof ev.script_by_weather === 'object') {
+  var _serverAdapted = Array.isArray(ev.script) && ev.script.length && (
+    ev.script.some(function (l) { return l && l.companion; }) ||
+    (!!ev.weather && ev.weather === wxKey)
+  );
+
+  if (!_serverAdapted && ev.script_by_weather && typeof ev.script_by_weather === 'object') {
 
     chosenScript = ev.script_by_weather[wxKey + '_' + dpKey] || ev.script_by_weather[wxKey] || ev.script_by_weather['clear'];
 
-  } else if (ev.weather_scripts && typeof ev.weather_scripts === 'object') {
+  } else if (!_serverAdapted && ev.weather_scripts && typeof ev.weather_scripts === 'object') {
 
     chosenScript = ev.weather_scripts[wxKey + '_' + dpKey] || ev.weather_scripts[wxKey] || ev.weather_scripts['clear'];
 
   }
 
-  if (!chosenScript && ev.script_by_day_phase && typeof ev.script_by_day_phase === 'object') {
+  if (!_serverAdapted && !chosenScript && ev.script_by_day_phase && typeof ev.script_by_day_phase === 'object') {
 
     chosenScript = ev.script_by_day_phase[dpKey];
 

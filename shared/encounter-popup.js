@@ -4830,8 +4830,15 @@
       return null;
     }
 
+    function _isGenericSpeakerPlaceholder(spk) {
+      var s = String(spk || '').trim().toLowerCase();
+      if (!s) return true;
+      return /^(?:interlocutor|descoberta|acontecimento|encontro no ermo|ameaça no caminho|chegada ao destino|coleta nos ermos|perigo iminente|rastro misterioso|ecos do passado|viagem|estrada|narrador|mestre)$/.test(s);
+    }
+
     function _normalizeScriptIntegrity(rawList, defSpeaker) {
       if (!Array.isArray(rawList)) return [];
+      var hasRealDefSpeaker = !_isGenericSpeakerPlaceholder(defSpeaker);
       var norm = [];
       var i = 0;
       while (i < rawList.length) {
@@ -4841,6 +4848,9 @@
         var text = String(item.text || '').trim();
 
         // Caso 1: Narração contendo fala entre aspas (estritamente fora de tags/blocos HTML)
+        // Apenas separa em balão de fala quando existe um interlocutor nomeado real;
+        // em narrações puras de viagem/cenário (sem NPC), mantém o texto intacto como narração
+        // para jamais inventar um falante fictício ("Interlocutor").
         if (itype === 'narration' && text) {
           var mQuote = _matchSpokenQuoteOutsideHtml(text);
           if (mQuote) {
@@ -4854,21 +4864,25 @@
               var nextText = String(nextItem.text || '').trim();
               if (!/["“”]/.test(nextText) && /\b(?:encerrou|terminou|passou|ficou|permaneceu|sorriu|acenou|olhou|desviou|seguiu|reconhece|afasta|concluiu|acena)\b/i.test(nextText)) {
                 var combNarr = [prefixNarr, suffixNarr, nextText].filter(Boolean).join(' ').trim();
-                var spk = nextItem.speaker || defSpeaker;
-                norm.push(Object.assign({}, item, { type: 'narration', text: combNarr }));
-                norm.push(Object.assign({}, nextItem, { type: nextItem.type, speaker: spk, text: speechText }));
-                i += 2;
-                continue;
+                var spk = nextItem.speaker || (hasRealDefSpeaker ? defSpeaker : '');
+                if (spk && !_isGenericSpeakerPlaceholder(spk)) {
+                  norm.push(Object.assign({}, item, { type: 'narration', text: combNarr }));
+                  norm.push(Object.assign({}, nextItem, { type: nextItem.type, speaker: spk, text: speechText }));
+                  i += 2;
+                  continue;
+                }
               }
             }
-            // Caso padrão: narração com fala embutida
-            var remNarr = [prefixNarr, suffixNarr].filter(Boolean).join(' ').trim();
-            if (remNarr) {
-              norm.push(Object.assign({}, item, { type: 'narration', text: remNarr }));
+            // Caso padrão: narração com fala embutida (somente se houver NPC real)
+            if (hasRealDefSpeaker) {
+              var remNarr = [prefixNarr, suffixNarr].filter(Boolean).join(' ').trim();
+              if (remNarr) {
+                norm.push(Object.assign({}, item, { type: 'narration', text: remNarr }));
+              }
+              norm.push({ type: 'speech', speaker: defSpeaker, text: speechText });
+              i++;
+              continue;
             }
-            norm.push({ type: 'speech', speaker: defSpeaker, text: speechText });
-            i++;
-            continue;
           }
         }
 
@@ -4931,7 +4945,8 @@
     }
 
     var _rawScriptIn = dialogue.script || [];
-    var _scriptIn = _normalizeScriptIntegrity(_rawScriptIn, (dialogue.npc && dialogue.npc.name) || 'Interlocutor');
+    var _defNpcSpk = (dialogue.npc && dialogue.npc.name && !_isGenericSpeakerPlaceholder(dialogue.npc.name)) ? dialogue.npc.name : '';
+    var _scriptIn = _normalizeScriptIntegrity(_rawScriptIn, _defNpcSpk);
     var _script = [];
     _scriptIn.forEach(function (l) {
       if (!l) return;
@@ -5112,7 +5127,7 @@
     var _earlyPlayerName = (_earlyPData && _earlyPData.name) ? String(_earlyPData.name).trim() : '';
     var _speeches = (_scriptIn || []).filter(function(s){
       if (!s || s.type !== 'speech' || !s.speaker) return false;
-      if (s.is_player) return false;
+      if (s.is_player || s.companion) return false;
       var spk = String(s.speaker).trim();
       if (!spk || spk === '{player_name}' || spk === '{player}' || spk === 'Você') return false;
       if (_earlyPlayerName && spk.toLowerCase() === _earlyPlayerName.toLowerCase()) return false;
@@ -5409,30 +5424,44 @@
             }
           }
         } else {
+          var isCompSpeaker = !isPlayerSpeaker && !!firstSpeech.companion;
           var reg = (opts && opts.npcRegistry) || window.RECURRING_NPCS || null;
-          var spkHit = (!isPlayerSpeaker && reg) ? reg[pageSpkKey] : null;
-          var displayName = isPlayerSpeaker ? playerName : ((spkHit && spkHit.name) || pageSpkKey);
+          var spkHit = (!isPlayerSpeaker && !isCompSpeaker && reg) ? reg[pageSpkKey] : null;
+          var displayName = isPlayerSpeaker
+            ? playerName
+            : (isCompSpeaker
+              ? (firstSpeech.speaker_name || pageSpkKey)
+              : ((spkHit && spkHit.name) || pageSpkKey));
           var playerDesc = _formatPlayerClassAndSubclass(pData);
-          var displayDesc = isPlayerSpeaker ? playerDesc : ((spkHit && spkHit.desc) || npcDesc);
-          var isMainSpeaker = !isPlayerSpeaker && !spkHit && (displayName === npcName || !firstSpeech.speaker || firstSpeech.speaker === npcName || (npcName && displayName && (npcName.indexOf(displayName + ' ') === 0 || displayName.indexOf(npcName + ' ') === 0)) || (dialogue.npc && (firstSpeech.speaker === dialogue.npc.id || firstSpeech.speaker === dialogue.npc.npc_id)));
+          var displayDesc = isPlayerSpeaker
+            ? playerDesc
+            : (isCompSpeaker
+              ? (firstSpeech.companion_desc || firstSpeech.speaker_title || 'Comitiva')
+              : ((spkHit && spkHit.desc) || firstSpeech.desc || npcDesc));
+          var isMainSpeaker = !isPlayerSpeaker && !isCompSpeaker && !spkHit && (displayName === npcName || !firstSpeech.speaker || firstSpeech.speaker === npcName || (npcName && displayName && (npcName.indexOf(displayName + ' ') === 0 || displayName.indexOf(npcName + ' ') === 0)) || (dialogue.npc && (firstSpeech.speaker === dialogue.npc.id || firstSpeech.speaker === dialogue.npc.npc_id)));
           var spkPortrait = _normalizePortraitPath(firstSpeech.avatar || firstSpeech.portrait || '');
           var displayPortrait = isPlayerSpeaker
             ? (_resolvePlayerPortrait(pData) || null)
-            : ((spkHit && (spkHit.portraitImg || spkHit.portrait))
-              || (spkPortrait || null)
-              || (isMainSpeaker && npcPortrait ? npcPortrait : null)
-              || (typeof window._npcPortraitByName === 'function' ? window._npcPortraitByName(displayName) : null)
-              || (npcPortrait || null)
-              || (typeof window._discoverySpeakerPortrait === 'function' ? window._discoverySpeakerPortrait(displayName) : null)
-              || (typeof _resolveGenericEncounterPortrait === 'function' ? _resolveGenericEncounterPortrait(displayName, displayDesc) : null));
+            : (isCompSpeaker
+              ? (spkPortrait
+                || (typeof window._npcPortraitByName === 'function' ? window._npcPortraitByName(displayName) : null)
+                || (typeof _resolveGenericEncounterPortrait === 'function' ? _resolveGenericEncounterPortrait(displayName, displayDesc) : null)
+                || null)
+              : ((spkHit && (spkHit.portraitImg || spkHit.portrait))
+                || (spkPortrait || null)
+                || (isMainSpeaker && npcPortrait ? npcPortrait : null)
+                || (typeof window._npcPortraitByName === 'function' ? window._npcPortraitByName(displayName) : null)
+                || (npcPortrait || null)
+                || (typeof window._discoverySpeakerPortrait === 'function' ? window._discoverySpeakerPortrait(displayName) : null)
+                || (typeof _resolveGenericEncounterPortrait === 'function' ? _resolveGenericEncounterPortrait(displayName, displayDesc) : null)));
 
           var nameEl = header.querySelector('.enc-name');
           if (nameEl && displayName) {
             nameEl.textContent = displayName;
           }
           var descEl = header.querySelector('.enc-desc');
-          if (descEl && displayDesc) {
-            descEl.textContent = displayDesc;
+          if (descEl) {
+            descEl.textContent = displayDesc || '';
           }
           var portImg = header.querySelector('.enc-portrait img');
           var portEl = header.querySelector('.enc-portrait');
@@ -5603,9 +5632,9 @@
               if (isLinePlayer || _spk === '{player_name}' || _spk === '{player}' || _spk === 'Aventureiro') {
                 _spk = (pData && pData.name) || 'Você';
               } else if (/^[a-z0-9_]+$/.test(_spk) || (dialogue && (_spk === dialogue.id || _spk === (dialogue.npc && dialogue.npc.id)))) {
-                _spk = (dialogue && dialogue.npc && dialogue.npc.name) || 'Interlocutor';
+                _spk = (dialogue && dialogue.npc && dialogue.npc.name && !_isGenericSpeakerPlaceholder(dialogue.npc.name)) ? dialogue.npc.name : '';
               }
-              rDiv.setAttribute('data-speaker', _spk);
+              if (_spk) rDiv.setAttribute('data-speaker', _spk);
             }
             rDiv.innerHTML = _sanitizeDialogueHTML(_stripEmojis(parsedRew.remainingText));
             body.appendChild(rDiv);
