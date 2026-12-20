@@ -886,7 +886,7 @@
       }
     }
 
-    (script || []).forEach(function(stroph) {
+    (script || []).forEach(function(stroph, strophIdx, allScript) {
       if (!stroph) return;
 
       // Blocos estruturados especiais (recompensas, ficha, notificações técnicas, contratos de missão, reações da comitiva)
@@ -929,6 +929,20 @@
                           (currentWords + wordCount > MAX_PAGE_WORDS) ||
                           (currentChars + charCount > MAX_PAGE_CHARS) ||
                           (currentLines + sentences.length > MAX_LINES_PER_PAGE && (currentWords + wordCount > Math.round(MAX_PAGE_WORDS * 0.75)));
+        // Mantém ação/rubrica curta imediatamente antes de uma fala colada na mesma página da fala
+        if (!wouldExceed && current.length > 0 && stroph._leadInForSpeech && strophIdx + 1 < allScript.length) {
+          var nextStroph = allScript[strophIdx + 1];
+          if (nextStroph && (nextStroph.type === 'speech' || nextStroph.type === 'player_speech')) {
+            var nextClean = _stripHtml(String(nextStroph.text || '').trim());
+            var nextWords = _countWords(nextClean);
+            var nextChars = nextClean.length;
+            if ((current.length + 2 > MAX_STROPHES_PER_PAGE) ||
+                (currentWords + wordCount + nextWords > MAX_PAGE_WORDS) ||
+                (currentChars + charCount + nextChars > MAX_PAGE_CHARS)) {
+              wouldExceed = true;
+            }
+          }
+        }
         if (current.length > 0 && wouldExceed) {
           flushCurrent();
         }
@@ -5008,7 +5022,8 @@
             if (stageText) {
               var fmtStage = stageText.charAt(0).toUpperCase() + stageText.slice(1);
               if (!/[.!?]$/.test(fmtStage)) fmtStage += '.';
-              _script.push({ type: 'narration', text: fmtStage });
+              var remPeek = rawT.substring(stagePattern.lastIndex).replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
+              _script.push(remPeek ? { type: 'narration', text: fmtStage, _leadInForSpeech: true } : { type: 'narration', text: fmtStage });
             }
             lastIdx = stagePattern.lastIndex;
           }

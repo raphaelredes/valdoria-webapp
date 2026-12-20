@@ -124,7 +124,7 @@
           "unique_guard_veteran": {
               "type": "peer",
               "strength": 0.85,
-              "gossip": "Capitão Draven comanda as companhias regulares; nós cuidamos da barreira e do rastrilho. Disciplina nos portões salva a cidade."
+              "gossip": "Capitão Draven comanda as companhias regulares; nós cuidamos da barreira e da grade do portão. Disciplina nos portões salva a cidade."
           },
           "tavira": {
               "type": "peer",
@@ -1721,7 +1721,7 @@
           "aldric": {
               "type": "protective_sentinel",
               "strength": 0.75,
-              "gossip": "O guarda Aldric é rigoroso nas revistas, mas jamais deixou nossas famílias à mercê de salteadores diante do rastrilho."
+              "gossip": "O guarda Aldric é rigoroso nas revistas, mas jamais deixou nossas famílias à mercê de salteadores diante do portão de ferro."
           },
           "martha": {
               "type": "old_friend",
