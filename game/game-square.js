@@ -46,12 +46,10 @@ function renderSquareHub(container, data) {
   if (data.services && data.services.length) {
     var svcsWithPng = data.services.map(function(svc){
       var meta = SQUARE_SVC_META[svc.cb];
-      if (meta && meta.icon) {
-        var copy = {}; for (var k in svc) copy[k] = svc[k];
-        copy.icon = meta.icon;
-        return copy;
-      }
-      return svc;
+      var copy = {}; for (var k in svc) copy[k] = svc[k];
+      copy.venue = copy.venue || 'square';
+      if (meta && meta.icon) copy.icon = meta.icon;
+      return copy;
     });
     root.appendChild(vCity.serviceGrid(svcsWithPng));
   }

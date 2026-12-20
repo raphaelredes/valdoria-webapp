@@ -164,6 +164,13 @@ function renderWorkshopHub(container, data) {
   gInfo.appendChild(_wksEl('div', 'quote', '"Eu não vendo curiosidade — só trabalho."'));
   npcRow.appendChild(gInfo);
   npcRow.appendChild(_wksEl('div', 'npc-chev', '›'));
+  var _wReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
+  if ((data && data.hasQuestTurnin) || (_wReady && ((_wReady.venueKeys && _wReady.venueKeys.workshop) || (_wReady.npcNames && (_wReady.npcNames['mestre garrick'] || _wReady.npcNames.garrick))))) {
+    npcRow.classList.add('has-quest-turnin');
+    var _wQb = _wksEl('div', 'hlc-quest-turnin-badge', '?');
+    _wQb.title = 'Missão pronta para entrega';
+    npcRow.appendChild(_wQb);
+  }
   npcRow.addEventListener('click', function(){
     // PADRAO_SERVIDOR: o servidor monta a saudação rotativa do Garrick e resolve.
     if (typeof window._openCityDialogue === 'function' && _isRemote()) {

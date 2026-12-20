@@ -15122,7 +15122,7 @@
 
 
 
-      summary: 'Infantaria: 3 milhas/hora · Carga padrão em mochilas e armas prontas.'
+      summary: 'Infantaria: passo padrão · Carga equilibrada em mochilas e armas prontas.'
 
 
 
@@ -18746,7 +18746,7 @@
 
 
 
-    ctx.fillText(m.miles + ' Milhas (~' + m.marcos + ' Marcos · ' + m.km + ' km)', mx, my - 10);
+    ctx.fillText('~' + m.marcos + ' Marcos de Marcha', mx, my - 10);
 
 
 
@@ -18762,7 +18762,7 @@
 
 
 
-    ctx.fillText('◆ Rumo: ' + m.bearingCode + ' (' + m.degrees + '°) · ~' + m.hoursFoot + 'h a pé', mx, my + 3);
+    ctx.fillText('◆ Rumo: ' + m.bearingCode + ' (' + m.degrees + '°)', mx, my + 3);
 
 
 
@@ -18778,7 +18778,7 @@
 
 
 
-    ctx.fillText('~' + m.hoursHorse + 'h montaria · ~' + m.hoursWagon + 'h caravana', mx, my + 15);
+    ctx.fillText('Estimativa a pé · montaria ou caravana alteram o ritmo', mx, my + 15);
 
 
 
@@ -21250,7 +21250,7 @@
 
 
 
-    var lostPenalty = 'Desvio de 1d6 milhas fora do rumo pretendido e perda de 1d4 horas para se reorientar.';
+    var lostPenalty = 'Desvio de 1d6 marcos fora do rumo pretendido e perda de tempo até se reorientar.';
 
 
 
@@ -164128,7 +164128,7 @@
 
     if (node.desc) {
 
-      descHtml += '<div style="margin-bottom:8px; color:#e0d4bc; font-size:13.5px; line-height:1.55; font-style:italic; border-bottom:1px solid rgba(196,149,58,0.25); padding-bottom:6px;">' + node.desc + '</div>';
+      descHtml += '<div style="margin-bottom:8px; color:#e0d4bc; font-size:13.5px; line-height:1.55; font-style:italic; border-bottom:1px solid rgba(196,149,58,0.25); padding-bottom:6px;">' + String(node.desc).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') + '</div>';
 
     }
 
@@ -164144,7 +164144,7 @@
 
       : 'Sua comitiva avançará pela estrada rumo ao novo marco da região.';
 
-    descHtml += '<div style="font-size:13.5px; line-height:1.58; color:#d8cdb8;">Deseja iniciar a marcha rumo a <b style="color:#ffd685;">' + destName + '</b>?<br>'
+    descHtml += '<div style="font-size:13.5px; line-height:1.58; color:#d8cdb8;">Deseja iniciar a marcha rumo a <b style="color:#ffd685;">' + String(destName).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') + '</b>?<br>'
 
       + '<span style="font-size:13px; line-height:1.5; color:#a09484; display:block; margin-top:5px;">'
 

@@ -115,9 +115,16 @@ function renderRuneScribe(container, data) {
   npcRow.appendChild(portraitWrap);
   var info = vCity.el('div', 'npc-info');
   info.appendChild(_rnsEl('div', 'name', 'Eirik'));
-  info.appendChild(_rnsEl('div', 'quote', '"Trazes fragmentos? Três do mesmo tier forjam uma runa."'));
+  info.appendChild(_rnsEl('div', 'quote', '"Traz fragmentos? Três do mesmo nível forjam uma runa."'));
   npcRow.appendChild(info);
   npcRow.appendChild(_rnsEl('div', 'npc-chev', '›'));
+  var _rReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
+  if ((data && data.hasQuestTurnin) || (_rReady && ((_rReady.venueKeys && _rReady.venueKeys.runes) || (_rReady.npcNames && (_rReady.npcNames.eirik || _rReady.npcNames.thessil))))) {
+    npcRow.classList.add('has-quest-turnin');
+    var _rQb = _rnsEl('div', 'hlc-quest-turnin-badge', '?');
+    _rQb.title = 'Missão pronta para entrega';
+    npcRow.appendChild(_rQb);
+  }
   npcRow.addEventListener('click', function(){
     window._SVC_CONFIG = window._SVC_CONFIG_RUNES;  // reações por reputação
     // PADRAO_SERVIDOR (2026-07-02): REMOTE abre o diálogo SERVER-DRIVEN (venue=rune,

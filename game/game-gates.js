@@ -93,6 +93,14 @@ function _gtsBuildNpcRow(data) {
   var chev = vCity.el('div', 'npc-chev');
   chev.textContent = '›';
   row.appendChild(chev);
+  var _gReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
+  if ((data && data.hasQuestTurnin) || (_gReady && ((_gReady.venueKeys && _gReady.venueKeys.gates) || (_gReady.npcNames && (_gReady.npcNames['guarda aldric'] || _gReady.npcNames.aldric))))) {
+    row.classList.add('has-quest-turnin');
+    var _gQb = vCity.el('div', 'hlc-quest-turnin-badge');
+    _gQb.textContent = '?';
+    _gQb.title = 'Missão pronta para entrega';
+    row.appendChild(_gQb);
+  }
 
   row.addEventListener('click', function(){
     // PADRAO_SERVIDOR: o servidor monta a saudação rotativa do Aldric e resolve.

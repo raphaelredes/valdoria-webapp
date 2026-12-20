@@ -75,10 +75,23 @@
     }
   }
 
-  // Verifica se o jogador já viu a introdução canônica aos Marcos com o Capitão Aldric (Ordem do Usuário 2026-10)
+  // Escopo por personagem para o tutorial de Marcos (evita suprimir para 2º personagem no mesmo dispositivo)
+  function _marcoTutorialStorageKey() {
+    var cid = '';
+    try {
+      var sp = new URLSearchParams(location.search || '');
+      cid = sp.get('char') || sp.get('char_id') || '';
+    } catch (_) {}
+    if (!cid) {
+      var p = _player();
+      cid = (p && (p.char_id || p.id || p.name)) ? String(p.char_id || p.id || p.name) : '';
+    }
+    return cid ? ('valdoria_seen_marcos_lore_v2_' + cid.replace(/[^a-zA-Z0-9_-]/g, '_')) : 'valdoria_seen_marcos_lore_v2';
+  }
+
   function _hasSeenMarcoTutorial() {
     try {
-      if (localStorage.getItem('valdoria_seen_marcos_lore_v2') === '1') return true;
+      if (localStorage.getItem(_marcoTutorialStorageKey()) === '1') return true;
     } catch (_) {}
     var p = _player();
     return !!(p && (p.seen_marcos_lore_v2 || p.seen_marcos_lore));
@@ -86,7 +99,7 @@
 
   function _markSeenMarcoTutorial() {
     try {
-      localStorage.setItem('valdoria_seen_marcos_lore_v2', '1');
+      localStorage.setItem(_marcoTutorialStorageKey(), '1');
       localStorage.setItem('valdoria_seen_marcos_lore', '1');
     } catch (_) {}
     var p = _player();
@@ -134,7 +147,9 @@
       npc: {
         name: 'Capitão Aldric',
         desc: 'Vigia dos Portões de Valdoria',
-        portrait: '/shared/img/npcs/guarda-aldric.webp'
+        portrait: (typeof location !== 'undefined' && location.protocol === 'file:')
+          ? '../shared/img/npcs/guarda-aldric.webp'
+          : '/shared/img/npcs/guarda-aldric.webp'
       },
       script: scriptLines,
       choices: [{ id: 'marco_lore_ack', label: 'Compreendido, planejar marcha ▸' }],
@@ -194,7 +209,7 @@
           '<div class="enc-cd-section-title" style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#ffd685;">O Que é um Marco?</div>' +
           '<div class="enc-cd-box" style="font-size:13.5px; line-height:1.58; color:#e0d4bc;">' +
             'Em Valdoria e nas terras ermas, as distâncias entre povoados, ruínas e refúgios não são medidas em milhas frias ou léguas distantes, mas em <b>Marcos de Marcha</b>. ' +
-            'Cada marco corresponde à distância média coberta em aproximadamente <b>uma hora de marcha contínua e resoluta</b> a pé em terreno padrão (~3 milhas / ~4,8 km no D&D 5e).' +
+            'Cada marco corresponde à distância média coberta em aproximadamente <b>uma marcha contínua e resoluta</b> a pé em terreno padrão.' +
           '</div>' +
         '</div>' +
         '<div class="enc-cd-section">' +
@@ -326,14 +341,18 @@
           if (ch && ch.id === 'jrn_cancel') {
             _cancel();
           } else if (ch && ch.id === 'jrn_buy_provisions_tibor') {
-            _cancel();
+            var _encOv = document.getElementById('encounter-overlay');
+            if (_encOv) _encOv.style.display = 'none';
             var resumeJourney = function () {
-              if (typeof _confirm === 'function') _confirm();
+              if (_encOv) _encOv.style.display = '';
+              if (_j && typeof _confirm === 'function') _confirm();
             };
             if (typeof global._cartOpenTiborShop === 'function') {
               global._cartOpenTiborShop({ onDone: resumeJourney });
             } else if (typeof _cartOpenTiborShop === 'function') {
               _cartOpenTiborShop({ onDone: resumeJourney });
+            } else {
+              resumeJourney();
             }
           } else if (ch && ch.isPrep) {
             _prepStance(ch);
@@ -744,13 +763,40 @@
 
   function _renderHostileFleeEscape(hz, enemyId, foeName) {
     var j = _j; if (!j) return;
-    var fleeLines = [
-      {
-        type: 'narration',
-        text: 'Você apara os primeiros golpes e mergulha em disparada desesperada! Projéteis e gritos de perseguição cortam o ar, mas você consegue quebrar o cerco de <b>' + foeName + '</b> e despistá-los a alguns quilômetros dali.'
+    var p = _player();
+    var dexMod = (global.DndRules && DndRules.statMod && p) ? DndRules.statMod(p, 'dex') : 0;
+    var dc = 12;
+    var d20 = Math.floor(Math.random() * 20) + 1;
+    var total = d20 + dexMod;
+    var escaped = (d20 === 20) || (d20 !== 1 && total >= dc);
+    var rollObj = { stat: 'dex', d20: d20, mod: dexMod, prof: 0, total: total, dc: dc, success: escaped };
+    _dice(rollObj, function () {
+      if (!escaped) {
+        var failLines = [
+          {
+            type: 'narration',
+            text: '<b>Teste de Destreza (CD ' + dc + '):</b> d20 [' + d20 + '] ' + (dexMod >= 0 ? '+ ' + dexMod : '- ' + Math.abs(dexMod)) + ' = ' + total + ' vs CD ' + dc + ' — Falha<br><br>Você tenta romper o cerco, mas <b>' + foeName + '</b> fecha a saída e impede sua fuga!'
+          }
+        ];
+        _vRender({
+          npc: (hz && hz.npc) || null,
+          script: failLines,
+          choices: [{ id: 'jrn_fight_forced', label: '⚔ Enfrentar ' + foeName }],
+          inline: true,
+          onChoice: function () {
+            _triggerHazardCombat(hz, { enemyId: enemyId });
+          }
+        });
+        return;
       }
-    ];
-    _renderContinue(fleeLines, (hz && hz.npc) || null);
+      var fleeLines = [
+        {
+          type: 'narration',
+          text: '<b>Teste de Destreza (CD ' + dc + '):</b> d20 [' + d20 + '] ' + (dexMod >= 0 ? '+ ' + dexMod : '- ' + Math.abs(dexMod)) + ' = ' + total + ' vs CD ' + dc + ' — Sucesso<br><br>Você apara os primeiros golpes e mergulha em disparada desesperada! Projéteis e gritos de perseguição cortam o ar, mas você consegue quebrar o cerco de <b>' + foeName + '</b> e despistá-los bem além da curva da estrada.'
+        }
+      ];
+      _renderContinue(fleeLines, (hz && hz.npc) || null);
+    });
   }
 
   // Combate originado de escolha em perigo/evento de jornada
@@ -779,7 +825,7 @@
         if (typeof cb === 'function') {
           try { cb(jinfo); } catch (e) { _log('onCombat failed: ' + e.message); }
         } else {
-          _outcome(hz, ch, true, null);
+          _outcome(hz, ch, false, null);
         }
       }
     });
@@ -952,11 +998,12 @@
     // Concessão, consumo e recuperação de itens e ouro em eventos de jornada (Ordem do Usuário 2026-10)
     var targetCh = (ch && ch._haz) || ch;
 
-    // Consumo atômico de itens da mochila
-    if (targetCh && targetCh.consume_item && JD().consumeItem) {
+    // Consumo atômico de itens da mochila (evita cobrar suborno/troca não efetivada em falha quando há combate)
+    var _skipConsumeOnFail = (!success && _findHazardEnemyId(hz) && targetCh && !targetCh.consume_on_fail);
+    if (targetCh && targetCh.consume_item && JD().consumeItem && !_skipConsumeOnFail) {
       var itemConsumed = JD().consumeItem(p, targetCh.consume_item);
       if (itemConsumed) {
-        body += '<br><br><b>◆ Item consumido:</b> 1x ' + itemConsumed;
+        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◇ CONSUMO ◇</div><div class="enc-reward-row"><div class="enc-reward-val">◇ -1x ' + itemConsumed + '</div><div class="enc-reward-sub">ITEM CONSUMIDO</div></div></div>';
         try {
           if (global.S && S.player && S.player !== p) {
             S.player.inventory = p.inventory;
@@ -967,11 +1014,11 @@
       }
     }
 
-    // Consumo atômico de moedas de ouro
-    if (targetCh && targetCh.consume_gold && JD().consumeGold) {
+    // Consumo atômico de Valdoritas
+    if (targetCh && targetCh.consume_gold && JD().consumeGold && !_skipConsumeOnFail) {
       var goldPaid = JD().consumeGold(p, targetCh.consume_gold);
       if (goldPaid > 0) {
-        body += '<br><br><b>◆ Custo pago:</b> ' + goldPaid + (goldPaid === 1 ? ' moeda de ouro' : ' moedas de ouro');
+        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◇ DESPESA ◇</div><div class="enc-reward-row"><div class="enc-reward-val">◇ -' + goldPaid + (goldPaid === 1 ? ' Valdorita' : ' Valdoritas') + '</div><div class="enc-reward-sub">CUSTO PAGO</div></div></div>';
         try {
           if (global.S && S.player && S.player !== p) {
             S.player.gold = p.gold;

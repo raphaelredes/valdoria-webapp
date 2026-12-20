@@ -433,6 +433,14 @@ function _bnkBuildNpcRow(data) {
   var chev = vCity.el('div', 'npc-chev');
   chev.textContent = '›';
   row.appendChild(chev);
+  var _bReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
+  if ((data && data.hasQuestTurnin) || (_bReady && ((_bReady.venueKeys && _bReady.venueKeys.bank) || (_bReady.npcNames && (_bReady.npcNames['aldwin de tholram'] || _bReady.npcNames.aldwin))))) {
+    row.classList.add('has-quest-turnin');
+    var _bQb = vCity.el('div', 'hlc-quest-turnin-badge');
+    _bQb.textContent = '?';
+    _bQb.title = 'Missão pronta para entrega';
+    row.appendChild(_bQb);
+  }
 
   // Click → diálogo do Aldwin.
   // PADRAO_SERVIDOR (#10 Fase 2): REMOTE usa o diálogo SERVER-DRIVEN (venue=bank,

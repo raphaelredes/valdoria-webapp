@@ -229,13 +229,17 @@ function playTravelAnimation(biome, regionName, onComplete, opts) {
 
   var _RESOLVED_BIOMES = {
     misty_marshes: 'swamp', deep_swamp: 'swamp', swamp: 'swamp', valkrest: 'swamp',
+    eldritch_mire: 'swamp', eldritch_swamp: 'swamp',
     whispering_woods: 'forest', forest: 'forest', goblin_nest: 'forest', elven_ruins: 'forest',
+    elder_woods: 'forest', ancient_forest: 'forest',
     city_gates: 'plains', plains: 'plains', green_fields: 'plains', orc_tribe: 'plains', bandit_fortress: 'plains',
+    salty_coast: 'plains', coast: 'plains',
     underground_passage: 'cave', cave: 'cave', troll_cave: 'cave', crystal_depths: 'cave', underground_caverns: 'cave',
     stone_peaks: 'mountain', mountain: 'mountain', dragon_pass: 'mountain', korthag: 'mountain',
-    golden_sands: 'desert', desert: 'desert',
+    black_peaks: 'mountain', dark_mountain: 'mountain',
+    golden_sands: 'desert', desert: 'desert', ashen_badlands: 'desert', badlands: 'desert',
     ancient_cemetery: 'graveyard', graveyard: 'graveyard', ancestral_graveyard: 'graveyard',
-    frozen_waste: 'snow', snow: 'snow',
+    frozen_waste: 'snow', snow: 'snow', glacial_rift: 'snow', frozen_abyss: 'snow',
     burning_crater: 'volcanic', volcanic: 'volcanic'
   };
 
@@ -324,9 +328,13 @@ function playTravelAnimation(biome, regionName, onComplete, opts) {
   var startTime = performance.now();
   var DURATION = opts.duration || 4500;
 
+  var _skipTimer = null;
+  var _endTimer = null;
   var finish = function () {
     if (_done) return;
     _done = true;
+    if (_skipTimer) { clearTimeout(_skipTimer); _skipTimer = null; }
+    if (_endTimer) { clearTimeout(_endTimer); _endTimer = null; }
     if (window._dbg) console.debug('[EXPLORE] travel arrival', { biome: biome, region: regionName });
     cancelAnimationFrame(_travelRaf);
     if (skipBtn) {
@@ -337,13 +345,13 @@ function playTravelAnimation(biome, regionName, onComplete, opts) {
     onComplete();
   };
 
-  setTimeout(function () {
+  _skipTimer = setTimeout(function () {
     if (!_done && skipBtn) {
       skipBtn.classList.add('visible');
       skipBtn.onclick = finish;
     }
   }, 450);
-  setTimeout(finish, DURATION);
+  _endTimer = setTimeout(finish, DURATION);
 
   function frame(timestamp) {
     if (_done) return;

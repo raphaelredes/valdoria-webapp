@@ -27145,7 +27145,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     // pra garantir que cidade ↔ exploracao tenham mapas IDÊNTICOS.
 
-    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261217_live_map_v2"><\/script>');
+    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261220_expl_review_v1"><\/script>');
 
   </script>
 
@@ -63099,11 +63099,11 @@ var GATES_PREP_ITEMS = [
 
   { id: 'rations', icon: _heralIco('ic-mochila'), name: 'Rações 7 dias',     cost: 10, desc: 'Sem fome em viagem longa.' },
 
-  { id: 'torches', icon: _heralIco('ic-tochas'),  name: 'Tochas (5)',        cost: 5,  desc: 'Iluminam dungeons escuros.' },
+  { id: 'torches', icon: _heralIco('ic-tochas'),  name: 'Tochas (5)',        cost: 5,  desc: 'Iluminam masmorras escuras.' },
 
   { id: 'rope',    icon: _heralIco('ic-cordas'),  name: 'Corda 15m',         cost: 10, desc: 'Útil pra escalar / amarrar.' },
 
-  { id: 'potion',  icon: _heralIco('ic-poção'),   name: 'Poção de Cura',  cost: 50, desc: 'Restaura 2d4+2 HP em combate.' }
+  { id: 'potion',  icon: _heralIco('ic-poção'),   name: 'Poção de Cura',  cost: 50, desc: 'Restaura 2d4+2 PV em combate.' }
 
 ];
 
@@ -123049,11 +123049,28 @@ function _gatesShowPrep(p, opts){
 
           if (!_pay(p, it.cost)) return;
 
+          // Entrega real do item adquirido na bolsa (rações 7 dias = 7 unidades de Ração de Viagem)
+          var _grantName = it.id === 'rations' ? 'Rações de Viagem' : (it.id === 'torches' ? 'Tocha' : it.name);
+          var _grantQty = it.id === 'rations' ? 7 : (it.id === 'torches' ? 5 : 1);
+          if (Array.isArray(p.inventory)) {
+            for (var _gi = 0; _gi < _grantQty; _gi++) p.inventory.push(_grantName);
+          } else {
+            p.inventory = [];
+            for (var _gi2 = 0; _gi2 < _grantQty; _gi2++) p.inventory.push(_grantName);
+          }
+          if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
+            var _exIt = MOCK_PLAYER_INVENTORY.find(function(x){ return x && (x.n === _grantName || x.name === _grantName); });
+            if (_exIt) _exIt.q = (_exIt.q || 0) + _grantQty;
+            else MOCK_PLAYER_INVENTORY.push({ n: _grantName, q: _grantQty });
+          }
+
+          var _costLine = it.cost === 1 ? '-1 Valdorita' : ('-' + it.cost + ' Valdoritas');
+          var _itemLine = _grantQty > 1 ? ('+' + _grantQty + 'x ' + _grantName) : ('+1 ' + _grantName);
           _showServiceResultPopup({
 
             icon: it.icon, npc: 'Aldric',
 
-            narrative: '<i>Aldric anota no livro de saída.</i><br><br><b>' + it.name + '</b> adicionado à bolsa.',
+            narrative: '<i>Aldric anota no livro de saída e entrega o pacote.</i><div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◆ ITENS ADQUIRIDOS ◆</div><div class="enc-reward-row"><div class="enc-reward-val">◆ ' + _itemLine + '</div><div class="enc-reward-sub">ITEM ADQUIRIDO</div></div><div class="enc-reward-row"><div class="enc-reward-val">◇ ' + _costLine + '</div><div class="enc-reward-sub">CUSTO PAGO</div></div></div>',
 
             deltas: [{ type:'gold', label:'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold,1), bar: false }],
 
@@ -136567,7 +136584,7 @@ var ACTION_HANDLERS = {
 
   },
 
-  'tavern_bard':            function(p){ vToast('O bardo entoa "A Balada de Valdrak". +1 morale por 2 horas.'); _gainXp(p, 5); },
+  'tavern_bard':            function(p){ vToast('O bardo entoa "A Balada de Valdrak". +1 de moral até o fim do dia.'); _gainXp(p, 5); },
 
   'tavern_blackmarket':     function(p){
 
@@ -148611,17 +148628,15 @@ function _isAllyIntroduced(m, cls) {
 
     var k = candKeys[i];
 
-    if (window._introducedAllies[k] || window._introducedAllies[cid + '_' + k]) return true;
+    if (window._introducedAllies[cid + '_' + k]) return true;
 
     try {
 
       if (localStorage.getItem('valdoria_intro_done_' + cid + '_' + k) === '1') return true;
 
-      if (localStorage.getItem('valdoria_intro_done_any_' + k) === '1') return true;
-
     } catch(_) {}
 
-    var legKey = 'ally_intro_' + k;
+    var legKey = 'ally_intro_' + cid + '_' + k;
 
     if (window._cityFlavorHeard[legKey] && window._cityFlavorHeard[legKey].length > 0) return true;
 
@@ -148661,19 +148676,15 @@ function _markAllyIntroduced(m, cls) {
 
     var k = candKeys[i];
 
-    window._introducedAllies[k] = true;
-
     window._introducedAllies[cid + '_' + k] = true;
 
     try {
 
       localStorage.setItem('valdoria_intro_done_' + cid + '_' + k, '1');
 
-      localStorage.setItem('valdoria_intro_done_any_' + k, '1');
-
     } catch(_) {}
 
-    var legKey = 'ally_intro_' + k;
+    var legKey = 'ally_intro_' + cid + '_' + k;
 
     window._cityFlavorHeard[legKey] = window._cityFlavorHeard[legKey] || [];
 
@@ -150307,7 +150318,9 @@ function _buildExploracaoSnap(mapId) {
 
       return rawInv.map(function(it){
 
-        return { i: it.id || it.n || it.name || '?', q: it.q || it.count || it.qty || 1 };
+        if (typeof it === 'string') return { i: it, q: 1 };
+
+        return { i: (it && (it.id || it.n || it.name)) || '?', q: (it && (it.q || it.count || it.qty)) || 1 };
 
       });
 
@@ -150463,7 +150476,9 @@ function _buildExploracaoUrl(mapIdOrBiome) {
 
         else if (wd.indexOf('tempestade') >= 0) wCode = 't';
 
-        else if (wd.indexOf('neblina') >= 0 || wd.indexOf('n\u00e9voa') >= 0 || wd.indexOf('nublado') >= 0 || wd.indexOf('neve') >= 0) wCode = 'f';
+        else if (wd.indexOf('neve') >= 0 || wd.indexOf('nevasca') >= 0) wCode = 'n';
+
+        else if (wd.indexOf('neblina') >= 0 || wd.indexOf('n\u00e9voa') >= 0 || wd.indexOf('nublado') >= 0) wCode = 'f';
 
       }
 
@@ -150643,7 +150658,9 @@ function _travelToBiome(mapIdOrBiome, displayName){
 
         else if (wd.indexOf('tempestade') >= 0) wCode = 't';
 
-        else if (wd.indexOf('neblina') >= 0 || wd.indexOf('névoa') >= 0 || wd.indexOf('nublado') >= 0 || wd.indexOf('neve') >= 0) wCode = 'f';
+        else if (wd.indexOf('neve') >= 0 || wd.indexOf('nevasca') >= 0) wCode = 'n';
+
+        else if (wd.indexOf('neblina') >= 0 || wd.indexOf('névoa') >= 0 || wd.indexOf('nublado') >= 0) wCode = 'f';
 
       }
 
@@ -151246,6 +151263,9 @@ function _cityLaunchJourneyCombatFallback(rs) {
   if (a.uid) q.set('uid', a.uid);
 
   if (a.api) q.set('api', a.api);
+
+  var _cIdFb = a.char || a.char_id || window._charId || '';
+  if (_cIdFb) q.set('char', _cIdFb);
 
   window.__valdoria_transitioning = true;
 
@@ -155188,7 +155208,7 @@ var _CART_REGION_LORES = {
 
         npc: 'Corvus Veltharion (Mestre Cartógrafo)',
 
-        quote: 'As cartas dos Campos Verdes foram atualizadas após a última incursão. O Moinho Velho ainda serve de abrigo seguro para recuperar o fôlego, mas as Terras Devastadas guardam resíduos arcanos da guerra que desorientam bússolas comuns.'
+        quote: 'Os mapas dos Campos Verdes foram atualizados após a última incursão. O Moinho Velho ainda serve de abrigo seguro para recuperar o fôlego, mas as Terras Devastadas guardam resíduos arcanos da guerra que desorientam bússolas comuns.'
 
       },
 
@@ -155238,7 +155258,7 @@ var _CART_REGION_LORES = {
 
         npc: 'Corvus Veltharion (Mestre Cartógrafo)',
 
-        quote: 'Sem uma carta detalhada, os pântanos são uma armadilha líquida. A maré sobe sem aviso e cobre as pontes de estacas. O Cartório só vende mapas do pântano para quem sabe ler as marcas dos canoeiros.'
+        quote: 'Sem um mapa detalhado, os pântanos são uma armadilha líquida. A maré sobe sem aviso e cobre as pontes de estacas. O Cartório só vende mapas do pântano para quem sabe ler as marcas dos canoeiros.'
 
       },
 
@@ -155626,6 +155646,9 @@ function _cartOpenTiborShop(opts) {
 
   var autoOpen = Boolean(opts && opts.autoOpenChoices === true);
 
+  if (opts && typeof opts.onDone === 'function') window._tiborOnDone = opts.onDone;
+  else if (!opts || !opts._keepOnDone) window._tiborOnDone = null;
+
   if (typeof haptic === 'function') haptic('light');
 
   var p = (typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) || {};
@@ -155758,7 +155781,7 @@ function _cartOpenTiborShop(opts) {
 
         desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
 
-        portrait: '/shared/img/npcs/tibor-provedor.webp'
+        portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/npcs/tibor-provedor.webp' : '/shared/img/npcs/tibor-provedor.webp'
 
       },
 
@@ -155788,7 +155811,13 @@ function _cartOpenTiborShop(opts) {
 
           }
 
-          if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
+          var _tCb = window._tiborOnDone;
+          window._tiborOnDone = null;
+          if (typeof _tCb === 'function') {
+            _tCb();
+          } else if (typeof _cartRenderCarousel === 'function') {
+            _cartRenderCarousel();
+          }
 
           return;
 
@@ -156039,19 +156068,32 @@ window._cartOpenTiborShop = _cartOpenTiborShop;
     var btnLabel = opts.btnLabel || 'Ver Provisões';
 
     anchor.innerHTML = ''
-      + '<div class="tibor-bubble-avatar" onclick="window._onTiborAlertClick(' + (opts.onDone ? '{onDone:' + opts.onDone + '}' : '') + ')" title="Tibor · Provedor da Estrada">'
+      + '<div class="tibor-bubble-avatar" title="Tibor · Provedor da Estrada">'
       + '  <img src="' + portraitPath + '" alt="Tibor">'
       + '</div>'
       + '<div class="tibor-speech-bubble">'
       + '  <div class="bubble-speaker">'
       + '    <span>' + speaker + '</span>'
-      + '    <button type="button" class="bubble-close-btn" onclick="window._dismissTiborAlert(event)" title="Dispensar">✕</button>'
+      + '    <button type="button" class="bubble-close-btn" title="Dispensar">✕</button>'
       + '  </div>'
       + '  <div class="bubble-text">' + text + '</div>'
       + '  <div class="bubble-cta">'
-      + '    <button type="button" class="bubble-btn" onclick="window._onTiborAlertClick(' + (opts.onDone ? '{onDone:' + opts.onDone + '}' : '') + ')">' + btnLabel + '</button>'
+      + '    <button type="button" class="bubble-btn">' + btnLabel + '</button>'
       + '  </div>'
       + '</div>';
+    var _tAvatar = anchor.querySelector('.tibor-bubble-avatar');
+    var _tClose = anchor.querySelector('.bubble-close-btn');
+    var _tBtn = anchor.querySelector('.bubble-btn');
+    var _tClickHandler = function() {
+      if (typeof window._onTiborAlertClick === 'function') {
+        window._onTiborAlertClick(opts && opts.onDone ? { onDone: opts.onDone } : undefined);
+      }
+    };
+    if (_tAvatar) _tAvatar.addEventListener('click', _tClickHandler);
+    if (_tBtn) _tBtn.addEventListener('click', _tClickHandler);
+    if (_tClose) _tClose.addEventListener('click', function(ev) {
+      if (typeof window._dismissTiborAlert === 'function') window._dismissTiborAlert(ev);
+    });
 
     container.appendChild(anchor);
     _playTiborCartSound();
@@ -156117,7 +156159,7 @@ function _handleTiborPurchase(cost, qty) {
 
           desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
 
-          portrait: '/shared/img/npcs/tibor-provedor.webp'
+          portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/npcs/tibor-provedor.webp' : '/shared/img/npcs/tibor-provedor.webp'
 
         },
 
@@ -156157,7 +156199,7 @@ function _handleTiborPurchase(cost, qty) {
 
           if (ch && ch.id === 'try_again') {
 
-            _cartOpenTiborShop({ autoOpenChoices: true });
+            _cartOpenTiborShop({ autoOpenChoices: true, _keepOnDone: true });
 
           } else {
 
@@ -156167,7 +156209,13 @@ function _handleTiborPurchase(cost, qty) {
 
             }
 
-            if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
+            var _tCbNoGold = window._tiborOnDone;
+            window._tiborOnDone = null;
+            if (typeof _tCbNoGold === 'function') {
+              _tCbNoGold();
+            } else if (typeof _cartRenderCarousel === 'function') {
+              _cartRenderCarousel();
+            }
 
           }
 
@@ -156231,7 +156279,7 @@ function _handleTiborPurchase(cost, qty) {
 
         desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
 
-        portrait: '/shared/img/npcs/tibor-provedor.webp'
+        portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/npcs/tibor-provedor.webp' : '/shared/img/npcs/tibor-provedor.webp'
 
       },
 
@@ -156293,7 +156341,7 @@ function _handleTiborPurchase(cost, qty) {
 
         if (ch && ch.id === 'buy_more') {
 
-          _cartOpenTiborShop({ autoOpenChoices: true });
+          _cartOpenTiborShop({ autoOpenChoices: true, _keepOnDone: true });
 
         } else {
 
@@ -156303,7 +156351,13 @@ function _handleTiborPurchase(cost, qty) {
 
           }
 
-          if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
+          var _tCbDone = window._tiborOnDone;
+          window._tiborOnDone = null;
+          if (typeof _tCbDone === 'function') {
+            _tCbDone();
+          } else if (typeof _cartRenderCarousel === 'function') {
+            _cartRenderCarousel();
+          }
 
         }
 
@@ -156333,7 +156387,7 @@ function _showTiborStarvationAdvice() {
 
         desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
 
-        portrait: '/shared/img/npcs/tibor-provedor.webp'
+        portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/npcs/tibor-provedor.webp' : '/shared/img/npcs/tibor-provedor.webp'
 
       },
 
@@ -156429,7 +156483,7 @@ function _showTiborTechnicalRules() {
 
         desc: 'Mecânicas de Marcha, Ração & Inanição',
 
-        portrait: '/shared/img/npcs/tibor-provedor.webp'
+        portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/npcs/tibor-provedor.webp' : '/shared/img/npcs/tibor-provedor.webp'
 
       },
 
@@ -159085,7 +159139,8 @@ if (typeof window._openDirectionalRoadCrossroads !== 'function') {
 
                     var d20 = 1 + Math.floor(Math.random() * 20);
 
-                    var mod = 2;
+                    var _pPoi = (typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) || {};
+                    var mod = (window.DndRules && DndRules.statMod) ? DndRules.statMod(_pPoi, 'wis') : Math.floor((((_pPoi.stats && (_pPoi.stats.wisdom || _pPoi.stats.wis)) || 10) - 10) / 2);
 
                     var tot = d20 + mod;
 
@@ -182499,7 +182554,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'tavern_drinks_open';
 
-    } else if (destKey === 'gates' || /portões|aldric|brael|fronteira|tomás/i.test(qTitle)) {
+    } else if (destKey === 'gates' || /portões|aldric|brael|fronteira|tomás|tibor/i.test(qTitle)) {
 
       targetLandmark = 'loc_gates';
 
@@ -182509,7 +182564,15 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'gates_guard_open';
 
-    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras|velithra/i.test(qTitle)) {
+    } else if (destKey === 'market' || /mercado|velithra|corvus|mirena|comércio|feira/i.test(qTitle)) {
+
+      targetLandmark = 'loc_market';
+
+      targetDistrict = 'city_market';
+
+      destKey = 'market';
+
+    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras/i.test(qTitle)) {
 
       targetLandmark = 'loc_sewer';
 
@@ -182529,7 +182592,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'guild_bounties_open';
 
-    } else if (destKey === 'arena' || /arena|coliseu|brakos/i.test(qTitle)) {
+    } else if (destKey === 'arena' || /arena|coliseu|brakos|vorhan/i.test(qTitle)) {
 
       targetLandmark = 'loc_arena';
 
@@ -182539,7 +182602,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'arena_challenge_open';
 
-    } else if (destKey === 'temple' || /templo|altar|luz|elara|maeve/i.test(qTitle)) {
+    } else if (destKey === 'temple' || /templo|altar|luz|elara|maeve|brevon|padre|theron|miriel|varek|orenthia/i.test(qTitle)) {
 
       targetLandmark = 'loc_temple';
 
@@ -182549,7 +182612,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'temple_bless';
 
-    } else if (destKey === 'runes' || /escriba|rúnico|runas/i.test(qTitle)) {
+    } else if (destKey === 'runes' || /escriba|rúnico|runas|thessil|eirik/i.test(qTitle)) {
 
       targetLandmark = 'loc_runes';
 
@@ -182557,7 +182620,23 @@ function _getReadyQuestDeliveryLocations() {
 
       destKey = 'runes';
 
-    } else if (destKey === 'festival' || /festival|jogos/i.test(qTitle)) {
+    } else if (destKey === 'workshop' || /oficina|ferreiro|garrick|forja/i.test(qTitle)) {
+
+      targetLandmark = 'loc_workshop';
+
+      targetDistrict = 'city_market';
+
+      destKey = 'workshop';
+
+    } else if (destKey === 'bank' || /banco|cofre|aldwin/i.test(qTitle)) {
+
+      targetLandmark = 'loc_bank';
+
+      targetDistrict = 'city_market';
+
+      destKey = 'bank';
+
+    } else if (destKey === 'festival' || /festival|jogos|olmiro/i.test(qTitle)) {
 
       targetLandmark = 'loc_festival';
 

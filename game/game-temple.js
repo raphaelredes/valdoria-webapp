@@ -355,6 +355,14 @@ function _tmpBuildNpcRow(data) {
   var chev = vCity.el('div', 'npc-chev');
   chev.textContent = '›';
   row.appendChild(chev);
+  var _tReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
+  if ((data && data.hasQuestTurnin) || (_tReady && ((_tReady.venueKeys && _tReady.venueKeys.temple) || (_tReady.npcNames && (_tReady.npcNames['padre brevon'] || _tReady.npcNames.brevon || _tReady.npcNames.aldric))))) {
+    row.classList.add('has-quest-turnin');
+    var _tQb = vCity.el('div', 'hlc-quest-turnin-badge');
+    _tQb.textContent = '?';
+    _tQb.title = 'Missão pronta para entrega';
+    row.appendChild(_tQb);
+  }
 
   // Click → diálogo do Padre Brevon.
   row.addEventListener('click', function(){

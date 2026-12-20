@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T16:28:06Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T17:16:21Z - do not edit directly, edit source -->
 
 
 
@@ -13132,7 +13132,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
      Mesmo padrao da cidade (index.html ~8324). -->
 
-<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261217_live_map_v2"><\/script>');</script>
+<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261220_expl_review_v1"><\/script>');</script>
 
 <!-- Canonical title screen + loading libs (USER REQUEST 2026-05-05) -->
 
@@ -31853,29 +31853,34 @@ window.__explFetchTO = function(url, opts, ms) {
 
             }
 
-            var _wxSrc = res.world_weather || (res.state && res.state.weather);
+          }
 
-            if (res.time && window.S) {
+          // Sincroniza SEMPRE clima, tempo e ciclo do dia autoritativos do servidor (res.player ou res.state)
+          var _wxSrc = res.world_weather || (res.state && res.state.weather);
 
-              window.S.gameTime = res.time;
+          if (res.time && window.S) {
 
-              if (res.time.period) window.S.dayPhase = res.time.period;
+            window.S.gameTime = res.time;
 
-            }
+            if (res.time.period) window.S.dayPhase = res.time.period;
 
-            if (_wxSrc && typeof _serverWeatherToClientCode === 'function') {
+          } else if (res.state && res.state.day_phase && window.S) {
 
-              window.S.worldWeather = _wxSrc;
+            window.S.dayPhase = res.state.day_phase;
 
-              var _wcInit = _serverWeatherToClientCode(_wxSrc);
+          }
 
-              if (_wcInit) {
+          if (_wxSrc && typeof _serverWeatherToClientCode === 'function') {
 
-                if (typeof _applyWeatherCode === 'function') _applyWeatherCode(_wcInit, false);
+            window.S.worldWeather = _wxSrc;
 
-                else window.S.weather = _wcInit;
+            var _wcInit = _serverWeatherToClientCode(_wxSrc);
 
-              }
+            if (_wcInit) {
+
+              if (typeof _applyWeatherCode === 'function') _applyWeatherCode(_wcInit, false);
+
+              else window.S.weather = _wcInit;
 
             }
 
@@ -88699,31 +88704,35 @@ function triggerDefeat(reason) {
 
     console.info('[E-REM:DEFEAT] sending transition status=dead reason=' + reason);
 
-    (window.__postExploracaoTransition && window.__postExploracaoTransition('dead'))
+    window.__DEFEAT_RETURN_URL = null;
 
-      .then(function(data) {
+    var _defPromise = (window.__postExploracaoTransition && window.__postExploracaoTransition('dead'));
+
+    window.__DEFEAT_TRANSITION_PROMISE = _defPromise || null;
+
+    if (_defPromise && typeof _defPromise.then === 'function') {
+
+      _defPromise.then(function(data) {
 
         if (data && data.url) {
 
-          LOG('DEFEAT', 'remote transition OK — url received (agente retorna ao hub manualmente)');
+          window.__DEFEAT_RETURN_URL = data.url;
 
-          // Opcional: auto-redirect após 3s pra dar tempo de ler o overlay.
-
-          // Por ora: deixamos o user clicar "Voltar" (se houver botão) ou fechar.
+          LOG('DEFEAT', 'remote transition OK — awakening url stored');
 
         } else {
 
-          LOGW('DEFEAT', 'remote transition sem url — rewards podem ter sido perdidas');
+          LOGW('DEFEAT', 'remote transition sem url — fallback ao hub');
 
         }
 
-      })
-
-      .catch(function(e) {
+      }).catch(function(e) {
 
         LOGE('DEFEAT', 'remote transition failed', (e && e.message) || e);
 
       });
+
+    }
 
   }
 
@@ -92068,7 +92077,7 @@ function _returnToCityNow() {
 
       ExploracaoAPI.finish().then(_doRedirect).catch(_doRedirect);
 
-      setTimeout(_doRedirect, 2000);  // failsafe se finish() travar
+      setTimeout(_doRedirect, 8500);  // failsafe amplo para concluir persistência em redes lentas
 
     } else if (location.protocol !== 'file:' && window.__EXPLORE_MODE === 'remote'
 
@@ -108199,6 +108208,25 @@ function bindQuickActions() {
   var _defRestart = document.getElementById('defeat-restart');
   if (_defRestart) {
     _defRestart.addEventListener('click', () => {
+      if (window.__EXPLORE_MODE === 'remote') {
+        var _goAwaken = function () {
+          if (window.__DEFEAT_RETURN_URL) {
+            window.location.replace(window.__DEFEAT_RETURN_URL);
+          } else if (typeof _returnToCityNow === 'function') {
+            _returnToCityNow();
+          } else {
+            window.location.replace('../cidade/');
+          }
+        };
+        if (window.__DEFEAT_RETURN_URL) {
+          _goAwaken();
+        } else if (window.__DEFEAT_TRANSITION_PROMISE && typeof window.__DEFEAT_TRANSITION_PROMISE.then === 'function') {
+          window.__DEFEAT_TRANSITION_PROMISE.then(_goAwaken).catch(_goAwaken);
+        } else {
+          _goAwaken();
+        }
+        return;
+      }
       var _defOverlay = document.getElementById('defeat-overlay');
       if (_defOverlay) _defOverlay.classList.remove('visible');
       boot();
@@ -115060,9 +115088,7 @@ function _openCartographyWithPrompt(){
 
           try { cb(); } catch(_) {}
 
-        }
-
-        if (typeof startReturnToCity === 'function') {
+        } else if (typeof startReturnToCity === 'function') {
 
           startReturnToCity();
 

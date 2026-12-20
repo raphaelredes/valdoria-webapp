@@ -752,7 +752,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'tavern_drinks_open';
 
-    } else if (destKey === 'gates' || /portões|aldric|brael|fronteira|tomás/i.test(qTitle)) {
+    } else if (destKey === 'gates' || /portões|aldric|brael|fronteira|tomás|tibor/i.test(qTitle)) {
 
       targetLandmark = 'loc_gates';
 
@@ -762,7 +762,15 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'gates_guard_open';
 
-    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras|velithra/i.test(qTitle)) {
+    } else if (destKey === 'market' || /mercado|velithra|corvus|mirena|comércio|feira/i.test(qTitle)) {
+
+      targetLandmark = 'loc_market';
+
+      targetDistrict = 'city_market';
+
+      destKey = 'market';
+
+    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras/i.test(qTitle)) {
 
       targetLandmark = 'loc_sewer';
 
@@ -782,7 +790,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'guild_bounties_open';
 
-    } else if (destKey === 'arena' || /arena|coliseu|brakos/i.test(qTitle)) {
+    } else if (destKey === 'arena' || /arena|coliseu|brakos|vorhan/i.test(qTitle)) {
 
       targetLandmark = 'loc_arena';
 
@@ -792,7 +800,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'arena_challenge_open';
 
-    } else if (destKey === 'temple' || /templo|altar|luz|elara|maeve/i.test(qTitle)) {
+    } else if (destKey === 'temple' || /templo|altar|luz|elara|maeve|brevon|padre|theron|miriel|varek|orenthia/i.test(qTitle)) {
 
       targetLandmark = 'loc_temple';
 
@@ -802,7 +810,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'temple_bless';
 
-    } else if (destKey === 'runes' || /escriba|rúnico|runas/i.test(qTitle)) {
+    } else if (destKey === 'runes' || /escriba|rúnico|runas|thessil|eirik/i.test(qTitle)) {
 
       targetLandmark = 'loc_runes';
 
@@ -810,7 +818,23 @@ function _getReadyQuestDeliveryLocations() {
 
       destKey = 'runes';
 
-    } else if (destKey === 'festival' || /festival|jogos/i.test(qTitle)) {
+    } else if (destKey === 'workshop' || /oficina|ferreiro|garrick|forja/i.test(qTitle)) {
+
+      targetLandmark = 'loc_workshop';
+
+      targetDistrict = 'city_market';
+
+      destKey = 'workshop';
+
+    } else if (destKey === 'bank' || /banco|cofre|aldwin/i.test(qTitle)) {
+
+      targetLandmark = 'loc_bank';
+
+      targetDistrict = 'city_market';
+
+      destKey = 'bank';
+
+    } else if (destKey === 'festival' || /festival|jogos|olmiro/i.test(qTitle)) {
 
       targetLandmark = 'loc_festival';
 
@@ -892,21 +916,33 @@ function _isServiceQuestTurnin(venueKey, svc, readyLocs) {
 
 
 
-  // Match por prefixos conhecidos
+  // Match por prefixos conhecidos (somente com cb não-vazio!)
 
-  for (var targetCb in readyLocs.actionCbs) {
+  if (cb) {
 
-    if (targetCb && (cb.indexOf(targetCb) === 0 || targetCb.indexOf(cb) === 0)) return true;
+    for (var targetCb in readyLocs.actionCbs) {
+
+      if (targetCb && (cb.indexOf(targetCb) === 0 || targetCb.indexOf(cb) === 0)) return true;
+
+    }
 
   }
+
+
+
+  // Match direto por id / npcId / dialogueNode contra readyLocs.npcNames
+
+  var svcId = String(svc.npcId || svc.id || svc.dialogueNode || '').toLowerCase();
+
+  var names = readyLocs.npcNames || {};
+
+  if (svcId && names[svcId]) return true;
 
 
 
   // Match contextual por venueKey e keywords do serviço
 
   var vKey = String(venueKey || '').toLowerCase();
-
-  var names = readyLocs.npcNames || {};
 
 
 
@@ -942,7 +978,7 @@ function _isServiceQuestTurnin(venueKey, svc, readyLocs) {
 
   } else if (vKey === 'temple') {
 
-    if ((names['elara'] || names['irmã elara']) && (/bênção|elara/i.test(lbl) || /bless/i.test(cb))) return true;
+    if ((names['elara'] || names['irmã elara']) && (/bênção|cura|elara/i.test(lbl) || /bless|heal/i.test(cb))) return true;
 
     if (names['maeve'] && (/altar|maeve/i.test(lbl) || /altar/i.test(cb))) return true;
 
@@ -956,7 +992,23 @@ function _isServiceQuestTurnin(venueKey, svc, readyLocs) {
 
   } else if (vKey === 'arena') {
 
-    if ((names['brakos'] || names['mestre da arena']) && (/desafio|arena|combate/i.test(lbl) || /challenge|daily/i.test(cb))) return true;
+    if ((names['brakos'] || names['vorhan'] || names['mestre da arena']) && (/desafio|arena|combate/i.test(lbl) || /challenge|daily/i.test(cb))) return true;
+
+  } else if (vKey === 'bank') {
+
+    if ((names['aldwin'] || names['aldwin de tholram']) && (/depositar|retirar|cofre|aldwin/i.test(lbl) || /bank_/i.test(cb))) return true;
+
+  } else if (vKey === 'workshop') {
+
+    if ((names['garrick'] || names['mestre garrick']) && (/forja|ferreiro|armas|armaduras|garrick/i.test(lbl) || /workshop_/i.test(cb))) return true;
+
+  } else if (vKey === 'runes') {
+
+    if ((names['eirik'] || names['thessil'] || names['escriba rúnico']) && (/runa|fragmento|inscrever|eirik|thessil/i.test(lbl) || /rune_/i.test(cb))) return true;
+
+  } else if (vKey === 'festival') {
+
+    if ((names['olmiro'] || names['olmiro, o festeiro']) && (/festival|prova|olmiro/i.test(lbl) || /festival_/i.test(cb))) return true;
 
   } else if (vKey === 'shadow_alley' || vKey === 'sewer') {
 

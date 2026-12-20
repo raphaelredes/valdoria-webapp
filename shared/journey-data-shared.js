@@ -847,7 +847,7 @@ var HAZARDS = {
         { i: '◆', t: 'Buscar marcadores', stat: 'wis', dc: 12,
           desc: 'Pedras grandes, troncos, qualquer linha visual pra orientar-se.',
           sNarr: 'Você identifica uma linha de pedras à esquerda. Segue por elas, passo a passo. Quando a tempestade abre, está exatamente onde devia estar.',
-          fNarr: 'Você roda em círculos por horas. Quando se orienta, está exausto e a uma quilômetro do caminho.', dmg: 4 },
+          fNarr: 'Você roda em círculos até perder o rastro. Quando se orienta, está exausto e a quase um marco fora do caminho.', dmg: 4 },
         { i: '◆', t: 'Passos firmes e resistência', stat: 'con', dc: 11,
           desc: 'Manter a cadência de marcha sem parar, aquecendo os pulmões pelo tecido da gola.',
           sNarr: 'Com disciplina e vigor físico, você corta a camada fofa sem hesitar até avistar a borda da depressão.',
@@ -1502,7 +1502,7 @@ var HAZARDS_EXTRA = {
     { title: 'Tempestade Distante',
       script: [
         { type: 'narration', text: 'O céu escurece dramaticamente a oeste. Trovões ainda longe, mas vindo na sua direção.' },
-        { type: 'narration', text: 'Você tem 10-15 minutos antes da chuva forte chegar.' }
+        { type: 'narration', text: 'Falta pouco antes da chuva forte desabar sobre a estrada.' }
       ],
       choices: [
         { i: '◆', t: 'Correr até o destino', stat: 'con', dc: 13,
@@ -1741,7 +1741,7 @@ var HAZARDS_EXTRA = {
       enemyId: 'bandit_leader',
       npc: { name: 'Bandidos do Deserto', enemyId: 'bandit_leader', desc: 'Saqueadores disfarçados de mascates nas dunas', portrait: '../shared/img/npcs/kragor-bandido.webp' },
       script: [
-        { type: 'narration', text: 'Você vê uma caravana três quilômetros adiante — pequenos pontos escuros no horizonte. Cinco camelos, talvez seis figuras humanas. Eles também te viram.' },
+        { type: 'narration', text: 'Você vê uma caravana cerca de um marco adiante — pequenos pontos escuros no horizonte. Cinco camelos, talvez seis figuras humanas. Eles também te viram.' },
         { type: 'narration', text: 'Mercadores legítimos, ou bandidos vestidos? No deserto, nem sempre dá pra saber até estar perto.' }
       ],
       choices: [
@@ -2001,7 +2001,7 @@ var DEPARTURES = {
   ],
   volcanic: [
     [
-      { type: 'narration', text: 'A trilha sobe entre rochas escuras. Cinzas finas começam a cair três quilômetros antes — neve negra que se acumula nos ombros.' },
+      { type: 'narration', text: 'A trilha sobe entre rochas escuras. Cinzas finas começam a cair um marco antes — neve negra que se acumula nos ombros.' },
       { type: 'narration', text: 'O cheiro de enxofre já irrita os olhos. <b>Cratera Vulcânica</b> à frente, fumegando como uma ferida aberta da própria terra.' },
       { type: 'narration', text: '<i>O calor vem de baixo</i> — é o que assusta. Não é sol, é o coração do mundo respirando.' }
     ],
@@ -2416,14 +2416,16 @@ var DEPARTURES = {
         var c = _normItem(candidate);
         var t = _normItem(target);
         if (!c || !t) return false;
-        if (c === t || c.indexOf(t) >= 0 || t.indexOf(c) >= 0) return true;
-        var cTokens = c.split(' ');
-        var tTokens = t.split(' ');
-        for (var i = 0; i < tTokens.length; i++) {
-            for (var j = 0; j < cTokens.length; j++) {
-                if (tTokens[i] === cTokens[j]) return true;
-            }
-        }
+        if (c === t) return true;
+        // Evita falso-positivo de substring entre poções distintas (ex.: 'Poção de Cura' vs 'Poção de Cura Maior')
+        if (c.indexOf('pocao cura') >= 0 || t.indexOf('pocao cura') >= 0) return false;
+        // Equivalência singular/plural para rações de viagem
+        var rSet = ['racao', 'racoes', 'racao viagem', 'racoes viagem'];
+        if (rSet.indexOf(t) >= 0 && rSet.indexOf(c) >= 0) return true;
+        // Permite alvo de categoria genérica (substantivo inicial exato, ex.: 'adaga' -> 'Adaga de Ferro', 'bussola' -> 'Bússola de Bronze', 'corda' -> 'Corda de Cânhamo (15m)')
+        var cToks = c.split(' ');
+        var tToks = t.split(' ');
+        if (tToks.length === 1 && cToks.length > 1 && cToks[0] === tToks[0]) return true;
         return false;
     }
 
@@ -3073,11 +3075,11 @@ var DEPARTURES = {
         if (hasCorvus) {
             preps.push({
                 id: 'prep_corvus_map',
-                label: 'Cartas e Anotações de Mestre Corvus: Atalhos e marcos de relevo',
+                label: 'Mapas e Anotações de Mestre Corvus: Atalhos e marcos de relevo',
                 desc: 'Anotações cartográficas detalhadas sobre o relevo, ravinas e atalhos de Valdoria (Vantagem no 1º teste com Inteligência ou Sabedoria e orientação aprimorada).',
                 isPrep: true,
                 stat: 'wis',
-                prepText: 'Você desdobra as cartas e notas de Mestre Corvus, conferindo marcações de relevo e marcos de pedras que indicam trilhas mais seguras.'
+                prepText: 'Você desdobra os mapas e notas de Mestre Corvus, conferindo marcações de relevo e marcos de pedras que indicam trilhas mais seguras.'
             });
         }
         if (hasVeteran) {
@@ -3181,8 +3183,8 @@ var DEPARTURES = {
                 specialistType: 'instrument',
                 isNarration: true,
                 label: 'Navegação',
-                badge: '[Cartas & Bússola: ~' + distLeft + distUnit + ']',
-                speech: 'Consultando a agulha de navegação e as cartas cartográficas de viagem, a comitiva confirma que restam cerca de ' + distLeft + distUnit + ' até ' + dest + '.',
+                badge: '[Mapas & Bússola: ~' + distLeft + distUnit + ']',
+                speech: 'Consultando a agulha de navegação e os mapas cartográficos de viagem, a comitiva confirma que restam cerca de ' + distLeft + distUnit + ' até ' + dest + '.',
                 speaker: null
             };
         }

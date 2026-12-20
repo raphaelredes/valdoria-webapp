@@ -258,6 +258,14 @@ function _renderArenaMain(el, d) {
     var chev = _div('npc-chev');
     chev.textContent = '›';
     npcRow.appendChild(chev);
+    var _aReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
+    if ((data && data.hasQuestTurnin) || (_aReady && ((_aReady.venueKeys && _aReady.venueKeys.arena) || (_aReady.npcNames && (_aReady.npcNames['mestre vorhan'] || _aReady.npcNames.vorhan || _aReady.npcNames.brakos))))) {
+        npcRow.classList.add('has-quest-turnin');
+        var _aQb = _div('hlc-quest-turnin-badge');
+        _aQb.textContent = '?';
+        _aQb.title = 'Missão pronta para entrega';
+        npcRow.appendChild(_aQb);
+    }
     npcRow.addEventListener('click', function(){
         // PADRAO_SERVIDOR (P4): o servidor monta a saudação rotativa do Vorhan e resolve.
         if (typeof window._openCityDialogue === 'function' && _arnIsRemote()) {
