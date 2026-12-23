@@ -38414,7 +38414,7 @@
 
 
 
-      damageOrBurial: 'Deslize de 30 pés; 1d6 de dano contundente e atraso de 1 hora para os batedores subirem novamente.',
+      damageOrBurial: 'Deslize de 30 pés; 1d6 de dano contundente e atraso na marcha para os batedores subirem novamente.',
 
 
 
@@ -39990,7 +39990,7 @@
 
 
 
-        abrasiveDamageOrBlindness: 'Falha causa cegueira temporária por 1d4 horas; mitigado por lenços kaffiyeh ou carvão sob as pálpebras.',
+        abrasiveDamageOrBlindness: 'Falha causa cegueira temporária por um curto trecho; mitigado por lenços kaffiyeh ou carvão sob as pálpebras.',
 
 
 
@@ -41018,7 +41018,7 @@
 
 
 
-        sporeImpactAndDamage: 'Condição Envenenado e estado de Confusão sensorial por 1 hora; o membro da comitiva se move em direções aleatórias.',
+        sporeImpactAndDamage: 'Condição Envenenado e estado de Confusão sensorial por um ciclo breve; o membro da comitiva se move em direções aleatórias.',
 
 
 
@@ -46518,7 +46518,7 @@
 
 
 
-        vineDamageAndEntanglement: 'Agulhas vegetais impregnadas com seiva narcótica; 1d6 de perfuração e condição Envenenado por 1 hora com letargia motora.',
+        vineDamageAndEntanglement: 'Agulhas vegetais impregnadas com seiva narcótica; 1d6 de perfuração e condição Envenenado por um ciclo breve com letargia motora.',
 
 
 
@@ -50982,7 +50982,7 @@
 
 
 
-        desertDamageAndExposure: 'Serpentes peçonhentas sob a camada superficial da areia morna; 2d6 de dano de veneno e condição Envenenado por 1 hora.',
+        desertDamageAndExposure: 'Serpentes peçonhentas sob a camada superficial da areia morna; 2d6 de dano de veneno e condição Envenenado por um ciclo breve.',
 
 
 
@@ -51434,7 +51434,7 @@
 
 
 
-        swampDamageAndEntrapment: 'Fungos esféricos que estouram com o impacto de passos; nuvem fétida de 3 metros infligindo 2d6 de dano de veneno e condição Envenenado por 1 hora.',
+        swampDamageAndEntrapment: 'Fungos esféricos que estouram com o impacto de passos; nuvem fétida de 3 metros infligindo 2d6 de dano de veneno e condição Envenenado por um ciclo breve.',
 
 
 
@@ -53010,7 +53010,7 @@
 
 
 
-        canyonDamageAndDisplacement: 'Artrópodes predatórios rastejando de fissuras escuras; picadas múltiplas de 2d6 de veneno e condição Envenenado por 1 hora.',
+        canyonDamageAndDisplacement: 'Artrópodes predatórios rastejando de fissuras escuras; picadas múltiplas de 2d6 de veneno e condição Envenenado por um ciclo breve.',
 
 
 
@@ -55942,7 +55942,7 @@
 
 
 
-        opticalDistortionAndRisk: 'Clarão solar duplo refletido pela crosta branca de salitre; falha causa cegueira temporária por 1 hora e dor ocular aguda nos viajantes.',
+        opticalDistortionAndRisk: 'Clarão solar duplo refletido pela crosta branca de salitre; falha causa cegueira temporária por um ciclo breve e dor ocular aguda nos viajantes.',
 
 
 
@@ -57474,7 +57474,7 @@
 
 
 
-        sandstoneRiskAndCollapse: 'Rajadas cortantes de quartzo e poeira vermelha canalizadas pelo efeito garganta do cânion; falha causa cegueira temporária por 1 hora e sufocamento por poeira.',
+        sandstoneRiskAndCollapse: 'Rajadas cortantes de quartzo e poeira vermelha canalizadas pelo efeito garganta do cânion; falha causa cegueira temporária por um ciclo breve e sufocamento por poeira.',
 
 
 
@@ -58594,7 +58594,7 @@
 
 
 
-      fogHarvestingAndCampWarmth: 'Garante interior 100% seco e impermeável mesmo sob cerração gélida de 24 horas ininterruptas.',
+      fogHarvestingAndCampWarmth: 'Garante interior 100% seco e impermeável mesmo sob cerração gélida por todo o dia e a noite.',
 
 
 
@@ -65818,7 +65818,7 @@
 
 
 
-        saltFlatRiskAndBrine: 'Reflexão ofuscante de 90% dos raios solares no salar branco; queima de retina, cegueira temporária por 1 hora e enxaqueca severa.',
+        saltFlatRiskAndBrine: 'Reflexão ofuscante de 90% dos raios solares no salar branco; queima de retina, cegueira temporária por um ciclo breve e enxaqueca severa.',
 
 
 
@@ -76774,7 +76774,7 @@
 
 
 
-        tufaPinnacleAndEndorheicRisk: 'Gases de decomposição bacteriana e fontes hidrotermais sublacustres que se acumulam em bolsões sem vento até 1 metro acima da superfície do lago; inalação que causa náusea extrema, cegueira química e envenenamento (condição Envenenado por 1 hora).',
+        tufaPinnacleAndEndorheicRisk: 'Gases de decomposição bacteriana e fontes hidrotermais sublacustres que se acumulam em bolsões sem vento até 1 metro acima da superfície do lago; inalação que causa náusea extrema, cegueira química e envenenamento (condição Envenenado por um ciclo breve).',
 
 
 
@@ -77766,7 +77766,7 @@
 
 
 
-        karstPavementAndGrykeRisk: 'Reflexão ultravioleta implacável do sol do meio-dia sobre a rocha calcária branca pura do platô desprovido de árvores; queima das córneas que provoca cegueira temporária por 1d4 horas e desorientação sensorial.',
+        karstPavementAndGrykeRisk: 'Reflexão ultravioleta implacável do sol do meio-dia sobre a rocha calcária branca pura do platô desprovido de árvores; queima das córneas que provoca cegueira temporária por um curto trecho e desorientação sensorial.',
 
 
 
@@ -84306,7 +84306,7 @@
 
 
 
-      mooring.riverWatchAndSentinel = 'Com Respirar na Água ativo como ritual por 24 horas, sentinelas podem permanecer parcialmente submersos nas margens sombrias respirando livremente, monitorando o tráfego fluvial como emboscadores invisíveis.';
+      mooring.riverWatchAndSentinel = 'Com Respirar na Água ativo como ritual até o próximo amanhecer, sentinelas podem permanecer parcialmente submersos nas margens sombrias respirando livremente, monitorando o tráfego fluvial como emboscadores invisíveis.';
 
 
 
@@ -84974,7 +84974,7 @@
 
 
 
-      covertTitle: 'Indetectabilidade (Nondetection): Bloqueio Total de Sensores e Vidência por 8 Horas',
+      covertTitle: 'Indetectabilidade (Nondetection): Bloqueio Total de Sensores e Vidência Durante o Descanso',
 
 
 
@@ -85062,7 +85062,7 @@
 
 
 
-      covert.pioneerMitigation = 'Permite que a comitiva descanse por 1 hora para realizar um Descanso Curto seguro mesmo cercada por hordas inimigas.';
+      covert.pioneerMitigation = 'Permite que a comitiva descanse por um ciclo breve para realizar um Descanso Curto seguro mesmo cercada por hordas inimigas.';
 
 
 
@@ -85146,7 +85146,7 @@
 
 
 
-      veilAndCampSafety: 'Ao fixar o acampamento noturno, o conjurador ancora Indetectabilidade no centro do bivaque (ou utiliza pedras rúnicas polvilhadas com pó de diamante), criando um domo de 8 horas que impede que sensores remotos hostis (Clarividência ou Vidência) espiem a disposição das barracas ou o número de aventureiros adormecidos.',
+      veilAndCampSafety: 'Ao fixar o acampamento noturno, o conjurador ancora Indetectabilidade no centro do acampamento (ou utiliza pedras rúnicas polvilhadas com pó de diamante), criando um domo duradouro até o amanhecer que impede que sensores remotos hostis (Clarividência ou Vidência) espiem a disposição das barracas ou o número de aventureiros adormecidos.',
 
 
 
@@ -85802,7 +85802,7 @@
 
 
 
-      defense.weatherAndCampSafety = 'Em travessias de regiões áridas ou águas salobras (Deserto, Badlands e Costa Salgada), o conjurador altera a precipitação para chuva moderada e límpida por 4 horas durante a parada, captando água doce abundante em lonas e tonéis para abastecer toda a comitiva.';
+      defense.weatherAndCampSafety = 'Em travessias de regiões áridas ou águas salobras (Deserto, Badlands e Costa Salgada), o conjurador altera a precipitação para chuva moderada e límpida até o próximo ciclo durante a parada, captando água doce abundante em lonas e tonéis para abastecer toda a comitiva.';
 
 
 
@@ -86086,7 +86086,7 @@
 
 
 
-      defense.sanctuaryAndCouncilWatch = 'Combinado ao Banquete (6º círculo, taça incrustada de 1.000 PO), até 12 aventureiros curam doenças e venenos, tornam-se imunes a veneno e amedrontamento, têm vantagem em testes de Sabedoria e ganham +2d10 PV máximos por 24 horas!';
+      defense.sanctuaryAndCouncilWatch = 'Combinado ao Banquete (6º círculo, taça incrustada de 1.000 PO), até 12 aventureiros curam doenças e venenos, tornam-se imunes a veneno e amedrontamento, têm vantagem em testes de Sabedoria e ganham +2d10 PV máximos até o próximo amanhecer!';
 
 
 
@@ -87786,7 +87786,7 @@
 
 
 
-      journey.pointcrawlRoleMechanics = 'Em ritmo Normal ou Lento, o Provedor realiza Sabedoria (Sobrevivência) contra a CD de abundância do bioma (CD 10 em florestas e costas, CD 15 em colinas e pântanos, CD 20 em desertos e ermos glaciais) colhendo `1d6 + mod SAB` libras de comida e galões de água; além disso, se a comitiva marchar além de 8 horas no dia (Marcha Forçada), cada membro realiza salvaguarda de Constituição `CD 10 + 1 por hora extra` ao fim de cada hora ou sofre 1 nível de Exaustão!',
+      journey.pointcrawlRoleMechanics = 'Em ritmo Normal ou Lento, o Provedor realiza Sabedoria (Sobrevivência) contra a CD de abundância do bioma (CD 10 em florestas e costas, CD 15 em colinas e pântanos, CD 20 em desertos e ermos glaciais) colhendo `1d6 + mod SAB` libras de comida e galões de água; além disso, se a comitiva forçar o passo além do ritmo sustentável diário (Marcha Forçada), cada membro realiza salvaguarda de Constituição crescente a cada trecho extra ou sofre 1 nível de Exaustão!',
 
 
 
@@ -90130,7 +90130,7 @@
 
 
 
-      lang.languageMechanics = 'Conjurada como ritual de 10 minutos (1º círculo — Bardo, Bruxo, Feiticeiro, Mago), Compreender Idiomas permite entender o significado literal de qualquer idioma falado que o conjurador ouvir ou qualquer idioma escrito que tocar na superfície por 1 hora; contudo, a magia não decodifica mensagens cifradas, Gíria de Ladrão nem permite falar o idioma de volta.';
+      lang.languageMechanics = 'Conjurada como ritual de 10 minutos (1º círculo — Bardo, Bruxo, Feiticeiro, Mago), Compreender Idiomas permite entender o significado literal de qualquer idioma falado que o conjurador ouvir ou qualquer idioma escrito que tocar na superfície por um ciclo breve; contudo, a magia não decodifica mensagens cifradas, Gíria de Ladrão nem permite falar o idioma de volta.';
 
 
 
@@ -90158,7 +90158,7 @@
 
 
 
-      lang.languageMechanics = 'A magia Línguas (3º círculo — Bardo, Bruxo, Clérigo, Feiticeiro, Mago) concede à criatura tocada a capacidade de compreender qualquer idioma falado que ouvir e faz com que qualquer criatura que conheça pelo menos um idioma entenda o que ela diz por 1 hora; rompe instantaneamente barreiras diplomáticas em encontros multi-comitiva.';
+      lang.languageMechanics = 'A magia Línguas (3º círculo — Bardo, Bruxo, Clérigo, Feiticeiro, Mago) concede à criatura tocada a capacidade de compreender qualquer idioma falado que ouvir e faz com que qualquer criatura que conheça pelo menos um idioma entenda o que ela diz por um ciclo breve; rompe instantaneamente barreiras diplomáticas em encontros multi-comitiva.';
 
 
 
@@ -91930,7 +91930,7 @@
 
 
 
-      hazard.leyConfluenceRisk = 'A sobrecarga do nó de Linhas de Ley manifesta uma Tempestade Mística (Eldritch Storm): relâmpagos violetas silenciosos correm pelo chão vitrificando a areia em fulguritos e drenando a vitalidade mágica; falha na salvaguarda impõe 3d6 de dano de energia e suprime a reação do personagem por 1 hora.';
+      hazard.leyConfluenceRisk = 'A sobrecarga do nó de Linhas de Ley manifesta uma Tempestade Mística (Eldritch Storm): relâmpagos violetas silenciosos correm pelo chão vitrificando a areia em fulguritos e drenando a vitalidade mágica; falha na salvaguarda impõe 3d6 de dano de energia e suprime a reação do personagem por um ciclo breve.';
 
 
 
@@ -92558,7 +92558,7 @@
 
 
 
-      hazard.erraticDrumlinRisk = 'Campos de megablocos erráticos arrancados de formações férricas distantes criam anomalias magnéticas locais em meio ao nevoeiro das colinas idênticas de drumlins; a agulha da bússola gira em falso, induzindo a comitiva a marchar em círculos com perda de 4 horas e desgaste de provisões.';
+      hazard.erraticDrumlinRisk = 'Campos de megablocos erráticos arrancados de formações férricas distantes criam anomalias magnéticas locais em meio ao nevoeiro das colinas idênticas de drumlins; a agulha da bússola gira em falso, induzindo a comitiva a marchar em círculos com grande atraso na marcha e desgaste de provisões.';
 
 
 
@@ -92706,7 +92706,7 @@
 
 
 
-      defense.erraticAndWatch = 'Irradia calor constante por 8 horas sem emitir fumaça ou brilho visível à distância, concedendo +1 dado de vida recuperado no descanso longo.';
+      defense.erraticAndWatch = 'Irradia calor constante durante todo o descanso sem emitir fumaça ou brilho visível à distância, concedendo +1 dado de vida recuperado no descanso longo.';
 
 
 
@@ -93130,7 +93130,7 @@
 
 
 
-      hazard.tufaTowerRisk = 'Rajadas violentas varrem a superfície do lago endorreico levantando nuvens de espuma branca saturada de carbonato e sulfato de sódio; a névoa cáustica queima as córneas e mucosas, impondo cegueira temporária por 1 hora e 2d4 de dano de ácido se falhar na salvaguarda.';
+      hazard.tufaTowerRisk = 'Rajadas violentas varrem a superfície do lago endorreico levantando nuvens de espuma branca saturada de carbonato e sulfato de sódio; a névoa cáustica queima as córneas e mucosas, impondo cegueira temporária por um ciclo breve e 2d4 de dano de ácido se falhar na salvaguarda.';
 
 
 
@@ -93738,7 +93738,7 @@
 
 
 
-      hazard.machairRisk = 'Vendavais de 80 km/h levantam turbilhões de areia branca de conchas marinhas moídas ricas em microesquírolas de calcita; o pó cortante queima os olhos, fura tecidos leves e causa cegueira temporária por 1 hora e tosse áspera se falhar na salvaguarda.';
+      hazard.machairRisk = 'Vendavais de 80 km/h levantam turbilhões de areia branca de conchas marinhas moídas ricas em microesquírolas de calcita; o pó cortante queima os olhos, fura tecidos leves e causa cegueira temporária por um ciclo breve e tosse áspera se falhar na salvaguarda.';
 
 
 
@@ -94638,7 +94638,7 @@
 
 
 
-      hazard.seifRisk = 'O corredor plano de cascalho entre duas dunas em seif paralelas de 80 metros canaliza ventos convergentes a 110 km/h; a tempestade rasteira de areia de quartzo arranca mantas, fura odres e inflige 3d6 de dano perfurante e cortante com cegueira temporária por 1 hora se falhar na salvaguarda.';
+      hazard.seifRisk = 'O corredor plano de cascalho entre duas dunas em seif paralelas de 80 metros canaliza ventos convergentes a 110 km/h; a tempestade rasteira de areia de quartzo arranca mantas, fura odres e inflige 3d6 de dano perfurante e cortante com cegueira temporária por um ciclo breve se falhar na salvaguarda.';
 
 
 
@@ -96170,7 +96170,7 @@
 
 
 
-      hazard.valleyRisk = 'Ventos fortes canalizados pelas paredes verticais do vale cego levantam turbilhões abrasivos de pó de carbonato de cálcio e cal micronizada; a inalação cáustica inflige 2d6 de dano de veneno, tosse convulsiva e cegueira temporária por 1 hora se falhar na salvaguarda.';
+      hazard.valleyRisk = 'Ventos fortes canalizados pelas paredes verticais do vale cego levantam turbilhões abrasivos de pó de carbonato de cálcio e cal micronizada; a inalação cáustica inflige 2d6 de dano de veneno, tosse convulsiva e cegueira temporária por um ciclo breve se falhar na salvaguarda.';
 
 
 
@@ -96498,7 +96498,7 @@
 
 
 
-      hazard.tuyaRisk = 'Ventos fortes canalizados pelas escarpas verticais da montanha arrancam esquírolas microscópicas de vidro basáltico e sideromelano das brechas friáveis; a nuvem abrasiva rasga roupas, inflige 2d6 de dano cortante e penetra nos olhos e garganta, exigindo salvaguarda de Constituição CD 14 para não sofrer cegueira temporária por 1 hora e tosse sufocante.';
+      hazard.tuyaRisk = 'Ventos fortes canalizados pelas escarpas verticais da montanha arrancam esquírolas microscópicas de vidro basáltico e sideromelano das brechas friáveis; a nuvem abrasiva rasga roupas, inflige 2d6 de dano cortante e penetra nos olhos e garganta, exigindo salvaguarda de Constituição CD 14 para não sofrer cegueira temporária por um ciclo breve e tosse sufocante.';
 
 
 
@@ -97110,7 +97110,7 @@
 
 
 
-      hazard.moulinRisk = 'O impacto da cascata de 50 metros contra o leito rochoso ecoa pelas galerias de gelo azul em frequências infrassônicas e estrondos contínuos de 105 dB; a reverberação causa náuseas severas, desequilíbrio labiríntico e surdez temporária por 1 hora, impondo desvantagem em testes de iniciativa e percepção auditiva.';
+      hazard.moulinRisk = 'O impacto da cascata de 50 metros contra o leito rochoso ecoa pelas galerias de gelo azul em frequências infrassônicas e estrondos contínuos de 105 dB; a reverberação causa náuseas severas, desequilíbrio labiríntico e surdez temporária por um ciclo breve, impondo desvantagem em testes de iniciativa e percepção auditiva.';
 
 
 
@@ -97430,7 +97430,7 @@
 
 
 
-      hazard.epigeneticRisk = 'A constrição da garganta rochosa acelera os ventos de altitude gerando rajadas supersônicas canalizadas com assovios estridentes de até 110 dB reverberados pelas paredes de gnaisse; o estrondo contínuo causa vertigem espacial, 2d6 de dano trovejante e surdez temporária por 1 hora com desvantagem em testes de Percepção auditiva.';
+      hazard.epigeneticRisk = 'A constrição da garganta rochosa acelera os ventos de altitude gerando rajadas supersônicas canalizadas com assovios estridentes de até 110 dB reverberados pelas paredes de gnaisse; o estrondo contínuo causa vertigem espacial, 2d6 de dano trovejante e surdez temporária por um ciclo breve com desvantagem em testes de Percepção auditiva.';
 
 
 
@@ -97750,7 +97750,7 @@
 
 
 
-      hazard.tablelandRisk = 'Ao explorar cavernas marinhas na base da falésia, a entrada de uma grande onda de maré sela a boca da gruta comprimindo o bolsão de ar interno a pressões violentas; a onda explode para fora com rugido ensurdecedor arrastando exploradores com 3d6 de concussão, rompimento timpânico temporário por 1 hora e risco de afogamento.';
+      hazard.tablelandRisk = 'Ao explorar cavernas marinhas na base da falésia, a entrada de uma grande onda de maré sela a boca da gruta comprimindo o bolsão de ar interno a pressões violentas; a onda explode para fora com rugido ensurdecedor arrastando exploradores com 3d6 de concussão, rompimento timpânico temporário por um ciclo breve e risco de afogamento.';
 
 
 
@@ -98042,7 +98042,7 @@
 
 
 
-      hazard.barchanoidRisk = 'A alvura absoluta dos grãos de quartzo puro reflete a radiação solar com intensidade cegante enquanto as miragens na superfície das lagoas distorcem distâncias e relevos; marchar sem proteção ocular causa fotofobia severa, 2d6 de dano radiante e desvantagem em testes de Percepção e Sobrevivência por 4 horas por desorientação visual.';
+      hazard.barchanoidRisk = 'A alvura absoluta dos grãos de quartzo puro reflete a radiação solar com intensidade cegante enquanto as miragens na superfície das lagoas distorcem distâncias e relevos; marchar sem proteção ocular causa fotofobia severa, 2d6 de dano radiante e desvantagem em testes de Percepção e Sobrevivência até o próximo ciclo por desorientação visual.';
 
 
 
@@ -98482,7 +98482,7 @@
 
 
 
-      tomboloAndWatch: 'A subida da maré isola a ilha transformando o mar bravio em um fosso aquático impenetrável que barra invasores terrestres por 8 horas, enquanto as sentinelas dominam o istmo submerso com vantagem em Percepção.',
+      tomboloAndWatch: 'A subida da maré isola a ilha transformando o mar bravio em um fosso aquático impenetrável que barra invasores terrestres durante todo o descanso, enquanto as sentinelas dominam o istmo submerso com vantagem em Percepção.',
 
 
 
@@ -99350,7 +99350,7 @@
 
 
 
-      hazard.pahoehoeRisk = 'Dormitórios elípticos de lava intumescida (tumuli) acumulam bolsas seladas de dióxido de enxofre e vapor superaquecido sob pressão magmática; a quebra da cúpula estala a rocha expelindo uma nuvem asfixiante tóxica a 90°C sobre a trilha, exigindo salvaguarda de Constituição CD 15 ou sofrer 3d6 de dano de veneno e condição Envenenado por 1 hora por inalação ácida.';
+      hazard.pahoehoeRisk = 'Dormitórios elípticos de lava intumescida (tumuli) acumulam bolsas seladas de dióxido de enxofre e vapor superaquecido sob pressão magmática; a quebra da cúpula estala a rocha expelindo uma nuvem asfixiante tóxica a 90°C sobre a trilha, exigindo salvaguarda de Constituição CD 15 ou sofrer 3d6 de dano de veneno e condição Envenenado por um ciclo breve por inalação ácida.';
 
 
 
@@ -99962,7 +99962,7 @@
 
 
 
-      hazard.lamprophyreRisk = 'Fissuras que cortam o núcleo do dique rompem cavidades ocelares esféricas de carbonato que aprisionam dióxido de carbono denso e radônio residual; a inalação involuntária causa vertigem súbita, 3d6 de dano de veneno e desvantagem em testes físicos por 1 hora por hipóxia tóxica.';
+      hazard.lamprophyreRisk = 'Fissuras que cortam o núcleo do dique rompem cavidades ocelares esféricas de carbonato que aprisionam dióxido de carbono denso e radônio residual; a inalação involuntária causa vertigem súbita, 3d6 de dano de veneno e desvantagem em testes físicos por um ciclo breve por hipóxia tóxica.';
 
 
 
@@ -102898,7 +102898,7 @@
 
 
 
-      hazard.trappRisk = 'Falhas tectônicas profundas que cortam o pacote de derrames basálticos emitem jatos mornos de gases sulfúricos corrosivos; a inalação involuntária causa queimação traqueal, 2d8 de dano de veneno e tosse convulsiva com desvantagem em testes de Percepção por 1 hora.';
+      hazard.trappRisk = 'Falhas tectônicas profundas que cortam o pacote de derrames basálticos emitem jatos mornos de gases sulfúricos corrosivos; a inalação involuntária causa queimação traqueal, 2d8 de dano de veneno e tosse convulsiva com desvantagem em testes de Percepção por um ciclo breve.';
 
 
 
@@ -103162,7 +103162,7 @@
 
 
 
-      hazard.diatremeRisk = 'Fissuras profundas conectadas à raiz mantélica da chaminé liberam repentinamente bolsas pressurizadas de gases inodoros densos (metano, gás carbônico e sulfeto); a inalação causa vertigem súbita, 3d6 de dano de veneno e desvantagem em testes de Percepção e Sobrevivência por 1 hora por hipóxia tóxica.';
+      hazard.diatremeRisk = 'Fissuras profundas conectadas à raiz mantélica da chaminé liberam repentinamente bolsas pressurizadas de gases inodoros densos (metano, gás carbônico e sulfeto); a inalação causa vertigem súbita, 3d6 de dano de veneno e desvantagem em testes de Percepção e Sobrevivência por um ciclo breve por hipóxia tóxica.';
 
 
 
@@ -103354,7 +103354,7 @@
 
 
 
-      defense.diatremeAndCampSafety = 'Círculo de fogo montado com pedras densas de olivina e minerais de ferro-magnésio que retêm calor residual por 8 horas sem gerar labaredas altas ou fumaça delatora.';
+      defense.diatremeAndCampSafety = 'Círculo de fogo montado com pedras densas de olivina e minerais de ferro-magnésio que retêm calor residual durante todo o descanso sem gerar labaredas altas ou fumaça delatora.';
 
 
 
@@ -105654,7 +105654,7 @@
 
 
 
-        fossilCoralRisk: 'Depressões rochosas rasas isoladas pelo recuo da maré concentram salmouras cáusticas e colônias de anêmonas venenosas camufladas em algas pardas; o contato direto da pele com os cnidócitos libera neurotoxinas urticantes que causam choque doloroso, infligindo 2d6 de veneno e condição envenenado por 1 hora.',
+        fossilCoralRisk: 'Depressões rochosas rasas isoladas pelo recuo da maré concentram salmouras cáusticas e colônias de anêmonas venenosas camufladas em algas pardas; o contato direto da pele com os cnidócitos libera neurotoxinas urticantes que causam choque doloroso, infligindo 2d6 de veneno e condição envenenado por um ciclo breve.',
 
 
 
@@ -105982,7 +105982,7 @@
 
 
 
-        cinderConeRisk: 'Fraturas radiais no flanco da montanha expelem jatos contínuos de vapor a 180°C carregados de dióxido de enxofre e aerossóis sulfúricos; o gás corrosivo ataca os pulmões, corrói correias de couro e irrita os olhos, impondo tosse espasmódica, 2d6 de dano de veneno e condição envenenado por 1 hora.',
+        cinderConeRisk: 'Fraturas radiais no flanco da montanha expelem jatos contínuos de vapor a 180°C carregados de dióxido de enxofre e aerossóis sulfúricos; o gás corrosivo ataca os pulmões, corrói correias de couro e irrita os olhos, impondo tosse espasmódica, 2d6 de dano de veneno e condição envenenado por um ciclo breve.',
 
 
 
@@ -108106,7 +108106,7 @@
 
 
 
-        sabkhaSalineRisk: 'Rajadas térmicas repentinas erguem redemoinhos violentos de cristais microscópicos e cortantes de anidrita e gesso em pó fino; a inalação da poeira alcalina queima as vias aéreas superiores, provocando espasmos pulmonares, tosse com sangue e 2d6 de dano de veneno com condição envenenado por 1 hora.',
+        sabkhaSalineRisk: 'Rajadas térmicas repentinas erguem redemoinhos violentos de cristais microscópicos e cortantes de anidrita e gesso em pó fino; a inalação da poeira alcalina queima as vias aéreas superiores, provocando espasmos pulmonares, tosse com sangue e 2d6 de dano de veneno com condição envenenado por um ciclo breve.',
 
 
 
@@ -126366,7 +126366,7 @@
 
 
 
-        starDuneRisk: 'O deslizamento sincronizado de milhões de grãos de quartzo polidos e extremamente secos gera um bramido grave ensurdecedor que faz vibrar o tórax e o solo por minutos; o estrondo mascara chamadas de alerta e impõe a condição Surdo por 1 hora e vertigem.',
+        starDuneRisk: 'O deslizamento sincronizado de milhões de grãos de quartzo polidos e extremamente secos gera um bramido grave ensurdecedor que faz vibrar o tórax e o solo por minutos; o estrondo mascara chamadas de alerta e impõe a condição Surdo por um ciclo breve e vertigem.',
 
 
 
@@ -126826,7 +126826,7 @@
 
 
 
-        sodaLakeRisk: 'Sob o sol implacável, a proliferação de microrganismos extremófilos tinge a água de vermelho-sangue e libera gases irritantes de amônia e aminas voláteis; a inalação contínua impõe a condição Envenenado por 1 hora e vertigem severa.',
+        sodaLakeRisk: 'Sob o sol implacável, a proliferação de microrganismos extremófilos tinge a água de vermelho-sangue e libera gases irritantes de amônia e aminas voláteis; a inalação contínua impõe a condição Envenenado por um ciclo breve e vertigem severa.',
 
 
 
@@ -127658,7 +127658,7 @@
 
 
 
-        cypressBayouRisk: 'As bases alargadas e caneladas dos grandes troncos formam cavernas secas logo acima da linha d’água onde serpentes aquáticas peçonhentas se aglomeram; apoiar as mãos nas fendas do tronco provoca botes múltiplos com 2d8 de dano de veneno e condição Envenenado por 1 hora.',
+        cypressBayouRisk: 'As bases alargadas e caneladas dos grandes troncos formam cavernas secas logo acima da linha d’água onde serpentes aquáticas peçonhentas se aglomeram; apoiar as mãos nas fendas do tronco provoca botes múltiplos com 2d8 de dano de veneno e condição Envenenado por um ciclo breve.',
 
 
 
@@ -130570,7 +130570,7 @@
 
 
 
-        blowholeSurgeRisk: 'Em galerias marinhas sem chaminé superior de escape, a parede de água sela a entrada e comprime o bolsão de ar interno como um cilindro de bomba; o estrondo sônico e o salto barométrico causam 3d8 de dano trovejante e a condição Surdo por 1 hora.',
+        blowholeSurgeRisk: 'Em galerias marinhas sem chaminé superior de escape, a parede de água sela a entrada e comprime o bolsão de ar interno como um cilindro de bomba; o estrondo sônico e o salto barométrico causam 3d8 de dano trovejante e a condição Surdo por um ciclo breve.',
 
 
 
@@ -131030,7 +131030,7 @@
 
 
 
-        palsaMireRisk: 'Sob o sol abafado, os arbustos densos de Rhododendron boreal liberam vapores pesados de terpenos voláteis que provocam cefaleia e vertigem, agravados por enxames sufocantes de moscas negras que impõem a condição Envenenado por 1 hora.',
+        palsaMireRisk: 'Sob o sol abafado, os arbustos densos de Rhododendron boreal liberam vapores pesados de terpenos voláteis que provocam cefaleia e vertigem, agravados por enxames sufocantes de moscas negras que impõem a condição Envenenado por um ciclo breve.',
 
 
 
@@ -132278,7 +132278,7 @@
 
 
 
-        lateriteBowalRisk: 'O deslocamento em tetos baixos de cavernas de canga levanta pó fino de hidróxido de ferro misturado a guano seco e esporos fúngicos; a inalação irrita os brônquios causando 2d6 de dano de veneno e a condição Envenenado por 1 hora.',
+        lateriteBowalRisk: 'O deslocamento em tetos baixos de cavernas de canga levanta pó fino de hidróxido de ferro misturado a guano seco e esporos fúngicos; a inalação irrita os brônquios causando 2d6 de dano de veneno e a condição Envenenado por um ciclo breve.',
 
 
 
@@ -132650,7 +132650,7 @@
 
 
 
-        saltDiapirRisk: 'As paredes espelhadas de halita branca e gipsita refletem 90% da radiação solar do deserto em todas as direções; a exposição sem proteção queima a córnea impondo a condição Cego por 2 horas e desorientação na marcha.',
+        saltDiapirRisk: 'As paredes espelhadas de halita branca e gipsita refletem 90% da radiação solar do deserto em todas as direções; a exposição sem proteção queima a córnea impondo a condição Cego até o próximo ciclo e desorientação na marcha.',
 
 
 
@@ -133942,7 +133942,7 @@
 
 
 
-        sawtoothRisk: 'As torres pontiagudas de dolomito carregam-se de eletricidade estática fazendo armas e pítons zumbirem com faíscas azuladas antes da queda de um raio que percorre as fendas úmidas da rocha com 3d8 de dano elétrico e surdez por 1 hora.',
+        sawtoothRisk: 'As torres pontiagudas de dolomito carregam-se de eletricidade estática fazendo armas e pítons zumbirem com faíscas azuladas antes da queda de um raio que percorre as fendas úmidas da rocha com 3d8 de dano elétrico e surdez por um ciclo breve.',
 
 
 
@@ -135146,7 +135146,7 @@
 
 
 
-        ruiniformRisk: 'Rede claustrofóbica de fendas retilíneas de 15 metros com crostas ricas em hematita e magnetita que desviam bússolas; corredores idênticos desorientam a comitiva induzindo marcha em círculos por 4 horas e 1 nível de exaustão.',
+        ruiniformRisk: 'Rede claustrofóbica de fendas retilíneas de 15 metros com crostas ricas em hematita e magnetita que desviam bússolas; corredores idênticos desorientam a comitiva induzindo marcha em círculos até o próximo ciclo e 1 nível de exaustão.',
 
 
 
@@ -135946,7 +135946,7 @@
 
 
 
-        cliffDuneRisk: 'Ventos alísios impetuosos comprimidos contra o paredão acelerando a 80 km/h carregando areia e borrifos cáusticos; corta a pele, arranha córneas e induz cegueira temporária nos batedores com 2d6 de dano cortante e desorientação por 1 hora.',
+        cliffDuneRisk: 'Ventos alísios impetuosos comprimidos contra o paredão acelerando a 80 km/h carregando areia e borrifos cáusticos; corta a pele, arranha córneas e induz cegueira temporária nos batedores com 2d6 de dano cortante e desorientação por um ciclo breve.',
 
 
 
@@ -136346,7 +136346,7 @@
 
 
 
-        inselbergRisk: 'O domo granítico eleva-se isolado sobre a planície funcionando como para-raios durante tempestades; raio de 100.000 amperes atinge a crista rochosa; a onda de choque e a corrente de retorno causam surdez e 3d8 de dano elétrico com atordoamento por 1 hora.',
+        inselbergRisk: 'O domo granítico eleva-se isolado sobre a planície funcionando como para-raios durante tempestades; raio de 100.000 amperes atinge a crista rochosa; a onda de choque e a corrente de retorno causam surdez e 3d8 de dano elétrico com atordoamento por um ciclo breve.',
 
 
 
@@ -137546,7 +137546,7 @@
 
 
 
-        calderaAndAcidRisk: 'Conduto subaquático na margem rasa que expele repentinamente coluna de vapor superaquecido saturado de SO₂ e H₂S; a nuvem cáustica envolve a trilha eliminando o oxigênio com 2d8 de fogo, 2d8 de veneno e tosse hemorrágica por 1 hora.',
+        calderaAndAcidRisk: 'Conduto subaquático na margem rasa que expele repentinamente coluna de vapor superaquecido saturado de SO₂ e H₂S; a nuvem cáustica envolve a trilha eliminando o oxigênio com 2d8 de fogo, 2d8 de veneno e tosse hemorrágica por um ciclo breve.',
 
 
 
@@ -139546,7 +139546,7 @@
 
 
 
-        karstAndPoljeRisk: 'Fenda cárstica profunda habitada por colônias imensas de morcegos; acúmulo de guano em fermentação libera metano volátil e esporos fúngicos; fagulhas ou tochas provocam deflagração térmica com 2d8 de dano ígneo e condição cego/intoxicado por 1 hora.',
+        karstAndPoljeRisk: 'Fenda cárstica profunda habitada por colônias imensas de morcegos; acúmulo de guano em fermentação libera metano volátil e esporos fúngicos; fagulhas ou tochas provocam deflagração térmica com 2d8 de dano ígneo e condição cego/intoxicado por um ciclo breve.',
 
 
 
@@ -140346,7 +140346,7 @@
 
 
 
-        marshAndTidalRisk: 'Rompimento acidental da crosta de lodo anaeróbico que libera nuvem cáustica de gás sulfídrico a alta pressão; induz asfixia imediata, ardor ocular severo e 2d8 de dano de veneno com condição envenenado e tosse convulsiva por 1 hora.',
+        marshAndTidalRisk: 'Rompimento acidental da crosta de lodo anaeróbico que libera nuvem cáustica de gás sulfídrico a alta pressão; induz asfixia imediata, ardor ocular severo e 2d8 de dano de veneno com condição envenenado e tosse convulsiva por um ciclo breve.',
 
 
 
@@ -146526,7 +146526,7 @@
 
 
 
-        cockpitAndBambooRisk: 'Ventanias no topo dos cones carsticos vergam colmos gigantes de 30 metros acumulando energia elastica que se rompe com estrondo sonico de 110 dB reverberando no funil carstico; provoca desorientacao severa, vertigem e 2d6 de dano trovejante com surdez temporaria por 1 hora.',
+        cockpitAndBambooRisk: 'Ventanias no topo dos cones carsticos vergam colmos gigantes de 30 metros acumulando energia elastica que se rompe com estrondo sonico de 110 dB reverberando no funil carstico; provoca desorientacao severa, vertigem e 2d6 de dano trovejante com surdez temporaria por um ciclo breve.',
 
 
 
@@ -147014,7 +147014,7 @@
 
 
 
-        hogbackAndCluseRisk: 'Paredão de quartzito metamórfico polido a espelho pela fricção tectônica milenar que refrata a luz solar em feixe ofuscante; induz fotoceratite, vertigem e desvantagem em testes de Percepção visual por 1 hora.',
+        hogbackAndCluseRisk: 'Paredão de quartzito metamórfico polido a espelho pela fricção tectônica milenar que refrata a luz solar em feixe ofuscante; induz fotoceratite, vertigem e desvantagem em testes de Percepção visual por um ciclo breve.',
 
 
 
@@ -152134,7 +152134,7 @@
 
 
 
-        rescueAndStabilization: 'Repouso absoluto em tenda escura com compressas de infusão fria de camomila nos olhos por 2 horas para recuperação da acuidade visual.',
+        rescueAndStabilization: 'Repouso absoluto em tenda escura com compressas de infusão fria de camomila nos olhos até o próximo ciclo para recuperação da acuidade visual.',
 
 
 
@@ -152926,7 +152926,7 @@
 
 
 
-        basaltColumnsAndCausewayRisk: 'Ondas de ressaca marítima comprimem toneladas de ar e água do mar no interior de cavernas colunares submersas, disparando violentos jatos pneumáticos a cada 40 segundos que arremessam aventureiros a 4,5 metros de distância, infligindo 2d8 de dano de concussão e surdez temporária por 1 hora.',
+        basaltColumnsAndCausewayRisk: 'Ondas de ressaca marítima comprimem toneladas de ar e água do mar no interior de cavernas colunares submersas, disparando violentos jatos pneumáticos a cada 40 segundos que arremessam aventureiros a 4,5 metros de distância, infligindo 2d8 de dano de concussão e surdez temporária por um ciclo breve.',
 
 
 

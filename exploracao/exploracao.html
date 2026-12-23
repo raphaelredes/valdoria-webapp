@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T18:31:14Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T18:35:28Z - do not edit directly, edit source -->
 
 
 
@@ -21223,7 +21223,7 @@ window.__onIntroTap = function() {
   var EVENT_CHOICES_LS_KEY = 'valdoria_event_choices_v1';
 
   function _eventChoicesKey() {
-    var cid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : 'default';
+    var cid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : ((function(){ try { var q = new URLSearchParams(location.search); return (window.S && window.S.player && window.S.player.char_id) || (window.S && window.S.char_id) || q.get('char') || q.get('char_id') || 'default'; } catch(_) { return 'default'; } })());
     return (cid && cid !== 'default') ? (EVENT_CHOICES_LS_KEY + '_' + cid) : EVENT_CHOICES_LS_KEY;
   }
 
@@ -25075,7 +25075,7 @@ body.perf-lite .stub-popup-choice.stub-popup-finalize { transition: none; }
   var LS_KEY = 'valdoria_pc_flags';
 
   function _pcFlagsKey() {
-    var cid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : 'default';
+    var cid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : ((function(){ try { var q = new URLSearchParams(location.search); return (window.S && window.S.player && window.S.player.char_id) || (window.S && window.S.char_id) || q.get('char') || q.get('char_id') || 'default'; } catch(_) { return 'default'; } })());
     return (cid && cid !== 'default') ? (LS_KEY + '_' + cid) : LS_KEY;
   }
 
