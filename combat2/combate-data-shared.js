@@ -123,7 +123,7 @@ var BESTIARY = [
          1st level slots (3): bless, cure wounds, sanctuary. Arena simplificado: 2 skills. */
       skills: [
         { n: 'Chama Sagrada', ico: '', cost: 0, kind: 'attack', dmgType: 'radiant',
-          damageSpec: { n: 1, d: 8 }, scale: 'cantrip', save: { ability: 'dex' }, ignoresCover: true },
+          damageSpec: { n: 1, d: 8 }, scale: 'cantrip', save: { ability: 'dex' }, saveNegates: true, ignoresCover: true },
         { n: 'Curar Ferimentos', ico: '', cost: 2, kind: 'heal', healTargets: 'self',
           healSpec: { n: 1, d: 8, flat: 2 } }
       ]
@@ -156,7 +156,7 @@ var BESTIARY = [
          thaumaturgy. Slots: command, inflict wounds, hold person, spiritual weapon. */
       skills: [
         { n: 'Chama Sagrada', ico: '', cost: 0, kind: 'attack', dmgType: 'radiant',
-          damageSpec: { n: 2, d: 8 }, scale: 'cantrip', save: { ability: 'dex' }, ignoresCover: true },
+          damageSpec: { n: 2, d: 8 }, scale: 'cantrip', save: { ability: 'dex' }, saveNegates: true, ignoresCover: true },
         { n: 'Infligir Ferimentos', ico: '', cost: 2, kind: 'attack', dmgType: 'necrotic',
           damageSpec: { n: 3, d: 10 } }
       ]
@@ -226,13 +226,13 @@ var CHAR_CLASSES = [
     { cls: 'Guerreiro', hp: [28, 40], ac: [16, 18], atk: [5, 7], die: 10, dex: [12, 14], ico: '', dmgMod: 3, attr: 'STR',
       res: { type: 'vigor',   name: 'Vigor',   ico: '', max: 5 },
       skills: [
-        { n: 'Ataque Poderoso', ico: '', cost: 2, kind: 'attack', desc: 'Golpe pesado: 2d10 + modificador de dano após acertar',
+        { n: 'Ataque Poderoso', ico: '', cost: 2, kind: 'attack', dmgType: 'bludgeoning', desc: 'Golpe pesado: 2d10 + modificador de dano após acertar',
             damageSpec: { n: 2, d: 10 },
             helpDnd5e: 'Referência: talento Golpe Desleal e estilos com arma de duas mãos / pesada.\nNo D&D 5e, o ataque corpo a corpo ou à distância ainda usa 1d20 + bônus de ataque contra a CA do alvo. Se errar, não há dano.\nNeste fluxo: após acertar, o dano é 2d10 + modificador de atributo (STR), sem a opção de −5 no ataque / +10 no dano.\nCrítico no d20: role o dado de dano de arma uma vez a mais antes do modificador.' },
         { n: 'Postura Defensiva', ico: '', cost: 1, kind: 'buff', desc: '+2 CA até o fim do próximo turno (estilo Defesa)',
             helpDnd5e: 'Referência: Estilo de Combate Defesa: +2 na CA até o início do próximo turno do guerreiro, se estiver usando armadura.\nNão exige reação; é passivo enquanto o estilo estiver ativo.\nNeste modo: bônus simplificado aplicado como mensagem de estado até o fluxo integrar turnos completos.',
             buffSim: { id: 'postura_def', vfx: 'shield', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Postura de defesa (estilo)', condRule: 'Estilo de Combate Defesa: +2 na CA com armadura. Neste modo: +2 CA até após a próxima sequência de turnos dos outros combatentes.', acBonus: 2 } },
-        { n: 'Investida', ico: '', cost: 2, kind: 'attack', desc: 'Investida: 1d10 + FOR; depois −2 CA até o próximo turno',
+        { n: 'Investida', ico: '', cost: 2, kind: 'attack', dmgType: 'bludgeoning', desc: 'Investida: 1d10 + FOR; depois −2 CA até o próximo turno',
             damageSpec: { n: 1, d: 10 },
             afterAttackSelfDebuff: {
                 id: 'investida_exposto',
@@ -515,7 +515,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.231) — Cloudkill upcast +1d8/slot acima 5º. */
         { n: 'Nuvem Tóxica', ico: '', cost: 4, kind: 'attack', minLevel: 9, dmgType: 'poison',
             desc: 'AOE: 5d8 veneno (escala +1d8/slot acima 5º). TR CON metade (concentração).',
-            damageSpec: { n: 5, d: 8, scaleByCasterLevel: { breakpoints: [[11, 1], [13, 2], [15, 3], [17, 4]] } }, save: { ability: 'con' }, multiTarget: true,
+            damageSpec: { n: 5, d: 8, scaleByCasterLevel: { breakpoints: [[11, 1], [13, 2], [15, 3], [17, 4]] } }, save: { ability: 'con' }, multiTarget: true, aoeRadius: 4, aoeShape: 'sphere', concentration: true,
             helpDnd5e: 'Nuvem Tóxica / Cloudkill (Mago nv 5): 1 action; concentração 10 min. Névoa venenosa esfera 6m raio. Criaturas que entrarem OU começarem turno fazem TR CON; 5d8 veneno em falha, metade em sucesso. Nuvem move 3m/turno afastando do caster.\nUpcast: +1d8 por nível acima do 5º.\nArena: multiTarget + save + damageSpec + concentration flag (movimento não modelado).' },
         /* V1.7 Sprint-15 (2026-04-21 closeout review) — Raio de Enfraquecimento (Ray of Enfeeblement PHB p.272):
            Mago/Bruxo nv 2. Ranged spell atk; em acerto alvo sofre metade do dano em atk FOR (stub: atkDisadv). */
@@ -600,7 +600,7 @@ var CHAR_CLASSES = [
            dura 1 min/concentração. Upcast: +2d8 a cada nível acima 5º. NÃO modelado:
            Forceful Hand (push), Grasping Hand (grapple), Interposing Hand (cover) —
            só Clenched Fist neste stub. */
-        { n: 'Mão Arcana', ico: '', cost: 5, kind: 'summon_attached', minLevel: 9,
+        { n: 'Mão Arcana', ico: '', cost: 5, kind: 'summon_attached', minLevel: 9, dmgType: 'force',
             desc: 'Conjura mão arcana. Ação BÔNUS: Punho Cerrado — 2d8 de dano de energia vs CA. 10 rodadas, concentração.',
             helpDnd5e: 'Mão Arcana (Mago Nv 9 / 5º Círculo): 1 Ação; concentração até 10 rodadas.' +
                        'Conjura uma mão espectral luminosa em um espaço de 1,5m a até 36m que age na sua iniciativa ' +
@@ -868,7 +868,7 @@ var CHAR_CLASSES = [
             desc: 'REAÇÃO: ao ser acertado por ataque visível — metade do dano.',
             helpDnd5e: 'Esquiva Sobrenatural / Uncanny Dodge (Ladino nv 5): **REAÇÃO** quando atacante visível acerta você; você sofre METADE do dano desse ataque (arredondado pra baixo).\nNão reduz dano de TR (áreas) — só de ataques diretos vs CA.\nV1.7 Sprint-9 (2026-04-21 closeout): reactionOnly:true real — prompt `uncanny` em `showShieldReactionPromptLocal` + hook em `playTurn` pós-hit pré-dano reduz `total` ÷ 2. Consome a reação (não se reseta até próximo turno).',
             /* No buffSim — efeito é aplicado inline no playTurn pelo hook */ },
-        { n: 'Disparo Rápido', ico: '', cost: 2, kind: 'attack', desc: 'Dois disparos rápidos à distância, 1d8 + DEX cada.',
+        { n: 'Disparo Rápido', ico: '', cost: 2, kind: 'attack', minLevel: 2, dmgType: 'piercing', desc: 'Dois disparos rápidos à distância, 1d8 + DEX cada.',
             damageSpec: { n: 2, d: 8 },
             helpDnd5e: 'Referência: Ataque Extra com arma de disparo / combate com duas armas.\nCada golpe: rolagem vs CA independente; em cada acerto, 1d8 + DEX neste fluxo.\nCríticos e cobertura seguem regras normais do D&D 5e.' },
         /* V1.7 EFFECT-ADD (2026-04-21) — Passos Silenciosos: +vantagem próximo ataque + 1 CA defensivo */
@@ -919,7 +919,7 @@ var CHAR_CLASSES = [
             /* V1.7 Sprint-17 Ronda 17 (2026-04-21 QA PHB p.219) — Bless agora
                adiciona +1d4 em saves também (PHB: atk OR save, sim auto). */
             buffSim: { id: 'bless', vfx: 'bless', decOn: 'round', turns: 3, kind: 'buff', condName: 'Bênção', condRule: 'Concentração; 1d4 em atk OU TR no turno do alvo.', atkBonusDie: { n: 1, d: 4 }, saveBonusDie: { n: 1, d: 4 }, concentration: true, rollApply: { n: 1, d: 4 } } },
-        { n: 'Repreensão Divina', ico: '', cost: 3, kind: 'attack', desc: 'Canalizar dano radiante: ataque vs CA; 3d6 se acertar; sem CD para metade',
+        { n: 'Repreensão Divina', ico: '', cost: 3, kind: 'attack', dmgType: 'radiant', desc: 'Canalizar dano radiante: ataque vs CA; 3d6 se acertar; sem CD para metade',
             damageSpec: { n: 3, d: 6 },
             helpDnd5e: 'Nome e números são adaptação livre para esta pré-visualização (inspirado em magias de ataque com dano radiante, ex.: Raio Guiador).\nNo D&D 5e, se o efeito exige ataque (arma ou magia), compara-se 1d20 + bônus de ataque com a CA do alvo. Se o total for menor que a CA, o ataque erra e não causa dano. Não é acerto automático.\nO texto “sem esquivar o dano” aqui significa: não há teste de resistência de Destreza (nem outro atributo) para reduzir o dano pela metade depois de acertar — ou aplica os 3d6 radiantes inteiros, ou 0 se errar.\nIsso é diferente de magias que pedem só CD (ex.: Rajada Solar de área) ou de Mísseis Mágicos, que não usam ataque.' },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.259) — useCastingMod dinâmico. */
@@ -982,7 +982,7 @@ var CHAR_CLASSES = [
         { n: 'Espíritos Guardiões', ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'radiant',
             desc: 'Aura: 3d8 radiante AOE (escala +1d8/slot acima 3º); TR SAB metade (concentração).',
             damageSpec: { n: 3, d: 8, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, save: { ability: 'wis' }, multiTarget: true,
-            aoeRadius: 3, aoeShape: 'sphere',
+            aoeRadius: 3, aoeShape: 'sphere', concentration: true,
             helpDnd5e: 'Espíritos Guardiões / Spirit Guardians (Clérigo nv 3): 1 action; concentração 10 min. Espíritos em aura 4,5m ao redor do caster. Criaturas hostis que entrarem OU começarem turno na aura fazem TR SAB; 3d8 radiante (ou necrótico para clérigos de mal) em falha, metade em sucesso.\nUpcast: +1d8 por nível acima do 3º.\nArena stub: cast aplica dano 1x AOE (sem tracking ongoing) + stub documentation da aura; concentração flag para quebrar ao sofrer dano.' },
         /* V1.7 Sprint-12 (2026-04-21 closeout review) — Infligir Ferimentos (Inflict Wounds PHB p.254):
            Clérigo nv 1. 1 action melee spell atk; em acerto 3d10 necrotic. Cast não requer concentração. */
@@ -1015,7 +1015,7 @@ var CHAR_CLASSES = [
         /* V1 Invocações Phase 2 (2026-04-18) — Arma Espiritual reimplementada
            como summon_attached fiel ao PHB p.278: cast bonus, ataques BA por
            round, sem concentração, dura 10 rounds. Substitui versão buff legacy. */
-        { n: 'Arma Espiritual', ico: '', cost: 2, kind: 'summon_attached', bonus: true,
+        { n: 'Arma Espiritual', ico: '', cost: 2, kind: 'summon_attached', bonus: true, minLevel: 3, dmgType: 'force',
             desc: 'Conjura arma espectral. Ação BÔNUS: 1d8 + mod conjuração force vs CA. 10 rounds, sem concentração.',
             helpDnd5e: 'Arma Espiritual: conjura uma arma espectral flutuante em alcance 60 ft.' +
                        'Ação bônus para atacar 1 criatura em 5 ft da arma. Ataque mágico: d20 + prof + mod conjuração. ' +
@@ -1277,7 +1277,7 @@ var CHAR_CLASSES = [
            nível Paladino (slot available): 2d8 (nv 2-4), 3d8 (5-8), 4d8 (9-12),
            5d8 (13+). Antes era fixo 2d8 — não escalava com PHB RAW.
            Ronda 8: +1d8 vs undead/fiend (bonusVsTag PHB p.85). */
-        { n: 'Golpe Divino', ico: '', cost: 2, kind: 'attack', desc: 'Golpe canalizado: 2d8 radiante base, escala com nível Paladino até 5d8. +1d8 vs undead/fiend.',
+        { n: 'Golpe Divino', ico: '', cost: 2, kind: 'attack', minLevel: 2, dmgType: 'radiant', desc: 'Golpe canalizado: 2d8 radiante base, escala com nível Paladino até 5d8. +1d8 vs undead/fiend.',
             damageSpec: { n: 2, d: 8, scaleByCasterLevel: { breakpoints: [[5, 1], [9, 2], [13, 3]] } },
             smite: true, smiteCost: 2,
             bonusVsTag: { tags: ['undead', 'fiend'], dice: { n: 1, d: 8 } },
@@ -1294,7 +1294,7 @@ var CHAR_CLASSES = [
            Stub: aplica em self; ideal seria aura 10ft incluindo aliados. */
         { n: 'Aura de Proteção', ico: '', cost: 1, kind: 'buff', minLevel: 6, desc: 'Aura sagrada: +CAR mod em todos os TRs por 3 rodadas (min +1).',
             buffSim: { id: 'aura_prot', vfx: 'shield', decOn: 'round', turns: 3, kind: 'buff', condName: 'Aura de Proteção', condRule: '+CAR mod em TODOS os TRs (mín +1).', saveBonusFromCasterCha: true } },
-        { n: 'Golpe Guidado', ico: '', cost: 2, kind: 'attack', weaponAttack: true, desc: 'Ataque sagrado: 1d8 + força de arma',
+        { n: 'Golpe Guidado', ico: '', cost: 2, kind: 'attack', minLevel: 5, dmgType: 'radiant', weaponAttack: true, desc: 'Ataque sagrado: 1d8 + força de arma',
             damageSpec: { n: 1, d: 8 },
             helpDnd5e: 'Ataque com arma corpo a corpo; dano 1d8 + STR neste fluxo.' },
         /* V1.7 Sprint-10 (2026-04-21 closeout) — Juramento de Inimizade PHB-FIX: AÇÃO BÔNUS (era ação principal — divergência). Paladino Oath of Vengeance nv 3. */
@@ -1308,7 +1308,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.235) — Palavra Imperiosa / Command
            RAW: 0 dano + TR SAB + grovel (prostrado) em falha. Antes era stub com
            3d6 radiante (divergência — Command é enchantment sem dano). */
-        { n: 'Palavra Imperiosa', ico: '', cost: 2, kind: 'attack', dmgType: 'psychic',
+        { n: 'Palavra Imperiosa', ico: '', cost: 2, kind: 'attack', minLevel: 2, dmgType: 'psychic',
             desc: 'Comando: TR SAB — em falha, alvo se PROSTRA ("grovel") 1 turno.',
             damageSpec: { n: 0, d: 0 }, save: { ability: 'wis' },
             helpDnd5e: 'Palavra Imperiosa / Command (Clérigo/Paladino nv 1): 1 action; alvo faz TR SAB. Em falha: obedece 1 palavra de comando no próximo turno (approach, drop, flee, grovel, halt).\nNão afeta undead ou criaturas que não entendem sua língua.\nUpcast: +1 alvo por nível acima do 1º.\nArena: 0 dano + TR SAB; em falha aplica "Prostrado" (grovel) 1 turno — atacantes com vantagem contra o alvo ( App.A Prone).\nV1.7 Sprint-17 (2026-04-21): era 3d6 radiante + prostrado (divergência — Command é 0 dano). Corrigido pra RAW.',
@@ -1420,10 +1420,10 @@ var CHAR_CLASSES = [
                ainda). Fúria termina também se Bárbaro não atacou/sofreu dano — lógica
                PHB mais complexa não modelada em stub. */
             buffSim: { id: 'furia', vfx: 'shield', decOn: 'round', turns: 10, kind: 'buff', condName: 'Fúria', condRule: '+2/+3/+4 dano + RESISTÊNCIA 50% B/P/S + vantagem STR + sem magias. 1 min / 10 rodadas.', rageDmg: true, rageResistance: true, strCheckAdvantage: true, noCastWhileRaging: true } },
-        { n: 'Ataque Brutal', ico: '', cost: 2, kind: 'attack', desc: 'Golpe selvagem: 2d12 + STR',
+        { n: 'Ataque Brutal', ico: '', cost: 2, kind: 'attack', minLevel: 9, dmgType: 'slashing', desc: 'Golpe selvagem: 2d12 + STR',
             damageSpec: { n: 2, d: 12 },
             helpDnd5e: 'Resumo: dois dados de arma grande; crítico adiciona mais 1d12.' },
-        { n: 'Investida Selvagem', ico: '', cost: 2, kind: 'attack', desc: 'Correr e bater: 1d12 + STR',
+        { n: 'Investida Selvagem', ico: '', cost: 2, kind: 'attack', dmgType: 'slashing', desc: 'Correr e bater: 1d12 + STR',
             damageSpec: { n: 1, d: 12 },
             helpDnd5e: 'Investida simplificada: 1d12 + modificador após acertar.' },
         { n: 'Recuperação Rápida', ico: '', cost: 1, kind: 'heal', desc: 'Recupera 1d8+2 PV em si',
@@ -1457,7 +1457,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 Ronda 24 (2026-04-21 QA PHB p.49) — Frenzy Berserker nv 3+.
            Antes dizia "PHB p.48 nv 2+" e minLevel:2 (divergência dupla: página E nível).
            PHB p.49 RAW: Berserker é SUBCLASS acessada no nv 3, Frenzy é o feature. */
-        { n: 'Fúria Devastadora', ico: '', cost: 2, kind: 'attack', minLevel: 3, desc: 'Ataque brutal de Berserker que exige Fúria ativa: 1d12 + FOR de dano extra.',
+        { n: 'Fúria Devastadora', ico: '', cost: 2, kind: 'attack', bonus: true, minLevel: 3, desc: 'Ataque brutal de Berserker que exige Fúria ativa: 1d12 + FOR de dano extra.',
             requiresSubclass: 'berserker', /* REVIEW-#90 [8/17/25]: Frenesi (Berserker PHB p.49) — paridade c/ motor C3.5 */
             damageSpec: { n: 1, d: 12 }, dmgType: 'slashing',
             requiresBuff: 'furia',
@@ -1526,13 +1526,13 @@ var CHAR_CLASSES = [
         { n: 'Marca do Caçador', ico: '', cost: 1, kind: 'buff', bonus: true, targetEnemy: true, desc: 'Ação bônus: marca o primeiro inimigo vivo — seus ataques contra ele ganham +1d6 de dano.',
             helpDnd5e: 'Marca do Caçador / Hunter\'s Mark (Patrulheiro nv 1): **AÇÃO BÔNUS**; concentração até 1h; +1d6 de dano por ataque contra o **alvo marcado** (dano de força); pode mover a marca com outra ação bônus se o alvo morrer.\nV1.7 (2026-04-21): targetEnemy:true → auto-pick 1º inimigo vivo. Bônus +1d6 SÓ contra alvo marcado ( RAW). Atacar outros alvos não ganha bônus.',
             buffSim: { id: 'marca_cacador', vfx: 'bless', decOn: 'round', turns: 3, kind: 'buff', condName: 'Marca do Caçador', condRule: 'BA cast; +1d6 dano por ataque contra alvo marcado (concentração).', dmgBonusDie: { n: 1, d: 6 }, concentration: true, markedTargetOnly: true } },
-        { n: 'Tiro Certeiro', ico: '', cost: 2, kind: 'attack', desc: 'Disparo pesado: 2d8 + DEX',
+        { n: 'Tiro Certeiro', ico: '', cost: 2, kind: 'attack', dmgType: 'piercing', desc: 'Disparo pesado: 2d8 + DEX',
             damageSpec: { n: 2, d: 8 },
             helpDnd5e: 'Dois dados de dano no acerto; vs CA normal.' },
-        { n: 'Cura da Companhia', ico: '', cost: 2, kind: 'heal', desc: 'Restaura 2d6+1 PV em um aliado, com +1d6 extra a cada 4 níveis.',
+        { n: 'Cura da Companhia', ico: '', cost: 2, kind: 'heal', minLevel: 2, desc: 'Restaura 2d6+1 PV em um aliado, com +1d6 extra a cada 4 níveis.',
             healSpec: { n: 2, d: 6, flat: 1, scaleByCasterLevel: { perLevels: 4 } },
             helpDnd5e: 'Cura em aliado. upcast: motor escala +1d6 a cada 4 níveis do Patrulheiro.' },
-        { n: 'Rajada de Flechas', ico: '', cost: 3, kind: 'attack', desc: 'Várias flechas: 3d6 + DEX',
+        { n: 'Rajada de Flechas', ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'piercing', desc: 'Várias flechas: 3d6 + DEX',
             damageSpec: { n: 3, d: 6 },
             helpDnd5e: 'Resumo: rajada única 3d6 + modificador após acertar.' },
         { n: 'Tiro Preciso', ico: '', cost: 1, kind: 'attack', desc: 'Disparo calibrado: 1d10 + DEX com vantagem automática.',
@@ -1708,7 +1708,7 @@ var CHAR_CLASSES = [
             healSpec: { n: 1, d: 4, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } },
             helpDnd5e: 'Palavra de Cura / Healing Word (Bardo nv 1): **AÇÃO BÔNUS**; alcance 18m; 1d4 + mod de conjuração CHA. Não funciona em construtos/mortos-vivos.\nUpcast: +1d4 por slot acima do 1º.\nArena: 1d4+3 base (3 = CHA mod stub); +1d4 a cada 4 níveis.\nV1.7 Sprint-17 (2026-04-21): era 2d4+2 — corrigido pra 1d4 RAW.' },
         /* V1.7 EFFECT-ADD (2026-04-21) — psíquico + mente confusa: desvantagem próximo ataque */
-        { n: 'Estocada Mental', ico: '', cost: 3, kind: 'attack', desc: 'Ataque psíquico: 2d6 + alvo com desvantagem no próximo ataque (mente confusa).',
+        { n: 'Estocada Mental', ico: '', cost: 3, kind: 'attack', minLevel: 5, desc: 'Ataque psíquico: 2d6 + alvo com desvantagem no próximo ataque (mente confusa).',
             damageSpec: { n: 2, d: 6 }, dmgType: 'psychic',
             helpDnd5e: 'Estocada Mental (flavor Bardo): dano psíquico 2d6 + alvo sofre desvantagem em seu próximo ataque (mente confusa). Motor aplica atkDisadvantage no próximo d20 do NPC.',
             afterAttackEnemyDebuff: { id: 'estocada_mental', turns: 1, n: 'Mente Confusa', ico: '', atkDisadvantage: true, dndCondition: 'Mente confusa (desvantagem próximo ataque)' } },
@@ -1858,7 +1858,7 @@ var CHAR_CLASSES = [
            PHB RAW: truques NÃO consomem slot/MP. Druida tinha cost: 1 (divergência).
            Corrigido pra cost: 0 igual NPCs (Acólito/Cultista) e Clérigo usam. */
         { n: 'Chama Sagrada', ico: '', cost: 0, kind: 'attack', desc: 'Truque: chama celestial — TR DES; em falha, 1d8 radiante.',
-            damageSpec: { n: 1, d: 8 }, dmgType: 'radiant', save: { ability: 'dex' }, ignoresCover: true,
+            damageSpec: { n: 1, d: 8 }, dmgType: 'radiant', save: { ability: 'dex' }, saveNegates: true, ignoresCover: true,
             scale: 'cantrip',
             helpDnd5e: 'Chama Sagrada / Sacred Flame (truque): alvo faz TR DES (CD magia); em falha, 1d8 radiante. Aumenta para 2d8 nv 5, 3d8 nv 11, 4d8 nv 17.\nNão se beneficia de cobertura parcial.\nNo arena: damageSpec 1d8 com scale:cantrip (motor escala por nível).' },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.223) — useCastingMod WIS dinâmico. */
