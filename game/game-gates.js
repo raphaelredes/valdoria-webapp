@@ -94,7 +94,7 @@ function _gtsBuildNpcRow(data) {
   chev.textContent = '›';
   row.appendChild(chev);
   var _gReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
-  if ((data && data.hasQuestTurnin) || (_gReady && ((_gReady.venueKeys && _gReady.venueKeys.gates) || (_gReady.npcNames && (_gReady.npcNames['guarda aldric'] || _gReady.npcNames.aldric))))) {
+  if ((data && data.hasQuestTurnin) || (_gReady && _gReady.npcNames && (_gReady.npcNames['guarda aldric'] || _gReady.npcNames.aldric))) {
     row.classList.add('has-quest-turnin');
     var _gQb = vCity.el('div', 'hlc-quest-turnin-badge');
     _gQb.textContent = '?';

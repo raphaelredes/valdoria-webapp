@@ -119,7 +119,7 @@ function renderRuneScribe(container, data) {
   npcRow.appendChild(info);
   npcRow.appendChild(_rnsEl('div', 'npc-chev', '›'));
   var _rReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
-  if ((data && data.hasQuestTurnin) || (_rReady && ((_rReady.venueKeys && _rReady.venueKeys.runes) || (_rReady.npcNames && (_rReady.npcNames.eirik || _rReady.npcNames.thessil))))) {
+  if ((data && data.hasQuestTurnin) || (_rReady && _rReady.npcNames && _rReady.npcNames.eirik)) {
     npcRow.classList.add('has-quest-turnin');
     var _rQb = _rnsEl('div', 'hlc-quest-turnin-badge', '?');
     _rQb.title = 'Missão pronta para entrega';

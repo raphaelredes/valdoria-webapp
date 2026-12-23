@@ -430,7 +430,7 @@ var HAZARDS = {
     { title: 'O Marco Esquecido do Pioneiro',
       script: [
         { type: 'narration', text: 'À margem da antiga trilha de terra batida, ergue-se um monólito de basalto negro parcialmente tombado, salpicado por líquens acinzentados.' },
-        { type: 'narration', text: 'Na face de pedra voltada para o norte, runas profundas e a flor-de-lis de Valdoria resistem ao tempo: <i>«Marco VII — Fundação do Primeiro Círculo — 1 Hora de Marcha aos Portões»</i>.' },
+        { type: 'narration', text: 'Na face de pedra voltada para o norte, runas profundas e a flor-de-lis de Valdoria resistem ao tempo: <i>«Marco VII — Fundação do Primeiro Círculo — Trecho de Marcha aos Portões»</i>.' },
         { type: 'narration', text: 'Na base da rocha, um pequeno nicho vedado com chumbo antigo parece ter cedido à erosão das chuvas.' }
       ],
       choices: [
@@ -438,7 +438,7 @@ var HAZARDS = {
           desc: 'Investigar os entalhes geométricos e a cavidade vedada na base da pedra.',
           giveItem: 'Placa do Marco Primordial',
           flag: 'found_marco_relic',
-          sNarr: 'Você raspa o musgo com cuidado. O texto narra como os primeiros batedores da fundação de Valdoria fincaram esses marcos a cada hora de marcha a pé para traçar os caminhos seguros das terras ermas. Dentro do nicho, você encontra a <b>Placa do Marco Primordial</b> de cobre oxidado! <i>(Missão: Leve a placa ao Mestre Cartógrafo Corvus na cidade para aprender os segredos das antigas rotas)</i>.',
+          sNarr: 'Você raspa o musgo com cuidado. O texto narra como os primeiros batedores da fundação de Valdoria fincaram esses marcos a cada trecho de marcha a pé para traçar os caminhos seguros das terras ermas. Dentro do nicho, você encontra a <b>Placa do Marco Primordial</b> de cobre oxidado! <i>(Missão: Leve a placa ao Mestre Cartógrafo Corvus na cidade para aprender os segredos das antigas rotas)</i>.',
           sNarr_by_class: {
             mago: 'Você reconhece a caligrafia geométrica dos primeiros escribas arcanos da corte fundadora.',
             ladino: 'Com perícia sutil, você abre o lacre de chumbo sem danificar a relíquia antiga.'
@@ -742,7 +742,7 @@ var HAZARDS = {
       choices: [
         { i: '◆', t: 'Cobrir-se completamente', stat: 'con', dc: 12,
           desc: 'Manto sobre cabeça e rosto, deitar-se contra o vento.',
-          sNarr: 'Você se enrola no manto e deita atrás de uma duna. A tempestade ruge por uma hora — quando passa, areia te cobre como cobertor.',
+          sNarr: 'Você se enrola no manto e deita atrás de uma duna. A tempestade ruge longamente — quando passa, areia te cobre como cobertor.',
           sNarr_by_class: {
             patrulheiro: 'Você reconhece os ventos antes da maioria. Encontra abrigo perfeito atrás de uma rocha — emerge limpo.'
           },
@@ -774,7 +774,7 @@ var HAZARDS = {
         { i: '◆', t: 'Verificar antes de seguir', stat: 'wis', dc: 12,
           desc: 'Observar os reflexos, o vento, sinais de que é miragem.',
           sNarr: 'A imagem treme demais nas bordas. Não há sinais reais — sem pegadas, sem aves. Miragem. Você guarda água e segue.',
-          fNarr: 'Você corre pro oásis e descobre que era miragem só ao chegar. Hora de sol perdida, cantil quase vazio.', dmg: 3 },
+          fNarr: 'Você corre pro oásis e descobre que era miragem só ao chegar. Meio turno sob o sol perdido, cantil quase vazio.', dmg: 3 },
         { i: '◆', t: 'Navegação solar e bússola', stat: 'int', dc: 11,
           desc: 'Manter a linha de marcha pelas sombras projetadas no solo, ignorando o brilho ao longe.',
           sNarr: 'Conferindo as sombras do sol com precisão matemática, você confirma que o brilho fica fora da rota e mantém o passo firme.',
@@ -1260,7 +1260,7 @@ var HAZARDS_EXTRA = {
           desc: 'Identificar quem passou recentemente.',
           sNarr: 'Botas humanas, número 41-42, peso ~75kg, andando rápido. Provavelmente comerciante ou mensageiro com pressa. Direção correta. Você segue à direita com confiança.',
           sNarr_by_class: {
-            patrulheiro: 'Você lê as pegadas como livro. Caçador, sozinho, há uma hora. Profissional. Se ele passou, é seguro.',
+            patrulheiro: 'Você lê as pegadas como livro. Caçador, sozinho, há pouco tempo. Profissional. Se ele passou, é seguro.',
             ladrao: 'Pegadas falsas. Alguém passou em zigue-zague pra parecer mais. Provavelmente armadilha. Esquerda então.'
           },
           fNarr: 'Você não consegue tirar conclusão clara. Decide na intuição — e erra. A trilha escolhida demora muito mais.', dmg: 0 },
@@ -1279,7 +1279,7 @@ var HAZARDS_EXTRA = {
           requires_class: ['ladino', 'ladrao', 'patrulheiro'],
           desc: 'Varredura rápida por fios de tropeço, folhagens falsas ou gatilhos na trilha curta.',
           sNarr: 'Você nota um galho quebrado artificialmente e desvia de uma vala rasa oculta, seguindo pela rota mais rápida com segurança.',
-          fNarr: 'O excesso de cautela retarda a marcha por quase uma hora.', dmg: 0 },
+          fNarr: 'O excesso de cautela retarda a marcha por um bom trecho.', dmg: 0 },
         { i: '◆', t: 'Instinto telúrico da pedra', stat: 'wis', dc: 10,
           requires_race: 'dwarf',
           desc: 'Sentir a firmeza do substrato rochoso sob as camadas de terra.',
@@ -1436,7 +1436,7 @@ var HAZARDS_EXTRA = {
 
     { title: 'Carcaça de Ovelha',
       script: [
-        { type: 'narration', text: 'Uma ovelha morta no meio do trigal. Sangue ainda fresco mas começando a coalhar — meia hora, talvez uma. Lobos? Predador maior?' },
+        { type: 'narration', text: 'Uma ovelha morta no meio do trigal. Sangue ainda fresco mas começando a coalhar — há pouco tempo, talvez nem tanto. Lobos? Predador maior?' },
         { type: 'narration', text: 'Marcas de garra grandes demais pra lobo. Algo se agitou aqui há pouco.' }
       ],
       choices: [
@@ -1563,8 +1563,8 @@ var HAZARDS_EXTRA = {
           desc: 'Explicar a missão pacífica do grupo e cooperar com a inspeção da patrulha.',
           sNarr: 'A disciplina e cordialidade de seus companheiros tranquilizam os soldados, que oferecem água fresca de cantil e indicam a rota patrulhada.',
           sNarr_by_ally: 'A disciplina e cordialidade de seus companheiros tranquilizam os soldados, que oferecem água fresca de cantil e indicam a rota patrulhada.',
-          fNarr: 'A inspeção da bagagem do grupo demora meia hora antes da liberação.', dmg: 0,
-          fNarr_by_ally: 'A inspeção da bagagem do grupo demora meia hora antes da liberação.' },
+          fNarr: 'A inspeção da bagagem do grupo demora um bom momento antes da liberação.', dmg: 0,
+          fNarr_by_ally: 'A inspeção da bagagem do grupo demora um bom momento antes da liberação.' },
         { i: '◆', t: 'Diplomacia cortês e relato de estrada', stat: 'cha', dc: 12,
           tag: 'PERSUASÃO',
           speech: '"Trago notícias e rumores das trilhas do oeste, sargento. Bandos armados e movimentações suspeitas. Podemos trocar relatos por livre passagem."',
@@ -1596,7 +1596,7 @@ var HAZARDS_EXTRA = {
       choices: [
         { i: '◆', t: 'Acenar com respeito', stat: 'cha', dc: 12,
           desc: 'Cumprimentar o espírito formalmente, sem medo.',
-          sNarr: 'Você ergue a mão e faz menção respeitosa. A luz pulsa duas vezes — aceitação. Por uma hora, ela acompanha você de longe, e quando chega ao destino, dissipa-se. Caminho seguro.',
+          sNarr: 'Você ergue a mão e faz menção respeitosa. A luz pulsa duas vezes — aceitação. Por um longo trecho, ela acompanha você de longe, e quando chega ao destino, dissipa-se. Caminho seguro.',
           sNarr_by_class: {
             clerigo: 'Sua aura divina é reconhecida. O lampião baixa devagar, fica a três metros, e quando você prossegue, vai junto — protegendo. Espírito amigo.',
             druida: 'Você sussurra o nome antigo (que druidas aprendem novatos). Luz brilha quente. "Prossiga, conhecedor."'
@@ -1926,7 +1926,7 @@ var DEPARTURES = {
   ],
   mountain: [
     [
-      { type: 'narration', text: 'A estrada inclina antes que vocês esperem. Em meia hora, Valdoria é um ponto distante de luz amarela ao pé do vale.' },
+      { type: 'narration', text: 'A estrada inclina antes que vocês esperem. Em pouco tempo, Valdoria é um ponto distante de luz amarela ao pé do vale.' },
       { type: 'narration', text: 'O ar fica fino. Cada respiração custa um pouco mais. As primeiras rochas das <b>Montanhas</b> assomam à frente como dentes velhos de um mundo antigo.' },
       { type: 'narration', text: 'Águias circulam alto. Elas <i>já sabem</i> antes de vocês — sempre sabem.' }
     ],

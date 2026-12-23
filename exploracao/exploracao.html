@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T16:58:20Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T17:15:04Z - do not edit directly, edit source -->
 
 
 
@@ -17766,7 +17766,7 @@ window.__onIntroTap = function() {
 
     <!-- HP row SEMPRE VISÍVEL — não colapsa com o toggle -->
 
-    <div class="hud-row" title="Vida (HP)">
+    <div class="hud-row" title="Vida (PV)">
 
       <img class="hud-ico" src="../shared/img/ui/stat-hp.webp" alt="" aria-hidden="true" onerror="this.style.display='none'">
 
@@ -17780,7 +17780,7 @@ window.__onIntroTap = function() {
 
     <div id="hud-float-content">
 
-      <div class="hud-row" title="Mana / Recurso (MP)">
+      <div class="hud-row" title="Mana / Recurso (PM)">
 
         <img class="hud-ico" src="../shared/img/ui/stat-mp.webp" alt="" aria-hidden="true" onerror="this.style.display='none'">
 
@@ -26518,7 +26518,7 @@ function parseRewardString(s) {
 
   out.xp = _num(s.match(/([+−\-])\s*(\d+)\s*XP\b/i));
 
-  out.hp = _num(s.match(/([+−\-])\s*(\d+)\s*HP\b/i));
+  out.hp = _num(s.match(/([+−\-])\s*(\d+)\s*(?:HP|PV)\b/i));
 
   out.exh = _num(s.match(/([+−\-])\s*(\d+)\s*exaust/i));
 
@@ -35042,7 +35042,7 @@ const EVENTS_POOL = {
 
         desc: 'Agachar e analisar — tipo, tempo, distância.',
 
-        outcome_ok: { text: 'Sangue de veado, uma hora atrás. Trilha ao norte.' },
+        outcome_ok: { text: 'Sangue de veado, pouco atrás. Trilha ao norte.' },
 
         outcome_fail: { text: 'Apenas que é recente.' } },
 
@@ -35918,7 +35918,7 @@ const EVENTS_POOL = {
 
       'O eremita alimenta uma águia que pousa em seu ombro com calma. Ela come o peixe das mãos dele, depois se vira, encara você fixamente e alça voo. — Ela aceita você, viajante. Bom sinal.',
 
-      'Você se aproxima e ele segue meditando. Você se senta. Espera. Uma hora passa. Duas. Quando ele finalmente fala, é a sua própria voz que sai dele: — "O que você veio perguntar?" Calafrio. Ele continua sereno.'
+      'Você se aproxima e ele segue meditando. Você se senta. O tempo passa devagar. Quando ele finalmente fala, é a sua própria voz que sai dele: — "O que você veio perguntar?" Calafrio. Ele continua sereno.'
 
     ],
 
@@ -36022,7 +36022,7 @@ const EVENTS_POOL = {
 
         outcome_ok: {
 
-          text: 'Ele abre os olhos. "Ah, reconheceu? Pouquíssimos conseguem." Se levanta com agilidade impressionante. Treina com você por uma hora. Você sai com um conhecimento raro.',
+          text: 'Ele abre os olhos. "Ah, reconheceu? Pouquíssimos conseguem." Se levanta com agilidade impressionante. Treina com você por um longo momento. Você sai com um conhecimento raro.',
 
           info: 'Aprendeu: Postura do Cisne (bonus próximo combate)',
 
@@ -36040,7 +36040,7 @@ const EVENTS_POOL = {
 
         outcome_ok: {
 
-          text: 'Vocês meditam lado a lado por uma hora. No fim, ele sorri sem abrir os olhos. "Irmão de panteão diferente — mas mesmo caminho. Leve minha bênção pra Valkrest; lá ela serve."',
+          text: 'Vocês meditam lado a lado em silêncio prolongado. No fim, ele sorri sem abrir os olhos. "Irmão de panteão diferente — mas mesmo caminho. Leve minha bênção pra Valkrest; lá ela serve."',
 
           starts_quest: {
 
@@ -38154,7 +38154,7 @@ const EVENTS_POOL = {
 
               desc: 'Empurrar junto até o próximo descanso — gratidão sincera vale mais que moedas.',
 
-              ok: 'Você empurra junto por meia hora. {Ele} conta histórias, ri, oferece água. Quando se separam, te dá um pequeno objeto de presente — "amuleto de proteção que comprei em terra distante. Use bem."',
+              ok: 'Você empurra junto por um bom trecho. {Ele} conta histórias, ri, oferece água. Quando se separam, te dá um pequeno objeto de presente — "amuleto de proteção que comprei em terra distante. Use bem."',
 
               okItem: 'Runa de Proteção', okXp: [12, 18],
 
@@ -38228,7 +38228,7 @@ const EVENTS_POOL = {
 
                     desc: 'Direto: "De onde vem isso? Quem te feriu?"',
 
-                    ok: '{Ele} fala em voz baixa: "Bandidos, três horas pra trás. Levaram cartas que devo entregar — perdi mais que ouro. Se topares ir buscar a sacola caída, divido o que tem dentro." Pista de missão secundária.',
+                    ok: '{Ele} fala em voz baixa: "Bandidos passaram pouco antes de você. Levaram cartas que devo entregar — perdi mais que ouro. Se topares ir buscar a sacola caída, divido o que tem dentro." Pista de missão secundária.',
 
                     okFlag: 'messenger_quest_offered', okXp: [14, 20],
 
@@ -38540,7 +38540,7 @@ const EVENTS_POOL = {
 
                   { label: 'Esperar até cansarem (Constituição)', skill: 'con', dc: 13,
 
-                    desc: 'Manter postura por uma hora — predadores oportunistas eventualmente desistem.',
+                    desc: 'Manter postura por tempo suficiente — predadores oportunistas eventualmente desistem.',
 
                     ok: 'Você aguenta firme. Sol se move. Os passos circulares ficam mais lentos, depois cessam. Eles desistiram. Você sai com pernas trêmulas e respeito profundo pela própria paciência.',
 
@@ -39092,7 +39092,7 @@ const EVENTS_POOL = {
 
                     desc: 'Apoiar o ombro, caminhar com ele até estrada principal — gratidão maior.',
 
-                    ok: 'Vocês caminham por uma hora. {Ele} conta histórias da região, tradições da família, conhecimento profundo dos bosques. Aliança real, não comercial.',
+                    ok: 'Vocês caminham por um bom trecho. {Ele} conta histórias da região, tradições da família, conhecimento profundo dos bosques. Aliança real, não comercial.',
 
                     okFlag: 'hunter_krell_friend', okXp: [18, 26],
 
@@ -39150,7 +39150,7 @@ const EVENTS_POOL = {
 
           desc: 'Sentar-se com as costas no tronco, esticar pernas, deixar o calor desfazer a tensão da estrada.',
 
-          ok: 'Você se acomoda contra um tronco e estica as pernas pro calor da fogueira. As chamas trabalham silenciosamente — descongelam articulações, secam roupa úmida, soltam a tensão acumulada nos ombros. Quando finalmente se ergue, o corpo agradece como se tivesse dormido três horas em vez de descansado vinte minutos.', okXp: [5, 10], okMp: [2, 5],
+          ok: 'Você se acomoda contra um tronco e estica as pernas pro calor da fogueira. As chamas trabalham silenciosamente — descongelam articulações, secam roupa úmida, soltam a tensão acumulada nos ombros. Quando finalmente se ergue, o corpo agradece como se tivesse dormido uma noite inteira em vez de uma breve pausa.', okXp: [5, 10], okMp: [2, 5],
 
           fail: 'O vento muda de direção e a fumaça vem direta no seu rosto — fuligem nos olhos, garganta queimando, tosse impossível de controlar. Você se afasta lacrimejando, com a sensação amarga de que até descanso simples pode trair quando a sorte está virada.' },
 
@@ -39158,7 +39158,7 @@ const EVENTS_POOL = {
 
           desc: 'Acocorar próximo às marcas e ler o solo — número de viajantes, calçado, peso da carga, tempo decorrido.',
 
-          ok: 'Você se acocora e estuda as marcas com paciência de rastreador — três adultos, calçados militares de couro reforçado, um cavalo de carga (talvez dois). Saíram para nordeste há cerca de duas horas, ritmo controlado. Informação útil pra cidade onde caçadores de fugitivos pagam por boas pistas.', okXp: [10, 18], okGold: [3, 8],
+          ok: 'Você se acocora e estuda as marcas com paciência de rastreador — três adultos, calçados militares de couro reforçado, um cavalo de carga (talvez dois). Saíram para nordeste há pouco tempo, ritmo controlado. Informação útil pra cidade onde caçadores de fugitivos pagam por boas pistas.', okXp: [10, 18], okGold: [3, 8],
 
           fail: 'Você examina o solo mas as marcas se sobrepõem demais — pegadas de quem ficou, de quem saiu, de animais que vieram depois farejar restos. A confusão venceu antes da leitura. Levanta-se com joelhos doloridos e nada de concreto pra mostrar pelo esforço.' }
 
@@ -41926,7 +41926,7 @@ const FIXED_MAPS = {
 
       'Pelos Portões passam mercadores de todas as regiões — o sotaque muda a cada rua.',
 
-      'O sino da torre central anuncia a troca de turno da guarda, a cada três horas.',
+      'O sino da torre central anuncia a troca de turno da guarda, a cada mudança de vigília.',
 
       'No mercado, o cheiro de pão recém-saído do forno se mistura ao incenso do templo.',
 
@@ -49185,7 +49185,7 @@ function showGameOverModal(defeatData) {
 
         label: 'Aceitar Bênção e Retornar a Valdoria',
 
-        desc: 'HP ' + p.hp + '/' + p.mhp + ' (metade) · MP cheio · Exaustão +1 · -' + goldLost + ' Valdoritas (' + S.gold + ' restante)',
+        desc: 'PV ' + p.hp + '/' + p.mhp + ' (metade) · PM cheio · Exaustão +1 · -' + goldLost + ' Valdoritas (' + S.gold + ' restante)',
 
         outcome_ok: { text: 'Você respira fundo. O ar fresco do templo reabilita seu peito. Os sacerdotes o encaminham para os portões da cidade.',
 
@@ -78749,7 +78749,7 @@ function _vinvExpEquipItem(newItem, oldItem, slotKey) {
 
     localStorage.setItem('valdoria_shared_equipped_v1_' + cid, raw);
 
-    localStorage.setItem('valdoria_shared_equipped_v1', raw);
+    /* removed unnamespaced cross-char mirror */
 
   } catch (_) {}
 
@@ -78871,7 +78871,7 @@ function _vinvExpUnequipItem(item) {
 
     localStorage.setItem('valdoria_shared_equipped_v1_' + cid, raw);
 
-    localStorage.setItem('valdoria_shared_equipped_v1', raw);
+    /* removed unnamespaced cross-char mirror */
 
   } catch (_) {}
 
@@ -79397,7 +79397,7 @@ function _vinvExpAutoEquipSmart() {
 
     localStorage.setItem('valdoria_shared_equipped_v1_' + cid, raw);
 
-    localStorage.setItem('valdoria_shared_equipped_v1', raw);
+    /* removed unnamespaced cross-char mirror */
 
   } catch (_) {}
 
@@ -79693,7 +79693,7 @@ function _vinvExpBuildConfig() {
 
           if (rolls && rolls.length > 0 && typeof _animatePotionHealDice === 'function') {
 
-            _animatePotionHealDice(rolls, die, bonus, healed, formula, item.name, _applyAfterRoll);
+            _animatePotionHealDice(rolls, die, bonus, (healed > 0 ? healed : healedMp), formula, item.name, _applyAfterRoll);
 
           } else {
 
@@ -90599,7 +90599,7 @@ function completeQuest(questId) {
 
     if (q.reward.gold) { rewardTxt += '+' + q.reward.gold + ' Valdoritas '; }
 
-    if (q.reward.hp) { S.player.hp = Math.min(S.player.mhp, S.player.hp + q.reward.hp); rewardTxt += '+' + q.reward.hp + ' HP '; }
+    if (q.reward.hp) { S.player.hp = Math.min(S.player.mhp, S.player.hp + q.reward.hp); rewardTxt += '+' + q.reward.hp + ' PV '; }
 
     if (q.reward.item) { rewardTxt += '+' + q.reward.item + ' '; }
 
@@ -94395,7 +94395,7 @@ function _animateHealDie(dieSize, rawRoll, conMod, actualHeal, fullHp, callback)
 
     var bold = document.createElement('b');
 
-    bold.textContent = (actualHeal > 0 ? '+' + actualHeal + ' PV' : (fullHp ? 'HP cheio' : '+0 PV'));
+    bold.textContent = (actualHeal > 0 ? '+' + actualHeal + ' PV' : (fullHp ? 'PV cheio' : '+0 PV'));
 
     formula.appendChild(bold);
 
@@ -94409,7 +94409,7 @@ function _animateHealDie(dieSize, rawRoll, conMod, actualHeal, fullHp, callback)
 
       result.className = 'heal-full';
 
-      result.textContent = fullHp ? 'HP JÁ CHEIO' : 'SEM GANHO';
+      result.textContent = fullHp ? 'PV JÁ CHEIO' : 'SEM GANHO';
 
     }
 
@@ -94575,7 +94575,7 @@ function _animatePotionHealDice(rolls, dieSize, bonus, actualHeal, formulaStr, i
 
     var bold = document.createElement('b');
 
-    bold.textContent = (actualHeal > 0 ? '+' + actualHeal + ' PV' : 'HP cheio');
+    bold.textContent = (actualHeal > 0 ? '+' + actualHeal + ' PV' : 'PV cheio');
 
     formula.appendChild(bold);
 
@@ -94591,7 +94591,7 @@ function _animatePotionHealDice(rolls, dieSize, bonus, actualHeal, formulaStr, i
 
       result.className = 'heal-full';
 
-      result.textContent = 'HP JÁ CHEIO';
+      result.textContent = 'PV JÁ CHEIO';
 
     }
 
@@ -94711,7 +94711,7 @@ function _persistLocalStats() {
 
     localStorage.setItem('valdoria_shared_stats_v1_' + _cidKey, _rawSt);
 
-    localStorage.setItem('valdoria_shared_stats_v1', _rawSt);
+    /* removed unnamespaced cross-char mirror */
 
     if (typeof saveGame === 'function') saveGame();
 
@@ -94817,7 +94817,7 @@ function _runLocalShortRest(p, isOffline) {
 
       p.hd = Math.max(0, (p.hd || 0) - 1);
 
-      var fullHpNote = (actual === 0 && p.hp === p.mhp) ? ' (HP já cheio — HD gasto)' : '';
+      var fullHpNote = (actual === 0 && p.hp === p.mhp) ? ' (PV já cheio — DV gasto)' : '';
 
       var status = document.getElementById('camp-footer-status');
 
@@ -94913,7 +94913,7 @@ function _applyServerShortRest(p, healed, serverState, banter, campWeather, camp
 
     : ((typeof healed.rolled === 'number') ? Math.max(0, healed.rolled - conMod) : null);
 
-  var fullHpNote = (actual === 0 && p.hp === p.mhp) ? ' (HP já cheio — HD gasto)' : '';
+  var fullHpNote = (actual === 0 && p.hp === p.mhp) ? ' (PV já cheio — DV gasto)' : '';
 
   var rollTxt = (rawRoll !== null ? '1d' + die + '=' + rawRoll : '1d' + die)
 
@@ -95471,7 +95471,7 @@ function doLongRest() {
 
     const headerNote = partialFailed ? ('Descanso Longo (Parcial' + (wxLabel ? ' — ' + wxLabel : '') + '): ') : 'Descanso Longo: ';
 
-    const msg = headerNote + 'HP+' + healHp + ', MP+' + healMp
+    const msg = headerNote + 'PV+' + healHp + ', PM+' + healMp
 
       + ', HD+' + hdGain + ', Exaustão ' + exhNote
 
@@ -96655,7 +96655,7 @@ const MATERIALS_DB = {
 
   spider_silk: { name: 'Fio de Seda de Aranha', icon: '', desc: 'Fio resistente e elástico.',
 
-    uses: ['Fabricar corda mágica', 'Bandagem de primeiros socorros: +1d4 HP'] },
+    uses: ['Fabricar corda mágica', 'Bandagem de primeiros socorros: +1d4 PV'] },
 
   venom_sac: { name: 'Saco de Veneno', icon: '', desc: 'Glândula venenosa intacta.',
 
@@ -96777,7 +96777,7 @@ const MATERIALS_DB = {
 
   rotten_cloth: { name: 'Tecido Apodrecido', icon: '', desc: 'Trapos rasgados de mortalha funerária — fedem a podridão antiga.',
 
-    uses: ['Bandagem temporária (-1d4 HP por infecção)', 'Componente de magia necromântica menor', 'Vendido em alquimista: 2 Valdoritas'] },
+    uses: ['Bandagem temporária (-1d4 PV por infecção)', 'Componente de magia necromântica menor', 'Vendido em alquimista: 2 Valdoritas'] },
 
   ancient_coin: { name: 'Moeda Antiga', icon: '', desc: 'Cunhada antes de Valdoria existir.',
 
@@ -103905,7 +103905,7 @@ function openEnemyDetail(enemyId) {
 
   clearChildren(statsEl);
 
-  [['HP', e.hp], ['CA', e.ac], ['Vel', e.speed], ['Encontros', stats.count]].forEach(([k, v]) => {
+  [['PV', e.hp], ['CA', e.ac], ['Vel', e.speed], ['Encontros', stats.count]].forEach(([k, v]) => {
 
     const s = document.createElement('div'); s.className = 'ds-item';
 
@@ -105176,7 +105176,7 @@ const TB_PHASE_INFO = {
 
   night:   { ico: '', name: 'Noite',       desc: 'A escuridão domina. Caçadores noturnos estão à solta.', effects: ['Visibilidade muito reduzida (sem Tocha/Luz)', 'Encontros mortos-vivos e predadores frequentes', 'Acampamento sob clima adverso fica +1 mais difícil', 'Descanso requer vigília'] },
 
-  dawn:    { ico: '', name: 'Amanhecer',   desc: 'O primeiro raio dourado. Esperança renova.', effects: ['Visibilidade volta gradualmente', 'Mortos-vivos recuam', 'Bônus pra cura matinal (+1d4 HP)', 'NPCs camponeses começam o dia'] },
+  dawn:    { ico: '', name: 'Amanhecer',   desc: 'O primeiro raio dourado. Esperança renova.', effects: ['Visibilidade volta gradualmente', 'Mortos-vivos recuam', 'Bônus pra cura matinal (+1d4 PV)', 'NPCs camponeses começam o dia'] },
 
   torches: { ico: '◆', name: 'Luz de Tochas / Penumbra', desc: 'O interior não recebe luz solar direta. A iluminação é gerada por tochas e braseiros.', effects: ['Penumbra fora do raio direto das tochas', 'Tochas ativas ampliam o raio de visão e afastam emboscadas', 'Fontes mágicas de luz clareiam a escuridão circundante'] },
 
@@ -108178,7 +108178,7 @@ function bindQuickActions() {
 
       if (src.mp_cost && S.player.mp < src.mp_cost) {
 
-        dmNarrate({ text: 'Você não tem magia suficiente para conjurar ' + src.label + ' (custa ' + src.mp_cost + ' MP).', type: 'ambient' });
+        dmNarrate({ text: 'Você não tem magia suficiente para conjurar ' + src.label + ' (custa ' + src.mp_cost + ' PM).', type: 'ambient' });
 
         return;
 
@@ -109229,7 +109229,7 @@ function boot() {
 
                   localStorage.setItem('valdoria_shared_stats_v1_' + _cidKey, _rawSt);
 
-                  localStorage.setItem('valdoria_shared_stats_v1', _rawSt);
+                  /* removed unnamespaced cross-char mirror */
 
                   if (typeof _persistLocalStats === 'function') _persistLocalStats();
 

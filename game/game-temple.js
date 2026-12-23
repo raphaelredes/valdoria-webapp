@@ -356,7 +356,7 @@ function _tmpBuildNpcRow(data) {
   chev.textContent = '›';
   row.appendChild(chev);
   var _tReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
-  if ((data && data.hasQuestTurnin) || (_tReady && (_tReady.venueKeys && _tReady.venueKeys.temple))) {
+  if ((data && data.hasQuestTurnin) || (_tReady && _tReady.npcNames && (_tReady.npcNames['padre brevon'] || _tReady.npcNames.brevon))) {
     row.classList.add('has-quest-turnin');
     var _tQb = vCity.el('div', 'hlc-quest-turnin-badge');
     _tQb.textContent = '?';

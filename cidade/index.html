@@ -37474,7 +37474,7 @@ var TUTORIAL_STEPS = [
 
     title: 'Cards da Comitiva',
 
-    description: 'No topo da tela: acompanhe os Pontos de Vida (<b>HP</b>), Magia (<b>MP</b>), nível e ouro de cada aventureiro do seu grupo. Quando os recursos estiverem baixos, descanse ou cure seus ferimentos na cidade.'
+    description: 'No topo da tela: acompanhe os Pontos de Vida (<b>PV</b>), Magia (<b>PM</b>), nível e ouro de cada aventureiro do seu grupo. Quando os recursos estiverem baixos, descanse ou cure seus ferimentos na cidade.'
 
   },
 
@@ -41361,7 +41361,7 @@ var _DND_RACE_HELP = {
 
       'Visão no Escuro: Enxerga 18 metros na escuridão.',
 
-      'Transe: Não dorme. Medita profundamente por 4 horas obtendo descanso pleno.'
+      'Transe: Não dorme. Medita profundamente durante parte da noite obtendo descanso pleno.'
 
     ],
 
@@ -53001,7 +53001,7 @@ function _processTempleServiceOnDebt(p, sid, debtAmount){
 
       dice: { formula: '1d8+3', total: roll, sides: 8, value: dieFace },
 
-      deltas: [{ type:'hp', label:'HP', from:preHp, to:p.hp, max:p.hpMax }],
+      deltas: [{ type:'hp', label:'PV', from:preHp, to:p.hp, max:p.hpMax }],
 
       onContinue: function(){ if (_popupStack[_popupStack.length-1] === 'temple') _renderCityPopup('temple'); }
 
@@ -68131,7 +68131,7 @@ var DAILY_CHALLENGE_POOL = [
 
     "title": "Ingredientes das Profundezas: Cogumelos das Grutas",
 
-    "contractor": "Alquimista Velithra",
+    "contractor": "Joalheira Velithra",
 
     "desc": "Encontre 4 Cogumelos Selvagens em cavernas e locais úmidos.",
 
@@ -70077,7 +70077,7 @@ var SCREEN_TOUR_STEPS = {
 
       title: 'Cards da Comitiva',
 
-      description: 'No topo da tela: monitore em tempo real os Pontos de Vida (<b>HP</b>), Magia (<b>MP</b>), nível e moedas de cada membro do seu grupo.'
+      description: 'No topo da tela: monitore em tempo real os Pontos de Vida (<b>PV</b>), Magia (<b>PM</b>), nível e moedas de cada membro do seu grupo.'
 
     },
 
@@ -71369,7 +71369,7 @@ function _buildScreenGuideHtml(screenKey, parsed){
 
         .replace(/(\d+d\d+(?:\+\d+)?)/g, '<b style="color:#72d672">$1</b>')
 
-        .replace(/(\+\d+\s*(?:HP|MP|Dano|XP))/gi, '<b style="color:#ffd700">$1</b>')
+        .replace(/(\+\d+\s*(?:HP|MP|PV|PM|Dano|XP))/gi, '<b style="color:#ffd700">$1</b>')
 
         .replace(/(Valdoritas)/gi, '<b style="color:#ffd700">$1</b>');
 
@@ -83189,7 +83189,7 @@ var CANON_INTERACTION_RESULTS = {
 
       "Você cruza os braços e faz sua melhor cara de quem não precisa do peixe.\n\n<i>\"Ah, essa cara eu conheço! Tá querendo desconto, né? Pois saiba que esse robalo pagou aluguel pra ficar aqui!\"</i>\n\nGil gargalha sozinho e espanta uma gaivota com o pano úmido.",
 
-      "Você sugere que o peixe do vizinho parece mais fresco.\n\n<i>\"Mais fresco?! MAIS FRESCO?! Esse aqui tava dando pirueta no mar uma hora atrás! Quer que ele dance pra você?!\"</i>\n\nMeio mercado se vira para ver a cena.",
+      "Você sugere que o peixe do vizinho parece mais fresco.\n\n<i>\"Mais fresco?! MAIS FRESCO?! Esse aqui tava dando pirueta no mar pouco atrás! Quer que ele dance pra você?!\"</i>\n\nMeio mercado se vira para ver a cena.",
 
       "Você finge desinteresse e começa a se afastar.\n\n<i>\"Ei, ei, ei! Volta aqui! Tá bom, tá bom... leva duas sardinhas de brinde. MAS NÃO CONTA PRA NINGUÉM!\"</i>\n\nGil sussurra a última parte gritando."
 
@@ -84925,7 +84925,7 @@ var PLAZA_INTERACTIVE_DIALOGUES = {
 
       { type: 'narration', text: 'Um guarda de meia-idade está empurrando uma barricada de madeira pesada que bloqueia a entrada de uma rua lateral. Ele se vira e te avista, ofegando.' },
 
-      { type: 'speech', speaker: 'Guarda da Barricada', text: '— Ei, aventureiro! <i>(ele limpa o suor da testa com a manga)</i> Tem um par de braços de sobra? Essa praga não move sozinha — e o mercado abre em meia hora.' }
+      { type: 'speech', speaker: 'Guarda da Barricada', text: '— Ei, aventureiro! <i>(ele limpa o suor da testa com a manga)</i> Tem um par de braços de sobra? Essa praga não move sozinha — e o mercado já vai abrir.' }
 
     ],
 
@@ -86033,7 +86033,7 @@ function _resolveInteractiveChoiceLOCAL(player, choice) {
 
     player.hp = Math.max(0, preHp - dmgApplied);
 
-    deltas.push({ type: 'hp', label: 'HP', from: preHp, to: player.hp,
+    deltas.push({ type: 'hp', label: 'PV', from: preHp, to: player.hp,
 
                   max: hpMax, bar: true });
 
@@ -86043,7 +86043,7 @@ function _resolveInteractiveChoiceLOCAL(player, choice) {
 
     player.hp = Math.min(hpMax, preHp + hpHeal);
 
-    deltas.push({ type: 'hp', label: 'HP', from: preHp, to: player.hp,
+    deltas.push({ type: 'hp', label: 'PV', from: preHp, to: player.hp,
 
                   max: hpMax, bar: true });
 
@@ -86299,7 +86299,7 @@ function _resolveInteractiveChoiceREMOTE(player, choice) {
 
     if (typeof res.hp === 'number' && res.hp !== preHp) {
 
-      deltas.push({ type: 'hp', label: 'HP', from: preHp, to: res.hp, max: hpMax, bar: true });
+      deltas.push({ type: 'hp', label: 'PV', from: preHp, to: res.hp, max: hpMax, bar: true });
 
     }
 
@@ -95669,7 +95669,7 @@ function _templeRaiseDeadRemote(p){
 
                 '<b>Custo:</b> ' + cost + ' V<br>' +
 
-                '<b>Resultado:</b> ' + ally.name + ' retorna com <b>1 HP</b><br>' +
+                '<b>Resultado:</b> ' + ally.name + ' retorna com <b>1 PV</b><br>' +
 
                 '<span style="color:#e87050;font-size:max(11px, calc(11px * var(--v-font-scale, 1)))">Penalidade: -4 em d20 por 4 descansos longos.</span>',
 
@@ -98254,7 +98254,7 @@ function _squareShowExploreEvent(p){
 
       }
 
-      if (res.hp_heal || res.hp_damage) deltas.push({ type:'hp', label:'HP', from: preHp, to: p.hp, max: res.max_hp || p.hpMax || 999 });
+      if (res.hp_heal || res.hp_damage) deltas.push({ type:'hp', label:'PV', from: preHp, to: p.hp, max: res.max_hp || p.hpMax || 999 });
 
       if (res.xp_granted) rewards.push({ type:'xp', amount: res.xp_granted, label: 'Experiência' });
 
@@ -99372,9 +99372,9 @@ function _tavernShowDrinks(p){
 
             var deltas = [{ type:'gold', label:'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold,1), bar: false }];
 
-            if (res.hp_gained) deltas.push({ type:'hp', label:'HP', from: preHp, to: p.hp, max: res.max_hp || p.hp });
+            if (res.hp_gained) deltas.push({ type:'hp', label:'PV', from: preHp, to: p.hp, max: res.max_hp || p.hp });
 
-            if (res.mp_gained) deltas.push({ type:'mp', label:'MP', from: preMp, to: p.mp, max: res.max_mp || p.mp });
+            if (res.mp_gained) deltas.push({ type:'mp', label:'PM', from: preMp, to: p.mp, max: res.max_mp || p.mp });
 
             _showServiceResultPopup({
 
@@ -100282,13 +100282,13 @@ function _tavernShowRoom(p){
 
         icon: _heralIco('ic-bolsa'), npc: 'Estalagem',
 
-        narrative: '<i>Você dorme oito horas. Sonho com pão fresco e estrada empoeirada.</i><br><br>HP/MP totalmente restaurados.',
+        narrative: '<i>Você dorme profundamente até o raiar do dia. Sonho com pão fresco e estrada empoeirada.</i><br><br>HP/MP totalmente restaurados.',
 
         deltas: [
 
           { type:'gold', label:'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold,1), bar: false },
 
-          { type:'hp',   label:'HP',    from: preHp, to: p.hp,   max: p.hpMax || p.hp, bar: false }
+          { type:'hp',   label:'PV',    from: preHp, to: p.hp,   max: p.hpMax || p.hp, bar: false }
 
         ],
 
@@ -107952,7 +107952,7 @@ function _tavernShowPitfight(p){
 
             var deltas = [{ type:'gold', label:'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold, p.gold, 1), bar: false }];
 
-            if (p.hp !== preHp) deltas.push({ type:'hp', label:'HP', from: preHp, to: p.hp, max: p.hpMax || preHp, bar: false });
+            if (p.hp !== preHp) deltas.push({ type:'hp', label:'PV', from: preHp, to: p.hp, max: p.hpMax || preHp, bar: false });
 
             if (typeof refreshHud === 'function') refreshHud();
 
@@ -108062,7 +108062,7 @@ function _tavernShowMeal(p){
 
             { type:'gold', label:'Bolsa', from: preGold, to: p.gold, max: Math.max(preGold,1), bar: false },
 
-            { type:'hp',   label:'HP',    from: preHp, to: p.hp, max: res.max_hp || p.hpMax || p.hp, bar: false }
+            { type:'hp',   label:'PV',    from: preHp, to: p.hp, max: res.max_hp || p.hpMax || p.hp, bar: false }
 
           ],
 
@@ -122482,7 +122482,7 @@ function _checkLowHpWarning(p, opts){
 
           narrative: '<i>Você bebe a poção. Energia volta ao corpo.</i>',
 
-          deltas: [{ type:'hp', label:'HP', from: preHp, to: p.hp, max: maxHp }],
+          deltas: [{ type:'hp', label:'PV', from: preHp, to: p.hp, max: maxHp }],
 
           onContinue: function(){
 
@@ -127013,9 +127013,9 @@ function _bankLoanPayRemote(p, amt){
 
 //     deltas: [
 
-//       { type:'hp', label:'HP', from:10, to:17, max:50 },
+//       { type:'hp', label:'PV', from:10, to:17, max:50 },
 
-//       { type:'mp', label:'MP', from:5,  to:5,  max:12 }
+//       { type:'mp', label:'PM', from:5,  to:5,  max:12 }
 
 //     ],
 
@@ -131697,7 +131697,7 @@ function _innConsumeMeal(p, mealKey){
 
   if (hpGain > 0 && preHp < (p.hpMax || preHp)) {
 
-    deltas.push({ type:'hp', label:'HP', from: preHp, to: p.hp, max: p.hpMax || (preHp + hpGain) });
+    deltas.push({ type:'hp', label:'PV', from: preHp, to: p.hp, max: p.hpMax || (preHp + hpGain) });
 
   } else {
 
@@ -131707,7 +131707,7 @@ function _innConsumeMeal(p, mealKey){
 
   if (mpGain > 0 && preMp < preMpMax) {
 
-    deltas.push({ type:'mp', label:'MP', from: preMp, to: p.mp, max: preMpMax });
+    deltas.push({ type:'mp', label:'PM', from: preMp, to: p.mp, max: preMpMax });
 
   } else if (preMpMax > 0) {
 
@@ -131831,7 +131831,7 @@ function _onInnRestClick(room, members){
 
           narrative: '<i>"Você senta na cama, fecha os olhos. A respiração se acalma. Energia retorna lentamente."</i>',
 
-          deltas: [{ type:'hp', label:'HP', from:preHp, to:p.hp, max:p.hpMax }],
+          deltas: [{ type:'hp', label:'PV', from:preHp, to:p.hp, max:p.hpMax }],
 
           onContinue: function(){ if (_popupStack[_popupStack.length-1] === 'inn_rest') _renderCityPopup('inn_rest'); }
 
@@ -131955,7 +131955,7 @@ function _onInnRestClick(room, members){
 
                    + (dNight ? '<br><br><span style="opacity:0.6">' + dNight + '</span>' : '')
 
-                   + '<br><br><i>' + (sleep   || 'Você dorme oito horas.') + '</i>'
+                   + '<br><br><i>' + (sleep   || 'Você dorme profundamente até o amanhecer.') + '</i>'
 
                    + (dSleep ? '<br><br><span style="opacity:0.6">' + dSleep + '</span>' : '')
 
@@ -131965,9 +131965,9 @@ function _onInnRestClick(room, members){
 
                    + '<br><br>HP/MP/Exaustão totalmente restaurados.',
 
-          deltas: [{ type:'hp', label:'HP', from: startHp, to: p.hpMax, max: p.hpMax, bar: false },
+          deltas: [{ type:'hp', label:'PV', from: startHp, to: p.hpMax, max: p.hpMax, bar: false },
 
-                   { type:'mp', label:'MP', from: startMp, to: p.mpMax, max: p.mpMax, bar: false }],
+                   { type:'mp', label:'PM', from: startMp, to: p.mpMax, max: p.mpMax, bar: false }],
 
           onContinue: function(){
 
@@ -132229,7 +132229,7 @@ var SUBSCREEN_DATA = {
 
       [_heralIco('ic-mercado'), 'Vender itens', 'inventário', 'market_sell'],
 
-      [_heralIco('ic-mercado'), 'Negociar (Haggle)', 'Charisma DC', 'market_haggle']
+      [_heralIco('ic-mercado'), 'Negociar (Haggle)', 'CD de Carisma', 'market_haggle']
 
     ]
 
@@ -134001,7 +134001,7 @@ var SUBSCREEN_DATA = {
 
     header: 'Missão: Defender Campos Verdes',
 
-    flavor: '<i>Capitã Helga olha o pergaminho com olhar grave, a tinta ainda fresca.</i> "— Mensageiro chegou meio-morto há uma hora. Os Campos Verdes serão atacados em três dias. Orcs vindos do leste avançam em força. A região precisa de aventureiros até depois de amanhã — depois disso é cinzas."',
+    flavor: '<i>Capitã Helga olha o pergaminho com olhar grave, a tinta ainda fresca.</i> "— Mensageiro chegou meio-morto pouco atrás. Os Campos Verdes serão atacados em três dias. Orcs vindos do leste avançam em força. A região precisa de aventureiros até depois de amanhã — depois disso é cinzas."',
 
     npcInfo: 'Objetivo: 0/1 · Capitã Helga · Campos Verdes · 500 <span class="vi vi-coin sm"></span> + 400 XP',
 
@@ -135277,7 +135277,7 @@ var ACTION_HANDLERS = {
 
                          (scr.summary || ('PV: ' + p.hp + '/' + preHpMax)),
 
-              deltas: [{ type:'hp', label:'HP', from: preHp, to: p.hp, max: p.hpMax || preHpMax, bar: false }],
+              deltas: [{ type:'hp', label:'PV', from: preHp, to: p.hp, max: p.hpMax || preHpMax, bar: false }],
 
               onContinue: function(){ navigateBack(); }
 
@@ -135311,7 +135311,7 @@ var ACTION_HANDLERS = {
 
                      'Rolou <b>1d8 + ' + modCon + ' CON = ' + heal + '</b> PV recuperados.',
 
-          deltas: [{ type:'hp', label:'HP', from: preHp, to: p.hp, max: preHpMax, bar: false }],
+          deltas: [{ type:'hp', label:'PV', from: preHp, to: p.hp, max: preHpMax, bar: false }],
 
           onContinue: function(){ navigateBack(); }
 
@@ -135447,7 +135447,7 @@ var ACTION_HANDLERS = {
 
         desc: intro.replace(/\n/g, '<br>') + '<br><br>' +
 
-              '<b>SAB:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs DC ' + dc + ' <br><br>' +
+              '<b>SAB:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs CD ' + dc + ' <br><br>' +
 
               '<i>' + failMsg.replace(/\n/g, '<br>') + '</i>',
 
@@ -135467,7 +135467,7 @@ var ACTION_HANDLERS = {
 
                   desc: intro.replace(/\n/g, '<br>') + '<br><br>' +
 
-                        '<b>SAB:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs DC ' + dc + ' <br><br>' +
+                        '<b>SAB:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs CD ' + dc + ' <br><br>' +
 
                         '<i>' + successMsg.replace(/\n/g, '<br>') + '</i>',
 
@@ -135501,7 +135501,7 @@ var ACTION_HANDLERS = {
 
         desc: intro.replace(/\n/g, '<br>') + '<br><br>' +
 
-              '<b>CON:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs DC ' + dc + ' <br><br>' +
+              '<b>CON:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs CD ' + dc + ' <br><br>' +
 
               '<i>' + failMsg.replace(/\n/g, '<br>') + '</i>',
 
@@ -135521,7 +135521,7 @@ var ACTION_HANDLERS = {
 
                   desc: intro.replace(/\n/g, '<br>') + '<br><br>' +
 
-                        '<b>CON:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs DC ' + dc + ' <br><br>' +
+                        '<b>CON:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs CD ' + dc + ' <br><br>' +
 
                         '<i>' + successMsg.replace(/\n/g, '<br>') + '</i>',
 
@@ -135651,7 +135651,7 @@ var ACTION_HANDLERS = {
 
         desc: intro.replace(/\n/g, '<br>') + '<br><br>' +
 
-              '<b>INT:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs DC ' + dc + ' <br><br>' +
+              '<b>INT:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs CD ' + dc + ' <br><br>' +
 
               '<i>' + CANON_CARTOGRAPHER.master_failure.replace(/\n/g, '<br>') + '</i>',
 
@@ -135667,7 +135667,7 @@ var ACTION_HANDLERS = {
 
                   desc: intro.replace(/\n/g, '<br>') + '<br><br>' +
 
-                        '<b>INT:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs DC ' + dc + ' <br><br>' +
+                        '<b>INT:</b> d20=' + roll + (mod>=0?'+':'') + mod + ' = ' + total + ' vs CD ' + dc + ' <br><br>' +
 
                         '<i>' + CANON_CARTOGRAPHER.master_success.replace(/\n/g, '<br>') + '</i>',
 
@@ -135797,7 +135797,7 @@ var ACTION_HANDLERS = {
 
         dice: { formula: '1d8+3', total: roll, sides: 8, value: dieFace },
 
-        deltas: [{ type:'hp', label:'HP', from:preHp, to:p.hp, max:p.hpMax }],
+        deltas: [{ type:'hp', label:'PV', from:preHp, to:p.hp, max:p.hpMax }],
 
         onContinue: function(){ if (_popupStack[_popupStack.length-1] === 'temple') _renderCityPopup('temple'); }
 
@@ -136347,7 +136347,7 @@ var ACTION_HANDLERS = {
 
     var items = services.map(function(s){
 
-      return { icon: s.icon, label: s.label, desc: 'Perícia ' + s.skill + ' · ' + s.stat, badge: 'DC ' + s.dc, _s: s };
+      return { icon: s.icon, label: s.label, desc: 'Perícia ' + s.skill + ' · ' + s.stat, badge: 'CD ' + s.dc, _s: s };
 
     });
 
@@ -136393,7 +136393,7 @@ var ACTION_HANDLERS = {
 
             narrative: '<i>' + s.narrative + '</i><br><br>' +
 
-                       '<b>Teste de ' + s.skill + ' (' + s.stat + '):</b> ' + roll + ' vs DC ' + s.dc + '<br><br>' +
+                       '<b>Teste de ' + s.skill + ' (' + s.stat + '):</b> ' + roll + ' vs CD ' + s.dc + '<br><br>' +
 
                        (success
 
@@ -136753,19 +136753,19 @@ var ACTION_HANDLERS = {
 
     if (diff >= 0){
 
-      msg = '' + att.label + ' DC ' + att.dc + ' — d20 ' + roll + (chaMod >= 0 ? '+' : '') + chaMod + ' = ' + total + ' Pechincha aceita: -10% na próxima compra.';
+      msg = '' + att.label + ' CD ' + att.dc + ' — d20 ' + roll + (chaMod >= 0 ? '+' : '') + chaMod + ' = ' + total + ' Pechincha aceita: -10% na próxima compra.';
 
       key = 'market_haggle_discount';
 
     } else if (diff <= -5){
 
-      msg = '' + att.label + ' DC ' + att.dc + ' — d20 ' + roll + (chaMod >= 0 ? '+' : '') + chaMod + ' = ' + total + ' Você ofendeu o comerciante: +10% na próxima compra.';
+      msg = '' + att.label + ' CD ' + att.dc + ' — d20 ' + roll + (chaMod >= 0 ? '+' : '') + chaMod + ' = ' + total + ' Você ofendeu o comerciante: +10% na próxima compra.';
 
       key = 'market_haggle_penalty';
 
     } else {
 
-      msg = '' + att.label + ' DC ' + att.dc + ' — d20 ' + roll + (chaMod >= 0 ? '+' : '') + chaMod + ' = ' + total + ' Falha sutil. Sem desconto, sem penalidade.';
+      msg = '' + att.label + ' CD ' + att.dc + ' — d20 ' + roll + (chaMod >= 0 ? '+' : '') + chaMod + ' = ' + total + ' Falha sutil. Sem desconto, sem penalidade.';
 
     }
 
@@ -136871,45 +136871,45 @@ var ACTION_HANDLERS = {
 
   // Arena fights (todos os 20 — random win/lose com gold/xp escalado)
 
-  'arena_fight_brakos':     function(p){ if (!_pay(p, 10)) return; var w=Math.random()<0.6; if (w){_gainXp(p,20); p.gold+=37; vToast('Vitória vs Brakos! +20 XP +37 Valdoritas');} else {p.hp=Math.max(1,p.hp-5); vToast('Derrota. -5 HP');} refreshHud(); },
+  'arena_fight_brakos':     function(p){ if (!_pay(p, 10)) return; var w=Math.random()<0.6; if (w){_gainXp(p,20); p.gold+=37; vToast('Vitória vs Brakos! +20 XP +37 Valdoritas');} else {p.hp=Math.max(1,p.hp-5); vToast('Derrota. -5 PV');} refreshHud(); },
 
-  'arena_fight_sera':       function(p){ if (!_pay(p, 10)) return; var w=Math.random()<0.55; if (w){_gainXp(p,20); p.gold+=37; vToast('Vitória vs Sera! +20 XP +37 Valdoritas');} else {p.hp=Math.max(1,p.hp-6); vToast('Derrota. -6 HP');} refreshHud(); },
+  'arena_fight_sera':       function(p){ if (!_pay(p, 10)) return; var w=Math.random()<0.55; if (w){_gainXp(p,20); p.gold+=37; vToast('Vitória vs Sera! +20 XP +37 Valdoritas');} else {p.hp=Math.max(1,p.hp-6); vToast('Derrota. -6 PV');} refreshHud(); },
 
-  'arena_fight_korin':      function(p){ if (!_pay(p, 10)) return; var w=Math.random()<0.5; if (w){_gainXp(p,20); p.gold+=37; vToast('Vitória vs Korin! +20 XP +37 Valdoritas');} else {p.hp=Math.max(1,p.hp-7); vToast('Derrota. -7 HP');} refreshHud(); },
+  'arena_fight_korin':      function(p){ if (!_pay(p, 10)) return; var w=Math.random()<0.5; if (w){_gainXp(p,20); p.gold+=37; vToast('Vitória vs Korin! +20 XP +37 Valdoritas');} else {p.hp=Math.max(1,p.hp-7); vToast('Derrota. -7 PV');} refreshHud(); },
 
-  'arena_fight_garric':     function(p){ if (!_pay(p, 10)) return; var w=Math.random()<0.45; if (w){_gainXp(p,20); p.gold+=37; vToast('Vitória vs Garric! +20 XP +37 Valdoritas');} else {p.hp=Math.max(1,p.hp-8); vToast('Derrota. -8 HP');} refreshHud(); },
+  'arena_fight_garric':     function(p){ if (!_pay(p, 10)) return; var w=Math.random()<0.45; if (w){_gainXp(p,20); p.gold+=37; vToast('Vitória vs Garric! +20 XP +37 Valdoritas');} else {p.hp=Math.max(1,p.hp-8); vToast('Derrota. -8 PV');} refreshHud(); },
 
-  'arena_fight_draven':     function(p){ if (!_pay(p, 25)) return; var w=Math.random()<0.5; if (w){_gainXp(p,40); p.gold+=75; vToast('Vitória vs Draven! +40 XP +75 Valdoritas');} else {p.hp=Math.max(1,p.hp-10); vToast('Derrota. -10 HP');} refreshHud(); },
+  'arena_fight_draven':     function(p){ if (!_pay(p, 25)) return; var w=Math.random()<0.5; if (w){_gainXp(p,40); p.gold+=75; vToast('Vitória vs Draven! +40 XP +75 Valdoritas');} else {p.hp=Math.max(1,p.hp-10); vToast('Derrota. -10 PV');} refreshHud(); },
 
-  'arena_fight_mirael':     function(p){ if (!_pay(p, 25)) return; var w=Math.random()<0.45; if (w){_gainXp(p,40); p.gold+=75; vToast('Vitória vs Mirael! +40 XP +75 Valdoritas');} else {p.hp=Math.max(1,p.hp-12); vToast('Derrota. -12 HP');} refreshHud(); },
+  'arena_fight_mirael':     function(p){ if (!_pay(p, 25)) return; var w=Math.random()<0.45; if (w){_gainXp(p,40); p.gold+=75; vToast('Vitória vs Mirael! +40 XP +75 Valdoritas');} else {p.hp=Math.max(1,p.hp-12); vToast('Derrota. -12 PV');} refreshHud(); },
 
-  'arena_fight_ghorrak':    function(p){ if (!_pay(p, 25)) return; var w=Math.random()<0.4; if (w){_gainXp(p,40); p.gold+=75; vToast('Vitória vs Ghorrak! +40 XP +75 Valdoritas');} else {p.hp=Math.max(1,p.hp-13); vToast('Derrota. -13 HP');} refreshHud(); },
+  'arena_fight_ghorrak':    function(p){ if (!_pay(p, 25)) return; var w=Math.random()<0.4; if (w){_gainXp(p,40); p.gold+=75; vToast('Vitória vs Ghorrak! +40 XP +75 Valdoritas');} else {p.hp=Math.max(1,p.hp-13); vToast('Derrota. -13 PV');} refreshHud(); },
 
-  'arena_fight_sylwen':     function(p){ if (!_pay(p, 25)) return; var w=Math.random()<0.4; if (w){_gainXp(p,40); p.gold+=75; vToast('Vitória vs Sylwen! +40 XP +75 Valdoritas');} else {p.hp=Math.max(1,p.hp-14); vToast('Derrota. -14 HP');} refreshHud(); },
+  'arena_fight_sylwen':     function(p){ if (!_pay(p, 25)) return; var w=Math.random()<0.4; if (w){_gainXp(p,40); p.gold+=75; vToast('Vitória vs Sylwen! +40 XP +75 Valdoritas');} else {p.hp=Math.max(1,p.hp-14); vToast('Derrota. -14 PV');} refreshHud(); },
 
-  'arena_fight_vorsk':      function(p){ if (!_pay(p, 50)) return; var w=Math.random()<0.4; if (w){_gainXp(p,80); p.gold+=150; vToast('Vitória vs Vorsk! +80 XP +150 Valdoritas');} else {p.hp=Math.max(1,p.hp-16); vToast('Derrota. -16 HP');} refreshHud(); },
+  'arena_fight_vorsk':      function(p){ if (!_pay(p, 50)) return; var w=Math.random()<0.4; if (w){_gainXp(p,80); p.gold+=150; vToast('Vitória vs Vorsk! +80 XP +150 Valdoritas');} else {p.hp=Math.max(1,p.hp-16); vToast('Derrota. -16 PV');} refreshHud(); },
 
-  'arena_fight_lyrana':     function(p){ if (!_pay(p, 50)) return; var w=Math.random()<0.35; if (w){_gainXp(p,80); p.gold+=150; vToast('Vitória vs Lyrana! +80 XP +150 Valdoritas');} else {p.hp=Math.max(1,p.hp-18); vToast('Derrota. -18 HP');} refreshHud(); },
+  'arena_fight_lyrana':     function(p){ if (!_pay(p, 50)) return; var w=Math.random()<0.35; if (w){_gainXp(p,80); p.gold+=150; vToast('Vitória vs Lyrana! +80 XP +150 Valdoritas');} else {p.hp=Math.max(1,p.hp-18); vToast('Derrota. -18 PV');} refreshHud(); },
 
-  'arena_fight_vex_silver': function(p){ if (!_pay(p, 50)) return; var w=Math.random()<0.35; if (w){_gainXp(p,80); p.gold+=150; vToast('Vitória vs Vex! +80 XP +150 Valdoritas');} else {p.hp=Math.max(1,p.hp-20); vToast('Derrota. -20 HP');} refreshHud(); },
+  'arena_fight_vex_silver': function(p){ if (!_pay(p, 50)) return; var w=Math.random()<0.35; if (w){_gainXp(p,80); p.gold+=150; vToast('Vitória vs Vex! +80 XP +150 Valdoritas');} else {p.hp=Math.max(1,p.hp-20); vToast('Derrota. -20 PV');} refreshHud(); },
 
-  'arena_fight_tharion':    function(p){ if (!_pay(p, 50)) return; var w=Math.random()<0.3; if (w){_gainXp(p,80); p.gold+=150; vToast('Vitória vs Tharion! +80 XP +150 Valdoritas');} else {p.hp=Math.max(1,p.hp-22); vToast('Derrota. -22 HP');} refreshHud(); },
+  'arena_fight_tharion':    function(p){ if (!_pay(p, 50)) return; var w=Math.random()<0.3; if (w){_gainXp(p,80); p.gold+=150; vToast('Vitória vs Tharion! +80 XP +150 Valdoritas');} else {p.hp=Math.max(1,p.hp-22); vToast('Derrota. -22 PV');} refreshHud(); },
 
-  'arena_fight_vandar':     function(p){ if (!_pay(p, 100)) return; var w=Math.random()<0.3; if (w){_gainXp(p,150); p.gold+=300; vToast('LENDÁRIO vs Vandar! +150 XP +300 Valdoritas');} else {p.hp=Math.max(1,p.hp-25); vToast('Derrota. -25 HP');} refreshHud(); },
+  'arena_fight_vandar':     function(p){ if (!_pay(p, 100)) return; var w=Math.random()<0.3; if (w){_gainXp(p,150); p.gold+=300; vToast('LENDÁRIO vs Vandar! +150 XP +300 Valdoritas');} else {p.hp=Math.max(1,p.hp-25); vToast('Derrota. -25 PV');} refreshHud(); },
 
-  'arena_fight_selene':     function(p){ if (!_pay(p, 100)) return; var w=Math.random()<0.25; if (w){_gainXp(p,150); p.gold+=300; vToast('LENDÁRIO vs Selene! +150 XP +300 Valdoritas');} else {p.hp=Math.max(1,p.hp-28); vToast('Derrota. -28 HP');} refreshHud(); },
+  'arena_fight_selene':     function(p){ if (!_pay(p, 100)) return; var w=Math.random()<0.25; if (w){_gainXp(p,150); p.gold+=300; vToast('LENDÁRIO vs Selene! +150 XP +300 Valdoritas');} else {p.hp=Math.max(1,p.hp-28); vToast('Derrota. -28 PV');} refreshHud(); },
 
-  'arena_fight_korval':     function(p){ if (!_pay(p, 100)) return; var w=Math.random()<0.25; if (w){_gainXp(p,150); p.gold+=300; vToast('LENDÁRIO vs Korval! +150 XP +300 Valdoritas');} else {p.hp=Math.max(1,p.hp-30); vToast('Derrota. -30 HP');} refreshHud(); },
+  'arena_fight_korval':     function(p){ if (!_pay(p, 100)) return; var w=Math.random()<0.25; if (w){_gainXp(p,150); p.gold+=300; vToast('LENDÁRIO vs Korval! +150 XP +300 Valdoritas');} else {p.hp=Math.max(1,p.hp-30); vToast('Derrota. -30 PV');} refreshHud(); },
 
-  'arena_fight_sigrun':     function(p){ if (!_pay(p, 100)) return; var w=Math.random()<0.2; if (w){_gainXp(p,150); p.gold+=300; vToast('LENDÁRIO vs Sigrun! +150 XP +300 Valdoritas');} else {p.hp=Math.max(1,p.hp-32); vToast('Derrota. -32 HP');} refreshHud(); },
+  'arena_fight_sigrun':     function(p){ if (!_pay(p, 100)) return; var w=Math.random()<0.2; if (w){_gainXp(p,150); p.gold+=300; vToast('LENDÁRIO vs Sigrun! +150 XP +300 Valdoritas');} else {p.hp=Math.max(1,p.hp-32); vToast('Derrota. -32 PV');} refreshHud(); },
 
-  'arena_fight_drakhul':    function(p){ if (!_pay(p, 200)) return; var w=Math.random()<0.2; if (w){_gainXp(p,300); p.gold+=600; vToast('MÍTICO vs Drakhul! +300 XP +600 Valdoritas');} else {p.hp=Math.max(1,p.hp-40); vToast('Derrota épica. -40 HP');} refreshHud(); },
+  'arena_fight_drakhul':    function(p){ if (!_pay(p, 200)) return; var w=Math.random()<0.2; if (w){_gainXp(p,300); p.gold+=600; vToast('MÍTICO vs Drakhul! +300 XP +600 Valdoritas');} else {p.hp=Math.max(1,p.hp-40); vToast('Derrota épica. -40 PV');} refreshHud(); },
 
-  'arena_fight_aevra':      function(p){ if (!_pay(p, 200)) return; var w=Math.random()<0.18; if (w){_gainXp(p,300); p.gold+=600; vToast('MÍTICO vs Aevra! +300 XP +600 Valdoritas');} else {p.hp=Math.max(1,p.hp-42); vToast('Derrota épica. -42 HP');} refreshHud(); },
+  'arena_fight_aevra':      function(p){ if (!_pay(p, 200)) return; var w=Math.random()<0.18; if (w){_gainXp(p,300); p.gold+=600; vToast('MÍTICO vs Aevra! +300 XP +600 Valdoritas');} else {p.hp=Math.max(1,p.hp-42); vToast('Derrota épica. -42 PV');} refreshHud(); },
 
-  'arena_fight_ulthar':     function(p){ if (!_pay(p, 200)) return; var w=Math.random()<0.15; if (w){_gainXp(p,300); p.gold+=600; vToast('MÍTICO vs Ulthar! +300 XP +600 Valdoritas');} else {p.hp=Math.max(1,p.hp-45); vToast('Derrota épica. -45 HP');} refreshHud(); },
+  'arena_fight_ulthar':     function(p){ if (!_pay(p, 200)) return; var w=Math.random()<0.15; if (w){_gainXp(p,300); p.gold+=600; vToast('MÍTICO vs Ulthar! +300 XP +600 Valdoritas');} else {p.hp=Math.max(1,p.hp-45); vToast('Derrota épica. -45 PV');} refreshHud(); },
 
-  'arena_fight_avatar':     function(p){ if (!_pay(p, 200)) return; var w=Math.random()<0.1; if (w){_gainXp(p,500); p.gold+=800; vToast('IMPOSSÍVEL? Venceste o Avatar! +500 XP +800 Valdoritas');} else {p.hp=Math.max(1,p.hp-50); vToast('O Avatar te humilha. -50 HP');} refreshHud(); },
+  'arena_fight_avatar':     function(p){ if (!_pay(p, 200)) return; var w=Math.random()<0.1; if (w){_gainXp(p,500); p.gold+=800; vToast('IMPOSSÍVEL? Venceste o Avatar! +500 XP +800 Valdoritas');} else {p.hp=Math.max(1,p.hp-50); vToast('O Avatar te humilha. -50 PV');} refreshHud(); },
 
 
 
@@ -137715,7 +137715,7 @@ var ACTION_HANDLERS = {
 
   // Festival
 
-  'festival_events':        function(p){ vToast('Eventos hoje: Desfile (16h), Espetáculo de fogos (22h). Não-perder!'); },
+  'festival_events':        function(p){ vToast('Eventos hoje: Desfile (Tarde), Espetáculo de fogos (Noite). Não perca!'); },
 
   'festival_currency':      function(p){ vToast('Grãos da Colheita: 0 / 100. Ganha jogando minigames. Troca por items raros.'); },
 
@@ -149597,7 +149597,7 @@ function renderCityGroupPanel(){
 
       + (m.atk != null ? ('<span class="cgp-solo-badge-item" title="Bônus de Ataque">⚔️ ' + (m.atk >= 0 ? '+' : '') + m.atk + '</span>') : '')
 
-      + (m.dc != null ? ('<span class="cgp-solo-badge-item" title="CD de Magia">🔮 ' + m.dc + ' DC</span>') : '')
+      + (m.dc != null ? ('<span class="cgp-solo-badge-item" title="CD de Magia">🔮 ' + m.dc + ' CD</span>') : '')
 
       + '        </div>'
 
@@ -166398,7 +166398,7 @@ function _showSkillCheckTacticalModal(venue, node, ch, p, data, ctx){
 
   var npcObj = (data && data.npc) || (ctx && ctx.npc) || null;
 
-  var npcName = (npcObj && npcObj.name) || (data && data.npc_name) || 'seu interlocutor';
+  var npcName = (npcObj && npcObj.name) || (data && data.npc_name) || 'quem está à sua frente';
 
   var isPersuasion = (skl === 'persuasion' || /persua/i.test(sklLabel));
 
@@ -170320,7 +170320,7 @@ var _NPC_DEFAULTS = {
 
   mirena:      { name: 'Mirena Virelle',  desc: 'Alquimista da Praça',                portrait: '/shared/img/merchants/mirena.webp',   icon: 'ic-druida' },
 
-  velithra:    { name: 'Velithra Olho-Cristal', desc: 'Mercadora arcana',                 portrait: '/shared/img/merchants/velithra.webp', icon: 'ic-mago' },
+  velithra:    { name: 'Velithra Aelmira', desc: 'Joalheira arcana',                 portrait: '/shared/img/merchants/velithra.webp', icon: 'ic-mago' },
 
   corvus:      { name: 'Corvus Veltharion',  desc: 'Cartógrafo da Praça Central',        portrait: '/shared/img/merchants/corvus-veltharion.webp',   icon: 'ic-ladino' },
 
@@ -177067,7 +177067,7 @@ function _showDialogHistoryPopup(){
 
       var npc = entry.npc || {};
 
-      var npcName = (typeof npc === 'string' ? npc : npc.name) || 'Interlocutor Desconhecido';
+      var npcName = (typeof npc === 'string' ? npc : npc.name) || 'Morador de Valdoria';
 
       if (!npcGroups[npcName]) {
 
@@ -178921,7 +178921,7 @@ function _resolveOfferChoice(player, offerChoice, subResult) {
 
       player.hp = Math.min(hpMax, (player.hp || 0) + ef.hp_heal);
 
-      deltas.push({ type: 'hp', label: 'HP', from: preHp, to: player.hp,
+      deltas.push({ type: 'hp', label: 'PV', from: preHp, to: player.hp,
 
                     max: hpMax, bar: true });
 
@@ -184192,11 +184192,11 @@ function playerBlock(p) {
 
   /* HP bar */
 
-  block.appendChild(bar('HP', 'hp', hpCls, hpPct, p.hp, p.max_hp));
+  block.appendChild(bar('PV', 'hp', hpCls, hpPct, p.hp, p.max_hp));
 
   /* MP bar */
 
-  block.appendChild(bar('MP', 'mp', 'mp-fill', mpPct, p.mp, p.max_mp));
+  block.appendChild(bar('PM', 'mp', 'mp-fill', mpPct, p.mp, p.max_mp));
 
 
 

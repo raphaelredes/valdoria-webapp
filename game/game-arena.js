@@ -259,7 +259,7 @@ function _renderArenaMain(el, d) {
     chev.textContent = '›';
     npcRow.appendChild(chev);
     var _aReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
-    if ((d && d.hasQuestTurnin) || (_aReady && ((_aReady.venueKeys && _aReady.venueKeys.arena) || (_aReady.npcNames && (_aReady.npcNames['mestre vorhan'] || _aReady.npcNames.vorhan || _aReady.npcNames.brakos))))) {
+    if ((d && d.hasQuestTurnin) || (_aReady && _aReady.npcNames && (_aReady.npcNames['mestre vorhan'] || _aReady.npcNames.vorhan))) {
         npcRow.classList.add('has-quest-turnin');
         var _aQb = _div('hlc-quest-turnin-badge');
         _aQb.textContent = '?';

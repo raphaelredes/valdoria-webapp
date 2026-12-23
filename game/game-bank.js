@@ -434,7 +434,7 @@ function _bnkBuildNpcRow(data) {
   chev.textContent = '›';
   row.appendChild(chev);
   var _bReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
-  if ((data && data.hasQuestTurnin) || (_bReady && ((_bReady.venueKeys && _bReady.venueKeys.bank) || (_bReady.npcNames && (_bReady.npcNames['aldwin de tholram'] || _bReady.npcNames.aldwin))))) {
+  if ((data && data.hasQuestTurnin) || (_bReady && _bReady.npcNames && (_bReady.npcNames['aldwin de tholram'] || _bReady.npcNames.aldwin))) {
     row.classList.add('has-quest-turnin');
     var _bQb = vCity.el('div', 'hlc-quest-turnin-badge');
     _bQb.textContent = '?';

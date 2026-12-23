@@ -165,7 +165,7 @@ function renderWorkshopHub(container, data) {
   npcRow.appendChild(gInfo);
   npcRow.appendChild(_wksEl('div', 'npc-chev', '›'));
   var _wReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
-  if ((data && data.hasQuestTurnin) || (_wReady && ((_wReady.venueKeys && _wReady.venueKeys.workshop) || (_wReady.npcNames && (_wReady.npcNames['mestre garrick'] || _wReady.npcNames.garrick))))) {
+  if ((data && data.hasQuestTurnin) || (_wReady && _wReady.npcNames && (_wReady.npcNames['mestre garrick'] || _wReady.npcNames.garrick))) {
     npcRow.classList.add('has-quest-turnin');
     var _wQb = _wksEl('div', 'hlc-quest-turnin-badge', '?');
     _wQb.title = 'Missão pronta para entrega';

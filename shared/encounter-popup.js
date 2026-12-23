@@ -566,7 +566,12 @@
      Evita repetição maçante de efeito de máquina de escrever para diálogos/narrativas
      que o jogador já leu anteriormente. Hashes compactos persistidos em localStorage. */
   var _SEEN_TEXTS_STORAGE_KEY = 'valdoria_seen_dialogues_v1';
-  var _seenTextsSet = null;
+  var _seenTextsSets = {};
+
+  function _seenStorageKey(opts) {
+    var cid = _resolveStorageCharId(opts);
+    return cid ? (_SEEN_TEXTS_STORAGE_KEY + '_' + cid) : _SEEN_TEXTS_STORAGE_KEY;
+  }
 
   function _normalizeTextForSeen(text) {
     if (!text) return '';
@@ -589,36 +594,38 @@
     return (h >>> 0).toString(36);
   }
 
-  function _getSeenTexts() {
-    if (_seenTextsSet) return _seenTextsSet;
+  function _getSeenTexts(opts) {
+    var sk = _seenStorageKey(opts || (_activeEncounterInstance && _activeEncounterInstance.opts));
+    if (_seenTextsSets[sk]) return _seenTextsSets[sk];
     try {
-      var raw = localStorage.getItem(_SEEN_TEXTS_STORAGE_KEY);
+      var raw = localStorage.getItem(sk);
       var arr = raw ? JSON.parse(raw) : [];
-      _seenTextsSet = new Set(Array.isArray(arr) ? arr : []);
+      _seenTextsSets[sk] = new Set(Array.isArray(arr) ? arr : []);
     } catch (_e) {
-      _seenTextsSet = new Set();
+      _seenTextsSets[sk] = new Set();
     }
-    return _seenTextsSet;
+    return _seenTextsSets[sk];
   }
 
-  function _markTextSeen(text) {
+  function _markTextSeen(text, opts) {
     var hash = _dialogueTextHash(text);
     if (!hash) return;
-    var set = _getSeenTexts();
+    var sk = _seenStorageKey(opts || (_activeEncounterInstance && _activeEncounterInstance.opts));
+    var set = _getSeenTexts(opts);
     if (!set.has(hash)) {
       set.add(hash);
       try {
         var arr = Array.from(set);
         if (arr.length > 2000) arr = arr.slice(arr.length - 2000);
-        localStorage.setItem(_SEEN_TEXTS_STORAGE_KEY, JSON.stringify(arr));
+        localStorage.setItem(sk, JSON.stringify(arr));
       } catch (_e) {}
     }
   }
 
-  function _isTextSeen(text) {
+  function _isTextSeen(text, opts) {
     var hash = _dialogueTextHash(text);
     if (!hash) return false;
-    return _getSeenTexts().has(hash);
+    return _getSeenTexts(opts).has(hash);
   }
 
   var _activeEncounterInstance = null;
@@ -1481,16 +1488,16 @@
     var remainingLines = [];
 
     lines.forEach(function(l) {
-      var segments = l.split(/(?:,\s*|\s+·\s+|\s*;\s*|\s+)(?=\+\s*\d+\b(?!\s*$))/g).map(function(s){ return s.trim(); }).filter(Boolean);
+      var segments = l.split(/(?:,\s*|\s+·\s+|\s*;\s*)(?=\+\s*\d+)|\s+(?=\+\s*\d+\s*(?:x\s+)?[A-Za-zÀ-ÿ])/gi).map(function(s){ return s.trim(); }).filter(Boolean);
       var segRemaining = [];
 
       segments.forEach(function(seg) {
-        var xpM = seg.match(/^\+?\s*(\d+)\s*(?:XP|xp|ponto(?:s)? de experiência)\b/i);
+        var xpM = seg.match(/^\+?\s*(\d+)\s*(?:XP|xp|ponto(?:s)? de experiência)(?=$|[\s,.;:!?·)—-])/i);
         if (xpM) {
           xp += parseInt(xpM[1], 10);
           return;
         }
-        var goldM = seg.match(/^\+?\s*(\d+)\s*(?:Valdoritas|valdoritas|Ouro|ouro|PO|po|moedas)\b/i);
+        var goldM = seg.match(/^\+?\s*(\d+)\s*(?:Valdoritas|Valdorita|Ouro|PO|moedas|moeda)(?![A-Za-zÀ-ÿ])/i);
         if (goldM) {
           gold += parseInt(goldM[1], 10);
           return;
@@ -4402,7 +4409,10 @@
       if (tagText && (tagText.toUpperCase() === 'AÇÃO' || (dcBadge && /(?:^|\s)CD(?:\s|\d|$)|\d+\s*CD/i.test(tagText)))) {
         tagText = '';
       }
-      var tagPill = tagText ? '<span class="enc-cho-bg3-tag">[' + _stripEmojis(tagText).toUpperCase() + ']</span>' : '';
+      var _escEncHtml = function(v) {
+        return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      };
+      var tagPill = tagText ? '<span class="enc-cho-bg3-tag">[' + _escEncHtml(_stripEmojis(tagText).toUpperCase()) + ']</span>' : '';
       var hasSpeech = !!(ch.speech && String(ch.speech).trim());
       var speechClean = '';
       var subText = '';
@@ -4413,7 +4423,7 @@
         var _afterLeadTag = _leadTagMatch[2].trim();
         if (!tagText && _rawLeadTag && _rawLeadTag.toUpperCase() !== 'AÇÃO' && !(dcBadge && /(?:^|\s)CD(?:\s|\d|$)|\d+\s*CD/i.test(_rawLeadTag))) {
           tagText = _rawLeadTag;
-          tagPill = '<span class="enc-cho-bg3-tag">[' + _stripEmojis(tagText).toUpperCase() + ']</span>';
+          tagPill = '<span class="enc-cho-bg3-tag">[' + _escEncHtml(_stripEmojis(tagText).toUpperCase()) + ']</span>';
         }
         _choLabel = _afterLeadTag;
         _trimmed = _afterLeadTag;
@@ -4427,7 +4437,7 @@
           if (_dashM[3] && !tagText) {
             tagText = _dashM[3].trim();
             if (tagText.toUpperCase() === 'AÇÃO' || (dcBadge && /(?:^|\s)CD(?:\s|\d|$)|\d+\s*CD/i.test(tagText))) tagText = '';
-            tagPill = tagText ? '<span class="enc-cho-bg3-tag">[' + _stripEmojis(tagText).toUpperCase() + ']</span>' : '';
+            tagPill = tagText ? '<span class="enc-cho-bg3-tag">[' + _escEncHtml(_stripEmojis(tagText).toUpperCase()) + ']</span>' : '';
           }
         } else {
           var _colonM = _trimmed.match(/^([^:]+?)\s*:\s*([“"][^”"]+[”"])$/);
@@ -4461,7 +4471,7 @@
         };
         var statAbbr = _STAT_ABBR[String(ch.stat).toLowerCase()] || String(ch.stat).substring(0, 3).toUpperCase();
         tagText = statAbbr + ' ' + ch.dc;
-        tagPill = '<span class="enc-cho-bg3-tag">[' + tagText + ']</span>';
+        tagPill = '<span class="enc-cho-bg3-tag">[' + _escEncHtml(tagText) + ']</span>';
       }
       if (hasSpeech && !speechClean) {
         speechClean = _cleanSpeechText(ch.speech);
@@ -4472,7 +4482,7 @@
       var _isParenAction = !hasSpeech && _choLabel.charAt(0) === '(' && _choLabel.charAt(_choLabel.length - 1) === ')';
 
       if (!tagPill && ch.badge && !(dcBadge && /(?:^|\s)CD(?:\s|\d|$)|\d+\s*CD/i.test(String(ch.badge)))) {
-        _choLabel = '<span class="enc-cho-badge-pill" style="display:inline-block;padding:2px 7px;margin-right:6px;font-size:max(11px, calc(11.5px * var(--v-font-scale, 1)));font-weight:700;border:1px solid rgba(196,149,58,0.5);border-radius:4px;color:#c4953a;background:rgba(196,149,58,0.12);text-transform:uppercase;letter-spacing:0.5px;">' + _stripEmojis(ch.badge) + '</span>' + _choLabel;
+        _choLabel = '<span class="enc-cho-badge-pill" style="display:inline-block;padding:2px 7px;margin-right:6px;font-size:max(11px, calc(11.5px * var(--v-font-scale, 1)));font-weight:700;border:1px solid rgba(196,149,58,0.5);border-radius:4px;color:#c4953a;background:rgba(196,149,58,0.12);text-transform:uppercase;letter-spacing:0.5px;">' + _escEncHtml(_stripEmojis(ch.badge)) + '</span>' + _choLabel;
       }
 
       var _isThought = (speechClean && ((speechClean.charAt(0) === '(' && speechClean.charAt(speechClean.length - 1) === ')') || (speechClean.charAt(0) === '*' && speechClean.charAt(speechClean.length - 1) === '*'))) || !!ch.is_thought || !!ch.thought;

@@ -103,7 +103,7 @@ function _fstBuildNpcRow(data) {
   chev.textContent = '›';
   row.appendChild(chev);
   var _fReady = (typeof _getReadyQuestDeliveryLocations === 'function') ? _getReadyQuestDeliveryLocations() : null;
-  if ((data && data.hasQuestTurnin) || (_fReady && ((_fReady.venueKeys && _fReady.venueKeys.festival) || (_fReady.npcNames && (_fReady.npcNames['olmiro, o festeiro'] || _fReady.npcNames.olmiro))))) {
+  if ((data && data.hasQuestTurnin) || (_fReady && _fReady.npcNames && (_fReady.npcNames['olmiro, o festeiro'] || _fReady.npcNames.olmiro))) {
     row.classList.add('has-quest-turnin');
     var _fQb = vCity.el('div', 'hlc-quest-turnin-badge');
     _fQb.textContent = '?';
