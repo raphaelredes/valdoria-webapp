@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T17:59:28Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T18:12:20Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -52593,6 +52593,15 @@ function simGetDndConditionRule(st) {
    Caso contrário, aplicam-se as regras canônicas D&D 5e de percepção visual
    (Know Your Enemy / Avaliação Física Aparente).
    ============================================================================ */
+function _killsLsKey() {
+    var cid = '';
+    try {
+        if (typeof currentState !== 'undefined' && currentState && currentState.player && currentState.player.char_id) cid = String(currentState.player.char_id);
+        if (!cid) { var _kqs = new URLSearchParams(location.search); cid = _kqs.get('char') || _kqs.get('char_id') || ''; }
+    } catch (_) {}
+    return cid ? ('vld_kills_by_type_' + cid) : 'vld_kills_by_type';
+}
+
 function isEnemyKnownByPlayer(u) {
     if (!u || u.t === 'p' || u.t === 'a') return { known: true, kills: 0, reason: 'ally' };
     if (u.isKnown || u.studied || u.loreRevealed) return { known: true, kills: (u.kills || 1), reason: 'flag' };
@@ -52605,7 +52614,7 @@ function isEnemyKnownByPlayer(u) {
         killsDict = window.CITY_MOCK_PLAYER.kills_by_type;
     } else {
         try {
-            var raw = localStorage.getItem('vld_kills_by_type');
+            var raw = localStorage.getItem(_killsLsKey());
             if (raw) killsDict = JSON.parse(raw) || {};
         } catch(e) {}
     }
@@ -52658,14 +52667,15 @@ function isEnemyKnownByPlayer(u) {
 function registerEnemyKill(u) {
     if (!u || u.t !== 'e') return;
     try {
-        var raw = localStorage.getItem('vld_kills_by_type');
+        var _klk = _killsLsKey();
+        var raw = localStorage.getItem(_klk);
         var kDict = raw ? (JSON.parse(raw) || {}) : {};
         var key = (u.species || u.race || u.enemyId || u.n || 'inimigo').toLowerCase().trim();
         kDict[key] = (kDict[key] || 0) + 1;
         if (u.enemyId && u.enemyId.toLowerCase() !== key) {
             kDict[u.enemyId.toLowerCase()] = (kDict[u.enemyId.toLowerCase()] || 0) + 1;
         }
-        localStorage.setItem('vld_kills_by_type', JSON.stringify(kDict));
+        localStorage.setItem(_klk, JSON.stringify(kDict));
         if (typeof currentState !== 'undefined' && currentState && currentState.player) {
             if (!currentState.player.kills_by_type) currentState.player.kills_by_type = {};
             currentState.player.kills_by_type[key] = (currentState.player.kills_by_type[key] || 0) + 1;
