@@ -33807,7 +33807,7 @@ window._resolveAllyPortraitUrl = _resolveAllyPortraitUrl;
 
 
 
-var _ALLY_FEM_FIRST_NAMES_RE = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|kira|sariyah|aria|selene|selena|vespera|lyana|martha|elara|velithra|mirena|sylthara|greta|tessa|nyssa|berta)$/i;
+var _ALLY_FEM_FIRST_NAMES_RE = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|kira|sariyah|aria|selene|selena|vespera|lyana|martha|elara|velithra|mirena|sylthara|greta|tessa|nyssa|berta|isolde|liora|morwenna|kaelith)$/i;
 function _isAllyFemale(m) {
   if (!m) return false;
   var g = String(m.gender || '').trim().toLowerCase();
@@ -34207,7 +34207,7 @@ function _discoverySpeakerPortrait(speaker) {
     return '/shared/img/merchants/corvus-veltharion.webp';
   }
 
-  if (s.indexOf('selene') >= 0 || s.indexOf('selena') >= 0) {
+  if (/\b(?:selene|selena)\b/i.test(s)) {
     if (s.indexOf('estudios') >= 0 || s.indexOf('pântano') >= 0 || s.indexOf('pantano') >= 0 || s.indexOf('planar') >= 0) {
       return '/shared/img/npcs/selene-estudiosa.webp';
     }
@@ -46467,13 +46467,13 @@ function _showLeaguePopup(p){
 
     + '<div style="display:flex; align-items:center; gap:8px;">'
 
-    +   '<span style="font-size:16px;">⏳</span>'
+    +   '<span style="font-size:16px;">◆</span>'
 
     +   '<div>'
 
     +     '<div style="font-size:max(11px,calc(11.5px * var(--v-font-scale,1))); color:var(--v-text-dim,#a09484); text-transform:uppercase; letter-spacing:0.5px;">Fechamento da Rodada</div>'
 
-    +     '<div style="font-family:Cinzel,serif; font-weight:700; font-size:max(11.5px,calc(12px * var(--v-font-scale,1))); color:#ffd700;">Segunda-feira 00:00 · ' + cdStr + ' restantes</div>'
+    +     '<div style="font-family:Cinzel,serif; font-weight:700; font-size:max(11.5px,calc(12px * var(--v-font-scale,1))); color:#ffd700;">Virada de Semana · ' + cdStr + ' restantes</div>'
 
     +   '</div>'
 
@@ -171535,7 +171535,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
     var cpr = qp.get('cityPeriod') || opts.period;
 
-    if (cpr && ['dawn','day','dusk','night'].indexOf(cpr) >= 0) period = cpr;
+    if (cpr && ['late_night','dawn','day','afternoon','dusk','night'].indexOf(cpr) >= 0) period = cpr;
 
     var cwr = qp.get('cityWeather') || opts.weather;
 
@@ -172165,7 +172165,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
   if (!IS_RAIN && !IS_SNOW) {
 
-    var nBirds = period === 'night' ? 4 : (period === 'day' ? 6 : 3);
+    var nBirds = (period === 'night' || period === 'late_night') ? 4 : ((period === 'day' || period === 'afternoon') ? 6 : 3);
 
     for (var bd = 0; bd < nBirds; bd++) {
 
@@ -172315,7 +172315,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
     hg.addColorStop(0, 'rgba(0,0,0,0)');
 
-    hg.addColorStop(1, period === 'day' ? 'rgba(180,180,200,0.12)' : 'rgba(40,30,30,0.35)');
+    hg.addColorStop(1, (period === 'day' || period === 'afternoon') ? 'rgba(180,180,200,0.12)' : 'rgba(40,30,30,0.35)');
 
     ctx.fillStyle = hg;
 
@@ -172677,7 +172677,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
         } else {
 
-          ctx.fillStyle = period === 'day' ? 'rgba(80,90,110,0.85)' : 'rgba(20,16,12,0.85)';
+          ctx.fillStyle = (period === 'day' || period === 'afternoon') ? 'rgba(80,90,110,0.85)' : 'rgba(20,16,12,0.85)';
 
           ctx.fillRect(wxA, wyA, win.w, win.h);
 
@@ -172993,7 +172993,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
         // Massa de folhas (verde escuro com pontos verde claro)
 
-        ctx.fillStyle = period === 'day' ? 'rgba(40,80,38,0.85)' : 'rgba(20,38,18,0.9)';
+        ctx.fillStyle = (period === 'day' || period === 'afternoon') ? 'rgba(40,80,38,0.85)' : 'rgba(20,38,18,0.9)';
 
         // Forma orgânica de hera (alguns pontos sobrepostos)
 
@@ -173013,7 +173013,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
         // Highlights verde claro
 
-        ctx.fillStyle = period === 'day' ? 'rgba(120,180,80,0.6)' : 'rgba(80,140,60,0.55)';
+        ctx.fillStyle = (period === 'day' || period === 'afternoon') ? 'rgba(120,180,80,0.6)' : 'rgba(80,140,60,0.55)';
 
         for (var ihl = 0; ihl < 8; ihl++) {
 
@@ -174003,7 +174003,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
         // Highlight (lado iluminado)
 
-        ctx.fillStyle = period === 'day' ? 'rgba(120,80,50,0.5)' : 'rgba(80,55,30,0.4)';
+        ctx.fillStyle = (period === 'day' || period === 'afternoon') ? 'rgba(120,80,50,0.5)' : 'rgba(80,55,30,0.4)';
 
         ctx.fillRect(px - bw / 2, pY - bh, 2, bh);
 
@@ -174047,7 +174047,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
           // Highlight
 
-          ctx.fillStyle = period === 'day' ? 'rgba(120,90,60,0.4)' : 'rgba(80,55,30,0.35)';
+          ctx.fillStyle = (period === 'day' || period === 'afternoon') ? 'rgba(120,90,60,0.4)' : 'rgba(80,55,30,0.35)';
 
           ctx.fillRect(px - cw / 2, cy, cw, 1);
 
@@ -174273,7 +174273,7 @@ function _playCityWalkAnimation(opts, onComplete) {
 
         var angle = fl * 0.6;
 
-        ctx.strokeStyle = period === 'day' ? 'rgba(0,0,0,0.65)' : 'rgba(20,18,18,0.75)';
+        ctx.strokeStyle = (period === 'day' || period === 'afternoon') ? 'rgba(0,0,0,0.65)' : 'rgba(20,18,18,0.75)';
 
         ctx.lineWidth = 1 * bd.size;
 

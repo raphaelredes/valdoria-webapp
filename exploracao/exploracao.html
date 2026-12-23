@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-20T23:03:29Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T16:33:27Z - do not edit directly, edit source -->
 
 
 
@@ -84646,7 +84646,8 @@ function _explResolveAllyPortraitUrl(allyOrName, rawUrl) {
       var c = comps[ci];
       if (!c || !c.name) continue;
       var cNorm = String(c.name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
-      if (cNorm === normNm || (tok && cNorm.indexOf(tok) === 0)) {
+      var cTok = cNorm.split(/\s+/)[0];
+      if (cNorm === normNm || (tok && cTok === tok)) {
         var foundPort = _explResolveAllyPortraitUrl(c, '');
         if (foundPort) return foundPort;
       }
@@ -84712,14 +84713,14 @@ function _explResolveFallbackEventPortrait(ev) {
 
   if (speaker) {
 
-    if (speaker.indexOf('selene') !== -1 || speaker.indexOf('selena') !== -1) {
+    if (/\b(?:selene|selena)\b/i.test(speaker)) {
       if (speaker.indexOf('estudios') !== -1 || speaker.indexOf('veu') !== -1 || speaker.indexOf('véu') !== -1 || speaker.indexOf('fenda') !== -1 || speaker.indexOf('pantano') !== -1 || speaker.indexOf('pântano') !== -1) {
         return '../shared/img/npcs/selene-estudiosa.webp';
       }
       return '../shared/img/adventurers/selene-cleriga.webp';
     }
 
-    if (speaker.indexOf('forasteir') !== -1) {
+    if (/\bforasteir[ao]\b/i.test(speaker)) {
       return '../shared/img/npcs/plaza/square_wanderer.webp';
     }
 
@@ -87078,7 +87079,7 @@ function _envModifiers(skill, weather, dayPhase) {
 
     if (dayPhase === 'dawn') advantage = true;
 
-    if (dayPhase === 'night') dcMod += 1;
+    if (dayPhase === 'night' || dayPhase === 'late_night') dcMod += 1;
 
   }
 
@@ -115360,7 +115361,7 @@ function _showCampfireCompanionTopics(ally, opts) {
 
   var allyPort = _explResolveAllyPortraitUrl(ally, ally.portrait || ally.port) || null;
 
-  var _campFemReTop = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|selene|selena)$/i;
+  var _campFemReTop = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|selene|selena|isolde|liora|vespera|morwenna|kaelith)$/i;
   var allyGender = ally.gender ? String(ally.gender).toLowerCase() : (_campFemReTop.test(displayName) ? 'female' : 'male');
 
   ally._campfireTopicsDone = ally._campfireTopicsDone || {};
@@ -115499,7 +115500,7 @@ function _showCampfireTopicDialogue(ally, topicKey, opts) {
 
   var allyPort = _explResolveAllyPortraitUrl(ally, ally.portrait || ally.port) || null;
 
-  var _campFemRe = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|selene|selena)$/i;
+  var _campFemRe = /^(?:wrenna|maldra|kaela|elwynn|yldara|evarien|ilara|halira|ursina|valkira|riala|elvara|valdris|galdra|myrvenna|yara|brenna|belara|grethia|joriel|ferryn|cerdwyn|mirael|yervanna|priel|ashara|othara|dinae|embria|nola|nessira|sariel|delvara|sira|ravenna|haldwen|liriel|lyra|val[eé]ria|elora|sarah|mirela|freya|astrid|kiara|sylph|nyx|talia|helena|selene|selena|isolde|liora|vespera|morwenna|kaelith)$/i;
   var allyGender = ally.gender ? String(ally.gender).toLowerCase() : (_campFemRe.test(displayName) ? 'female' : 'male');
   var isAllyFem = (allyGender === 'f' || allyGender === 'female' || allyGender === 'fem' || allyGender === 'feminino');
   var isPlayerFem = Boolean(window.S && window.S.player && /^(?:f|female|fem|feminino|mulher)$/i.test(String(window.S.player.gender || '').trim()));
