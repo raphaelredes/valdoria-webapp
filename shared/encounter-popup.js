@@ -2470,7 +2470,7 @@
       name: 'Dado de Vida',
       sub: 'Recuperação de Vigor em Descansos',
       desc: 'A reserva interna de fôlego do personagem que determina quanto PV ele regenera naturalmente ao parar para descansar na estrada.',
-      travel: 'Usado durante Descansos Curtos (1 hora) na fogueira para fechar ferimentos sem gastar poções raras ou feitiços curativos.',
+      travel: 'Usado durante Descansos Curtos na fogueira para fechar ferimentos sem gastar poções raras ou feitiços curativos.',
       rules: 'O tipo de dado depende da classe: bárbaros usam d12, guerreiros e paladinos usam d10, clérigos e ladinos usam d8, magos usam d6. Ao descansar, rola o dado e soma o modificador de Constituição ao PV recuperado.'
     },
     'PM': {
@@ -2478,7 +2478,7 @@
       sub: 'Reserva Arcana e Divina',
       desc: 'A energia mágica disponível para lançar feitiços, bênçãos e técnicas especiais de canalização.',
       travel: 'Conjuradores sem PM tornam-se vulneráveis e dependem de truques básicos até realizarem um descanso para recarregar seus dons.',
-      rules: 'Gasto a cada magia de nível conjurada. Recuperado integralmente após um Descanso Longo de 8 horas.'
+      rules: 'Gasto a cada magia de nível conjurada. Recuperado integralmente após um Descanso Longo.'
     }
   };
 
