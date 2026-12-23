@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T20:24:43Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T20:31:48Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22949,8 +22949,9 @@ function _simApplyDmgReduction(target, dmg, ctx) {
      5. Velocidade reduzida a 0
      6. Morte */
 function _simExhaustionLevel(unit) {
-    if (!unit || !unit.se) return 0;
-    var maxlv = 0;
+    if (!unit) return 0;
+    var maxlv = Math.max(unit.exhaustionLevel | 0, unit.exhaustion | 0);
+    if (!unit.se) return maxlv;
     for (var i = 0; i < unit.se.length; i++) {
         var st = unit.se[i];
         var lv = (st && st.exhaustionLevel) | 0;
@@ -24859,22 +24860,24 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         target.stable = false;
         target.deathSaves = { s: 0, f: 0 };
         if (!target.se) target.se = [];
-        target.se.push({
-            id: 'prone_downed',
-            kind: 'debuff',
-            n: 'Prostrado (Inconsciente)',
-            ico: '🔻',
-            prone: true,
-            unconscious: true,
-            incapacitated: true,
-            skipTurn: true,
-            speed0: true,
-            autoFailStrDex: true,
-            critMelee: true,
-            targetedAdvantage: true,
-            dndCondition: 'Prostrado (Inconsciente a 0 PV)',
-            turnsLeft: null,
-        });
+        if (!target.se.some(function (x) { return x && x.id === 'prone_downed'; })) {
+            target.se.push({
+                id: 'prone_downed',
+                kind: 'debuff',
+                n: 'Prostrado (Inconsciente)',
+                ico: '🔻',
+                prone: true,
+                unconscious: true,
+                incapacitated: true,
+                skipTurn: true,
+                speed0: true,
+                autoFailStrDex: true,
+                critMelee: true,
+                targetedAdvantage: true,
+                dndCondition: 'Prostrado (Inconsciente a 0 PV)',
+                turnsLeft: null,
+            });
+        }
         s.log.push(target.n + ' cai a 0 PV — inconsciente e prostrado (teste de morte no turno).');
         return;
     }
@@ -31506,13 +31509,12 @@ function simApplyDirectHazardDamage(state, unit, dmg, dmgType) {
         return 0;
     }
     var effDmg = raw;
-    if ((unit.wetTurns | 0) > 0) {
-        if (dtNorm === 'fire') effDmg = Math.floor(effDmg / 2);
-        else if (dtNorm === 'lightning' || dtNorm === 'cold') effDmg = effDmg * 2;
-    }
-    var isVuln = Array.isArray(unit.vulnerabilities) && unit.vulnerabilities.some(function (vl) { var s = String(vl).toLowerCase().trim(); return s === dtLow || s === dtNorm; });
+    var _wet = (unit.wetTurns | 0) > 0;
+    var isVuln = (Array.isArray(unit.vulnerabilities) && unit.vulnerabilities.some(function (vl) { var s = String(vl).toLowerCase().trim(); return s === dtLow || s === dtNorm; }))
+        || (_wet && (dtNorm === 'lightning' || dtNorm === 'cold'));
     var isRes = (Array.isArray(unit.resistances) && unit.resistances.some(function (rs) { var s = String(rs).toLowerCase().trim(); return s === dtLow || s === dtNorm; }))
-        || (typeof _simRacialResists === 'function' && !!_simRacialResists(unit, dtNorm));
+        || (typeof _simRacialResists === 'function' && !!_simRacialResists(unit, dtNorm))
+        || (_wet && dtNorm === 'fire');
     if (isVuln && !isRes) effDmg = effDmg * 2;
     else if (isRes && !isVuln) effDmg = Math.floor(effDmg / 2);
 
@@ -31650,10 +31652,17 @@ function simApplyPushFallImpact(state, unit, elevBefore, elevAfter) {
     var diceCount = Math.max(1, Math.min(20, Math.floor(metersDrop / 3)));
     var rawDmg = _simRollHazardDice({ n: diceCount, d: 6 });
     var clsLow = String(unit.cls || '').toLowerCase();
-    var slowFall = (clsLow === 'monge' && (unit.lvl || 1) >= 4) ? ((unit.lvl || 1) * 5) : 0;
+    var _canSlowFallReact = !unit.reactionSpent && !unit.reaction_spent && !unit.noReactions
+        && (typeof simIsUnitIncapacitatedForReaction !== 'function' || !simIsUnitIncapacitatedForReaction(unit));
+    var slowFall = (clsLow === 'monge' && (unit.lvl || 1) >= 4 && _canSlowFallReact) ? ((unit.lvl || 1) * 5) : 0;
+    if (slowFall > 0 && rawDmg > 0) {
+        unit.reactionSpent = true;
+    }
     var finalDmg = Math.max(0, rawDmg - slowFall);
     if (finalDmg > 0) simApplyDirectHazardDamage(state, unit, finalDmg, 'concussão');
-    if (finalDmg > 0 && unit.alive && (unit.hp | 0) > 0) {
+    var _fallCimms = (unit.conditionImmunities || unit.condition_immunities || []).map(function (x) { return String(x).toLowerCase().trim(); });
+    var _immuneProneFall = _fallCimms.indexOf('prone') >= 0 || _fallCimms.indexOf('caído') >= 0 || _fallCimms.indexOf('caido') >= 0;
+    if (finalDmg > 0 && unit.alive && (unit.hp | 0) > 0 && !_immuneProneFall) {
         unit.prone = true;
         if (!unit.se) unit.se = [];
         if (!unit.se.some(function (x) { return x && (x.prone || x.id === 'prone'); })) {
