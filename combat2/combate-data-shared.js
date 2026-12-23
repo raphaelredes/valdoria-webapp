@@ -1294,7 +1294,7 @@ var CHAR_CLASSES = [
            Stub: aplica em self; ideal seria aura 10ft incluindo aliados. */
         { n: 'Aura de Proteção', ico: '', cost: 1, kind: 'buff', minLevel: 6, desc: 'Aura sagrada: +CAR mod em todos os TRs por 3 rodadas (min +1).',
             buffSim: { id: 'aura_prot', vfx: 'shield', decOn: 'round', turns: 3, kind: 'buff', condName: 'Aura de Proteção', condRule: '+CAR mod em TODOS os TRs (mín +1).', saveBonusFromCasterCha: true } },
-        { n: 'Golpe Guidado', ico: '', cost: 2, kind: 'attack', desc: 'Ataque sagrado: 1d8 + força de arma',
+        { n: 'Golpe Guidado', ico: '', cost: 2, kind: 'attack', weaponAttack: true, desc: 'Ataque sagrado: 1d8 + força de arma',
             damageSpec: { n: 1, d: 8 },
             helpDnd5e: 'Ataque com arma corpo a corpo; dano 1d8 + STR neste fluxo.' },
         /* V1.7 Sprint-10 (2026-04-21 closeout) — Juramento de Inimizade PHB-FIX: AÇÃO BÔNUS (era ação principal — divergência). Paladino Oath of Vengeance nv 3. */
@@ -1887,7 +1887,7 @@ var CHAR_CLASSES = [
             helpDnd5e: 'Invocar Raio / Call Lightning (nível 3): invoca nuvem de tempestade; escolhe ponto e um raio desce causando 3d10 elétrico em criaturas em 1,5m (TR DES metade). Nas rodadas seguintes, pode gastar ação pra outro raio.\nUpcast: +1d10 por nível acima do 3º.\nV1.7 Sprint-17 (2026-04-21): era single-target (divergência) — agora multiTarget AOE-correto.' },
         /* V1.7 Sprint-16 (2026-04-21 closeout review) — Chicote Espinhoso (Thorn Whip PHB p.282):
            Druida cantrip. Ranged spell atk 1d6 piercing + puxa alvo 3m. Reusa damageSpec+ranged+scale. */
-        { n: 'Chicote Espinhoso', ico: '', cost: 0, kind: 'attack', dmgType: 'piercing', ranged: true,
+        { n: 'Chicote Espinhoso', ico: '', cost: 0, kind: 'attack', dmgType: 'piercing', ranged: true, spellAttack: true,
             desc: 'Truque: ranged 1d6 piercing (+ puxão não modelado).',
             damageSpec: { n: 1, d: 6 }, scale: 'cantrip',
             helpDnd5e: 'Chicote Espinhoso / Thorn Whip (Druida cantrip): 1 action; atk magia ranged (9m). Em acerto, 1d6 piercing + alvo Large ou menor é puxado até 3m em direção ao caster.\nEscala: 2d6 nv5, 3d6 nv11, 4d6 nv17.\nArena: damageSpec 1d6 piercing ranged + scale:cantrip. Puxão não modelado (sem grid).' },

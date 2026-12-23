@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T20:14:44Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T20:24:43Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23407,7 +23407,8 @@ function simCalcHitChanceDnd5e(s, attacker, defender, skill) {
             breakdown: 'Acerto Automático (— Mísseis Mágicos não exigem rolagem de ataque)'
         };
     }
-    var coverInfo = (typeof simComputeCover === 'function' && s) ? simComputeCover(s, attacker, defender) : { cover: 'none', bonus: 0, blocksLoS: false };
+    var _hcIgnoresCover = !!(skill && (skill.ignoresCover || skill.spreadsAroundCorners));
+    var coverInfo = (!_hcIgnoresCover && typeof simComputeCover === 'function' && s) ? simComputeCover(s, attacker, defender) : { cover: 'none', bonus: 0, blocksLoS: false };
     if (coverInfo.cover === 'total' || coverInfo.blocksLoS) {
         return {
             hitPct: 0, pct: 0, critPct: 0, critMin: 20, minD20: 20, neededRoll: 20,
@@ -23422,7 +23423,9 @@ function simCalcHitChanceDnd5e(s, attacker, defender, skill) {
         : { state: null, bonus: 0, atkElev: 0, tgtElev: 0 };
     var elevBonus = (elevMod && elevMod.bonus) ? (elevMod.bonus | 0) : 0;
 
-    var isSpellAtk = !!(skill && (skill.scale === 'cantrip' || skill.isSpell || skill.dmgType === 'fire' || skill.dmgType === 'cold' || skill.dmgType === 'radiant' || skill.dmgType === 'necrotic' || skill.dmgType === 'force' || skill.dmgType === 'lightning') && skill.cost !== undefined && (!skill.damageSpec || skill.n !== 'Ataque Poderoso'));
+    var isSpellAtk = (typeof _simIsSpellAttack === 'function')
+        ? _simIsSpellAttack(skill)
+        : !!(skill && (skill.spellAttack || skill.isSpellAttack));
     var baseAtk = (isSpellAtk && typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(attacker) : ((attacker.atk | 0) || 0);
     var statusAtk = (typeof getAtkFlatFromStatuses === 'function') ? (getAtkFlatFromStatuses(attacker) | 0) : 0;
     var totalAtk = baseAtk + statusAtk + elevBonus;
@@ -27846,7 +27849,8 @@ function previewTacticalTargetOnBoard(targetIdx) {
 
     var isShove = (_pendingSpecialAction === 'shove');
     var reachInfo = simGetAttackReach(pUnit, _pendingSkill);
-    var covInfo = (!isShove && tUnit.t === 'e' && typeof simComputeCover === 'function')
+    var _pvIgnoresCover = !!(_pendingSkill && (_pendingSkill.ignoresCover || _pendingSkill.spreadsAroundCorners));
+    var covInfo = (!isShove && !_pvIgnoresCover && tUnit.t === 'e' && typeof simComputeCover === 'function')
         ? simComputeCover(currentState, pUnit, tUnit)
         : { cover: 'none', bonus: 0 };
     var covLabel = (covInfo.cover === 'three_quarters')
@@ -30708,7 +30712,8 @@ function buildHexTokenHTML(u, utype, uid, activeId, cx, cy, s, fogState, extraCl
                 if (inReach) {
                     inTargetReach = true;
                     classes += ' token--in-range';
-                    var tgtCover = (typeof simComputeCover === 'function') ? simComputeCover(s, pUnit, u) : { cover: 'none', bonus: 0 };
+                    var _bdIgnoresCover = !!(_pendingSkill && (_pendingSkill.ignoresCover || _pendingSkill.spreadsAroundCorners));
+                    var tgtCover = (!_bdIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(s, pUnit, u) : { cover: 'none', bonus: 0 };
                     var isSaveOnlySkill = !!(_pendingSkill && _pendingSkill.save && !_pendingSkill.attackRoll && _pendingSkill.kind !== 'attack');
                     var isAutoHitSkill = !!(_pendingSkill && (_pendingSkill.autoHit || _pendingSkill.magicMissiles || _pendingSkill.powerWordKill || _pendingSkill.hpThreshold || _pendingSkill.sleepHpPool));
                     var metaChips = '';
@@ -35822,6 +35827,49 @@ async function _playSpiritualWeaponSpawnVfx(s, swCardIdx) {
    - PHB literal: 8 lobos TR 1/4 por slot 3 — combat2 reduz pra 4 (escolha autor W2)
    - PHB usa concentração — combat2 simplifica como duração FIXA 5 turnos sem TR CON
    - Cast consume AÇÃO principal + custo MP (5 Energia simulando slot 3) */
+function _simIsSpellAttack(skill) {
+    if (!skill || typeof skill !== 'object') return false;
+    if (skill.spellAttack || skill.isSpellAttack) return true;
+    if (skill.save || skill.autoHit || skill.smite || skill.martialArtsDie || skill.sneakAttack || skill.weaponAttack) return false;
+    if (skill.n === 'Ataque Poderoso' || skill.n === 'Golpe Divino' || skill.n === 'Golpe Guidado') return false;
+    var dt = String(skill.dmgType || '').toLowerCase();
+    var isPhys = (dt === 'slashing' || dt === 'piercing' || dt === 'bludgeoning');
+    return !!((skill.scale === 'cantrip' || skill.isSpell || skill.spell || skill.spellSlot || dt === 'fire' || dt === 'cold' || dt === 'radiant' || dt === 'necrotic' || dt === 'force' || dt === 'lightning' || dt === 'acid' || dt === 'psychic' || dt === 'thunder') && !isPhys && skill.cost !== undefined);
+}
+
+function _replaceConcentrationForSummon(s, p, sk, spellId, dur) {
+    if (p && p.se && p.se.length) {
+        p.se = p.se.filter(function (x) {
+            if (x && x.concentration) {
+                if (x.concSummonSpellId && typeof _dissipateConjuredSummons === 'function') {
+                    _dissipateConjuredSummons(s, p, x.concSummonSpellId);
+                }
+                if (x.linkedConditionId != null && x.linkedTargetIdx != null && s && s.order && s.order[x.linkedTargetIdx]) {
+                    s.order[x.linkedTargetIdx].se = (s.order[x.linkedTargetIdx].se || []).filter(function (y) {
+                        return !y || y.id !== x.linkedConditionId;
+                    });
+                }
+                return false;
+            }
+            return true;
+        });
+    }
+    if (typeof _dissipateConjuredSummons === 'function') {
+        _dissipateConjuredSummons(s, p, spellId);
+    }
+    p.se = p.se || [];
+    p.se.push({
+        id: 'conc_' + spellId,
+        concentration: true,
+        concSummonSpellId: spellId,
+        n: 'Concentração: ' + ((sk && sk.n) || 'Invocação'),
+        ico: '',
+        turnsLeft: dur || null,
+        decOn: 'round',
+        kind: 'buff'
+    });
+}
+
 async function castSummonPack(s, p, sk) {
     var ps = sk.packSpec || {};
     var ws = ps.wolfSpec || {};
@@ -35990,9 +36038,7 @@ async function castSummonFey(s, p, sk) {
     if (sk.minLevel && (p.lvl | 0) < sk.minLevel) {
         return;
     }
-    if (typeof _dissipateConjuredSummons === 'function') {
-        _dissipateConjuredSummons(s, p, 'conjure_woodland_beings');
-    }
+    _replaceConcentrationForSummon(s, p, sk, 'conjure_woodland_beings', dur);
     p.res.value = Math.max(0, p.res.value - (sk.cost | 0));
     p.actionSpent = true;
     if (typeof simLogPushTurnHeader === 'function') simLogPushTurnHeader(s, p);
@@ -36056,9 +36102,7 @@ async function castSummonCelestial(s, p, sk) {
     if (sk.minLevel && (p.lvl | 0) < sk.minLevel) {
         return;
     }
-    if (typeof _dissipateConjuredSummons === 'function') {
-        _dissipateConjuredSummons(s, p, 'conjure_celestial');
-    }
+    _replaceConcentrationForSummon(s, p, sk, 'conjure_celestial', dur);
     p.res.value = Math.max(0, p.res.value - (sk.cost | 0));
     p.actionSpent = true;
     if (typeof simLogPushTurnHeader === 'function') simLogPushTurnHeader(s, p);
@@ -36124,9 +36168,7 @@ async function castSummonElemental(s, p, sk) {
     if (sk.minLevel && (p.lvl | 0) < sk.minLevel) {
         return;
     }
-    if (typeof _dissipateConjuredSummons === 'function') {
-        _dissipateConjuredSummons(s, p, 'conjure_elementals');
-    }
+    _replaceConcentrationForSummon(s, p, sk, 'conjure_elementals', dur);
     p.res.value = Math.max(0, p.res.value - (sk.cost | 0));
     p.actionSpent = true;
     if (typeof simLogPushTurnHeader === 'function') simLogPushTurnHeader(s, p);
@@ -36193,9 +36235,7 @@ async function castSummonGreaterElemental(s, p, sk) {
     if (sk.minLevel && (p.lvl | 0) < sk.minLevel) {
         return;
     }
-    if (typeof _dissipateConjuredSummons === 'function') {
-        _dissipateConjuredSummons(s, p, 'conjure_elemental_greater');
-    }
+    _replaceConcentrationForSummon(s, p, sk, 'conjure_elemental_greater', dur);
     p.res.value = Math.max(0, p.res.value - (sk.cost | 0));
     p.actionSpent = true;
     if (typeof simLogPushTurnHeader === 'function') simLogPushTurnHeader(s, p);
@@ -36261,9 +36301,7 @@ async function castSummonGreaterFey(s, p, sk) {
     if (sk.minLevel && (p.lvl | 0) < sk.minLevel) {
         return;
     }
-    if (typeof _dissipateConjuredSummons === 'function') {
-        _dissipateConjuredSummons(s, p, 'conjure_fey');
-    }
+    _replaceConcentrationForSummon(s, p, sk, 'conjure_fey', dur);
     p.res.value = Math.max(0, p.res.value - (sk.cost | 0));
     p.actionSpent = true;
     if (typeof simLogPushTurnHeader === 'function') simLogPushTurnHeader(s, p);
@@ -46903,7 +46941,8 @@ function showTargetConfirm(tgtIdx) {
         advBadge += ' <span class="badge dis" style="background:#4a2515;color:#fbd38d;border:1px solid #ed8936;padding:1px 6px;border-radius:3px;font-size:max(11px,calc(11px * var(--v-font-scale,1)));font-weight:bold;letter-spacing:0.5px;" title="Terreno Baixo (-2 no ataque à distância)">▼ ' + elevMod.bonus + ' ELEV.</span>';
     }
 
-    var coverInfo = (typeof simComputeCover === 'function') ? simComputeCover(s, p, u) : { cover: 'none', bonus: 0, blocksLoS: false };
+    var _pcIgnoresCover = !!(skill && (skill.ignoresCover || skill.spreadsAroundCorners));
+    var coverInfo = (!_pcIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(s, p, u) : { cover: 'none', bonus: 0, blocksLoS: false };
     var isTotalCover = (coverInfo.cover === 'total' || coverInfo.blocksLoS);
     var effectiveAc = u.ac + (coverInfo.bonus || 0);
 
@@ -54502,7 +54541,9 @@ async function playTurn(aIdx, tIdx, opts) {
         // rolam POR ataque e somam ao d20. Rollador generalizado.
         var atkBonusPack = simRollAttackBonusDice(actor);
         atkExtra = atkBonusPack.total + atkItem + (_atkElev.bonus | 0);
-        var _isSpellAtkPlay = !!(atkSkill && (atkSkill.scale === 'cantrip' || atkSkill.isSpell || atkSkill.dmgType === 'fire' || atkSkill.dmgType === 'cold' || atkSkill.dmgType === 'radiant' || atkSkill.dmgType === 'necrotic' || atkSkill.dmgType === 'force' || atkSkill.dmgType === 'lightning') && atkSkill.cost !== undefined && (!atkSkill.damageSpec || atkSkill.n !== 'Ataque Poderoso'));
+        var _isSpellAtkPlay = (typeof _simIsSpellAttack === 'function')
+            ? _simIsSpellAttack(atkSkill)
+            : !!(atkSkill && (atkSkill.spellAttack || atkSkill.isSpellAttack));
         var _spellAtkUse = (_isSpellAtkPlay && typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(actor) : null;
         hitRes = resolveHit(actor, target, r, { atkExtra: atkExtra, acExtra: (_atkCover.bonus | 0), spellAtk: _spellAtkUse });
         effAc = hitRes.effAc != null ? hitRes.effAc : (getEffectiveAc(target) + (_atkCover.bonus | 0));
