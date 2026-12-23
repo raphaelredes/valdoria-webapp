@@ -31806,7 +31806,7 @@
 
 
 
-        passiveBoon: 'Resiliência Tática: a comitiva ganha +2 nas rolagens de Iniciativa no primeiro encontro de combate nas próximas 24 horas.',
+        passiveBoon: 'Resiliência Tática: a comitiva ganha +2 nas rolagens de Iniciativa no primeiro encontro de combate até o próximo amanhecer.',
 
 
 
@@ -34202,7 +34202,7 @@
 
 
 
-        culinaryBenefit: 'Previne o ganho do 1º nível de exaustão decorrente de marcha forçada nas próximas 24 horas.',
+        culinaryBenefit: 'Previne o ganho do 1º nível de exaustão decorrente de marcha forçada até o próximo amanhecer.',
 
 
 
@@ -44246,7 +44246,7 @@
 
 
 
-        thermalReflectorEfficiency: 'Cantis de metal envoltos em feltro colocados na base da cama retêm calor corporal por 6 horas.',
+        thermalReflectorEfficiency: 'Cantis de metal envoltos em feltro colocados na base da cama retêm calor corporal até o próximo ciclo.',
 
 
 
@@ -53914,7 +53914,7 @@
 
 
 
-        mangroveDamageAndTrapping: 'Espinho peçonhento na vasa da maré baixa; 2d8 de veneno/perfuração, dor lancinante e condição Envenenado por 24 horas.',
+        mangroveDamageAndTrapping: 'Espinho peçonhento na vasa da maré baixa; 2d8 de veneno/perfuração, dor lancinante e condição Envenenado até o próximo amanhecer.',
 
 
 
@@ -86890,7 +86890,7 @@
 
 
 
-      tracking.pioneerMitigation = 'Se o alvo passar na salvaguarda, fica imune a novas tentativas de Vidência do mesmo conjurador por 24 horas.',
+      tracking.pioneerMitigation = 'Se o alvo passar na salvaguarda, fica imune a novas tentativas de Vidência do mesmo conjurador até o próximo amanhecer.',
 
 
 
@@ -89410,7 +89410,7 @@
 
 
 
-      defense.campRestAndSafetyGuards = 'Combina perfeitamente com a Sentinela Noturna e o Transe Élfico de 4 horas.';
+      defense.campRestAndSafetyGuards = 'Combina perfeitamente com a Sentinela Noturna e o Transe Élfico profundo.';
 
 
 
@@ -93158,7 +93158,7 @@
 
 
 
-      hazard.tufaTowerRisk = 'O calor solar sobre as margens rasas fermenta tapetes densos de cianobactérias e moscas alcalinas em águas ricas em arsênio natural; a inalação do vapor fétido provoca vertigem aguda e condição envenenado por 4 horas.';
+      hazard.tufaTowerRisk = 'O calor solar sobre as margens rasas fermenta tapetes densos de cianobactérias e moscas alcalinas em águas ricas em arsênio natural; a inalação do vapor fétido provoca vertigem aguda e condição envenenado até o próximo ciclo.';
 
 
 
@@ -101562,7 +101562,7 @@
 
 
 
-      hazard.carbonatiteRisk = 'A brancura ofuscante dos precipitados de natrocarbonatito sob luz intensa reflete 95% da radiação solar, gerando queimaduras de córnea dolorosas e cegueira temporária que impõe desvantagem em testes de Percepção visual e ataques à distância por 2 horas.';
+      hazard.carbonatiteRisk = 'A brancura ofuscante dos precipitados de natrocarbonatito sob luz intensa reflete 95% da radiação solar, gerando queimaduras de córnea dolorosas e cegueira temporária que impõe desvantagem em testes de Percepção visual e ataques à distância até o próximo ciclo.';
 
 
 
@@ -108062,7 +108062,7 @@
 
 
 
-        sabkhaSalineRisk: 'O albedo extremo da crosta branca sob o sol a pino do deserto reflete mais de 90% da radiação ultravioleta diretamente nos olhos dos exploradores; marchar sem lentes escuras de chifre entalhado ou véus de linho causa ceratite solar severa, impondo desvantagem em testes de Percepção baseados em visão e cegueira transitória de 1d4 horas.',
+        sabkhaSalineRisk: 'O albedo extremo da crosta branca sob o sol a pino do deserto reflete mais de 90% da radiação ultravioleta diretamente nos olhos dos exploradores; marchar sem lentes escuras de chifre entalhado ou véus de linho causa ceratite solar severa, impondo desvantagem em testes de Percepção baseados em visão e cegueira transitória até o próximo ciclo.',
 
 
 
@@ -139590,7 +139590,7 @@
 
 
 
-        karstAndPoljeRisk: 'Cristas e pináculos afiados de calcário erodido (lapiaz em agulha) encobertos por musgo tropical rasteiro; lâminas de rocha com bordas cortantes furam solas de botas causando 3d6 de dano perfurante e redução da velocidade pela metade por 24 horas.',
+        karstAndPoljeRisk: 'Cristas e pináculos afiados de calcário erodido (lapiaz em agulha) encobertos por musgo tropical rasteiro; lâminas de rocha com bordas cortantes furam solas de botas causando 3d6 de dano perfurante e redução da velocidade pela metade até o próximo amanhecer.',
 
 
 
@@ -140746,7 +140746,7 @@
 
 
 
-        yardangAndWindRisk: 'Vento veloz soprando através de canaletas e furos de erosão do yardang que gera assovio estridente contínuo de 95 dB; induz náusea por vibração acústica, cefaleia severa e desvantagem em testes de Percepção auditiva por 3 horas.',
+        yardangAndWindRisk: 'Vento veloz soprando através de canaletas e furos de erosão do yardang que gera assovio estridente contínuo de 95 dB; induz náusea por vibração acústica, cefaleia severa e desvantagem em testes de Percepção auditiva até o próximo ciclo.',
 
 
 
@@ -143658,7 +143658,7 @@
 
 
 
-        restingaAndSwaleRisk: 'Radiação solar incidente refratada em 360 graus por areias brancas de quartzo puro; provoca dor ocular lancinante, conjuntivite actínica e desvantagem em testes de Percepção visual por 2 horas.',
+        restingaAndSwaleRisk: 'Radiação solar incidente refratada em 360 graus por areias brancas de quartzo puro; provoca dor ocular lancinante, conjuntivite actínica e desvantagem em testes de Percepção visual até o próximo ciclo.',
 
 
 
@@ -145278,7 +145278,7 @@
 
 
 
-        barchanAndAcousticRisk: 'Atrito sincronizado de grãos de areia esféricos em declive gerando zumbido grave contínuo de 105 dB que ecoa pelos corredores interdunas; causa vertigem espacial, náusea e desvantagem em testes de Percepção auditiva e Sobrevivência por 2 horas.',
+        barchanAndAcousticRisk: 'Atrito sincronizado de grãos de areia esféricos em declive gerando zumbido grave contínuo de 105 dB que ecoa pelos corredores interdunas; causa vertigem espacial, náusea e desvantagem em testes de Percepção auditiva e Sobrevivência até o próximo ciclo.',
 
 
 
@@ -151814,7 +151814,7 @@
 
 
 
-        quebrachoAndVertisolRisk: 'Poças de drenagem tingidas de vermelho-escuro pela lixiviação de tanino do cerne de quebracho; consumo direto causa contrações gástricas violentas, vômitos e desvantagem em testes de resistência físicos por 24 horas.',
+        quebrachoAndVertisolRisk: 'Poças de drenagem tingidas de vermelho-escuro pela lixiviação de tanino do cerne de quebracho; consumo direto causa contrações gástricas violentas, vômitos e desvantagem em testes de resistência físicos até o próximo amanhecer.',
 
 
 
