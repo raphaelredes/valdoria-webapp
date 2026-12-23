@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T19:57:30Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T20:14:44Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -21944,6 +21944,12 @@ async function simResolveEndTurnConditions(s, unitIdx) {
             var smod = simSaveMod(u, ab);
             var total = d20 + smod;
             var ok = total >= (dc | 0);
+            if (!ok && (u.legendaryResistances | 0) > (u.legendaryResistancesUsed | 0)) {
+                u.legendaryResistancesUsed = (u.legendaryResistancesUsed | 0) + 1;
+                u.legendary_resistances_used = u.legendaryResistancesUsed;
+                ok = true;
+                s.log.push(name + ' usa Resistência Lendária para encerrar ' + (st.n || st.id || 'efeito') + '!');
+            }
             /* V1.7 Sprint-17 Ronda 31 (2026-04-21 QA log breakdown) — repeatSave end-of-turn
                com nome da condição + NAT 20/1. Antes era verboso e sem contexto. */
             var abPt = ab === 'str' ? 'FOR' : ab === 'con' ? 'CON' : ab === 'int' ? 'INT' :
@@ -23239,8 +23245,37 @@ function simSaveMod(defender, ability) {
         var profBonus = (defender && defender.prof != null) ? (defender.prof | 0) : simProficiencyBonus((defender && (defender.lvl || defender.sugLvl)) | 0);
         mod += profBonus;
     }
-    /* V1.7 Sprint-17 Ronda 14 (2026-04-21 QA ) — saveBonus from buffs:
-       Aura de Proteção (Paladino nv 6+): +CHA mod em TODOS os saves de aliados em 3m. */
+    /* Aura de Proteção (Paladino nv 6+): +CHA mod (mín. +1) em todos os TRs
+       ao próprio Paladino consciente e aliados no raio (3m/2h; 9m/6h no L18+). */
+    var _palAuraBonus = 0;
+    var _isPalDef = (defender && (defender.t === 'p' || defender.t === 'a'));
+    var _defIncap = (typeof simIsUnitIncapacitatedForReaction === 'function') ? simIsUnitIncapacitatedForReaction(defender) : false;
+    var _calcPalBonus = function (u) {
+        if (!u || !u.alive || u.isDead) return 0;
+        var uCls = String(u.cls || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (uCls.indexOf('paladin') < 0 || ((u.lvl | 0) || 1) < 6) return 0;
+        if (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(u)) return 0;
+        var chaSc = (u.cha != null) ? (u.cha | 0) : 10;
+        return Math.max(1, Math.floor((chaSc - 10) / 2));
+    };
+    if (_isPalDef && !_defIncap) {
+        _palAuraBonus = Math.max(_palAuraBonus, _calcPalBonus(defender));
+    }
+    if (_isPalDef && typeof currentState !== 'undefined' && currentState && Array.isArray(currentState.order)) {
+        for (var _pai = 0; _pai < currentState.order.length; _pai++) {
+            var _pc = currentState.order[_pai];
+            if (!_pc || _pc === defender || (_pc.t !== 'p' && _pc.t !== 'a')) continue;
+            var _pb = _calcPalBonus(_pc);
+            if (_pb <= _palAuraBonus) continue;
+            var _inAuraRng = true;
+            if (defender.pos && _pc.pos && typeof hexDistance === 'function') {
+                var _auraRad = (((_pc.lvl | 0) || 1) >= 18) ? 6 : 2;
+                _inAuraRng = hexDistance(defender.pos.col, defender.pos.row, _pc.pos.col, _pc.pos.row) <= _auraRad;
+            }
+            if (_inAuraRng) _palAuraBonus = _pb;
+        }
+    }
+    mod += _palAuraBonus;
     if (defender && defender.se && defender.se.length) {
         var _abLower = (ability || '').toLowerCase();
         defender.se.forEach(function (st) {
@@ -24596,10 +24631,8 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             s.log.push('🧟 ' + target.n + ' falha no Vigor Zumbi (TR CON ' + _ufTotal + ' vs CD ' + _ufDc + ').');
         }
     }
-    /* C1.2 #90: Resistência Implacável (Meio-Orc) — ao cair a 0 PV (não
-       por dano massivo), fica com 1 PV. 1×/combate (unit recriado a cada combate,
-       relentlessUsed começa falso). Espelha o trait 'Implacável' do Lobo. */
-    if (newHp <= 0 && target && target.t === 'p' && target.raceKey === 'halforc'
+    /* Resistência Implacável (Meio-Orc) — ao cair a 0 PV (não por dano massivo), fica com 1 PV (1×/combate). */
+    if (newHp <= 0 && target && (target.t === 'p' || target.t === 'a') && target.raceKey === 'halforc'
             && !target.relentlessUsed && oldHp > 0) {
         var _relExc = Math.max(0, damageApplied - oldHp);
         if (_relExc < ((target.mhp | 0) || 1)) {  // não é dano massivo
@@ -24617,9 +24650,9 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             return;
         }
     }
-    /* D&D 5e Fúria Implacável (Bárbaro L11+) — ao cair a 0 PV em Fúria,
-       realiza TR de CON CD 10 (+5 para cada uso subsequente no combate). Em sucesso, fica com 1 PV! */
-    var _isBarbL11 = (target && (target.t === 'p' || target.t === 'a') && (target.cls === 'barbaro' || target.classId === 'barbaro') && ((target.lvl || target.level || 1) >= 11));
+    /* Fúria Implacável (Bárbaro L11+) — ao cair a 0 PV em Fúria, TR CON CD 10 (+5/uso). */
+    var _tgtClsNorm = String((target && (target.cls || target.classId)) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var _isBarbL11 = (target && (target.t === 'p' || target.t === 'a') && _tgtClsNorm.indexOf('barbar') >= 0 && ((target.lvl || target.level || 1) >= 11));
     var _isRaging = target && target.se && target.se.some(function (x) { return x && (x.isRaging || x.rageResistance || x.id === 'furia'); });
     if (newHp <= 0 && _isBarbL11 && _isRaging && oldHp > 0) {
         var _rrDc = (target.relentlessRageDc | 0) || 10;
@@ -24649,7 +24682,8 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
     }
 
     /* Sentinela Imorredouro (Paladino dos Anciões L15+) — ao cair a 0 PV, fica com 1 PV (1x/combate). */
-    var _isPalL15 = (target && (target.t === 'p' || target.t === 'a') && (target.cls === 'paladino' || target.classId === 'paladino') && ((target.lvl || target.level || 1) >= 15) && (target.subclassId === 'ancient' || target.subclass === 'ancient' || target.subclassId === 'anciaos'));
+    var _tgtSubNorm = String((target && (target.subclassId || target.subclass)) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var _isPalL15 = (target && (target.t === 'p' || target.t === 'a') && _tgtClsNorm.indexOf('paladin') >= 0 && ((target.lvl || target.level || 1) >= 15) && (_tgtSubNorm.indexOf('ancient') >= 0 || _tgtSubNorm.indexOf('ancia') >= 0));
     if (newHp <= 0 && _isPalL15 && !target.undyingSentinelUsed && oldHp > 0) {
         target.undyingSentinelUsed = true;
         target.hp = 1; target.alive = true; target.dying = false;
@@ -49682,20 +49716,36 @@ async function playRayOfFrostTurn(aIdx, tIdx, skill) {
         actor.res.value = Math.max(0, actor.res.value - skill.cost);
         render(s);
     }
-    // Escala cantrip: SRD — 1d8 base; 2d8 em 5; 3d8 em 11; 4d8 em 17
+    // Ataque de Magia à Distância contra CA do alvo
+    var _rfAdv = (typeof _simAttackAdvDetails === 'function') ? _simAttackAdvDetails(actor, target, skill) : { state: 'normal' };
+    var _rfMode = (_rfAdv.state === 'cancelled') ? 'normal' : _rfAdv.state;
+    var _rfD20 = (typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_rfMode, false).r : rollN(20);
+    var _rfAtkBonus = (typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(actor) : (actor.atk | 0);
+    var _rfAc = (typeof getEffectiveAc === 'function') ? getEffectiveAc(target) : (target.ac | 0);
+    var _rfCrit = (_rfD20 === 20);
+    var _rfHit = _rfCrit || (_rfD20 !== 1 && (_rfD20 + _rfAtkBonus >= _rfAc));
+    if (!_rfHit) {
+        s.log.push(actor.n + ' lança Raio Gélido em ' + target.n + ' — d20 ' + _rfD20 + '+' + _rfAtkBonus + '=' + (_rfD20 + _rfAtkBonus) + ' vs CA ' + _rfAc + ' (errou!).');
+        s.last = { a: actor.n, t: target.n, hit: false, dmg: 0, crit: false, tIdx: tIdx };
+        render(s);
+        await sleep(_skipAllDiceAnim ? 150 : 600);
+        return;
+    }
+    // Escala cantrip: 1d8 base; 2d8 em 5; 3d8 em 11; 4d8 em 17 (crítico dobra dados)
     var rf = skill.rayOfFrost || { n: 1, d: 8, flat: 0 };
     var lvl = actor.lvl | 0 || 1;
     var dN = Math.max(1, rf.n | 0);
     if (lvl >= 17) dN = 4; else if (lvl >= 11) dN = 3; else if (lvl >= 5) dN = 2;
+    if (_rfCrit) dN *= 2;
     var dD = Math.max(2, rf.d | 0 || 8);
     var dFlat = rf.flat | 0;
     var rolls = [];
     for (var i = 0; i < dN; i++) rolls.push(rollN(dD));
     var total = rolls.reduce(function (a, b) { return a + b; }, 0) + dFlat;
-    var dart = { tIdx: tIdx, rolls: rolls, dmg: total, d: dD, flat: dFlat, variant: 'ice' };
+    var dart = { tIdx: tIdx, rolls: rolls, dmg: total, d: dD, flat: dFlat, variant: 'ice', crit: _rfCrit, d20: _rfD20, atkBonus: _rfAtkBonus, ac: _rfAc };
     await showRayOfFrostOverlay(actor, target, dart, s);
     if (!_skipAllDiceAnim) await sleep(1200); // espera frost persistente assentar (pulado se "Pular dados")
-    s.last = { a: actor.n, t: target.n, hit: true, dmg: total, crit: false, tIdx: tIdx };
+    s.last = { a: actor.n, t: target.n, hit: true, dmg: total, crit: _rfCrit, tIdx: tIdx };
     render(s);
 }
 
@@ -49924,7 +49974,19 @@ function applyRayOfFrostImpact(dart, s, _staleTargetEl, hostCoords) {
     if (!t) return;
     var oldHp = t.hp;
     var newHp = Math.max(0, oldHp - dart.dmg);
-    applyHpAfterDamage(s, t, oldHp, newHp, { dmgType: 'cold' });
+    applyHpAfterDamage(s, t, oldHp, newHp, { dmgType: 'cold', rawDmg: dart.dmg });
+    if (t.alive && !t.isDead && (t.hp | 0) > 0) {
+        t.se = Array.isArray(t.se) ? t.se.filter(function (st) { return !(st && st.id === 'ray_of_frost_slow'); }) : [];
+        t.se.push({
+            id: 'ray_of_frost_slow',
+            n: 'Lento (Raio Gélido)',
+            kind: 'debuff',
+            ico: '❄️',
+            speedPenalty: 2,
+            turnsLeft: 1,
+            dndCondition: 'Deslocamento reduzido em 3m por 1 turno',
+        });
+    }
     /* V1.7 Sprint-17 Ronda 30 (2026-04-21 QA log breakdown) — Raio Gélido com breakdown PHB. */
     var _rfDicePart = '';
     if (dart.rolls && dart.rolls.length) {
@@ -50003,9 +50065,16 @@ async function playTurnUndead(casterIdx, undeadIdxs, skill) {
     }
     await sleep(500);
     var tuResults = [];
+    var _casterLvlTu = (caster.lvl | 0) || 1;
+    var _destroyCrMax = _casterLvlTu >= 17 ? 4 : (_casterLvlTu >= 14 ? 3 : (_casterLvlTu >= 11 ? 2 : (_casterLvlTu >= 8 ? 1 : (_casterLvlTu >= 5 ? 0.5 : -1))));
     for (var i = 0; i < undeadIdxs.length; i++) {
         var u = s.order[undeadIdxs[i]];
         if (!u || !u.alive) continue;
+        var _uCimms = (u.condition_immunities || u.conditionImmunities || []).map(function (x) { return String(x).toLowerCase().trim(); });
+        if (_uCimms.indexOf('frightened') >= 0 || _uCimms.indexOf('turned') >= 0) {
+            s.log.push('  → ' + u.n + ' é imune à expulsão.');
+            continue;
+        }
         var _uUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, undeadIdxs[i]) : u.uid;
         var _elU = _uUid ? document.querySelector('[data-unit-id="' + _uUid + '"]') : null;
         var _mode = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(u, 'wis') : 'normal';
@@ -50013,6 +50082,12 @@ async function playTurnUndead(casterIdx, undeadIdxs, skill) {
         var _mod = (typeof simSaveMod === 'function') ? simSaveMod(u, 'wis') : 0;
         var _total = _roll + _mod;
         var _ok = _total >= dc;
+        if (!_ok && (u.legendaryResistances | 0) > (u.legendaryResistancesUsed | 0)) {
+            u.legendaryResistancesUsed = (u.legendaryResistancesUsed | 0) + 1;
+            u.legendary_resistances_used = u.legendaryResistancesUsed;
+            _ok = true;
+            s.log.push('  → ' + u.n + ' usa Resistência Lendária para resistir à expulsão!');
+        }
         tuResults.push({
             name: u.n,
             roll: _roll,
@@ -50021,10 +50096,16 @@ async function playTurnUndead(casterIdx, undeadIdxs, skill) {
             dc: dc,
             success: _ok
         });
-        if (_total >= dc) {
+        if (_ok) {
             s.log.push('  → ' + u.n + ' — TR SAB ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (resiste à expulsão).');
             if (_elU && typeof spawnSkillImpactLabel === 'function') {
                 try { spawnSkillImpactLabel(_elU, '🛡️ RESISTIU!', 'buff'); } catch (eTuRes) {}
+            }
+        } else if (_destroyCrMax >= 0 && u.cr != null && Number(u.cr) <= _destroyCrMax) {
+            u.hp = 0; u.alive = false; u.isDead = true; u.dying = false;
+            s.log.push('  → ' + u.n + ' — TR SAB ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (falha): DESTRUÍDO PELA LUZ DIVINA (ND ≤ ' + _destroyCrMax + ')!');
+            if (_elU && typeof spawnSkillImpactLabel === 'function') {
+                try { spawnSkillImpactLabel(_elU, '✦ DESTRUÍDO!', 'crit'); } catch (eTuDst) {}
             }
         } else {
             u.se = u.se || [];
@@ -56414,6 +56495,12 @@ function _simEffectiveSpeed(u) {
         return st && (st.speedZero || st.speed0 || st.grappled || st.restrained || st.paralyzed || st.petrified || st.stunned || st.unconscious || st.id === 'grappled' || st.id === 'restrained');
     });
     if (zeroCond) return 0;
+    var spdPen = 0;
+    (u.se || []).forEach(function (st) {
+        if (st && st.speedPenalty && (st.turnsLeft == null || st.turnsLeft > 0)) spdPen += (st.speedPenalty | 0);
+    });
+    if (spdPen > 0) base = Math.max(0, base - spdPen);
+    if (base <= 0) return 0;
     var exLv = (typeof _simExhaustionLevel === 'function') ? _simExhaustionLevel(u) : 0;
     if (exLv >= 5) return 0;
     if (exLv >= 2) return Math.max(1, Math.floor(base / 2));
