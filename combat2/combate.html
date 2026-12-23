@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T20:31:48Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T20:37:44Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22723,6 +22723,7 @@ function _simBreathWeaponSkill(ancestry, lvl) {
     return {
         n: 'Sopro Dracônico', ico: ICON[ancestry] || '', cost: 0,
         kind: 'attack', dmgType: ancestry, multiTarget: true,
+        aoeRadius: 3, aoeShape: 'cone',
         /* REVIEW [1]: CD = 8 + CON + prof  — preenchido no build
            (o helper não tem o unit; ver wire do dc em buildCharUnitFromSetup). */
         save: { ability: saveAb },
@@ -22926,8 +22927,8 @@ function _simApplyDmgReduction(target, dmg, ctx) {
                no save success path antes de chegar aqui, então zeramos). */
             return 0;
         }
-        /* PHB Evasion fail → metade do dano. */
-        return Math.max(1, Math.floor(dmg / 2));
+        /* PHB Evasion fail → metade do dano (arredondado para baixo). */
+        return Math.floor(dmg / 2);
     }
     var hasHalf = target.se.some(function (st) {
         if (!st) return false;
@@ -22936,7 +22937,7 @@ function _simApplyDmgReduction(target, dmg, ctx) {
         if (st.halfDmg) return true;
         return false;
     });
-    return hasHalf ? Math.max(1, Math.floor(dmg / 2)) : dmg;
+    return hasHalf ? Math.floor(dmg / 2) : dmg;
 }
 
 /* V1.7 Sprint-10 (2026-04-21 closeout) — Exhaustion level tracker.
@@ -24009,7 +24010,16 @@ function simCheckConcentrationOnDamage(target, damageAmount) {
     var conMod = (typeof simSaveMod === 'function')
         ? simSaveMod(target, 'con')
         : Math.floor(((target.con != null ? target.con : 10) - 10) / 2);
-    var roll = rollN(20);
+    var _concFeats = target.feats || [];
+    var _concHasWarCaster = _concFeats.indexOf('war_caster') >= 0 || !!target.concentration_advantage;
+    var _concCondMode = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(target, 'con') : 'normal';
+    var _concMode = (_concHasWarCaster && _concCondMode === 'disadvantage')
+        ? 'normal'
+        : (_concHasWarCaster ? 'advantage' : _concCondMode);
+    var _concLucky = (typeof _simIsLucky === 'function') && _simIsLucky(target);
+    var roll = (typeof _simRollD20WithAdv === 'function')
+        ? _simRollD20WithAdv(_concMode, _concLucky).r
+        : rollN(20);
     var total = roll + conMod;
     var success = total >= dc;
     // VFX canvas: halo pulsante se save passar; shatter + partículas se falhar.
@@ -24605,7 +24615,11 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, target.hp);
             return;
         }
-        newHp = 0;  // reverteu mas o excesso derrubou o PV normal a 0 → segue p/ queda
+        if (_wsExc > 0) {
+            if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, target.hp | 0);
+            return;
+        }
+        newHp = 0;  // reverteu sem excesso e PV normal já estava em 0 → segue p/ queda
     }
     /* D&D 5e MM p. 316: Vigor Zumbi (Undead Fortitude) — se dano reduzir o zumbi a 0 PV,
        faz TR CON CD (5 + dano sofrido), a menos que o dano seja radiante ou de um acerto crítico.
@@ -45494,17 +45508,24 @@ function openWildShapePicker(forms, usesLeft) {
     });
 }
 function _localWildShapeApply(p, form) {
-    p._wsBackup = {
-        n: p.n, ico: p.ico, portrait: p.portrait, mhp: p.mhp, ac: p.ac, atk: p.atk, die: p.die,
-        dmgMod: p.dmgMod, str: p.str, dex: p.dex, con: p.con, wildBiteDice: p.wildBiteDice
-    };
-    var originalHp = p.hp | 0;
+    var originalHp;
+    if (_wsIsTransformed(p) && p.wildShape && p._wsBackup) {
+        // Evita sobrescrever o backup original em transformação encadeada
+        originalHp = (p.wildShape.original_hp != null) ? (p.wildShape.original_hp | 0) : (p._wsBackup.mhp | 0);
+    } else {
+        originalHp = p.hp | 0;
+        p._wsBackup = {
+            n: p.n, ico: p.ico, portrait: p.portrait, mhp: p.mhp, ac: p.ac, atk: p.atk, die: p.die,
+            dmgMod: p.dmgMod, dmgType: p.dmgType, str: p.str, dex: p.dex, con: p.con, wildBiteDice: p.wildBiteDice
+        };
+    }
     p.n = form.name; p.ico = form.ico;
     /* 2026-06-21: card mostra a ARTE do animal (WebP da forma); espelha o motor. */
     if (form.img) p.portrait = form.img;
     p.hp = form.hp; p.mhp = form.hp;
     p.ac = form.ac; p.atk = form.atk;
     p.die = form.die; p.dmgMod = form.flat;
+    p.dmgType = form.dmgType || 'slashing';
     p.wildBiteDice = form.diceN;
     p.str = form.str; p.dex = form.dex; p.con = form.con;
     p.wildShape = { form_id: form.id, form_name: form.name, form_ico: form.ico, original_hp: originalHp, form_max_hp: form.hp };
@@ -45518,13 +45539,19 @@ function _localWildShapeRevert(p, excess) {
     /* 2026-06-21: o loop pula valores null — sem isto o card ficaria preso na arte
        do animal ao reverter (o player normalmente não tinha portrait). */
     if (bk.portrait == null) { try { delete p.portrait; } catch (e0) { p.portrait = null; } }
+    if (bk.dmgType == null) { try { delete p.dmgType; } catch (eDt) { p.dmgType = null; } }
     if (bk.wildBiteDice == null) { try { delete p.wildBiteDice; } catch (e) { p.wildBiteDice = 1; } }
     var orig = ws.original_hp | 0;
-    p.hp = Math.max(0, orig - (excess | 0));
-    p.alive = p.hp > 0;
+    var exc = Math.max(0, excess | 0);
     try { delete p.wildShape; } catch (e2) { p.wildShape = null; }
     try { delete p._wsBackup; } catch (e3) { p._wsBackup = null; }
     p.se = (p.se || []).filter(function (x) { return x.id !== 'forma_selvagem'; });
+    if (exc > 0 && typeof applyHpAfterDamage === 'function' && (p.t === 'p' || p.t === 'a')) {
+        applyHpAfterDamage(typeof currentState !== 'undefined' ? currentState : null, p, orig, orig - exc, { rawDmg: exc, skipModifiers: true });
+    } else {
+        p.hp = Math.max(0, orig - exc);
+        p.alive = p.hp > 0;
+    }
 }
 /* 2026-06-21 (user "animação épica da transformação do card do personagem no card do
    animal"): cross-fade MORPH do retrato — clona o retrato ANTIGO (personagem) por cima
