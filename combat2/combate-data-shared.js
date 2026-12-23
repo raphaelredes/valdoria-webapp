@@ -600,7 +600,7 @@ var CHAR_CLASSES = [
            dura 1 min/concentração. Upcast: +2d8 a cada nível acima 5º. NÃO modelado:
            Forceful Hand (push), Grasping Hand (grapple), Interposing Hand (cover) —
            só Clenched Fist neste stub. */
-        { n: 'Mão Arcana', ico: '', cost: 5, kind: 'summon_attached', minLevel: 9, dmgType: 'force',
+        { n: 'Mão Arcana', ico: '', cost: 5, kind: 'summon_attached', minLevel: 9, dmgType: 'force', concentration: true,
             desc: 'Conjura mão arcana. Ação BÔNUS: Punho Cerrado — 2d8 de dano de energia vs CA. 10 rodadas, concentração.',
             helpDnd5e: 'Mão Arcana (Mago Nv 9 / 5º Círculo): 1 Ação; concentração até 10 rodadas.' +
                        'Conjura uma mão espectral luminosa em um espaço de 1,5m a até 36m que age na sua iniciativa ' +
@@ -1883,7 +1883,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.228) — Call Lightning upcast +1d10/slot acima 3º. */
         { n: 'Invocar Raio', ico: '', cost: 3, kind: 'attack', minLevel: 5, desc: 'Nuvem de tempestade: 3d10 elétrico AOE (escala +1d10/slot acima 3º); TR DES metade.',
             damageSpec: { n: 3, d: 10, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, dmgType: 'lightning', save: { ability: 'dex' }, multiTarget: true,
-            aoeRadius: 1, aoeShape: 'cylinder',
+            aoeRadius: 1, aoeShape: 'cylinder', concentration: true,
             helpDnd5e: 'Invocar Raio / Call Lightning (nível 3): invoca nuvem de tempestade; escolhe ponto e um raio desce causando 3d10 elétrico em criaturas em 1,5m (TR DES metade). Nas rodadas seguintes, pode gastar ação pra outro raio.\nUpcast: +1d10 por nível acima do 3º.\nV1.7 Sprint-17 (2026-04-21): era single-target (divergência) — agora multiTarget AOE-correto.' },
         /* V1.7 Sprint-16 (2026-04-21 closeout review) — Chicote Espinhoso (Thorn Whip PHB p.282):
            Druida cantrip. Ranged spell atk 1d6 piercing + puxa alvo 3m. Reusa damageSpec+ranged+scale. */
@@ -1918,16 +1918,16 @@ var CHAR_CLASSES = [
            Druida/Patrulheiro nv 2. AOE 6m terrain difícil + 2d4 piercing/1.5m movido. Concentração 10min. */
         { n: 'Crescimento Espinhoso', ico: '', cost: 2, kind: 'attack', minLevel: 3, dmgType: 'piercing',
             desc: 'Terreno: AOE 6m — 2d4 piercing + speed reduzido (concentração).',
-            damageSpec: { n: 2, d: 4 }, multiTarget: true,
+            damageSpec: { n: 2, d: 4 }, multiTarget: true, aoeRadius: 4, aoeShape: 'sphere', concentration: true,
             helpDnd5e: 'Crescimento Espinhoso / Spike Growth (Druida/Patrulheiro nv 2): 1 action; concentração 10 min. AOE 6m raio com espinhos. Criaturas que moverem na área sofrem 2d4 piercing por 1,5m movido. Terreno difícil.\nArena stub: 0 AOE único no cast + debuff speed0 + cold 1x (simplificação — ongoing terrain não modelado sem grid).',
-            afterAttackEnemyDebuff: { id: 'spike_growth', turns: 3, n: 'Terreno Espinhoso', ico: '', speed0: true, dndCondition: 'Terreno Espinhoso (Spike Growth; speed reduzido)' } },
+            afterAttackEnemyDebuff: { id: 'spike_growth', turns: 3, n: 'Terreno Espinhoso', ico: '', speed0: true, concentration: true, dndCondition: 'Terreno Espinhoso (Spike Growth; speed reduzido)' } },
         /* V1.7 Sprint-15 (2026-04-21 closeout review) — Plaga de Insetos (Insect Plague PHB p.253):
            Druida/Clérigo nv 5. AOE esfera 6m 4d10 piercing TR CON metade. Concentração 10min. */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.253) — Insect Plague upcast +1d10/slot acima 5º. */
         { n: 'Plaga de Insetos', ico: '', cost: 4, kind: 'attack', minLevel: 9, dmgType: 'piercing',
             desc: 'AOE: 4d10 piercing (escala +1d10/slot acima 5º); TR CON metade (concentração).',
             damageSpec: { n: 4, d: 10, scaleByCasterLevel: { breakpoints: [[11, 1], [13, 2], [15, 3], [17, 4]] } }, save: { ability: 'con' }, multiTarget: true,
-            aoeRadius: 4, aoeShape: 'sphere',
+            aoeRadius: 4, aoeShape: 'sphere', concentration: true,
             helpDnd5e: 'Plaga de Insetos / Insect Plague (Druida/Clérigo/Feiticeiro nv 5): 1 action; concentração 10 min. Enxame gafanhotos esfera 6m. Criaturas entrando/iniciando turno fazem TR CON; 4d10 piercing em falha, metade em sucesso. Heavily obscured (ocultamento pesado).\nUpcast: +1d10 por nível acima do 5º.\nArena: multiTarget + save + damageSpec + concentration.' },
         /* V1.7 Sprint-14 (2026-04-21 closeout review) — Feixe Lunar (Moonbeam PHB p.259):
            Druida nv 2. Cilindro 1.5m 2d10 radiant TR CON metade. Concentração 1 min.
@@ -1936,7 +1936,7 @@ var CHAR_CLASSES = [
         { n: 'Feixe Lunar', ico: '', cost: 2, kind: 'attack', minLevel: 3, dmgType: 'radiant',
             desc: 'Cilindro: 2d10 radiante AOE (escala +1d10/slot acima 2º); TR CON metade (concentração).',
             damageSpec: { n: 2, d: 10, scaleByCasterLevel: { breakpoints: [[5, 1], [7, 2], [9, 3], [11, 4], [13, 5], [15, 6], [17, 7]] } }, save: { ability: 'con' }, multiTarget: true,
-            aoeRadius: 1, aoeShape: 'cylinder',
+            aoeRadius: 1, aoeShape: 'cylinder', concentration: true,
             helpDnd5e: 'Feixe Lunar / Moonbeam (Druida nv 2): 1 action; concentração 1 min. Feixe prateado cilindro 1,5m raio × 12m alto. Criaturas que entrarem OU começarem turno no feixe fazem TR CON; 2d10 radiante em falha, metade em sucesso. Formas de lobisomem com desvantagem.\nUpcast: +1d10 por nível acima do 2º.\nArena stub: cast aplica dano AOE 1x + concentration flag (ongoing não modelado — similar Spirit Guardians).' },
         /* V1.7 Sprint-7 (2026-04-21 closeout) — Contágio (Contagion PHB p.234) Druida nv 5.
            TR CON 3x — 3 falhas infligem doença. Arena stub: 1 falha → Exausto nv 1 (desvantagem em checks). */

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T20:55:57Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T21:02:55Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -31751,6 +31751,12 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
             var dMod = (typeof simSaveMod === 'function') ? simSaveMod(u, 'dex') : ((typeof simAttrMod === 'function') ? simAttrMod(u.dex || 10) : Math.floor(((u.dex || 10) - 10) / 2));
             var sr = autoFailDex ? 1 : (Math.floor(Math.random() * 20) + 1);
             var ok = autoFailDex ? false : ((sr + dMod) >= saveDc);
+            if (!ok && (u.legendaryResistances | 0) > (u.legendaryResistancesUsed | 0)) {
+                u.legendaryResistancesUsed = (u.legendaryResistancesUsed | 0) + 1;
+                u.legendary_resistances_used = u.legendaryResistancesUsed;
+                ok = true;
+                if (state.log) state.log.push('👑 ' + u.n + ' usa Resistência Lendária contra ' + obs.name + '!');
+            }
             var hasEvasion = Array.isArray(u.se) && u.se.some(function (st) { return st && st.halfDmgDexSaveOnly; });
             var fin = ok ? (hasEvasion ? 0 : Math.floor(raw / 2)) : (hasEvasion ? Math.floor(raw / 2) : raw);
             var appliedSplash = fin > 0 ? simApplyDirectHazardDamage(state, u, fin, sDmgType) : 0;
@@ -31823,8 +31829,8 @@ function simApplyElementalBattlefieldImpact(state, col, row, dmgType, radius, dm
     else if (dt === 'lightning' || dt === 'electric' || dt === 'elétrico' || dt === 'relâmpago') surfKind = 'lightning';
     else if (dt === 'poison' || dt === 'veneno' || dt === 'acid' || dt === 'ácido' || dt === 'acido') surfKind = 'poison';
     var rad = Math.max(0, Math.min(2, radius | 0));
-    var bfCols = (state.battlefield && state.battlefield.cols) || 12;
-    var bfRows = (state.battlefield && state.battlefield.rows) || 10;
+    var bfCols = (state.battlefield && state.battlefield.cols) || 14;
+    var bfRows = (state.battlefield && state.battlefield.rows) || 12;
     var cells = [{ col: col, row: row }];
     var seen = {}; seen[col + ',' + row] = true;
     if (rad >= 1 && typeof hexDistance === 'function') {
