@@ -52107,7 +52107,7 @@ var TEMPLE_NPCS_DB = {
 
     cost: 30,                    min_level: 1,
 
-    desc: 'Cura ferimentos via magia divina (1d8+3 HP).'
+    desc: 'Cura ferimentos via magia divina (1d8+3 PV).'
 
   },
 
@@ -52167,7 +52167,7 @@ var TEMPLE_NPCS_DB = {
 
     cost: 1000,                  min_level: 10,
 
-    desc: 'Ressuscita aliado caído com 1 HP. Penalidade nas jogadas por 4 descansos longos.'
+    desc: 'Ressuscita aliado caído com 1 PV. Penalidade nas jogadas por 4 descansos longos.'
 
   }
 
@@ -53303,7 +53303,7 @@ function _buildTempleMockData(player){
 
       npc: s.npc,                         // NPC executor ("Irmã Elara")
 
-      desc: s.desc,                       // efeito D&D ("Cura ferimentos via magia divina (1d8+3 HP).")
+      desc: s.desc,                       // efeito D&D ("Cura ferimentos via magia divina (1d8+3 PV).")
 
       cost: s.cost,
 
@@ -53485,13 +53485,13 @@ var TAVERN_NPCS = [
 
 var TAVERN_DRINKS = [
 
-  { id: 'ale',   icon: _heralIco('ic-cerveja'), name: 'Cerveja Comum',     cost: 3,  effect: '+1 HP',            heal: 1, mp: 0, conSaveDC: 8  },
+  { id: 'ale',   icon: _heralIco('ic-cerveja'), name: 'Cerveja Comum',     cost: 3,  effect: '+1 PV',            heal: 1, mp: 0, conSaveDC: 8  },
 
-  { id: 'cider', icon: _heralIco('ic-cerveja'), name: 'Sidra de Maçã',     cost: 5,  effect: '+2 HP',            heal: 2, mp: 0, conSaveDC: 10 },
+  { id: 'cider', icon: _heralIco('ic-cerveja'), name: 'Sidra de Maçã',     cost: 5,  effect: '+2 PV',            heal: 2, mp: 0, conSaveDC: 10 },
 
-  { id: 'mead',  icon: _heralIco('ic-poção'),   name: 'Hidromel do Vale',  cost: 10, effect: '+2 MP',            heal: 0, mp: 2, conSaveDC: 12 },
+  { id: 'mead',  icon: _heralIco('ic-poção'),   name: 'Hidromel do Vale',  cost: 10, effect: '+2 PM',            heal: 0, mp: 2, conSaveDC: 12 },
 
-  { id: 'stout', icon: _heralIco('ic-cerveja'), name: 'Stout Anã',         cost: 15, effect: '+3 HP / +1 MP',    heal: 3, mp: 1, conSaveDC: 14 }
+  { id: 'stout', icon: _heralIco('ic-cerveja'), name: 'Stout Anã',         cost: 15, effect: '+3 PV / +1 PM',    heal: 3, mp: 1, conSaveDC: 14 }
 
 ];
 
@@ -55375,7 +55375,7 @@ var MARKET_MERCHANTS = [
 
     talkOptions: [
 
-      { id: 'browse', q: 'Que gemas tem hoje?', a: '"Turquesa 75 (+2 HP), Ametista 120 (+1 ATK), Jade 200 (+2 MP), Pérola 500 (+1 CA). Encaixáveis em equipamentos."' },
+      { id: 'browse', q: 'Que gemas tem hoje?', a: '"Turquesa 75 (+2 PV), Ametista 120 (+1 ATK), Jade 200 (+2 PM), Pérola 500 (+1 CA). Encaixáveis em equipamentos."' },
 
       { id: 'sockets', q: 'Como funcionam os encaixes?', a: '"Equipamento precisa ter slot. Forja de Thorne pode adicionar slots por 100 <span class="vi vi-coin sm"></span> cada."' },
 
@@ -55447,7 +55447,7 @@ var MARKET_MERCHANTS = [
 
         '<b>Barraca</b> (35 <span class="vi vi-coin sm"></span>) — Descanso Longo no campo (5 usos)<br>' +
 
-        '<b>Saco de Dormir</b> (15 <span class="vi vi-coin sm"></span>) — +1 HP no Descanso Curto<br>' +
+        '<b>Saco de Dormir</b> (15 <span class="vi vi-coin sm"></span>) — +1 PV no Descanso Curto<br>' +
 
         '<b>Corda de Cânhamo 15m</b> (10 <span class="vi vi-coin sm"></span>) — +2 FOR/DES vs perigos ambientais<br>' +
 
@@ -55767,7 +55767,7 @@ var MARKET_TRANSIENT_POOL = [
 
         "icon": "",
 
-        "desc": "Recupera 5 MP",
+        "desc": "Recupera 5 PM",
 
         "fullDesc": "Consumível. Ação para beber. Restaura 5 pontos de mana. Uso único."
 
@@ -55935,7 +55935,7 @@ var MARKET_TRANSIENT_POOL = [
 
         "icon": "",
 
-        "desc": "Recupera 10 MP",
+        "desc": "Recupera 10 PM",
 
         "fullDesc": "Consumível. Ação para consumir. Restaura 10 pontos de mana instantaneamente."
 
@@ -55977,9 +55977,9 @@ var MARKET_TRANSIENT_POOL = [
 
         "icon": "",
 
-        "desc": "Recupera HP e MP",
+        "desc": "Recupera PV e PM",
 
-        "fullDesc": "Consumível. Ação para consumir. Restaura 5 HP e 5 MP. Colhido sob lua cheia."
+        "fullDesc": "Consumível. Ação para consumir. Restaura 5 PV e 5 PM. Colhido sob lua cheia."
 
       }
 
@@ -56061,9 +56061,9 @@ var MARKET_TRANSIENT_POOL = [
 
         "icon": "",
 
-        "desc": "Cura 1d6 HP",
+        "desc": "Cura 1d6 PV",
 
-        "fullDesc": "Consumível. Uso sem ação (Item Interação). Recupera 1d6 HP. Não pode ser usado em combate."
+        "fullDesc": "Consumível. Uso sem ação (Item Interação). Recupera 1d6 PV. Não pode ser usado em combate."
 
       }
 
@@ -56571,7 +56571,7 @@ var MARKET_TRANSIENT_POOL = [
 
         "desc": "Recupera 10 HP",
 
-        "fullDesc": "Consumível. Requer 10 minutos para consumir. Restaura 10 HP. +1 HP temporário por 1 hora."
+        "fullDesc": "Consumível. Requer 10 minutos para consumir. Restaura 10 HP. +1 PV temporário por 1 hora."
 
       }
 
@@ -56657,7 +56657,7 @@ var MARKET_TRANSIENT_POOL = [
 
         "desc": "Efeito surpresa!",
 
-        "fullDesc": "Item Mágico (Incomum). Ação para ativar. Rola 1d6: 1-2 Explosão (2d6 fogo), 3-4 Fumaça, 5-6 Cura (1d8 HP)."
+        "fullDesc": "Item Mágico (Incomum). Ação para ativar. Rola 1d6: 1-2 Explosão (2d6 fogo), 3-4 Fumaça, 5-6 Cura (1d8 PV)."
 
       }
 
@@ -58475,9 +58475,9 @@ var WORKSHOP_RECIPES = {
 
   workshop_alchemy: [
 
-    { id: 'r_pot_min',  icon: _heralIco('ic-poção'),         name: 'Poção Menor (1d4 HP)',     cost_mat: '2 ervas',   cost_g: 10, dc: 11 },
+    { id: 'r_pot_min',  icon: _heralIco('ic-poção'),         name: 'Poção Menor (1d4 PV)',     cost_mat: '2 ervas',   cost_g: 10, dc: 11 },
 
-    { id: 'r_pot_maj',  icon: _heralIco('ic-cura'),          name: 'Poção Maior (2d4+2 HP)',   cost_mat: '4 ervas',   cost_g: 30, dc: 14 },
+    { id: 'r_pot_maj',  icon: _heralIco('ic-cura'),          name: 'Poção Maior (2d4+2 PV)',   cost_mat: '4 ervas',   cost_g: 30, dc: 14 },
 
     { id: 'r_alch_fire',icon: _heralIco('ic-ach-indomavel'), name: 'Fogo Alquímico (1d4 fogo)',cost_mat: '2 enxofre', cost_g: 25, dc: 13 },
 
@@ -58525,11 +58525,11 @@ var WORKSHOP_RECIPES = {
 
   workshop_cook: [
 
-    { id: 'r_stew',     icon: _heralIco('ic-cerveja'),   name: 'Ensopado (+5 HP)',         cost_mat: '2 carne + 1 ervas',  cost_g: 5,  dc: 10 },
+    { id: 'r_stew',     icon: _heralIco('ic-cerveja'),   name: 'Ensopado (+5 PV)',         cost_mat: '2 carne + 1 ervas',  cost_g: 5,  dc: 10 },
 
-    { id: 'r_bread',    icon: _heralIco('ic-mochila'),   name: 'Pão Quente (+3 HP)',       cost_mat: '1 farinha',          cost_g: 2,  dc: 8  },
+    { id: 'r_bread',    icon: _heralIco('ic-mochila'),   name: 'Pão Quente (+3 PV)',       cost_mat: '1 farinha',          cost_g: 2,  dc: 8  },
 
-    { id: 'r_feast',    icon: _heralIco('ic-festival'),  name: 'Banquete (+10 HP grupo)',  cost_mat: '4 carne + 2 ervas',  cost_g: 30, dc: 14 }
+    { id: 'r_feast',    icon: _heralIco('ic-festival'),  name: 'Banquete (+10 PV grupo)',  cost_mat: '4 carne + 2 ervas',  cost_g: 30, dc: 14 }
 
   ],
 
@@ -61141,7 +61141,7 @@ var SHADOW_ITEMS = [
 
   { id: 'sh_map',    icon: _heralIco('ic-cartografia'),   name: 'Mapa de Contrabandista',   cost: 150, desc: '+50% ouro no próximo combate' },
 
-  { id: 'sh_pill',   icon: _heralIco('ic-stat-hp'),       name: 'Elixir de Vitalidade',     cost: 100, desc: 'Recupera 25% do HP máximo' }
+  { id: 'sh_pill',   icon: _heralIco('ic-stat-hp'),       name: 'Elixir de Vitalidade',     cost: 100, desc: 'Recupera 25% do PV máximo' }
 
 ];
 
@@ -62335,7 +62335,7 @@ var MURAL_TITLES = [
 
   { id: 'mestre_comercio',   icon: _heralIco('ic-ach-cofreiro'),    label: 'Mestre do Comércio', desc: 'Acumulou uma fortuna de 10.000 Valdoritas' },
 
-  { id: 'sobrevivente',      icon: _heralIco('ic-ach-sobrevivente'),label: 'Sobrevivente',       desc: 'Venceu uma batalha com menos de 10% de HP' }
+  { id: 'sobrevivente',      icon: _heralIco('ic-ach-sobrevivente'),label: 'Sobrevivente',       desc: 'Venceu uma batalha com menos de 10% de PV' }
 
 ];
 
@@ -63195,7 +63195,7 @@ var CODEX_DATA = {
 
     { name: 'Cota de Malha',        icon: _heralIco('ic-stat-ac'),        category: 'items', meta: 'Armadura · CA 16', unlocked: true, rarity: 'common' },
 
-    { name: 'Poção de Cura',        icon: _heralIco('ic-poção'),          category: 'items', meta: '2d4+2 HP',         unlocked: true, rarity: 'common' },
+    { name: 'Poção de Cura',        icon: _heralIco('ic-poção'),          category: 'items', meta: '2d4+2 PV',         unlocked: true, rarity: 'common' },
 
     { name: 'Espada Élfica',        icon: _heralIco('ic-elfo'),           category: 'items', meta: '1d8+1 mágico',     unlocked: true, rarity: 'uncommon' },
 
@@ -74008,11 +74008,11 @@ var SQUARE_AMBULANT_VENDORS = [
 
     items: [
 
-      { name: 'Poção de Cura',  value: 50, icon: _heralIco('ic-poção'), desc: 'Recupera 2d4+2 HP fora de combate.' },
+      { name: 'Poção de Cura',  value: 50, icon: _heralIco('ic-poção'), desc: 'Recupera 2d4+2 PV fora de combate.' },
 
       { name: 'Antitoxina',     value: 35, icon: _heralIco('ic-cura'),  desc: 'Vantagem em saves contra veneno por 1 hora.' },
 
-      { name: 'Erva Curativa',  value: 5,  icon: _heralIco('ic-druida'),desc: '+1 HP ao acampar.' }
+      { name: 'Erva Curativa',  value: 5,  icon: _heralIco('ic-druida'),desc: '+1 PV ao acampar.' }
 
     ] },
 
@@ -74066,7 +74066,7 @@ var SQUARE_AMBULANT_VENDORS = [
 
       { name: 'Mapa da Masmorra',   value: 40, icon: _heralIco('ic-cartografia'),  desc: 'Revela layout parcial da próxima dungeon.' },
 
-      { name: 'Kit de Reparo',      value: 40, icon: _heralIco('ic-engrenagem'),   desc: 'Restaura 5 HP em armadura/arma quebrada.' },
+      { name: 'Kit de Reparo',      value: 40, icon: _heralIco('ic-engrenagem'),   desc: 'Restaura 5 PV em armadura/arma quebrada.' },
 
       { name: 'Corda de Escalada',  value: 30, icon: _heralIco('ic-cordas'),       desc: 'Vantagem pra subir penhascos.' }
 
@@ -74114,7 +74114,7 @@ var SQUARE_AMBULANT_VENDORS = [
 
       { name: 'Pergaminho Mágico',    value: 100, icon: _heralIco('ic-runas'),    desc: 'Magia de nível 1 (uso único).' },
 
-      { name: 'Poção de Cura',        value: 50,  icon: _heralIco('ic-poção'),     desc: 'Recupera 2d4+2 HP fora de combate.' },
+      { name: 'Poção de Cura',        value: 50,  icon: _heralIco('ic-poção'),     desc: 'Recupera 2d4+2 PV fora de combate.' },
 
       { name: 'Antitoxina',           value: 35,  icon: _heralIco('ic-cura'),      desc: 'Vantagem em saves contra veneno por 1 hora.' }
 
@@ -87047,7 +87047,7 @@ var CANON_MEALS_DB = {
 
       "turns": 3,
 
-      "desc": "+2 HP Temporário por 3 combates"
+      "desc": "+2 PV Temporário por 3 combates"
 
     },
 
@@ -87159,7 +87159,7 @@ var CANON_MEALS_DB = {
 
       "turns": 0,
 
-      "desc": "-1 HP (efeito imediato)"
+      "desc": "-1 PV (efeito imediato)"
 
     },
 
@@ -87213,7 +87213,7 @@ var CANON_MEALS_DB = {
 
       "turns": 0,
 
-      "desc": "-1 MP (efeito imediato)"
+      "desc": "-1 PM (efeito imediato)"
 
     },
 
@@ -88113,7 +88113,7 @@ var CANON_DRINKS_DB = {
 
     "desc": "Gosto de cevada e poeira. Clássico.",
 
-    "effect": "+1 HP",
+    "effect": "+1 PV",
 
     "chance": "15% de ficar levemente tonto",
 
@@ -88153,7 +88153,7 @@ var CANON_DRINKS_DB = {
 
     "desc": "Doce, fermentada em barris de carvalho.",
 
-    "effect": "+2 HP",
+    "effect": "+2 PV",
 
     "chance": "10% de ressaca leve",
 
@@ -88233,7 +88233,7 @@ var CANON_DRINKS_DB = {
 
     "desc": "Escura, grossa e amarga. Para fortes.",
 
-    "effect": "+3 HP / +1 MP",
+    "effect": "+3 PV / +1 PM",
 
     "chance": "25% de sentir-se mais forte (+1 CON)",
 
@@ -89531,7 +89531,7 @@ var CANON_TEMPLE_DOWNTIME_EXTRA = {
 
       "cost": 1,
 
-      "desc": "Receba cura gratuita no templo (1d8+3 HP). "
+      "desc": "Receba cura gratuita no templo (1d8+3 PV). "
 
     },
 
@@ -89767,7 +89767,7 @@ var CANON_FESTIVAL_FULL = {
 
           "",
 
-          "+1 HP por descanso na estalagem"
+          "+1 PV por descanso na estalagem"
 
         ],
 
@@ -89931,7 +89931,7 @@ var CANON_FESTIVAL_FULL = {
 
           "",
 
-          "Restaura 10 HP ao consumir"
+          "Restaura 10 PV ao consumir"
 
         ],
 
@@ -91153,7 +91153,7 @@ var CANON_BLACK_MARKET_FULL = {
 
       "cost": 100,
 
-      "desc": "Recupera 25% do HP máximo",
+      "desc": "Recupera 25% do PV máximo",
 
       "inv_name": "Elixir de Vitalidade"
 
@@ -93205,13 +93205,13 @@ var CANON_ITEMS_DB = {
 
   'Kit de Reparo':        {e: _heralIco('ic-engrenagem'), v:40, r:'common', t:['tool','consumable','field_kit'],   desc:'Restaura 5 HP imediatos.'},
 
-  'Poção de Cura':        {e: _heralIco('ic-mochila'), v:50,  r:'common', t:['consumable','potion','healing'],   hb:7,  desc:'Recupera 2d4+2 HP fora de combate.'},
+  'Poção de Cura':        {e: _heralIco('ic-mochila'), v:50,  r:'common', t:['consumable','potion','healing'],   hb:7,  desc:'Recupera 2d4+2 PV fora de combate.'},
 
-  'Poção de Cura Maior':  {e: _heralIco('ic-mochila'), v:150, r:'uncommon',t:['consumable','potion','healing'],  hb:14, desc:'Recupera 4d4+4 HP fora de combate.'},
+  'Poção de Cura Maior':  {e: _heralIco('ic-mochila'), v:150, r:'uncommon',t:['consumable','potion','healing'],  hb:14, desc:'Recupera 4d4+4 PV fora de combate.'},
 
-  'Poção de Cura Superior':{e: _heralIco('ic-mochila'),v:450, r:'rare',   t:['consumable','potion','healing'],   hb:28, desc:'Recupera 8d4+8 HP fora de combate.'},
+  'Poção de Cura Superior':{e: _heralIco('ic-mochila'),v:450, r:'rare',   t:['consumable','potion','healing'],   hb:28, desc:'Recupera 8d4+8 PV fora de combate.'},
 
-  'Poção de Cura Suprema':{e: _heralIco('ic-mochila'), v:1350,r:'very_rare',t:['consumable','potion','healing','magic'], hb:55, desc:'Recupera 10d4+20 HP. Brilho radiante divino.'},
+  'Poção de Cura Suprema':{e: _heralIco('ic-mochila'), v:1350,r:'very_rare',t:['consumable','potion','healing','magic'], hb:55, desc:'Recupera 10d4+20 PV. Brilho radiante divino.'},
 
   'Fogo Alquímico':       {e: _heralIco('ic-ach-indomavel'), v:50,  r:'common', t:['consumable','thrown'],             desc:'Arremesso (6m). 1d4 fogo + queima 1d4/turno.'},
 
@@ -93221,7 +93221,7 @@ var CANON_ITEMS_DB = {
 
   'Antitoxina':           {e: _heralIco('ic-mochila'), v:35,  r:'common', t:['consumable','antidote'],           desc:'Vantagem em saves contra veneno por 1h.'},
 
-  'Erva Curativa':        {e: _heralIco('ic-druida'), v:5,   r:'common', t:['consumable','food','forage','alchemy'], hb:1, desc:'+1 HP ao acampar.'},
+  'Erva Curativa':        {e: _heralIco('ic-druida'), v:5,   r:'common', t:['consumable','food','forage','alchemy'], hb:1, desc:'+1 PV ao acampar.'},
 
   'Rações de 7 dias':     {e: _heralIco('ic-cerveja'), v:10,  r:'common', t:['consumable','food','camping'],     desc:'Pão duro, queijo curado, carne seca. 7 dias.'},
 
@@ -93229,25 +93229,25 @@ var CANON_ITEMS_DB = {
 
   // Tier 1 (comum, level 3+ loot)
 
-  'Turquesa':  {e: _heralIco('ic-mochila'), v:75,   r:'common',   t:['gem','socketable','magic'], hb:2,             desc:'Encaixada: +2 HP máximo.'},
+  'Turquesa':  {e: _heralIco('ic-mochila'), v:75,   r:'common',   t:['gem','socketable','magic'], hb:2,             desc:'Encaixada: +2 PV máximo.'},
 
-  'Quartzo':   {e: _heralIco('ic-mochila'), v:50,   r:'common',   t:['gem','socketable','magic'], mb:1,             desc:'Encaixada: +1 MP máximo.'},
+  'Quartzo':   {e: _heralIco('ic-mochila'), v:50,   r:'common',   t:['gem','socketable','magic'], mb:1,             desc:'Encaixada: +1 PM máximo.'},
 
   'Ônix':      {e: _heralIco('ic-mochila'), v:100,  r:'common',   t:['gem','socketable','magic'],                   desc:'Encaixada: +1 em testes de resistência.'},
 
   // Tier 2 (incomum, level 5+ loot)
 
-  'Ametista':  {e: _heralIco('ic-mochila'), v:250,  r:'uncommon', t:['gem','socketable','magic'], hb:3,             desc:'Encaixada: +3 HP máximo.'},
+  'Ametista':  {e: _heralIco('ic-mochila'), v:250,  r:'uncommon', t:['gem','socketable','magic'], hb:3,             desc:'Encaixada: +3 PV máximo.'},
 
-  'Jade':      {e: _heralIco('ic-mochila'), v:200,  r:'uncommon', t:['gem','socketable','magic'], mb:2,             desc:'Encaixada: +2 MP máximo.'},
+  'Jade':      {e: _heralIco('ic-mochila'), v:200,  r:'uncommon', t:['gem','socketable','magic'], mb:2,             desc:'Encaixada: +2 PM máximo.'},
 
   'Pérola':    {e: _heralIco('ic-mochila'), v:500,  r:'uncommon', t:['gem','socketable','magic'], ac:1,             desc:'Encaixada: +1 CA.'},
 
   // Tier 3 (raro, level 7+ loot only — não vendido pela Velithra)
 
-  'Rubi':      {e: _heralIco('ic-mochila'), v:1000, r:'rare',   t:['gem','socketable','magic'], hb:5, b:1,         desc:'Encaixada: +5 HP e +1 ataque/dano.'},
+  'Rubi':      {e: _heralIco('ic-mochila'), v:1000, r:'rare',   t:['gem','socketable','magic'], hb:5, b:1,         desc:'Encaixada: +5 PV e +1 ataque/dano.'},
 
-  'Safira':    {e: _heralIco('ic-mochila'), v:800,  r:'rare',     t:['gem','socketable','magic'], mb:3,             desc:'Encaixada: +3 MP e +1 salvaguarda.'},
+  'Safira':    {e: _heralIco('ic-mochila'), v:800,  r:'rare',     t:['gem','socketable','magic'], mb:3,             desc:'Encaixada: +3 PM e +1 salvaguarda.'},
 
   'Esmeralda': {e: _heralIco('ic-mochila'), v:1500, r:'rare',     t:['gem','socketable','magic'], ac:1,             desc:'Encaixada: +1 CA e +1 salvaguarda.'},
 
@@ -93497,7 +93497,7 @@ var CANON_ITEMS_DB = {
 
   // === POÇÕES MÁGICAS ===
 
-  'Poção de Heroísmo':         {e: _heralIco('ic-mochila'), v:180,r:'uncommon', t:['consumable','potion','magic'], desc:'+10 HP temporário e Abençoar por 1h.'},
+  'Poção de Heroísmo':         {e: _heralIco('ic-mochila'), v:180,r:'uncommon', t:['consumable','potion','magic'], desc:'+10 PV temporário e Abençoar por 1h.'},
 
   'Poção de Resistência ao Fogo':{e: _heralIco('ic-mochila'),v:300,r:'uncommon',t:['consumable','potion','magic'], desc:'Resistência a fogo por 1h.'},
 
@@ -93573,9 +93573,9 @@ var CANON_ITEMS_DB = {
 
   'Runa de Proteção':  {e: _heralIco('ic-mochila'), v:100, r:'common',    t:['rune','magic','inscribable'], rune_tier:1, rune_effect:{trigger:'on_hit_taken', chance:0.10, effect:'reduce_damage', dice:'1d4'}, desc:'Inscrição rúnica protetora. Ao ser atingido, 10% de chance de reduzir o dano em 1d4.'},
 
-  'Runa de Vigor':     {e: _heralIco('ic-mochila'), v:100, r:'common',    t:['rune','magic','inscribable'], rune_tier:1, rune_effect:{trigger:'on_kill', chance:1.0, effect:'heal', dice:'1d4'}, desc:'Inscrição rúnica vital. Ao derrotar um inimigo, restaura 1d4 HP.'},
+  'Runa de Vigor':     {e: _heralIco('ic-mochila'), v:100, r:'common',    t:['rune','magic','inscribable'], rune_tier:1, rune_effect:{trigger:'on_kill', chance:1.0, effect:'heal', dice:'1d4'}, desc:'Inscrição rúnica vital. Ao derrotar um inimigo, restaura 1d4 PV.'},
 
-  'Runa de Precisão':  {e: _heralIco('ic-mochila'), v:100, r:'common',    t:['rune','magic','inscribable'], rune_tier:1, rune_effect:{trigger:'passive', chance:1.0, effect:'attack_bonus_low_hp', value:1, threshold:0.5}, desc:'Inscrição rúnica predatória. +1 em ataques contra alvos abaixo de 50% HP.'},
+  'Runa de Precisão':  {e: _heralIco('ic-mochila'), v:100, r:'common',    t:['rune','magic','inscribable'], rune_tier:1, rune_effect:{trigger:'passive', chance:1.0, effect:'attack_bonus_low_hp', value:1, threshold:0.5}, desc:'Inscrição rúnica predatória. +1 em ataques contra alvos abaixo de 50% PV.'},
 
   // ─── Tier 2 (Level 5+) ──────────────────────────────────────
 
@@ -93583,7 +93583,7 @@ var CANON_ITEMS_DB = {
 
   'Runa de Gelo':      {e: _heralIco('ic-mochila'), v:300, r:'uncommon',  t:['rune','magic','inscribable'], rune_tier:2, rune_effect:{trigger:'on_hit', chance:0.10, effect:'slow_target', penalty:-2}, desc:'Inscrição rúnica gélida. Ao acertar, 10% de chance de aplicar -2 no próximo ataque do alvo.'},
 
-  'Runa de Cura':      {e: _heralIco('ic-mochila'), v:300, r:'uncommon',  t:['rune','magic','inscribable'], rune_tier:2, rune_effect:{trigger:'on_victory', chance:1.0, effect:'heal', dice:'2d4'}, desc:'Inscrição rúnica restauradora. Ao vencer combate, restaura 2d4 HP.'},
+  'Runa de Cura':      {e: _heralIco('ic-mochila'), v:300, r:'uncommon',  t:['rune','magic','inscribable'], rune_tier:2, rune_effect:{trigger:'on_victory', chance:1.0, effect:'heal', dice:'2d4'}, desc:'Inscrição rúnica restauradora. Ao vencer combate, restaura 2d4 PV.'},
 
   'Runa de Fortuna':   {e: _heralIco('ic-mochila'), v:300, r:'uncommon',  t:['rune','magic','inscribable'], rune_tier:2, rune_effect:{trigger:'passive', chance:1.0, effect:'loot_bonus', gold_bonus:0.05, drop_bonus:0.03}, desc:'Inscrição rúnica afortunada. +5% Valdoritas de espólio e +3% chance de drop de itens.'},
 
@@ -93689,9 +93689,9 @@ function _formatRuneEffect(runeName){
 
   if (e === 'reduce_damage')        return trigText + chanceText + ': reduz dano em ' + (eff.dice || '?');
 
-  if (e === 'heal')                  return trigText + chanceText + ': restaura ' + (eff.dice || '?') + ' HP';
+  if (e === 'heal')                  return trigText + chanceText + ': restaura ' + (eff.dice || '?') + ' PV';
 
-  if (e === 'attack_bonus_low_hp')   return trigText + ': +' + (eff.value || 1) + ' ataque vs alvos &lt;50% HP';
+  if (e === 'attack_bonus_low_hp')   return trigText + ': +' + (eff.value || 1) + ' ataque vs alvos &lt;50% PV';
 
   if (e === 'bonus_damage')          return trigText + chanceText + ': +' + (eff.dice || '?') + ' dano ' + (eff.damage_type || '');
 
@@ -93751,7 +93751,7 @@ var CANON_ITEM_SETS = {
 
       2: { label: '+1 CA', bonuses: { ac_bonus: 1 } },
 
-      3: { label: '+5 HP · +1 Save', bonuses: { hp_bonus: 5, save_bonus: 1 } }
+      3: { label: '+5 PV · +1 Save', bonuses: { hp_bonus: 5, save_bonus: 1 } }
 
     }
 
@@ -93777,7 +93777,7 @@ var CANON_ITEM_SETS = {
 
       2: { label: '+2 INT', bonuses: { stat_bonus: { intelligence: 2 } } },
 
-      3: { label: '+5 MP · +1 Ataque', bonuses: { mp_bonus: 5, attack_bonus: 1 } }
+      3: { label: '+5 PM · +1 Ataque', bonuses: { mp_bonus: 5, attack_bonus: 1 } }
 
     }
 
@@ -98858,9 +98858,9 @@ function _encItemInfo(name){
 
     if (it.b)  lines.push('<b>Ataque:</b> +' + it.b);
 
-    if (it.hb) lines.push('<b>HP:</b> +' + it.hb);
+    if (it.hb) lines.push('<b>PV:</b> +' + it.hb);
 
-    if (it.mb) lines.push('<b>MP:</b> +' + it.mb);
+    if (it.mb) lines.push('<b>PM:</b> +' + it.mb);
 
     if (it.sk) lines.push('<b>Slots de Gema:</b> ' + it.sk);
 
@@ -100258,7 +100258,7 @@ function _tavernShowRoom(p){
 
     desc: 'Quarto modesto no andar de cima. Cama, jarro de água, chave.<br>' +
 
-          'Permite descanso longo (recupera HP/MP totais).<br>Custo: 5 Valdoritas',
+          'Permite descanso longo (recupera PV/PM totais).<br>Custo: 5 Valdoritas',
 
     cost: 5,
 
@@ -100282,7 +100282,7 @@ function _tavernShowRoom(p){
 
         icon: _heralIco('ic-bolsa'), npc: 'Estalagem',
 
-        narrative: '<i>Você dorme profundamente até o raiar do dia. Sonho com pão fresco e estrada empoeirada.</i><br><br>HP/MP totalmente restaurados.',
+        narrative: '<i>Você dorme profundamente até o raiar do dia. Sonho com pão fresco e estrada empoeirada.</i><br><br>PV/PM totalmente restaurados.',
 
         deltas: [
 
@@ -105998,7 +105998,7 @@ var WNPC_TRAIL_CLASS_BUFFS = {
 
     'Monge': ('loot_bonus', 1, "instinto de caçador"),
 
-    // Healer classes: +2 HP/step for 3 steps
+    // Healer classes: +2 PV/step for 3 steps
 
     'Clérigo': ('hp_regen', 2, "bênção curativa"),
 
@@ -106014,11 +106014,11 @@ var WNPC_TRAIL_BUFF_DESCRIPTIONS = {
 
     'ac_bonus': "+{value} CA enquanto viajam juntos",
 
-    'temp_hp': "+{value} HP temporário enquanto viajam juntos",
+    'temp_hp': "+{value} PV temporário enquanto viajam juntos",
 
     'loot_bonus': "Bônus de saque enquanto viajam juntos",
 
-    'hp_regen': "+{value} HP por passo enquanto viajam juntos",
+    'hp_regen': "+{value} PV por passo enquanto viajam juntos",
 
 };
 
@@ -106070,15 +106070,15 @@ var WNPC_TRAIL_COMPANION_DEPART_LINES = [
 
 var HELP_TEXTS_CITY = {
 
-    'temple': '\\n<b>TEMPLO - GUIA RÁPIDO</b>\\n\\nO Templo oferece serviços divinos:\\n\\n<b>Curar Ferimentos (30 Valdoritas)</b>\\n• Restaura HP usando magia sagrada\\n• Usa dado 2d8+2 (média 11 HP, máx 18 HP)\\n• Mais eficiente que poções para grandes danos\\n\\n<b>Purificar Veneno (40 Valdoritas)</b>\\n• Remove venenos e doenças (restauração menor)\\n• Essencial após combates com criaturas venenosas\\n\\n<b>Benção da Clareza (25 Valdoritas)</b>\\n• Restaura +5 MP\\n• Útil para usuários de magia\\n\\n<i>Dica</i>: NPCs do templo mudam diariamente e cada um oferece diálogos únicos. Converse com eles!\\n',
+    'temple': '\\n<b>TEMPLO - GUIA RÁPIDO</b>\\n\\nO Templo oferece serviços divinos:\\n\\n<b>Curar Ferimentos (30 Valdoritas)</b>\\n• Restaura HP usando magia sagrada\\n• Usa dado 2d8+2 (média 11 PV, máx 18 PV)\\n• Mais eficiente que poções para grandes danos\\n\\n<b>Purificar Veneno (40 Valdoritas)</b>\\n• Remove venenos e doenças (restauração menor)\\n• Essencial após combates com criaturas venenosas\\n\\n<b>Benção da Clareza (25 Valdoritas)</b>\\n• Restaura +5 PM\\n• Útil para usuários de magia\\n\\n<i>Dica</i>: NPCs do templo mudam diariamente e cada um oferece diálogos únicos. Converse com eles!\\n',
 
 
 
-    'tavern': '\\n<b>TAVERNA - GUIA RÁPIDO</b>\\n\\nO centro social de Valdoria:\\n\\n<b>Boatos (5 Valdoritas)</b>\\n• Grom compartilha dicas sobre inimigos\\n• Cada rumor dá +2 Dano contra um tipo de criatura\\n• O bônus dura até o próximo descanso longo\\n\\n<b>Bebidas</b>\\n• Restauram HP e/ou MP levemente\\n• Variantes Envelhecida/Safra Especial custam mais, mas têm efeito maior\\n\\n<b>Mercenários</b>\\n• Contrate guerreiros como companheiros permanentes\\n• Eles lutam ao seu lado em combate\\n\\n<b>Exploradores</b>\\n• Aventureiros disponíveis para contratação\\n• Cada um tem classe e habilidades próprias\\n\\n<b>Mesa de Jogos</b>\\n• Aposte 10 ou 50 Valdoritas nos dados (D20 vs oponente)\\n• Vitória = dobro do valor apostado!\\n• Derrota pode provocar uma briga de bar...\\n\\n<i>Dica</i>: Mercadores do Mercado que estão de folga podem ser encontrados bebendo aqui!\\n',
+    'tavern': '\\n<b>TAVERNA - GUIA RÁPIDO</b>\\n\\nO centro social de Valdoria:\\n\\n<b>Boatos (5 Valdoritas)</b>\\n• Grom compartilha dicas sobre inimigos\\n• Cada rumor dá +2 Dano contra um tipo de criatura\\n• O bônus dura até o próximo descanso longo\\n\\n<b>Bebidas</b>\\n• Restauram PV e/ou PM levemente\\n• Variantes Envelhecida/Safra Especial custam mais, mas têm efeito maior\\n\\n<b>Mercenários</b>\\n• Contrate guerreiros como companheiros permanentes\\n• Eles lutam ao seu lado em combate\\n\\n<b>Exploradores</b>\\n• Aventureiros disponíveis para contratação\\n• Cada um tem classe e habilidades próprias\\n\\n<b>Mesa de Jogos</b>\\n• Aposte 10 ou 50 Valdoritas nos dados (D20 vs oponente)\\n• Vitória = dobro do valor apostado!\\n• Derrota pode provocar uma briga de bar...\\n\\n<i>Dica</i>: Mercadores do Mercado que estão de folga podem ser encontrados bebendo aqui!\\n',
 
 
 
-    'inn': '\\n<b>ESTALAGEM - GUIA RÁPIDO</b>\\n\\nO local para descansar e recuperar energias (Descanso Longo):\\n\\n<b>Estábulo (Grátis)</b>\\n• Restaura HP (com chance de sono interrompido)\\n• +1 MP apenas\\n• Risco de penalidade temporária ou roubo por ratos\\n• Recupera 50% dos Dados de Vida (Hit Dice)\\n\\n<b>Quarto Comum (base 3 Valdoritas)</b>\\n• Restaura HP e MP completos\\n• Recupera 50% dos Dados de Vida\\n• Reduz 1 nível de exaustão\\n\\n<b>Suíte Real (base 10 Valdoritas)</b>\\n• Restaura HP, MP e Dados de Vida completos\\n• Concede <b>Inspirado</b> (vantagem no próximo teste)\\n• Reduz 1 nível de exaustão\\n\\n<b>Grupo na Estalagem</b>\\n• Preço sobe +50% por aliado no grupo\\n• Aliados são curados junto com você\\n\\n<i>Dica</i>: Apenas a Suíte garante recuperação total + Inspiração para grandes aventuras!\\n',
+    'inn': '\\n<b>ESTALAGEM - GUIA RÁPIDO</b>\\n\\nO local para descansar e recuperar energias (Descanso Longo):\\n\\n<b>Estábulo (Grátis)</b>\\n• Restaura HP (com chance de sono interrompido)\\n• +1 PM apenas\\n• Risco de penalidade temporária ou roubo por ratos\\n• Recupera 50% dos Dados de Vida (Hit Dice)\\n\\n<b>Quarto Comum (base 3 Valdoritas)</b>\\n• Restaura PV e PM completos\\n• Recupera 50% dos Dados de Vida\\n• Reduz 1 nível de exaustão\\n\\n<b>Suíte Real (base 10 Valdoritas)</b>\\n• Restaura HP, MP e Dados de Vida completos\\n• Concede <b>Inspirado</b> (vantagem no próximo teste)\\n• Reduz 1 nível de exaustão\\n\\n<b>Grupo na Estalagem</b>\\n• Preço sobe +50% por aliado no grupo\\n• Aliados são curados junto com você\\n\\n<i>Dica</i>: Apenas a Suíte garante recuperação total + Inspiração para grandes aventuras!\\n',
 
 
 
@@ -106474,7 +106474,7 @@ function _refreshTavernPopupIfOpen(){
 
 //     p: player, icon: _heralIco('ic-pocao'), npc: 'Mirena', item: 'Poção de Cura',
 
-//     desc: '<i>Curativo padrão (2d4+2 HP).</i>', cost: 50,
+//     desc: '<i>Curativo padrão (2d4+2 PV).</i>', cost: 50,
 
 //     onApply: function(p){ _heal(p, 7, 0); }, // efeito ao confirmar
 
@@ -106596,7 +106596,7 @@ function _removeItemFromInventory(itemName, qty){
 
 // opts.resultMsg ainda override prevalece (para casos canonical como Kit de
 
-// Reparo onde a narrativa precisa mencionar HP recuperado).
+// Reparo onde a narrativa precisa mencionar PV recuperado).
 
 //
 
@@ -107944,7 +107944,7 @@ function _tavernShowPitfight(p){
 
               '<b>' + resultText + '</b> (' + (res.successes || 0) + '/3 sucessos)';
 
-            if (res.injury) narrative += '<br><i>Você saiu ferido da luta (-1 HP).</i>';
+            if (res.injury) narrative += '<br><i>Você saiu ferido da luta (-1 PV).</i>';
 
             if (res.reputation) narrative += '<br><i>A taverna inteira grita seu nome!</i>';
 
@@ -107996,7 +107996,7 @@ function _tavernShowMeal(p){
 
     title: 'Refeição Quente',
 
-    desc: 'Ensopado de carne com pão. Quente, simples, satisfatório.<br>+5 HP imediato.<br>Custo: 3 Valdoritas',
+    desc: 'Ensopado de carne com pão. Quente, simples, satisfatório.<br>+5 PV imediato.<br>Custo: 3 Valdoritas',
 
     cost: 3,
 
@@ -108056,7 +108056,7 @@ function _tavernShowMeal(p){
 
           icon: _heralIco('ic-bolsa'), npc: 'Cozinheira',
 
-          narrative: '<i>Você come com vontade. O ensopado aquece de dentro.</i><br><br>+' + (res.healed || 0) + ' HP recuperado.',
+          narrative: '<i>Você come com vontade. O ensopado aquece de dentro.</i><br><br>+' + (res.healed || 0) + ' PV recuperado.',
 
           deltas: [
 
@@ -112348,9 +112348,9 @@ function _renderEquipTabHtml(){
 
   if (totals.atk) summaryParts.push(_uiIcoImg('stat-attack', 'eq-stat-ico') + ' ATK <b>+' + totals.atk + '</b>');
 
-  if (totals.hp)  summaryParts.push(_uiIcoImg('stat-hp', 'eq-stat-ico') + ' HP <b>+' + totals.hp + '</b>');
+  if (totals.hp)  summaryParts.push(_uiIcoImg('stat-hp', 'eq-stat-ico') + ' PV <b>+' + totals.hp + '</b>');
 
-  if (totals.mp)  summaryParts.push(_uiIcoImg('stat-mp', 'eq-stat-ico') + ' MP <b>+' + totals.mp + '</b>');
+  if (totals.mp)  summaryParts.push(_uiIcoImg('stat-mp', 'eq-stat-ico') + ' PM <b>+' + totals.mp + '</b>');
 
   // Stats + Auto-equip em ROW única compacta (otimizado pra viewport ~384px).
 
@@ -112990,9 +112990,9 @@ function _showItemDetail(name){
 
   if (it.b)  statLines.push('<b>Ataque:</b> +' + it.b);
 
-  if (it.hb) statLines.push('<b>HP:</b> +' + it.hb);
+  if (it.hb) statLines.push('<b>PV:</b> +' + it.hb);
 
-  if (it.mb) statLines.push('<b>MP:</b> +' + it.mb);
+  if (it.mb) statLines.push('<b>PM:</b> +' + it.mb);
 
   if (it.sk) statLines.push('<b>Slots de Gema:</b> ' + it.sk);
 
@@ -113662,7 +113662,7 @@ function _getShopItemMeta(it){
 
   if (it.hb) parts.push('❤️ +' + it.hb + ' PV');
 
-  if (it.mb) parts.push('✨ +' + it.mb + ' MP');
+  if (it.mb) parts.push('✨ +' + it.mb + ' PM');
 
   if (parts.length === 0){
 
@@ -114214,9 +114214,9 @@ function _showShopItemDetail(name, npcId){
 
   if (it.b)  statLines.push('<b>Ataque:</b> +' + it.b);
 
-  if (it.hb) statLines.push('<b>HP:</b> +' + it.hb);
+  if (it.hb) statLines.push('<b>PV:</b> +' + it.hb);
 
-  if (it.mb) statLines.push('<b>MP:</b> +' + it.mb);
+  if (it.mb) statLines.push('<b>PM:</b> +' + it.mb);
 
   if (it.sk) statLines.push('<b>Slots de Gema:</b> ' + it.sk);
 
@@ -122212,7 +122212,7 @@ function _festivalMerchant(p){
 
     forge: [
 
-      { id: 'fi_amuleto_forja', icon: _heralIco('ic-oficina'), name: 'Amuleto da Forja',     value: 120, desc: '+1 HP por descanso na estalagem' },
+      { id: 'fi_amuleto_forja', icon: _heralIco('ic-oficina'), name: 'Amuleto da Forja',     value: 120, desc: '+1 PV por descanso na estalagem' },
 
       { id: 'fi_braco_ferro',   icon: _heralIco('ic-stat-str'), name: 'Braço de Ferro',        value: 80,  desc: 'Lembrança do torneio de braço-de-ferro' }
 
@@ -122232,7 +122232,7 @@ function _festivalMerchant(p){
 
     harvest: [
 
-      { id: 'fi_torta_maca',    icon: _heralIco('ic-comer'), name: 'Torta de Maçã Dourada', value: 60,  desc: 'Restaura 10 HP ao consumir' },
+      { id: 'fi_torta_maca',    icon: _heralIco('ic-comer'), name: 'Torta de Maçã Dourada', value: 60,  desc: 'Restaura 10 PV ao consumir' },
 
       { id: 'fi_espantalho',    icon: _heralIco('ic-mochila'), name: 'Espantalho de Bolso',   value: 40,  desc: 'Um amuleto da colheita para boa sorte' }
 
@@ -122434,7 +122434,7 @@ function _checkLowHpWarning(p, opts){
 
   var ov = document.getElementById('confirm-purchase-overlay');
 
-  var bodyHtml = '<b>HP:</b> ' + p.hp + '/' + maxHp + ' (' + Math.floor(hpPct) + '%)<br><br>' +
+  var bodyHtml = '<b>PV:</b> ' + p.hp + '/' + maxHp + ' (' + Math.floor(hpPct) + '%)<br><br>' +
 
                  'Sua vida está baixa. Quer:';
 
@@ -122450,7 +122450,7 @@ function _checkLowHpWarning(p, opts){
 
       onClick: function(){
 
-        // Usa pocao: cura 2d4+2 HP
+        // Usa pocao: cura 2d4+2 PV
 
         var heal = 2 + Math.floor(Math.random() * 4) + 1 + Math.floor(Math.random() * 4) + 2;
 
@@ -123739,7 +123739,7 @@ function _dailyStartCombat(p, opts){
 
   // CY6 (P1, 2026-06-07): ANTES isto fazia um "combate" MOCK no cliente —
 
-  // Math.random()<0.65 decidia sucesso/falha e, na falha, TIRAVA 4-11 HP do
+  // Math.random()<0.65 decidia sucesso/falha e, na falha, TIRAVA 4-11 PV do
 
   // jogador direto no cliente, mostrando tela de FRACASSO. Bug reportado pelo
 
@@ -123877,13 +123877,13 @@ function _dailyShowRewards(p){
 
         + '<b>Bônus por HP ao fim:</b><br>'
 
-        + 'HP > 75% → +50% recompensa<br>'
+        + 'PV > 75% → +50% recompensa<br>'
 
-        + 'HP > 50% → +25% recompensa<br>'
+        + 'PV > 50% → +25% recompensa<br>'
 
         + 'HP qualquer → recompensa base<br><br>'
 
-        + '<i>Conserve HP para maximizar ganhos.</i>',
+        + '<i>Conserve PV para maximizar ganhos.</i>',
 
     onConfirm: function(){ /* info */ }
 
@@ -128389,7 +128389,7 @@ function _animateGroupCardHeal(memberIdx, deltaHp){
 
     floatEl.className = 'cgp-heal-float';
 
-    floatEl.textContent = '+' + deltaHp + ' HP';
+    floatEl.textContent = '+' + deltaHp + ' PV';
 
     card.appendChild(floatEl);
 
@@ -128963,7 +128963,7 @@ function _commerceConfirm(o){
 
 //     icon: _heralIco('ic-cura'), npc: 'Irmã Elara', title: 'Curar Ferimentos',
 
-//     desc: 'Cura ferimentos via magia divina (1d8+3 HP).',
+//     desc: 'Cura ferimentos via magia divina (1d8+3 PV).',
 
 //     cost: 30,
 
@@ -130771,7 +130771,7 @@ function _renderInnMealsPopup(bodyEl, d){
 
     var badge = parts[0] || '';   // ex: "1 <coin>" ou "Grátis"
 
-    var desc  = parts.slice(1).join(' — ') || '';  // ex: "+3 HP / +1 ATK 30%"
+    var desc  = parts.slice(1).join(' — ') || '';  // ex: "+3 PV / +1 ATK 30%"
 
     if (isEaten) {
 
@@ -130869,9 +130869,9 @@ function _innRoomInfo(id){
 
   var k = String(id || '').toLowerCase();
 
-  if (/poor|stable|estabulo/.test(k))   return { name:'Estábulo',       body:'Dormir na palha, entre os cavalos.<br>◆ Restaura parte do HP · +1 MP<br>◆ Recupera 50% dos Dados de Vida<br>◆ Risco de sono interrompido (ratos, frio)' };
+  if (/poor|stable|estabulo/.test(k))   return { name:'Estábulo',       body:'Dormir na palha, entre os cavalos.<br>◆ Restaura parte do HP · +1 PM<br>◆ Recupera 50% dos Dados de Vida<br>◆ Risco de sono interrompido (ratos, frio)' };
 
-  if (/modest|common|comum/.test(k))    return { name:'Quarto Comum',   body:'Um quarto simples, cama de verdade.<br>◆ Restaura HP e MP completos<br>◆ Recupera 50% dos Dados de Vida<br>◆ Reduz 1 nível de exaustão' };
+  if (/modest|common|comum/.test(k))    return { name:'Quarto Comum',   body:'Um quarto simples, cama de verdade.<br>◆ Restaura PV e PM completos<br>◆ Recupera 50% dos Dados de Vida<br>◆ Reduz 1 nível de exaustão' };
 
   if (/wealthy|royal|real|suite/.test(k)) return { name:'Suíte Real',   body:'Banho quente, lençóis de seda, luxo imperial.<br>◆ HP, MP e Dados de Vida completos<br>◆ Concede <b style="color:#e8c45a;">Inspirado</b> (vantagem no próximo teste)<br>◆ Reduz 1 nível de exaustão' };
 
@@ -131305,7 +131305,7 @@ function _confirmGroupRestHpFull(room){
 
         + '<p style="margin: 0 0 var(--v-space-md-lg, 10px);color:var(--v-text,#d4c8b0);">'
 
-        + '<i>Martha levanta uma sobrancelha.</i> "Aventureiro... seu grupo todo já está descansado. HP cheio, MP cheio, sem exaustão. Tem certeza que precisa do <b>' + roomName + '</b> pra todo mundo?"'
+        + '<i>Martha levanta uma sobrancelha.</i> "Aventureiro... seu grupo todo já está descansado. PV cheio, PM cheio, sem exaustão. Tem certeza que precisa do <b>' + roomName + '</b> pra todo mundo?"'
 
         + '</p>'
 
@@ -131733,9 +131733,9 @@ function _innConsumeMeal(p, mealKey){
 
     var toastParts = [];
 
-    if (hpGain > 0) toastParts.push('+' + hpGain + ' HP');
+    if (hpGain > 0) toastParts.push('+' + hpGain + ' PV');
 
-    if (mpGain > 0) toastParts.push('+' + mpGain + ' MP');
+    if (mpGain > 0) toastParts.push('+' + mpGain + ' PM');
 
     if (cost > 0) toastParts.push('-' + cost + ' Valdoritas');
 
@@ -131815,7 +131815,7 @@ function _onInnRestClick(room, members){
 
       icon: _heralIco('ic-sono'), npc: 'Estalagem', title: 'Descanso Curto',
 
-      desc: 'Senta e fecha os olhos por alguns minutos. Recupera +5 HP (1 HD).',
+      desc: 'Senta e fecha os olhos por alguns minutos. Recupera +5 PV (1 HD).',
 
       cost: 0,
 
@@ -131963,7 +131963,7 @@ function _onInnRestClick(room, members){
 
                    + (dDawn  ? '<br><br><span style="opacity:0.6">' + dDawn  + '</span>' : '')
 
-                   + '<br><br>HP/MP/Exaustão totalmente restaurados.',
+                   + '<br><br>PV/PM/Exaustão totalmente restaurados.',
 
           deltas: [{ type:'hp', label:'PV', from: startHp, to: p.hpMax, max: p.hpMax, bar: false },
 
@@ -132423,13 +132423,13 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-mochila'), 'Cerveja Comum', '1 <span class="vi vi-coin sm"></span> — +1 HP', 'buy_ale'],
+      [_heralIco('ic-mochila'), 'Cerveja Comum', '1 <span class="vi vi-coin sm"></span> — +1 PV', 'buy_ale'],
 
-      [_heralIco('ic-mochila'), 'Sidra de Maçã', '2 <span class="vi vi-coin sm"></span> — +2 HP', 'buy_cider'],
+      [_heralIco('ic-mochila'), 'Sidra de Maçã', '2 <span class="vi vi-coin sm"></span> — +2 PV', 'buy_cider'],
 
-      [_heralIco('ic-mochila'), 'Hidromel do Vale', '4 <span class="vi vi-coin sm"></span> — +2 MP', 'buy_mead'],
+      [_heralIco('ic-mochila'), 'Hidromel do Vale', '4 <span class="vi vi-coin sm"></span> — +2 PM', 'buy_mead'],
 
-      [_heralIco('ic-mochila'), 'Stout Anã', '6 <span class="vi vi-coin sm"></span> — +3 HP / +1 MP', 'buy_stout']
+      [_heralIco('ic-mochila'), 'Stout Anã', '6 <span class="vi vi-coin sm"></span> — +3 PV / +1 PM', 'buy_stout']
 
     ]
 
@@ -132563,21 +132563,21 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-mochila'), 'Ensopado de Javali', '1 <span class="vi vi-coin sm"></span> — +3 HP / +1 ATK 30%', 'meal_stew'],
+      [_heralIco('ic-mochila'), 'Ensopado de Javali', '1 <span class="vi vi-coin sm"></span> — +3 PV / +1 ATK 30%', 'meal_stew'],
 
-      [_heralIco('ic-mochila'), 'Torta de Cogumelos', '1 <span class="vi vi-coin sm"></span> — +2 HP / +1 MP', 'meal_pie'],
+      [_heralIco('ic-mochila'), 'Torta de Cogumelos', '1 <span class="vi vi-coin sm"></span> — +2 PV / +1 PM', 'meal_pie'],
 
-      [_heralIco('ic-mochila'), 'Costela Defumada', '2 <span class="vi vi-coin sm"></span> — +5 HP / +2 HP temp', 'meal_ribs'],
+      [_heralIco('ic-mochila'), 'Costela Defumada', '2 <span class="vi vi-coin sm"></span> — +5 PV / +2 PV temp', 'meal_ribs'],
 
-      [_heralIco('ic-mochila'), 'Pão com Mel', '1 <span class="vi vi-coin sm"></span> — +1 HP / +1 MP', 'meal_bread'],
+      [_heralIco('ic-mochila'), 'Pão com Mel', '1 <span class="vi vi-coin sm"></span> — +1 PV / +1 PM', 'meal_bread'],
 
-      [_heralIco('ic-mochila'), 'Peixe Grelhado', '1 <span class="vi vi-coin sm"></span> — +2 HP / +1 INT', 'meal_fish'],
+      [_heralIco('ic-mochila'), 'Peixe Grelhado', '1 <span class="vi vi-coin sm"></span> — +2 PV / +1 INT', 'meal_fish'],
 
       [_heralIco('ic-mochila'), 'Caldo de Carne', '1 <span class="vi vi-coin sm"></span> — +4 HP / +1 CON Save', 'meal_broth'],
 
-      [_heralIco('ic-mochila'), 'Queijo c/ Frutas', '1 <span class="vi vi-coin sm"></span> — +1 HP / +2 MP', 'meal_cheese'],
+      [_heralIco('ic-mochila'), 'Queijo c/ Frutas', '1 <span class="vi vi-coin sm"></span> — +1 PV / +2 PM', 'meal_cheese'],
 
-      [_heralIco('ic-mochila'), 'Frango ao Molho', '2 <span class="vi vi-coin sm"></span> — +4 HP / +1 MP / 35% +1 ATK+SAV', 'meal_chicken']
+      [_heralIco('ic-mochila'), 'Frango ao Molho', '2 <span class="vi vi-coin sm"></span> — +4 HP / +1 PM / 35% +1 ATK+SAV', 'meal_chicken']
 
     ]
 
@@ -132645,13 +132645,13 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-it-pocao-cura'),          'Poção de Cura',         '50 <span class="vi vi-coin sm"></span> — 2d4+2 HP', 'buy_mirena_potion'],
+      [_heralIco('ic-it-pocao-cura'),          'Poção de Cura',         '50 <span class="vi vi-coin sm"></span> — 2d4+2 PV', 'buy_mirena_potion'],
 
-      [_heralIco('ic-it-pocao-cura-maior'),    'Poção de Cura Maior',   '150 <span class="vi vi-coin sm"></span> — 4d4+4 HP', 'buy_mirena_potion_great'],
+      [_heralIco('ic-it-pocao-cura-maior'),    'Poção de Cura Maior',   '150 <span class="vi vi-coin sm"></span> — 4d4+4 PV', 'buy_mirena_potion_great'],
 
-      [_heralIco('ic-it-pocao-cura-superior'), 'Poção de Cura Superior','450 <span class="vi vi-coin sm"></span> — 8d4+8 HP', 'buy_mirena_potion_superior'],
+      [_heralIco('ic-it-pocao-cura-superior'), 'Poção de Cura Superior','450 <span class="vi vi-coin sm"></span> — 8d4+8 PV', 'buy_mirena_potion_superior'],
 
-      [_heralIco('ic-it-pocao-cura-suprema'),  'Poção de Cura Suprema', '1350 <span class="vi vi-coin sm"></span> — 10d4+20 HP radiante', 'buy_mirena_potion_suprema'],
+      [_heralIco('ic-it-pocao-cura-suprema'),  'Poção de Cura Suprema', '1350 <span class="vi vi-coin sm"></span> — 10d4+20 PV radiante', 'buy_mirena_potion_suprema'],
 
       [_heralIco('ic-it-fogo-alquimico'),      'Fogo Alquímico',        '50 <span class="vi vi-coin sm"></span> — 1d4 fogo + queima', 'buy_mirena_alchemist_fire'],
 
@@ -132717,15 +132717,15 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-it-turquesa'),  'Turquesa', '75 <span class="vi vi-coin sm"></span> — Gema Tier 1: +2 HP máximo', 'buy_velithra_turquoise'],
+      [_heralIco('ic-it-turquesa'),  'Turquesa', '75 <span class="vi vi-coin sm"></span> — Gema Tier 1: +2 PV máximo', 'buy_velithra_turquoise'],
 
-      [_heralIco('ic-it-quartzo'),   'Quartzo',  '50 <span class="vi vi-coin sm"></span> — Gema Tier 1: +1 MP máximo', 'buy_velithra_quartzo'],
+      [_heralIco('ic-it-quartzo'),   'Quartzo',  '50 <span class="vi vi-coin sm"></span> — Gema Tier 1: +1 PM máximo', 'buy_velithra_quartzo'],
 
       [_heralIco('ic-it-onix'),      'Ônix',     '100 <span class="vi vi-coin sm"></span> — Gema Tier 1: +1 saves', 'buy_velithra_onix'],
 
-      [_heralIco('ic-it-ametista'),  'Ametista', '250 <span class="vi vi-coin sm"></span> — Gema Tier 2: +3 HP máximo', 'buy_velithra_amethyst'],
+      [_heralIco('ic-it-ametista'),  'Ametista', '250 <span class="vi vi-coin sm"></span> — Gema Tier 2: +3 PV máximo', 'buy_velithra_amethyst'],
 
-      [_heralIco('ic-it-jade'),      'Jade',     '200 <span class="vi vi-coin sm"></span> — Gema Tier 2: +2 MP máximo', 'buy_velithra_jade'],
+      [_heralIco('ic-it-jade'),      'Jade',     '200 <span class="vi vi-coin sm"></span> — Gema Tier 2: +2 PM máximo', 'buy_velithra_jade'],
 
       [_heralIco('ic-it-perola'),    'Pérola',   '500 <span class="vi vi-coin sm"></span> — Gema Tier 2: +1 CA', 'buy_velithra_pearl']
 
@@ -132745,7 +132745,7 @@ var SUBSCREEN_DATA = {
 
       [_heralIco('ic-it-barraca'),       'Barraca',        '35 <span class="vi vi-coin sm"></span> — 5 usos DL', 'buy_bjorn_tent'],
 
-      [_heralIco('ic-it-saco-dormir'),   'Saco de Dormir', '15 <span class="vi vi-coin sm"></span> — +1 PV em DC', 'buy_bjorn_sleeping'],
+      [_heralIco('ic-it-saco-dormir'),   'Saco de Dormir', '15 <span class="vi vi-coin sm"></span> — +1 PV em Descanso Curto', 'buy_bjorn_sleeping'],
 
       [_heralIco('ic-it-corda-canhamo'), 'Corda 15m',      '10 <span class="vi vi-coin sm"></span> — +2 FOR/DES', 'buy_bjorn_rope'],
 
@@ -132769,7 +132769,7 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-templo'), 'Curar', '30 <span class="vi vi-coin sm"></span> — 1d8+3 HP', 'temple_heal'],
+      [_heralIco('ic-templo'), 'Curar', '30 <span class="vi vi-coin sm"></span> — 1d8+3 PV', 'temple_heal'],
 
       [_heralIco('ic-templo'), 'Purificar', '40 <span class="vi vi-coin sm"></span> — remove veneno', 'temple_cure_poison'],
 
@@ -133353,9 +133353,9 @@ var SUBSCREEN_DATA = {
 
     buttons: [
 
-      [_heralIco('ic-ach-colecionador'), 'HP > 75%', '+50% XP / loot', 'daily_reward_high'],
+      [_heralIco('ic-ach-colecionador'), 'PV > 75%', '+50% XP / loot', 'daily_reward_high'],
 
-      [_heralIco('ic-trofeu'), 'HP > 50%', '+25% XP / loot', 'daily_reward_mid'],
+      [_heralIco('ic-trofeu'), 'PV > 50%', '+25% XP / loot', 'daily_reward_mid'],
 
       [_heralIco('ic-stat-cha'), 'HP qualquer', 'base XP / loot', 'daily_reward_low']
 
@@ -133635,7 +133635,7 @@ var SUBSCREEN_DATA = {
 
       [_heralIco('ic-mochila'), 'Corda 15m', '10 <span class="vi vi-coin sm"></span> — escalar', 'prep_rope'],
 
-      [_heralIco('ic-poção'), 'Poção de Cura', '50 <span class="vi vi-coin sm"></span> — 2d4+2 HP', 'prep_potion']
+      [_heralIco('ic-poção'), 'Poção de Cura', '50 <span class="vi vi-coin sm"></span> — 2d4+2 PV', 'prep_potion']
 
     ]
 
@@ -134995,13 +134995,13 @@ var ACTION_HANDLERS = {
 
   // Tavern drinks
 
-  'buy_ale':    function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cerveja'), npc: 'Grom', item: 'Cerveja Comum',  desc: '<i>Gosto de cevada e poeira. Clássico.</i><br>+1 HP', cost: 1, onApply: function(p){ _heal(p, 1, 0); }, resultMsg: '<i>Você vira a caneca. Um arroto satisfatório escapa.</i><br><br>+1 HP' }); },
+  'buy_ale':    function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cerveja'), npc: 'Grom', item: 'Cerveja Comum',  desc: '<i>Gosto de cevada e poeira. Clássico.</i><br>+1 PV', cost: 1, onApply: function(p){ _heal(p, 1, 0); }, resultMsg: '<i>Você vira a caneca. Um arroto satisfatório escapa.</i><br><br>+1 PV' }); },
 
-  'buy_cider':  function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cerveja'), npc: 'Grom', item: 'Sidra de Maçã',  desc: '<i>Doce, fermentada em barris de carvalho.</i><br>+2 HP', cost: 2, onApply: function(p){ _heal(p, 2, 0); }, resultMsg: '<i>Refrescante! O gosto de maçã é a melhor coisa do seu dia.</i><br><br>+2 HP' }); },
+  'buy_cider':  function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cerveja'), npc: 'Grom', item: 'Sidra de Maçã',  desc: '<i>Doce, fermentada em barris de carvalho.</i><br>+2 PV', cost: 2, onApply: function(p){ _heal(p, 2, 0); }, resultMsg: '<i>Refrescante! O gosto de maçã é a melhor coisa do seu dia.</i><br><br>+2 PV' }); },
 
-  'buy_mead':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-poção'), npc: 'Grom', item: 'Hidromel do Vale', desc: '<i>Mel puro e um soco no estômago.</i><br>+2 MP', cost: 4, onApply: function(p){ _heal(p, 0, 2); }, resultMsg: '<i>Doce e quente. Você sente suas bochechas corarem.</i><br><br>+2 MP' }); },
+  'buy_mead':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-poção'), npc: 'Grom', item: 'Hidromel do Vale', desc: '<i>Mel puro e um soco no estômago.</i><br>+2 PM', cost: 4, onApply: function(p){ _heal(p, 0, 2); }, resultMsg: '<i>Doce e quente. Você sente suas bochechas corarem.</i><br><br>+2 PM' }); },
 
-  'buy_stout':  function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cerveja'), npc: 'Grom', item: 'Stout Anã',      desc: '<i>Escura, grossa e amarga. Para fortes.</i><br>+3 HP / +1 MP', cost: 6, onApply: function(p){ _heal(p, 3, 1); }, resultMsg: '<i>É quase uma refeição. Você se sente mais resistente.</i><br><br>+3 HP / +1 MP' }); },
+  'buy_stout':  function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cerveja'), npc: 'Grom', item: 'Stout Anã',      desc: '<i>Escura, grossa e amarga. Para fortes.</i><br>+3 PV / +1 PM', cost: 6, onApply: function(p){ _heal(p, 3, 1); }, resultMsg: '<i>É quase uma refeição. Você se sente mais resistente.</i><br><br>+3 PV / +1 PM' }); },
 
   // Tavern games (random win/lose)
 
@@ -135331,7 +135331,7 @@ var ACTION_HANDLERS = {
 
   'buy_thorne_whetstone':function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-it-pedra-afiar'),      npc: 'Thorne — Ferreiro', item: 'Pedra de Afiar',     desc: '<i>Consumível. Ação para aplicar. +1 dano no próximo ataque corpo-a-corpo.</i>',                              cost: 100 }); },
 
-  'buy_thorne_repair':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-it-kit-reparo'),       npc: 'Thorne — Ferreiro', item: 'Kit de Reparo',      desc: '<i>Restaura 5 HP fora de combate. 10min para usar.</i>',                                                       cost: 150, onApply: function(p){ _heal(p, 5, 0); }, resultMsg: '<i>Thorne aplica o kit. "Pronto."</i><br><br>+5 HP' }); },
+  'buy_thorne_repair':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-it-kit-reparo'),       npc: 'Thorne — Ferreiro', item: 'Kit de Reparo',      desc: '<i>Restaura 5 HP fora de combate. 10min para usar.</i>',                                                       cost: 150, onApply: function(p){ _heal(p, 5, 0); }, resultMsg: '<i>Thorne aplica o kit. "Pronto."</i><br><br>+5 PV' }); },
 
   'buy_thorne_sword':    function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-it-espada-treino'),    npc: 'Thorne — Ferreiro', item: 'Espada de Treino',   desc: '<i>Arma Marcial. 1d8 cortante. Versátil (1d10).</i>',                                                          cost: 15 }); },
 
@@ -135357,13 +135357,13 @@ var ACTION_HANDLERS = {
 
   // Market — Mirena (alquimista) — canonical: market_npcs.py FIXED_NPCS['alchemist'] (7 itens)
 
-  'buy_mirena_potion':           function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-poção'), npc: 'Mirena — Alquimista', item: 'Poção de Cura',           desc: '<i>2d4+2 HP. Ação Bônus pra beber. Líquido carmesim.</i>',     cost: 50,   extraComplication: true, onApply: function(p, ctx){ var roll = 2 + Math.floor(Math.random()*7) + Math.floor(Math.random()*4); _heal(p, roll, 0); ctx.heal = roll; }, resultMsg: function(ctx){ return '<i>Mirena entrega a poção.</i><br><br>+' + ctx.heal + ' HP'; } }); },
+  'buy_mirena_potion':           function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-poção'), npc: 'Mirena — Alquimista', item: 'Poção de Cura',           desc: '<i>2d4+2 PV. Ação Bônus pra beber. Líquido carmesim.</i>',     cost: 50,   extraComplication: true, onApply: function(p, ctx){ var roll = 2 + Math.floor(Math.random()*7) + Math.floor(Math.random()*4); _heal(p, roll, 0); ctx.heal = roll; }, resultMsg: function(ctx){ return '<i>Mirena entrega a poção.</i><br><br>+' + ctx.heal + ' PV'; } }); },
 
-  'buy_mirena_potion_great':     function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cura'), npc: 'Mirena — Alquimista', item: 'Poção de Cura Maior',     desc: '<i>4d4+4 HP. Líquido carmesim brilhante.</i>',                 cost: 150,  extraComplication: true, onApply: function(p, ctx){ var roll = 4 + Math.floor(Math.random()*13) + Math.floor(Math.random()*4); _heal(p, roll, 0); ctx.heal = roll; }, resultMsg: function(ctx){ return '<i>Mirena verifica o frasco. "Esta é especial."</i><br><br>+' + ctx.heal + ' HP'; } }); },
+  'buy_mirena_potion_great':     function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cura'), npc: 'Mirena — Alquimista', item: 'Poção de Cura Maior',     desc: '<i>4d4+4 PV. Líquido carmesim brilhante.</i>',                 cost: 150,  extraComplication: true, onApply: function(p, ctx){ var roll = 4 + Math.floor(Math.random()*13) + Math.floor(Math.random()*4); _heal(p, roll, 0); ctx.heal = roll; }, resultMsg: function(ctx){ return '<i>Mirena verifica o frasco. "Esta é especial."</i><br><br>+' + ctx.heal + ' PV'; } }); },
 
-  'buy_mirena_potion_superior':  function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cura'), npc: 'Mirena — Alquimista', item: 'Poção de Cura Superior',  desc: '<i>8d4+8 HP. Líquido dourado e luminoso.</i>',                 cost: 450,  extraComplication: true, onApply: function(p, ctx){ var roll = 8 + Math.floor(Math.random()*25) + Math.floor(Math.random()*8); _heal(p, roll, 0); ctx.heal = roll; }, resultMsg: function(ctx){ return '<i>O líquido dourado toca seus lábios. Calor divino.</i><br><br>+' + ctx.heal + ' HP'; } }); },
+  'buy_mirena_potion_superior':  function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-cura'), npc: 'Mirena — Alquimista', item: 'Poção de Cura Superior',  desc: '<i>8d4+8 PV. Líquido dourado e luminoso.</i>',                 cost: 450,  extraComplication: true, onApply: function(p, ctx){ var roll = 8 + Math.floor(Math.random()*25) + Math.floor(Math.random()*8); _heal(p, roll, 0); ctx.heal = roll; }, resultMsg: function(ctx){ return '<i>O líquido dourado toca seus lábios. Calor divino.</i><br><br>+' + ctx.heal + ' PV'; } }); },
 
-  'buy_mirena_potion_suprema':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-stat-cha'), npc: 'Mirena — Alquimista', item: 'Poção de Cura Suprema',   desc: '<i>10d4+20 HP. Brilho radiante divino.</i>',                   cost: 1350, extraComplication: true, onApply: function(p, ctx){ var roll = 20 + Math.floor(Math.random()*31); _heal(p, roll, 0); ctx.heal = roll; }, resultMsg: function(ctx){ return '<i>O frasco brilha como um pequeno sol. Você bebe e renasce.</i><br><br>+' + ctx.heal + ' HP' ; } }); },
+  'buy_mirena_potion_suprema':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-stat-cha'), npc: 'Mirena — Alquimista', item: 'Poção de Cura Suprema',   desc: '<i>10d4+20 PV. Brilho radiante divino.</i>',                   cost: 1350, extraComplication: true, onApply: function(p, ctx){ var roll = 20 + Math.floor(Math.random()*31); _heal(p, roll, 0); ctx.heal = roll; }, resultMsg: function(ctx){ return '<i>O frasco brilha como um pequeno sol. Você bebe e renasce.</i><br><br>+' + ctx.heal + ' PV' ; } }); },
 
   'buy_mirena_alchemist_fire':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-tochas'), npc: 'Mirena — Alquimista', item: 'Fogo Alquímico',          desc: '<i>Arremesso (6m). 1d4 fogo + Queimando (1d4 fogo/turno).</i>', cost: 50, extraComplication: true }); },
 
@@ -135677,15 +135677,15 @@ var ACTION_HANDLERS = {
 
   // Market — Velithra (joalheira) — canonical: market_npcs.py FIXED_NPCS['jeweler'] (6 gemas)
 
-  'buy_velithra_turquoise':function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-stat-spelldc'), npc: 'Velithra — Joalheira', item: 'Turquesa', desc: '<i>Pedra azul-esverdeada de pureza modesta. Encaixável em socket. +2 HP máximo.</i>', cost: 75,  extraComplication: true }); },
+  'buy_velithra_turquoise':function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-stat-spelldc'), npc: 'Velithra — Joalheira', item: 'Turquesa', desc: '<i>Pedra azul-esverdeada de pureza modesta. Encaixável em socket. +2 PV máximo.</i>', cost: 75,  extraComplication: true }); },
 
-  'buy_velithra_quartzo':  function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-stat-spelldc'), npc: 'Velithra — Joalheira', item: 'Quartzo',  desc: '<i>Cristal translúcido de pureza modesta. Encaixável em socket. +1 MP máximo.</i>', cost: 50,  extraComplication: true }); },
+  'buy_velithra_quartzo':  function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-stat-spelldc'), npc: 'Velithra — Joalheira', item: 'Quartzo',  desc: '<i>Cristal translúcido de pureza modesta. Encaixável em socket. +1 PM máximo.</i>', cost: 50,  extraComplication: true }); },
 
   'buy_velithra_onix':     function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-stat-spelldc'), npc: 'Velithra — Joalheira', item: 'Ônix',     desc: '<i>Pedra negra polida com brilho discreto. Encaixável em socket. +1 testes de resistência.</i>', cost: 100, extraComplication: true }); },
 
-  'buy_velithra_amethyst': function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-ach-colecionador'), npc: 'Velithra — Joalheira', item: 'Ametista', desc: '<i>Cristal violeta refinado, pureza superior. Encaixável em socket. +3 HP máximo.</i>', cost: 250, extraComplication: true }); },
+  'buy_velithra_amethyst': function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-ach-colecionador'), npc: 'Velithra — Joalheira', item: 'Ametista', desc: '<i>Cristal violeta refinado, pureza superior. Encaixável em socket. +3 PV máximo.</i>', cost: 250, extraComplication: true }); },
 
-  'buy_velithra_jade':     function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-ach-colecionador'), npc: 'Velithra — Joalheira', item: 'Jade',     desc: '<i>Pedra verde-esmeralda lapidada com perícia. Encaixável em socket. +2 MP máximo.</i>', cost: 200, extraComplication: true }); },
+  'buy_velithra_jade':     function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-ach-colecionador'), npc: 'Velithra — Joalheira', item: 'Jade',     desc: '<i>Pedra verde-esmeralda lapidada com perícia. Encaixável em socket. +2 PM máximo.</i>', cost: 200, extraComplication: true }); },
 
   'buy_velithra_pearl':    function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-ach-colecionador'), npc: 'Velithra — Joalheira', item: 'Pérola',   desc: '<i>Pérola natural de águas profundas, raríssima. Encaixável em socket. +1 CA.</i>', cost: 500, extraComplication: true }); },
 
@@ -135703,7 +135703,7 @@ var ACTION_HANDLERS = {
 
   'buy_bjorn_tent':     function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-mochila'), npc: 'Bjorn — Seleiro', item: 'Barraca',           desc: '<i>5 usos de Descanso Longo no campo. Couro reforçado, varas dobráveis.</i>', cost: 35 }); },
 
-  'buy_bjorn_sleeping': function(p){ _buyConfirm({ p: p, icon: '', npc: 'Bjorn — Seleiro', item: 'Saco de Dormir',    desc: '<i>+1 HP em Descansos Curtos. Lã de ovelha das montanhas.</i>',               cost: 15 }); },
+  'buy_bjorn_sleeping': function(p){ _buyConfirm({ p: p, icon: '', npc: 'Bjorn — Seleiro', item: 'Saco de Dormir',    desc: '<i>+1 PV em Descansos Curtos. Lã de ovelha das montanhas.</i>',               cost: 15 }); },
 
   'buy_bjorn_rope':     function(p){ _buyConfirm({ p: p, icon: '', npc: 'Bjorn — Seleiro', item: 'Corda de Cânhamo 15m', desc: '<i>Suporta 100kg. Vantagem em Atletismo pra escalar.</i>',                  cost: 10 }); },
 
@@ -136151,7 +136151,7 @@ var ACTION_HANDLERS = {
 
       icon: s.icon, npc: s.npc, title: 'Reviver ' + deadAlly.name,
 
-      desc: s.desc + '<br><span style="color:#e87050;font-size:max(11px, calc(11px * var(--v-font-scale, 1)))">Aliado revivido com 1 HP. Penalidade -4 em d20 por 4 descansos longos.</span>',
+      desc: s.desc + '<br><span style="color:#e87050;font-size:max(11px, calc(11px * var(--v-font-scale, 1)))">Aliado revivido com 1 PV. Penalidade -4 em d20 por 4 descansos longos.</span>',
 
       cost: s.cost,
 
@@ -137267,7 +137267,7 @@ var ACTION_HANDLERS = {
 
   'prep_rope':              function(p){ if (!_pay(p, 10)) return; vToast('Corda 15m. Útil pra escalar / amarrar.'); },
 
-  'prep_potion':            function(p){ if (!_pay(p, 50)) return; vToast('Poção de Cura. Usar no combate restaura 2d4+2 HP.'); },
+  'prep_potion':            function(p){ if (!_pay(p, 50)) return; vToast('Poção de Cura. Usar no combate restaura 2d4+2 PV.'); },
 
 
 
@@ -137643,9 +137643,9 @@ var ACTION_HANDLERS = {
 
   'daily_player_self':      function(p){ vToast('Você — Pendente. Inicie o desafio pra entrar no leaderboard!'); },
 
-  'daily_reward_high':      function(p){ vToast('HP > 75% no fim — +50% XP/espólio. 225 XP + 113 Valdoritas base.'); },
+  'daily_reward_high':      function(p){ vToast('PV > 75% no fim — +50% XP/espólio. 225 XP + 113 Valdoritas base.'); },
 
-  'daily_reward_mid':       function(p){ vToast('HP > 50% no fim — +25% XP/espólio. 188 XP + 94 Valdoritas base.'); },
+  'daily_reward_mid':       function(p){ vToast('PV > 50% no fim — +25% XP/espólio. 188 XP + 94 Valdoritas base.'); },
 
   'daily_reward_low':       function(p){ vToast('HP qualquer — base XP/espólio. 150 XP + 75 Valdoritas.'); },
 
@@ -137691,7 +137691,7 @@ var ACTION_HANDLERS = {
 
   'rune_protection':        function(p){ vToast('T1 Proteção — reduz dano físico em 10%. Inscreve em qualquer slot.'); },
 
-  'rune_vigor':             function(p){ vToast('T1 Vigor — cura 1d4 HP ao matar. Inscreve em arma.'); },
+  'rune_vigor':             function(p){ vToast('T1 Vigor — cura 1d4 PV ao matar. Inscreve em arma.'); },
 
   'rune_precision':         function(p){ vToast('T1 Precisão — +1 ataque vs alvos com HP < 50%. Arma.'); },
 
@@ -137699,7 +137699,7 @@ var ACTION_HANDLERS = {
 
   'rune_ice':               function(p){ vToast('T2 Gelo — 10% chance -2 ATK no alvo (1 turno). Arma.'); },
 
-  'rune_heal':              function(p){ vToast('T2 Cura — 2d4 HP após vitória. Manto/Peito.'); },
+  'rune_heal':              function(p){ vToast('T2 Cura — 2d4 PV após vitória. Manto/Peito.'); },
 
   'rune_fortune':           function(p){ vToast('<span class="vi vi-coin sm"></span> T2 Fortuna — +5% loot em Valdoritas. Manto.'); },
 
@@ -137735,7 +137735,7 @@ var ACTION_HANDLERS = {
 
   'rel_grom_deep_talk':     function(p){ vToast('Grom: "Antes de servir bebidas, eu lutava. Tenho saudades às vezes."'); _gainXp(p, 10); },
 
-  'rel_grom_drink':         function(p){ if (!_pay(p, 5)) return; _heal(p, 1, 0); vToast('Beberam juntos. +1 HP, +3 affinity.'); },
+  'rel_grom_drink':         function(p){ if (!_pay(p, 5)) return; _heal(p, 1, 0); vToast('Beberam juntos. +1 PV, +3 affinity.'); },
 
   'rel_grom_favor':         function(p){ vToast('Grom (60 affinity): "Não posso fazer favores ainda. Volte quando formos amigos."'); },
 
@@ -182503,7 +182503,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'square_investigate_open';
 
-    } else if (destKey === 'market' || /mercado|thorne|mirena|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
+    } else if (destKey === 'market' || /mercado|thorne|mirena|velithra|bjorn|sylvi|erlan|corvus|comércio|feira/i.test(qTitle)) {
 
       targetLandmark = 'loc_market';
 
@@ -182557,7 +182557,7 @@ function _getReadyQuestDeliveryLocations() {
 
       if (!actionCb) actionCb = 'gates_guard_open';
 
-    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras|velithra/i.test(qTitle)) {
+    } else if (destKey === 'sewer' || destKey === 'shadow_alley' || /esgoto|grade|beco|sombras/i.test(qTitle)) {
 
       targetLandmark = 'loc_sewer';
 

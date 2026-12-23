@@ -4998,103 +4998,105 @@
       return norm;
     }
 
-    var _rawScriptIn = dialogue.script || [];
-    var _defNpcSpk = (dialogue.npc && dialogue.npc.name && !_isGenericSpeakerPlaceholder(dialogue.npc.name)) ? dialogue.npc.name : '';
-    var _scriptIn = _normalizeScriptIntegrity(_rawScriptIn, _defNpcSpk);
-    var _script = [];
-    _scriptIn.forEach(function (l) {
-      if (!l) return;
-      var copy = Object.assign({}, l);
-      if (copy.text && typeof window._adaptPlayerGenderText === 'function') {
-        copy.text = window._adaptPlayerGenderText(copy.text);
-      }
-      if (copy.text && typeof _wrapMarcosLoreLinks === 'function') {
-        copy.text = _wrapMarcosLoreLinks(copy.text);
-      }
-      var lType = copy.type;
-      var isSpeechType = (lType === 'speech' || lType === 'player_speech');
-      if (isSpeechType && copy.text) {
-        var rawT = String(copy.text).trim();
-
-        // 1. Linha inteira de rubrica/direção de cena em 3ª pessoa (ex: <i>(Você assente em reverência silenciosa...)</i>)
-        // Não é fala audível — converte para narração
-        var mPureStage = rawT.match(/^\s*(?:<i>)?\s*\(([^)]+)\)\s*(?:<\/i>)?\s*$/);
-        if (mPureStage) {
-          _script.push({ type: 'narration', text: mPureStage[1].trim() });
-          return;
+    function _preprocessDialogueScript(rawListIn, defNpcSpkIn) {
+      var _scriptIn = _normalizeScriptIntegrity(rawListIn || [], defNpcSpkIn || '');
+      var _out = [];
+      _scriptIn.forEach(function (l) {
+        if (!l) return;
+        var copy = Object.assign({}, l);
+        if (copy.text && typeof window._adaptPlayerGenderText === 'function') {
+          copy.text = window._adaptPlayerGenderText(copy.text);
         }
-
-        // 2. Extrai apenas notificações mecânicas explícitas <b>...</b> (nunca remove ênfase normal da fala)
-        var mechTags = [];
-        rawT = rawT.replace(/\s*<b>([\s\S]*?)<\/b>\.?/gi, function(fullMatch, inner) {
-          var cleanTag = String(inner || '').replace(/^\s*[—–-]\s*/, '').trim();
-          var isMech = /^(\+\d+\s*(XP|PV|PM|Valdoritas?)|-\d+\s*(PV|PM|Valdoritas?)|Teste de\b|Rolagem\b|\[.*(?:CD|ATR|FOR|DES|CON|INT|SAB|CAR)\b|◆|◇)/i.test(cleanTag)
-            || /^\s*<b>\s*[—–-]/i.test(fullMatch);
-          if (cleanTag && isMech) {
-            mechTags.push('<b>' + cleanTag + '</b>');
-            return '';
-          }
-          return fullMatch;
-        }).trim();
-
-        // 3. Narração em 3ª pessoa antes de fala entre aspas (ex: Wrenna sorri suavemente. "Filosofia interessante...")
-        var mPrefix = rawT.match(/^([^"“«]+?[.!?])\s+((?:<i>\([^)]+\)<\/i>\s*)?["“«][\s\S]+)$/);
-        if (mPrefix && !/^<i>/.test(mPrefix[1].trim())) {
-          var prefixText = mPrefix[1].trim();
-          var isActionPrefix = /(?:sorri|assente|olha|suspira|fecha|abre|recua|avança|estende|pede|responde|avalia|toca|aponta|cospe|escarra|vibra|gira|ergue|puxa|segura|cai|chora|mastiga|diz|fala)/i.test(prefixText);
-          if (isActionPrefix) {
-            _script.push({ type: 'narration', text: prefixText, _leadInForSpeech: true });
-            rawT = mPrefix[2].trim();
-          }
+        if (copy.text && typeof _wrapMarcosLoreLinks === 'function') {
+          copy.text = _wrapMarcosLoreLinks(copy.text);
         }
+        var lType = copy.type;
+        var isSpeechType = (lType === 'speech' || lType === 'player_speech');
+        if (isSpeechType && copy.text) {
+          var rawT = String(copy.text).trim();
 
-        // 4. Divide e extrai rubricas/direções de cena em itálico (<i>(...)</i> ou <i>[...]</i>) de dentro da fala
-        // Ex: "Cuidado com o chão. <i>(aponta com o martelo)</i> Tem prego solto."
-        // Vira: Fala ("Cuidado com o chão.") -> Narração ("Aponta com o martelo.") -> Fala ("Tem prego solto.")
-        var stagePattern = /<i>\s*[\(\[]([^()\[\]]+)[\)\]]\s*<\/i>/gi;
-        var hasStageMatch = stagePattern.test(rawT);
-        stagePattern.lastIndex = 0;
-        if (hasStageMatch) {
-          var lastIdx = 0;
-          var match;
-          while ((match = stagePattern.exec(rawT)) !== null) {
-            var before = rawT.substring(lastIdx, match.index).trim();
-            var stageText = match[1].trim();
-            before = before.replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
-            if (before) {
-              _script.push(Object.assign({}, copy, { text: before }));
-            }
-            if (stageText) {
-              var fmtStage = stageText.charAt(0).toUpperCase() + stageText.slice(1);
-              if (!/[.!?]$/.test(fmtStage)) fmtStage += '.';
-              var remPeek = rawT.substring(stagePattern.lastIndex).replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
-              _script.push(remPeek ? { type: 'narration', text: fmtStage, _leadInForSpeech: true } : { type: 'narration', text: fmtStage });
-            }
-            lastIdx = stagePattern.lastIndex;
+          // 1. Linha inteira de rubrica/direção de cena em 3ª pessoa
+          var mPureStage = rawT.match(/^\s*(?:<i>)?\s*\(([^)]+)\)\s*(?:<\/i>)?\s*$/);
+          if (mPureStage) {
+            _out.push({ type: 'narration', text: mPureStage[1].trim() });
+            return;
           }
-          var remainder = rawT.substring(lastIdx).trim();
-          remainder = remainder.replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
-          if (remainder) {
-            _script.push(Object.assign({}, copy, { text: remainder }));
+
+          // 2. Extrai apenas notificações mecânicas explícitas <b>...</b>
+          var mechTags = [];
+          rawT = rawT.replace(/\s*<b>([\s\S]*?)<\/b>\.?/gi, function(fullMatch, inner) {
+            var cleanTag = String(inner || '').replace(/^\s*[—–-]\s*/, '').trim();
+            var isMech = /^(\+\d+\s*(XP|PV|PM|Valdoritas?)|-\d+\s*(PV|PM|Valdoritas?)|Teste de\b|Rolagem\b|\[.*(?:CD|ATR|FOR|DES|CON|INT|SAB|CAR)\b|◆|◇)/i.test(cleanTag)
+              || /^\s*<b>\s*[—–-]/i.test(fullMatch);
+            if (cleanTag && isMech) {
+              mechTags.push('<b>' + cleanTag + '</b>');
+              return '';
+            }
+            return fullMatch;
+          }).trim();
+
+          // 3. Narração em 3ª pessoa antes de fala entre aspas
+          var mPrefix = rawT.match(/^([^"“«]+?[.!?])\s+((?:<i>\([^)]+\)<\/i>\s*)?["“«][\s\S]+)$/);
+          if (mPrefix && !/^<i>/.test(mPrefix[1].trim())) {
+            var prefixText = mPrefix[1].trim();
+            var isActionPrefix = /(?:sorri|assente|olha|suspira|fecha|abre|recua|avança|estende|pede|responde|avalia|toca|aponta|cospe|escarra|vibra|gira|ergue|puxa|segura|cai|chora|mastiga|diz|fala)/i.test(prefixText);
+            if (isActionPrefix) {
+              _out.push({ type: 'narration', text: prefixText, _leadInForSpeech: true });
+              rawT = mPrefix[2].trim();
+            }
+          }
+
+          // 4. Divide e extrai rubricas/direções de cena em itálico (<i>(...)</i> ou <i>[...]</i>)
+          var stagePattern = /<i>\s*[\(\[]([^()\[\]]+)[\)\]]\s*<\/i>/gi;
+          var hasStageMatch = stagePattern.test(rawT);
+          stagePattern.lastIndex = 0;
+          if (hasStageMatch) {
+            var lastIdx = 0;
+            var match;
+            while ((match = stagePattern.exec(rawT)) !== null) {
+              var before = rawT.substring(lastIdx, match.index).trim();
+              var stageText = match[1].trim();
+              before = before.replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
+              if (before) {
+                _out.push(Object.assign({}, copy, { text: before }));
+              }
+              if (stageText) {
+                var fmtStage = stageText.charAt(0).toUpperCase() + stageText.slice(1);
+                if (!/[.!?]$/.test(fmtStage)) fmtStage += '.';
+                var remPeek = rawT.substring(stagePattern.lastIndex).replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
+                _out.push(remPeek ? { type: 'narration', text: fmtStage, _leadInForSpeech: true } : { type: 'narration', text: fmtStage });
+              }
+              lastIdx = stagePattern.lastIndex;
+            }
+            var remainder = rawT.substring(lastIdx).trim();
+            remainder = remainder.replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
+            if (remainder) {
+              _out.push(Object.assign({}, copy, { text: remainder }));
+            }
+          } else {
+            // 5. Remove aspas externas redundantes na fala
+            rawT = rawT.replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
+            copy.text = rawT;
+            _out.push(copy);
+          }
+
+          if (mechTags.length > 0) {
+            _out.push({ type: 'narration', text: mechTags.join(' ') });
           }
         } else {
-          // 5. Remove aspas externas redundantes na fala
-          rawT = rawT.replace(/^["“«]\s*/, '').replace(/\s*["”»]$/, '').trim();
-          copy.text = rawT;
-          _script.push(copy);
+          _out.push(copy);
         }
+        if (l && l.check_hint && l.check_hint.phrase) {
+          _out.push({ type: 'narration', _checkHint: true, text: '⚀ ' + l.check_hint.phrase });
+        }
+      });
+      return _out;
+    }
 
-        // Se havia tags mecânicas extraídas, adiciona como narração posterior
-        if (mechTags.length > 0) {
-          _script.push({ type: 'narration', text: mechTags.join(' ') });
-        }
-      } else {
-        _script.push(copy);
-      }
-      if (l && l.check_hint && l.check_hint.phrase) {
-        _script.push({ type: 'narration', _checkHint: true, text: '⚀ ' + l.check_hint.phrase });
-      }
-    });
+    var _rawScriptIn = dialogue.script || [];
+    var _defNpcSpk = (dialogue.npc && dialogue.npc.name && !_isGenericSpeakerPlaceholder(dialogue.npc.name)) ? dialogue.npc.name : '';
+    var _script = _preprocessDialogueScript(_rawScriptIn, _defNpcSpk);
+    var _scriptIn = _script;
     var _isReturnMode = Boolean(
       (opts && (opts.isReturn || opts.is_return)) ||
       (dialogue && (dialogue.isReturn || dialogue.is_return))
@@ -6373,6 +6375,8 @@
       renderPage: renderPage,
       renderActions: renderActions,
       instantReveal: _instantReveal,
+      preprocessScript: _preprocessDialogueScript,
+      isGenericSpeakerPlaceholder: _isGenericSpeakerPlaceholder,
       openChoicesModal: function() {
         if (typeof _openChoicesModal === 'function') _openChoicesModal();
       }
@@ -6447,7 +6451,11 @@
 
     var isReturn = Boolean(data && data.is_return);
     var existingScript = dialogue.script || [];
-    var incomingScript = (data.script && Array.isArray(data.script)) ? data.script : [];
+    var rawIncoming = (data.script && Array.isArray(data.script)) ? data.script : [];
+    var _attDefSpk = (dialogue.npc && dialogue.npc.name && !(typeof inst.isGenericSpeakerPlaceholder === 'function' && inst.isGenericSpeakerPlaceholder(dialogue.npc.name))) ? dialogue.npc.name : '';
+    var incomingScript = (typeof inst.preprocessScript === 'function' && rawIncoming.length > 0)
+      ? inst.preprocessScript(rawIncoming, _attDefSpk)
+      : rawIncoming;
     var combinedScript;
 
     if (isReturn) {
