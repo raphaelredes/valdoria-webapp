@@ -14150,7 +14150,7 @@
 
 
 
-    var forecast = 'Tempo aberto e estável nas próximas 12 horas.';
+    var forecast = 'Tempo aberto e estável ao longo dos próximos ciclos.';
 
 
 
@@ -15226,7 +15226,7 @@
 
 
 
-      return { isForced: false, extraHours: 0, saveDC: 0, safeDays: 1, note: 'Marcha diária segura dentro do limite padrão de 8 horas.' };
+      return { isForced: false, extraHours: 0, saveDC: 0, safeDays: 1, note: 'Marcha diária segura dentro do ritmo sustentável da jornada.' };
 
 
 
@@ -15254,7 +15254,7 @@
 
 
 
-    return { isForced: true, extraHours: extra, saveDC: dc, exhaustionLevel: 1, note: 'Marcha de ' + h + 'h excede as 8h diárias. Salvaguarda de Constituição CD ' + dc + ' contra 1 Nível de Exaustão.' };
+    return { isForced: true, extraHours: extra, saveDC: dc, exhaustionLevel: 1, note: 'Marcha forçada além do ritmo sustentável diário. Salvaguarda de Constituição CD ' + dc + ' contra 1 Nível de Exaustão.' };
 
 
 
@@ -21396,7 +21396,7 @@
 
 
 
-        : 'Aviso de Retirada: Marcha demorada (>8h) exigirá acampamento na estrada; providencie vigília redobrada.'
+        : 'Aviso de Retirada: Marcha prolongada exigirá acampamento na estrada; providencie vigília redobrada.'
 
 
 
@@ -24794,7 +24794,7 @@
 
 
 
-          success: 'Aventureiros sentem uma paz revigorante; todos recebem +1 em todas as salvaguardas nas próximas 8 horas de jornada.',
+          success: 'Aventureiros sentem uma paz revigorante; todos recebem +1 em todas as salvaguardas até o próximo descanso longo.',
 
 
 
@@ -24826,7 +24826,7 @@
 
 
 
-          failure: 'Espinhos rasgam vestimentas e mochilas; 1d10 de dano cortante dividido entre a comitiva e atraso de 1 hora.'
+          failure: 'Espinhos rasgam vestimentas e mochilas; 1d10 de dano cortante dividido entre a comitiva e atraso na marcha.'
 
 
 
@@ -24886,7 +24886,7 @@
 
 
 
-          success: 'Pescadores indicam canais com águas navegáveis e fundura segura, reduzindo a dificuldade de terreno por 4 horas.',
+          success: 'Pescadores indicam canais com águas navegáveis e fundura segura, reduzindo a dificuldade de terreno durante o ciclo atual.',
 
 
 
@@ -24946,7 +24946,7 @@
 
 
 
-          failure: 'Membros da comitiva sofrem enjoo e tosse severa, ficando com a condição Envenenado por 1 hora.'
+          failure: 'Membros da comitiva sofrem enjoo e tosse severa, ficando com a condição Envenenado até o próximo ciclo.'
 
 
 
@@ -25034,7 +25034,7 @@
 
 
 
-          success: 'A comitiva enche cantis com água pura abençoada; beber dela concede vantagem contra efeitos de altitude por 24h.',
+          success: 'A comitiva enche cantis com água pura abençoada; beber dela concede vantagem contra efeitos de altitude até o amanhecer seguinte.',
 
 
 
@@ -25186,7 +25186,7 @@
 
 
 
-          failure: 'Areia fina cega e sufoca os aventureiros; todos sofrem desvantagem em testes de Percepção pelas próximas 4 horas.'
+          failure: 'Areia fina cega e sufoca os aventureiros; todos sofrem desvantagem em testes de Percepção até o próximo ciclo.'
 
 
 
@@ -25682,7 +25682,7 @@
 
 
 
-          benefit: 'Marco de Trânsito: reduz o tempo de travessia da cordilheira em 4 horas de marcha.',
+          benefit: 'Marco de Trânsito: encurta consideravelmente a travessia da cordilheira.',
 
 
 
@@ -25874,7 +25874,7 @@
 
 
 
-          benefit: 'Graça Polar: matilhas de lobos não atacam a comitiva durante as próximas 24 horas.',
+          benefit: 'Graça Polar: matilhas de lobos não atacam a comitiva até o próximo amanhecer.',
 
 
 
@@ -26330,7 +26330,7 @@
 
 
 
-          failureRisk: '1d10 de dano de concussão por deslizamento secundário e perda de 1 hora.'
+          failureRisk: '1d10 de dano de concussão por deslizamento secundário e atraso na marcha.'
 
 
 
@@ -26354,7 +26354,7 @@
 
 
 
-          benefit: 'Localiza trilha de cabras paralela acima do desmoronamento, poupando 2 horas de marcha.'
+          benefit: 'Localiza trilha de cabras paralela acima do desmoronamento, poupando grande esforço na marcha.'
 
 
 
@@ -26458,7 +26458,7 @@
 
 
 
-          failureRisk: 'Condição Envenenado por 1 hora devido à inalação de vapores do mangue.'
+          failureRisk: 'Condição Envenenado até o próximo ciclo devido à inalação de vapores do mangue.'
 
 
 
@@ -26586,7 +26586,7 @@
 
 
 
-          failureRisk: 'Escorregão na borda gélida causando 2d6 de dano de frio e atraso de 1 hora.'
+          failureRisk: 'Escorregão na borda gélida causando 2d6 de dano de frio e atraso na marcha.'
 
 
 
@@ -28090,7 +28090,7 @@
 
 
 
-        summary: 'Marcha dentro do limite padrão de 8 horas de viagem diária; comitiva avança sem fadiga excessiva.',
+        summary: 'Marcha dentro do ritmo sustentável de viagem diária; comitiva avança sem fadiga excessiva.',
 
 
 
@@ -28574,7 +28574,7 @@
 
 
 
-        consequence: 'Condição Envenenado por 4 horas ao ingerir frutos de aparência comestível.',
+        consequence: 'Condição Envenenado até o próximo ciclo ao ingerir frutos de aparência comestível.',
 
 
 
@@ -29294,11 +29294,11 @@
 
 
 
-    var freshDesc = hours <= 4 ? 'Vestígios extremamente frescos (< 4h atrás); o alvo está a pouca distância à frente.'
+    var freshDesc = hours <= 4 ? 'Vestígios extremamente frescos; o alvo está a pouca distância à frente.'
 
 
 
-      : (hours <= 24 ? 'Vestígios de hoje (4-24h atrás); passadas ainda discerníveis no terreno.'
+      : (hours <= 24 ? 'Vestígios recentes de hoje; passadas ainda discerníveis no terreno.'
 
 
 
