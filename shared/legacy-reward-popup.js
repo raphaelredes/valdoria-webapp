@@ -155,7 +155,7 @@
 
     var who = (charName && String(charName).trim()) ? String(charName).trim() : '';
 
-    var crest = document.createElement('div'); crest.className = 'vlr-crest'; crest.textContent = '⚜️';
+    var crest = document.createElement('div'); crest.className = 'vlr-crest'; crest.textContent = '◆';
     var title = document.createElement('div'); title.className = 'vlr-title'; title.textContent = 'Recompensa de Veterano';
     var sub = document.createElement('div'); sub.className = 'vlr-sub';
     setFmt(sub, 'O reino de Valdoria renasceu, e os registros de antes se tornaram lenda. '
@@ -164,7 +164,7 @@
 
     // Caixa de aviso — destaque para escolha única, irreversível e não-transferível
     var warn = document.createElement('div'); warn.className = 'vlr-warn';
-    var warnH = document.createElement('div'); warnH.className = 'vlr-warn-h'; warnH.textContent = '⚠ Leia antes de escolher';
+    var warnH = document.createElement('div'); warnH.className = 'vlr-warn-h'; warnH.textContent = '◇ Leia antes de escolher';
     var ul = document.createElement('ul');
     [
       'A recompensa vale para <b>um único personagem</b>.',
@@ -256,7 +256,7 @@
       // Sucesso (ou ja reivindicado) — AGORA sim marca o once-guard.
       try { sessionStorage.setItem(_shownKey(), '1'); } catch (e) { /* */ }
       while (card.firstChild) { card.removeChild(card.firstChild); }
-      var crest = document.createElement('div'); crest.className = 'vlr-crest'; crest.textContent = '⚜️';
+      var crest = document.createElement('div'); crest.className = 'vlr-crest'; crest.textContent = '◆';
       var title = document.createElement('div'); title.className = 'vlr-title'; title.textContent = 'Recompensa concedida';
       var div = document.createElement('div'); div.className = 'vlr-div';
       var msg = document.createElement('div'); msg.className = 'vlr-result';

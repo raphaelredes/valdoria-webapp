@@ -2505,7 +2505,9 @@ var DEPARTURES = {
         var targets = Array.isArray(itemSpec) ? itemSpec : [itemSpec];
         var pools = [];
         if (Array.isArray(player.inventory)) pools.push(player.inventory);
-        var allies = Array.isArray(player.allies) ? player.allies : (Array.isArray(player.party) ? player.party : []);
+        var allies = Array.isArray(player.allies)
+            ? player.allies
+            : (Array.isArray(player.party) ? player.party : ((player.party && Array.isArray(player.party.members)) ? player.party.members : []));
         for (var a = 0; a < allies.length; a++) {
             if (allies[a] && Array.isArray(allies[a].inventory)) pools.push(allies[a].inventory);
         }
@@ -2521,8 +2523,9 @@ var DEPARTURES = {
                         if (typeof it === 'string') {
                             inv.splice(i, 1);
                         } else if (it && typeof it === 'object') {
-                            var qty = parseInt(it.q || it.qty || it.count || 1, 10);
+                            var qty = parseInt(it.quantity != null ? it.quantity : (it.qty != null ? it.qty : (it.q != null ? it.q : (it.count != null ? it.count : 1))), 10);
                             if (qty > 1) {
+                                if (it.quantity != null) it.quantity = qty - 1;
                                 if (it.q != null) it.q = qty - 1;
                                 if (it.qty != null) it.qty = qty - 1;
                                 if (it.count != null) it.count = qty - 1;
@@ -2532,6 +2535,14 @@ var DEPARTURES = {
                         }
                         return consumedName;
                     }
+                }
+            }
+        }
+        if (typeof player.potions === 'number' && player.potions > 0) {
+            for (var ptIdx = 0; ptIdx < targets.length; ptIdx++) {
+                if (_itemMatches('Poção de Cura', targets[ptIdx])) {
+                    player.potions = Math.max(0, player.potions - 1);
+                    return 'Poção de Cura';
                 }
             }
         }
@@ -3240,7 +3251,9 @@ var DEPARTURES = {
                 if (!it) return;
                 var n = (typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
                 if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
-                    var q = (typeof it === 'object' && it.q != null) ? it.q : 1;
+                    var q = (typeof it === 'object')
+                        ? parseInt(it.quantity != null ? it.quantity : (it.qty != null ? it.qty : (it.q != null ? it.q : (it.count != null ? it.count : 1))), 10)
+                        : 1;
                     if (n.indexOf('7 dias') >= 0) q = q * 7;
                     currentRations += q;
                 }

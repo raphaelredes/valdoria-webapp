@@ -203,7 +203,8 @@
     if (s.indexOf('eirik') >= 0) return '/shared/img/npcs/eirik-escriba.webp';
     if (s.indexOf('bjorn') >= 0) return '/shared/img/merchants/bjorn-anao.webp';
     if (s.indexOf('martha') >= 0) return '/shared/img/npcs/martha.webp';
-    if (s.indexOf('durgan') >= 0 || s.indexOf('thorne') >= 0) return '/shared/img/npcs/durgan.webp';
+    if (s.indexOf('durgan') >= 0) return '/shared/img/npcs/durgan.webp';
+    if (s.indexOf('thorne') >= 0) return '/shared/img/merchants/thorne.webp';
     if (s.indexOf('mirena') >= 0) return '/shared/img/merchants/mirena.webp';
     if (s.indexOf('velithra') >= 0) return '/shared/img/merchants/velithra.webp';
     if (s.indexOf('krom') >= 0) return '/shared/img/npcs/krom-mercenario.webp';
@@ -289,12 +290,12 @@
         s.indexOf('menestrel') >= 0 || s.indexOf('poeta') >= 0 || s.indexOf('cantor') >= 0) {
       return '/shared/img/npcs/plaza/bardo_praca.webp';
     }
-    // Clérigo / Sacerdote / Padre / Irmã / Acólito / Monge / Templo / Prelado / Altar / Nicho
-    if (s.indexOf('clerig') >= 0 || s.indexOf('sacerdot') >= 0 || s.indexOf('padre') >= 0 ||
-        s.indexOf('irma') >= 0 || s.indexOf('acolito') >= 0 || s.indexOf('monge') >= 0 ||
-        s.indexOf('templo') >= 0 || s.indexOf('devoto') >= 0 || s.indexOf('santuar') >= 0 ||
-        s.indexOf('nicho') >= 0 || s.indexOf('votivo') >= 0 || s.indexOf('reliquia') >= 0) {
-      if (s.indexOf('cleriga') >= 0 || s.indexOf('sacerdotisa') >= 0 || s.indexOf('irma') >= 0) {
+    // Clérigo / Sacerdote / Padre / Irmã / Irmão / Acólito / Monge / Templo / Prelado / Altar / Nicho
+    if (s.indexOf('clerig') >= 0 || s.indexOf('sacerdot') >= 0 || hasTok('padre') ||
+        hasTok('irma') || hasTok('irmao') || hasTok('acolito') || hasTok('monge') ||
+        hasTok('templo') || s.indexOf('devot') >= 0 || s.indexOf('santuar') >= 0 ||
+        hasTok('nicho') || hasTok('votivo') || hasTok('reliquia')) {
+      if (s.indexOf('cleriga') >= 0 || s.indexOf('sacerdotisa') >= 0 || (hasTok('irma') && !hasTok('irmao'))) {
         return '/shared/img/npcs/sacerdotisa-miriel.webp';
       }
       return '/shared/img/npcs/padre-brevon.webp';
@@ -329,10 +330,10 @@
 
     // 3. Objetos / Documentos / Itens Narrativos:
     // Pergaminho / Manuscrito / Carta / Edital / Decreto / Leitura / Mapa Antigo
-    if (s.indexOf('pergaminho') >= 0 || s.indexOf('lendo') >= 0 || s.indexOf('carta') >= 0 ||
-        s.indexOf('edital') >= 0 || s.indexOf('manuscrito') >= 0 || s.indexOf('decreto') >= 0 ||
-        s.indexOf('missiva') >= 0 || s.indexOf('mensagem') >= 0 || s.indexOf('registro') >= 0 ||
-        s.indexOf('aviso') >= 0 || s.indexOf('anota') >= 0) {
+    if (hasTok('pergaminho') || hasTok('lendo') || hasTok('carta') ||
+        hasTok('edital') || hasTok('manuscrito') || hasTok('decreto') ||
+        hasTok('missiva') || hasTok('mensagem') || hasTok('registro') ||
+        hasTok('aviso')) {
       return '/shared/img/items/pergaminho-antigo.webp';
     }
     // Livro / Tomo / Compêndio / Códex / Arquivos / Crônicas / Sabedoria Arcana
@@ -350,8 +351,8 @@
       return '/shared/img/npcs/sussurrador-misterioso.webp';
     }
     // Você / Aventureiro / Monólogo Interior / Reflexão / Pensamento
-    if (s.indexOf('voce') >= 0 || s.indexOf('pensamento') >= 0 ||
-        s.indexOf('reflex') >= 0 || s.indexOf('mente') >= 0 || s.indexOf('monologo') >= 0) {
+    if (hasTok('voce') || hasTok('pensamento') ||
+        s.indexOf('reflex') >= 0 || hasTok('mente') || hasTok('monologo')) {
       return '/shared/img/npcs/plaza/square_wanderer.webp';
     }
 
@@ -678,17 +679,7 @@
             portraitHTML: dialogue.npc.portraitHTML || ''
           } : null,
           script: Array.isArray(dialogue.script) ? dialogue.script.map(function(s) {
-            return {
-              type: s.type,
-              text: s.text,
-              speaker: s.speaker,
-              is_player: s.is_player,
-              check_hint: s.check_hint,
-              xp: s.xp,
-              gold: s.gold,
-              items: s.items,
-              effect: s.effect
-            };
+            return Object.assign({}, s);
           }) : [],
           choices: Array.isArray(dialogue.choices) ? dialogue.choices.map(function(c) {
             return {
@@ -940,7 +931,7 @@
                           (currentChars + charCount > MAX_PAGE_CHARS) ||
                           (currentLines + sentences.length > MAX_LINES_PER_PAGE && (currentWords + wordCount > Math.round(MAX_PAGE_WORDS * 0.75)));
         // Mantém ação/rubrica curta imediatamente antes de uma fala colada na mesma página da fala
-        if (!wouldExceed && current.length > 0 && stroph._leadInForSpeech && strophIdx + 1 < allScript.length) {
+        if (!wouldExceed && stroph._leadInForSpeech && strophIdx + 1 < allScript.length) {
           var nextStroph = allScript[strophIdx + 1];
           if (nextStroph && (nextStroph.type === 'speech' || nextStroph.type === 'player_speech')) {
             var nextClean = _stripHtml(String(nextStroph.text || '').trim());
@@ -961,12 +952,13 @@
         currentChars += charCount;
         currentLines += sentences.length;
       } else {
-        // Estrofe longa com múltiplas sentenças: combina abertura curta anterior (ex: Orientação) na 1ª fatia para evitar página órfã 1/N
+        // Estrofe longa com múltiplas sentenças: combina abertura curta anterior (ex: Orientação ou lead-in de fala) na 1ª fatia
         var prefix = [];
         var prefixWords = 0;
         var prefixChars = 0;
         var prefixLines = 0;
-        if (current.length > 0 && currentWords < 24 && current.length < MAX_STROPHES_PER_PAGE) {
+        var _hasLeadInTail = current.length > 0 && current[current.length - 1] && current[current.length - 1]._leadInForSpeech;
+        if (current.length > 0 && (currentWords < 24 || _hasLeadInTail) && current.length < MAX_STROPHES_PER_PAGE) {
           prefix = current.slice();
           prefixWords = currentWords;
           prefixChars = currentChars;
@@ -1209,10 +1201,17 @@
      achar a imagem WebP da recompensa. */
   function _rewardItemSlug(name) {
     try {
-      var clean = String(name).replace(/^[◆◇\s+-]*(?:\d+\s*x?\s*)?/i, '').replace(/\s*\(\d+\s*dias?\)/i, '');
+      var clean = String(name)
+        .replace(/^[◆◇\s+-]*(?:\d+\s*x?\s*)?/i, '')
+        .replace(/\s*\+\d+\s*$/, '')
+        .replace(/\s*\(\d+\s*dias?\)/i, '');
       var slug = clean.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
       if (slug === 'racao-de-viagem' || slug === 'racao-viagem' || slug === 'racoes-viagem' || slug === 'racoes' || slug === 'racao' || slug === 'provisoes') return 'racoes-de-viagem';
+      if (slug === 'pocoes-de-cura') return 'pocao-de-cura';
+      if (slug === 'pocoes-de-mana') return 'pocao-de-mana';
+      if (slug === 'tochas') return 'tocha';
+      if (slug === 'flechas') return 'flecha';
       return slug;
     } catch (_e) { return ''; }
   }
@@ -1312,11 +1311,17 @@
     });
     if (!rows.length) return null;
     var _isPurchaseBlock = !!(line.gold_cost > 0 || (line.cost > 0 && !(line.gold && line.gold > 0)) || (line.title && /adquirid/i.test(line.title)));
+    var _hasPositiveRow = rows.some(function (r) {
+      var v = String(r[1] || '').trim();
+      var k = String(r[0] || '').toLowerCase();
+      return k !== 'loss' && k !== 'penalty' && k !== 'damage' && v.charAt(0) !== '-' && v.charAt(0) !== '◇';
+    });
+    var _isPenaltyOnly = !_isPurchaseBlock && !(line.quest_accept || line.quest) && !_hasPositiveRow;
     var box = document.createElement('div');
     box.className = 'enc-reward';
     var title = document.createElement('div');
     title.className = 'enc-reward-title';
-    title.textContent = line.title || (_isPurchaseBlock ? '◆ ITENS ADQUIRIDOS ◆' : (line.quest_accept || line.quest ? '❖ Missão Aceita & Espólios ❖' : '◆ Recompensa ◆'));
+    title.textContent = line.title || (_isPurchaseBlock ? '◆ ITENS ADQUIRIDOS ◆' : (_isPenaltyOnly ? '◆ CONSEQUÊNCIA ◆' : (line.quest_accept || line.quest ? '❖ Missão Aceita & Espólios ❖' : '◆ Recompensa ◆')));
     box.appendChild(title);
     rows.forEach(function (r) {
       var row = document.createElement('div');
@@ -1476,7 +1481,7 @@
     var remainingLines = [];
 
     lines.forEach(function(l) {
-      var segments = l.split(/(?=\+\s*\d+)/g).map(function(s){ return s.trim(); }).filter(Boolean);
+      var segments = l.split(/(?:,\s*|\s+·\s+|\s*;\s*|\s+)(?=\+\s*\d+\b(?!\s*$))/g).map(function(s){ return s.trim(); }).filter(Boolean);
       var segRemaining = [];
 
       segments.forEach(function(seg) {
@@ -1495,9 +1500,16 @@
           quest_accept = questM[1].trim();
           return;
         }
-        var itemM = seg.match(/^\+\s*(\d+x?\s+)?([A-Za-zÀ-ÿ0-9\s'’—-]+)$/i);
+        var itemM = seg.match(/^\+\s*(\d+)\s*x?\s+([A-Za-zÀ-ÿ0-9\s'’—+\-]+)$/i);
         if (itemM) {
-          items.push(itemM[2].trim());
+          var _qtyN = parseInt(itemM[1], 10);
+          var _nmI = itemM[2].trim();
+          items.push(_qtyN > 1 ? (_qtyN + 'x ' + _nmI) : _nmI);
+          return;
+        }
+        var itemSingleM = seg.match(/^\+\s*([A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9\s'’—+\-]*)$/);
+        if (itemSingleM) {
+          items.push(itemSingleM[1].trim());
           return;
         }
         var itemObtM = seg.match(/^(?:Item obtido|Item recebido|Espólio)(?:\s*:|\s*—|\s*-)?\s*(.+)$/i);
@@ -2562,7 +2574,7 @@
       name: 'Elfo',
       sub: 'Graça Ancestral · Sintonia Feérica',
       desc: 'Povo longevo e elegante com sentidos sobrenaturalmente aguçados e ligação com as terras feéricas.',
-      traits: '• Visão no Escuro (18 metros).\n• Ancestral Feérico: Vantagem contra ser enfeitiçado e imunidade ao sono mágico.\n• Transe: Descanso de 4 horas em meditação profunda.',
+      traits: '• Visão no Escuro (18 metros).\n• Ancestral Feérico: Vantagem contra ser enfeitiçado e imunidade ao sono mágico.\n• Transe: Descanso breve e meditação profunda em vez de sono comum.',
       rules: 'Destreza superior, ideal para arqueiros, conjuradores e patrulheiros.'
     },
     'humano': {
@@ -4469,7 +4481,7 @@
         var speechFormattedCompact = _isThought ? _coinify(speechClean) : ('“' + _coinify(speechClean) + '”');
         var titleText = hasSpeech ? (tagPill + speechFormattedCompact) : (tagPill ? (tagPill + ' ' + _choLabel) : _choLabel);
         if (_isParenAction && !ch.cost && !ch.itemName) subText = '';
-        if (_choLabel.indexOf(':') !== -1 && !hasSpeech) {
+        if (_choLabel.indexOf(':') !== -1 && !hasSpeech && !_isParenAction) {
           var lp = _choLabel.split(':');
           titleText = (tagPill ? (tagPill + ' ') : '') + lp[0].trim();
           subText = lp.slice(1).join(':').trim();
@@ -5021,7 +5033,7 @@
           var prefixText = mPrefix[1].trim();
           var isActionPrefix = /(?:sorri|assente|olha|suspira|fecha|abre|recua|avança|estende|pede|responde|avalia|toca|aponta|cospe|escarra|vibra|gira|ergue|puxa|segura|cai|chora|mastiga|diz|fala)/i.test(prefixText);
           if (isActionPrefix) {
-            _script.push({ type: 'narration', text: prefixText });
+            _script.push({ type: 'narration', text: prefixText, _leadInForSpeech: true });
             rawT = mPrefix[2].trim();
           }
         }
@@ -6387,7 +6399,7 @@
     if (data.choices) dialogue.choices = data.choices;
     if (data.choicesTitle) dialogue.choicesTitle = data.choicesTitle;
     if (data.choicesSubtitle) dialogue.choicesSubtitle = data.choicesSubtitle;
-    if (data.sceneImage) dialogue.sceneImage = data.sceneImage;
+    if (data.sceneImage || data.scene_image) dialogue.sceneImage = data.sceneImage || data.scene_image;
     if (data.sceneAlt) dialogue.sceneAlt = data.sceneAlt;
     if (data.sceneWeather) dialogue.sceneWeather = data.sceneWeather;
     if (data.scenePeriod) dialogue.scenePeriod = data.scenePeriod;
@@ -6523,7 +6535,7 @@
           nextBtn.style.display = '';
           nextBtn.removeAttribute('disabled');
           nextBtn.textContent = 'Continuar ▸';
-        } else if (st.skipped || curPage === newPages.length - 1) {
+        } else if (st.skipped) {
           inst.renderActions();
         }
       }
@@ -6571,15 +6583,23 @@
       if (Array.isArray(voters) && voters.length > 0) {
         var container = document.createElement('div');
         container.className = 'enc-cho-party-votes';
-        container.innerHTML = voters.map(function(v) {
+        voters.forEach(function(v) {
           var vName = _stripEmojis(v.name || 'Companheiro');
-          var vIco = v.icon || '👤';
-          var vArch = v.archetype ? ' (' + v.archetype + ')' : '';
-          return '<span class="enc-cho-voter-pill" title="' + vName + vArch + '">' +
-                   '<span class="enc-cho-voter-ico">' + vIco + '</span>' +
-                   '<span class="enc-cho-voter-name">' + vName + '</span>' +
-                 '</span>';
-        }).join('');
+          var vIco = _stripEmojis(v.icon || '◆') || '◆';
+          var vArch = v.archetype ? ' (' + _stripEmojis(v.archetype) + ')' : '';
+          var pill = document.createElement('span');
+          pill.className = 'enc-cho-voter-pill';
+          pill.title = vName + vArch;
+          var icoEl = document.createElement('span');
+          icoEl.className = 'enc-cho-voter-ico';
+          icoEl.textContent = vIco;
+          var nmEl = document.createElement('span');
+          nmEl.className = 'enc-cho-voter-name';
+          nmEl.textContent = vName;
+          pill.appendChild(icoEl);
+          pill.appendChild(nmEl);
+          container.appendChild(pill);
+        });
         var body = row.querySelector('.enc-cho-row-body');
         if (body) body.appendChild(container);
       }
@@ -6593,9 +6613,16 @@
     if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
     var banner = document.createElement('div');
     banner.className = 'enc-delib-banner';
-    banner.innerHTML =
-      '<div class="enc-delib-banner-msg">' + _stripEmojis(msg || 'Deliberação da Comitiva em andamento...') + '</div>' +
-      (microExpr ? '<div class="enc-delib-micro-expr">' + _stripEmojis(microExpr) + '</div>' : '');
+    var msgEl = document.createElement('div');
+    msgEl.className = 'enc-delib-banner-msg';
+    msgEl.textContent = _stripEmojis(msg || 'Deliberação da Comitiva em andamento...');
+    banner.appendChild(msgEl);
+    if (microExpr) {
+      var meEl = document.createElement('div');
+      meEl.className = 'enc-delib-micro-expr';
+      meEl.textContent = _stripEmojis(microExpr);
+      banner.appendChild(meEl);
+    }
     var sub = overlay.querySelector('.enc-cho-sub') || overlay.querySelector('.enc-card');
     if (sub) sub.insertBefore(banner, sub.firstChild);
   }

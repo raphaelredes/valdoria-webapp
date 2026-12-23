@@ -156265,7 +156265,9 @@
 
 
 
-        im.src = '/shared/img/map/locations/' + b.key + '.webp';
+        var _locArtMap = { ashen_badlands: 'volcanic', black_peaks: 'dark_mountain_stone_giant_crag', crypt_shadows: 'forgotten_catacombs', elder_woods: 'forest', eldritch_mire: 'deep_swamp', frost_cave: 'yeti_cave', glacial_rift: 'glacial_rift_dungeon', lighthouse_ruins: 'coast_phantom_galleon', obsidian_ridge: 'volcanic', salty_coast: 'coast_phantom_galleon', shipwreck_cove: 'coast_phantom_galleon', sunken_tomb: 'sunken_temple', floresta: 'forest', ancient_forest: 'forest', badlands: 'volcanic', coast: 'coast_phantom_galleon', dark_mountain: 'dark_mountain_stone_giant_crag', eldritch_swamp: 'deep_swamp', frozen_abyss: 'glacial_rift_dungeon' };
+        var _locArtSlug = _locArtMap[b.key] || b.key;
+        im.src = (typeof _resolveSharedAssetUrl === 'function') ? _resolveSharedAssetUrl('img/map/locations/' + _locArtSlug + '.webp') : ('/shared/img/map/locations/' + _locArtSlug + '.webp');
 
 
 
@@ -165022,7 +165024,9 @@
               extra_rows: [{ kind: 'quest', val: 'Rota completa: ' + destTrueName + ' (' + exp.totalMarcos + '/' + exp.totalMarcos + ' marcos)', label: 'Cartografia' }]
             });
           }
-          var _arrSceneSrc = _resolveSharedAssetUrl('img/map/locations/' + (exp.toNodeId || 'plains') + '.webp');
+          var _arrArtMap = { ashen_badlands: 'volcanic', black_peaks: 'dark_mountain_stone_giant_crag', crypt_shadows: 'forgotten_catacombs', elder_woods: 'forest', eldritch_mire: 'deep_swamp', frost_cave: 'yeti_cave', glacial_rift: 'glacial_rift_dungeon', lighthouse_ruins: 'coast_phantom_galleon', obsidian_ridge: 'volcanic', salty_coast: 'coast_phantom_galleon', shipwreck_cove: 'coast_phantom_galleon', sunken_tomb: 'sunken_temple', floresta: 'forest', ancient_forest: 'forest', badlands: 'volcanic', coast: 'coast_phantom_galleon', dark_mountain: 'dark_mountain_stone_giant_crag', eldritch_swamp: 'deep_swamp', frozen_abyss: 'glacial_rift_dungeon' };
+          var _arrRawId = exp.toNodeId || 'plains';
+          var _arrSceneSrc = _resolveSharedAssetUrl('img/map/locations/' + (_arrArtMap[_arrRawId] || _arrRawId) + '.webp');
           dockCustom.innerHTML = '';
           window.vEncounter.render({
             npc: { name: 'Chegada ao Destino', desc: destTrueName, portrait: '', hidePortrait: true },

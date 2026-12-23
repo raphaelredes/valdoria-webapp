@@ -411,7 +411,7 @@ function renderGuildAdventurer(container, data) {
   var hpMax = data.max_hp || 0;
   var mpMax = data.max_mp || 0;
   var hpRow = _gldEl('div', 'gld-adv-bar-row');
-  hpRow.appendChild(_gldEl('span', 'gld-adv-bar-lbl', 'HP'));
+  hpRow.appendChild(_gldEl('span', 'gld-adv-bar-lbl', 'PV'));
   var hpTrack = _gldEl('div', 'gld-adv-bar-track');
   var hpFill = _gldEl('div', 'gld-adv-bar-fill hp');
   hpFill.style.width = '100%';
@@ -422,7 +422,7 @@ function renderGuildAdventurer(container, data) {
 
   if (mpMax > 0) {
     var mpRow = _gldEl('div', 'gld-adv-bar-row');
-    mpRow.appendChild(_gldEl('span', 'gld-adv-bar-lbl', 'MP'));
+    mpRow.appendChild(_gldEl('span', 'gld-adv-bar-lbl', 'PM'));
     var mpTrack = _gldEl('div', 'gld-adv-bar-track');
     var mpFill = _gldEl('div', 'gld-adv-bar-fill mp');
     mpFill.style.width = '100%';

@@ -131,7 +131,7 @@
       },
       {
         type: 'speech',
-        text: 'Essa medida tem história. Quando os primeiros fundadores desbravaram este vale selvagem, eles cravavam monólitos pesados de basalto negro nas margens das trilhas. Cada marco mede a distância percorrida em <b>uma hora de marcha firme e decidida</b> a pé em terreno firme.'
+        text: 'Essa medida tem história. Quando os primeiros fundadores desbravaram este vale selvagem, eles cravavam monólitos pesados de basalto negro nas margens das trilhas. Cada marco representa um bom trecho de <b>marcha firme e decidida</b> a pé em terreno estável.'
       },
       {
         type: 'speech',
@@ -482,6 +482,11 @@
     if (hasRation) {
       if (JD().consumeItem) {
         JD().consumeItem(pStep, 'ração');
+        try {
+          if (typeof S !== 'undefined' && S && S.player && Array.isArray(pStep.inventory)) S.player.inventory = pStep.inventory;
+          var _cidJR = (typeof _charId === 'function' ? _charId() : '') || (pStep && (pStep.char_id || pStep.id)) || '';
+          if (_cidJR && typeof localStorage !== 'undefined') localStorage.setItem('player_inventory_' + _cidJR, JSON.stringify(pStep.inventory || []));
+        } catch (_eJR) {}
         _log('1 ração de viagem consumida da mochila.');
       }
     } else if (!j.hasStarvedThisJourney) {

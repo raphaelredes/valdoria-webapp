@@ -107,7 +107,7 @@
    * Sanitiza e normaliza o objeto do NPC para gravação.
    */
   function _normalizeNpc(rawNpc) {
-    if (!rawNpc) return { name: 'Interlocutor', desc: '', portrait: 'ic-dialogo', portraitImg: null };
+    if (!rawNpc) return { name: '', desc: '', portrait: 'ic-dialogo', portraitImg: null };
     if (typeof rawNpc === 'string') {
       var reg = (typeof window !== 'undefined' && window.RECURRING_NPCS) || {};
       var hit = reg[rawNpc] || {};
@@ -121,7 +121,7 @@
     }
     return {
       id: rawNpc.id || rawNpc.key || '',
-      name: rawNpc.name || 'Interlocutor',
+      name: rawNpc.name || '',
       desc: rawNpc.desc || '',
       portrait: rawNpc.portrait || 'ic-dialogo',
       portraitImg: rawNpc.portraitImg || null

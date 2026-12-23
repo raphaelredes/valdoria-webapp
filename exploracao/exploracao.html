@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T16:33:27Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T16:58:20Z - do not edit directly, edit source -->
 
 
 
@@ -13132,7 +13132,7 @@ body.remote-mode #debug-hud { display: none !important; }
 
      Mesmo padrao da cidade (index.html ~8324). -->
 
-<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261220_expl_review_v1"><\/script>');</script>
+<script>document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || Date.now()) + '_20261223_expl_review_v2"><\/script>');</script>
 
 <!-- Canonical title screen + loading libs (USER REQUEST 2026-05-05) -->
 
@@ -84619,12 +84619,23 @@ var _EXPL_ALLY_SLUGS = {
 };
 
 function _explResolveAllyPortraitUrl(allyOrName, rawUrl) {
+  var _explSafeAdvSlug = function(rawS) {
+    var s = String(rawS || '').replace(/\.webp$/i, '').trim();
+    if (!s) return '';
+    var low = s.toLowerCase();
+    if (_EXPL_ALLY_SLUGS[low]) return _EXPL_ALLY_SLUGS[low];
+    if (/^adv_\d+$/.test(low)) return low;
+    if (/^[a-z0-9]+-[a-z0-9-]+$/.test(low)) return low;
+    return '';
+  };
   var candidate = String(rawUrl || '').trim();
   if (candidate && !/\/shared\/img\/npcs\/(?:guerreiro|clerigo|mago|ladino|paladino|barbaro|bardo|patrulheiro|bruxo|druida|monge|feiticeiro)(?:_portrait)?\.webp$/i.test(candidate)) {
     if (candidate.indexOf('/') === -1 && candidate.indexOf('.webp') === -1) {
-      return _explNormImgPath('../shared/img/adventurers/' + candidate + '.webp');
+      var _mappedCand = _explSafeAdvSlug(candidate);
+      if (_mappedCand) return _explNormImgPath('../shared/img/adventurers/' + _mappedCand + '.webp');
+    } else {
+      return _explNormImgPath(candidate);
     }
-    return _explNormImgPath(candidate);
   }
   var allyObj = (allyOrName && typeof allyOrName === 'object') ? allyOrName : null;
   if (allyObj) {
@@ -84634,7 +84645,9 @@ function _explResolveAllyPortraitUrl(allyOrName, rawUrl) {
     }
     if (allyObj.port) {
       var ps = String(allyObj.port).replace(/\.webp$/i, '');
-      return _explNormImgPath(ps.indexOf('/') >= 0 ? ps : ('../shared/img/adventurers/' + ps + '.webp'));
+      if (ps.indexOf('/') >= 0) return _explNormImgPath(ps);
+      var _mappedPort = _explSafeAdvSlug(ps);
+      if (_mappedPort) return _explNormImgPath('../shared/img/adventurers/' + _mappedPort + '.webp');
     }
   }
   var rawNm = allyObj ? (allyObj.name || '') : String(allyOrName || '');
@@ -96722,11 +96735,11 @@ const MATERIALS_DB = {
 
   cave_fungus: { name: 'Cogumelo das Cavernas', icon: '', desc: 'Fungo bioluminescente comestível.',
 
-    uses: ['Comer: restaura 2 HP', 'Componente de poção de luz'] },
+    uses: ['Comer: restaura 2 PV', 'Componente de poção de luz'] },
 
   bat_wing: { name: 'Asa de Morcego', icon: '', desc: 'Membrana fina, útil pra feitiçaria.',
 
-    uses: ['Componente Fly (magia 3º nível)', 'Alquimia: invisibilidade menor'] },
+    uses: ['Componente de Voo (magia 3º nível)', 'Alquimia: invisibilidade menor'] },
 
   echo_gland: { name: 'Glândula Ecoica', icon: '', desc: 'Órgão de ecolocalização.',
 
@@ -101051,7 +101064,7 @@ window._openDirectionalRoadCrossroads = function (fromNodeOrBiome, preselectEdge
   }).join('');
 
   var sweepBtnHtml = hasHiddenIncursion
-    ? '<button type="button" class="drm-act-btn secondary" id="drm-btn-local-sweep"><span class="enc-cho-bg3-tag drm-attr-tag">[' + sweepTagAttr + ' 12]</span> Vasculhar Arredores de ' + originInfo.nodeName + '</button>'
+    ? '<button type="button" class="drm-act-btn secondary" id="drm-btn-local-sweep"><span class="enc-cho-bg3-tag drm-attr-tag">◆ [' + sweepTagAttr + ' 12]</span> Vasculhar Arredores de ' + originInfo.nodeName + '</button>'
     : '<button type="button" class="drm-act-btn secondary" id="drm-btn-local-sweep">◇ Patrulhar Arredores de ' + originInfo.nodeName + '</button>';
 
   var modal = document.createElement('div');

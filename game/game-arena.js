@@ -385,7 +385,7 @@ function _renderArenaMain(el, d) {
     /* P2 (emoji ban 2026-07-01): stat chips sem emoji \u2014 o r\u00F3tulo (HP/CA/ATQ)
        j\u00E1 identifica; \u25C6 d\u00E1 o acento visual. */
     var cStats = _div('arena-challenger-stats');
-    cStats.appendChild(_cStat('\u25C6', ch.hp || 0, 'HP'));
+    cStats.appendChild(_cStat('\u25C6', ch.hp || 0, 'PV'));
     cStats.appendChild(_cStat('\u25C6', ch.ac || 0, 'CA'));
     cStats.appendChild(_cStat('\u25C6', '+' + (ch.atk || 0), 'ATQ'));
     card.appendChild(cStats);
@@ -493,7 +493,7 @@ function _renderArenaHpWarning(el, d) {
     var panel = _div('arena-hp-status-panel');
 
     var heartIcon = _div('arena-hp-heart');
-    heartIcon.textContent = 'HP';
+    heartIcon.textContent = 'PV';
     panel.appendChild(heartIcon);
 
     var barWrap = _div('arena-hp-bar-wrap');
@@ -519,7 +519,7 @@ function _renderArenaHpWarning(el, d) {
     var choices = _div('arena-hp-choices');
 
     if (d.has_potion) {
-        var potionSub = d.potion_count ? (d.potion_count === 1 ? '1 dispon\u00edvel' : (d.potion_count + ' dispon\u00edveis')) : 'Recuperar HP';
+        var potionSub = d.potion_count ? (d.potion_count === 1 ? '1 dispon\u00edvel' : (d.potion_count + ' dispon\u00edveis')) : 'Recuperar PV';
         choices.appendChild(_makeChoiceCard(
             '<img src="../shared/img/ui/pocao.webp" alt="" style="width:100%;height:100%;object-fit:contain" onerror="this.style.display=\'none\'">', 'Usar Po\u00e7\u00e3o de Cura', potionSub,
             'action_use_potion_heal', 'choice-potion'
@@ -527,7 +527,7 @@ function _renderArenaHpWarning(el, d) {
     }
 
     choices.appendChild(_makeChoiceCard(
-        '', 'Ir para Estalagem', 'Descansar e recuperar HP',
+        '', 'Ir para Estalagem', 'Descansar e recuperar PV',
         'open_inn', 'choice-inn'
     ));
 

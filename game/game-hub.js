@@ -892,16 +892,11 @@ function _isServiceQuestTurnin(venueKey, svc, readyLocs) {
 
 
 
-  // Match por prefixos conhecidos (somente com cb não-vazio!)
-
+  // Match por prefixo delimitado por '_' (evita colisões falsas entre serviços irmãos)
   if (cb) {
-
     for (var targetCb in readyLocs.actionCbs) {
-
-      if (targetCb && (cb.indexOf(targetCb) === 0 || targetCb.indexOf(cb) === 0)) return true;
-
+      if (targetCb && (cb === targetCb || cb.indexOf(targetCb + '_') === 0 || targetCb.indexOf(cb + '_') === 0)) return true;
     }
-
   }
 
 
@@ -948,6 +943,14 @@ function _isServiceQuestTurnin(venueKey, svc, readyLocs) {
 
     if (names['sylvi'] && (/sylvi|erva|herbalista/i.test(lbl) || /herbs|alchemy/i.test(cb))) return true;
 
+    if (names['velithra'] && (/velithra|joalh|gema/i.test(lbl) || /jeweler|velithra/i.test(cb))) return true;
+
+    if (names['corvus'] && (/corvus|cart[oó]grafo|mapa/i.test(lbl) || /cartograph|corvus/i.test(cb))) return true;
+
+    if (names['bjorn'] && (/bjorn|supriment|ra[cç][oõ]es/i.test(lbl) || /bjorn|supplies/i.test(cb))) return true;
+
+    if (names['garlen'] && (/garlen|cambist|c[aâ]mbio|armaz/i.test(lbl) || /garlen|exchange/i.test(cb))) return true;
+
     if (names['erlan'] && (/erlan|padaria/i.test(lbl) || /bakery/i.test(cb))) return true;
 
     if (names['mirena'] && (/mirena|alquimi/i.test(lbl) || /alchemist/i.test(cb))) return true;
@@ -958,6 +961,14 @@ function _isServiceQuestTurnin(venueKey, svc, readyLocs) {
 
     if (names['maeve'] && (/altar|maeve/i.test(lbl) || /altar/i.test(cb))) return true;
 
+    if ((names['brevon'] || names['padre brevon'] || names['aldwynn'] || names['padre aldwynn']) && (/brevon|aldwynn|padre|altar|confiss/i.test(lbl) || /brevon|aldwynn/i.test(cb))) return true;
+
+    if (names['theron'] && (/theron|ac[oó]lito|velas|prece/i.test(lbl) || /theron|bless/i.test(cb))) return true;
+
+    if (names['miriel'] && (/miriel|sacerdotisa|purifi|cura/i.test(lbl) || /miriel|cure/i.test(cb))) return true;
+
+    if ((names['varek'] || names['orenthia']) && (/varek|orenthia|restaur|miss/i.test(lbl) || /varek|orenthia|restore/i.test(cb))) return true;
+
   } else if (vKey === 'gates') {
 
     if ((names['aldric'] || names['guarda aldric']) && (/posto|guarda|aldric/i.test(lbl) || /guard/i.test(cb))) return true;
@@ -965,6 +976,8 @@ function _isServiceQuestTurnin(venueKey, svc, readyLocs) {
     if (names['brael'] && (/batedor|brael/i.test(lbl) || /scout/i.test(cb))) return true;
 
     if ((names['tomás'] || names['tomas']) && (/sentinela|tomás|ameias/i.test(lbl) || /patrol/i.test(cb))) return true;
+
+    if (names['tibor'] && (/tibor|provisões|rações/i.test(lbl) || /gates_buy_rations/i.test(cb))) return true;
 
   } else if (vKey === 'arena') {
 

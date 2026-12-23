@@ -460,8 +460,7 @@ function _bnkBuildNpcRow(data) {
       try { _bkSeen = localStorage.getItem(_bkKey) === '1'; } catch (_) {}
       var _bkDlg = Object.assign({ venue: 'bank' }, ALDWIN_DIALOGUE);
       if (_bkSeen && Array.isArray(ALDWIN_DIALOGUE.script)) {
-        var _bkSp = ALDWIN_DIALOGUE.script.filter(function (l) { return l && l.type === 'speech'; });
-        _bkDlg.script = _bkSp.length ? _bkSp : [{ type: 'speech', speaker: 'Aldwin de Tholram', text: 'De volta ao balcão da Casa de Tholram. Como posso servi-lo?' }];
+        _bkDlg.script = [{ type: 'speech', speaker: 'Aldwin de Tholram', text: 'De volta ao balcão da Casa de Tholram. Como posso servi-lo?' }];
       } else {
         try { localStorage.setItem(_bkKey, '1'); } catch (_) {}
       }

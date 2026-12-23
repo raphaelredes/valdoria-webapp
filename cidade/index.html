@@ -27145,7 +27145,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     // pra garantir que cidade ↔ exploracao tenham mapas IDÊNTICOS.
 
-    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261220_expl_review_v1"><\/script>');
+    document.write('<script src="./cartografia-shared.js?v=' + (window.VBUNDLE_HASH || 'v') + '_20261223_expl_review_v2"><\/script>');
 
   </script>
 
@@ -53677,13 +53677,17 @@ function _innBuildWindowSVG(period){
 
   var skies = {
 
-    dawn:  { c1: '#3a2848', c2: '#a05848', c3: '#e8a878', frame: '#2a1810' },
+    late_night: { c1: '#050816', c2: '#0f122c', c3: '#191428', frame: '#140b05' },
 
-    day:   { c1: '#5aa0e0', c2: '#a0d0f0', c3: '#dceaf8', frame: '#2a1810' },
+    dawn:       { c1: '#3a2848', c2: '#a05848', c3: '#e8a878', frame: '#2a1810' },
 
-    dusk:  { c1: '#1a1030', c2: '#a03830', c3: '#d8682c', frame: '#2a1810' },
+    day:        { c1: '#5aa0e0', c2: '#a0d0f0', c3: '#dceaf8', frame: '#2a1810' },
 
-    night: { c1: '#0a1230', c2: '#1a1844', c3: '#2a1430', frame: '#1a0e06' }
+    afternoon:  { c1: '#4c94d8', c2: '#98c8ee', c3: '#e4e8dc', frame: '#2a1810' },
+
+    dusk:       { c1: '#1a1030', c2: '#a03830', c3: '#d8682c', frame: '#2a1810' },
+
+    night:      { c1: '#0a1230', c2: '#1a1844', c3: '#2a1430', frame: '#1a0e06' }
 
   };
 
@@ -53691,7 +53695,7 @@ function _innBuildWindowSVG(period){
 
   var celestial = '';
 
-  if (period === 'night') {
+  if (period === 'night' || period === 'late_night') {
 
     // Lua crescente + 3 estrelas piscando
 
@@ -53707,7 +53711,7 @@ function _innBuildWindowSVG(period){
 
       + '<circle class="inn-star inn-star-3" cx="16" cy="42" r="0.5" fill="#fff8d0"/>';
 
-  } else if (period === 'day') {
+  } else if (period === 'day' || period === 'afternoon') {
 
     // Sol no zênite + nuvens wispy
 
@@ -95435,11 +95439,13 @@ function _templeServiceRemote(p, sid, s){
 
       var emsg = (res && res.error === 'no_gold') ? 'Valdoritas insuficientes.'
 
-               : (res && res.error === 'hp_full') ? 'Você já está com HP cheio.'
+               : (res && res.error === 'hp_full') ? 'Você já está com PV cheio.'
 
                : (res && res.error === 'npc_absent') ? ((res.npc || 'O sacerdote') + ' não está no templo hoje.')
 
                : (res && res.error === 'debt_block') ? 'Quite sua dívida no templo primeiro.'
+
+               : (res && res.error === 'no_condition') ? 'Nenhuma condição para purificar agora.'
 
                : 'Serviço indisponível agora.';
 
@@ -95465,13 +95471,13 @@ function _templeServiceRemote(p, sid, s){
 
         dice: res.dice ? { formula: res.dice.formula, total: res.dice.total, sides: 8, value: Math.max(1, (res.dice.total || 4) - 3) } : null,
 
-        deltas: [{ type:'hp', label:'HP', from: preHp, to: p.hp, max: p.hpMax }], onContinue: back });
+        deltas: [{ type:'hp', label:'PV', from: preHp, to: p.hp, max: p.hpMax }], onContinue: back });
 
     } else if (sid === 'bless') {
 
       var bv = res.bless_val || (res.dice && res.dice.total) || 0;
 
-      p.bless_atk = (p.bless_atk || 0) + bv; p.bless_save = (p.bless_save || 0) + bv;
+      p.bless_atk = Math.max(p.bless_atk || 0, bv); p.bless_save = Math.max(p.bless_save || 0, bv);
 
       _markServiceUsedAtRest('CITY_TEMPLE_BLESS_AT_REST'); refreshHud();
 
@@ -134207,7 +134213,7 @@ function _startLyanaEncounter(p, forceDay){
 
   // 1. CONDICIONAL DE HORÁRIO / PRESENÇA — NOITE (Praça vazia, banca coberta)
 
-  if (period === 'night' && !forceDay) {
+  if ((period === 'night' || period === 'late_night') && !forceDay) {
 
     var NIGHT_DIALOGUE = {
 
@@ -174229,9 +174235,9 @@ function _playCityWalkAnimation(opts, onComplete) {
 
       var bx = bd.x, by = bd.y;
 
-      ctx.fillStyle = period === 'night' ? 'rgba(20,18,18,0.85)' : 'rgba(0,0,0,0.7)';
+      ctx.fillStyle = (period === 'night' || period === 'late_night') ? 'rgba(20,18,18,0.85)' : 'rgba(0,0,0,0.7)';
 
-      if (period === 'night') {
+      if (period === 'night' || period === 'late_night') {
 
         // Morcego: asas pontudas em V, cabeça pequena
 
@@ -176077,13 +176083,13 @@ function _buildDialogueBodyHTML(entryItem, defaultNpcName){
 
   var npcItem = entryItem.npc || {};
 
-  var spkNpc = (typeof npcItem === 'string' ? npcItem : npcItem.name) || defaultNpcName || 'Interlocutor';
+  var spkNpc = (typeof npcItem === 'string' ? npcItem : npcItem.name) || defaultNpcName || '';
 
   var dDate = entryItem.ts ? new Date(entryItem.ts) : new Date();
 
-  var dateStr = dDate.toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric'}) + ' às ' +
-
-                dDate.toLocaleTimeString('pt-BR', {hour:'2-digit',minute:'2-digit'});
+  var _dhPeriod = (typeof _getGamePeriod === 'function') ? _getGamePeriod(dDate.getHours()) : 'day';
+  var _dhPeriodLbl = ({ late_night: 'Madrugada', dawn: 'Amanhecer', day: 'Dia', afternoon: 'Tarde', dusk: 'Entardecer', night: 'Noite' })[_dhPeriod] || 'Dia';
+  var dateStr = dDate.toLocaleDateString('pt-BR', {day:'2-digit',month:'2-digit',year:'numeric'}) + ' · ' + _dhPeriodLbl;
 
 
 
@@ -176287,7 +176293,7 @@ function _openDialogueReaderPopup(entry, allNpcDialogues, currentIndex){
 
   var npcObj = currentEntry.npc || {};
 
-  var npcName = (typeof npcObj === 'string' ? npcObj : npcObj.name) || 'Interlocutor';
+  var npcName = (typeof npcObj === 'string' ? npcObj : npcObj.name) || 'Registro';
 
   var npcDesc = (typeof npcObj === 'object' && npcObj.desc) ? npcObj.desc : (currentEntry.location || '');
 
@@ -181877,9 +181883,9 @@ window.ValdoriaRemote = {
 
   },
 
-  travelResolveStep: function() {
+  travelResolveStep: function(extra) {
 
-    return this._post('/api/travel/resolve_step', {});
+    return this._post('/api/travel/resolve_step', extra && typeof extra === 'object' ? extra : {});
 
   }
 
@@ -182588,8 +182594,6 @@ function _getReadyQuestDeliveryLocations() {
       targetDistrict = 'city_high';
 
       destKey = 'temple';
-
-      if (!actionCb) actionCb = 'temple_bless';
 
     } else if (destKey === 'runes' || /escriba|rúnico|runas|thessil|eirik/i.test(qTitle)) {
 

@@ -383,8 +383,7 @@ function _tmpBuildNpcRow(data) {
       try { _bvSeen = localStorage.getItem(_bvKey) === '1'; } catch (_) {}
       var _bvDlg = Object.assign({ venue: 'temple' }, BREVON_DIALOGUE);
       if (_bvSeen && Array.isArray(BREVON_DIALOGUE.script)) {
-        var _bvSp = BREVON_DIALOGUE.script.filter(function (l) { return l && l.type === 'speech'; });
-        _bvDlg.script = _bvSp.length ? _bvSp : [{ type: 'speech', speaker: 'Padre Brevon', text: 'As portas do altar permanecem abertas. Como posso ajudar?' }];
+        _bvDlg.script = [{ type: 'speech', speaker: 'Padre Brevon', text: 'As portas do altar permanecem abertas. Como posso ajudar?' }];
       } else {
         try { localStorage.setItem(_bvKey, '1'); } catch (_) {}
       }

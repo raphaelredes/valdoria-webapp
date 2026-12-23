@@ -237,9 +237,15 @@ function _mktBuildMerchantRow(npcKey, merchantData) {
       try { localStorage.setItem(vk, '1'); } catch (_) {}
       return full;
     }
-    var shortOnly = full.filter(function (l) { return l && l.type === 'speech'; });
-    if (shortOnly.length) return shortOnly;
-    return [{ type: 'speech', speaker: (def.npc && def.npc.name) || 'Mercador', text: 'De volta? O que procura hoje?' }];
+    var _retPool = [
+      'De volta? O que procura hoje?',
+      'Pois não? Em que posso ajudar desta vez?',
+      'Olá de novo. Precisa de algo para a estrada?'
+    ];
+    var _riKey = vk + '_idx';
+    var _ri = 0;
+    try { _ri = parseInt(localStorage.getItem(_riKey) || '0', 10) || 0; localStorage.setItem(_riKey, String((_ri + 1) % _retPool.length)); } catch (_) {}
+    return [{ type: 'speech', speaker: (def.npc && def.npc.name) || 'Mercador', text: _retPool[_ri % _retPool.length] }];
   }
 
   // Click → open PADRAO_ALDRIC dialogue
