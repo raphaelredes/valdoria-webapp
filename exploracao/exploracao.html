@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T17:52:51Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T17:59:21Z - do not edit directly, edit source -->
 
 
 
@@ -32289,13 +32289,21 @@ window.__explFetchTO = function(url, opts, ms) {
           dungeon_id: dungeonId,
           location_id: locationId
         });
-        if (res && Array.isArray(res.discovered_dungeons)) {
+        if (res && res.ok && Array.isArray(res.discovered_dungeons)) {
           window.__EXPLORE_DISCOVERED_DUNGEONS = res.discovered_dungeons;
+          if (typeof S !== 'undefined' && S) S.discovered_dungeons = res.discovered_dungeons.slice();
+          try {
+            var _ddCid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : 'default';
+            if (_ddCid && _ddCid !== 'default') {
+              localStorage.setItem('vld_disc_dungeons_' + _ddCid, JSON.stringify(res.discovered_dungeons));
+            }
+          } catch (_) {}
           console.info('[E-REM:API-DISCOVER-DGN] ok count=' + res.discovered_dungeons.length);
         }
-        return res;
+        return res || { ok: false, error: 'empty_response' };
       } catch (err) {
         console.warn('[E-REM:API-DISCOVER-DGN] failed', err);
+        return { ok: false, error: 'network_error' };
       }
     },
 
@@ -92062,7 +92070,9 @@ function _returnToCityNow() {
 
       if (location.protocol === 'file:') {
 
-        window.location.replace('./cidade.html?back=exploration' + (_wantHall ? '&showHall=1' : ''));
+        var _fqs = new URLSearchParams(location.search);
+        var _fcid = _fqs.get('char') || _fqs.get('char_id') || '';
+        window.location.replace('./cidade.html?back=exploration' + (_wantHall ? '&showHall=1' : '') + (_fcid ? '&char=' + encodeURIComponent(_fcid) : ''));
 
         return;
 
@@ -95923,6 +95933,8 @@ function _exploreSaveKey() {
 
 function saveGame() {
 
+  if (window.__EXPLORE_MODE === 'remote') return;
+
   try {
 
     const payload = {
@@ -96004,6 +96016,8 @@ var _savedAllies = [];
 
 
 function loadGame() {
+
+  if (window.__EXPLORE_MODE === 'remote') return false;
 
   try {
 
@@ -114912,7 +114926,7 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
 
   function _hookSaveLoad() {
 
-    var KEY = 'valdoria_explore_v22';
+    var KEY = (typeof _exploreSaveKey === 'function') ? _exploreSaveKey() : 'valdoria_explore_v22';
 
     var prevSize = 0;
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T17:52:58Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T17:59:28Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -18782,7 +18782,7 @@ window.ReinforceUI = (function () {
             if (pending.length > maxVisible) {
                 var more = document.createElement('div');
                 more.className = 'v-rein-top-banner-more';
-                more.textContent = '+' + (pending.length - maxVisible) + ' wave(s)';
+                more.textContent = '+' + (pending.length - maxVisible) + ((pending.length - maxVisible) === 1 ? ' onda' : ' ondas');
                 stack.appendChild(more);
             }
 
@@ -23922,7 +23922,7 @@ function addDeathFailuresAndMaybeDie(s, u, n) {
     ensureDeathSaves(u);
     var add = Math.max(0, n | 0);
     u.deathSaves.f = Math.min(3, (u.deathSaves.f | 0) + add);
-    s.log.push(u.n + ' sofre ' + add + ' falha(s) automática(s) no teste de morte (dano a 0 PV).');
+    s.log.push(u.n + ' sofre ' + add + (add === 1 ? ' falha automática no teste de morte (dano a 0 PV).' : ' falhas automáticas no teste de morte (dano a 0 PV).'));
     try {
         var _actorUid = (typeof unitUidForOrderIndex === 'function' && s && s.order) ? unitUidForOrderIndex(s, s.order.indexOf(u)) : (u.id || (u.t === 'p' ? 'p' : ''));
         var _cellEl = _actorUid ? document.querySelector('[data-unit-id="' + _actorUid + '"]') : null;
@@ -27967,13 +27967,13 @@ function previewTacticalTargetOnBoard(targetIdx) {
         var aoeS = aimRes.aoeSummary;
         chips.push({
             kind: 'info',
-            text: aoeS.shapeLabelPt + ' ' + aoeS.aoeMeters + (aoeS.enemiesInAoe > 0 ? (' · 🎯 ' + aoeS.enemiesInAoe + ' alvo(s)') : '')
+            text: aoeS.shapeLabelPt + ' ' + aoeS.aoeMeters + (aoeS.enemiesInAoe > 0 ? (' · 🎯 ' + aoeS.enemiesInAoe + (aoeS.enemiesInAoe === 1 ? ' alvo' : ' alvos')) : '')
         });
         if (aoeS.saveStr && (!hpv || !hpv.label || hpv.mode !== 'save')) {
             chips.push({ kind: 'warn', text: '🛡️ TR ' + aoeS.saveStr });
         }
         if (aoeS.alliesInAoe > 0) {
-            chips.push({ kind: 'good', text: '🛡️ ' + aoeS.alliesInAoe + ' aliado(s) protegido(s)' });
+            chips.push({ kind: 'good', text: '🛡️ ' + aoeS.alliesInAoe + (aoeS.alliesInAoe === 1 ? ' aliado protegido' : ' aliados protegidos') });
         }
     }
 
@@ -28085,10 +28085,10 @@ function previewTacticalHexTarget(col, row) {
     var hexLbl = String.fromCharCode(65 + col) + (row + 1);
     var chips = [
         { kind: (outOfReach || totalBlocked) ? 'danger' : 'info', text: '📏 ' + formatHexDistanceMeters(distHex) },
-        { kind: nEn > 0 ? 'good' : 'warn', text: '🎯 ' + nEn + ' inimigo(s) na área' }
+        { kind: nEn > 0 ? 'good' : 'warn', text: '🎯 ' + nEn + (nEn === 1 ? ' inimigo na área' : ' inimigos na área') }
     ];
-    if (propHits > 0) chips.push({ kind: 'warn', text: '💥 ' + propHits + ' objeto(s) atingido(s)' });
-    if (nAl > 0) chips.push({ kind: 'good', text: '🛡️ ' + nAl + ' aliado(s) protegido(s)' });
+    if (propHits > 0) chips.push({ kind: 'warn', text: '💥 ' + propHits + (propHits === 1 ? ' objeto atingido' : ' objetos atingidos') });
+    if (nAl > 0) chips.push({ kind: 'good', text: '🛡️ ' + nAl + (nAl === 1 ? ' aliado protegido' : ' aliados protegidos') });
     if (outOfReach) chips.push({ kind: 'danger', text: '✕ Fora de Alcance (Máx ' + formatHexDistanceMeters(reachInfo.reach) + ')' });
     else if (totalBlocked) chips.push({ kind: 'danger', text: '⛔ Linha de Visão Bloqueada' });
 
@@ -36352,7 +36352,7 @@ function _dissipateConjuredSummons(s, caster, spellId) {
         removed++;
     }
     if (removed && s.log) {
-        s.log.push(removed + ' criatura(s) conjurada(s) se dissipam — concentração encerrada.');
+        s.log.push(removed + (removed === 1 ? ' criatura conjurada se dissipa — concentração encerrada.' : ' criaturas conjuradas se dissipam — concentração encerrada.'));
     }
     return removed;
 }
@@ -45325,7 +45325,7 @@ function openWildShapePicker(forms, usesLeft) {
             clearCard();
             var t = document.createElement('div'); t.className = 'mm-confirm-title'; t.textContent = 'Forma Selvagem'; card.appendChild(t);
             var s = document.createElement('div'); s.className = 'mm-confirm-sub'; s.style.opacity = '.85';
-            s.textContent = 'Escolha a forma bestial' + (usesLeft != null ? (' · ' + usesLeft + ' uso(s)') : '');
+            s.textContent = 'Escolha a forma bestial' + (usesLeft != null ? (' · ' + usesLeft + (usesLeft === 1 ? ' uso' : ' usos')) : '');
             card.appendChild(s);
             var grid = document.createElement('div'); grid.className = 'wildshape-grid';
             forms.forEach(function (f) {
@@ -46885,12 +46885,12 @@ function showTargetConfirm(tgtIdx) {
             var nEnemies = (aoeGeo.affectedEnemyIdxs || []).length;
             var nAllies = (aoeGeo.affectedAllyIdxs || []).length;
             var ffWarning = (nAllies > 0)
-                ? '<div style="color:#fca5a5;font-weight:700;margin-top:2px;">ALERTA DE FOGO AMIGO: ' + nAllies + ' companheiro(s) no raio de explosão!</div>'
+                ? '<div style="color:#fca5a5;font-weight:700;margin-top:2px;">ALERTA DE FOGO AMIGO: ' + nAllies + (nAllies === 1 ? ' companheiro no raio de explosão!</div>' : ' companheiros no raio de explosão!</div>')
                 : '';
             html += '<div style="background:linear-gradient(90deg, rgba(234,88,12,0.22), rgba(20,16,12,0.85));border:1px solid rgba(251,146,60,0.6);border-radius:6px;padding:6px 10px;margin-bottom:6px;">'
                 + '<div style="display:flex;justify-content:space-between;align-items:center;">'
                 + '<span style="font-family:Cinzel,serif;font-size:max(12.5px,calc(13px * var(--v-font-scale,1)));font-weight:800;color:#fdba74;">💥 ' + aoeShapePt.toUpperCase() + ' DE ' + aoeRadiusM + '</span>'
-                + '<span style="font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));color:#fed7aa;background:rgba(0,0,0,0.4);border:1px solid rgba(251,146,60,0.4);padding:1px 6px;border-radius:4px;">🎯 ' + nEnemies + ' Alvo(s) Hostil(is)</span>'
+                + '<span style="font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));color:#fed7aa;background:rgba(0,0,0,0.4);border:1px solid rgba(251,146,60,0.4);padding:1px 6px;border-radius:4px;">🎯 ' + nEnemies + (nEnemies === 1 ? ' Alvo Hostil</span>' : ' Alvos Hostis</span>')
                 + '</div>'
                 + '<div style="font-size:max(12px,calc(12px * var(--v-font-scale,1)));color:#fdba74;opacity:0.95;margin-top:2px;">Afeta todas as criaturas na área a partir do ponto de mira.</div>'
                 + ffWarning
@@ -48434,7 +48434,7 @@ function appendMagicMissileVolleySummary(parent, groupList, darts, s) {
 
     var dRows = [
         { l: 'Magia', v: 'Mísseis Mágicos (1º Círculo)' },
-        { l: 'Total de Dardos', v: darts.length + ' dardo(s) de força mística' }
+        { l: 'Total de Dardos', v: darts.length + (darts.length === 1 ? ' dardo de força mística' : ' dardos de força mística') }
     ];
 
     groupList.forEach(function (g, gIdx) {
@@ -48443,7 +48443,7 @@ function appendMagicMissileVolleySummary(parent, groupList, darts, s) {
         var dartMath = g.darts.map(function (d) { return d.dmg; }).join(' + ');
         dRows.push({
             l: 'Alvo: ' + tName,
-            v: g.darts.length + ' dardo(s) (' + dartMath + ') = ' + g.total + ' PV'
+            v: g.darts.length + (g.darts.length === 1 ? ' dardo (' : ' dardos (') + dartMath + ') = ' + g.total + ' PV'
         });
     });
 
@@ -50040,7 +50040,7 @@ function showTurnUndeadSummaryOverlay(caster, results, dc, skill, s) {
 
         var titleEl = document.createElement('div');
         titleEl.className = 'drl-rollup mm-summary-title mm-summary-title--holy';
-        titleEl.textContent = 'Expulsar Mortos-Vivos — ' + turnedCount + ' Expulso(s)';
+        titleEl.textContent = 'Expulsar Mortos-Vivos — ' + turnedCount + (turnedCount === 1 ? ' Expulso' : ' Expulsos');
         resultEl.appendChild(titleEl);
 
         var structCard = document.createElement('div');
@@ -52576,7 +52576,7 @@ function simGetDndConditionRule(st) {
     if (typeof st === 'object') {
         return {
             name: st.dndCondition || st.n || 'Efeito',
-            rule: st.condRule || (st.desc || (st.turnsLeft != null ? ('Duração: ' + st.turnsLeft + ' turno(s)') : 'Efeito ativo')),
+            rule: st.condRule || (st.desc || (st.turnsLeft != null ? ('Duração: ' + st.turnsLeft + (st.turnsLeft === 1 ? ' turno' : ' turnos')) : 'Efeito ativo')),
             ico: st.ico || '✦',
             kind: st.kind || 'neutral'
         };
