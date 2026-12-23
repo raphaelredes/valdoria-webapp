@@ -64217,7 +64217,9 @@ function _getQuestDeliveryDestination(serverId, sq) {
 
   if (/arena|combate|gladiador|brakos/i.test(desc)) return { destKey: 'arena', npcName: 'Brakos', placeName: 'Arena de Valdoria', actionCb: 'arena_challenge_open' };
 
-  if (/beco|sombras|velithra/i.test(desc)) return { destKey: 'shadow_alley', npcName: 'Velithra', placeName: 'Beco das Sombras', actionCb: 'shadow_alley_dealer' };
+  if (/velithra|joalh/i.test(desc)) return { destKey: 'market', npcName: 'Velithra', placeName: 'Mercado de Valdoria', actionCb: 'market_jeweler' };
+
+  if (/beco|sombras/i.test(desc)) return { destKey: 'shadow_alley', npcName: 'Mercador das Sombras', placeName: 'Beco das Sombras', actionCb: 'shadow_alley_dealer' };
 
   return { destKey: 'guild', npcName: 'Mestra Tavira', placeName: 'Guilda dos Aventureiros', actionCb: 'guild_bounties_open' };
 
