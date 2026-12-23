@@ -19038,7 +19038,7 @@
 
 
 
-        effect: '2d10 dano de contusão ou atraso de 2h na rota',
+        effect: '2d10 dano de contusão ou atraso de marcha na rota',
 
 
 
@@ -19158,7 +19158,7 @@
 
 
 
-        effect: 'Envenenado por 1h ou dano ígneo de 1d6',
+        effect: 'Envenenado até o próximo ciclo ou dano ígneo de 1d6',
 
 
 
@@ -30070,7 +30070,7 @@
 
 
 
-        boonEffect: 'Presságio sensorial do tempo: revela a aproximação de frentes de tempestade ou nascentes de água nas próximas 12 horas.',
+        boonEffect: 'Presságio sensorial do tempo: revela a aproximação de frentes de tempestade ou nascentes de água ao longo da jornada.',
 
 
 
@@ -32590,7 +32590,7 @@
 
 
 
-        alchemicalEffect: 'Extrato antitóxico; confere vantagem em salvaguardas contra veneno por 8 horas.',
+        alchemicalEffect: 'Extrato antitóxico; confere vantagem em salvaguardas contra veneno até o fim do descanso longo.',
 
 
 

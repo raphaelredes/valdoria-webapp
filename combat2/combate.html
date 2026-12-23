@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T17:32:31Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T17:52:58Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -19906,11 +19906,11 @@ function resolveSkillHitDmgType(actor, skill) {
 /* CHAR_RACES extraído para combate-data-shared.js */
 
 var ITEMS_POOL = [
-    { n: 'Poção de Cura',        ico: '', kind: 'heal', desc: 'Recupera 2d4+2 HP',           effect: { hp: [4, 10] } },
+    { n: 'Poção de Cura',        ico: '', kind: 'heal', desc: 'Recupera 2d4+2 PV',           effect: { hp: [4, 10] } },
     { n: 'Poção de Mana',        ico: '', kind: 'mp',   desc: 'Recupera 5 pontos de recurso', effect: { res: 5 } },
     { n: 'Pergaminho de Bênção', ico: '', kind: 'buff', desc: '+2 ataque por 3 turnos',      effect: { atk: 2, dur: 3 } },
     { n: 'Bomba de Fumaça',      ico: '', kind: 'util', desc: 'Ganha vantagem no próximo ataque', effect: {} },
-    { n: 'Pão Élfico',           ico: '', kind: 'heal', desc: '+10 HP temporário',            effect: { tmp: 10 } },
+    { n: 'Pão Élfico',           ico: '', kind: 'heal', desc: '+10 PV temporário',            effect: { tmp: 10 } },
     { n: 'Antídoto',             ico: '', kind: 'cure', desc: 'Remove veneno e doença',       effect: {} },
     { n: 'Pedra de Afiar',       ico: '', kind: 'buff', desc: '+1 dano por 5 turnos',         effect: { dmg: 1, dur: 5 } },
 ];
@@ -42348,7 +42348,7 @@ function onBtnClick(ev) {
                 var _curUrlQs = new URLSearchParams(location.search);
                 var _curCharParam = _curUrlQs.get('char') || _curUrlQs.get('char_id') || '';
                 var _resCharParam = (resume && resume.auth && resume.auth.char) ? String(resume.auth.char) : '';
-                if (_curCharParam && _resCharParam && String(_curCharParam) !== _resCharParam) {
+                if ((_curCharParam && _resCharParam && String(_curCharParam) !== _resCharParam) || (_curCharParam && !_resCharParam)) {
                     resume = null;
                 }
                 if (resume) {
@@ -42398,6 +42398,14 @@ function onBtnClick(ev) {
                         resumeParams = '?' + _rqsStr;
                         console.info('[BACK-EXPLORE] resume params: ' + resumeParams);
                     }
+                    try { localStorage.removeItem('valdoria_explore_resume'); } catch (_) {}
+                } else {
+                    var _fbQs = new URLSearchParams();
+                    ['token', 'api', 'uid', 'char', 'char_id', 'env'].forEach(function (k) {
+                        var v = _curUrlQs.get(k);
+                        if (v) _fbQs.set(k === 'char_id' ? 'char' : k, v);
+                    });
+                    if (_fbQs.toString()) resumeParams = '?' + _fbQs.toString();
                 }
             }
         } catch (eRes) {

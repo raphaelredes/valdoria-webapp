@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T17:32:25Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T17:52:51Z - do not edit directly, edit source -->
 
 
 
@@ -21277,7 +21277,6 @@ window.__onIntroTap = function() {
 
       var _ck = _eventChoicesKey();
       var raw = localStorage.getItem(_ck);
-      if (!raw && _ck === EVENT_CHOICES_LS_KEY) raw = localStorage.getItem(EVENT_CHOICES_LS_KEY);
 
       if (!raw) return;
 
@@ -32799,8 +32798,6 @@ window.__applyExploreSnap = function(S, snap) {
 
       localStorage.setItem('valdoria_shared_equipped_v1_' + _cidK, _rawEq);
 
-      localStorage.setItem('valdoria_shared_equipped_v1', _rawEq);
-
     } catch (_) {}
 
   }
@@ -32867,15 +32864,13 @@ window.__applyExploreSnap = function(S, snap) {
 
       }).filter(function(x) { return x.name; });
 
-      if (_sharedSync.length) {
+      if (Array.isArray(snap.inv)) {
 
         localStorage.setItem(_sharedInvLsKey(), JSON.stringify(_sharedSync));
 
         // Server-Only State (regra #0): atualiza TAMBÉM o inventário autoritativo do
 
-        // servidor que _readSharedInventory prefere — senão a mochila mostraria o
-
-        // inventário stale do /init em vez do pós-combate (loot novo / itens gastos).
+        // servidor que _readSharedInventory prefere — mesmo vazio (último item gasto/vendido).
 
         window.__EXPLORE_SERVER_INV = _sharedSync;
 
@@ -76270,7 +76265,16 @@ function _appendExploreLootToInventory(lootList) {
 
   if (!Array.isArray(lootList) || !lootList.length) return;
 
-  if (!Array.isArray(window.__EXPLORE_SERVER_INV)) window.__EXPLORE_SERVER_INV = [];
+  var _isRemInv = (window.__EXPLORE_MODE === 'remote');
+  if (!Array.isArray(window.__EXPLORE_SERVER_INV)) {
+    if (_isRemInv) {
+      window.__EXPLORE_SERVER_INV = [];
+    } else if (typeof _readSharedInventory === 'function') {
+      window.__EXPLORE_SERVER_INV = _readSharedInventory().slice();
+    } else {
+      window.__EXPLORE_SERVER_INV = [];
+    }
+  }
 
   lootList.forEach(function (li) {
 
@@ -76361,6 +76365,9 @@ function _appendExploreLootToInventory(lootList) {
     }
 
   });
+  if (!_isRemInv) {
+    try { localStorage.setItem(_sharedInvLsKey(), JSON.stringify(window.__EXPLORE_SERVER_INV)); } catch (_) {}
+  }
 
 }
 
@@ -81727,7 +81734,7 @@ function triggerCombatScreen(cfg) {
 
         uid: window.__EXPLORE_USER_ID || parseInt(_augQs.get('uid'), 10) || 0,
 
-        char: _augQs.get('char') || _augQs.get('char_id') || '',
+        char: _augQs.get('char') || _augQs.get('char_id') || (window.S && S.player && (S.player.char_id || S.player.id)) || (window.S && S.char_id) || '',
 
         env: _augQs.get('env') || ''
 
@@ -84281,11 +84288,11 @@ function _remoteShowOutcome(ch, oc) {
 
       if (typeof d.xp === 'number' && d.xp > 0) consItems.push({ kind: 'reward', ico: '★', text: '+' + d.xp + ' XP' });
 
-      if (typeof d.hp === 'number' && d.hp > 0) consItems.push({ kind: 'reward', ico: '', text: '+' + d.hp + ' HP' });
+      if (typeof d.hp === 'number' && d.hp > 0) consItems.push({ kind: 'reward', ico: '', text: '+' + d.hp + ' PV' });
 
-      else if (typeof d.hp === 'number' && d.hp < 0) consItems.push({ kind: 'penalty', ico: '', text: d.hp + ' HP' });
+      else if (typeof d.hp === 'number' && d.hp < 0) consItems.push({ kind: 'penalty', ico: '', text: d.hp + ' PV' });
 
-      if (typeof d.mp === 'number' && d.mp > 0) consItems.push({ kind: 'reward', ico: '◆', text: '+' + d.mp + ' MP' });
+      if (typeof d.mp === 'number' && d.mp > 0) consItems.push({ kind: 'reward', ico: '◆', text: '+' + d.mp + ' PM' });
 
       else if (typeof d.mp === 'number' && d.mp < 0) consItems.push({ kind: 'penalty', ico: '◆', text: d.mp + ' MP' });
 
@@ -88396,9 +88403,9 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
   if (outcome.reward) consItems.push({ kind: 'reward', ico: '✦', text: outcome.reward });
 
-  if (outcome.hp_gain) consItems.push({ kind: 'reward', ico: '', text: '+' + outcome.hp_gain + ' HP' });
+  if (outcome.hp_gain) consItems.push({ kind: 'reward', ico: '', text: '+' + outcome.hp_gain + ' PV' });
 
-  if (outcome.mp_gain) consItems.push({ kind: 'reward', ico: '◆', text: '+' + outcome.mp_gain + ' MP' });
+  if (outcome.mp_gain) consItems.push({ kind: 'reward', ico: '◆', text: '+' + outcome.mp_gain + ' PM' });
 
   // X-6.5.51m: gold/xp diretos (eventos procedurais)
 
@@ -88432,9 +88439,9 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
   }
 
-  if (outcome.hp_loss) consItems.push({ kind: 'penalty', ico: '', text: '−' + outcome.hp_loss + ' HP' });
+  if (outcome.hp_loss) consItems.push({ kind: 'penalty', ico: '', text: '−' + outcome.hp_loss + ' PV' });
 
-  if (outcome.mp_loss) consItems.push({ kind: 'penalty', ico: '◆', text: '−' + outcome.mp_loss + ' MP' });
+  if (outcome.mp_loss) consItems.push({ kind: 'penalty', ico: '◆', text: '−' + outcome.mp_loss + ' PM' });
 
   if (outcome.exh_gain) consItems.push({ kind: 'penalty', ico: '', text: '+' + outcome.exh_gain + ' Exaustão' });
 
@@ -89475,8 +89482,15 @@ async function confirmEdgeTransition(_skipJourney) {
 
         if (window.S && window.S.party) p.party = window.S.party;
 
+        p.inventory = (typeof _readSharedInventory === 'function') ? _readSharedInventory().slice() : [];
+
         return p;
 
+      },
+
+      onInventoryChange: function (op, nm, q) {
+        if (op === 'consume' && typeof _consumeSharedInventory === 'function') _consumeSharedInventory(nm, q || 1);
+        else if (op === 'add' && typeof _appendExploreLootToInventory === 'function') _appendExploreLootToInventory([{ name: nm, qty: q || 1 }]);
       },
 
       audioBiome: true,
@@ -90469,8 +90483,24 @@ function _deductSharedInventory(itemName, qty) {
   };
 
   var targetNorm = norm(itemName);
+  if (!targetNorm) return;
 
-
+  function _readNormQty(obj) {
+    if (!obj || typeof obj !== 'object') return 0;
+    if (obj.quantity !== undefined && obj.quantity !== null) return Number(obj.quantity) || 0;
+    if (obj.q !== undefined && obj.q !== null) return Number(obj.q) || 0;
+    if (obj.qty !== undefined && obj.qty !== null) return Number(obj.qty) || 0;
+    if (obj.count !== undefined && obj.count !== null) return Number(obj.count) || 0;
+    return 1;
+  }
+  function _writeNormQty(obj, nextQ) {
+    if (!obj || typeof obj !== 'object') return;
+    if (obj.quantity !== undefined) obj.quantity = nextQ;
+    if (obj.q !== undefined) obj.q = nextQ;
+    if (obj.qty !== undefined) obj.qty = nextQ;
+    if (obj.count !== undefined) obj.count = nextQ;
+    if (obj.quantity === undefined && obj.q === undefined && obj.qty === undefined && obj.count === undefined) obj.quantity = nextQ;
+  }
 
   if (Array.isArray(window.__EXPLORE_SERVER_INV)) {
 
@@ -90482,13 +90512,13 @@ function _deductSharedInventory(itemName, qty) {
 
       var itName = norm(it && (it.i || it.name || it.item || it.id || ''));
 
-      if (itName === targetNorm || itName.indexOf(targetNorm) !== -1 || targetNorm.indexOf(itName) !== -1) {
+      if (itName && itName === targetNorm) {
 
-        var curQ = Number(it.q || it.qty || 1);
+        var curQ = _readNormQty(it);
 
         var take = Math.min(curQ, rem);
 
-        it.q = curQ - take;
+        _writeNormQty(it, curQ - take);
 
         rem -= take;
 
@@ -90498,7 +90528,7 @@ function _deductSharedInventory(itemName, qty) {
 
     window.__EXPLORE_SERVER_INV = window.__EXPLORE_SERVER_INV.filter(function (it) {
 
-      return Number(it.q || it.qty || 0) > 0;
+      return _readNormQty(it) > 0;
 
     });
 
@@ -90528,7 +90558,7 @@ function _deductSharedInventory(itemName, qty) {
 
           var lNorm = norm(lName);
 
-          if (remL > 0 && (lNorm === targetNorm || lNorm.indexOf(targetNorm) !== -1 || targetNorm.indexOf(lNorm) !== -1)) {
+          if (remL > 0 && lNorm && lNorm === targetNorm) {
 
             if (typeof itemL === 'string') {
 
@@ -90536,7 +90566,7 @@ function _deductSharedInventory(itemName, qty) {
 
             } else {
 
-              var qL = Number(itemL.count || itemL.qty || itemL.q || 1);
+              var qL = _readNormQty(itemL);
 
               var takeL = Math.min(qL, remL);
 
@@ -90546,11 +90576,7 @@ function _deductSharedInventory(itemName, qty) {
 
               if (qL > 0) {
 
-                if (itemL.count !== undefined) itemL.count = qL;
-
-                else if (itemL.qty !== undefined) itemL.qty = qL;
-
-                else itemL.q = qL;
+                _writeNormQty(itemL, qL);
 
                 nextL.push(itemL);
 
@@ -91342,21 +91368,22 @@ function _renderExploreQuestDiary(listEl) {
 
   if (filtered.length === 0) {
 
+    var _qdEscSearch = String(state.search || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     html += '<div class="qd-empty" '
 
-      + 'style="text-align: center; padding: var(--v-space-2xl, 24px) var(--v-space-md, 8px); '
+      + 'style="text-align: left; padding: var(--v-space-2xl, 24px) var(--v-space-md, 12px); '
 
       + 'color: var(--v-text-dim, #a09484); font-style: italic; font-size: var(--v-font-sm, 13px);">'
 
       + (state.search
 
-          ? 'Nenhuma missão encontrada para "' + state.search + '".'
+          ? '— Nenhuma missão encontrada para "' + _qdEscSearch + '".'
 
           : (state.tab === 'active'
 
-              ? 'Nenhuma missão ativa. Volte à cidade pra conversar com NPCs.'
+              ? '— Nenhuma missão ativa. Volte à cidade para conversar com NPCs.'
 
-              : 'Nenhuma missão concluída ainda.'))
+              : '— Nenhuma missão concluída ainda.'))
 
       + '</div>';
 
@@ -91960,8 +91987,15 @@ function startReturnToCity() {
 
         if (window.S && window.S.party) p.party = window.S.party;
 
+        p.inventory = (typeof _readSharedInventory === 'function') ? _readSharedInventory().slice() : [];
+
         return p;
 
+      },
+
+      onInventoryChange: function (op, nm, q) {
+        if (op === 'consume' && typeof _consumeSharedInventory === 'function') _consumeSharedInventory(nm, q || 1);
+        else if (op === 'add' && typeof _appendExploreLootToInventory === 'function') _appendExploreLootToInventory([{ name: nm, qty: q || 1 }]);
       },
 
       confirm: true,
@@ -94854,7 +94888,7 @@ function _runLocalShortRest(p, isOffline) {
 
         + (actual !== baseHeal && actual > 0 ? ' [clima -> +' + actual + ']' : (' = +' + actual))
 
-        + ' HP' + fullHpNote + wxNote + '. Agora ' + p.hp + '/' + p.mhp + '. HD ' + p.hd + '/' + (p.mhd || '?');
+        + ' PV' + fullHpNote + wxNote + '. Agora ' + p.hp + '/' + p.mhp + '. DV ' + p.hd + '/' + (p.mhd || '?');
 
       if (status) status.textContent = msg;
 
@@ -94970,9 +95004,9 @@ function _applyServerShortRest(p, healed, serverState, banter, campWeather, camp
 
   }
 
-  var msg = 'Descanso Curto: ' + rollTxt + ' = +' + actual + ' HP' + fullHpNote + wxNote
+  var msg = 'Descanso Curto: ' + rollTxt + ' = +' + actual + ' PV' + fullHpNote + wxNote
 
-    + '. Agora ' + p.hp + '/' + p.mhp + '. HD ' + p.hd + '/' + (p.mhd || '?') + allyNote;
+    + '. Agora ' + p.hp + '/' + p.mhp + '. DV ' + p.hd + '/' + (p.mhd || '?') + allyNote;
 
   if (status) status.textContent = msg;
 
@@ -97070,8 +97104,15 @@ function _cartTravelTo(mapId){
 
         if (window.S && window.S.party) p.party = window.S.party;
 
+        p.inventory = (typeof _readSharedInventory === 'function') ? _readSharedInventory().slice() : [];
+
         return p;
 
+      },
+
+      onInventoryChange: function (op, nm, q) {
+        if (op === 'consume' && typeof _consumeSharedInventory === 'function') _consumeSharedInventory(nm, q || 1);
+        else if (op === 'add' && typeof _appendExploreLootToInventory === 'function') _appendExploreLootToInventory([{ name: nm, qty: q || 1 }]);
       },
 
       confirm: false,  // o clique em "Viajar pra X" no popup JÁ é a confirmação (Jogador Mínimo Trabalho)
@@ -103864,8 +103905,21 @@ function openLocationPopup(mapId) {
 
           if (window.S && window.S.party) p.party = window.S.party;
 
+          p.inventory = (typeof _readSharedInventory === 'function') ? _readSharedInventory().slice() : [];
+
           return p;
 
+        },
+
+        onInventoryChange: function (op, nm, q) {
+          if (op === 'consume' && typeof _consumeSharedInventory === 'function') _consumeSharedInventory(nm, q || 1);
+          else if (op === 'add' && typeof _appendExploreLootToInventory === 'function') _appendExploreLootToInventory([{ name: nm, qty: q || 1 }]);
+        },
+
+        onCombat: function (jinfo) {
+          if (typeof _journeyLaunchRareCombat === 'function') {
+            _journeyLaunchRareCombat({ direction: 'depart', biome: (jinfo && jinfo.biome) || m.biome, enemyId: jinfo && jinfo.enemyId, destMapId: mapId });
+          }
         },
 
         confirm: true,

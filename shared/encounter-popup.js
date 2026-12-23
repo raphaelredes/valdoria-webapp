@@ -4522,7 +4522,7 @@
         row.innerHTML =
           '<span class="enc-cho-row-body">' +
             '<span class="enc-cho-row-label">' + _coinify(titleText) + '</span>' +
-            '<span class="enc-cho-row-sub">' + (subText ? subText + statHint : '') + '</span>' +
+            '<span class="enc-cho-row-sub">' + (subText ? _escEncHtml(subText) + statHint : '') + '</span>' +
             (dcBadge ? '<span class="enc-cho-row-meta">' + dcBadge + '</span>' : '') +
             (partyVotesBadge ? partyVotesBadge : '') +
           '</span>' +
@@ -4566,7 +4566,7 @@
         row.innerHTML =
           '<span class="enc-cho-row-body">' +
             '<span class="enc-cho-row-label">' + mainContent + '</span>' +
-            (subDesc ? '<span class="enc-cho-row-desc">' + subDesc + '</span>' : '') +
+            (subDesc ? '<span class="enc-cho-row-desc">' + _escEncHtml(subDesc) + '</span>' : '') +
             (dcBadge ? '<span class="enc-cho-row-meta">' + dcBadge + '</span>' : '') +
             (partyVotesBadge ? partyVotesBadge : '') +
           '</span>' +
@@ -5477,15 +5477,18 @@
           if (descElNpc) descElNpc.textContent = dialogue.npc.desc || '';
           var portImgNpc = header.querySelector('.enc-portrait img');
           var portElNpcWrap = header.querySelector('.enc-portrait');
-          if (portImgNpc && dialogue.npc.portrait) {
-            portImgNpc.src = dialogue.npc.portrait;
+          var _restPortNpc = (dialogue.npc && dialogue.npc.portrait) || npcPortrait || '';
+          if (portImgNpc && _restPortNpc) {
+            portImgNpc.src = _restPortNpc;
             if (portElNpcWrap) portElNpcWrap.style.display = '';
-          } else if (dialogue.npc.portrait) {
+          } else if (_restPortNpc) {
             if (portElNpcWrap) {
               portElNpcWrap.style.display = '';
-              portElNpcWrap.innerHTML = '<img src="' + String(dialogue.npc.portrait).replace(/"/g, '&quot;') + '" alt="" ' + _ENC_IMG_ONERR + '>';
+              portElNpcWrap.innerHTML = '<img src="' + String(_restPortNpc).replace(/"/g, '&quot;') + '" alt="" ' + _ENC_IMG_ONERR + '>';
               portElNpcWrap.className = 'enc-portrait';
             }
+          } else if (portElNpcWrap) {
+            portElNpcWrap.style.display = 'none';
           }
         } else {
           var isCompSpeaker = !isPlayerSpeaker && !!firstSpeech.companion;
@@ -5550,15 +5553,18 @@
         if (descElDef) descElDef.textContent = dialogue.npc.desc || '';
         var portImgDef = header.querySelector('.enc-portrait img');
         var portElDefWrap = header.querySelector('.enc-portrait');
-        if (portImgDef && dialogue.npc.portrait) {
-          portImgDef.src = dialogue.npc.portrait;
+        var _restPortDef = (dialogue.npc && dialogue.npc.portrait) || npcPortrait || '';
+        if (portImgDef && _restPortDef) {
+          portImgDef.src = _restPortDef;
           if (portElDefWrap) portElDefWrap.style.display = '';
-        } else if (dialogue.npc.portrait) {
+        } else if (_restPortDef) {
           if (portElDefWrap) {
             portElDefWrap.style.display = '';
-            portElDefWrap.innerHTML = '<img src="' + String(dialogue.npc.portrait).replace(/"/g, '&quot;') + '" alt="" ' + _ENC_IMG_ONERR + '>';
+            portElDefWrap.innerHTML = '<img src="' + String(_restPortDef).replace(/"/g, '&quot;') + '" alt="" ' + _ENC_IMG_ONERR + '>';
             portElDefWrap.className = 'enc-portrait';
           }
+        } else if (portElDefWrap) {
+          portElDefWrap.style.display = 'none';
         }
       } else if (!hasSpeech) {
         header.style.display = 'none';

@@ -483,6 +483,7 @@
       if (JD().consumeItem) {
         JD().consumeItem(pStep, 'ração');
         try {
+          if (typeof j.opts.onInventoryChange === 'function') j.opts.onInventoryChange('consume', 'Ração de Viagem', 1);
           if (typeof S !== 'undefined' && S && S.player && Array.isArray(pStep.inventory)) S.player.inventory = pStep.inventory;
           var _cidJR = (typeof _charId === 'function' ? _charId() : '') || (pStep && (pStep.char_id || pStep.id)) || '';
           if (_cidJR && typeof localStorage !== 'undefined') localStorage.setItem('player_inventory_' + _cidJR, JSON.stringify(pStep.inventory || []));
@@ -996,13 +997,18 @@
       p.conditions[cond.id] = { id: cond.id, label: cond.label, desc: cond.desc };
     }
     try {
+      if (global.S && S.player && S.player !== p) {
+        S.player.conditions = p.conditions;
+      }
       var _jcCid = (p && (p.char_id || p.id)) || '';
-      var _jcKey = _jcCid ? ('valdoria_journey_conditions_' + _jcCid) : 'valdoria_journey_conditions';
-      var saved = [];
-      try { saved = JSON.parse(sessionStorage.getItem(_jcKey) || '[]'); } catch (_) {}
-      if (!Array.isArray(saved)) saved = [];
-      if (saved.indexOf(cond.id) < 0) saved.push(cond.id);
-      sessionStorage.setItem(_jcKey, JSON.stringify(saved));
+      if (_jcCid) {
+        var _jcKey = 'valdoria_journey_conditions_' + _jcCid;
+        var saved = [];
+        try { saved = JSON.parse(sessionStorage.getItem(_jcKey) || '[]'); } catch (_) {}
+        if (!Array.isArray(saved)) saved = [];
+        if (saved.indexOf(cond.id) < 0) saved.push(cond.id);
+        sessionStorage.setItem(_jcKey, JSON.stringify(saved));
+      }
     } catch (_) {}
   }
 
@@ -1022,8 +1028,11 @@
         p.hp = Math.max(0, (p.hp || 0) - dmg);
         dmgApplied = dmg;
         try {
+          if (global.S && S.player && S.player !== p) {
+            S.player.hp = p.hp;
+          }
           var _jhCid = (p && (p.char_id || p.id)) || '';
-          sessionStorage.setItem(_jhCid ? ('valdoria_journey_hp_' + _jhCid) : 'valdoria_journey_hp', String(p.hp));
+          if (_jhCid) sessionStorage.setItem('valdoria_journey_hp_' + _jhCid, String(p.hp));
         } catch (_) {}
         if (typeof j.opts.refreshHud === 'function') { try { j.opts.refreshHud(); } catch (e) {} }
       }
@@ -1081,15 +1090,19 @@
 
     // Consumo atômico de itens da mochila (evita cobrar suborno/troca não efetivada em falha quando há combate)
     var _skipConsumeOnFail = (!success && _findHazardEnemyId(hz) && targetCh && !targetCh.consume_on_fail);
+    var _jEsc = function (s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
     if (targetCh && targetCh.consume_item && JD().consumeItem && !_skipConsumeOnFail) {
       var itemConsumed = JD().consumeItem(p, targetCh.consume_item);
       if (itemConsumed) {
-        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◇ CONSUMO ◇</div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-effect">◇</span><div class="enc-reward-col"><div class="enc-reward-val">-1 ' + itemConsumed + '</div><div class="enc-reward-lbl">ITEM CONSUMIDO</div></div></div></div>';
+        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◇ CONSUMO ◇</div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-effect">◇</span><div class="enc-reward-col"><div class="enc-reward-val">-1 ' + _jEsc(itemConsumed) + '</div><div class="enc-reward-lbl">ITEM CONSUMIDO</div></div></div></div>';
         try {
+          if (typeof j.opts.onInventoryChange === 'function') j.opts.onInventoryChange('consume', itemConsumed, 1);
           if (global.S && S.player && S.player !== p) {
             S.player.inventory = p.inventory;
           }
-          localStorage.setItem(_jKey('player_inventory'), JSON.stringify(p.inventory || []));
+          if (_jCid) localStorage.setItem(_jKey('player_inventory'), JSON.stringify(p.inventory || []));
         } catch (_) {}
         if (typeof j.opts.refreshHud === 'function') { try { j.opts.refreshHud(); } catch (e) {} }
       }
@@ -1125,20 +1138,30 @@
         }
       }
       if (_itemGranted) {
-        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◆ RECOMPENSA ◆</div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-item">◆</span><div class="enc-reward-col"><div class="enc-reward-val">+1 ' + targetCh.giveItem + '</div><div class="enc-reward-lbl">ITEM</div></div></div></div>';
+        body += '<div class="enc-reward" style="margin-top:10px;"><div class="enc-reward-title">◆ RECOMPENSA ◆</div><div class="enc-reward-row"><span class="enc-reward-icon enc-reward-icon-item">◆</span><div class="enc-reward-col"><div class="enc-reward-val">+1 ' + _jEsc(targetCh.giveItem) + '</div><div class="enc-reward-lbl">ITEM</div></div></div></div>';
       }
       try {
-        var inv = JSON.parse(localStorage.getItem(_jKey('player_inventory')) || '[]');
-        var _hasLS = Array.isArray(inv) && inv.some(function(x){ return (typeof x === 'string' ? x : (x && (x.name || x.n || x.id))) === targetCh.giveItem; });
-        if (Array.isArray(inv) && !_hasLS) {
-          inv.push(targetCh.giveItem);
-          localStorage.setItem(_jKey('player_inventory'), JSON.stringify(inv));
+        if (_itemGranted && typeof j.opts.onInventoryChange === 'function') j.opts.onInventoryChange('add', targetCh.giveItem, 1);
+        if (global.S && S.player && S.player !== p) {
+          S.player.inventory = p.inventory;
+        }
+        if (_jCid) {
+          var inv = JSON.parse(localStorage.getItem(_jKey('player_inventory')) || '[]');
+          var _hasLS = Array.isArray(inv) && inv.some(function(x){ return (typeof x === 'string' ? x : (x && (x.name || x.n || x.id))) === targetCh.giveItem; });
+          if (Array.isArray(inv) && !_hasLS) {
+            inv.push(targetCh.giveItem);
+            localStorage.setItem(_jKey('player_inventory'), JSON.stringify(inv));
+          }
         }
       } catch (_) {}
+      if (_itemGranted && typeof j.opts.refreshHud === 'function') { try { j.opts.refreshHud(); } catch (e) {} }
     }
     if (success && targetCh && targetCh.flag) {
       if (p) p[targetCh.flag] = true;
-      try { localStorage.setItem(_jKey('valdoria_' + targetCh.flag), '1'); } catch (_) {}
+      if (global.S && S.player && S.player !== p) S.player[targetCh.flag] = true;
+      if (_jCid) {
+        try { localStorage.setItem(_jKey('valdoria_' + targetCh.flag), '1'); } catch (_) {}
+      }
     }
     if (JD().detectWeather && narr) {
       var wNarr = JD().detectWeather(narr);
@@ -1204,9 +1227,14 @@
       }
       if (rewardXp > 0 && p) {
         p.xp = (p.xp || 0) + rewardXp;
+        if (global.S && S.player && S.player !== p) {
+          S.player.xp = p.xp;
+        }
         try {
-          var savedXp = parseInt(localStorage.getItem(_jKey('player_xp')) || '0', 10);
-          localStorage.setItem(_jKey('player_xp'), String(savedXp + rewardXp));
+          if (_jCid) {
+            var savedXp = parseInt(localStorage.getItem(_jKey('player_xp')) || '0', 10);
+            localStorage.setItem(_jKey('player_xp'), String(savedXp + rewardXp));
+          }
         } catch (_) {}
         if (typeof j.opts.toast === 'function') {
           j.opts.toast('+' + rewardXp + ' XP — ' + (rewardReason || 'Experiência adquirida'), 'info');

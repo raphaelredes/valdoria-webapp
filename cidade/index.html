@@ -73553,7 +73553,9 @@ function _syncInventoryToLocalStorage() {
 
     });
 
-    localStorage.setItem(SHARED_INVENTORY_KEY, JSON.stringify(serialized));
+    var _invKeyC = (typeof _sharedKeyForChar === 'function') ? _sharedKeyForChar(SHARED_INVENTORY_KEY) : SHARED_INVENTORY_KEY;
+    if (typeof _getCharIdSafe === 'function' && _getCharIdSafe() === 'default') _invKeyC = SHARED_INVENTORY_KEY;
+    localStorage.setItem(_invKeyC, JSON.stringify(serialized));
 
   } catch (e) { /* localStorage indisponível em file:// raro */ }
 
@@ -108403,8 +108405,6 @@ function _syncEquippedToLocalStorage() {
     var stKey = _sharedKeyForChar(SHARED_STATS_KEY_BASE);
 
     localStorage.setItem(eqKey, JSON.stringify(window.MOCK_PLAYER_EQUIPPED || {}));
-
-    localStorage.setItem(SHARED_EQUIPPED_KEY_BASE, JSON.stringify(window.MOCK_PLAYER_EQUIPPED || {}));
 
     if (window.CITY_MOCK_PLAYER) {
 
