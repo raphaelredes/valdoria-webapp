@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T17:15:04Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T17:32:25Z - do not edit directly, edit source -->
 
 
 
@@ -21222,6 +21222,11 @@ window.__onIntroTap = function() {
 
   var EVENT_CHOICES_LS_KEY = 'valdoria_event_choices_v1';
 
+  function _eventChoicesKey() {
+    var cid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : 'default';
+    return (cid && cid !== 'default') ? (EVENT_CHOICES_LS_KEY + '_' + cid) : EVENT_CHOICES_LS_KEY;
+  }
+
 
 
   function _getChoicesStore() {
@@ -21258,7 +21263,7 @@ window.__onIntroTap = function() {
 
     try {
 
-      localStorage.setItem(EVENT_CHOICES_LS_KEY, JSON.stringify(store || {}));
+      localStorage.setItem(_eventChoicesKey(), JSON.stringify(store || {}));
 
     } catch (e) { /* silente em file:// raro */ }
 
@@ -21270,7 +21275,9 @@ window.__onIntroTap = function() {
 
     try {
 
-      var raw = localStorage.getItem(EVENT_CHOICES_LS_KEY);
+      var _ck = _eventChoicesKey();
+      var raw = localStorage.getItem(_ck);
+      if (!raw && _ck === EVENT_CHOICES_LS_KEY) raw = localStorage.getItem(EVENT_CHOICES_LS_KEY);
 
       if (!raw) return;
 
@@ -25068,6 +25075,11 @@ body.perf-lite .stub-popup-choice.stub-popup-finalize { transition: none; }
 
   var LS_KEY = 'valdoria_pc_flags';
 
+  function _pcFlagsKey() {
+    var cid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : 'default';
+    return (cid && cid !== 'default') ? (LS_KEY + '_' + cid) : LS_KEY;
+  }
+
   var MAX_FLAGS = 50;
 
 
@@ -25106,7 +25118,8 @@ body.perf-lite .stub-popup-choice.stub-popup-finalize { transition: none; }
 
     try {
 
-      var stored = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      var _pfk = _pcFlagsKey();
+      var stored = JSON.parse(localStorage.getItem(_pfk) || '{}');
 
       if (Object.keys(stored).length >= MAX_FLAGS && !stored.hasOwnProperty(id)) {
 
@@ -25118,7 +25131,7 @@ body.perf-lite .stub-popup-choice.stub-popup-finalize { transition: none; }
 
       stored[id] = value;
 
-      localStorage.setItem(LS_KEY, JSON.stringify(stored));
+      localStorage.setItem(_pfk, JSON.stringify(stored));
 
     } catch (e) {
 
@@ -25208,7 +25221,7 @@ body.perf-lite .stub-popup-choice.stub-popup-finalize { transition: none; }
 
         try {
 
-          var stored = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+          var stored = JSON.parse(localStorage.getItem(_pcFlagsKey()) || '{}');
 
           var store = _getStore();
 
@@ -25224,7 +25237,7 @@ body.perf-lite .stub-popup-choice.stub-popup-finalize { transition: none; }
 
     } else if (scope === 'pc') {
 
-      try { localStorage.removeItem(LS_KEY); } catch (e) {}
+      try { localStorage.removeItem(_pcFlagsKey()); } catch (e) {}
 
       if (window.TileLog) window.TileLog.info('FLAG', 'cleared_pc');
 
@@ -25254,7 +25267,7 @@ body.perf-lite .stub-popup-choice.stub-popup-finalize { transition: none; }
 
     try {
 
-      var stored = JSON.parse(localStorage.getItem(LS_KEY) || '{}');
+      var stored = JSON.parse(localStorage.getItem(_pcFlagsKey()) || '{}');
 
       var store = _getStore();
 
@@ -32828,7 +32841,7 @@ window.__applyExploreSnap = function(S, snap) {
 
       var _prevShared = [];
 
-      try { var _rsh = localStorage.getItem(SHARED_INVENTORY_KEY); if (_rsh) _prevShared = JSON.parse(_rsh) || []; } catch (_e1) {}
+      try { var _rsh = localStorage.getItem(_sharedInvLsKey()); if (_rsh) _prevShared = JSON.parse(_rsh) || []; } catch (_e1) {}
 
       var _metaByName = {};
 
@@ -32856,7 +32869,7 @@ window.__applyExploreSnap = function(S, snap) {
 
       if (_sharedSync.length) {
 
-        localStorage.setItem(SHARED_INVENTORY_KEY, JSON.stringify(_sharedSync));
+        localStorage.setItem(_sharedInvLsKey(), JSON.stringify(_sharedSync));
 
         // Server-Only State (regra #0): atualiza TAMBÉM o inventário autoritativo do
 
@@ -77791,6 +77804,11 @@ function _scheduleThunderClap() {
 
 var SHARED_INVENTORY_KEY = 'valdoria_shared_inventory_v1';
 
+function _sharedInvLsKey() {
+  var cid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : 'default';
+  return (cid && cid !== 'default') ? (SHARED_INVENTORY_KEY + '_' + cid) : SHARED_INVENTORY_KEY;
+}
+
 window._invFilterExp = window._invFilterExp || 'all';
 
 
@@ -77865,7 +77883,12 @@ function _readSharedInventory() {
 
   try {
 
-    var raw = localStorage.getItem(SHARED_INVENTORY_KEY);
+    var _sk = _sharedInvLsKey();
+    var raw = localStorage.getItem(_sk);
+    if (!raw && _sk !== SHARED_INVENTORY_KEY && window.__EXPLORE_MODE !== 'remote') {
+      // Não vaza inventário de outro personagem; fallback legado só para default
+      raw = null;
+    }
 
     if (raw) {
 
@@ -77877,13 +77900,15 @@ function _readSharedInventory() {
 
   } catch (e) {}
 
-  // Fallback: usa default + escreve no localStorage pra próximas leituras
+  // Fallback: usa default + escreve no localStorage apenas fora do modo remoto
 
-  try {
+  if (window.__EXPLORE_MODE !== 'remote') {
+    try {
 
-    localStorage.setItem(SHARED_INVENTORY_KEY, JSON.stringify(EXPLORACAO_DEFAULT_INVENTORY));
+      localStorage.setItem(_sharedInvLsKey(), JSON.stringify(EXPLORACAO_DEFAULT_INVENTORY));
 
-  } catch (e) {}
+    } catch (e) {}
+  }
 
   return EXPLORACAO_DEFAULT_INVENTORY.slice();
 
@@ -90483,7 +90508,7 @@ function _deductSharedInventory(itemName, qty) {
 
   try {
 
-    var raw = localStorage.getItem(SHARED_INVENTORY_KEY);
+    var raw = localStorage.getItem(_sharedInvLsKey());
 
     if (raw) {
 
@@ -90541,7 +90566,7 @@ function _deductSharedInventory(itemName, qty) {
 
         }
 
-        localStorage.setItem(SHARED_INVENTORY_KEY, JSON.stringify(nextL));
+        localStorage.setItem(_sharedInvLsKey(), JSON.stringify(nextL));
 
       }
 
@@ -95855,6 +95880,11 @@ function gainReputation(factionId, amount) {
 
 const SAVE_KEY = 'valdoria_explore_v22';
 
+function _exploreSaveKey() {
+  const cid = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : 'default';
+  return (cid && cid !== 'default') ? (SAVE_KEY + '_' + cid) : SAVE_KEY;
+}
+
 
 
 function saveGame() {
@@ -95895,7 +95925,7 @@ function saveGame() {
 
     const ser = JSON.stringify(payload);
 
-    localStorage.setItem(SAVE_KEY, ser);
+    localStorage.setItem(_exploreSaveKey(), ser);
 
     LOG('SAVE', 'saveGame OK size=' + ser.length + 'B maps=' + payload.visitedMapIds.length + ' quests=' + payload.completedQuests.length + ' activeQuests=' + payload.activeQuests.length + ' allies=' + payload.allies.length + ' invKeys=' + Object.keys(playerInventory).length);
 
@@ -95943,9 +95973,10 @@ function loadGame() {
 
   try {
 
-    const raw = localStorage.getItem(SAVE_KEY);
+    const _saveK = _exploreSaveKey();
+    const raw = localStorage.getItem(_saveK);
 
-    if (!raw) { LOG('LOAD', 'no save found (key=' + SAVE_KEY + ')'); return false; }
+    if (!raw) { LOG('LOAD', 'no save found (key=' + _saveK + ')'); return false; }
 
     const s = JSON.parse(raw);
 
@@ -96015,7 +96046,7 @@ function resetSave() {
 
   LOG('SAVE', '=== resetSave() — clearing all persisted data ===');
 
-  try { localStorage.removeItem(SAVE_KEY); } catch (e) { LOGE('SAVE', 'removeItem failed', e.message); }
+  try { localStorage.removeItem(_exploreSaveKey()); } catch (e) { LOGE('SAVE', 'removeItem failed', e.message); }
 
   visitedMapIds = new Set();
 
