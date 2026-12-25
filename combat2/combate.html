@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:04:25Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:24:12Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22649,7 +22649,7 @@ function _simAttackAdvDetails(actor, target, skill) {
             if (ally && ally !== target && ally.alive && !ally.isDead && sameProtTeam) {
                 var acq = ally.acquired || [];
                 if (acq.indexOf('fighting_style_protection') >= 0 && (ally.hasShield || ally.has_shield) && !ally.reaction_spent && !ally.reactionSpent) {
-                    var allyIncap = simHasCondition(ally, 'incapacitated');
+                    var allyIncap = simHasCondition(ally, 'incapacitated') || simHasCondition(ally, 'blind');
                     if (!allyIncap && typeof hexDistance === 'function' && target.pos && ally.pos) {
                         if (hexDistance(target.pos.col, target.pos.row, ally.pos.col, ally.pos.row) <= 1) {
                             disReasons.push('Protegido por aliado c/ escudo');
@@ -44708,7 +44708,8 @@ function _simIsSkillUsable(s, p, sk) {
               (castAttachedSummon). Comandar uma SW já existente NÃO seta esta
               flag — então não bloqueia outras magias. */
         var isCantrip = sk.scale === 'cantrip' || sk.cantrip === true;
-        if (p.bonusActionWasSpell && !isCantrip) return false;
+        var isLeveledSpell = !isCantrip && !!(sk.isSpell || sk.healSpell || sk.blessSpell || sk.shieldSpell || sk.magicMissiles || sk.spellAttack || sk.isSpellAttack || (sk.buffSim && sk.buffSim.concentration) || (sk.save && sk.dmgType && !sk.weaponAttack));
+        if (p.bonusActionWasSpell && isLeveledSpell) return false;
     }
     /* (5) requiresBuff */
     if (sk.requiresBuff) {
@@ -44775,7 +44776,8 @@ function _simSkillDisabledReason(s, p, sk) {
     } else {
         if (p.actionSpent) return 'Ação já gasta';
         var isCantrip = sk.scale === 'cantrip' || sk.cantrip === true;
-        if (p.bonusActionWasSpell && !isCantrip) return 'Apenas truque permitido';
+        var isLeveledSpellR = !isCantrip && !!(sk.isSpell || sk.healSpell || sk.blessSpell || sk.shieldSpell || sk.magicMissiles || sk.spellAttack || sk.isSpellAttack || (sk.buffSim && sk.buffSim.concentration) || (sk.save && sk.dmgType && !sk.weaponAttack));
+        if (p.bonusActionWasSpell && isLeveledSpellR) return 'Apenas truque permitido';
     }
     if (sk.requiresBuff) {
         var hasReq = (p.se || []).some(function (st) {
@@ -50056,11 +50058,18 @@ async function playRayOfFrostTurn(aIdx, tIdx, skill) {
     // Ataque de Magia à Distância contra CA do alvo
     var _rfAdv = (typeof _simAttackAdvDetails === 'function') ? _simAttackAdvDetails(actor, target, skill) : { state: 'normal' };
     var _rfMode = (_rfAdv.state === 'cancelled') ? 'normal' : _rfAdv.state;
-    var _rfD20 = (typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_rfMode, false).r : rollN(20);
-    var _rfAtkBonus = (typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(actor) : (actor.atk | 0);
-    var _rfAc = (typeof getEffectiveAc === 'function') ? getEffectiveAc(target) : (target.ac | 0);
-    var _rfCrit = (_rfD20 === 20);
-    var _rfHit = _rfCrit || (_rfD20 !== 1 && (_rfD20 + _rfAtkBonus >= _rfAc));
+    var _rfLucky = (typeof _simIsLucky === 'function') && _simIsLucky(actor);
+    var _rfD20 = (typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_rfMode, _rfLucky).r : rollN(20);
+    var _rfBonusPack = (typeof simRollAttackBonusDice === 'function') ? simRollAttackBonusDice(actor) : { total: 0 };
+    var _rfStatusAtk = (typeof getAtkFlatFromStatuses === 'function') ? getAtkFlatFromStatuses(actor, { isSpellAtk: true }) : 0;
+    var _rfElev = (typeof simCheckElevationTacticalModifier === 'function') ? simCheckElevationTacticalModifier(s, actor, target, true) : { bonus: 0 };
+    var _rfCover = (typeof simComputeCover === 'function') ? simComputeCover(s, actor, target) : { bonus: 0 };
+    var _rfAtkBonus = ((typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(actor) : (actor.atk | 0)) + (_rfBonusPack.total | 0) + (_rfStatusAtk | 0) + (_rfElev.bonus | 0);
+    var _rfAc = ((typeof getEffectiveAc === 'function') ? getEffectiveAc(target) : (target.ac | 0)) + (_rfCover.bonus | 0);
+    var _rfDist = (actor.pos && target.pos && typeof hexDistance === 'function') ? hexDistance(actor.pos.col, actor.pos.row, target.pos.col, target.pos.row) : 2;
+    var _rfHelpless = (target.se || []).some(function (st) { return st && (st.critMelee || st.paralyzed || st.unconscious) && (st.turnsLeft == null || st.turnsLeft > 0); });
+    var _rfHit = (_rfD20 === 20) || (_rfD20 !== 1 && (_rfD20 + _rfAtkBonus >= _rfAc));
+    var _rfCrit = (_rfD20 === 20) || (_rfHit && _rfHelpless && _rfDist <= 1);
     if (!_rfHit) {
         s.log.push(actor.n + ' lança Raio Gélido em ' + target.n + ' — d20 ' + _rfD20 + '+' + _rfAtkBonus + '=' + (_rfD20 + _rfAtkBonus) + ' vs CA ' + _rfAc + ' (errou!).');
         s.last = { a: actor.n, t: target.n, hit: false, dmg: 0, crit: false, tIdx: tIdx };
@@ -56520,6 +56529,7 @@ async function playTurn(aIdx, tIdx, opts) {
                     atkDisadvantage: !!aed.atkDisadvantage,
                     atkAdvantage: !!aed.atkAdvantage,
                     targetedAdvantage: !!aed.targetedAdvantage,
+                    consumeOnAttack: !!aed.consumeOnAttack,
                     attackerDisadvantage: !!aed.attackerDisadvantage,
                     critMelee: !!aed.critMelee,
                     autoFailStrDex: !!aed.autoFailStrDex,
