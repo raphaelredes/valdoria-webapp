@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:53:56Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:58:26Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -21906,6 +21906,10 @@ function simPushCombat2Debuff(target, cfg, casterIdx, s) {
         entry.saveDc = simSpellSaveDc(s.order[casterIdx]);
     }
     target.se.push(entry);
+    if ((entry.stunned || entry.paralyzed || entry.incapacitated || entry.unconscious || entry.petrified || entry.skipTurn)
+            && typeof simDropConcentration === 'function') {
+        simDropConcentration(s, target, target.n + ' fica incapacitado — concentração encerrada.');
+    }
 }
 
 /** Penalidade no atacante após skill (ex.: Investida) — pendingEndTurnSkip como no motor. */
@@ -22657,6 +22661,7 @@ function _simAttackAdvDetails(actor, target, skill) {
     }
 
     // Estilo de Luta: Proteção ('p' e 'a' pertencem ao mesmo lado)
+    var _protAlly = null;
     if (target && currentState && currentState.order) {
         var targetIsEnemy = (target.t === 'e');
         for (var pi = 0; pi < currentState.order.length; pi++) {
@@ -22671,6 +22676,7 @@ function _simAttackAdvDetails(actor, target, skill) {
                     if (!allyIncap && allySeesAtk && typeof hexDistance === 'function' && target.pos && ally.pos) {
                         if (hexDistance(target.pos.col, target.pos.row, ally.pos.col, ally.pos.row) <= 1) {
                             disReasons.push('Protegido por aliado c/ escudo');
+                            if (!_protAlly) _protAlly = ally;
                         }
                     }
                 }
@@ -22751,7 +22757,8 @@ function _simAttackAdvDetails(actor, target, skill) {
         adv: hasAdv,
         dis: hasDis,
         advReasons: advReasons,
-        disReasons: disReasons
+        disReasons: disReasons,
+        protectionAlly: _protAlly
     };
 }
 
@@ -31744,8 +31751,9 @@ function _simRollHazardDice(dice) {
     return Math.floor(Math.random() * 4) + 1;
 }
 
-function simApplyDirectHazardDamage(state, unit, dmg, dmgType) {
-    if (!state || !unit || (dmg | 0) <= 0 || !unit.alive || (unit.hp | 0) <= 0) return 0;
+function simApplyDirectHazardDamage(state, unit, dmg, dmgType, opts) {
+    var _hzDying = !!(unit && unit.dying && !unit.isDead);
+    if (!state || !unit || (dmg | 0) <= 0 || (!_hzDying && (!unit.alive || (unit.hp | 0) <= 0))) return 0;
     var raw = dmg | 0;
     var dtLow = String(dmgType || '').toLowerCase().trim();
     var dtNorm = ({ fogo: 'fire', frio: 'cold', gelo: 'cold', ácido: 'acid', acido: 'acid', veneno: 'poison', elétrico: 'lightning', eletrico: 'lightning', trovão: 'thunder', trovao: 'thunder', concussão: 'bludgeoning', concussao: 'bludgeoning', energia: 'force', perfurante: 'piercing', cortante: 'slashing' })[dtLow] || dtLow;
@@ -31762,7 +31770,8 @@ function simApplyDirectHazardDamage(state, unit, dmg, dmgType) {
     if (typeof applyHpAfterDamage === 'function') {
         applyHpAfterDamage(state, unit, prevHp, newHp, {
             dmgType: dtNorm || 'fire',
-            rawDmg: effDmg
+            rawDmg: effDmg,
+            noReduction: !!(opts && opts.noReduction)
         });
     } else {
         unit.hp = newHp;
@@ -54603,9 +54612,13 @@ async function playTurn(aIdx, tIdx, opts) {
                             }
                             // Ação Preparada do jogador: dispara como Reação assim que inimigo entra no alcance
                             var _pReadyU = (s.p_idx != null && s.order) ? s.order[s.p_idx] : null;
+                            var _pReadyBlocked = !_pReadyU || _pReadyU.reactionSpent || _pReadyU.reaction_spent || _pReadyU.noReactions
+                                || (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(_pReadyU))
+                                || (typeof simHasCondition === 'function' && simHasCondition(_pReadyU, 'blind'))
+                                || (Array.isArray(_pReadyU.se) && _pReadyU.se.some(function (st) { return st && (st.noReactions || st.reactionDisabled || st.noReaction); }));
                             if (!opts.readyTrigger && actor.t === 'e' && _pReadyU && _pReadyU.ready_action && _pReadyU.ready_action.armed
                                     && _pReadyU.alive && !_pReadyU.isDead && (_pReadyU.hp | 0) > 0
-                                    && !_pReadyU.reactionSpent && !_pReadyU.reaction_spent && !_pReadyU.noReactions
+                                    && !_pReadyBlocked
                                     && _pReadyU.pos && typeof hexDistance === 'function') {
                                 var _rRangeHex = _pReadyU.ready_action.range_hexes || 5;
                                 if (hexDistance(_pReadyU.pos.col, _pReadyU.pos.row, _pTo.col, _pTo.row) <= _rRangeHex) {
@@ -54885,8 +54898,13 @@ async function playTurn(aIdx, tIdx, opts) {
         // Juramento de Inimizade, Passo Oculto, Temerário, Zombaria, Prostrado, Rugido Feroz, Flanqueamento)
         var advDetails = (typeof _simAttackAdvDetails === 'function')
             ? _simAttackAdvDetails(actor, target, atkSkill)
-            : { mode: 'normal', reason: '', advReasons: [], disReasons: [] };
+            : { mode: 'normal', reason: '', advReasons: [], disReasons: [], protectionAlly: null };
         var advMode = _simAttackAdvState(actor, target, atkSkill);
+        if (advDetails && advDetails.protectionAlly && !advDetails.protectionAlly.reactionSpent && !advDetails.protectionAlly.reaction_spent) {
+            advDetails.protectionAlly.reactionSpent = true;
+            advDetails.protectionAlly.reaction_spent = true;
+            if (s && s.log) s.log.push('🛡️ ' + advDetails.protectionAlly.n + ' usa reação (Proteção) para impor desvantagem ao ataque contra ' + target.n + '!');
+        }
         var d20Pack = _simRollD20WithAdv(advMode, _simIsLucky(actor));  // C1.5 #90
         r = d20Pack.r;
         var _atkReach = (typeof simGetAttackReach === 'function') ? simGetAttackReach(actor, atkSkill) : { reach: 1, isRanged: false };
@@ -56639,6 +56657,10 @@ async function playTurn(aIdx, tIdx, opts) {
                     }
                 }
                 target.se.push(_debuffEntry);
+                if ((_debuffEntry.stunned || _debuffEntry.paralyzed || _debuffEntry.incapacitated || _debuffEntry.unconscious || _debuffEntry.petrified || _debuffEntry.skipTurn)
+                        && typeof simDropConcentration === 'function') {
+                    simDropConcentration(s, target, target.n + ' fica incapacitado — concentração encerrada.');
+                }
 
                 // Retorno visual e feedback da condição aplicada (D&D 5e / )
                 var _tUidDeb = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
@@ -57756,6 +57778,29 @@ async function runNpcSegmentUntilPlayerTurn() {
                         s.log.push(c.n + ' conjura ' + (npcSkillChoice.n || 'cura') + ' e recupera ' + (c.hp - _nhPrev) + ' PV (' + c.hp + '/' + c.mhp + ').');
                         render(s);
                         if (checkEnd(s)) return true;
+                    } else if (npcSkillChoice.multiTarget) {
+                        var _nAoeCenter = (npcSkillChoice.originOnCaster && c.pos) ? c.pos : ((s.order[tgtC] && s.order[tgtC].pos) ? s.order[tgtC].pos : null);
+                        var _nAoeRad = (npcSkillChoice.aoeRadius | 0) || (npcSkillChoice.areaHex | 0) || 4;
+                        var _nAoeTgts = [];
+                        for (var _nai = 0; _nai < s.order.length; _nai++) {
+                            var _nau = s.order[_nai];
+                            if (!_nau || !_nau.alive || _nau.isDead || (_nau.hp | 0) <= 0 || (_nau.t !== 'p' && _nau.t !== 'a')) continue;
+                            if (_nAoeCenter && _nau.pos && typeof hexDistance === 'function') {
+                                if (hexDistance(_nAoeCenter.col, _nAoeCenter.row, _nau.pos.col, _nau.pos.row) <= _nAoeRad) _nAoeTgts.push(_nai);
+                            } else {
+                                _nAoeTgts.push(_nai);
+                            }
+                        }
+                        if (!_nAoeTgts.length) _nAoeTgts.push(tgtC);
+                        var _nSharedRolls = null;
+                        if (npcSkillChoice.damageSpec && (npcSkillChoice.damageSpec.n | 0) > 0 && npcSkillChoice.save) {
+                            _nSharedRolls = rollDamage(c, false, npcSkillChoice);
+                        }
+                        s.log.push(c.n + ' conjura ' + (npcSkillChoice.n || 'magia') + ' (' + _nAoeTgts.length + ' alvo' + (_nAoeTgts.length > 1 ? 's' : '') + ')!');
+                        for (var _nat = 0; _nat < _nAoeTgts.length; _nat++) {
+                            await playTurn(s.active_idx, _nAoeTgts[_nat], { skill: npcSkillChoice, aoeSecondary: (_nat > 0), sharedAoeRolls: _nSharedRolls });
+                            if (checkEnd(s)) return true;
+                        }
                     } else {
                         s.log.push(c.n + ' conjura ' + (npcSkillChoice.n || 'magia') + '!');
                         await playTurn(s.active_idx, tgtC, { skill: npcSkillChoice, aoeSecondary: true });
@@ -59456,7 +59501,8 @@ async function __combatAnimateOneEvent(ev) {
         return;
     }
     if (kind === 'action_fizzle' || kind === 'skill_fizzle') {
-        var fzUid = 'player';
+        var fzIdx = ev.actorIdx != null ? ev.actorIdx : (ev.aIdx != null ? ev.aIdx : (currentState ? currentState.p_idx : 0));
+        var fzUid = (typeof unitUidForOrderIndex === 'function' && currentState) ? unitUidForOrderIndex(currentState, fzIdx) : 'player';
         var fzEl = document.querySelector('[data-unit-id="' + fzUid + '"]');
         if (fzEl && typeof spawnSkillImpactLabel === 'function') {
             var fzTxt = kind === 'skill_fizzle'
@@ -59469,7 +59515,8 @@ async function __combatAnimateOneEvent(ev) {
         return;
     }
     if (kind === 'out_of_range') {
-        var oorUid = 'player';
+        var oorIdx = ev.actorIdx != null ? ev.actorIdx : (ev.aIdx != null ? ev.aIdx : (currentState ? currentState.p_idx : 0));
+        var oorUid = (typeof unitUidForOrderIndex === 'function' && currentState) ? unitUidForOrderIndex(currentState, oorIdx) : 'player';
         var oorEl = document.querySelector('[data-unit-id="' + oorUid + '"]');
         if (oorEl && typeof spawnSkillImpactLabel === 'function') {
             var oorDist = ev.distFeet != null ? (' (' + (ev.distFeet * 0.3).toFixed(1).replace('.', ',') + 'm)') : '';
