@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:26:22Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:29:58Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23938,6 +23938,11 @@ function getHealTargetsForSkill(s, skill) {
     for (i = 0; i < s.order.length; i++) {
         u = s.order[i];
         if (!u || (u.t !== 'p' && u.t !== 'a')) continue;
+        if (u.isDead || u.dead) continue;
+        if (skill.healSpell && Array.isArray(u.tags)) {
+            var _utLower = u.tags.map(function (tg) { return String(tg || '').trim().toLowerCase(); });
+            if (_utLower.indexOf('undead') >= 0 || _utLower.indexOf('construct') >= 0) continue;
+        }
         if (u.alive) {
             out.push(i);
             continue;
@@ -49578,7 +49583,7 @@ function showAllySpellOverlay(actor, target, dart, s, skill, themeKey) {
         var vsShadow = themeKey === 'holy' ? 'rgba(160,255,160,0.6)' : themeKey === 'radiant' ? 'rgba(255,220,140,0.7)' : 'rgba(180,160,255,0.6)';
         var vsLabelEl = document.createElement('div');
         vsLabelEl.style.cssText = 'font-family:var(--v-font-display,serif);font-size:calc(16px * var(--v-font-scale, 1));font-weight:700;color:' + vsColor + ';letter-spacing:2px;text-shadow:0 0 8px ' + vsShadow + ';';
-        vsLabelEl.textContent = actor === target ? 'SELF' : '→';
+        vsLabelEl.textContent = actor === target ? 'SI' : '→';
         var targetHost = document.createElement('div');
         targetHost.style.cssText = 'flex:1;max-width:45%;';
         appendDiceCombatArenaSide(targetHost, target, lbl.vsLabel);
@@ -49781,6 +49786,10 @@ function applyAllySpellImpact(dart, s, targetEl, skill, themeKey, srcRect) {
                 // o cap caía em (hp+heal) = SEM cap → cura ultrapassava o PV máx (13/10).
                 var maxH = u.mhp || u.hpMax || (u.hp + healAmount);
                 u.hp = Math.min(maxH, oldH + healAmount);
+                if (u.hp > 0 && !u.isDead && !u.dead) {
+                    u.alive = true;
+                    if (typeof clearDownedMeta === 'function') clearDownedMeta(u);
+                }
                 healed.push(u.n + ' (+' + (u.hp - oldH) + ' PV)');
             }
         }
@@ -49813,21 +49822,44 @@ function applyAllySpellImpact(dart, s, targetEl, skill, themeKey, srcRect) {
     }
     // Aplica efeito por tipo (single target):
     if (themeKey === 'holy' && dart.dmg > 0) {
-        var oldHp = t.hp;
-        // BUG FIX (#85): `mhp` é o campo canônico de PV máx (não `hpMax`) → Palavra
-        // de Cura etc. cap correto, sem ultrapassar (era 13/10).
-        var newHp = Math.min(t.mhp || t.hpMax || (t.hp + dart.dmg), oldHp + dart.dmg);
-        t.hp = newHp;
-        /* V1.7 Sprint-17 Ronda 30 (2026-04-21 QA log breakdown) — heal single-target
-           com breakdown: "Cura [1d8: 5]+3 = 8 PV em Bardo." */
-        var _shDicePart = '';
-        if (dart.rolls && dart.rolls.length) {
-            var _shFlat = dart.flat || 0;
-            var _shModStr = _shFlat > 0 ? '+' + _shFlat : (_shFlat < 0 ? String(_shFlat) : '');
-            var _shSum = dart.rolls.reduce(function (_a, _b) { return _a + _b; }, 0);
-            _shDicePart = ' [' + dart.rolls.length + 'd' + dart.d + ': ' + dart.rolls.join('+') + '=' + _shSum + ']' + _shModStr;
+        var _tTagsH = Array.isArray(t.tags) ? t.tags.map(function (tg) { return String(tg || '').trim().toLowerCase(); }) : [];
+        var _blockedTypeH = !!skill.healSpell && (_tTagsH.indexOf('undead') >= 0 || _tTagsH.indexOf('construct') >= 0);
+        if (t.isDead || t.dead) {
+            s.log.push(skill.n + ' não pode restaurar uma criatura morta (' + t.n + ').');
+        } else if (_blockedTypeH) {
+            s.log.push(skill.n + ' não surte efeito em mortos-vivos ou construtos (' + t.n + ').');
+        } else {
+            var oldHp = t.hp;
+            // BUG FIX (#85): `mhp` é o campo canônico de PV máx (não `hpMax`) → Palavra
+            // de Cura etc. cap correto, sem ultrapassar (era 13/10).
+            var newHp = Math.min(t.mhp || t.hpMax || (t.hp + dart.dmg), oldHp + dart.dmg);
+            t.hp = newHp;
+            if (skill.n === 'Curar' && skill.healSpell) {
+                if (Array.isArray(t.se)) {
+                    t.se = t.se.filter(function (st) {
+                        if (!st) return true;
+                        var sid = String(st.id || '').toLowerCase();
+                        return !(st.blinded || st.deafened || sid === 'blinded' || sid === 'deafened' || sid === 'blindness' || sid === 'deafness' || sid === 'cego' || sid === 'surdo' || sid === 'cegueira' || sid === 'surdez');
+                    });
+                }
+                t.blinded = false;
+                t.deafened = false;
+            }
+            if (t.hp > 0) {
+                t.alive = true;
+                if (typeof clearDownedMeta === 'function') clearDownedMeta(t);
+            }
+            /* V1.7 Sprint-17 Ronda 30 (2026-04-21 QA log breakdown) — heal single-target
+               com breakdown: "Cura [1d8: 5]+3 = 8 PV em Bardo." */
+            var _shDicePart = '';
+            if (dart.rolls && dart.rolls.length) {
+                var _shFlat = dart.flat || 0;
+                var _shModStr = _shFlat > 0 ? '+' + _shFlat : (_shFlat < 0 ? String(_shFlat) : '');
+                var _shSum = dart.rolls.reduce(function (_a, _b) { return _a + _b; }, 0);
+                _shDicePart = ' [' + dart.rolls.length + 'd' + dart.d + ': ' + dart.rolls.join('+') + '=' + _shSum + ']' + _shModStr;
+            }
+            s.log.push(skill.n + _shDicePart + ' restaura ' + dart.dmg + ' PV em ' + t.n + '.');
         }
-        s.log.push(skill.n + _shDicePart + ' restaura ' + dart.dmg + ' PV em ' + t.n + '.');
     } else if (themeKey === 'radiant') {
         s.log.push(skill.n + ' abençoa ' + t.n + '.');
     } else if (themeKey === 'arcane') {
