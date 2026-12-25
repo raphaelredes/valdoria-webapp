@@ -82,7 +82,7 @@ var BESTIARY = [
         { n: 'Escalada de Aranha', ico: '🕸️', desc: 'Move-se por superfícies difíceis e teias sem penalidade de movimento.' },
         { n: 'Presas Venenosas (CD 11 CON)', ico: '🧪', desc: 'Suas mordidas injetam toxina corrosiva nas vítimas.' }
       ] },
-    { n: 'Sapo Gigante',              hp: 18, ac: 11, atk: 3, die: 6,  dex: 13, str: 15, con: 13, int: 2,  wis: 10, cha: 3,  cr: 1,    xp: 200,  dmgType: 'piercing',    ico: '', dmgMod: 2, attr: 'STR', tags: ['beast'],
+    { n: 'Sapo Gigante',              hp: 18, ac: 11, atk: 4, die: 10, dex: 13, str: 15, con: 13, int: 2,  wis: 10, cha: 3,  cr: 1,    xp: 200,  dmgType: 'piercing',    ico: '🐸', dmgMod: 2, attr: 'STR', tags: ['beast'],
       desc: 'Anfíbio colossal dos pântanos, capaz de saltar distâncias absurdas e capturar presas com sua língua pegajosa.',
       traits: [{ n: 'Salto Parado & Anfíbio', ico: '🐸', desc: 'Adaptação total à água e botes repentinos de longo alcance.' }] },
     { n: 'Homem-Lagarto',             hp: 22, ac: 15, atk: 4, die: 6,  dex: 10, str: 15, con: 13, int: 7,  wis: 12, cha: 7,  cr: 0.5,  xp: 100,  dmgType: 'bludgeoning', ico: '', dmgMod: 2, attr: 'STR', tags: ['humanoid'],
@@ -94,10 +94,10 @@ var BESTIARY = [
     { n: 'Crocodilo',                 hp: 19, ac: 12, atk: 4, die: 10, dex: 10, str: 15, con: 14, int: 2,  wis: 10, cha: 5,  cr: 0.5,  xp: 100,  dmgType: 'piercing',    ico: '', dmgMod: 2, attr: 'STR', tags: ['beast'],
       desc: 'Réptil encouraçado de mandíbulas esmagadoras que espreita nas águas turvas.',
       traits: [{ n: 'Mandíbula Esmagadora', ico: '🐊', desc: 'Mordida de alto impacto capaz de prender o alvo (CD 12 FOR).' }] },
-    { n: 'Cobra Constritora Gigante', hp: 60, ac: 12, atk: 6, die: 10, dex: 14, str: 19, con: 12, int: 1,  wis: 10, cha: 3,  cr: 2,    xp: 450,  dmgType: 'bludgeoning', ico: '', dmgMod: 4, attr: 'STR', tags: ['beast'],
+    { n: 'Cobra Constritora Gigante', hp: 60, ac: 12, atk: 6, die: 8, dmgDiceCount: 2, dex: 14, str: 19, con: 12, int: 1,  wis: 10, cha: 3,  cr: 2,    xp: 450,  dmgType: 'bludgeoning', ico: '', dmgMod: 4, attr: 'STR', tags: ['beast'],
       desc: 'Serpente titânica de musculatura colossal capaz de triturar armaduras de aço em seu enlace.',
       traits: [{ n: 'Constrição', ico: '🐍', desc: 'Envolve a presa com força brutal (FOR 19), restringindo seus movimentos.' }] },
-    { n: 'Bruxa Verde',               hp: 82, ac: 17, atk: 6, die: 8,  dex: 12, str: 18, con: 16, int: 13, wis: 14, cha: 14, cr: 3,    xp: 700,  dmgType: 'slashing',    ico: '‍', dmgMod: 3, attr: 'INT', tags: ['fey'],
+    { n: 'Bruxa Verde',               hp: 82, ac: 17, atk: 6, die: 8, dmgDiceCount: 2, dex: 12, str: 18, con: 16, int: 13, wis: 14, cha: 14, cr: 3,    xp: 700,  dmgType: 'slashing',    ico: '🧙', dmgMod: 4, attr: 'STR', tags: ['fey'],
       desc: 'Feérica ancestral e malévola de pele verrugosa que tece ilusões, maldições e tormentos nos pântanos.',
       traits: [
         { n: 'Passagem Invisível', ico: '👁️', desc: 'Usa magia feérica para ocultar sua presença e emboscar viajantes.' },
@@ -162,7 +162,7 @@ var BESTIARY = [
           damageSpec: { n: 3, d: 10 } }
       ]
     },
-    { n: 'Mago Hostil', hp: 40, ac: 12, atk: 6, die: 4, dex: 14, int: 17, con: 11, wis: 12, cha: 11, str: 9, cr: 6, xp: 2300, dmgType: 'piercing', ico: '‍', dmgMod: 0, attr: 'INT',
+    { n: 'Mago Hostil', hp: 40, ac: 12, atk: 6, die: 4, dex: 14, int: 17, con: 11, wis: 12, cha: 11, str: 9, cr: 6, xp: 2300, dmgType: 'piercing', ico: '🧙', dmgMod: 0, attr: 'INT',
       isCaster: true, sugLvl: 9, tags: ['humanoid'], saving_throw_proficiencies: ['int', 'wis'],
       desc: 'Arcanista veterano envolto em runas de proteção, capaz de dizimar esquadrões inteiros com Bola de Fogo.',
       traits: [
@@ -240,7 +240,7 @@ var CHAR_CLASSES = [
                 id: 'investida_exposto',
                 turns: 1,
                 acBonus: -2,
-                n: 'Investida — CA penalizada (stub)',
+                n: 'Investida — CA penalizada',
                 dndCondition: 'Penalidade à CA (investida)'
             },
             helpDnd5e: 'Referência: talento Investida — movimento extra e ataque após deslocar em linha reta.\nAtaque: 1d20 + bônus vs CA; em erro, sem dano.\nDano aplicado: 1d10 + FOR. Penalidade de CA após o golpe: mesmo modelo que combat2 (pendingEndTurnSkip + fim de turno).' },
@@ -434,7 +434,7 @@ var CHAR_CLASSES = [
         { n: 'Invisibilidade', ico: '', cost: 3, kind: 'buff', minLevel: 3,
             desc: 'Torna-se INVISÍVEL: atk advantage + atacantes disadvantage 3 rodadas.',
             helpDnd5e: 'Invisibilidade / Invisibility (2º nível): concentração até 1h. Alvo fica invisível, equipamento some junto. Efeito termina se alvo ATACAR ou CASTAR magia.\nInvisível: atacantes contra você com desvantagem, SEUS ataques com vantagem (bônus de heavily obscured / unseen attacker).',
-            buffSim: { id: 'invisibility', vfx: 'arcane', decOn: 'round', turns: 3, kind: 'buff', condName: 'Invisível', condRule: 'atk advantage + atacantes disadv. Quebra ao atacar.', atkAdvantage: true, attackerDisadvantage: true, endOnAttack: true, concentration: true, dndCondition: 'Invisível (Invisibilidade)' } },
+            buffSim: { id: 'invisibility', vfx: 'arcane', decOn: 'round', turns: 3, kind: 'buff', condName: 'Invisível', condRule: 'Vantagem nos ataques e atacantes com desvantagem. Quebra ao atacar.', atkAdvantage: true, attackerDisadvantage: true, endOnAttack: true, concentration: true, dndCondition: 'Invisível (Invisibilidade)' } },
         /* V1.7 Sprint-6 (2026-04-21 closeout) — Cegueira/Surdez (Blindness/Deafness PHB p.224) Mago nv 2.
            Aplica condição CEGO (PHB Appendix A): atk disadv + atacantes adv. TR CON no cast + ao fim de cada turno. */
         { n: 'Cegueira', ico: '👁', cost: 3, kind: 'attack', minLevel: 3, dmgType: 'necrotic',
@@ -478,7 +478,7 @@ var CHAR_CLASSES = [
  'Magia de 4º nível (Mago / Feiticeiro / Bardo). Tempo de conjuração: 1 Ação. Duração: Concentração até 1 minuto.\n' +
  '• Vantagem Tática: O alvo torna-se completamente invisível. Seus ataques recebem vantagem e ataques contra ele sofrem desvantagem.\n' +
  '• Invisibilidade Persistente: Ao contrário da versão básica, o efeito NÃO se dissipa quando o alvo ataca ou conjura magias.',
-            buffSim: { id: 'greater_invisibility', vfx: 'arcane', decOn: 'round', turns: 3, kind: 'buff', condName: 'Invisível (Maior)', condRule: 'atk adv + atacantes disadv. NÃO quebra ao atacar.', atkAdvantage: true, attackerDisadvantage: true, concentration: true, dndCondition: 'Invisível (Greater Invisibility)' } },
+            buffSim: { id: 'greater_invisibility', vfx: 'arcane', decOn: 'round', turns: 3, kind: 'buff', condName: 'Invisível (Maior)', condRule: 'Vantagem nos ataques e atacantes com desvantagem. Não quebra ao atacar.', atkAdvantage: true, attackerDisadvantage: true, concentration: true, dndCondition: 'Invisível (Greater Invisibility)' } },
         /* Palavra do Poder: Atordoar (Power Word Stun PHB p.266) */
         { n: 'Palavra Poder: Atordoar', ico: '', cost: 7, kind: 'attack', minLevel: 15, dmgType: 'psychic',
             desc: 'Comando imperativo avassalador: se o alvo possuir 150 PV ou menos, é atordoado imediatamente sem direito a teste inicial.',
@@ -998,7 +998,7 @@ var CHAR_CLASSES = [
            + afterAttackEnemyDebuff targetedAdvantage turns:1 igual "Raio Guiador"
            (que é a versão PHB-fiel posterior). */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.248) — Guiding Bolt upcast +1d6/slot acima 1º. */
-        { n: 'Palavra Guia', ico: '', cost: 2, kind: 'attack', dmgType: 'radiant', ranged: true,
+        { n: 'Palavra Guia', ico: '', cost: 2, kind: 'attack', spellAttack: true, isSpell: true, dmgType: 'radiant', ranged: true,
             desc: 'Feixe de luz sagrada: 4d6 radiante (escala +1d6/slot) + próximo atk contra alvo com vantagem.',
             damageSpec: { n: 4, d: 6, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } },
             helpDnd5e: 'Palavra Guia / Guiding Bolt (Clérigo nv 1): 1 ação; atk magia à distância. Em acerto, 4d6 radiante + alvo marcado — próximo atk contra ele tem VANTAGEM.\nAumento de círculo: +1d6 por nível acima do 1º.',
@@ -1407,7 +1407,7 @@ var CHAR_CLASSES = [
                Corrigido pra turns:10 RAW + decOn:'round' (era 'after_npc' — mais curto
                ainda). Fúria termina também se Bárbaro não atacou/sofreu dano — lógica
                PHB mais complexa não modelada em stub. */
-            buffSim: { id: 'furia', vfx: 'shield', decOn: 'round', turns: 10, kind: 'buff', condName: 'Fúria', condRule: '+2/+3/+4 dano + RESISTÊNCIA 50% B/P/S + vantagem STR + sem magias. 1 min / 10 rodadas.', rageDmg: true, rageResistance: true, strCheckAdvantage: true, noCastWhileRaging: true } },
+            buffSim: { id: 'furia', vfx: 'shield', decOn: 'round', turns: 10, kind: 'buff', condName: 'Fúria', condRule: '+2/+3/+4 de dano, resistência a dano físico (contundente, perfurante e cortante), vantagem em FOR e sem magias (10 rodadas).', rageDmg: true, rageResistance: true, strCheckAdvantage: true, noCastWhileRaging: true } },
         { n: 'Ataque Brutal', ico: '', cost: 2, kind: 'attack', minLevel: 9, dmgType: 'slashing', desc: 'Golpe selvagem: 2d12 + FOR',
             damageSpec: { n: 2, d: 12 },
             helpDnd5e: 'Resumo: dois dados de arma grande; crítico adiciona mais 1d12.' },
@@ -1425,7 +1425,7 @@ var CHAR_CLASSES = [
         { n: 'Agarrar', ico: '', cost: 1, kind: 'attack', dmgType: 'bludgeoning',
             desc: 'Ação: substitui 1 ataque por tentativa de agarrar — TR FOR; falha = AGARRADO 3 rodadas.',
             damageSpec: { n: 0, d: 0 }, save: { ability: 'str' },
-            helpDnd5e: 'Agarrar / Grapple (ação de combate base): você **substitui um ataque** da ação Attack por tentativa de agarrar. Teste FOR(Atletismo) vs FOR(Atletismo) OU DES(Acrobacia) do alvo (TR FOR simples). Em falha do alvo, fica AGARRADO.\nAgarrado: velocidade 0 + atk adv contra o alvo (flanqueamento). Alvo pode tentar escapar com FOR/DES ao fim do turno.',
+            helpDnd5e: 'Agarrar / Grapple (ação de combate base): você **substitui um ataque** da ação Attack por tentativa de agarrar. Teste FOR (Atletismo) vs FOR (Atletismo) ou DES (Acrobacia) do alvo (TR FOR simples). Em falha do alvo, fica AGARRADO.\nAgarrado: velocidade 0 + atk adv contra o alvo (flanqueamento). Alvo pode tentar escapar com FOR/DES ao fim do turno.',
             afterAttackEnemyDebuff: { id: 'grappled', turns: 3, n: 'Agarrado', ico: '', speed0: true, repeatSave: { ability: 'str' }, dndCondition: 'Agarrado (Agarrar)' } },
         /* V1.7 Sprint-10 (2026-04-21 closeout) — Ataque Temerário PHB-fiel REAL: FREE ACTION toggle declarado no PRIMEIRO ataque do turno (não consome ação nem BA).
            Vantagem em TODOS os ataques STR melee desse turno; atacantes têm vantagem até
@@ -1592,7 +1592,7 @@ var CHAR_CLASSES = [
             helpDnd5e: 'Chuva de Espinhos / Hail of Thorns (Patrulheiro nv 1): **AÇÃO BÔNUS**; concentração até 1 min. No próximo ataque à distância com arma que você acertar, chuva de espinhos cai em 1,5m; criaturas nesse raio fazem TR DES; em falha 1d10 perfurante, em sucesso metade.',
             /* V1.7 Sprint-17 Ronda 15 (2026-04-21 QA PHB p.251) — Hail of Thorns
                aumento de círculo: +1d10 per slot above 1st. Cap PHB: max 6d10. */
-            buffSim: { id: 'hail_of_thorns', vfx: 'bless', decOn: 'after_npc', turns: 2, kind: 'buff', condName: 'Chuva de Espinhos (pronta)', condRule: 'próximo atk ranged +1d10 AOE (escala +1d10/slot).', dmgBonusDie: { n: 1, d: 10, scaleByCasterLevel: { breakpoints: [[5, 1], [9, 2], [13, 3], [17, 4]] } }, concentration: true, consumeOnHit: true } },
+            buffSim: { id: 'hail_of_thorns', vfx: 'bless', decOn: 'after_npc', turns: 2, kind: 'buff', condName: 'Chuva de Espinhos (pronta)', condRule: 'próximo ataque à distância +1d10 em área (escala +1d10 por círculo).', dmgBonusDie: { n: 1, d: 10, scaleByCasterLevel: { breakpoints: [[5, 1], [9, 2], [13, 3], [17, 4]] } }, concentration: true, consumeOnHit: true } },
         /* V1.16 (2026-10-16) — Conjurar Seres da Floresta (Conjure Woodland Beings).
            Patrulheiro nv 13+. Invoca 2 Sátiros da Floresta (Concentração). */
         { n: 'Conjurar Seres da Floresta', ico: '🧚', cost: 6, kind: 'summon_fey', minLevel: 13, concentration: true,
@@ -1673,16 +1673,16 @@ var CHAR_CLASSES = [
             helpDnd5e: 'Inspiração do Bardo / Bardic Inspiration: **AÇÃO BÔNUS**. Uma criatura **diferente do Bardo** ao alcance recebe 1d6 (nível 1-4), 1d8 (5-9), 1d10 (10-14), 1d12 (15+). Pode adicionar o dado a um ataque, TR ou teste nos próximos 10 min.',
             buffSim: { id: 'inspiracao', vfx: 'bless', decOn: 'round', turns: 3, kind: 'buff', condName: 'Inspiração do Bardo', condRule: 'BA cast; +1dX por ataque (tamanho escala por nível).', bardicInspiration: true } },
         /* V1.7 EFFECT-ADD (2026-04-21) — trovão estrondoso: alvo perde próxima BA (atordoado pelo som) */
-        { n: 'Golpe Arcano', ico: '', cost: 2, kind: 'attack', desc: 'Truque: 2d6 de trovão + alvo perde próxima ação bônus.',
+        { n: 'Golpe Arcano', ico: '', cost: 2, kind: 'attack', spellAttack: true, isSpell: true, desc: 'Estrondo arcano: 2d6 de trovão e alvo perde a reação.',
             damageSpec: { n: 2, d: 6 }, dmgType: 'thunder',
-            helpDnd5e: 'Trovão Estrondoso / Thunderclap (truque): onda sonora explosiva; alvo faz TR CON ou toma 1d6 trovão.',
-            afterAttackEnemyDebuff: { id: 'golpe_arcano_deaf', turns: 1, n: 'Surdo (som)', ico: '', skipBonus: true, dndCondition: 'Ensurdecido temporário (perde BA)' } },
+            helpDnd5e: 'Golpe Arcano: ataque mágico com onda sonora explosiva de 2d6 de trovão; impede o alvo de usar reação até o próximo turno.',
+            afterAttackEnemyDebuff: { id: 'golpe_arcano_deaf', turns: 1, n: 'Surdo (som)', ico: '', noReactions: true, deafened: true, dndCondition: 'Ensurdecido temporário (sem reação)' } },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.259) — useCastingMod CHA dinâmico. */
         { n: 'Palavra de Cura', ico: '', cost: 2, kind: 'heal', bonus: true, desc: 'Ação bônus: 1d4+CAR PV à distância (+1d4 a cada 4 níveis).',
             healSpec: { n: 1, d: 4, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } },
             helpDnd5e: 'Palavra de Cura / Healing Word (Bardo nv 1): **AÇÃO BÔNUS**; alcance 18m; 1d4 + mod de conjuração CHA. Não funciona em construtos/mortos-vivos.\nAumento de círculo: +1d4 por slot acima do 1º.' },
         /* V1.7 EFFECT-ADD (2026-04-21) — psíquico + mente confusa: desvantagem próximo ataque */
-        { n: 'Estocada Mental', ico: '', cost: 3, kind: 'attack', minLevel: 5, desc: 'Ataque psíquico: 2d6 + alvo com desvantagem no próximo ataque (mente confusa).',
+        { n: 'Estocada Mental', ico: '', cost: 3, kind: 'attack', spellAttack: true, isSpell: true, minLevel: 5, desc: 'Ataque psíquico: 2d6 + alvo com desvantagem no próximo ataque (mente confusa).',
             damageSpec: { n: 2, d: 6 }, dmgType: 'psychic',
             helpDnd5e: 'Estocada Mental (flavor Bardo): dano psíquico 2d6 + alvo sofre desvantagem em seu próximo ataque (mente confusa). Motor aplica atkDisadvantage no próximo d20 do NPC.',
             afterAttackEnemyDebuff: { id: 'estocada_mental', turns: 1, n: 'Mente Confusa', ico: '', atkDisadvantage: true, dndCondition: 'Mente confusa (desvantagem próximo ataque)' } },
@@ -1699,7 +1699,7 @@ var CHAR_CLASSES = [
         { n: 'Sussurros Dissonantes', ico: '', cost: 2, kind: 'attack', desc: 'Melodia tortuosa: 3d6 psíquico (escala +1d6/slot). Alvo usa reação pra fugir, perde ação bônus.',
             damageSpec: { n: 3, d: 6, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } }, dmgType: 'psychic', save: { ability: 'wis' },
             helpDnd5e: 'Sussurros Dissonantes / Dissonant Whispers (Bardo nv 1): 1 ação; alvo faz TR SAB; em falha 3d6 psíquico + usa reação pra mover velocidade máxima AWAY do caster (sem opp atk). Em sucesso: metade do dano.\nAumento de círculo: +1d6 por slot acima do 1º.',
-            afterAttackEnemyDebuff: { id: 'sussurros_dissonantes', turns: 1, n: 'Recuando (Sussurros)', skipBonus: true, dndCondition: 'Movimento forçado (Dissonant Whispers — reaction consumida)' } },
+            afterAttackEnemyDebuff: { id: 'sussurros_dissonantes', turns: 1, n: 'Recuando (Sussurros)', noReactions: true, dndCondition: 'Movimento forçado (reação consumida)' } },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.259) — Canção de Cura = Mass Healing Word.
            useCastingMod dinâmico (CHA mod). Antes era 2d4+2 stub (divergência PHB). */
         { n: 'Canção de Cura', ico: '', cost: 3, kind: 'heal', desc: 'Melodia restauradora: 1d4+CAR PV em todos aliados vivos.',
@@ -1870,7 +1870,7 @@ var CHAR_CLASSES = [
         { n: 'Passar sem Rastro', ico: '', cost: 2, kind: 'buff',
             desc: 'Self: +10 stealth → vantagem próximo atk (concentração).',
             helpDnd5e: 'Passar sem Deixar Rastro / Pass Without Trace (Druida/Patrulheiro nv 2): 1 ação; concentração 1h. Caster e aliados em 9m ganham +10 em testes de Furtividade + impossíveis de rastrear (exceto magia).',
-            buffSim: { id: 'pass_without_trace', vfx: 'silent', decOn: 'after_npc', turns: 3, kind: 'buff', condName: 'Passar sem Rastro', condRule: '+10 stealth → vantagem atk (stub).', atkAdvantage: true, concentration: true } },
+            buffSim: { id: 'pass_without_trace', vfx: 'silent', decOn: 'after_npc', turns: 3, kind: 'buff', condName: 'Passar sem Rastro', condRule: '+10 em Furtividade.', atkAdvantage: true, concentration: true } },
         /* V1.7 Sprint-13 (2026-04-21 closeout review) — Produzir Chama (Produce Flame PHB p.270):
            Druida cantrip. Cria chama na mão (luz 3m) + ranged spell atk 1d8 fogo.
            Reusa damageSpec + scale:cantrip + ranged. */
@@ -2293,7 +2293,8 @@ var CHAR_CLASSES = [
             buffSim: { id: 'dragon_wings', turns: 100, flySpeedBonus: 4, dragonWings: true, dndCondition: 'Asas de Dragão (deslocamento de voo)' } },
         /* V1.28 (2026-10-21) — Presença Dracônica / Draconic Presence (Feiticeiro Dracônico nv 18). */
         { n: 'Presença Dracônica', ico: '🐉', cost: 5, kind: 'debuff', minLevel: 18, concentration: true, requiresSubclass: 'draconic', multiTarget: true, areaHex: 12,
-            save: { ability: 'wis' }, draconicPresence: true,
+            save: { ability: 'wis' }, saveNegates: true, draconicPresence: true,
+            afterAttackEnemyDebuff: { id: 'draconic_presence', turns: 10, n: 'Amedrontado', ico: '😨', frightened: true, atkDisadvantage: true, abilityCheckDisadv: true, repeatSave: { ability: 'wis' }, dndCondition: 'Amedrontado (Presença Dracônica)' },
             desc: 'Presença Dracônica: gasta 5 pontos de feitiçaria para emanar aura de 18m (12 hexes). Inimigos no raio fazem TR de Sabedoria ou ficam Amedrontados/Enfeitiçados por 1 minuto.',
             helpDnd5e: 'Presença Dracônica / Draconic Presence (Feiticeiro Dracônico nv 18): como uma ação, gasta 5 pontos de feitiçaria para emanar a presença aterradora ou imponente de seu ancestral dragão em uma aura de 18m (12 hexágonos). Criaturas hostis devem ser bem-sucedidas em um teste de resistência de Sabedoria contra sua CD de magia ou ficarão enfeitiçadas ou amedrontadas por 1 minuto.' }
       ] },
@@ -2368,7 +2369,7 @@ var CHAR_CLASSES = [
                aumento de círculo: +5 tempHp + 5 cold retaliation per slot above 1st.
                Bruxo slot progression: nv 1 (1st)=5, nv 3 (2nd)=10, nv 5 (3rd)=15,
                nv 7 (4th)=20, nv 9+ (5th)=25. */
-            buffSim: { id: 'armor_of_agathys', vfx: 'arcane', decOn: 'round', turns: 3, kind: 'buff', condName: 'Armadura de Agathys', condRule: '5 PV temp (+5/slot) + 5 cold retaliation melee.', tempHp: 5, tempHpScaleByLevel: { breakpoints: [[3, 5], [5, 10], [7, 15], [9, 20]] }, coldRetaliation: 5 } },
+            buffSim: { id: 'armor_of_agathys', vfx: 'arcane', decOn: 'round', turns: 3, kind: 'buff', condName: 'Armadura de Agathys', condRule: '5 PV temporários (+5 por círculo) e 5 de dano de frio ao agressor corpo a corpo.', tempHp: 5, tempHpScaleByLevel: { breakpoints: [[3, 5], [5, 10], [7, 15], [9, 20]] }, coldRetaliation: 5 } },
         /* V1.7 Sprint-12 (2026-04-21 closeout review) — Golpe de Lâmina Sombria (Shadow Blade PHB p.275):
            Bruxo/Feiticeiro/Mago nv 2. BA cast — invoca arma 2d8 psychic + vantagem em atk em escuridão.
            Neste combate: BA buff com dmgBonusDie:2d8 próximo atk (concentração). */

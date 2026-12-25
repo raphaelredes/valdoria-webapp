@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:24:12Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:46:14Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -21886,7 +21886,8 @@ function simPushCombat2Debuff(target, cfg, casterIdx, s) {
         'blinded', 'frightened', 'charmed', 'poisoned', 'prone', 'speed0',
         'stunned', 'paralyzed', 'incapacitated', 'autoFailStrDex', 'cantHeal',
         'abilityCheckDisadv', 'skipTurn', 'skipBonus', 'critMelee', 'deafened',
-        'attackerDisadvantage', 'saveDisadvantage', 'resistAllDmg', 'wakeOnDamage'
+        'attackerDisadvantage', 'saveDisadvantage', 'resistAllDmg', 'wakeOnDamage',
+        'petrified', 'unconscious', 'grappled', 'blind', 'exhaustionLevel'
     ];
     for (var _cfi = 0; _cfi < _cFlags.length; _cfi++) {
         if (cfg[_cFlags[_cfi]]) entry[_cFlags[_cfi]] = true;
@@ -22050,11 +22051,8 @@ async function simResolveEndTurnConditions(s, unitIdx) {
             var smod = simSaveMod(u, ab);
             var total = d20 + smod;
             var ok = total >= (dc | 0);
-            if (!ok && (u.legendaryResistances | 0) > (u.legendaryResistancesUsed | 0)) {
-                u.legendaryResistancesUsed = (u.legendaryResistancesUsed | 0) + 1;
-                u.legendary_resistances_used = u.legendaryResistancesUsed;
+            if (!ok && typeof _tryUseLegendaryResistance === 'function' && _tryUseLegendaryResistance(s, u, (st.n || st.id || 'efeito'))) {
                 ok = true;
-                s.log.push(name + ' usa Resistência Lendária para encerrar ' + (st.n || st.id || 'efeito') + '!');
             }
             /* V1.7 Sprint-17 Ronda 31 (2026-04-21 QA log breakdown) — repeatSave end-of-turn
                com nome da condição + NAT 20/1. Antes era verboso e sem contexto. */
@@ -22482,6 +22480,8 @@ function simHasCondition(unit, condKey) {
             if (st.petrified || stId === 'petrificado' || stId === 'petrified' || stCond.indexOf('petrific') >= 0) return true;
         } else if (k === 'prone' || k === 'caido' || k === 'prostrado') {
             if (st.prone || stId === 'caido' || stId === 'prostrado' || stCond.indexOf('caído') >= 0 || stCond.indexOf('prone') >= 0) return true;
+        } else if (k === 'deaf' || k === 'deafened' || k === 'surdo') {
+            if (st.deaf || st.deafened || stId === 'surdo' || stId === 'deafened' || stId.indexOf('deaf') >= 0 || stCond.indexOf('surd') >= 0 || stCond.indexOf('deaf') >= 0) return true;
         } else if (k === 'dodge' || k === 'dodging' || k === 'esquiva') {
             if (st.dodging || stId === 'dodge' || stId === 'esquiva' || stCond.indexOf('esquiv') >= 0 || stCond.indexOf('dodge') >= 0) return true;
         } else if (k === 'incapacitated' || k === 'incapacitado') {
@@ -22543,7 +22543,11 @@ function _simAttackAdvDetails(actor, target, skill) {
             var st = actor.se[ai];
             if (!st) continue;
             if (st.atkAdvantage) {
-                if (st.markedTargetOnly && st.markedTargetName && target.n !== st.markedTargetName) {
+                var _isInvStA = (st.id === 'invisibility' || st.id === 'greater_invisibility' || st.invisible);
+                var _tgtSeesInv = _isInvStA && (target.blindsight || target.truesight || target.seeInvisibility);
+                if (_tgtSeesInv) {
+                    // oponente vê através da invisibilidade
+                } else if (st.markedTargetOnly && st.markedTargetName && target.n !== st.markedTargetName) {
                     // marcado diferente
                 } else {
                     advReasons.push(st.n ? ('Efeito ativo: ' + st.n) : 'Vantagem no ataque');
@@ -22583,7 +22587,7 @@ function _simAttackAdvDetails(actor, target, skill) {
         for (var ti = 0; ti < target.se.length; ti++) {
             var tst = target.se[ti];
             if (!tst) continue;
-            if (tst.enemyAtkDisadvantage && tst.id !== 'esquiva') {
+            if (tst.enemyAtkDisadvantage && tst.id !== 'esquiva' && tst.id !== 'defesa_paciente' && tst.id !== 'def_paciente') {
                 disReasons.push(tst.n ? ('Defesa do alvo: ' + tst.n) : 'Desvantagem no ataque');
             }
             if (tst.selfAtkVulnerable) {
@@ -22593,7 +22597,11 @@ function _simAttackAdvDetails(actor, target, skill) {
                 advReasons.push('Ajudado por aliado / Distraído');
             }
             if (tst.attackerDisadvantage) {
-                disReasons.push(tst.n ? ('Efeito no alvo: ' + tst.n) : 'Desvantagem no ataque');
+                var _isInvStT = (tst.id === 'invisibility' || tst.id === 'greater_invisibility' || tst.invisible);
+                var _actSeesInv = _isInvStT && (actor.blindsight || actor.truesight || actor.seeInvisibility);
+                if (!_actSeesInv) {
+                    disReasons.push(tst.n ? ('Efeito no alvo: ' + tst.n) : 'Desvantagem no ataque');
+                }
             }
         }
     }
@@ -22649,8 +22657,10 @@ function _simAttackAdvDetails(actor, target, skill) {
             if (ally && ally !== target && ally.alive && !ally.isDead && sameProtTeam) {
                 var acq = ally.acquired || [];
                 if (acq.indexOf('fighting_style_protection') >= 0 && (ally.hasShield || ally.has_shield) && !ally.reaction_spent && !ally.reactionSpent) {
-                    var allyIncap = simHasCondition(ally, 'incapacitated') || simHasCondition(ally, 'blind');
-                    if (!allyIncap && typeof hexDistance === 'function' && target.pos && ally.pos) {
+                    var allyNoReact = !!ally.noReactions || !!ally.reactionDisabled || (Array.isArray(ally.se) && ally.se.some(function (st) { return st && (st.noReactions || st.reactionDisabled || st.noReaction); }));
+                    var allyIncap = allyNoReact || (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(ally)) || simHasCondition(ally, 'incapacitated') || simHasCondition(ally, 'blind');
+                    var allySeesAtk = !simHasCondition(actor, 'invisible') || ally.blindsight || ally.truesight || ally.seeInvisibility;
+                    if (!allyIncap && allySeesAtk && typeof hexDistance === 'function' && target.pos && ally.pos) {
                         if (hexDistance(target.pos.col, target.pos.row, ally.pos.col, ally.pos.row) <= 1) {
                             disReasons.push('Protegido por aliado c/ escudo');
                         }
@@ -22781,7 +22791,7 @@ function _simSaveAdvDetails(defender, ability, skill) {
                 }
             }
             /* magicSaveAdvantage: só aplica a efeitos mágicos/magias */
-            var _isMagEff = !!(skill && (skill.isSpell || skill.save || skill.blessSpell || skill.shieldSpell || skill.spellAttack || skill.concentration || (skill.cost | 0) > 0));
+            var _isMagEff = !!(skill && (skill.isSpell || skill.healSpell || skill.blessSpell || skill.shieldSpell || skill.magicMissiles || skill.spellAttack || skill.concentration));
             if (st.magicSaveAdvantage && _isMagEff) advReasons.push('✦ Resistência à Magia');
             /* Generic flags for future use */
             if (st.saveAdvantage) advReasons.push(st.n ? ('✦ ' + st.n) : '✦ Vantagem em TR');
@@ -22840,8 +22850,8 @@ function _simSaveAdvDetails(defender, ability, skill) {
     };
 }
 
-function _simSaveAdvState(defender, ability) {
-    return _simSaveAdvDetails(defender, ability).mode;
+function _simSaveAdvState(defender, ability, skill) {
+    return _simSaveAdvDetails(defender, ability, skill).mode;
 }
 /* Rola d20 respeitando vantagem/desvantagem. Retorna { r, raw1, raw2, mode }. */
 // C1.3 #90: vantagem RACIAL em salvaguardas  — espelha o motor
@@ -23085,10 +23095,15 @@ function _simHasEvasion(u) {
 }
 
 function _tryUseLegendaryResistance(s, target, label) {
-    if (!target || (target.legendaryResistances | 0) <= 0) return false;
-    target.legendaryResistances = (target.legendaryResistances | 0) - 1;
+    if (!target) return false;
+    var _lrMax = target.legendaryResistances | 0;
+    var _lrUsed = target.legendaryResistancesUsed | 0;
+    if (_lrMax <= _lrUsed) return false;
+    target.legendaryResistancesUsed = _lrUsed + 1;
+    target.legendary_resistances_used = target.legendaryResistancesUsed;
+    var _lrRem = Math.max(0, _lrMax - target.legendaryResistancesUsed);
     if (s && s.log) {
-        s.log.push('👑 ' + target.n + ' usa Resistência Lendária contra ' + (label || 'efeito') + ' — sucesso automático! (restam ' + target.legendaryResistances + ').');
+        s.log.push('👑 ' + target.n + ' usa Resistência Lendária contra ' + (label || 'efeito') + ' — sucesso automático! (restam ' + _lrRem + ').');
     }
     try {
         var _lrUid = target.id || (target.t === 'e' && s && s.order ? ('enemy_' + s.order.indexOf(target)) : '');
@@ -23326,7 +23341,7 @@ function rollDamage(a, crit, skill) {
         for (var wc = 0; wc < nBite; wc++) rolls3.push(rollN(a.die));
         // C1.4 #90: Meio-Orc Ataques Selvagens  — +1 dado em crit
         // corpo-a-corpo com arma (skill ausente). Espelha o motor _roll_damage.
-        if (!skill && a.raceKey === 'halforc') {
+        if (!skill && a.raceKey === 'halforc' && !a.is_ranged && !a.ranged && String(a.attackType || '').toLowerCase() !== 'ranged') {
             var _sav = rollN(a.die);
             rolls3.push(_sav);
             a._savageExtra = _sav;
@@ -24655,7 +24670,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
     if (damageApplied > 0 && !dmgMeta.noReduction) {
         /* V1.7 Sprint-17 Ronda 13 (2026-04-21 QA ) — passa contexto
            completo pra Evasion: saveAbility + saveFailed. */
-        var _redCtx = { saveAbility: dmgMeta.saveAbility, saveFailed: dmgMeta.saveFailed };
+        var _redCtx = { saveAbility: dmgMeta.saveAbility, saveFailed: dmgMeta.saveFailed, saveNegates: !!dmgMeta.saveNegates };
         var reduced = _simApplyDmgReduction(target, damageApplied, _redCtx);
         if (reduced < damageApplied) {
             var diff = damageApplied - reduced;
@@ -25307,7 +25322,7 @@ function applyDeathSaveFromRoll(s, u, r, saveBonus) {
                 var _isDeadOn1 = (u.deathSaves && u.deathSaves.f >= 3) || u.isDead;
                 spawnSkillImpactLabel(_elDs, _isDeadOn1 ? '💀 FALECEU (NAT 1: 3 FALHAS)!' : '✕ NAT 1: DUAS FALHAS!', 'fumble');
                 _elDs.classList.add('cell-skill-impact-flash--debuff');
-            } else if (r >= 10) {
+            } else if (_dsTot >= 10) {
                 var _isNowStable = (u.deathSaves && u.deathSaves.s >= 3) || u.stable;
                 spawnSkillImpactLabel(_elDs, _isNowStable ? '✦ ESTABILIZOU (3 SUCESSOS)!' : ('🛡️ SUCESSO CONTRA A MORTE (' + ((u.deathSaves && u.deathSaves.s) || 1) + '/3)!'), 'buff');
                 _elDs.classList.add('buff-flash');
@@ -28711,10 +28726,9 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
         return st && (st.id === 'desengajar' || st.preventOpportunityAttacks);
     }) || !!mover.disengaged || !!s._disengaged;
 
-    var moverInvisible = (mover.se || []).some(function (st) {
+    var moverInvisible = (typeof simHasCondition === 'function') ? simHasCondition(mover, 'invisible') : (mover.se || []).some(function (st) {
         var idLower = String(st && st.id || '').toLowerCase();
-        var nLower = String(st && st.n || '').toLowerCase();
-        return idLower.indexOf('invisib') >= 0 || nLower === 'invisível';
+        return st && (st.invisible || idLower.indexOf('invisib') >= 0);
     });
 
     var provokingHostiles = [];
@@ -28743,10 +28757,9 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
         if ((h.se || []).some(function (st) { return st && (st.noReactions || st.reactionDisabled || st.noReaction); })) continue;
 
         // Hostil precisa ver o alvo ("that you can see")
-        var isBlinded = (h.se || []).some(function (st) {
+        var isBlinded = (typeof simHasCondition === 'function') ? simHasCondition(h, 'blind') : (h.se || []).some(function (st) {
             var idLower = String(st && st.id || '').toLowerCase();
-            var nLower = String(st && st.n || '').toLowerCase();
-            return idLower === 'blindness' || st.blind || nLower === 'cego';
+            return st && (st.blind || st.blinded || idLower === 'blindness' || idLower === 'cego');
         });
         if (isBlinded) continue;
 
@@ -31615,7 +31628,7 @@ function simApplyHexSurface(state, col, row, surfaceType, turns, sourceName) {
         eletrico: 'lightning', 'elétrico': 'lightning', relampago: 'lightning', 'relâmpago': 'lightning', electric: 'lightning',
         agua: 'water', 'água': 'water',
         oleo: 'oil', 'óleo': 'oil',
-        veneno: 'poison', acido: 'poison', 'ácido': 'poison', acid: 'poison',
+        veneno: 'poison', acido: 'acid', 'ácido': 'acid', acid: 'acid',
         vapor: 'steam'
     };
     var stNorm = aliasMap[stRaw] || stRaw;
@@ -31944,18 +31957,16 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
             if (hexDistance(col, row, u.pos.col, u.pos.row) > 1) return;
             var raw = _simRollHazardDice({ n: nDice, d: dSides });
             var autoFailDex = (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
+            var _spAdv = (typeof _simSaveAdvDetails === 'function') ? _simSaveAdvDetails(u, 'dex', { n: obs.name || 'Explosão', dmgType: sDmgType }).mode : 'normal';
             var dMod = (typeof simSaveMod === 'function') ? simSaveMod(u, 'dex') : ((typeof simAttrMod === 'function') ? simAttrMod(u.dex || 10) : Math.floor(((u.dex || 10) - 10) / 2));
-            var sr = autoFailDex ? 1 : (Math.floor(Math.random() * 20) + 1);
+            var sr = autoFailDex ? 1 : ((typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_spAdv, (typeof _simIsLucky === 'function') && _simIsLucky(u)).r : (Math.floor(Math.random() * 20) + 1));
             var ok = autoFailDex ? false : ((sr + dMod) >= saveDc);
-            if (!ok && (u.legendaryResistances | 0) > (u.legendaryResistancesUsed | 0)) {
-                u.legendaryResistancesUsed = (u.legendaryResistancesUsed | 0) + 1;
-                u.legendary_resistances_used = u.legendaryResistancesUsed;
+            if (!ok && typeof _tryUseLegendaryResistance === 'function' && _tryUseLegendaryResistance(state, u, obs.name)) {
                 ok = true;
-                if (state.log) state.log.push('👑 ' + u.n + ' usa Resistência Lendária contra ' + obs.name + '!');
             }
-            var hasEvasion = Array.isArray(u.se) && u.se.some(function (st) { return st && st.halfDmgDexSaveOnly; });
+            var hasEvasion = (typeof _simHasEvasion === 'function') ? _simHasEvasion(u) : (Array.isArray(u.se) && u.se.some(function (st) { return st && st.halfDmgDexSaveOnly; }));
             var fin = ok ? (hasEvasion ? 0 : Math.floor(raw / 2)) : (hasEvasion ? Math.floor(raw / 2) : raw);
-            var appliedSplash = fin > 0 ? simApplyDirectHazardDamage(state, u, fin, sDmgType) : 0;
+            var appliedSplash = fin > 0 ? simApplyDirectHazardDamage(state, u, fin, sDmgType, { noReduction: true }) : 0;
             if (state.log) state.log.push('💥 ' + obs.name + ' atinge ' + u.n + ' (TR DES ' + (autoFailDex ? 'falha auto' : (sr + (dMod >= 0 ? '+' : '') + dMod + '=' + (sr + dMod))) + ' vs CD ' + saveDc + ': ' + (ok ? (hasEvasion ? 'Evasão! 0' : 'metade') : 'falha') + ') — ' + appliedSplash + ' dano de ' + sDmgType + '!');
         });
     };
@@ -39635,7 +39646,7 @@ function bindActions() {
                         cTitle = 'Surpreso';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--bane')) {
-                        cTitle = '▼ Perdição (-1d4, )';
+                        cTitle = '▼ Perdição (-1d4)';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--invisible')) {
                         cTitle = '✦ Invisível ';
@@ -39650,10 +39661,10 @@ function bindActions() {
                         cTitle = '🔥 Fúria Bárbara';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--shield')) {
-                        cTitle = '⛨ Escudo Arcano (+5 CA, )';
+                        cTitle = '⛨ Escudo Arcano (+5 CA)';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--bless')) {
-                        cTitle = '✦ Bênção (+1d4, )';
+                        cTitle = '✦ Bênção (+1d4)';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--paladin-aura')) {
                         cTitle = '⛨ Aura de Proteção';
@@ -43514,13 +43525,45 @@ async function runPlayerDeathSaveTurn() {
     if (!p || !p.dying || p.stable || p.isDead) return;
     _actionSheetOpen = false;
     simLogPushTurnHeader(s, p);
-    var r = rollN(20);
+    var _pDsAdv = (typeof _simSaveAdvDetails === 'function') ? _simSaveAdvDetails(p, '', {}).mode : 'normal';
+    var r = (typeof _simRollD20WithAdv === 'function')
+        ? _simRollD20WithAdv(_pDsAdv, (typeof _simIsLucky === 'function') && _simIsLucky(p)).r
+        : rollN(20);
+    var _pDsBonus = 0;
+    var _pDsAura = 0;
+    if (s && Array.isArray(s.order)) {
+        for (var _pdai = 0; _pdai < s.order.length; _pdai++) {
+            var _pdau = s.order[_pdai];
+            if (!_pdau || !_pdau.alive || _pdau.isDead || (_pdau.hp | 0) <= 0 || (_pdau.t !== 'p' && _pdau.t !== 'a')) continue;
+            var _pdc = String(_pdau.cls || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+            if (_pdc.indexOf('paladin') < 0 || ((_pdau.lvl | 0) || 1) < 6) continue;
+            if (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(_pdau)) continue;
+            var _pdRad = (((_pdau.lvl | 0) || 1) >= 18) ? 6 : 2;
+            var _pdIn = (_pdau === p) || (p.pos && _pdau.pos && typeof hexDistance === 'function' && hexDistance(p.pos.col, p.pos.row, _pdau.pos.col, _pdau.pos.row) <= _pdRad);
+            if (_pdIn) _pDsAura = Math.max(_pDsAura, Math.max(1, Math.floor((((_pdau.cha != null) ? (_pdau.cha | 0) : 10) - 10) / 2)));
+        }
+    }
+    _pDsBonus += _pDsAura;
+    if (Array.isArray(p.se)) {
+        p.se.forEach(function (st) {
+            if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) return;
+            if (st.saveBonus && !st.saveBonusAbility) _pDsBonus += (st.saveBonus | 0);
+            if (st.saveBonusFromCasterCha && _pDsAura <= 0) {
+                var _pcCha = (st.casterCha != null) ? (st.casterCha | 0) : ((p.cha != null) ? (p.cha | 0) : 10);
+                _pDsBonus += Math.max(1, Math.floor((_pcCha - 10) / 2));
+            }
+            if (st.saveBonusDie && st.saveBonusDie.d) { for (var _pbi = 0; _pbi < Math.max(1, st.saveBonusDie.n | 0); _pbi++) _pDsBonus += rollN(Math.max(2, st.saveBonusDie.d | 0)); }
+            if (st.savePenaltyDie && st.savePenaltyDie.d) { for (var _ppi = 0; _ppi < Math.max(1, st.savePenaltyDie.n | 0); _ppi++) _pDsBonus -= rollN(Math.max(2, st.savePenaltyDie.d | 0)); }
+        });
+    }
+    var _pDsCls = String(p.cls || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (_pDsCls.indexOf('monge') >= 0 && ((p.lvl | 0) || 1) >= 14) _pDsBonus += ((p.prof != null) ? (p.prof | 0) : simProficiencyBonus((p.lvl | 0) || 1));
     await new Promise(function (done) {
         showDice(r, done, p, 'Teste contra a Morte', {
             postResult: function () { return describeDeathSavePreview(p, r); }
         });
     });
-    applyDeathSaveFromRoll(s, p, r);
+    applyDeathSaveFromRoll(s, p, r, _pDsBonus);
     var uid0 = unitUidForOrderIndex(s, s.p_idx);
     if (r === 20 && uid0) await playBuffVfxOnCell(uid0, 'revive', { durationMs: 2800 });
     if (p.isDead && uid0) await playBuffVfxOnCell(uid0, 'silent', { durationMs: 2200 });
@@ -44750,13 +44793,13 @@ function _simIsSkillUsable(s, p, sk) {
           e kind!='attack' sem arma — heurística pragmática: bloqueia TUDO que
           consome MP/mana (mas Bárbaro não usa MP) e qualquer healSpell/blessSpell. */
     if (p.se && p.se.some(function (st) { return st && st.noCastWhileRaging; })) {
-        var _isSpellLike = !!(sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.autoHit ||
+        var _isSpellLike = !!(sk.isSpell || sk.shieldSpell || sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.spellAttack || sk.isSpellAttack || sk.autoHit ||
             (sk.buffSim && sk.buffSim.concentration) ||
             (sk.dmgType && ['fire','cold','lightning','force','acid','thunder','poison','radiant','necrotic','psychic'].indexOf(sk.dmgType) >= 0 && !sk.smite));
         if (_isSpellLike) return false;
     }
     if (p.wildShape && ((p.lvl | 0) || 1) < 18) {
-        var _isWsSpell = !!(sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.autoHit || sk.isSpell || sk.scale === 'cantrip' || (sk.buffSim && sk.buffSim.concentration));
+        var _isWsSpell = !!(sk.isSpell || sk.shieldSpell || sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.spellAttack || sk.isSpellAttack || sk.autoHit || sk.scale === 'cantrip' || (sk.buffSim && sk.buffSim.concentration));
         if (_isWsSpell) return false;
     }
     return true;
@@ -44797,13 +44840,13 @@ function _simSkillDisabledReason(s, p, sk) {
     if (sk.minLevel && (p.lvl | 0) < (sk.minLevel | 0)) return 'Requer nv ' + (sk.minLevel | 0);
     /* V1.7 Sprint-4 (2026-04-21 closeout): Fúria bloqueia conjuração. */
     if (p.se && p.se.some(function (st) { return st && st.noCastWhileRaging; })) {
-        var _isSpellLike = !!(sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.autoHit ||
+        var _isSpellLike = !!(sk.isSpell || sk.shieldSpell || sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.spellAttack || sk.isSpellAttack || sk.autoHit ||
             (sk.buffSim && sk.buffSim.concentration) ||
             (sk.dmgType && ['fire','cold','lightning','force','acid','thunder','poison','radiant','necrotic','psychic'].indexOf(sk.dmgType) >= 0 && !sk.smite));
         if (_isSpellLike) return 'Sem magias (Fúria)';
     }
     if (p.wildShape && ((p.lvl | 0) || 1) < 18) {
-        var _isWsSpellR = !!(sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.autoHit || sk.isSpell || sk.scale === 'cantrip' || (sk.buffSim && sk.buffSim.concentration));
+        var _isWsSpellR = !!(sk.isSpell || sk.shieldSpell || sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.spellAttack || sk.isSpellAttack || sk.autoHit || sk.scale === 'cantrip' || (sk.buffSim && sk.buffSim.concentration));
         if (_isWsSpellR) return 'Sem magias (Forma Selvagem)';
     }
     return null;
@@ -44843,11 +44886,12 @@ function _simHasUsableBonusAction(s, p) {
     if (typeof _playerHasAnyAttachedSummon === 'function' && _playerHasAnyAttachedSummon(s)) return true;
     // 4. Ladino nv 2+ com Ação Ardilosa (Cunning Action)?
     var acq = p.acquired || [];
-    if (acq.indexOf('cunning_action') >= 0 || (p.char_class === 'rogue' && (p.lvl | 0) >= 2)) {
+    var _ubaCls = String(p.cls || p.char_class || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    if (acq.indexOf('cunning_action') >= 0 || ((_ubaCls.indexOf('ladin') >= 0 || _ubaCls.indexOf('rogue') >= 0) && (p.lvl | 0) >= 2)) {
         return true;
     }
     // 5. Monge nv 2+ com Passo do Vento ou Defesa Paciente (se tiver ki)?
-    if ((p.char_class === 'monk' && (p.lvl | 0) >= 2) && (p.res && p.res.value > 0)) {
+    if (((_ubaCls.indexOf('mong') >= 0 || _ubaCls.indexOf('monk') >= 0) && (p.lvl | 0) >= 2) && (p.res && p.res.value > 0)) {
         return true;
     }
     return false;
@@ -54605,7 +54649,7 @@ async function playTurn(aIdx, tIdx, opts) {
        Em falha, ataque é ANULADO (PHB: "must choose a new target or lose the
        attack or spell"). CD stub: 8 + prof + WIS mod do target (assume caster
        é o target, caso mais comum — self-cast por Clérigo). */
-    if (target && target.se && target.se.length && !opts.oa) {
+    if (target && target.se && target.se.length) {
         var _sanBuff = target.se.find(function (st) {
             return st && st.sanctuary && (st.turnsLeft == null || st.turnsLeft > 0);
         });
@@ -55805,11 +55849,13 @@ async function playTurn(aIdx, tIdx, opts) {
     var dmgDice = dmgRolls.reduce(function (a, b) { return a + b; }, 0);
     // o mod de atributo só soma ao dano de ATAQUE COM ARMA (dano físico);
     // MAGIA (elemental/energia) não soma — paridade com _ability_mod_applies_to_damage (motor).
-    var _physDmg = !atkSkill || (['slashing', 'piercing', 'bludgeoning']
+    var _isSpellNoMod = !!(atkSkill && (_simIsSpellAttack(atkSkill) || atkSkill.isSpell || (atkSkill.save && !atkSkill.weaponAttack)));
+    var _physDmg = !atkSkill || (!_isSpellNoMod && ['slashing', 'piercing', 'bludgeoning']
         .indexOf(String(atkSkill.dmgType || 'slashing').toLowerCase()) >= 0);
     var dmgMod = (isMagicMissiles || !_physDmg) ? 0 : (actor.dmgMod || 0);
     if (atkSkill && atkSkill.n === 'Ataque Secundário') {
-        var hasStyle = actor.acquired && actor.acquired.indexOf('fighting_style_two_weapon') >= 0;
+        var _acqTwf = actor.acquired || [];
+        var hasStyle = _acqTwf.indexOf('fighting_style_two_weapon') >= 0 || _acqTwf.indexOf('two_weapon_fighting_style') >= 0 || _acqTwf.indexOf('two_weapon') >= 0;
         if (dmgMod > 0 && !hasStyle) {
             dmgMod = 0;
         }
@@ -56452,7 +56498,7 @@ async function playTurn(aIdx, tIdx, opts) {
                     spawnSkillImpactLabel(_tElRes, '🛡️ RESISTIU!', 'attack');
                 }
             }
-            if (applyDebuff && aed.saveOnHit) {
+            if (applyDebuff) {
                 var _tCondImms = (target.conditionImmunities || target.condition_immunities || []).map(function (ci) { return String(ci).toLowerCase().trim(); });
                 var _aedCondId = String(aed.id || '').toLowerCase();
                 var _condImmuneMatch = (_aedCondId && _tCondImms.indexOf(_aedCondId) >= 0)
@@ -56462,7 +56508,12 @@ async function playTurn(aIdx, tIdx, opts) {
                     || (aed.charmed && _tCondImms.indexOf('charmed') >= 0)
                     || (aed.poisoned && _tCondImms.indexOf('poisoned') >= 0)
                     || (aed.blinded && _tCondImms.indexOf('blinded') >= 0)
-                    || (aed.restrained && _tCondImms.indexOf('restrained') >= 0);
+                    || (aed.deafened && _tCondImms.indexOf('deafened') >= 0)
+                    || (aed.restrained && _tCondImms.indexOf('restrained') >= 0)
+                    || (aed.grappled && _tCondImms.indexOf('grappled') >= 0)
+                    || (aed.prone && _tCondImms.indexOf('prone') >= 0)
+                    || (aed.petrified && _tCondImms.indexOf('petrified') >= 0)
+                    || (aed.unconscious && _tCondImms.indexOf('unconscious') >= 0);
                 if (_condImmuneMatch) {
                     applyDebuff = false;
                     if (s && s.log) s.log.push(target.n + ' é imune a ' + (aed.n || 'essa condição') + '.');
@@ -56487,11 +56538,8 @@ async function playTurn(aIdx, tIdx, opts) {
                 var sonMod = (typeof simSaveMod === 'function') ? simSaveMod(target, ab) : 0;
                 var sonTotal = sonRoll + sonMod;
                 var sonSuccess = !_sonAutoFail && (sonTotal >= sonCd);
-                if (!sonSuccess && (target.legendaryResistances | 0) > (target.legendaryResistancesUsed | 0)) {
-                    target.legendaryResistancesUsed = (target.legendaryResistancesUsed | 0) + 1;
-                    target.legendary_resistances_used = target.legendaryResistancesUsed;
+                if (!sonSuccess && typeof _tryUseLegendaryResistance === 'function' && _tryUseLegendaryResistance(s, target, (aed.n || 'condição'))) {
                     sonSuccess = true;
-                    if (s && s.log) s.log.push(target.n + ' usa Resistência Lendária para resistir a ' + (aed.n || 'condição') + '!');
                 }
                 var abPt = ab === 'con' ? 'CON' : ab === 'dex' ? 'DES' : ab === 'wis' ? 'SAB' : ab === 'int' ? 'INT' : ab === 'cha' ? 'CAR' : 'FOR';
                 var _sonRollTxt = _sonAutoFail ? 'AUTO-FALHA (incapacitado)'
@@ -56549,6 +56597,9 @@ async function playTurn(aIdx, tIdx, opts) {
                     charmed: !!aed.charmed,
                     deafened: !!aed.deafened,
                     poisoned: !!aed.poisoned,
+                    petrified: !!aed.petrified,
+                    unconscious: !!aed.unconscious,
+                    grappled: !!aed.grappled,
                     speedPenalty: aed.speedPenalty != null ? (aed.speedPenalty | 0) : 0,
                     tickCombat2: true,
                     concentration: false,
@@ -59406,7 +59457,7 @@ async function __combatAnimateOneEvent(ev) {
         var oorUid = 'player';
         var oorEl = document.querySelector('[data-unit-id="' + oorUid + '"]');
         if (oorEl && typeof spawnSkillImpactLabel === 'function') {
-            var oorDist = ev.distFeet != null ? (' (' + ev.distFeet + ' pés)') : '';
+            var oorDist = ev.distFeet != null ? (' (' + (ev.distFeet * 0.3).toFixed(1).replace('.', ',') + 'm)') : '';
             spawnSkillImpactLabel(oorEl, '🏹 FORA DE ALCANCE' + oorDist + '!', 'miss');
         }
         render(currentState);
@@ -59844,7 +59895,7 @@ async function __combatAnimateOneEvent(ev) {
                                     if (ab && ab.n && ab.total) _rows.push({ l: ab.n, v: '+' + ab.total });
                                 });
                             }
-                            _rows.push({ l: 'Total', v: String(ev.total || (ev.d20 + (ev.atk || 0))) });
+                            _rows.push({ l: 'Total', v: String(ev.total != null ? ev.total : (ev.d20 + (ev.atk || 0))) });
                             var _acText = String(ev.ac || '?');
                             if (ev.coverBonus > 0) _acText += ' (⛨ +' + ev.coverBonus + ' Cobertura)';
                             _rows.push({ l: 'CA Alvo', v: _acText });
@@ -60073,8 +60124,10 @@ async function __combatAnimateOneEvent(ev) {
             var spellTheme = isFireball ? 'fire' : (isRayOfFrost ? 'cold' : (ev.dmgType || 'default'));
             var spellVariant = isFireball ? 'fireball' : (isRayOfFrost ? 'ice' : null);
             var _cDtRem = String(ev.dmgType || '').toLowerCase().trim();
-            var _isRemImm = false, _isRemVuln = false, _isRemRes = false;
-            if (_cDtRem && tUnit) {
+            var _isRemImm = !!(ev.damageImmunity || ev.naturesWardImmunity);
+            var _isRemVuln = !!ev.damageVulnerability;
+            var _isRemRes = !!(ev.damageResistance || ev.rageResisted || ev.bearTotemResist || ev.auraOfWarding || ev.spellResistance || ev.emptyBodyResistance || ev.fiendishResilience || ev.inuredToUndeathResist || ev.underwaterFireResistance || ev.dampenElements);
+            if (_cDtRem && tUnit && !_isRemImm && !_isRemVuln && !_isRemRes) {
                 if (tUnit.immunities && tUnit.immunities.some(function (im) { return String(im).toLowerCase().trim() === _cDtRem; })) _isRemImm = true;
                 else if (tUnit.vulnerabilities && tUnit.vulnerabilities.some(function (vul) { return String(vul).toLowerCase().trim() === _cDtRem; })) _isRemVuln = true;
                 else if (tUnit.resistances && tUnit.resistances.some(function (res) { return String(res).toLowerCase().trim() === _cDtRem; })) _isRemRes = true;
