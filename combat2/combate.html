@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-23T21:02:55Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T00:57:06Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -20269,22 +20269,27 @@ function _simSubclassDmgBonus(a, d, skill, s) {
         out.push({ val: _cs, label: 'Abatedor Colossal +' + _cs });
     }
     // Evocation — Cantrip Potente / Evocação Potente (+INT)
+    var _lvlSub = (a.lvl | 0) || 1;
     if (a.cls === 'Mago' && sub === 'evocation' && skill) {
-        var _intMod = Math.max(0, Math.floor(((a.intScore | 0 || 10) - 10) / 2));
+        var _intMod = Math.max(0, Math.floor(((a.intScore | 0 || a.int | 0 || 10) - 10) / 2));
         if (_intMod > 0) {
             var _isCantrip = skill.scale === 'cantrip';
-            if (_isCantrip && acq.indexOf('potent_cantrip') >= 0) {
+            if (_isCantrip && (acq.indexOf('potent_cantrip') >= 0 || _lvlSub >= 6)) {
                 out.push({ val: _intMod, label: 'Cantrip Potente +' + _intMod });
-            } else if (!_isCantrip && (skill.cost | 0) > 0 && acq.indexOf('empowered_evocation') >= 0) {
+            } else if (!_isCantrip && (skill.cost | 0) > 0 && (acq.indexOf('empowered_evocation') >= 0 || _lvlSub >= 10)) {
                 out.push({ val: _intMod, label: 'Evocação Potente +' + _intMod });
             }
         }
     }
-    // Draconic — Afinidade Elemental (+CHA em fogo)
-    if (a.cls === 'Feiticeiro' && sub === 'draconic' && acq.indexOf('elemental_affinity') >= 0
-            && skill && skill.dmgType === 'fire') {
-        var _chaMod = Math.max(0, Math.floor(((a.cha | 0 || 10) - 10) / 2));
-        if (_chaMod > 0) out.push({ val: _chaMod, label: 'Afinidade Elemental +' + _chaMod });
+    // Draconic — Afinidade Elemental (+CHA no elemento ancestral)
+    if (a.cls === 'Feiticeiro' && sub === 'draconic' && (acq.indexOf('elemental_affinity') >= 0 || _lvlSub >= 6) && skill) {
+        var _dAncMap = { black: 'acid', copper: 'acid', blue: 'lightning', bronze: 'lightning', brass: 'fire', gold: 'fire', red: 'fire', green: 'poison', silver: 'cold', white: 'cold' };
+        var _dAnc = String(a.draconicAncestry || 'fire').toLowerCase();
+        var _dElem = _dAncMap[_dAnc] || _dAnc;
+        if (skill.dmgType === _dElem) {
+            var _chaMod = Math.max(0, Math.floor(((a.cha | 0 || 10) - 10) / 2));
+            if (_chaMod > 0) out.push({ val: _chaMod, label: 'Afinidade Elemental +' + _chaMod });
+        }
     }
     return out;
 }
@@ -20618,6 +20623,10 @@ function buildCharUnitFromSetup(spec, roleTag, useRandom) {
         race: race, raceKey: raceKey, subrace: subrace, draconicAncestry: draconicAncestry,
         /* C3.10/C3.2 #90: acquired_skills do levelup + crit range persistente. */
         acquired: (spec.acquired && Array.isArray(spec.acquired)) ? spec.acquired.slice() : [],
+        feats: (spec.feats && Array.isArray(spec.feats)) ? spec.feats.slice() : [],
+        acIncludesPassives: !!spec.acIncludesPassives,
+        defense_fighting_style_applied: !!spec.defense_fighting_style_applied,
+        favoredEnemy: spec.favored_enemy || '',
         critRange: _simCritRangeFor(sub, lvl, spec.acquired),
         ico: (spec.icon && String(spec.icon).trim()) || cdef.ico,
         /* #85 (user): retrato CUSTOM do NPC (ex.: Thorne = thorne-armeiro.webp).
@@ -20670,12 +20679,12 @@ function buildCharUnitFromSetup(spec, roleTag, useRandom) {
            wetTurns_exact no SIM payload. Quando > 0: vulnerabilidade a frio +
            resistência a fogo. Decrementa 1 por round em rollInitiative/start. */
         wetTurns: (spec.wetTurns_exact != null) ? Math.max(0, parseInt(spec.wetTurns_exact, 10) || 0) : 0,
-        /* 2026-10-12: D&D 5e Resistências, Vulnerabilidades e Imunidades */
-        resistances: Array.isArray(spec.resistances_exact) ? spec.resistances_exact.slice() : [],
-        vulnerabilities: Array.isArray(spec.vulnerabilities_exact) ? spec.vulnerabilities_exact.slice() : [],
-        immunities: Array.isArray(spec.immunities_exact) ? spec.immunities_exact.slice() : [],
-        conditionImmunities: Array.isArray(spec.conditionImmunities_exact) ? spec.conditionImmunities_exact.slice() : [],
-        condition_immunities: Array.isArray(spec.conditionImmunities_exact) ? spec.conditionImmunities_exact.slice() : [],
+        /* Resistências, Vulnerabilidades e Imunidades */
+        resistances: Array.isArray(spec.resistances_exact || spec.resistances) ? (spec.resistances_exact || spec.resistances).slice() : [],
+        vulnerabilities: Array.isArray(spec.vulnerabilities_exact || spec.vulnerabilities) ? (spec.vulnerabilities_exact || spec.vulnerabilities).slice() : [],
+        immunities: Array.isArray(spec.immunities_exact || spec.immunities) ? (spec.immunities_exact || spec.immunities).slice() : [],
+        conditionImmunities: Array.isArray(spec.conditionImmunities_exact || spec.conditionImmunities) ? (spec.conditionImmunities_exact || spec.conditionImmunities).slice() : [],
+        condition_immunities: Array.isArray(spec.conditionImmunities_exact || spec.conditionImmunities) ? (spec.conditionImmunities_exact || spec.conditionImmunities).slice() : [],
         protect_player_when_low: !!spec.protect_player_when_low,
         traits: Array.isArray(spec.traits_exact) ? spec.traits_exact.slice() : []
     };
@@ -20801,7 +20810,14 @@ function buildEnemyFromSetup(spec, globalDiff, useRandom, labelIdx, totalEnemies
         legendaryResistancesUsed: 0,
         legendary_resistances: legResVal,
         legendary_resistances_used: 0,
-        legendary_actions: Array.isArray(spec.legendaryActions_exact) ? spec.legendaryActions_exact.slice() : []
+        legendary_actions: Array.isArray(spec.legendaryActions_exact) ? spec.legendaryActions_exact.slice() : [],
+        undeadFortitude: (spec.undeadFortitude_exact != null) ? !!spec.undeadFortitude_exact : !!b.undeadFortitude,
+        sunlightSensitivity: (spec.sunlightSensitivity_exact != null) ? !!spec.sunlightSensitivity_exact : !!b.sunlightSensitivity,
+        strengthDrain: (spec.strengthDrain_exact != null) ? !!spec.strengthDrain_exact : !!b.strengthDrain,
+        paralyzingClaws: spec.paralyzingClaws_exact || b.paralyzingClaws || null,
+        onHitSaveRider: spec.onHitSaveRider_exact || b.onHitSaveRider || null,
+        onHitPoisonSave: spec.onHitPoisonSave_exact || b.onHitPoisonSave || null,
+        regeneration: spec.regeneration_exact || b.regeneration || null
     };
     /* V1.7 Stage-CASTERS (2026-04-21) — propaga skills + res + caster flags.
        NPCs com isCaster:true têm arsenal mágico e AI decide entre weapon/spell
@@ -22865,7 +22881,9 @@ function _simLuckyD20(lucky) {
     return v;
 }
 function _simIsLucky(unit) {
-    return !!(unit && unit.raceKey === 'halfling');
+    if (!unit) return false;
+    if (unit.raceKey === 'halfling') return true;
+    return Array.isArray(unit.feats) && unit.feats.indexOf('lucky') >= 0;
 }
 function _simRollD20WithAdv(mode, lucky) {
     if (mode === 'advantage') {
@@ -24396,6 +24414,9 @@ function _spawnOverheadImpactHealthHUD(target, oldHp, newHp, damageApplied, dmgM
 function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
     dmgMeta = dmgMeta || {};
     var damageApplied = (dmgMeta && dmgMeta.rawDmg != null) ? (dmgMeta.rawDmg | 0) : Math.max(0, oldHp - newHp);
+    if (target && dmgMeta.dmgType && damageApplied > 0) {
+        (target._lastDamageTypes = target._lastDamageTypes || []).push(String(dmgMeta.dmgType).toLowerCase().trim());
+    }
     var _isTargetImmune = !!dmgMeta.immune;
     var _isTargetResistant = !!(dmgMeta.resisted || dmgMeta.rageResisted);
     var _isTargetVulnerable = !!dmgMeta.vulnerable;
@@ -35865,7 +35886,7 @@ function _simIsSpellAttack(skill) {
     if (skill.n === 'Ataque Poderoso' || skill.n === 'Golpe Divino' || skill.n === 'Golpe Guidado') return false;
     var dt = String(skill.dmgType || '').toLowerCase();
     var isPhys = (dt === 'slashing' || dt === 'piercing' || dt === 'bludgeoning');
-    return !!((skill.scale === 'cantrip' || skill.isSpell || skill.spell || skill.spellSlot || dt === 'fire' || dt === 'cold' || dt === 'radiant' || dt === 'necrotic' || dt === 'force' || dt === 'lightning' || dt === 'acid' || dt === 'psychic' || dt === 'thunder') && !isPhys && skill.cost !== undefined);
+    return !!((skill.scale === 'cantrip' || skill.isSpell || skill.spell || skill.spellSlot || dt === 'fire' || dt === 'cold' || dt === 'radiant' || dt === 'necrotic' || dt === 'force' || dt === 'lightning' || dt === 'acid' || dt === 'psychic' || dt === 'thunder' || dt === 'poison') && !isPhys && skill.cost !== undefined);
 }
 
 function _replaceConcentrationForSummon(s, p, sk, spellId, dur) {
@@ -43962,7 +43983,7 @@ function openCombatLog() {
 }
 
 /** PHB Extra Attack por classe/nível — espelha combat2_resolve._class_extra_attacks */
-function simClassExtraAttacks(clsName, lvl) {
+function simClassExtraAttacks(clsName, lvl, subclass) {
     lvl = Math.max(1, lvl | 0);
     var cls = (clsName || '').trim();
     if (cls === 'Guerreiro') {
@@ -43973,6 +43994,10 @@ function simClassExtraAttacks(clsName, lvl) {
     }
     if (cls === 'Paladino' || cls === 'Patrulheiro' || cls === 'Bárbaro' || cls === 'Monge') {
         return lvl >= 5 ? 1 : 0;
+    }
+    if (cls === 'Bardo' && (lvl >= 6)) {
+        var _subB = (typeof _subclassKeyNorm === 'function') ? _subclassKeyNorm(subclass) : String(subclass || '').toLowerCase();
+        if (_subB === 'valor' || _subB === 'bravura') return 1;
     }
     return 0;
 }
@@ -44532,6 +44557,10 @@ function _simIsSkillUsable(s, p, sk) {
             (sk.dmgType && ['fire','cold','lightning','force','acid','thunder','poison','radiant','necrotic','psychic'].indexOf(sk.dmgType) >= 0 && !sk.smite));
         if (_isSpellLike) return false;
     }
+    if (p.wildShape && ((p.lvl | 0) || 1) < 18) {
+        var _isWsSpell = !!(sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.autoHit || sk.isSpell || sk.scale === 'cantrip' || (sk.buffSim && sk.buffSim.concentration));
+        if (_isWsSpell) return false;
+    }
     return true;
 }
 
@@ -44573,6 +44602,10 @@ function _simSkillDisabledReason(s, p, sk) {
             (sk.buffSim && sk.buffSim.concentration) ||
             (sk.dmgType && ['fire','cold','lightning','force','acid','thunder','poison','radiant','necrotic','psychic'].indexOf(sk.dmgType) >= 0 && !sk.smite));
         if (_isSpellLike) return 'Sem magias (Fúria)';
+    }
+    if (p.wildShape && ((p.lvl | 0) || 1) < 18) {
+        var _isWsSpellR = !!(sk.healSpell || sk.blessSpell || sk.magicMissiles || sk.autoHit || sk.isSpell || sk.scale === 'cantrip' || (sk.buffSim && sk.buffSim.concentration));
+        if (_isWsSpellR) return 'Sem magias (Forma Selvagem)';
     }
     return null;
 }
@@ -46639,10 +46672,26 @@ async function useItem(idx) {
             }, it.ico, it.n);
             vfxKey = 'shield';
         }
+        var _isThiefFh1 = (p.cls === 'Ladino' && _subclassKeyNorm(p.subclass) === 'thief' && ((p.lvl | 0) || 1) >= 3 && !p.bonusActionSpent);
+        if (_isThiefFh1) {
+            p.bonusActionSpent = true;
+            currentState.log.push(p.n + ' usa ' + it.n + ' como Ação Bônus (Mãos Rápidas)!');
+            render(currentState);
+            await playBuffVfxOnCell('player', vfxKey, { durationMs: 2800 });
+            return;
+        }
         currentState.log.push(p.n + ' usa ' + it.n + ' (efeito temporário).');
         render(currentState);
         await playBuffVfxOnCell('player', vfxKey, { durationMs: 2800 });
         await runNpcsUntilPlayer();
+        return;
+    }
+    var _isThiefFh2 = (p.cls === 'Ladino' && _subclassKeyNorm(p.subclass) === 'thief' && ((p.lvl | 0) || 1) >= 3 && !p.bonusActionSpent);
+    if (_isThiefFh2) {
+        p.bonusActionSpent = true;
+        currentState.log.push(p.n + ' usa ' + it.n + ' como Ação Bônus (Mãos Rápidas)!');
+        render(currentState);
+        await showMessage(msg, 'hit', sub);
         return;
     }
     currentState.log.push(p.n + ' usa ' + it.n + '.');
@@ -47177,7 +47226,7 @@ function showTargetConfirm(tgtIdx) {
     if (!isSaveSpell) {
         drawerHtml += '<div class="tcc-dmg-row crit"><span class="tcc-dmg-lbl">Crítico (20 natural)</span><span class="tcc-dmg-val">' + critFormula + ' (<span class="tcc-n-key">' + critMin + '–' + critMax + '</span>)</span></div>';
         if (!skill && typeof simClassExtraAttacks === 'function') {
-            var _xAtks = simClassExtraAttacks(p.cls, p.lvl);
+            var _xAtks = simClassExtraAttacks(p.cls, p.lvl, p.subclass);
             if (_xAtks >= 1) {
                 drawerHtml += '<div class="tcc-dmg-row"><span class="tcc-dmg-lbl">Ataque Extra</span><span class="tcc-dmg-val" style="color:#7cdb7c;font-weight:700;">⚔ ' + (1 + _xAtks) + '× golpes nesta Ação de Ataque</span></div>';
             }
@@ -52990,7 +53039,7 @@ function openUnitDetail(uid) {
     var uDmgTypeInfo = (typeof simDmgTypeInfoPt === 'function' && u.dmgType) ? simDmgTypeInfoPt(u.dmgType) : null;
     var uAtksPerTurn = (u.t === 'e')
         ? Math.max(1, u.multiAttack | 0)
-        : (1 + (typeof simClassExtraAttacks === 'function' ? simClassExtraAttacks(u.cls, u.lvl) : 0));
+        : (1 + (typeof simClassExtraAttacks === 'function' ? simClassExtraAttacks(u.cls, u.lvl, u.subclass) : 0));
 
     html += '<div class="udc-section"><div class="udc-section-title">Recursos Vitais & Posição</div>';
     html += '<div class="udc-stats">';
@@ -55271,10 +55320,10 @@ async function playTurn(aIdx, tIdx, opts) {
     if (hitRes.hit && target && target.t === 'p' && !target.reactionSpent
             && target.skills && target.skills.length) {
         /* Detecta se é ataque ranged: skill.ranged:true OU actor.ranged:true OU atkSkill tem dmgType magic */
-        var _isRanged = !!(
-            (atkSkill && atkSkill.ranged) ||
-            (actor && actor.ranged) ||
-            (atkSkill && atkSkill.dmgType && ['fire','cold','lightning','force','acid','thunder','poison','radiant','necrotic','psychic'].indexOf(atkSkill.dmgType) >= 0)
+        var _isSpellRangedDefl = !!(atkSkill && _simIsSpellAttack(atkSkill));
+        var _isRanged = !_isSpellRangedDefl && !!(
+            (atkSkill && atkSkill.ranged && !atkSkill.isSpell) ||
+            (actor && (actor.ranged || actor.attackType === 'ranged'))
         );
         if (_isRanged) {
             var _dflSk = null;
@@ -55592,19 +55641,22 @@ async function playTurn(aIdx, tIdx, opts) {
     // PHB Bárbaro Fúria: resistência 50% a cortante/perfurante/concussão.
     var dmgTypeForRage = resolveSkillHitDmgType(actor, atkSkill);
     var rageResisted = false;
-    if (['slashing', 'piercing', 'bludgeoning'].indexOf(dmgTypeForRage) >= 0) {
+    if (isMagicMissiles && target && Array.isArray(target.se) && target.se.some(function (x) { return x && (x.id === 'escudo_arcano' || x.id === 'escudo_arcano_npc' || x.id === 'shield'); })) {
+        fullDmg = 0;
+        if (s && s.log) s.log.push('🛡️ ' + target.n + ' bloqueia todos os dardos de Mísseis Mágicos com Escudo Arcano!');
+    }
+    if (fullDmg > 0 && ['slashing', 'piercing', 'bludgeoning'].indexOf(dmgTypeForRage) >= 0) {
         if (target.se && target.se.some(function (x) { return x && x.rageResistance; })) {
-            fullDmg = Math.max(1, Math.floor(fullDmg / 2));
+            fullDmg = Math.floor(fullDmg / 2);
             rageResisted = true;
         }
     }
-    /* C3.4 #90: Espírito do Urso (Bárbaro Totem em Fúria) — resistência a TUDO
-       exceto psíquico . Espelha o motor bear_totem_resists. */
-    if (!rageResisted && dmgTypeForRage !== 'psychic'
+    /* Espírito do Urso (Bárbaro Totem em Fúria) — resistência a tudo exceto psíquico */
+    if (fullDmg > 0 && !rageResisted && dmgTypeForRage !== 'psychic'
             && _subclassKeyNorm(target.subclass) === 'totem_warrior'
             && (target.acquired || []).indexOf('totem_bear') >= 0
             && target.se && target.se.some(function (x) { return x && (x.rageDmg || x.rageResistance); })) {
-        fullDmg = Math.max(1, Math.floor(fullDmg / 2));
+        fullDmg = Math.floor(fullDmg / 2);
         if (s && s.log) s.log.push(target.n + ' — Espírito do Urso resiste ao dano!');
         try {
             var _btEl = document.querySelector('[data-unit-id="' + (target.id || 'player') + '"]');
@@ -55612,7 +55664,7 @@ async function playTurn(aIdx, tIdx, opts) {
         } catch (_eBt) {}
     }
     var total = (atkSkill && atkSkill.save)
-        ? (saveSuccess ? (atkSkill.saveNegates ? 0 : Math.max(1, Math.floor(fullDmg / 2))) : fullDmg)
+        ? (saveSuccess ? (atkSkill.saveNegates ? 0 : Math.floor(fullDmg / 2)) : fullDmg)
         : fullDmg;
     /* V1.7 Sprint-9 (2026-04-21 closeout) — Esquiva Sobrenatural: halve dano .
        Aplica ANTES de Desviar Projéteis (Esquiva é mais genérica, Desviar mais específica). */
@@ -55658,23 +55710,27 @@ async function playTurn(aIdx, tIdx, opts) {
         }
     }
 
-    // 2. Traço racial (Tiefling fogo, Anão/Stout veneno, Draconato)
-    if (expectedDmg > 0 && typeof _simRacialResists === 'function' && _simRacialResists(target, _dtCanon)) {
-        _isTargetResistant = true;
-        expectedDmg = Math.max(1, Math.floor(expectedDmg / 2));
-    }
-
-    // 3. Imunidades, Vulnerabilidades e Resistências de Criatura (& MM p. 11)
+    // 2. Imunidades, Vulnerabilidades e Resistências unificadas (não-acúmulo, arredonda para baixo)
     if (expectedDmg > 0 && target) {
-        if (target.immunities && target.immunities.some(function (im) { return String(im).toLowerCase().trim() === _dtCanon; })) {
+        var _hasImmP = !!(target.immunities && target.immunities.some(function (im) { return String(im).toLowerCase().trim() === _dtCanon; }));
+        if (_hasImmP) {
             _isTargetImmune = true;
             expectedDmg = 0;
-        } else if (target.vulnerabilities && target.vulnerabilities.some(function (vul) { return String(vul).toLowerCase().trim() === _dtCanon; })) {
-            _isTargetVulnerable = true;
-            expectedDmg = expectedDmg * 2;
-        } else if (target.resistances && target.resistances.some(function (res) { return String(res).toLowerCase().trim() === _dtCanon; })) {
-            _isTargetResistant = true;
-            expectedDmg = Math.max(1, Math.floor(expectedDmg / 2));
+        } else {
+            var _hasVulnP = !!(target.vulnerabilities && target.vulnerabilities.some(function (vul) { return String(vul).toLowerCase().trim() === _dtCanon; }));
+            var _hasResP = _isTargetResistant
+                || !!(typeof _simRacialResists === 'function' && _simRacialResists(target, _dtCanon))
+                || !!(target.resistances && target.resistances.some(function (res) { return String(res).toLowerCase().trim() === _dtCanon; }));
+            if (_hasVulnP && !_hasResP) {
+                _isTargetVulnerable = true;
+                expectedDmg = expectedDmg * 2;
+            } else if (_hasResP && !_hasVulnP) {
+                _isTargetResistant = true;
+                expectedDmg = Math.floor(expectedDmg / 2);
+            } else if (_hasVulnP && _hasResP) {
+                _isTargetVulnerable = false;
+                _isTargetResistant = false;
+            }
         }
     }
 
@@ -56514,6 +56570,62 @@ async function playTurn(aIdx, tIdx, opts) {
             else if (typeof sfxHit === 'function') sfxHit();
         } catch (_eSfx) { /* SFX não-crítico */ }
     }
+    /* Monster on-hit riders: prone (Wolf/DireWolf), poison save (GiantSpider), strengthDrain (Shadow) */
+    try {
+        if (actor && actor.t === 'e' && target && target.hp > 0) {
+            if (actor.onHitSaveRider) {
+                var _ohsr = actor.onHitSaveRider;
+                var _rAb = String(_ohsr.ability || 'str').toLowerCase();
+                var _rDc = (_ohsr.dc | 0) || 11;
+                var _rCond = String(_ohsr.condition || 'prone').toLowerCase();
+                var _rImms = (target.conditionImmunities || target.condition_immunities || []).map(function (x) { return String(x).toLowerCase(); });
+                if (_rImms.indexOf(_rCond) < 0) {
+                    var _rRoll = _simLuckyD20(_simIsLucky(target));
+                    var _rMod = simSaveMod(target, _rAb);
+                    var _rTot = _rRoll + _rMod;
+                    if (_rTot < _rDc) {
+                        target.se = (target.se || []).filter(function (x) { return x && x.id !== _rCond; });
+                        target.se.push({ id: _rCond, n: _ohsr.label || 'Caído', kind: 'debuff', ico: _ohsr.ico || '💫', prone: (_rCond === 'prone'), targetedAdvantageMelee: (_rCond === 'prone'), dndCondition: _ohsr.dndCondition || 'Caído', turnsLeft: 1 });
+                        s.log.push(target.n + ' falha no TR ' + _rAb.toUpperCase() + ' (' + _rTot + ' vs CD ' + _rDc + ') e cai prostrado!');
+                    }
+                }
+            }
+            if (actor.onHitPoisonSave) {
+                var _ohps = actor.onHitPoisonSave;
+                var _pImms = (target.immunities || []).map(function (x) { return String(x).toLowerCase(); });
+                if (_pImms.indexOf('poison') < 0) {
+                    var _pDc = (_ohps.dc | 0) || 11;
+                    var _pN = Math.max(1, _ohps.n | 0 || 2);
+                    var _pD = Math.max(2, _ohps.d | 0 || 8);
+                    var _pRoll = _simLuckyD20(_simIsLucky(target));
+                    var _pMod = simSaveMod(target, 'con');
+                    var _pTot = _pRoll + _pMod;
+                    var _pOk = _pTot >= _pDc;
+                    var _pRaw = 0;
+                    for (var _pi = 0; _pi < _pN; _pi++) _pRaw += rollN(_pD);
+                    var _pDmg = (_pOk && _ohps.halfOnSave !== false) ? Math.floor(_pRaw / 2) : (_pOk ? 0 : _pRaw);
+                    var _pRes = (target.resistances || []).map(function (x) { return String(x).toLowerCase(); });
+                    if (_pRes.indexOf('poison') >= 0 && _pDmg > 0) _pDmg = Math.floor(_pDmg / 2);
+                    if (_pDmg > 0) {
+                        var _pOldHp = target.hp;
+                        applyHpAfterDamage(s, target, _pOldHp, Math.max(0, _pOldHp - _pDmg), { rawDmg: _pDmg, dmgType: 'poison', skipModifiers: true });
+                    }
+                    s.log.push(target.n + ' — TR CON contra Veneno (' + _pTot + ' vs CD ' + _pDc + '): ' + (_pOk ? 'resiste parcialmente (' + _pDmg + ' dano).' : 'sofre ' + _pDmg + ' dano de veneno!'));
+                }
+            }
+            if (actor.strengthDrain) {
+                var _sdAmt = rollN(4);
+                var _curStr = (target.str != null) ? (target.str | 0) : 10;
+                var _newStr = Math.max(0, _curStr - _sdAmt);
+                target.str = _newStr;
+                s.log.push('🌑 Dreno de Força! ' + target.n + ' perde ' + _sdAmt + ' de Força (' + _curStr + ' → ' + _newStr + ').');
+                if (_newStr <= 0) {
+                    target.hp = 0; target.alive = false; target.isDead = true;
+                    s.log.push('💀 A Força de ' + target.n + ' chegou a zero — morte instantânea!');
+                }
+            }
+        }
+    } catch (_eMR) {}
     /* Enemy conditionOnHit — olhar/sopro petrificante do Basilisco/Górgona .
        No acerto: rola chance + TR CON; falha → 'petrified' no player/ally com repeatSave
        (recuperação por turno em simResolveEndTurnConditions) + teto de turnos (anti-softlock).
@@ -56580,15 +56692,18 @@ function _simEffectiveSpeed(u) {
         return st && (st.speedZero || st.speed0 || st.grappled || st.restrained || st.paralyzed || st.petrified || st.stunned || st.unconscious || st.id === 'grappled' || st.id === 'restrained');
     });
     if (zeroCond) return 0;
+    var hasDouble = false;
     var spdPen = 0;
     (u.se || []).forEach(function (st) {
-        if (st && st.speedPenalty && (st.turnsLeft == null || st.turnsLeft > 0)) spdPen += (st.speedPenalty | 0);
+        if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) return;
+        if (st.doubleSpeed) hasDouble = true;
+        if (st.speedPenalty) spdPen += (st.speedPenalty | 0);
     });
-    if (spdPen > 0) base = Math.max(0, base - spdPen);
-    if (base <= 0) return 0;
     var exLv = (typeof _simExhaustionLevel === 'function') ? _simExhaustionLevel(u) : 0;
     if (exLv >= 5) return 0;
-    if (exLv >= 2) return Math.max(1, Math.floor(base / 2));
+    if (hasDouble) base = base * 2;
+    if (exLv >= 2) base = Math.max(1, Math.floor(base / 2));
+    if (spdPen > 0) base = Math.max(0, base - spdPen);
     return base;
 }
 
@@ -56639,6 +56754,24 @@ function simAdvanceToRound(s) {
         s.order.forEach(function (_u) {
             if (_u) {
                 _u.movement_left = _simEffectiveSpeed(_u);
+                if (_u.regeneration && _u.alive && (_u.hp | 0) > 0) {
+                    var _rSup = (_u.regeneration.suppressedBy || []).map(function (x) { return String(x).toLowerCase(); });
+                    var _rLast = (_u._lastDamageTypes || []).map(function (x) { return String(x).toLowerCase(); });
+                    _u._lastDamageTypes = [];
+                    var _rBlocked = _rLast.some(function (t) { return _rSup.indexOf(t) >= 0; });
+                    if (_rBlocked) {
+                        if (s.log) s.log.push('🔥 A regeneração de ' + _u.n + ' foi suprimida nesta rodada!');
+                    } else {
+                        var _rAmt = Math.max(0, (_u.regeneration.amount | 0));
+                        var _rHeal = Math.min(_rAmt, Math.max(0, (_u.mhp | 0) - (_u.hp | 0)));
+                        if (_rHeal > 0) {
+                            _u.hp = (_u.hp | 0) + _rHeal;
+                            if (s.log) s.log.push('🩸 Regeneração: ' + _u.n + ' recupera ' + _rHeal + ' PV (' + _u.hp + '/' + _u.mhp + ').');
+                        }
+                    }
+                } else if (_u._lastDamageTypes) {
+                    _u._lastDamageTypes = [];
+                }
                 if (_u.wetTurns > 0) {
                     _u.wetTurns -= 1;
                     if (_u.wetTurns === 0 && s.log) {
@@ -57009,17 +57142,21 @@ async function runNpcSegmentUntilPlayerTurn() {
                                 if (!_csAutoSuccess) {
                                     var _csDc = 10 + _cspellLvl;
                                     var _csRoll = rollN(20);
-                                    var _csProf = pCS.prof | 0 || 2;
+                                    var _csProfFull = pCS.prof | 0 || 2;
+                                    var _csSub = _subclassKeyNorm(pCS.subclass);
+                                    var _csLvl = (pCS.lvl | 0) || 1;
+                                    var _csBonusProf = 0;
+                                    if (pCS.cls === 'Mago' && (_csSub === 'abjuration' || _csSub === 'abjurer') && _csLvl >= 10) _csBonusProf = _csProfFull;
+                                    else if (pCS.cls === 'Bardo' && _csLvl >= 2) _csBonusProf = Math.floor(_csProfFull / 2);
                                     var _csKey = (typeof _simSpellcastingAbility === 'function')
                                         ? _simSpellcastingAbility(pCS.cls)
                                         : 'intScore';
                                     var _csScore = pCS[_csKey] != null ? (pCS[_csKey] | 0) : 14;
                                     var _csMod = Math.floor((_csScore - 10) / 2);
-                                    var _csTotal = _csRoll + _csProf + _csMod;
+                                    var _csTotal = _csRoll + _csMod + _csBonusProf;
                                     _csSuccess = _csTotal >= _csDc;
-                                    /* V1.7 Sprint-17 Ronda 31 (2026-04-21 QA log breakdown) — NAT 20/1 em Contramágica. */
                                     var _csRollTxt = _csRoll === 20 ? 'NAT 20!' : _csRoll === 1 ? 'NAT 1!' :
-                                        'd20 ' + _csRoll + '+prof ' + _csProf + '+mod ' + _csMod + '=' + _csTotal;
+                                        'd20 ' + _csRoll + '+mod ' + _csMod + (_csBonusProf ? '+prof ' + _csBonusProf : '') + '=' + _csTotal;
                                     s.log.push(pCS.n + ' — Contramágica (magia nv ' + _cspellLvl + '): ' + _csRollTxt +
                                         ' vs CD ' + _csDc + ' ' + (_csSuccess ? 'SUCESSO' : 'FALHA') + '.');
                                 }
