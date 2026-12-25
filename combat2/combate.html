@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:05:56Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:18:30Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -35610,6 +35610,7 @@ function _resetActionFlags(s) {
        gasta foi um CAST DE MAGIA (só se aplica nesse caso). Reset junto
        com as outras flags no início de cada turno. */
     p.bonusActionWasSpell = false;
+    p.actionWasLeveledSpell = false;
     /* — Reação reseta no início de cada turno. */
     p.reactionSpent = false;
     /* E2 (escolha autor 2026-04-19) — Mount/Dismount: "free action
@@ -44303,9 +44304,12 @@ async function confirmAndAttack(tgtIdx) {
        casts no mesmo turno. */
     if (p && skill && skill.bonus) {
         p.bonusActionSpent = true;
-        if (skill.isSpell) p.bonusActionWasSpell = true;
+        if (skill.isSpell || skill.healSpell || skill.shieldSpell) p.bonusActionWasSpell = true;
     } else if (p && (!skill || !skill.bonus)) {
         p.actionSpent = true;
+        var _isCantripCast = !!(skill && (skill.scale === 'cantrip' || skill.cantrip === true));
+        var _isLvlSpellCast = !!(skill && !_isCantripCast && (skill.isSpell || skill.healSpell || skill.shieldSpell || skill.magicMissiles || skill.spellAttack || skill.isSpellAttack || (skill.buffSim && skill.buffSim.concentration) || (skill.save && skill.dmgType && !skill.weaponAttack)));
+        if (_isLvlSpellCast) p.actionWasLeveledSpell = true;
     }
     render(currentState);
     // PHB Magic Missile: cada dardo vai para seu alvo; chama playTurn por alvo único
@@ -44769,9 +44773,11 @@ function _simIsSkillUsable(s, p, sk) {
     /* (1) MP/recurso */
     var resVal = (p.res && (p.res.value | 0)) || 0;
     if (resVal < (sk.cost | 0)) return false;
-    /* (2) Bonus skill — exige BA disponível */
+    /* (2) Bonus skill — exige BA disponível e respeita regra de conjuração (PHB p.202) */
     if (sk.bonus) {
         if (p.bonusActionSpent) return false;
+        var _isBaSpell = !!(sk.isSpell || sk.healSpell || sk.shieldSpell || sk.spellAttack || sk.isSpellAttack);
+        if (p.actionWasLeveledSpell && _isBaSpell) return false;
     } else {
         /* (3) Skill normal — exige action principal disponível */
         if (p.actionSpent) return false;
@@ -44845,6 +44851,8 @@ function _simSkillDisabledReason(s, p, sk) {
     if (resVal < (sk.cost | 0)) return 'Sem ' + ((p.res && p.res.name) || 'MP');
     if (sk.bonus) {
         if (p.bonusActionSpent) return 'Ação Bônus já gasta';
+        var _isBaSpellR = !!(sk.isSpell || sk.healSpell || sk.shieldSpell || sk.spellAttack || sk.isSpellAttack);
+        if (p.actionWasLeveledSpell && _isBaSpellR) return 'Magia já conjurada na ação';
     } else {
         if (p.actionSpent) return 'Ação já gasta';
         var isCantrip = sk.scale === 'cantrip' || sk.cantrip === true;
@@ -46388,7 +46396,8 @@ async function useSkill(skill, opts) {
                    Hunter's Mark, Fúria, Rage, etc). */
                 if (skill.bonus) {
                     p.bonusActionSpent = true;
-                    p.bonusActionWasSpell = true;  // healSpell = spell _actionTaken = false;
+                    p.bonusActionWasSpell = true;
+                    _actionTaken = false;
                     render(currentState);
                     return;
                 }
@@ -46419,6 +46428,7 @@ async function useSkill(skill, opts) {
                 return;
             }
             p.actionSpent = true;
+            p.actionWasLeveledSpell = true;
             await runNpcsUntilPlayer();
             return;
         }
@@ -46451,12 +46461,13 @@ async function useSkill(skill, opts) {
                     /* V1.7 Sprint-17 (2026-04-21, QA resource audit) — BA */
                     if (skill.bonus) {
                         p.bonusActionSpent = true;
-                        p.bonusActionWasSpell = true;  // bless/shield são spells
+                        if (skill.isSpell || skill.healSpell || skill.shieldSpell) p.bonusActionWasSpell = true;
                         _actionTaken = false;
                         render(currentState);
                         return;
                     }
                     p.actionSpent = true;
+                    if (skill.isSpell || skill.healSpell || skill.shieldSpell) p.actionWasLeveledSpell = true;
                     await runNpcsUntilPlayer();
                     return;
                 }
@@ -46494,12 +46505,13 @@ async function useSkill(skill, opts) {
             /* V1.7 Sprint-17 (2026-04-21, QA resource audit) — BA */
             if (skill.bonus) {
                 p.bonusActionSpent = true;
-                p.bonusActionWasSpell = true;
+                if (skill.isSpell || skill.healSpell || skill.shieldSpell) p.bonusActionWasSpell = true;
                 _actionTaken = false;
                 render(currentState);
                 return;
             }
             p.actionSpent = true;
+            if (skill.isSpell || skill.healSpell || skill.shieldSpell) p.actionWasLeveledSpell = true;
             await runNpcsUntilPlayer();
             return;
         }
@@ -46657,7 +46669,7 @@ async function useSkill(skill, opts) {
                 p.bonusActionSpent = true;
                 /* se é SPELL (sinalizado pela skill ou flags similares),
                    marcar WasSpell pra bloquear outra magia leveled no mesmo turno. */
-                if (skill.isSpell || skill.healSpell || skill.blessSpell || skill.shieldSpell) {
+                if (skill.isSpell || skill.healSpell || skill.shieldSpell) {
                     p.bonusActionWasSpell = true;
                 }
                 _actionTaken = false;
@@ -46665,6 +46677,9 @@ async function useSkill(skill, opts) {
                 return;
             }
             p.actionSpent = true;
+            if (skill.isSpell || skill.healSpell || skill.shieldSpell || (skill.buffSim && skill.buffSim.concentration)) {
+                p.actionWasLeveledSpell = true;
+            }
             await runNpcsUntilPlayer();
         })();
     }

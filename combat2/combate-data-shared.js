@@ -425,14 +425,14 @@ var CHAR_CLASSES = [
                Mago full caster: nv 1-2 (1st) 5d8 · nv 3-4 (2nd) 7d8 · nv 5-6 (3rd) 9d8 ·
                nv 7-8 (4th) 11d8 · nv 9+ (5th) 13d8. Antes era fixo 5d8 (divergência RAW). */
             sleepHpPool: { n: 5, d: 8, scaleByCasterLevel: { breakpoints: [[3, 2], [5, 4], [7, 6], [9, 8]] } },
-            helpDnd5e: 'Sono / Sleep (Mago/Bardo nv 1): 1 ação; rola 5d8 PV total. Criaturas em 6m em ordem crescente de PV atual adormecem (se total cobrir). Sem TR.\n1 min ou até sofrer dano / alguém gastar ação acordando.\nInconsciente: incapacitado, prone, auto-falha TRs FOR/DES, atacantes em 1,5m fazem crit auto, outros atacantes com vantagem.\nAumento de círculo: +2d8 por nível acima do 1º.\nNÃO AFETA: undead ou criaturas imunes a charme (elfos imunes).',
+            helpDnd5e: 'Sono (1º círculo): 1 ação; rola 5d8 de reserva de PV. Criaturas em 6m, em ordem crescente de PV atuais, adormecem se a reserva cobrir seus pontos de vida (sem TR).\nDura até 1 minuto ou até sofrer dano ou alguém usar uma ação para acordá-las.\nInconsciente: incapacitado, prostrado, falha automática em TR de FOR/DES, crítico automático em corpo a corpo a até 1,5m e vantagem nos demais ataques.\nAumento de círculo: +2d8 por círculo acima do 1º.\nNão afeta mortos-vivos, construtos ou criaturas imunes a encanto (elfos).',
             afterAttackEnemyDebuff: { id: 'sleep_unconscious', turns: 3, n: 'Inconsciente', ico: '', unconscious: true, incapacitated: true, skipTurn: true, critMelee: true, targetedAdvantage: true, prone: true, autoFailStrDex: true, wakeOnDamage: true, dndCondition: 'Inconsciente (Sono)' } },
         /* V1.7 Sprint-6 (2026-04-21 closeout) — Invisibilidade (Invisibility PHB p.255) Mago nv 2.
            Aplica condição INVISÍVEL (PHB Appendix A) em SELF (ou aliado alvo): ataques SEUS
            têm advantage + atacantes CONTRA você têm disadvantage. Dura 1h ou até atacar.
            Neste combate: self-buff 3 rodadas; atacar DEVERIA remover (flag `endOnAttack` stub). */
         { n: 'Invisibilidade', ico: '', cost: 3, kind: 'buff', minLevel: 3,
-            desc: 'Torna-se INVISÍVEL: atk advantage + atacantes disadvantage 3 rodadas.',
+            desc: 'Torna-se invisível: vantagem nos ataques e atacantes com desvantagem por 3 rodadas.',
             helpDnd5e: 'Invisibilidade / Invisibility (2º nível): concentração até 1h. Alvo fica invisível, equipamento some junto. Efeito termina se alvo ATACAR ou CASTAR magia.\nInvisível: atacantes contra você com desvantagem, SEUS ataques com vantagem (bônus de heavily obscured / unseen attacker).',
             buffSim: { id: 'invisibility', vfx: 'arcane', decOn: 'round', turns: 3, kind: 'buff', condName: 'Invisível', condRule: 'Vantagem nos ataques e atacantes com desvantagem. Quebra ao atacar.', atkAdvantage: true, attackerDisadvantage: true, endOnAttack: true, concentration: true, dndCondition: 'Invisível (Invisibilidade)' } },
         /* V1.7 Sprint-6 (2026-04-21 closeout) — Cegueira/Surdez (Blindness/Deafness PHB p.224) Mago nv 2.
@@ -441,7 +441,7 @@ var CHAR_CLASSES = [
             rangeFeet: 30, rangeHexes: 6, range_feet: 30, range_hexes: 6, ranged: true, is_ranged: true, isSpell: true,
             desc: 'Cega alvo à distância: TR CON ou CEGO 3 rodadas; TR CON ao fim do turno.',
             damageSpec: { n: 0, d: 0 }, save: { ability: 'con' },
-            helpDnd5e: 'Cegueira/Surdez / Blindness-Deafness (2º nível): escolhe Cegueira OU Surdez. Alvo faz TR CON; em falha fica cego (ou surdo) até 1 min. Sem concentração! TR CON repetido ao fim de cada turno.\nCego: não pode ver, atk com desvantagem, atacantes com vantagem, falha auto em checks que requerem visão.',
+            helpDnd5e: 'Cegueira/Surdez (2º círculo): escolhe Cegueira ou Surdez. O alvo realiza TR de Constituição; em falha fica cego (ou surdo) por até 1 minuto, sem concentração, repetindo o TR ao fim de cada turno.\nCego: não enxerga, ataca com desvantagem, atacantes têm vantagem e falha automaticamente em testes que exigem visão.',
             afterAttackEnemyDebuff: { id: 'blindness', turns: 3, n: 'Cego', ico: '👁', blinded: true, atkDisadvantage: true, targetedAdvantage: true, repeatSave: { ability: 'con' }, dndCondition: 'Cego (Cegueira)' } },
         /* V1.7 Sprint-7 (2026-04-21 closeout) — Raio Doentio (Ray of Sickness PHB p.271) Mago nv 1.
            2d8 veneno + TR CON ou ENVENENADO (Poisoned PHB App.A) — atk disadv + ability disadv. */
@@ -912,7 +912,7 @@ var CHAR_CLASSES = [
             helpDnd5e: 'Curar Ferimentos / Cure Wounds (1º nível): 1 ação; toque; 1d8 + mod de conjuração SAB. Não afeta construtos/mortos-vivos.\nAumento de círculo: +1d8 por slot acima do 1º.' },
         /* V1.7 Sprint-17 Ronda 11 (2026-04-21 QA PHB p.219) — Bless multi-target:
            afeta até 3 criaturas (PHB RAW). Arena: self + até 2 aliados. */
-        { n: 'Bênção', ico: '', cost: 2, kind: 'buff', desc: 'Bênção: +1d4 em rolagens de ataque e TR — até 3 aliados (self + 2 outros).', blessSpell: true, multiTargetBuff: 3,
+        { n: 'Bênção', isSpell: true, ico: '', cost: 2, kind: 'buff', desc: 'Bênção: +1d4 em rolagens de ataque e TR — até 3 aliados (self + 2 outros).', blessSpell: true, multiTargetBuff: 3,
             helpDnd5e: 'Referência: Bênção: concentração até 1 minuto; até três alvos no início do turno de cada um somam 1d4 em novas rolagens de ataque ou resistência que fizerem antes do fim do turno.\nPerda de concentração segue (dano, incapacitado, etc.).\nNeste modo: bônus simplificado por alguns turnos de combate.',
             /* V1.7 Sprint-17 Ronda 17 (2026-04-21 QA PHB p.219) — Bless agora
                adiciona +1d4 em saves também (PHB: atk OR save, sim auto). */
@@ -1435,12 +1435,12 @@ var CHAR_CLASSES = [
            firstAttackToggle:true documenta intent (PHB: declarado no 1º atk, não pré-cast). */
         { n: 'Temerário', ico: '', cost: 0, kind: 'buff', grantsExtraAction: true, firstAttackToggle: true, minLevel: 2,
             desc: 'Ação livre no 1º ataque: vantagem em todos os ataques com Força; atacantes recebem vantagem contra você por 1 turno.',
-            helpDnd5e: 'Ataque Imprudente / Reckless Attack (Bárbaro nv 2): FEATURE DE CLASSE (não consome ação). Quando você faz seu primeiro ataque do turno, pode atacar RECKLESSLY — ganha vantagem em TODOS os ataques com arma baseados em FOR este turno, mas atacantes têm vantagem contra você até início da sua próxima rodada.',
+            helpDnd5e: 'Ataque Imprudente (Bárbaro nv 2): característica de classe (não consome ação). Ao fazer seu primeiro ataque do turno, pode atacar de forma imprudente — ganha vantagem em todos os ataques corpo a corpo baseados em Força neste turno, mas atacantes têm vantagem contra você até o início do próximo turno.',
             buffSim: { id: 'temerario', vfx: 'bless', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Temerário', condRule: 'Vantagem em atk FOR, inimigos vantagem contra você.', atkAdvantage: true, selfAtkVulnerable: true } },
         { n: 'Rugido Feroz', ico: '', cost: 2, kind: 'buff', minLevel: 10, desc: 'Rugido que amedronta inimigos visíveis: desvantagem em ataques contra você por 2 turnos.',
             requiresSubclass: 'berserker', /* REVIEW-#90 [8/17/25]: Presença Intimidante (Berserker PHB p.49) — paridade c/ motor C3.5 */
             blessSpell: true,
-            helpDnd5e: 'Presença Intimidante (Bárbaro nível 10): ação para amedrontar uma criatura até 30m; TR SAB (CD 8 + prof + CAR). Em falha, fica amedrontada por concentração de 1 min.\nNeste fluxo: área simplificada — todos inimigos ficam com desvantagem em ataques contra você por 2 rodadas.',
+            helpDnd5e: 'Presença Intimidante (Bárbaro nv 10): ação para amedrontar uma criatura a até 9m; TR de Sabedoria (CD 8 + proficiência + CAR). Em falha, fica amedrontada até o fim do seu próximo turno (sem concentração).',
             buffSim: { id: 'rugido_feroz', vfx: 'bless', decOn: 'round', turns: 2, kind: 'buff', condName: 'Rugido Feroz', condRule: 'Inimigos amedrontados = desvantagem em ataques enquanto você estiver à vista.', enemyAtkDisadvantage: true } },
         /* V1.7 Sprint-17 Ronda 24 (2026-04-21 QA PHB p.49) — Frenzy Berserker nv 3+.
            Antes dizia "PHB p.48 nv 2+" e minLevel:2 (divergência dupla: página E nível).
@@ -1919,9 +1919,9 @@ var CHAR_CLASSES = [
            atk; em hit alvo poisoned + TR CON fim cada turno. 3 sucessos encerra,
            3 falhas infligem doença. Neste combate: Poisoned + repeatSave CON 3r. */
         { n: 'Contágio', ico: '', cost: 4, kind: 'attack', minLevel: 9, dmgType: 'necrotic',
-            desc: 'Doença: TR CON ou ENVENENADO 3 rodadas (atk/checks com desvantagem).',
+            desc: 'Doença: TR de Constituição ou envenenado por 3 rodadas (ataques e testes com desvantagem).',
             damageSpec: { n: 0, d: 0 }, save: { ability: 'con' },
-            helpDnd5e: 'Contágio / Contagion (Druida/Clérigo nv 5): toca alvo com doença. Atk magia corpo a corpo; em hit alvo fica ENVENENADO. TR CON fim de cada turno: 3 sucessos = encerra, 3 falhas = doença inflige (7 tipos).\nEnvenenado: atk/ability checks com desvantagem.',
+            helpDnd5e: 'Contágio (5º círculo): toque mágico corpo a corpo. Em acerto, o alvo fica envenenado e repete TR de Constituição ao fim de cada turno: 3 sucessos encerram o efeito e 3 falhas consolidam a doença.\nEnvenenado: desvantagem em ataques e testes de atributo.',
             afterAttackEnemyDebuff: { id: 'contagion_poisoned', turns: 3, n: 'Envenenado (Contágio)', ico: '', atkDisadvantage: true, abilityCheckDisadv: true, repeatSave: { ability: 'con' }, dndCondition: 'Envenenado (Contágio)' } },
         { n: 'Conjurar Animais', ico: '', cost: 5, kind: 'summon_pack',
             minLevel: 5,
@@ -2339,7 +2339,7 @@ var CHAR_CLASSES = [
         { n: 'Maldição da Fraqueza', isSpell: true, ico: '', cost: 2, kind: 'attack', dmgType: 'necrotic', save: { ability: 'cha' },
             desc: 'Maldição: TR de Carisma ou -1d4 em ataques e testes de resistência por 3 rodadas (concentração).',
             damageSpec: { n: 0, d: 0 },
-            helpDnd5e: 'Maldição da Fraqueza / Bane (1º nível): até 3 criaturas fazem TR CAR; em falha, **subtrai 1d4 de atk rolls E saves** por 1 min. Concentração.\nAumento de círculo: +1 alvo por slot acima do 1º.',
+            helpDnd5e: 'Maldição da Fraqueza (1º círculo): até 3 criaturas realizam TR de Carisma; em falha, subtraem 1d4 de jogadas de ataque e testes de resistência por 1 minuto (concentração).\nAumento de círculo: +1 alvo por círculo acima do 1º.',
             afterAttackEnemyDebuff: { id: 'bane_curse', turns: 3, n: 'Maldição (Bane)', atkPenaltyDie: { n: 1, d: 4 }, savePenaltyDie: { n: 1, d: 4 }, concentration: true, dndCondition: 'Maldição (Bane — -1d4 em atk/TR)' } },
         /* V1.7 Sprint-14 (2026-04-21 closeout review) — Medo (Fear PHB p.245):
            Bruxo/Mago/Feiticeiro/Bardo nv 3. Cone 9m TR SAB ou AMEDRONTADO + flee.
