@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:58:26Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T11:03:00Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -31900,6 +31900,7 @@ function simApplyPushFallImpact(state, unit, elevBefore, elevAfter) {
     var slowFall = (clsLow === 'monge' && (unit.lvl || 1) >= 4 && _canSlowFallReact) ? ((unit.lvl || 1) * 5) : 0;
     if (slowFall > 0 && rawDmg > 0) {
         unit.reactionSpent = true;
+        unit.reaction_spent = true;
     }
     var finalDmg = Math.max(0, rawDmg - slowFall);
     if (finalDmg > 0) simApplyDirectHazardDamage(state, unit, finalDmg, 'concussão');
@@ -59853,7 +59854,7 @@ async function __combatAnimateOneEvent(ev) {
                                     _rows.push({ l: 'Rolagem', v: String(ev.saveD20) });
                                 }
                                 _rows.push({ l: 'Bônus TR', v: (ev.saveMod >= 0 ? '+' : '') + (ev.saveMod || 0) });
-                                _rows.push({ l: 'Total', v: String(ev.saveTotal || (ev.saveD20 + (ev.saveMod || 0))) });
+                                _rows.push({ l: 'Total', v: String(ev.saveTotal != null ? ev.saveTotal : (ev.saveD20 + (ev.saveMod || 0))) });
                                 _rows.push({ l: 'CD Conjurador', v: String(ev.saveDc || 10) });
 
                                 var _ok = !!ev.saveSuccess;

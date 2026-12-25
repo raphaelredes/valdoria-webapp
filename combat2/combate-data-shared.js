@@ -2182,9 +2182,9 @@ var CHAR_CLASSES = [
             buffSim: { id: 'metamagia_sutil', turns: 2, subtleSpell: true, counterspellBlocked: true, dndCondition: 'Magia Sutil (imune a contramágica e silêncio)' } },
         /* V1.7 NEW (2026-04-21) — Passo Brumoso (Misty Step PHB p.260) — Feiticeiro tb tem */
         { n: 'Passo Brumoso', isSpell: true, ico: '', cost: 2, kind: 'buff', bonus: true, minLevel: 3,
-            desc: 'Ação bônus (2º nível, nv 3+): teleport 9m — reposicionamento (vantagem próximo ataque).',
-            helpDnd5e: 'Passo Brumoso / Misty Step (2º nível): **AÇÃO BÔNUS**; teleport 9m.\nStub arena: vantagem no próximo ataque (reposicionamento tático).',
-            buffSim: { id: 'passo_brumoso', vfx: 'arcane', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Passo Brumoso', condRule: 'teleport 9m. vantagem próximo ataque.', atkAdvantage: true } },
+            desc: 'Ação bônus (2º círculo): teleporte de até 9m — concede vantagem no próximo ataque.',
+            helpDnd5e: 'Passo Brumoso (2º círculo): ação bônus; teleporte de até 9m.\nNeste combate: concede vantagem no próximo ataque (reposicionamento tático).',
+            buffSim: { id: 'passo_brumoso', vfx: 'arcane', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Passo Brumoso', condRule: 'Teleporte de 9m e vantagem no próximo ataque.', atkAdvantage: true } },
         /* V1.7 NEW (2026-04-21) — Metamagia: Acelerar (Quickened Spell PHB p.101) */
         /* V1.7 Sprint-17 Ronda 24 (2026-04-21 QA audit PHB p.101): adicionada `minLevel: 3`
            (PHB RAW — Metamagics só disponível no nv 3+ Feiticeiro). */
