@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:18:30Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:22:47Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -20811,6 +20811,16 @@ function buildEnemyFromSetup(spec, globalDiff, useRandom, labelIdx, totalEnemies
         legendary_resistances: legResVal,
         legendary_resistances_used: 0,
         legendary_actions: Array.isArray(spec.legendaryActions_exact) ? spec.legendaryActions_exact.slice() : [],
+        legendaryActionsMax: (spec.legendaryActionsMax_exact != null) ? (parseInt(spec.legendaryActionsMax_exact, 10) || 0) : ((b.legendaryActionsMax || b.legendary_actions_max || 0) | 0),
+        legendary_actions_max: (spec.legendaryActionsMax_exact != null) ? (parseInt(spec.legendaryActionsMax_exact, 10) || 0) : ((b.legendaryActionsMax || b.legendary_actions_max || 0) | 0),
+        magicResistance: (spec.magicResistance_exact != null) ? !!spec.magicResistance_exact : !!(b.magicResistance || b.magic_resistance),
+        magic_resistance: (spec.magicResistance_exact != null) ? !!spec.magicResistance_exact : !!(b.magicResistance || b.magic_resistance),
+        bloodFrenzy: (spec.bloodFrenzy_exact != null) ? !!spec.bloodFrenzy_exact : !!(b.bloodFrenzy || b.blood_frenzy),
+        blood_frenzy: (spec.bloodFrenzy_exact != null) ? !!spec.bloodFrenzy_exact : !!(b.bloodFrenzy || b.blood_frenzy),
+        flyMeters: (spec.flyMeters_exact != null) ? (Number(spec.flyMeters_exact) || 0) : (Number(b.flyMeters || b.fly_meters || 0) || 0),
+        fly_meters: (spec.flyMeters_exact != null) ? (Number(spec.flyMeters_exact) || 0) : (Number(b.flyMeters || b.fly_meters || 0) || 0),
+        spellcastingAbility: (spec.spellcastingAbility_exact && String(spec.spellcastingAbility_exact).trim()) || b.spellcastingAbility || b.spellcasting_ability || '',
+        spellcasting_ability: (spec.spellcastingAbility_exact && String(spec.spellcastingAbility_exact).trim()) || b.spellcastingAbility || b.spellcasting_ability || '',
         undeadFortitude: (spec.undeadFortitude_exact != null) ? !!spec.undeadFortitude_exact : !!b.undeadFortitude,
         sunlightSensitivity: (spec.sunlightSensitivity_exact != null) ? !!spec.sunlightSensitivity_exact : !!b.sunlightSensitivity,
         strengthDrain: (spec.strengthDrain_exact != null) ? !!spec.strengthDrain_exact : !!b.strengthDrain,
@@ -20838,7 +20848,15 @@ function buildEnemyFromSetup(spec, globalDiff, useRandom, labelIdx, totalEnemies
        ic-boss + cls-boss em _heraldicIconOf/_heraldicClsSlugOf. Sem essa propagação
        o boss aparece com ícone genérico de inimigo (ic-inimigo). Para todo boss
        novo no BESTIARY: setar `isBoss: true` na entry. */
-    if (b.isBoss || (b.tags && b.tags.indexOf('boss') >= 0)) {
+    if (enemy.magicResistance && !enemy.se.some(function (st) { return st && (st.id === 'magic_resistance' || st.magicSaveAdvantage); })) {
+        enemy.se.push({
+            id: 'magic_resistance',
+            n: 'Resistência à Magia',
+            magicSaveAdvantage: true,
+            dndCondition: 'Resistência à Magia (Vantagem em TR contra magias)'
+        });
+    }
+    if (b.isBoss || spec.isBoss_exact || (b.tags && b.tags.indexOf('boss') >= 0)) {
         enemy.isBoss = true;
     }
     /* Phase 5b polish v5 (2026-04-26): delayedTurns_exact (reinforcement com
