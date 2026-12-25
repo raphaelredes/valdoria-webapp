@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:46:14Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T10:53:56Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -21796,6 +21796,14 @@ function pushBuffSim(u, sim, skillIco, skillName) {
                 if (_lvlTh >= _bpsTh[_bti][0]) _extraTh = _bpsTh[_bti][1];
             }
             tHp += _extraTh;
+            if (sim.coldRetaliation && _extraTh > 0 && Array.isArray(u.se)) {
+                for (var _cti = u.se.length - 1; _cti >= 0; _cti--) {
+                    if (u.se[_cti] && u.se[_cti].id === sim.id && u.se[_cti].coldRetaliation) {
+                        u.se[_cti].coldRetaliation = (sim.coldRetaliation | 0) + _extraTh;
+                        break;
+                    }
+                }
+            }
         }
         u.tempHp = Math.max(u.tempHp || 0, tHp);
         if (typeof currentState !== 'undefined' && currentState && currentState.log) {
@@ -25140,15 +25148,16 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
     }
 }
 
-function describeDeathSavePreview(u, r, postState) {
+function describeDeathSavePreview(u, r, postState, saveBonus) {
     ensureDeathSaves(u);
+    var _dsTotP = r + (saveBonus | 0);
     var s0 = u.deathSaves.s | 0, f0 = u.deathSaves.f | 0;
     var ns = (postState && postState.s != null)
         ? (postState.s | 0)
-        : (r === 20 ? 3 : (r >= 10 ? Math.min(3, s0 + 1) : s0));
+        : (r === 20 ? 3 : (r !== 1 && _dsTotP >= 10 ? Math.min(3, s0 + 1) : s0));
     var nf = (postState && postState.f != null)
         ? (postState.f | 0)
-        : (r === 1 ? Math.min(3, f0 + 2) : (r < 10 && r !== 20 ? Math.min(3, f0 + 1) : f0));
+        : (r === 1 ? Math.min(3, f0 + 2) : (r !== 20 && _dsTotP < 10 ? Math.min(3, f0 + 1) : f0));
 
     var sPips = '';
     for (var i = 1; i <= 3; i++) {
@@ -43560,7 +43569,7 @@ async function runPlayerDeathSaveTurn() {
     if (_pDsCls.indexOf('monge') >= 0 && ((p.lvl | 0) || 1) >= 14) _pDsBonus += ((p.prof != null) ? (p.prof | 0) : simProficiencyBonus((p.lvl | 0) || 1));
     await new Promise(function (done) {
         showDice(r, done, p, 'Teste contra a Morte', {
-            postResult: function () { return describeDeathSavePreview(p, r); }
+            postResult: function () { return describeDeathSavePreview(p, r, null, _pDsBonus); }
         });
     });
     applyDeathSaveFromRoll(s, p, r, _pDsBonus);
@@ -45002,7 +45011,7 @@ function _buildSkillListHtml(skills, filter, resIco, resValue, page, pageSize) {
         var resKind = _skillResourceKind(sk);
         var resGlyph = _resourceGlyphFor(resKind);
         var resBadgeHtml = '<span class="lp-item-res-badge res-' + resKind + '" title="' +
-            (resKind === 'bonus' ? 'Ação Bônus (▲)' : resKind === 'reaction' ? 'Reação ()' : 'Ação (◆)') +
+            (resKind === 'bonus' ? 'Ação Bônus (▲)' : resKind === 'reaction' ? 'Reação (↺)' : 'Ação (◆)') +
             '" aria-hidden="true">' + resGlyph + '</span>';
         /* Chips táticos compactos (Impacto estimado, Tipo, Alcance, Resistência, Concentração) */
         var tacMetaParts = [];
@@ -49779,7 +49788,7 @@ function applyAllySpellImpact(dart, s, targetEl, skill, themeKey, srcRect) {
         setTimeout(function () { el.classList.remove('card-healed'); }, 1800);
         _hsBuildLightPillar(host, cx, cy, 'holy');
         _asSpawnThematicBurst(host, cx, cy, 'holy', 14, 'cross');
-        _asSpawnFloatLabel(host, cx, cy - 20, '+' + dart.dmg + ' HP', 'heal');
+        _asSpawnFloatLabel(host, cx, cy - 20, '+' + dart.dmg + ' PV', 'heal');
     } else if (themeKey === 'radiant') {
         el.classList.add('bs-impact-flash');
         setTimeout(function () { el.classList.remove('bs-impact-flash'); }, 620);
@@ -54764,14 +54773,15 @@ async function playTurn(aIdx, tIdx, opts) {
         }
         var _slTags = (target.tags || []).map(function (x) { return String(x).toLowerCase(); });
         var _slCImms = (target.conditionImmunities || target.condition_immunities || []).map(function (x) { return String(x).toLowerCase(); });
-        var _slImmune = (_slTags.indexOf('undead') >= 0) || (_slCImms.indexOf('charmed') >= 0)
+        var _slImmune = (_slTags.indexOf('undead') >= 0) || (_slTags.indexOf('construct') >= 0)
+            || (_slCImms.indexOf('charmed') >= 0) || (_slCImms.indexOf('unconscious') >= 0)
             || (target.raceKey === 'elf' || target.raceKey === 'halfelf');
         var _targetHp = (target.hp | 0);
         var _coversHp = !_slImmune && (_targetHp <= _poolSum);
         if (s && s.log) {
             s.log.push(actor.n + ' — Sono rola ' + _poolN + 'd' + _poolD + ': [' + _poolRolls.join(', ') + '] = ' +
-                _poolSum + ' HP pool vs alvo ' + target.n + ' com ' + _targetHp + ' HP — ' +
-                (_coversHp ? 'ADORMECE!' : 'alvo tem HP alto demais, SEM EFEITO.'));
+                _poolSum + ' PV (reserva) vs alvo ' + target.n + ' com ' + _targetHp + ' PV — ' +
+                (_coversHp ? 'ADORMECE!' : 'alvo tem PV alto demais, sem efeito.'));
         }
         atkExtra = atkItem;
         if (!_coversHp) {
@@ -54917,8 +54927,8 @@ async function playTurn(aIdx, tIdx, opts) {
     var atkShown = ((typeof _spellAtkUse !== 'undefined' && _spellAtkUse != null) ? _spellAtkUse : actor.atk) + atkExtra;
     var dspecForCritRule = atkSkill && atkSkill.damageSpec;
     var critDmgRuleLine = (dspecForCritRule && dspecForCritRule.n != null && dspecForCritRule.d != null)
-        ? ('Natural 20 no d20: role <strong>+1d' + (dspecForCritRule.d | 0) + '</strong> extra (mesmo tipo da habilidade) antes de somar o modificador.')
-        : 'Natural 20 no d20: na rolagem de dano, role um dado de arma a mais antes de somar o modificador.';
+        ? ('Natural 20 no d20: <strong>dobre os dados de dano</strong> (' + ((dspecForCritRule.n | 0) * 2 || 2) + 'd' + (dspecForCritRule.d | 0) + ') antes de somar o modificador.')
+        : 'Natural 20 no d20: na rolagem de dano, dobre todos os dados de ataque antes de somar o modificador.';
 
     /* Badges táticos visuais para o card de resultado da rolagem de d20 */
     var _tacticalDiceBadgesHtml = '';
@@ -54974,7 +54984,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 if (saveSuccess) {
                     _svTacticalPills.push('<span class="dmg-pill dmg-pill--resist">🛡️ Evasão: 0 Dano</span>');
                 } else {
-                    _svTacticalPills.push('<span class="dmg-pill dmg-pill--resist">🛡️ Evasão: Metade do Dano (½, )</span>');
+                    _svTacticalPills.push('<span class="dmg-pill dmg-pill--resist">🛡️ Evasão: Metade do Dano (½)</span>');
                 }
             } else if (saveSuccess) {
                 _svTacticalPills.push('<span class="dmg-pill dmg-pill--resist">✓ ' + (atkSkill.saveNegates ? 'Anulado (0 Dano)' : 'Metade do Dano (½)') + '</span>');
@@ -56439,7 +56449,7 @@ async function playTurn(aIdx, tIdx, opts) {
            Power Word Stun só funcionam em alvos com HP <= threshold. Skip total
            se target.hp ultrapassar (sem aplicar debuff). */
         if (atkSkill.hpThreshold && target && (target.hp | 0) > (atkSkill.hpThreshold | 0)) {
-            s.log.push(target.n + ' — HP ' + (target.hp | 0) + ' > CD ' + atkSkill.hpThreshold + ': ' +
+            s.log.push(target.n + ' — PV ' + (target.hp | 0) + ' > limiar ' + atkSkill.hpThreshold + ': ' +
                 (atkSkill.n || 'magia') + ' SEM EFEITO.');
             try {
                 var _thrUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
@@ -57505,7 +57515,7 @@ async function runNpcSegmentUntilPlayerTurn() {
                 /* Filtra skills usáveis: tem MP/recurso suficiente E não foi usada
                    se for once-per-combat. */
                 var usableSpells = c.skills.filter(function (sk) {
-                    if (!sk) return false;
+                    if (!sk || sk.reactionOnly) return false;
                     var cost = sk.cost | 0;
                     if (resVal < cost) return false;
                     if (sk.combatOnceId && c.combatOnceUsed && c.combatOnceUsed[sk.combatOnceId]) return false;
@@ -57568,7 +57578,11 @@ async function runNpcSegmentUntilPlayerTurn() {
                        exige teste). Se contrar: NPC perde MP + ação, cast cancela. */
                     var counterspellUsed = false;
                     var pCS = s.order[s.p_idx];
-                    if (pCS && pCS.t === 'p' && pCS.alive && !pCS.reactionSpent
+                    var _pCsBlocked = !pCS || pCS.reactionSpent || pCS.reaction_spent || pCS.noReactions
+                        || (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(pCS))
+                        || (typeof simHasCondition === 'function' && simHasCondition(pCS, 'blind'))
+                        || (Array.isArray(pCS.se) && pCS.se.some(function (st) { return st && (st.noReactions || st.reactionDisabled || st.noReaction); }));
+                    if (pCS && pCS.t === 'p' && pCS.alive && !_pCsBlocked
                             && pCS.skills && pCS.skills.length) {
                         var csSk = null;
                         for (var _cssi = 0; _cssi < pCS.skills.length; _cssi++) {
@@ -57696,9 +57710,10 @@ async function runNpcSegmentUntilPlayerTurn() {
                         }
                         var hpResults = [];
                         buffTargets.forEach(function (bu) {
-                            if (npcSkillChoice.tempHp) {
-                                bu.tempHp = Math.max(bu.tempHp || 0, flatHp);
-                                hpResults.push(bu.n + ' (+' + flatHp + ' PV temp)');
+                            var _nBufTmp = npcSkillChoice.tempHp ? flatHp : ((npcSkillChoice.buffSim && npcSkillChoice.buffSim.tempHp) | 0);
+                            if (_nBufTmp > 0) {
+                                bu.tempHp = Math.max(bu.tempHp || 0, _nBufTmp);
+                                hpResults.push(bu.n + ' (+' + _nBufTmp + ' PV temp)');
                             }
                             /* Push condição persistente — badge no card via render */
                             if (npcSkillChoice.buffSim && typeof pushBuffSim === 'function') {
@@ -57911,7 +57926,7 @@ async function runDeathSaveTurnForUnit(s, aIdx) {
     if (!simShouldSkipDiceForActor(u)) {
         await new Promise(function (done) {
             showDice(r, done, u, 'Teste contra a Morte', {
-                postResult: function () { return describeDeathSavePreview(u, r); }
+                postResult: function () { return describeDeathSavePreview(u, r, null, _dsBonus); }
             });
         });
     } else {
@@ -60510,6 +60525,7 @@ async function __combatAnimateOneEvent(ev) {
            rewind u.hp pra oldHp antes de showHealDice, commit newHp após.
            Também handle o clearDownedMeta (dying/stable/isDead) quando revive. */
         var _remoteMode_h = window.__COMBAT_MODE === 'remote';
+        var wasDown_h = (ev.oldHp | 0) <= 0;
         if (_remoteMode_h && hU && ev.oldHp != null) {
             hU.hp = ev.oldHp | 0;
             hU.alive = hU.hp > 0;
@@ -60518,7 +60534,6 @@ async function __combatAnimateOneEvent(ev) {
         /* Show heal dice (paridade com LOCAL showHealDice) — só remoto + rolls presente. */
         if (_remoteMode_h && typeof showHealDice === 'function' && ev.healRolls && ev.healRolls.length) {
             var aUnit_h = currentState && currentState.order ? currentState.order[ev.aIdx] : null;
-            var wasDown_h = (ev.oldHp | 0) <= 0;
             console.info('[C-REM:HEAL] showHealDice rolls=' + JSON.stringify(ev.healRolls)
                 + ' die=' + (ev.healDie | 0) + ' mod=' + (ev.healMod | 0)
                 + ' old=' + (ev.oldHp | 0) + ' new=' + (ev.newHp | 0) + ' gained=' + (ev.healGained | 0));
@@ -60639,7 +60654,7 @@ async function __combatAnimateOneEvent(ev) {
                             }
                             var isNat20 = (ev.d20 === 20);
                             var isNat1 = (ev.d20 === 1);
-                            var isSuccess = (ev.d20 >= 10);
+                            var isSuccess = (ev.total != null ? ev.total : (ev.d20 + (ev.saveBonus | 0))) >= 10;
                             var nsF = (ev.deathSaves && ev.deathSaves.s != null) ? ev.deathSaves.s : (isNat20 ? 3 : (isSuccess ? 1 : 0));
                             var nfF = (ev.deathSaves && ev.deathSaves.f != null) ? ev.deathSaves.f : (isNat1 ? 2 : (!isSuccess ? 1 : 0));
                             var sPipsF = '';
