@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:22:47Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:26:22Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22716,6 +22716,15 @@ function _simAttackAdvDetails(actor, target, skill) {
     if (typeof _simIsDirectSunlight === 'function' && _simIsDirectSunlight(currentState)) {
         if (actor.sunlightSensitivity || actor.sunlight_sensitivity || actor.subrace === 'drow') {
             disReasons.push('Sensibilidade à Luz Solar');
+        }
+    }
+
+    // Frenesi de Sangue (D&D 5e RAW): vantagem em ataques corpo a corpo contra alvo ferido (< PV máx)
+    if (!isRanged && actor && target && (actor.bloodFrenzy || actor.blood_frenzy)) {
+        var _bfHp = target.hp | 0;
+        var _bfMhp = (target.mhp != null ? target.mhp : target.max_hp) | 0;
+        if (_bfHp > 0 && _bfHp < _bfMhp) {
+            advReasons.push('Frenesi de Sangue');
         }
     }
 
