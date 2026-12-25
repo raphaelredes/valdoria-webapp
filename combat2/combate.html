@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T11:03:00Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:05:56Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22556,9 +22556,11 @@ function _simAttackAdvDetails(actor, target, skill) {
             if (!st) continue;
             if (st.atkAdvantage) {
                 var _isInvStA = (st.id === 'invisibility' || st.id === 'greater_invisibility' || st.invisible);
+                var _isDarkStA = (st.id === 'darkness' || st.id === 'escuridao' || st.id === 'escuridão' || st.id === 'magical_darkness' || st.darkness || st.magicalDarkness);
                 var _tgtSeesInv = _isInvStA && (target.blindsight || target.truesight || target.seeInvisibility);
-                if (_tgtSeesInv) {
-                    // oponente vê através da invisibilidade
+                var _tgtSeesDark = _isDarkStA && (target.blindsight || target.truesight || target.devilsSight || target.has_devils_sight || (Array.isArray(target.invocations) && (target.invocations.indexOf('devils_sight') >= 0 || target.invocations.indexOf('visao_do_diabo') >= 0)));
+                if (_tgtSeesInv || _tgtSeesDark) {
+                    // oponente vê através da invisibilidade ou escuridão
                 } else if (st.markedTargetOnly && st.markedTargetName && target.n !== st.markedTargetName) {
                     // marcado diferente
                 } else {
@@ -22569,7 +22571,13 @@ function _simAttackAdvDetails(actor, target, skill) {
                 disReasons.push(st.n ? ('Efeito ativo: ' + st.n) : 'Desvantagem no ataque');
             }
             if (st.attackAdvantage) {
-                advReasons.push(st.n ? ('Efeito ativo: ' + st.n) : 'Vantagem no ataque');
+                var _isInvStA2 = (st.id === 'invisibility' || st.id === 'greater_invisibility' || st.invisible);
+                var _isDarkStA2 = (st.id === 'darkness' || st.id === 'escuridao' || st.id === 'escuridão' || st.id === 'magical_darkness' || st.darkness || st.magicalDarkness);
+                var _tgtSeesInv2 = _isInvStA2 && (target.blindsight || target.truesight || target.seeInvisibility);
+                var _tgtSeesDark2 = _isDarkStA2 && (target.blindsight || target.truesight || target.devilsSight || target.has_devils_sight || (Array.isArray(target.invocations) && (target.invocations.indexOf('devils_sight') >= 0 || target.invocations.indexOf('visao_do_diabo') >= 0)));
+                if (!_tgtSeesInv2 && !_tgtSeesDark2) {
+                    advReasons.push(st.n ? ('Efeito ativo: ' + st.n) : 'Vantagem no ataque');
+                }
             }
         }
     }
@@ -22610,8 +22618,10 @@ function _simAttackAdvDetails(actor, target, skill) {
             }
             if (tst.attackerDisadvantage) {
                 var _isInvStT = (tst.id === 'invisibility' || tst.id === 'greater_invisibility' || tst.invisible);
+                var _isDarkStT = (tst.id === 'darkness' || tst.id === 'escuridao' || tst.id === 'escuridão' || tst.id === 'magical_darkness' || tst.darkness || tst.magicalDarkness);
                 var _actSeesInv = _isInvStT && (actor.blindsight || actor.truesight || actor.seeInvisibility);
-                if (!_actSeesInv) {
+                var _actSeesDark = _isDarkStT && (actor.blindsight || actor.truesight || actor.devilsSight || actor.has_devils_sight || (Array.isArray(actor.invocations) && (actor.invocations.indexOf('devils_sight') >= 0 || actor.invocations.indexOf('visao_do_diabo') >= 0)));
+                if (!_actSeesInv && !_actSeesDark) {
                     disReasons.push(tst.n ? ('Efeito no alvo: ' + tst.n) : 'Desvantagem no ataque');
                 }
             }
@@ -28713,7 +28723,7 @@ function simHasHostileAdjacent(unit, order) {
         var ot = other.t;
         var isHostile = (ut === 'e' && (ot === 'p' || ot === 'a')) || ((ut === 'p' || ut === 'a') && ot === 'e');
         if (!isHostile) continue;
-        if (unitInvis && !other.blindsight && !other.truesight) continue;
+        if (unitInvis && !other.blindsight && !other.truesight && !other.seeInvisibility) continue;
         if (!other.pos) continue;
         if (typeof hexDistance === 'function' && hexDistance(c1, r1, other.pos.col, other.pos.row) === 1) {
             return true;
