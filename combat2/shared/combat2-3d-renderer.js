@@ -2720,7 +2720,7 @@
                     return true;
                 }
                 node.group.position.y = endY + (noMotion ? 0 : (1 - p) * 0.48);
-                self._aoeFlashLight.intensity = _tpFlashPeak * (1 - p);
+                if (self._aoeFlashLight) self._aoeFlashLight.intensity = _tpFlashPeak * (1 - p);
                 return false;
             }
         });
@@ -4018,9 +4018,12 @@
         dome.scale.set(0.2, 0.2, 0.2);
         this._fxGroup.add(dome);
 
-        this._aoeFlashLight.color.set(colHex);
-        this._aoeFlashLight.position.set(cx, cy + 1.2, cz);
-        this._aoeFlashLight.intensity = 4.2;
+        var _pdFlashPeak = tier === 'lite' ? 2.6 : 4.2;
+        if (this._aoeFlashLight) {
+            this._aoeFlashLight.color.set(colHex);
+            this._aoeFlashLight.position.set(cx, cy + 1.2, cz);
+            this._aoeFlashLight.intensity = _pdFlashPeak;
+        }
         var dur = clampNum(440 / spd, 180, 520);
         var t0 = performance.now();
         var impacted = false;
@@ -4032,18 +4035,22 @@
                     var s = 0.25 + (radW - 0.25) * (1 - Math.pow(1 - p, 2));
                     dome.scale.set(s, s * 0.68, s);
                     dMat.opacity = 0.58 * (1 - p);
-                    self._aoeFlashLight.intensity = 4.2 * (1 - p);
+                    if (self._aoeFlashLight) self._aoeFlashLight.intensity = _pdFlashPeak * (1 - p);
                     if (!impacted && p >= 0.34) {
                         impacted = true;
                         self._spawnWaveRing(cx, cy + 0.08, cz, colHex, radW * 1.15, Math.round(340 / spd));
                         self._spawnWaveRing(cx, cy + 0.09, cz, '#ffffff', radW * 0.72, Math.round(240 / spd));
-                        self._spawnSparks(new THREE.Vector3(cx, cy + 0.8, cz), colHex, tier === 'lite' ? 10 : 18);
-                        self._shakeIntensity = 0.075;
-                        self._shakeUntil = performance.now() + Math.round(200 / spd);
+                        var _pdV = self._cueVec || (self._cueVec = new THREE.Vector3());
+                        _pdV.set(cx, cy + 0.8, cz);
+                        self._spawnSparks(_pdV, colHex, tier === 'lite' ? 5 : 18);
+                        if (tier !== 'lite') {
+                            self._shakeIntensity = 0.075;
+                            self._shakeUntil = performance.now() + Math.round(200 / spd);
+                        }
                         try { onImpact(); } catch (_) {}
                     }
                     if (p >= 1) {
-                        self._aoeFlashLight.intensity = 0;
+                        if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
                         self._disposeFxNode(dome);
                         resolve();
                         return true;

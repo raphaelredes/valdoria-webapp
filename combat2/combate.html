@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:48:35Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:57:46Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23343,7 +23343,8 @@ function _simApplyDmgReduction(target, dmg, ctx) {
     ctx = ctx || {};
     var _incapEv = (typeof simIsUnitIncapacitatedForReaction === 'function') && simIsUnitIncapacitatedForReaction(target);
     var hasEvasion = !_incapEv && _simHasEvasion(target);
-    if (hasEvasion && ctx.saveAbility === 'dex' && !ctx.saveNegates) {
+    var _evAb = String(ctx.saveAbility || '').toLowerCase();
+    if (hasEvasion && (_evAb === 'dex' || _evAb === 'destreza' || _evAb === 'dexterity') && !ctx.saveNegates) {
         if (ctx.saveFailed === false) {
             return 0;
         }
