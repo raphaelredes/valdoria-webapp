@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:32:42Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:36:23Z - do not edit directly, edit source -->
 
 
 
@@ -85739,6 +85739,36 @@ function _explShowEventVEnc(ev) {
 
 
 
+function _rollExploreLootTableLocal(tableName, nRolls) {
+  var tables = window.__EXPLORACAO_LOOT_TABLES;
+  if (!tables || !tableName || !Array.isArray(tables[tableName]) || !tables[tableName].length) return [];
+  var entries = tables[tableName];
+  var totalW = 0;
+  for (var i = 0; i < entries.length; i++) {
+    totalW += Math.max(0, Number((entries[i] && entries[i].weight) || 0));
+  }
+  if (totalW <= 0) return [];
+  var rolls = Math.max(1, Number(nRolls || 1));
+  var out = [];
+  for (var r = 0; r < rolls; r++) {
+    var pick = Math.random() * totalW;
+    var acc = 0;
+    var chosen = entries[entries.length - 1];
+    for (var j = 0; j < entries.length; j++) {
+      acc += Math.max(0, Number((entries[j] && entries[j].weight) || 0));
+      if (pick < acc) { chosen = entries[j]; break; }
+    }
+    if (!chosen || !chosen.item_id) continue;
+    var qArr = chosen.qty;
+    var qMin = Array.isArray(qArr) ? Number(qArr[0] || 1) : Number(qArr || 1);
+    var qMax = Array.isArray(qArr) ? Number(qArr[1] != null ? qArr[1] : qMin) : qMin;
+    if (qMax < qMin) qMax = qMin;
+    var qty = qMin + Math.floor(Math.random() * (qMax - qMin + 1));
+    out.push({ item_id: chosen.item_id, name: chosen.item_id, qty: qty });
+  }
+  return out;
+}
+
 var _EXPL_COND_PT = {
   poisoned: 'Envenenado',
   frightened: 'Amedrontado',
@@ -85834,6 +85864,10 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
   if (outcome.give_item) _locDirectItems.push(outcome.give_item);
   if (ch && ch.consume_item) {
     try { _consumeExploreItemLocal(ch.consume_item); } catch (_) {}
+  }
+  if (outcome.loot_table) {
+    var _locTblLoot = _rollExploreLootTableLocal(outcome.loot_table, outcome.loot_rolls || 1);
+    if (_locTblLoot.length) _locDirectItems = _locDirectItems.concat(_locTblLoot);
   }
   if (_locDirectItems.length) {
     try { _appendExploreLootToInventory(_locDirectItems); } catch (_) {}
@@ -88145,6 +88179,14 @@ function applyChoiceOutcome(choice, success, total, dc) {
   if (choice && choice.consume_item) {
 
     try { _consumeExploreItemLocal(choice.consume_item); } catch (_) {}
+
+  }
+
+  if (outcome.loot_table) {
+
+    var _acoTblLoot = _rollExploreLootTableLocal(outcome.loot_table, outcome.loot_rolls || 1);
+
+    if (_acoTblLoot.length) _directItems = _directItems.concat(_acoTblLoot);
 
   }
 
