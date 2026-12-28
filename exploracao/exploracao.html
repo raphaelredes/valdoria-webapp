@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T16:03:05Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T16:09:07Z - do not edit directly, edit source -->
 
 
 
@@ -85377,7 +85377,9 @@ function _explEventBodyNode(ev) {
 
 
 
-    // Transparência pré-clique de consumo ou posse de itens
+    // Transparência pré-clique de consumo ou posse de itens (sem duplicar tags já presentes no label)
+
+    var _lblLowTag = String(c.label || '').toLowerCase();
 
     if (ch.consume_item) {
 
@@ -85385,9 +85387,13 @@ function _explEventBodyNode(ev) {
 
       var itQty = typeof ch.consume_item === 'object' ? (ch.consume_item.qty || 1) : 1;
 
-      var cWarn = '[Consome: ' + itQty + 'x ' + itName + ']';
+      if (_lblLowTag.indexOf('[consome:') === -1) {
 
-      c.desc = c.desc ? (c.desc + ' · ' + cWarn) : cWarn;
+        var cWarn = '[Consome: ' + itQty + 'x ' + itName + ']';
+
+        c.desc = c.desc ? (c.desc + ' · ' + cWarn) : cWarn;
+
+      }
 
       if (!c.badge) c.badge = 'Consome ' + itName;
 
@@ -85397,9 +85403,13 @@ function _explEventBodyNode(ev) {
 
       var rQty = typeof ch.requires_item === 'object' ? (ch.requires_item.qty || 1) : 1;
 
-      var rWarn = '[Requer: ' + rQty + 'x ' + rName + ']';
+      if (_lblLowTag.indexOf('[requer:') === -1) {
 
-      c.desc = c.desc ? (c.desc + ' · ' + rWarn) : rWarn;
+        var rWarn = '[Requer: ' + rQty + 'x ' + rName + ']';
+
+        c.desc = c.desc ? (c.desc + ' · ' + rWarn) : rWarn;
+
+      }
 
     }
 
