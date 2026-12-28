@@ -1241,7 +1241,7 @@
 
         btnZIn.onclick = function () { var nz = Math.min(2.0, zoom + 0.2); if (nz !== zoom) { zoom = nz; scheduleDraw(); } };
         btnZOut.onclick = function () { var nz = Math.max(0.65, zoom - 0.2); if (nz !== zoom) { zoom = nz; scheduleDraw(); } };
-        btnCenter.onclick = function () { panX = 0; panY = 0; setTokenImmediate(); draw(performance.now()); };
+        btnCenter.onclick = function () { panX = 0; panY = 0; setTokenImmediate(); scheduleDraw(); };
 
         // Pan / Pinch-Zoom / Wheel / Clique
         var drag = null;

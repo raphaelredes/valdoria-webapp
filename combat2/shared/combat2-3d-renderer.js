@@ -4746,7 +4746,11 @@
                 var oPrev = oPosCache[it.key];
                 if (!oPrev || Math.abs(oPrev.x - osx) >= 1 || Math.abs(oPrev.y - osy) >= 1) {
                     oPl.style.transform = 'translate3d(' + osx + 'px,' + osy + 'px,0)';
-                    oPosCache[it.key] = { x: osx, y: osy };
+                    if (oPrev) {
+                        oPrev.x = osx; oPrev.y = osy;
+                    } else {
+                        oPosCache[it.key] = { x: osx, y: osy };
+                    }
                 }
             }
         }

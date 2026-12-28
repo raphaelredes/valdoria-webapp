@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:24:12Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:31:11Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -32206,7 +32206,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
     var obs = list[idx];
     var dtLow = String(dmgType || '').toLowerCase();
     var okind = obs.objKind || obs.obstacle_kind || '';
-    var isFire = (dtLow === 'fire' || dtLow === 'fogo' || dtLow === 'lightning' || dtLow === 'electric' || dtLow === 'elétrico');
+    var isFire = (dtLow === 'fire' || dtLow === 'fogo' || dtLow === 'chamas' || dtLow === 'lightning' || dtLow === 'electric' || dtLow === 'elétrico' || dtLow === 'eletrico' || dtLow === 'relâmpago' || dtLow === 'relampago');
     var isColdOrWater = (dtLow === 'cold' || dtLow === 'frio' || dtLow === 'gelo' || dtLow === 'water' || dtLow === 'água' || dtLow === 'agua');
     var isBrittleHit = (dtLow === 'thunder' || dtLow === 'trovão' || dtLow === 'trovao' || dtLow === 'bludgeoning' || dtLow === 'concussão' || dtLow === 'concussao');
     if (dtLow === 'poison' || dtLow === 'veneno' || dtLow === 'psychic' || dtLow === 'psíquico' || dtLow === 'psiquico') return null;
@@ -32254,7 +32254,8 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
             if (!ok && typeof _tryUseLegendaryResistance === 'function' && _tryUseLegendaryResistance(state, u, obs.name)) {
                 ok = true;
             }
-            var hasEvasion = !autoFailDex && ((typeof _simHasEvasion === 'function') ? _simHasEvasion(u) : (Array.isArray(u.se) && u.se.some(function (st) { return st && st.halfDmgDexSaveOnly; })));
+            var _spIncap = (typeof simIsUnitIncapacitatedForReaction === 'function') && simIsUnitIncapacitatedForReaction(u);
+            var hasEvasion = !autoFailDex && !_spIncap && ((typeof _simHasEvasion === 'function') ? _simHasEvasion(u) : (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && st.halfDmgDexSaveOnly; })));
             var fin = ok ? (hasEvasion ? 0 : Math.floor(raw / 2)) : (hasEvasion ? Math.floor(raw / 2) : raw);
             var appliedSplash = fin > 0 ? simApplyDirectHazardDamage(state, u, fin, sDmgType, { noReduction: true }) : 0;
             if (state.log) state.log.push('💥 ' + obs.name + ' atinge ' + u.n + ' (TR DES ' + (autoFailDex ? 'falha auto' : (sr + (dMod >= 0 ? '+' : '') + dMod + '=' + (sr + dMod))) + ' vs CD ' + saveDc + ': ' + (ok ? (hasEvasion ? 'Evasão! 0' : 'metade') : 'falha') + ') — ' + appliedSplash + ' dano de ' + sDmgType + '!');
@@ -32287,7 +32288,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
         _applyObjSplash(1, 6, 'fogo', 11);
         chainDmg = 5; chainType = 'fire';
     } else if (onBreak === 'water_spill') {
-        var wSurf = (dtLow === 'lightning' || dtLow === 'electric' || dtLow === 'elétrico') ? 'electrified_water' : 'water';
+        var wSurf = (dtLow === 'lightning' || dtLow === 'electric' || dtLow === 'elétrico' || dtLow === 'eletrico' || dtLow === 'relâmpago' || dtLow === 'relampago') ? 'electrified_water' : 'water';
         simApplyHexSurface(state, col, row, wSurf, 3, obs.name);
         for (var i3 = 0; i3 < nbrs.length; i3++) {
             if (_inObBounds(nbrs[i3].col, nbrs[i3].row)) simApplyHexSurface(state, nbrs[i3].col, nbrs[i3].row, wSurf, 2, obs.name);
