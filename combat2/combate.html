@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:03:19Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:08:35Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28806,7 +28806,7 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
 
     var isDisengaged = (mover.se || []).some(function (st) {
         return st && (st.id === 'desengajar' || st.preventOpportunityAttacks);
-    }) || !!mover.disengaged || !!s._disengaged;
+    }) || !!mover.disengaged || (mover.t === 'p' && !!s._disengaged);
 
     var moverInvisible = (typeof simHasCondition === 'function') ? simHasCondition(mover, 'invisible') : (mover.se || []).some(function (st) {
         var idLower = String(st && st.id || '').toLowerCase();
