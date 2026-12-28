@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:50:01Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:54:25Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23931,7 +23931,7 @@ function simResolveUnitTraitsDnd5e(u) {
 
 /** Aliado/personagem que pode receber poção de cura (ferido ou inconsciente a 0 PV; PHB: cura com 0 PV acorda). */
 function isPotionHealValidTarget(u) {
-    if (!u || (u.t !== 'p' && u.t !== 'a')) return false;
+    if (!u || (u.t !== 'p' && u.t !== 'a') || u.isDead || u.dead) return false;
     if (!u.alive && u.hp != null && u.hp <= 0) return true;
     if (u.alive && u.hp < u.mhp) return true;
     return false;
@@ -23949,7 +23949,11 @@ function indicesPotionHealTargets(s) {
 /** Skill de consumível: mesma fórmula que useItem aplicava em si (2d4+2 para Poção de Cura). */
 function consumableToHealSkill(it) {
     if (!it) return { kind: 'heal', n: 'Item', cost: 0, healSpec: { n: 1, d: 4, flat: 0 } };
-    if (it.n === 'Poção de Cura') return { kind: 'heal', n: it.n, cost: 0, healSpec: { n: 2, d: 4, flat: 2 } };
+    var low = String(it.n || '').toLowerCase();
+    if (low.indexOf('suprema') >= 0) return { kind: 'heal', n: it.n, cost: 0, healSpec: { n: 10, d: 4, flat: 20 } };
+    if (low.indexOf('superior') >= 0) return { kind: 'heal', n: it.n, cost: 0, healSpec: { n: 8, d: 4, flat: 8 } };
+    if (low.indexOf('maior') >= 0) return { kind: 'heal', n: it.n, cost: 0, healSpec: { n: 4, d: 4, flat: 4 } };
+    if (low.indexOf('poção de cura') >= 0 || low.indexOf('pocao de cura') >= 0) return { kind: 'heal', n: it.n, cost: 0, healSpec: { n: 2, d: 4, flat: 2 } };
     return { kind: 'heal', n: it.n, cost: 0, healSpec: { n: 1, d: 4, flat: 0 } };
 }
 
@@ -54552,6 +54556,17 @@ async function playHealTurn(aIdx, tIdx, skill, opts) {
     var oldHp = target.hp;
     var newHp = Math.min(target.mhp, target.hp + rolledTotal);
     var dispName = opts.itemLabel || skill.n;
+    var _phCantHeal = Array.isArray(target.se) && target.se.some(function (st) { return st && st.cantHeal && (st.turnsLeft == null || st.turnsLeft > 0); });
+    if (target.isDead || target.dead) {
+        s.log.push(dispName + ' não pode restaurar uma criatura morta (' + target.n + ').');
+        render(s);
+        return;
+    }
+    if (_phCantHeal) {
+        s.log.push(actor.n + ' usa ' + dispName + ' em ' + target.n + ', mas o alvo não pode recuperar Pontos de Vida!');
+        render(s);
+        return;
+    }
     await showHealDice(hr.rolls, hr.die, hr.mod, actor, target, oldHp, newHp, rolledTotal, dispName, wasDown);
     target.hp = newHp;
     target.alive = target.hp > 0;
