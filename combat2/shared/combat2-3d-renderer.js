@@ -4299,17 +4299,21 @@
                 });
             }
         }
-        this._spawnSparks(new THREE.Vector3(px, py, pz), cueCol, sCount);
+        if (tier === 'lite') sCount = Math.max(3, Math.ceil(sCount * 0.65));
+        var _cueV = this._cueVec || (this._cueVec = new THREE.Vector3());
+        _cueV.set(px, py, pz);
+        this._spawnSparks(_cueV, cueCol, sCount);
+        var _cueFlashPeak = tier === 'lite' ? 1.4 : 2.2;
         this._aoeFlashLight.color.set(cueCol);
         this._aoeFlashLight.position.set(px, py + 0.3, pz);
-        this._aoeFlashLight.intensity = 2.2;
+        this._aoeFlashLight.intensity = _cueFlashPeak;
         var cueLightDur = Math.max(90, Math.round(240 / spd));
         var aStart = performance.now();
         var self = this;
         this._animations.push({
             update: function (now) {
                 var p = Math.min(1, (now - aStart) / cueLightDur);
-                self._aoeFlashLight.intensity = 2.2 * (1 - p);
+                self._aoeFlashLight.intensity = _cueFlashPeak * (1 - p);
                 return p >= 1;
             }
         });

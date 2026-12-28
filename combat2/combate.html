@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:43:15Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:47:04Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27219,7 +27219,8 @@ function simCheckElevationTacticalModifier(state, attacker, target, isRanged) {
         return { state: 'high_ground', bonus: 2, atkElev: atkElev, tgtElev: tgtElev };
     }
     var feats = attacker.feats || [];
-    if (feats.indexOf('sharpshooter') >= 0 || attacker.ignores_cover) {
+    var _acqElev = (attacker && attacker.acquired) || [];
+    if (feats.indexOf('sharpshooter') >= 0 || _acqElev.indexOf('sharpshooter') >= 0 || feats.indexOf('atirador_agucado') >= 0 || _acqElev.indexOf('atirador_agucado') >= 0 || attacker.ignores_cover || attacker.ignoresCover) {
         return { state: null, bonus: 0, atkElev: atkElev, tgtElev: tgtElev };
     }
     return { state: 'low_ground', bonus: -2, atkElev: atkElev, tgtElev: tgtElev };
@@ -27371,8 +27372,10 @@ function simFindOptimalHexPath(state, fromCol, fromRow, toCol, toRow, moverIdx) 
 
     var mIdx = (moverIdx != null) ? moverIdx : (state.p_idx || 0);
     var mover = (state.order && state.order[mIdx]) || null;
-    var ignoreClimb = !!(mover && (mover.has_lands_stride || ((mover.feats || []).indexOf('athlete') >= 0)));
-    var ignoreDiff = !!(mover && mover.has_lands_stride);
+    var _mFeats = (mover && mover.feats) || [];
+    var _mAcq = (mover && mover.acquired) || [];
+    var ignoreClimb = !!(mover && (mover.has_lands_stride || mover.landsStride || mover.has_athlete || _mFeats.indexOf('athlete') >= 0 || _mAcq.indexOf('athlete') >= 0));
+    var ignoreDiff = !!(mover && (mover.has_lands_stride || mover.landsStride));
     var crawlMult = (mover && typeof simHasCondition === 'function' && simHasCondition(mover, 'prone')) ? 2 : 1;
 
     var occMaps = simBuildHexOccupancyMaps(state, mIdx, mover);
