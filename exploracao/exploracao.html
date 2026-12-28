@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:15:38Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:24:38Z - do not edit directly, edit source -->
 
 
 
@@ -85705,6 +85705,10 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
 
   else if (outcome.gold_gain) dGold = Number(outcome.gold_gain) || 0;
 
+  var _cgLoc = Number((ch && ch.consume_gold) || 0);
+
+  if (_cgLoc > 0) dGold -= _cgLoc;
+
   if (outcome.xp_delta != null) dXp = Number(outcome.xp_delta) || 0;
 
   else if (outcome.reward_xp) dXp = Number(outcome.reward_xp) || 0;
@@ -85719,7 +85723,7 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
 
     if (dMp !== 0 && window.S.player.mmp) window.S.player.mp = Math.max(0, Math.min(window.S.player.mmp || 10, (window.S.player.mp || 0) + dMp));
 
-    if (dGold > 0) { window.S.gold = (window.S.gold || 0) + dGold; window.S.player.gold = (window.S.player.gold || 0) + dGold; }
+    if (dGold !== 0) { window.S.gold = Math.max(0, (window.S.gold || 0) + dGold); window.S.player.gold = Math.max(0, (window.S.player.gold || 0) + dGold); }
 
     if (dXp > 0) window.S.player.xp = (window.S.player.xp || 0) + dXp;
 
@@ -87970,6 +87974,16 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
   }
 
+  var _cgVal = Number((choice && choice.consume_gold) || 0);
+
+  if (_cgVal > 0) {
+
+    S.gold = Math.max(0, (S.gold || 0) - _cgVal);
+
+    LOG('ECONOMY', 'choice.consume_gold deducted=' + _cgVal + ' new_gold=' + S.gold);
+
+  }
+
   if (typeof outcome.reward_xp === 'number' && outcome.reward_xp > 0 && S.player.xp != null) {
 
     S.player.xp = (S.player.xp || 0) + outcome.reward_xp;
@@ -88514,6 +88528,8 @@ function applyChoiceOutcome(choice, success, total, dc) {
   if (typeof outcome.reward_gold === 'number' && outcome.reward_gold > 0) consItems.push({ kind: 'reward', ico: '◉', text: '+' + outcome.reward_gold + ' Valdoritas' });
 
   if (typeof outcome.reward_gold === 'number' && outcome.reward_gold < 0) consItems.push({ kind: 'penalty', ico: '◉', text: outcome.reward_gold + ' Valdoritas' });
+
+  if (choice && Number(choice.consume_gold || 0) > 0) consItems.push({ kind: 'penalty', ico: '◉', text: '-' + Number(choice.consume_gold) + ' Valdoritas' });
 
   if (typeof outcome.reward_xp === 'number' && outcome.reward_xp > 0) consItems.push({ kind: 'reward', ico: '★', text: '+' + outcome.reward_xp + ' XP' });
 
