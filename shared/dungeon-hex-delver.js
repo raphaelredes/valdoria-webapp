@@ -305,6 +305,7 @@
             + '.dhd-stage-row.is-done{border-color:rgba(74,222,128,.45);}'
             + '.dhd-stage-row.is-active{border-color:#ffd700;background:rgba(48,34,14,.92);}'
             + 'body.perf-lite .dhd-viewport{background:#0c0907;}'
+            + 'body.perf-lite .dhd-dpad{opacity:1;}'
             + 'body.perf-lite .dhd-act-btn,body.perf-lite .dhd-act-btn.is-primary,body.perf-lite .dhd-act-btn.is-ready{box-shadow:none;}'
             + 'body.perf-lite .dhd-zoom-btn,body.perf-lite .dhd-pill,body.perf-lite .dhd-pill-btn{box-shadow:none;}';
         document.head.appendChild(st);

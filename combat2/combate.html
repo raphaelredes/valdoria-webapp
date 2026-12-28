@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:15:57Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:20:34Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23374,7 +23374,7 @@ function resolveHit(a, d, r, opts) {
             var _crs = a.se[_cri];
             if (_crs && _crs.critRange && (_crs.turnsLeft == null || _crs.turnsLeft > 0)) {
                 var cr = _crs.critRange | 0;
-                if (cr > 0 && cr < critThreshold) critThreshold = cr;
+                if (cr >= 2 && cr < critThreshold) critThreshold = cr;
             }
         }
     }
@@ -23383,11 +23383,11 @@ function resolveHit(a, d, r, opts) {
     if (total < effAc) return { hit: false, miss: true, reason: 'errou', total: total, effAc: effAc, atkExtra: atkExtra };
     // D&D 5e /292: Qualquer acerto contra criatura paralisada ou inconsciente a 1,5m (<= 1 hex) é acerto crítico automático
     var distAd = (a.pos && d.pos && typeof hexDistance === 'function') ? hexDistance(a.pos.col, a.pos.row, d.pos.col, d.pos.row) : 1;
-    var isDHelpless = (typeof simHasCondition === 'function')
+    var isDHelpless = !!d.dying || ((typeof simHasCondition === 'function')
         ? (simHasCondition(d, 'paralyzed') || simHasCondition(d, 'unconscious'))
         : !!(d.paralyzed || d.unconscious || (d.se && d.se.some(function (st) {
-            return st && (st.paralyzed || st.unconscious || st.id === 'paralyzed' || st.id === 'unconscious' || /paralis|inconscient/i.test(st.dndCondition || st.n || ''));
-        })));
+            return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.paralyzed || st.unconscious || st.id === 'paralyzed' || st.id === 'unconscious' || /paralis|inconscient/i.test(st.dndCondition || st.n || ''));
+        }))));
     if (isDHelpless && distAd <= 1) {
         return { hit: true, crit: true, total: total, effAc: effAc, atkExtra: atkExtra, autoCritNear: true };
     }

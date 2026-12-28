@@ -946,9 +946,17 @@
         this._canvas.addEventListener('webglcontextrestored', function () {
             self._contextLost = false;
             self._lastTerrainSig = '';
+            self._lastSurfSig = '';
+            self._lastAuraSig = '';
+            self._lastTetherSig = '';
+            if (self._hexRingHashes) { for (var rci = 0; rci < self._hexRingHashes.length; rci++) self._hexRingHashes[rci] = -1; }
+            if (self._hexColorHashes) { for (var cci = 0; cci < self._hexColorHashes.length; cci++) self._hexColorHashes[cci] = -1; }
+            self._shadowDirty = true;
+            self._platesDirty = true;
             if (self._lastState) {
                 self.syncState(self._lastState);
             }
+            self._wake();
         });
     };
 
