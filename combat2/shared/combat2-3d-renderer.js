@@ -4070,11 +4070,16 @@
             }
         }
         if (!slot) {
-            var rMat = new THREE.MeshBasicMaterial({ color: colorHex || '#fbbf24', transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false });
-            slot = new THREE.Mesh(this._sharedGeos.aoeWaveRing, rMat);
-            slot.userData = { ownGeo: false, ownMat: true };
-            this._fxGroup.add(slot);
-            this._fxRingPool.push(slot);
+            var _maxRings = (this._perfTier() === 'lite') ? 6 : 14;
+            if (this._fxRingPool.length >= _maxRings) {
+                slot = this._fxRingPool[0];
+            } else {
+                var rMat = new THREE.MeshBasicMaterial({ color: colorHex || '#fbbf24', transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false });
+                slot = new THREE.Mesh(this._sharedGeos.aoeWaveRing, rMat);
+                slot.userData = { ownGeo: false, ownMat: true };
+                this._fxGroup.add(slot);
+                this._fxRingPool.push(slot);
+            }
         }
         slot.material.color.set(colorHex || '#fbbf24');
         slot.material.opacity = 0.72;
@@ -4568,7 +4573,7 @@
             var plate = this._unitPlates[uid];
             if (!plate) continue;
             if (!node.group.visible) {
-                plate.style.display = 'none';
+                if (plate.style.display !== 'none') plate.style.display = 'none';
                 continue;
             }
             if (isFarCam && !plate.classList.contains('c2-3d-plate--far')) {
@@ -4580,13 +4585,13 @@
             proj.project(this._camera);
 
             if (proj.z > 1 || proj.z < -1) {
-                plate.style.display = 'none';
+                if (plate.style.display !== 'none') plate.style.display = 'none';
                 continue;
             }
             var sx = Math.round((proj.x * 0.5 + 0.5) * w) - 40;
             var sy = Math.round((-proj.y * 0.5 + 0.5) * h) - 34;
             if (sx < -95 || sx > w + 15 || sy < -60 || sy > h + 15) {
-                plate.style.display = 'none';
+                if (plate.style.display !== 'none') plate.style.display = 'none';
                 continue;
             }
             if (plate.style.display === 'none') plate.style.display = '';
@@ -4610,17 +4615,22 @@
                 proj.set(it.worldX, it.topY + 1.48, it.worldZ);
                 proj.project(this._camera);
                 if (proj.z > 1 || proj.z < -1) {
-                    oPl.style.display = 'none';
+                    if (oPl.style.display !== 'none') oPl.style.display = 'none';
                     continue;
                 }
                 var osx = Math.round((proj.x * 0.5 + 0.5) * w) - 44;
                 var osy = Math.round((-proj.y * 0.5 + 0.5) * h) - 16;
                 if (osx < -100 || osx > w + 15 || osy < -40 || osy > h + 15) {
-                    oPl.style.display = 'none';
+                    if (oPl.style.display !== 'none') oPl.style.display = 'none';
                     continue;
                 }
                 if (oPl.style.display === 'none') oPl.style.display = '';
-                oPl.style.transform = 'translate3d(' + osx + 'px,' + osy + 'px,0)';
+                var oPosCache = this._objPlatePos || (this._objPlatePos = {});
+                var oPrev = oPosCache[it.key];
+                if (!oPrev || Math.abs(oPrev.x - osx) >= 1 || Math.abs(oPrev.y - osy) >= 1) {
+                    oPl.style.transform = 'translate3d(' + osx + 'px,' + osy + 'px,0)';
+                    oPosCache[it.key] = { x: osx, y: osy };
+                }
             }
         }
     };
