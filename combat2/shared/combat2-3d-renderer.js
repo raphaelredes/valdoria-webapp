@@ -2907,16 +2907,18 @@
 
         // Flash pontual contido + recuo do alvo ao impacto
         var _hitFlashPeak = tier === 'lite' ? (crit ? 2.8 : 1.8) : (crit ? 4.2 : 2.6);
-        this._aoeFlashLight.color.set(impactCol);
-        this._aoeFlashLight.position.copy(tPos);
-        this._aoeFlashLight.intensity = _hitFlashPeak;
+        if (this._aoeFlashLight) {
+            this._aoeFlashLight.color.set(impactCol);
+            this._aoeFlashLight.position.copy(tPos);
+            this._aoeFlashLight.intensity = _hitFlashPeak;
+        }
 
         var lightDur = Math.max(90, Math.round(240 / spd));
         var lightStart = performance.now();
         this._animations.push({
             update: function (now) {
                 var p = Math.min(1, (now - lightStart) / lightDur);
-                self._aoeFlashLight.intensity = _hitFlashPeak * (1 - p);
+                if (self._aoeFlashLight) self._aoeFlashLight.intensity = _hitFlashPeak * (1 - p);
                 return p >= 1;
             }
         });
@@ -3313,9 +3315,11 @@
         this._spawnSparks(burstPos, '#ff6d24', tier === 'lite' ? 8 : 22);
         this._spawnSparks(burstPos, '#fef08a', tier === 'lite' ? 4 : 12);
 
-        this._aoeFlashLight.color.set('#ff6d24');
-        this._aoeFlashLight.position.set(gp.x, gp.y + 1.5, gp.z);
-        this._aoeFlashLight.intensity = tier === 'lite' ? 4.2 : 6.2;
+        if (this._aoeFlashLight) {
+            this._aoeFlashLight.color.set('#ff6d24');
+            this._aoeFlashLight.position.set(gp.x, gp.y + 1.5, gp.z);
+            this._aoeFlashLight.intensity = tier === 'lite' ? 4.2 : 6.2;
+        }
         if (tier !== 'lite') {
             this._shakeIntensity = 0.095;
             this._shakeUntil = performance.now() + Math.round(230 / spd);
@@ -3339,9 +3343,9 @@
                 }
                 blastMat.opacity = Math.max(0, 0.90 * (1 - p));
                 smokeMat.opacity = Math.max(0, 0.55 * (1 - p * 0.85));
-                self._aoeFlashLight.intensity = Math.max(0, _flashMax * (1 - p * 1.25));
+                if (self._aoeFlashLight) self._aoeFlashLight.intensity = Math.max(0, _flashMax * (1 - p * 1.25));
                 if (p >= 1) {
-                    self._aoeFlashLight.intensity = 0;
+                    if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
                     self._disposeFxNode(blastSphere);
                     self._disposeFxNode(scorchDisc);
                     return true;
@@ -4290,9 +4294,9 @@
 
         var obKey = String(onBreak || '').toLowerCase();
         var dKey = String(dmgType || '').toLowerCase();
-        var isExp = (obKey === 'explosion' || obKey === 'oil_explosion' || obKey === 'fire_burst' || dKey === 'fire' || dKey === 'fogo');
-        var isArc = (obKey === 'arcane_blast' || obKey === 'arcane_pulse' || dKey === 'force' || dKey === 'energia');
-        var isWat = (obKey === 'splash_water' || obKey === 'water_spill' || obKey === 'extinguish' || obKey === 'steam' || dKey === 'cold' || dKey === 'frio' || dKey === 'water');
+        var isExp = (obKey === 'explosion' || obKey === 'oil_explosion' || obKey === 'fire_burst' || dKey === 'fire' || dKey === 'fogo' || dKey === 'chamas');
+        var isArc = (obKey === 'arcane_blast' || obKey === 'arcane_pulse' || dKey === 'force' || dKey === 'energia' || dKey === 'forca' || dKey === 'força');
+        var isWat = (obKey === 'splash_water' || obKey === 'water_spill' || obKey === 'extinguish' || obKey === 'steam' || dKey === 'cold' || dKey === 'frio' || dKey === 'gelo' || dKey === 'water' || dKey === 'agua' || dKey === 'água');
         var fxCol = isExp ? '#ff6d24' : (isArc ? '#67e8f9' : (isWat ? '#38bdf8' : '#d97706'));
         var bigBlast = isExp || isArc || isWat;
         var noMotion = this._isReducedMotion();
@@ -4300,19 +4304,22 @@
         var spd = this._speedMult();
         this.focusCoord(col, row);
 
-        var origin = new THREE.Vector3(meta.worldX, meta.topY + 0.55, meta.worldZ);
+        var origin = this._cueVec || (this._cueVec = new THREE.Vector3());
+        origin.set(meta.worldX, meta.topY + 0.55, meta.worldZ);
         this._spawnSparks(origin, fxCol, tier === 'lite' ? 5 : (bigBlast ? 18 : 11));
-        this._aoeFlashLight.color.set(fxCol);
-        this._aoeFlashLight.position.copy(origin);
         var peakInt = tier === 'lite' ? (bigBlast ? 2.8 : 1.6) : (bigBlast ? 4.2 : 2.2);
-        this._aoeFlashLight.intensity = peakInt;
+        if (this._aoeFlashLight) {
+            this._aoeFlashLight.color.set(fxCol);
+            this._aoeFlashLight.position.copy(origin);
+            this._aoeFlashLight.intensity = peakInt;
+        }
         var lightDur = Math.max(100, Math.round(280 / spd));
         var lStart = performance.now();
         var self = this;
         this._animations.push({
             update: function (now) {
                 var p = Math.min(1, (now - lStart) / lightDur);
-                self._aoeFlashLight.intensity = peakInt * (1 - p);
+                if (self._aoeFlashLight) self._aoeFlashLight.intensity = peakInt * (1 - p);
                 return p >= 1;
             }
         });
@@ -4439,16 +4446,18 @@
         _cueV.set(px, py, pz);
         this._spawnSparks(_cueV, cueCol, sCount);
         var _cueFlashPeak = tier === 'lite' ? 1.4 : 2.2;
-        this._aoeFlashLight.color.set(cueCol);
-        this._aoeFlashLight.position.set(px, py + 0.3, pz);
-        this._aoeFlashLight.intensity = _cueFlashPeak;
+        if (this._aoeFlashLight) {
+            this._aoeFlashLight.color.set(cueCol);
+            this._aoeFlashLight.position.set(px, py + 0.3, pz);
+            this._aoeFlashLight.intensity = _cueFlashPeak;
+        }
         var cueLightDur = Math.max(90, Math.round(240 / spd));
         var aStart = performance.now();
         var self = this;
         this._animations.push({
             update: function (now) {
                 var p = Math.min(1, (now - aStart) / cueLightDur);
-                self._aoeFlashLight.intensity = _cueFlashPeak * (1 - p);
+                if (self._aoeFlashLight) self._aoeFlashLight.intensity = _cueFlashPeak * (1 - p);
                 return p >= 1;
             }
         });

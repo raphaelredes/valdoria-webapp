@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:57:46Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T11:05:58Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28024,12 +28024,14 @@ function simComputeCover(state, attacker, target, skill) {
         interMap[intermediates[ii].col + ',' + intermediates[ii].row] = true;
     }
 
-    var feats = (attacker && attacker.feats) || [];
-    var acq = (attacker && attacker.acquired) || [];
-    var hasSS = feats.indexOf('sharpshooter') >= 0 || acq.indexOf('sharpshooter') >= 0 || feats.indexOf('atirador_agucado') >= 0 || acq.indexOf('atirador_agucado') >= 0;
+    var feats = Array.isArray(attacker && attacker.feats) ? attacker.feats : [];
+    var acq = Array.isArray(attacker && attacker.acquired) ? attacker.acquired : [];
+    var hasSS = feats.indexOf('sharpshooter') >= 0 || acq.indexOf('sharpshooter') >= 0 || feats.indexOf('atirador_agucado') >= 0 || acq.indexOf('atirador_agucado') >= 0 || !!(attacker && (attacker.has_sharpshooter || attacker.hasSharpshooter || attacker.sharpshooter_available));
     var hasSpSn = feats.indexOf('spell_sniper') >= 0 || acq.indexOf('spell_sniper') >= 0 || feats.indexOf('atirador_de_magia') >= 0 || acq.indexOf('atirador_de_magia') >= 0 || !!(attacker && attacker.has_spell_sniper);
-    var spSnApplies = hasSpSn && (!skill || !!(skill.spellAttack || skill.isSpellAttack || ((skill.kind === 'spell' || skill.scale === 'cantrip') && !skill.save)));
-    var ignoresPartialCover = !!(attacker && (attacker.ignores_cover || attacker.ignoresCover || hasSS || spSnApplies));
+    var _isSpAtkCv = !!(skill && (skill.spellAttack || skill.isSpellAttack || ((skill.kind === 'spell' || skill.scale === 'cantrip') && !skill.save)));
+    var spSnApplies = hasSpSn && (!skill || _isSpAtkCv);
+    var ssApplies = hasSS && !_isSpAtkCv;
+    var ignoresPartialCover = !!(attacker && (attacker.ignores_cover || attacker.ignoresCover || ssApplies || spSnApplies));
 
     var bestCover = 'none';
     var bestBonus = 0;
