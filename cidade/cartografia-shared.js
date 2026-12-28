@@ -22164,7 +22164,7 @@
 
 
 
-        enduranceNote: 'Pode percorrer até 32 milhas em marcha rápida antes de exigir descanso e água para as montarias.'
+        enduranceNote: 'Pode percorrer até 50 km em marcha rápida antes de exigir descanso e água para as montarias.'
 
 
 
@@ -25482,7 +25482,7 @@
 
 
 
-          locationDesc: 'Coração da mata densa, a 15 milhas ao norte de Aldeia do Carvalho.',
+          locationDesc: 'Coração da mata densa, a cerca de 24 km ao norte de Aldeia do Carvalho.',
 
 
 
@@ -25578,7 +25578,7 @@
 
 
 
-          locationDesc: 'Depressão rochosa cercada por dunas móveis a 18 milhas a sudoeste do entreposto.',
+          locationDesc: 'Depressão rochosa cercada por dunas móveis a cerca de 28 km a sudoeste do entreposto.',
 
 
 
@@ -25722,7 +25722,7 @@
 
 
 
-          lore: 'Mirante dos antigos batedores da guarda que avista até 20 léguas de planície em dias claros.',
+          lore: 'Mirante dos antigos batedores da guarda que descortina horizontes imensos de planície em dias claros.',
 
 
 
@@ -25774,7 +25774,7 @@
 
 
 
-          lore: 'Árvore colossal coberta de líquen fosforescente que oferece a única plataforma seca em 10 milhas.',
+          lore: 'Árvore colossal coberta de líquen fosforescente que oferece a única plataforma seca num raio de 15 km.',
 
 
 
@@ -26778,7 +26778,7 @@
 
 
 
-        stealthRisk: 'Altíssimo (Chama aberta visível a milhas; +20% risco de emboscada)',
+        stealthRisk: 'Altíssimo (Chama aberta visível de longe; +20% risco de emboscada)',
 
 
 
@@ -34570,7 +34570,7 @@
 
 
 
-        stealthPenaltyDesc: 'Visível a 1 milha de distância; pode ser seguido por rastreadores inimigos.',
+        stealthPenaltyDesc: 'Visível a 1,5 km de distância; pode ser seguido por rastreadores inimigos.',
 
 
 
@@ -35358,7 +35358,7 @@
 
 
 
-      misdirectionConsequence: 'Desvia a comitiva por 1d4 milhas em direção a bancos de areia escaldantes, consumindo 1 hora de marcha inútil.',
+      misdirectionConsequence: 'Desvia a comitiva por 1d4 km em direção a bancos de areia escaldantes, atrasando a marcha.',
 
 
 
@@ -35902,7 +35902,7 @@
 
 
 
-        complication: 'Frequência mágica ressonante pode ser sentida por caçadores arcanos num raio de 2 milhas.',
+        complication: 'Frequência mágica ressonante pode ser sentida por caçadores arcanos num raio de 3 km.',
 
 
 
@@ -36662,7 +36662,7 @@
 
 
 
-      trackingSigns: 'Árvores chamuscadas e cheiro acre de enxofre em um raio de 3 milhas.',
+      trackingSigns: 'Árvores chamuscadas e cheiro acre de enxofre em um raio de 4,5 km.',
 
 
 
@@ -36766,7 +36766,7 @@
 
 
 
-        regionalLairEffect: 'Plantas apodrecem num raio de 1 milha; névoas sussurrantes transmitem calafrios sobrenaturais.',
+        regionalLairEffect: 'Plantas apodrecem num raio de 1,5 km; névoas sussurrantes transmitem calafrios sobrenaturais.',
 
 
 
@@ -37934,7 +37934,7 @@
 
 
 
-      hostileAttractionRisk = '+30% de atração de predadores alados em um raio de 10 milhas.';
+      hostileAttractionRisk = '+30% de atração de predadores alados em um raio de 15 km.';
 
 
 
@@ -38294,7 +38294,7 @@
 
 
 
-      speedModifier = 'Ritmo padrão sustentado de 24 milhas/dia sem penalidades.';
+      speedModifier = 'Ritmo padrão sustentado de 36 km/dia sem penalidades.';
 
 
 
@@ -38686,7 +38686,7 @@
 
 
 
-      smokeVisibility: 'Fumaça fina e cinzenta; visibilidade de até 2 milhas durante a queima noturna.',
+      smokeVisibility: 'Fumaça fina e cinzenta; visibilidade de até 3 km durante a queima noturna.',
 
 
 
@@ -38730,7 +38730,7 @@
 
 
 
-        smokeVisibility: 'Fumaça negra densa e acre; perceptível a até 5 milhas a favor do vento pelos batedores.',
+        smokeVisibility: 'Fumaça negra densa e acre; perceptível a até 8 km a favor do vento pelos batedores.',
 
 
 
@@ -40306,7 +40306,7 @@
 
 
 
-        stealthDisguise: 'Ressonância profunda que ecoa em desfiladeiros e vales por várias milhas.',
+        stealthDisguise: 'Ressonância profunda que ecoa longe por desfiladeiros e vales.',
 
 
 
@@ -40778,7 +40778,7 @@
 
 
 
-        predatorDeterrence: 'Evita que alcateias de lobos, ursos-coruja e carniçais rastreiem o grupo a milhas de distância.',
+        predatorDeterrence: 'Evita que alcateias de lobos, ursos-coruja e carniçais rastreiem o grupo à distância.',
 
 
 
@@ -55850,7 +55850,7 @@
 
 
 
-      opticalDistortionAndRisk: 'Refração térmica inferior projetando ilusão de palmeirais e lagoas translúcidas; teste de Sabedoria (Percepção) CD 14 para não desviar a rota da comitiva em 1d4 milhas em direção a dunas áridas.',
+      opticalDistortionAndRisk: 'Refração térmica inferior projetando ilusão de palmeirais e lagoas translúcidas; teste de Sabedoria (Percepção) CD 14 para não desviar a rota da comitiva por vários quilômetros em direção a dunas áridas.',
 
 
 
@@ -58422,7 +58422,7 @@
 
 
 
-        cloudForestRiskAndDampness: 'Cerração espessa que reduz a visibilidade a 2 metros e absorve sons de passos; risco de dispersão da comitiva e desvio de 1d4 milhas.',
+        cloudForestRiskAndDampness: 'Cerração espessa que reduz a visibilidade a 2 metros e absorve sons de passos; risco de dispersão da comitiva e desvio de 1d4 km.',
 
 
 
@@ -82746,11 +82746,11 @@
 
 
 
-      mountMechanics: 'Pégaso celestial (Grande, CA 12, 59 PV, voo 27 metros ou 9 milhas por hora, carga 240 kg, compreensão de idiomas celestiais e élficos) e Grifo (voo 24 metros, percepção passiva 15 com visão aguçada); sobrevoam a 150 metros de altitude mapeando até 3 nós à frente no Pointcrawl, detectando fumaça de acampamentos inimigos e perigos climáticos horas antes do contato terrestre!',
+      mountMechanics: 'Pégaso celestial (Grande, CA 12, 59 PV, voo 27 metros ou 14 km por hora, carga 240 kg, compreensão de idiomas celestiais e élficos) e Grifo (voo 24 metros, percepção passiva 15 com visão aguçada); sobrevoam a 150 metros de altitude mapeando até 3 nós à frente no Pointcrawl, detectando fumaça de acampamentos inimigos e perigos climáticos horas antes do contato terrestre!',
 
 
 
-      pioneerMitigation: 'Ignora por completo abismos, desfiladeiros, corredeiras e terrenos difíceis de floresta densa ou pântanos, cobrindo até 72 milhas diárias pelo ar.',
+      pioneerMitigation: 'Ignora por completo abismos, desfiladeiros, corredeiras e terrenos difíceis de floresta densa ou pântanos, cobrindo até 115 km diários pelo ar.',
 
 
 
@@ -82818,7 +82818,7 @@
 
 
 
-      mount.mountMechanics = 'Bardo ou Mago (3º círculo ritual, tempo 1 minuto ou ritual 11 minutos, duração 1 hora) conjura uma criatura equina quase real de pura névoa e fumaça mágica com ferraduras silenciosas; possui velocidade de 30 metros (100 pés, equivalente a 10 milhas por hora de marcha acelerada!), cruzando 10 milhas em terreno acidentado sem exigir teste de exaustão!';
+      mount.mountMechanics = 'Bardo ou Mago (3º círculo ritual, tempo 1 minuto ou ritual 11 minutos, duração 1 hora) conjura uma criatura equina quase real de pura névoa e fumaça mágica com ferraduras silenciosas; possui velocidade de 30 metros (cerca de 15 km por hora de marcha acelerada!), cruzando 15 km em terreno acidentado sem exigir teste de exaustão!';
 
 
 
@@ -82846,7 +82846,7 @@
 
 
 
-      mount.mountMechanics = 'Corcel de batalha puro-sangue com barda de malha e sela militar de combate (Grande, CA 16 com barda, 19 PV, velocidade 18 metros, carga 270 kg, ataque de cascos 2d6+4 concussão com atropelamento CD 14 de Força); confere vantagem em testes de manobra contra infantaria a pé e sustenta marcha rápida de 30 milhas diárias.';
+      mount.mountMechanics = 'Corcel de batalha puro-sangue com barda de malha e sela militar de combate (Grande, CA 16 com barda, 19 PV, velocidade 18 metros, carga 270 kg, ataque de cascos 2d6+4 concussão com atropelamento CD 14 de Força); confere vantagem em testes de manobra contra infantaria a pé e sustenta marcha rápida de 48 km diários.';
 
 
 
@@ -83150,7 +83150,7 @@
 
 
 
-      wagon.pioneerMitigation = 'Anula a penalidade de terreno difícil em biomas árticos e neves profundas, mantendo o ritmo de viagem normal de 24 milhas por dia.';
+      wagon.pioneerMitigation = 'Anula a penalidade de terreno difícil em biomas árticos e neves profundas, mantendo o ritmo de viagem normal de 36 km por dia.';
 
 
 
@@ -83730,11 +83730,11 @@
 
 
 
-      coastalMechanics: 'Embarcação costeira de 30 metros de comprimento com três mastros (CA 15, 300 PV, limiar de dano 15, tripulação 20, passageiros 20, carga 100 toneladas, velocidade 2 milhas por hora dependendo dos ventos costeiros); contorna penhascos e estuários com estabilidade em mar aberto, transportando montarias, vagões desmontados e provisões com autonomia de semanas!',
+      coastalMechanics: 'Embarcação costeira de 30 metros de comprimento com três mastros (CA 15, 300 PV, limiar de dano 15, tripulação 20, passageiros 20, carga 100 toneladas, velocidade cerca de 3 km por hora dependendo dos ventos costeiros); contorna penhascos e estuários com estabilidade em mar aberto, transportando montarias, vagões desmontados e provisões com autonomia de semanas!',
 
 
 
-      pioneerMitigation: 'Navegação por cabotagem contorna pântanos intransponíveis e cadeias de montanhas litorâneas, cobrindo até 48 milhas por dia sem fadiga de marcha.',
+      pioneerMitigation: 'Navegação por cabotagem contorna pântanos intransponíveis e cadeias de montanhas litorâneas, cobrindo até 75 km por dia sem fadiga de marcha.',
 
 
 
@@ -83774,7 +83774,7 @@
 
 
 
-      coastal.coastalMechanics = 'Galé nórdica ligeira de 21 metros com remos e vela quadrada (CA 15, 300 PV, limiar de dano 15, tripulação 40 remadores, passageiros 150, carga 10 toneladas, velocidade 3 milhas por hora a remo ou vela); casco de fundo chato projetado para encalhe intencional em praias arenosas e manobras velozes através de quebramares e ondas de ressaca!';
+      coastal.coastalMechanics = 'Galé nórdica ligeira de 21 metros com remos e vela quadrada (CA 15, 300 PV, limiar de dano 15, tripulação 40 remadores, passageiros 150, carga 10 toneladas, velocidade cerca de 5 km por hora a remo ou vela); casco de fundo chato projetado para encalhe intencional em praias arenosas e manobras velozes através de quebramares e ondas de ressaca!';
 
 
 
@@ -84058,7 +84058,7 @@
 
 
 
-      riverMechanics: 'Embarcação fluvial de quilha de 18 metros com cabine de carga (CA 15, 100 PV, limiar de dano 10, tripulação 1, passageiros 6, carga 30 toneladas, velocidade 1 a 3 milhas por hora dependendo de remos ou vela); permite navegar contra ou a favor da correnteza em rios caudalosos, transportando a comitiva, montarias e provisões com estabilidade contra turbilhões d\'água!',
+      riverMechanics: 'Embarcação fluvial de quilha de 18 metros com cabine de carga (CA 15, 100 PV, limiar de dano 10, tripulação 1, passageiros 6, carga 30 toneladas, velocidade de 1,5 a 5 km por hora dependendo de remos ou vela); permite navegar contra ou a favor da correnteza em rios caudalosos, transportando a comitiva, montarias e provisões com estabilidade contra turbilhões d\'água!',
 
 
 
@@ -84102,7 +84102,7 @@
 
 
 
-      river.riverMechanics = 'Barco a remo ligeiro de 3 metros (CA 11, 50 PV, passageiros 3, carga 250 kg, velocidade 1,5 milhas por hora); ideal para afluentes rasos, manguezais e lagos de bacia, permitindo que batedores avancem silenciosamente com testes de Furtividade em grupo com vantagem em áreas de neblina matinal.';
+      river.riverMechanics = 'Barco a remo ligeiro de 3 metros (CA 11, 50 PV, passageiros 3, carga 250 kg, velocidade 2,4 km por hora); ideal para afluentes rasos, manguezais e lagos de bacia, permitindo que batedores avancem silenciosamente com testes de Furtividade em grupo com vantagem em áreas de neblina matinal.';
 
 
 
@@ -84186,7 +84186,7 @@
 
 
 
-      river.riverMechanics = 'Utilizando machados de mão, cordas de cânhamo e troncos secos caídos nas margens, a comitiva constrói uma balsa de madeira de deriva em 2 horas (teste de Sabedoria [Sobrevivência] ou Ferramentas de Carpinteiro CD 12); comporta até 4 aventureiros e 500 kg de carga flutuando rio abaixo a 2 milhas por hora.';
+      river.riverMechanics = 'Utilizando machados de mão, cordas de cânhamo e troncos secos caídos nas margens, a comitiva constrói uma balsa de madeira de deriva em 2 horas (teste de Sabedoria [Sobrevivência] ou Ferramentas de Carpinteiro CD 12); comporta até 4 aventureiros e 500 kg de carga flutuando rio abaixo a cerca de 3 km por hora.';
 
 
 
@@ -85286,7 +85286,7 @@
 
 
 
-      illusionMechanics: 'Bardo, Druida ou Mago (7º círculo, tempo de conjuração 10 minutos, duração 10 dias) remodela o terreno natural e estruturas artificiais numa área colossal de até 2,5 km² (1 milha quadrada), fazendo um ermo inóspito parecer, soar, cheirar e até se comportar fisicamente como campinas com riachos límpidos e castelos táteis; como a ilusão possui substância quase física, membros da comitiva podem subir em torres ilusórias ou cruzar pontes fantasmas sem cair!',
+      illusionMechanics: 'Bardo, Druida ou Mago (7º círculo, tempo de conjuração 10 minutos, duração 10 dias) remodela o terreno natural e estruturas artificiais numa área colossal de até 2,5 km², fazendo um ermo inóspito parecer, soar, cheirar e até se comportar fisicamente como campinas com riachos límpidos e castelos táteis; como a ilusão possui substância quase física, membros da comitiva podem subir em torres ilusórias ou cruzar pontes fantasmas sem cair!',
 
 
 
@@ -85586,7 +85586,7 @@
 
 
 
-      weatherMechanics: 'Clérigo, Druida ou Mago (8º círculo, incenso e terra com água, tempo de conjuração 10 minutos, duração concentração até 8 horas) assume o controle das condições atmosféricas num raio colossal de 7,5 km (5 milhas centrado no conjurador), podendo alterar gradualmente em estágios a precipitação (de chuva torrencial/nevasca para limpo), a temperatura (de calor sufocante ou frio ártico para ameno) e a velocidade do vento (de vendaval/furacão para brisa leve), neutralizando os perigos climáticos mais extremos dos ermos!',
+      weatherMechanics: 'Clérigo, Druida ou Mago (8º círculo, incenso e terra com água, tempo de conjuração 10 minutos, duração concentração até 8 horas) assume o controle das condições atmosféricas num raio colossal de 7,5 km (centrado no conjurador), podendo alterar gradualmente em estágios a precipitação (de chuva torrencial/nevasca para limpo), a temperatura (de calor sufocante ou frio ártico para ameno) e a velocidade do vento (de vendaval/furacão para brisa leve), neutralizando os perigos climáticos mais extremos dos ermos!',
 
 
 
@@ -86518,7 +86518,7 @@
 
 
 
-      sensor.sensorTitle = 'Clarividência (Clairvoyance): Sensor Invisível a 1,5 km (1 Milha)';
+      sensor.sensorTitle = 'Clarividência: Sensor Invisível a 1,5 km';
 
 
 
@@ -86530,7 +86530,7 @@
 
 
 
-      sensor.sensorScoutingMechanics = 'Bardo, Clérigo, Feiticeiro ou Mago (3º círculo, chifre cravejado de joias para audição ou olho de vidro de 100 PO para visão, duração 10 minutos) cria um orbe invisível de 10 cm em um ponto dentro de 1 milha (1,5 km) que seja familiar ao conjurador ou em um local óbvio desconhecido (como o outro lado de um desfiladeiro, o interior de uma caverna ou uma encruzilhada adiante no Pointcrawl); o conjurador pode alternar livremente entre ver (com luz brilhante em 3m) e ouvir através do sensor usando uma ação!',
+      sensor.sensorScoutingMechanics = 'Bardo, Clérigo, Feiticeiro ou Mago (3º círculo, chifre cravejado de joias para audição ou olho de vidro de 100 Valdoritas para visão, duração 10 minutos) cria um orbe invisível de 10 cm em um ponto dentro de 1,5 km que seja familiar ao conjurador ou em um local óbvio desconhecido (como o outro lado de um desfiladeiro, o interior de uma caverna ou uma encruzilhada adiante no Pointcrawl); o conjurador pode alternar livremente entre ver (com luz brilhante em 3m) e ouvir através do sensor usando uma ação!',
 
 
 
@@ -87186,7 +87186,7 @@
 
 
 
-      witness.witnessSpellMechanics = 'Druida ou Patrulheiro (5º círculo ritual de 1 minuto) torna-se um com a natureza em raio de 3 milhas (4,5 km ao ar livre ou 90m em cavernas naturais), adquirindo instantaneamente conhecimento de até 3 fatos à sua escolha sobre o território: povoados ou acampamentos de outras comitivas na região, corpos d’água potáveis, concentração de plantas/minerais raros, ou presença de celestiais, fadas, corruptores, elementais e mortos-vivos poderosos!';
+      witness.witnessSpellMechanics = 'Druida ou Patrulheiro (5º círculo ritual de 1 minuto) torna-se um com a natureza em raio de 4,5 km ao ar livre (ou 90 m em cavernas naturais), adquirindo instantaneamente conhecimento de até 3 fatos à sua escolha sobre o território: povoados ou acampamentos de outras comitivas na região, corpos d’água potáveis, concentração de plantas/minerais raros, ou presença de celestiais, fadas, corruptores, elementais e mortos-vivos poderosos!';
 
 
 
@@ -88586,7 +88586,7 @@
 
 
 
-      identityFogMechanics: 'Uma comitiva que viaja em ritmo Lento (18 milhas/dia) pode mover-se furtivamente nos ermos realizando um Teste em Grupo de Destreza (Furtividade) (sucesso se pelo menos metade dos membros superar a CD); quando o resultado iguala ou supera a Sabedoria (Percepção) Passiva da outra comitiva na estrada, ocorre o Avistamento Assimétrico: o grupo furtivo avista a outra comitiva primeiro sem ser visto! Os aventureiros podem observá-los ocultos na vegetação, preparar uma emboscada (impondo a condição Surpreso na 1ª rodada do combate) ou deixá-los passar sem que jamais saibam que estiveram ali.',
+      identityFogMechanics: 'Uma comitiva que viaja em ritmo Lento (27 km/dia) pode mover-se furtivamente nos ermos realizando um Teste em Grupo de Destreza (Furtividade) (sucesso se pelo menos metade dos membros superar a CD); quando o resultado iguala ou supera a Sabedoria (Percepção) Passiva da outra comitiva na estrada, ocorre o Avistamento Assimétrico: o grupo furtivo avista a outra comitiva primeiro sem ser visto! Os aventureiros podem observá-los ocultos na vegetação, preparar uma emboscada (impondo a condição Surpreso na 1ª rodada do combate) ou deixá-los passar sem que jamais saibam que estiveram ali.',
 
 
 
@@ -88658,7 +88658,7 @@
 
 
 
-      fog.identityFogMechanics = 'Marchar em ritmo Rápido (30 milhas/dia) impõe penalidade canônica de -5 na Sabedoria (Percepção) Passiva e impede qualquer furtividade; adicionalmente, viajar sob Área Levemente Obscurecida (penumbra do crepúsculo, nevoeiro matinal, chuva moderada ou folhagem densa) impõe Desvantagem em testes de Percepção que dependam da visão (-5 adicional na Percepção Passiva Visual), rebaixando em 1 a 2 graus a leitura da Névoa de Identidade e expondo o grupo a emboscadas.',
+      fog.identityFogMechanics = 'Marchar em ritmo Rápido (48 km/dia) impõe penalidade canônica de -5 na Sabedoria (Percepção) Passiva e impede qualquer furtividade; adicionalmente, viajar sob Área Levemente Obscurecida (penumbra do crepúsculo, nevoeiro matinal, chuva moderada ou folhagem densa) impõe Desvantagem em testes de Percepção que dependam da visão (-5 adicional na Percepção Passiva Visual), rebaixando em 1 a 2 graus a leitura da Névoa de Identidade e expondo o grupo a emboscadas.',
 
 
 
@@ -91286,7 +91286,7 @@
 
 
 
-      thievesCantMechanics: 'Símbolos secretos gravados a ponta de adaga ou giz sob a aba inferior de marcos de légua, pontes de pedra e batentes de estalagens; um Ladino no grupo decodifica automaticamente os avisos deixados por outras comitivas (pedágio ilegal, covil de monstros, patrulha corrupta ou rota segura de contrabando), enquanto grupos sem Ladino veem apenas ranhuras gastas pelo tempo (Investigação CD 18 apenas para notar que é artificial, sem traduzir o código).',
+      thievesCantMechanics: 'Símbolos secretos gravados a ponta de adaga ou giz sob a aba inferior de marcos de estrada, pontes de pedra e batentes de estalagens; um Ladino no grupo decodifica automaticamente os avisos deixados por outras comitivas (pedágio ilegal, covil de monstros, patrulha corrupta ou rota segura de contrabando), enquanto grupos sem Ladino veem apenas ranhuras gastas pelo tempo (Investigação CD 18 apenas para notar que é artificial, sem traduzir o código).',
 
 
 
@@ -96882,7 +96882,7 @@
 
 
 
-      fissureAndWatch: 'A crista elevada de rocha aglutinada oferece linha de visão de 360 graus por 3 milhas sobre a planície basáltica e barreira natural intransponível contra fluxos de lava rasteiros.',
+      fissureAndWatch: 'A crista elevada de rocha aglutinada oferece linha de visão de 360 graus por 4,5 km sobre a planície basáltica e barreira natural intransponível contra fluxos de lava rasteiros.',
 
 
 
@@ -97842,7 +97842,7 @@
 
 
 
-      tablelandAndWatch: 'A altitude dominante de 40 metros acima da praia concede visão desimpedida de todo o litoral por 4 milhas de distância, impedindo qualquer aproximação clandestina de embarcações ou incursores.',
+      tablelandAndWatch: 'A altitude dominante de 40 metros acima da praia concede visão desimpedida de todo o litoral por 6 km de distância, impedindo qualquer aproximação clandestina de embarcações ou incursores.',
 
 
 
@@ -98802,7 +98802,7 @@
 
 
 
-      rhyoliteDomeAndWatch: 'A elevação de 30 metros acima da encosta proporciona visão desimpedida de vales e acessos por 3 milhas e abrigo contra ventanias cortantes de altitude.',
+      rhyoliteDomeAndWatch: 'A elevação de 30 metros acima da encosta proporciona visão desimpedida de vales e acessos por 4,5 km e abrigo contra ventanias cortantes de altitude.',
 
 
 
@@ -99122,7 +99122,7 @@
 
 
 
-      gilbertDeltaAndWatch: 'A posição dominante descortina tanto o desfiladeiro fluvial a montante quanto todo o espelho de água do lago por milhas, impedindo aproximações furtivas de embarcações ou feras costeiras.',
+      gilbertDeltaAndWatch: 'A posição dominante descortina tanto o desfiladeiro fluvial a montante quanto todo o espelho de água do lago ao longe, impedindo aproximações furtivas de embarcações ou feras costeiras.',
 
 
 
@@ -99478,7 +99478,7 @@
 
 
 
-      defense.pahoehoeLavaAndWatch = 'Posto de vigília elevado que descortina toda a planície basáltica a 2 milhas de alcance, com parapeitos naturais de cristas pāhoehoe que garantem meia cobertura (+2 na CA) aos arqueiros.';
+      defense.pahoehoeLavaAndWatch = 'Posto de vigília elevado que descortina toda a planície basáltica a 3 km de alcance, com parapeitos naturais de cristas pāhoehoe que garantem meia cobertura (+2 na CA) aos arqueiros.';
 
 
 
@@ -99818,7 +99818,7 @@
 
 
 
-      defense.diabasePalisadeAndWatch = 'Posto elevado de vigília com visão panorâmica de 360 graus que detecta aproximações hostis a até 3 milhas de distância, impedindo surpresas táticas.';
+      defense.diabasePalisadeAndWatch = 'Posto elevado de vigília com visão panorâmica de 360 graus que detecta aproximações hostis a até 4,5 km de distância, impedindo surpresas táticas.';
 
 
 
@@ -110230,7 +110230,7 @@
 
 
 
-        stringBogRisk: 'Como todos os cordões de turfa e lagoas de flark são orientados transversalmente à direção de descida do vale, avançar uma única légua exige dezenas de quilômetros de desvios laterais em busca de conexões entre as cristas, dobrando o tempo de viagem e impondo 1 nível de exaustão.',
+        stringBogRisk: 'Como todos os cordões de turfa e lagoas de flark são orientados transversalmente à direção de descida do vale, avançar um único marco exige dezenas de quilômetros de desvios laterais em busca de conexões entre as cristas, dobrando o tempo de viagem e impondo 1 nível de exaustão.',
 
 
 
@@ -112878,7 +112878,7 @@
 
 
 
-        graniteTorTrenchAndWatch: 'Um único sentinela domina visualmente todas as trilhas e vales em um raio de duas léguas.',
+        graniteTorTrenchAndWatch: 'Um único sentinela domina visualmente todas as trilhas e vales em um raio amplo ao redor.',
 
 
 
@@ -123658,7 +123658,7 @@
 
 
 
-        mangroveTrenchAndWatch: 'Único solo firme, calcário e perfeitamente drenado em léguas de pântano salobro, permitindo acender fogueira segura.',
+        mangroveTrenchAndWatch: 'Único solo firme, calcário e perfeitamente drenado em todo o pântano salobro ao redor, permitindo acender fogueira segura.',
 
 
 
@@ -154020,7 +154020,7 @@
 
 
 
-    out.push('Distância:  ~' + miles + ' Milhas (~' + marcos + ' Marcos · ~' + km + ' km)');
+    out.push('Distância:  ~' + marcos + ' Marcos (~' + km + ' km)');
 
 
 
@@ -154036,7 +154036,7 @@
 
 
 
-    out.push('• Modo de Transporte: ' + transObj.name + ' (' + transObj.speedMph + ' milhas/h)');
+    out.push('• Modo de Transporte: ' + transObj.name + ' (~' + (Math.round(transObj.speedMph * 1.6 * 10) / 10).toString().replace('.', ',') + ' km/h)');
 
 
 
