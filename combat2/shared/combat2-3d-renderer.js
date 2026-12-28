@@ -3247,9 +3247,11 @@
                         orbGroup.rotation.y += 0.14 * _orbDtF;
                         orbGroup.rotation.x += 0.09 * _orbDtF;
 
-                        self._aoeFlashLight.color.set('#ff6d24');
-                        self._aoeFlashLight.position.copy(tmpPt);
-                        self._aoeFlashLight.intensity = tier === 'lite' ? 1.8 : 3.0;
+                        if (self._aoeFlashLight) {
+                            self._aoeFlashLight.color.set('#ff6d24');
+                            self._aoeFlashLight.position.copy(tmpPt);
+                            self._aoeFlashLight.intensity = tier === 'lite' ? 1.8 : 3.0;
+                        }
 
                         for (var bi = 0; bi < trails.length; bi++) {
                             var tp = Math.max(0, p - (bi + 1) * 0.048);
@@ -3496,9 +3498,11 @@
                                     for (var rbi = 0; rbi < dTrails.length; rbi++) self._disposeFxNode(dTrails[rbi]);
                                     self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.09, tNode.targetGround.z, '#c084fc', 1.38, Math.round(240 / spd));
                                     self._spawnSparks(p2, '#e0f2fe', tier === 'lite' ? 4 : 8);
-                                    self._aoeFlashLight.color.set('#a855f7');
-                                    self._aoeFlashLight.position.copy(p2);
-                                    self._aoeFlashLight.intensity = tier === 'lite' ? 1.8 : 2.6;
+                                    if (self._aoeFlashLight) {
+                                        self._aoeFlashLight.color.set('#a855f7');
+                                        self._aoeFlashLight.position.copy(p2);
+                                        self._aoeFlashLight.intensity = tier === 'lite' ? 1.8 : 2.6;
+                                    }
                                     if (tier !== 'lite') {
                                         self._shakeIntensity = 0.032;
                                         self._shakeUntil = performance.now() + Math.round(90 / spd);
@@ -3515,7 +3519,7 @@
             });
 
             return Promise.all(dartPromises).then(function () {
-                self._aoeFlashLight.intensity = 0;
+                if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
             });
         });
     };
@@ -3600,13 +3604,15 @@
                             impactedSky = true;
                             self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.8, Math.round(300 / spd));
                             self._spawnSparks(p2, colHex, tier === 'lite' ? 5 : 14);
-                            self._aoeFlashLight.color.set(colHex);
-                            self._aoeFlashLight.position.copy(p2);
-                            self._aoeFlashLight.intensity = tier === 'lite' ? 2.4 : 3.6;
+                            if (self._aoeFlashLight) {
+                                self._aoeFlashLight.color.set(colHex);
+                                self._aoeFlashLight.position.copy(p2);
+                                self._aoeFlashLight.intensity = tier === 'lite' ? 2.4 : 3.6;
+                            }
                             try { onImpact(); } catch (_) {}
                         }
                         if (p >= 1) {
-                            self._aoeFlashLight.intensity = 0;
+                            if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
                             self._disposeFxNode(pMesh);
                             resolve();
                             return true;
@@ -3659,13 +3665,15 @@
                             beamImpacted = true;
                             self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.45, Math.round(260 / spd));
                             self._spawnSparks(p2, colHex, tier === 'lite' ? 4 : 12);
-                            self._aoeFlashLight.color.set(colHex);
-                            self._aoeFlashLight.position.copy(p2);
-                            self._aoeFlashLight.intensity = tier === 'lite' ? 2.0 : 3.0;
+                            if (self._aoeFlashLight) {
+                                self._aoeFlashLight.color.set(colHex);
+                                self._aoeFlashLight.position.copy(p2);
+                                self._aoeFlashLight.intensity = tier === 'lite' ? 2.0 : 3.0;
+                            }
                             try { onImpact(); } catch (_) {}
                         }
                         if (p >= 1) {
-                            self._aoeFlashLight.intensity = 0;
+                            if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
                             self._disposeFxNode(beam);
                             self._disposeFxNode(pulseGrp);
                             resolve();
@@ -3822,9 +3830,11 @@
             var _cnFlashPeak = tier === 'lite' ? 2.4 : 3.8;
             var midSpray = new THREE.Vector3(ox + Math.sin(yaw) * (lenW * 0.55), oy + 0.2, oz + Math.cos(yaw) * (lenW * 0.55));
             self._spawnSparks(midSpray, colHex, tier === 'lite' ? 6 : 18);
-            self._aoeFlashLight.color.set(colHex);
-            self._aoeFlashLight.position.copy(midSpray);
-            self._aoeFlashLight.intensity = _cnFlashPeak;
+            if (self._aoeFlashLight) {
+                self._aoeFlashLight.color.set(colHex);
+                self._aoeFlashLight.position.copy(midSpray);
+                self._aoeFlashLight.intensity = _cnFlashPeak;
+            }
             self._wake();
             return new Promise(function (resolve) {
                 self._animations.push({
@@ -3834,12 +3844,14 @@
                         var curLen = 0.25 + (lenW - 0.25) * (1 - Math.pow(1 - grow, 2));
                         coneMesh.scale.set(curLen, curLen * 0.65, curLen);
                         coneMat.opacity = (p < 0.55) ? 0.72 : Math.max(0, 0.72 * (1 - (p - 0.55) / 0.45));
-                        self._aoeFlashLight.intensity = _cnFlashPeak * (1 - p);
+                        if (self._aoeFlashLight) self._aoeFlashLight.intensity = _cnFlashPeak * (1 - p);
                         if (!impacted && p >= 0.44) {
                             impacted = true;
                             if (Array.isArray(opts.affectedHexes)) {
                                 for (var ah = 0; ah < Math.min(5, opts.affectedHexes.length); ah++) {
-                                    var hm = self._hexByCoord[cellKey(opts.affectedHexes[ah].col, opts.affectedHexes[ah].row)];
+                                    var _ahC = opts.affectedHexes[ah];
+                                    if (!_ahC || _ahC.col == null || _ahC.row == null) continue;
+                                    var hm = self._hexByCoord[cellKey(_ahC.col, _ahC.row)];
                                     if (hm) self._spawnWaveRing(hm.worldX, hm.topY + 0.07, hm.worldZ, colHex, 1.35, Math.round(280 / spd));
                                 }
                             } else {
@@ -3848,7 +3860,7 @@
                             try { onImpact(); } catch (_) {}
                         }
                         if (p >= 1) {
-                            self._aoeFlashLight.intensity = 0;
+                            if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
                             self._disposeFxNode(coneMesh);
                             resolve();
                             return true;
@@ -3910,24 +3922,27 @@
             }
             self._fxGroup.add(boltGrp);
 
+            var _bPrev = new THREE.Vector3();
+            var _bNext = new THREE.Vector3();
+            var _bMid = new THREE.Vector3();
             function _rebuildJaggedBolt(thick) {
-                var prevPt = p0.clone();
+                _bPrev.copy(p0);
                 for (var bi = 0; bi < segCount; bi++) {
                     var tNext = (bi + 1) / segCount;
-                    var nextPt = p0.clone().lerp(pEnd, tNext);
+                    _bNext.copy(p0).lerp(pEnd, tNext);
                     if (bi < segCount - 1) {
                         var jOff = (Math.random() - 0.5) * 0.72;
                         var jY = (Math.random() - 0.5) * 0.34;
-                        nextPt.addScaledVector(latAxis, jOff);
-                        nextPt.y = Math.max(0.25, nextPt.y + jY);
+                        _bNext.addScaledVector(latAxis, jOff);
+                        _bNext.y = Math.max(0.25, _bNext.y + jY);
                     }
-                    var midPt = prevPt.clone().add(nextPt).multiplyScalar(0.5);
-                    var segLen = Math.max(0.1, prevPt.distanceTo(nextPt));
+                    _bMid.copy(_bPrev).add(_bNext).multiplyScalar(0.5);
+                    var segLen = Math.max(0.1, _bPrev.distanceTo(_bNext));
                     var sm = segMeshes[bi];
-                    sm.position.copy(midPt);
-                    sm.lookAt(nextPt);
+                    sm.position.copy(_bMid);
+                    sm.lookAt(_bNext);
                     sm.scale.set(thick, thick, segLen);
-                    prevPt = nextPt;
+                    _bPrev.copy(_bNext);
                 }
             }
             _rebuildJaggedBolt(1.3);
@@ -3938,9 +3953,11 @@
             var jitterAcc = 0;
             var lastN = t0;
             var _lnFlashPeak = tier === 'lite' ? 2.8 : 4.6;
-            self._aoeFlashLight.color.set(colHex);
-            self._aoeFlashLight.position.copy(pEnd);
-            self._aoeFlashLight.intensity = _lnFlashPeak;
+            if (self._aoeFlashLight) {
+                self._aoeFlashLight.color.set(colHex);
+                self._aoeFlashLight.position.copy(pEnd);
+                self._aoeFlashLight.intensity = _lnFlashPeak;
+            }
             self._wake();
             return new Promise(function (resolve) {
                 self._animations.push({
@@ -3954,7 +3971,7 @@
                         }
                         var op = p < 0.5 ? 0.96 : Math.max(0, 0.96 * (1 - (p - 0.5) / 0.5));
                         for (var mi = 0; mi < segMeshes.length; mi++) segMeshes[mi].material.opacity = op;
-                        self._aoeFlashLight.intensity = _lnFlashPeak * (1 - p);
+                        if (self._aoeFlashLight) self._aoeFlashLight.intensity = _lnFlashPeak * (1 - p);
                         if (!impacted && p >= 0.32) {
                             impacted = true;
                             if (tier !== 'lite') {
@@ -3964,7 +3981,9 @@
                             self._spawnSparks(pEnd, colHex, tier === 'lite' ? 5 : 16);
                             if (Array.isArray(opts.affectedHexes)) {
                                 for (var ah = 0; ah < Math.min(5, opts.affectedHexes.length); ah++) {
-                                    var hm = self._hexByCoord[cellKey(opts.affectedHexes[ah].col, opts.affectedHexes[ah].row)];
+                                    var _ahL = opts.affectedHexes[ah];
+                                    if (!_ahL || _ahL.col == null || _ahL.row == null) continue;
+                                    var hm = self._hexByCoord[cellKey(_ahL.col, _ahL.row)];
                                     if (hm) self._spawnWaveRing(hm.worldX, hm.topY + 0.08, hm.worldZ, colHex, 1.4, Math.round(250 / spd));
                                 }
                             } else {
@@ -3973,7 +3992,7 @@
                             try { onImpact(); } catch (_) {}
                         }
                         if (p >= 1) {
-                            self._aoeFlashLight.intensity = 0;
+                            if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
                             self._disposeFxNode(boltGrp);
                             resolve();
                             return true;
@@ -4127,9 +4146,11 @@
                                     self._disposeFxNode(mGrp);
                                     self._spawnWaveRing(dx, cy + 0.08, dz, colHex, idx === 0 ? 2.6 : 1.7, Math.round(360 / spd));
                                     self._spawnSparks(endPos, colHex, tier === 'lite' ? 5 : 16);
-                                    self._aoeFlashLight.color.set(colHex);
-                                    self._aoeFlashLight.position.copy(endPos);
-                                    self._aoeFlashLight.intensity = tier === 'lite' ? 3.2 : 5.2;
+                                    if (self._aoeFlashLight) {
+                                        self._aoeFlashLight.color.set(colHex);
+                                        self._aoeFlashLight.position.copy(endPos);
+                                        self._aoeFlashLight.intensity = tier === 'lite' ? 3.2 : 5.2;
+                                    }
                                     if (tier !== 'lite') {
                                         self._shakeIntensity = 0.085;
                                         self._shakeUntil = performance.now() + Math.round(220 / spd);
@@ -4149,7 +4170,7 @@
             }
             self._wake();
             return Promise.all(meteorPromises).then(function () {
-                self._aoeFlashLight.intensity = 0;
+                if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
             });
         });
     };

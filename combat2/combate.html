@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T11:05:58Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T11:12:23Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28080,7 +28080,7 @@ function simComputeCover(state, attacker, target, skill) {
     if (!ignoresPartialCover && bestBonus < 2 && state && state.order) {
         for (var ci = 0; ci < state.order.length; ci++) {
             var c = state.order[ci];
-            if (!c || c === attacker || c === target || !c.alive || c.isDead || (c.hp != null && c.hp <= 0)) continue;
+            if (!c || c === attacker || c === target || !c.alive || c.isDead || c.dying || c.stable || (c.hp != null && c.hp <= 0)) continue;
             if (typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(c)) continue;
             if (c.pos && interMap[c.pos.col + ',' + c.pos.row]) {
                 bestCover = 'half';
