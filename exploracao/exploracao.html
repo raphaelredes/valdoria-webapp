@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:05:55Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:15:38Z - do not edit directly, edit source -->
 
 
 
@@ -31728,7 +31728,7 @@ window.__explFetchTO = function(url, opts, ms) {
         if (res.state && Array.isArray(res.state.road_rumors)) {
           if (typeof S !== 'undefined' && S) S.roadRumors = res.state.road_rumors.slice();
           window.__EXPLORE_ROAD_RUMORS = res.state.road_rumors.slice();
-          try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(res.state.road_rumors)); } catch (_) {}
+          try { sessionStorage.setItem(_roadRumorsStorageKey(), JSON.stringify(res.state.road_rumors)); } catch (_) {}
         }
 
         /* Server-Only State (regra #0): o inventário da exploração vem do SERVIDOR no
@@ -86392,7 +86392,7 @@ function _explSyncStateFromServer(state) {
     if (Array.isArray(state.road_rumors)) {
       S.roadRumors = state.road_rumors.slice();
       window.__EXPLORE_ROAD_RUMORS = S.roadRumors;
-      try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(S.roadRumors)); } catch (_) {}
+      try { sessionStorage.setItem(_roadRumorsStorageKey(), JSON.stringify(S.roadRumors)); } catch (_) {}
     }
 
     if (state.char_class && S.player) {
@@ -99747,11 +99747,16 @@ var _LOCAL_RUMOR_PACKS = {
   ]
 };
 
+function _roadRumorsStorageKey() {
+  var cid = (typeof _getRoadExpCurCharId === 'function') ? _getRoadExpCurCharId() : '';
+  return 'vld_road_rumors_v1_' + (cid || 'anon');
+}
+
 function _getActiveDirectionalRumors() {
   if (typeof S !== 'undefined' && S && Array.isArray(S.roadRumors)) return S.roadRumors;
   if (Array.isArray(window.__EXPLORE_ROAD_RUMORS)) return window.__EXPLORE_ROAD_RUMORS;
   try {
-    var raw = sessionStorage.getItem('vld_road_rumors_v1');
+    var raw = sessionStorage.getItem(_roadRumorsStorageKey());
     if (raw) {
       var parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
@@ -99777,7 +99782,7 @@ function _recordDirectionalRumors(rumors) {
   if (cur.length > 12) cur = cur.slice(-12);
   window.__EXPLORE_ROAD_RUMORS = cur;
   if (typeof S !== 'undefined' && S) S.roadRumors = cur;
-  try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(cur)); } catch (_) {}
+  try { sessionStorage.setItem(_roadRumorsStorageKey(), JSON.stringify(cur)); } catch (_) {}
   if (typeof vToast === 'function') vToast('Rumores de estrada anotados no Mapa Regional.', 'info', 3400);
 }
 
@@ -99820,7 +99825,7 @@ function _pickLocalBiomeRoadEvent(biomeKey, edgeId, toNodeId) {
         var pickedEid = rmIds[Math.floor(Math.random() * rmIds.length)];
         rm.triggered = true;
         rm.triggered_event_id = pickedEid;
-        try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(rumors)); } catch (_) {}
+        try { sessionStorage.setItem(_roadRumorsStorageKey(), JSON.stringify(rumors)); } catch (_) {}
         var rmEv = Object.assign({}, db[pickedEid], { id: pickedEid, rumor_match: rm.label || '' });
         var rmIsComb = (typeof _isCombatEvent === 'function') ? _isCombatEvent(rmEv) : !!(rmEv.combat);
         if (!rmIsComb) window._roadSeenLocalEvents[pickedEid] = true;
@@ -100160,7 +100165,7 @@ function _startOrAdvanceRoadStep(road, originInfo, nextMarcoIndex) {
       if (Array.isArray(res.active_rumors)) {
         S.roadRumors = res.active_rumors.slice();
         window.__EXPLORE_ROAD_RUMORS = S.roadRumors;
-        try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(S.roadRumors)); } catch (_) {}
+        try { sessionStorage.setItem(_roadRumorsStorageKey(), JSON.stringify(S.roadRumors)); } catch (_) {}
       }
       var _rsWx = res.world_weather || (res.state && res.state.weather);
       if (_rsWx && typeof _serverWeatherToClientCode === 'function' && typeof S !== 'undefined' && S) {
@@ -100426,7 +100431,7 @@ window._executeRoadVestigeFromMap = function (exp, vestigeDc, bestTagAttr, fbEl,
       if (Array.isArray(res.active_rumors)) {
         S.roadRumors = res.active_rumors.slice();
         window.__EXPLORE_ROAD_RUMORS = S.roadRumors;
-        try { sessionStorage.setItem('vld_road_rumors_v1', JSON.stringify(S.roadRumors)); } catch (_) {}
+        try { sessionStorage.setItem(_roadRumorsStorageKey(), JSON.stringify(S.roadRumors)); } catch (_) {}
       }
       var chk = res.check;
       var doneAnim = function () { showResult(chk, res.narrative || '', res.delta || {}); };
