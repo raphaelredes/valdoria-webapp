@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:24:38Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:28:49Z - do not edit directly, edit source -->
 
 
 
@@ -76383,6 +76383,62 @@ function _appendExploreLootToInventory(lootList) {
 
 }
 
+function _consumeExploreItemLocal(req) {
+  if (!req) return;
+  if (Array.isArray(req)) {
+    req.forEach(function (r) { _consumeExploreItemLocal(r); });
+    return;
+  }
+  var targetName = '';
+  var targetQty = 1;
+  if (typeof req === 'string') {
+    targetName = req;
+  } else if (typeof req === 'object') {
+    targetName = req.item || req.item_id || req.name || req.id || '';
+    targetQty = Math.max(1, Number(req.qty || req.q || req.count || 1));
+  }
+  if (!targetName) return;
+  var _norm = function (s) {
+    return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[-_]/g, ' ').trim();
+  };
+  var targetNorm = _norm(targetName);
+  if (!targetNorm) return;
+  var _deductFromArr = function (arr) {
+    if (!Array.isArray(arr)) return;
+    var rem = targetQty;
+    for (var i = arr.length - 1; i >= 0 && rem > 0; i--) {
+      var it = arr[i];
+      if (!it) continue;
+      var iName = (typeof it === 'string') ? it : (it.name || it.i || it.item || it.id || '');
+      if (_norm(iName) !== targetNorm) continue;
+      if (typeof it === 'string') {
+        arr.splice(i, 1);
+        rem -= 1;
+      } else {
+        var cur = (it.quantity != null) ? Number(it.quantity) : (it.q != null ? Number(it.q) : (it.qty != null ? Number(it.qty) : (it.count != null ? Number(it.count) : 1)));
+        var next = Math.max(0, cur - rem);
+        rem -= (cur - next);
+        if (next <= 0) {
+          arr.splice(i, 1);
+        } else {
+          if (typeof it.quantity === 'number') it.quantity = next;
+          if (typeof it.q === 'number') it.q = next;
+          if (typeof it.qty === 'number') it.qty = next;
+          if (typeof it.count === 'number') it.count = next;
+        }
+      }
+    }
+  };
+  _deductFromArr(window.__EXPLORE_SERVER_INV);
+  if (typeof S !== 'undefined' && S && Array.isArray(S.inventory)) _deductFromArr(S.inventory);
+  if (window.__EXPLORE_MODE !== 'remote' && Array.isArray(window.__EXPLORE_SERVER_INV)) {
+    try { localStorage.setItem(_sharedInvLsKey(), JSON.stringify(window.__EXPLORE_SERVER_INV)); } catch (_) {}
+  }
+  if (typeof removeItem === 'function' && typeof playerInventory !== 'undefined' && playerInventory && playerInventory[targetName]) {
+    try { removeItem(targetName, targetQty); } catch (_) {}
+  }
+}
+
 
 
 function _showExploreRewardCard(items, deltas, onContinue) {
@@ -85689,11 +85745,17 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
 
   if (outcome.hp_delta != null) dHp = Number(outcome.hp_delta) || 0;
 
+  else if (outcome.reward_hp) dHp = Number(outcome.reward_hp) || 0;
+
+  else if (outcome.damage_hp) dHp = -(Number(outcome.damage_hp) || 0);
+
   else if (outcome.hp_loss) dHp = -(Number(outcome.hp_loss) || 0);
 
   else if (outcome.hp_gain) dHp = Number(outcome.hp_gain) || 0;
 
   if (outcome.mp_delta != null) dMp = Number(outcome.mp_delta) || 0;
+
+  else if (outcome.reward_mp) dMp = Number(outcome.reward_mp) || 0;
 
   else if (outcome.mp_loss) dMp = -(Number(outcome.mp_loss) || 0);
 
@@ -85727,6 +85789,20 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
 
     if (dXp > 0) window.S.player.xp = (window.S.player.xp || 0) + dXp;
 
+  }
+
+  var _locDirectItems = [];
+  if (outcome.reward_items) {
+    if (Array.isArray(outcome.reward_items)) _locDirectItems = _locDirectItems.concat(outcome.reward_items);
+    else _locDirectItems.push(outcome.reward_items);
+  }
+  if (outcome.reward_item) _locDirectItems.push(outcome.reward_item);
+  if (outcome.give_item) _locDirectItems.push(outcome.give_item);
+  if (ch && ch.consume_item) {
+    try { _consumeExploreItemLocal(ch.consume_item); } catch (_) {}
+  }
+  if (_locDirectItems.length) {
+    try { _appendExploreLootToInventory(_locDirectItems); } catch (_) {}
   }
 
   if (typeof updateHud === 'function') updateHud();
@@ -85777,7 +85853,7 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
 
     } : null,
 
-    loot: outcome.loot || [],
+    loot: (outcome.loot || []).concat(_locDirectItems),
 
     return_to_city: !!outcome.return_to_city,
 
@@ -87946,17 +88022,27 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
   if (outcome.hp_loss) S.player.hp = Math.max(0, S.player.hp - outcome.hp_loss);
 
+  if (outcome.damage_hp) S.player.hp = Math.max(0, S.player.hp - outcome.damage_hp);
+
   if (outcome.mp_loss) S.player.mp = Math.max(0, S.player.mp - outcome.mp_loss);
 
   if (outcome.exh_gain) S.player.exh = Math.min(6, S.player.exh + outcome.exh_gain);
 
   if (outcome.hp_gain) S.player.hp = Math.min(S.player.mhp, S.player.hp + outcome.hp_gain);
 
+  if (outcome.reward_hp) S.player.hp = Math.min(S.player.mhp, S.player.hp + outcome.reward_hp);
+
   // X-6.5.51m: outcomes diretos (gold/xp/mp_gain) — eventos procedurais usam.
 
   if (outcome.mp_gain && S.player.mmp > 0) {
 
     S.player.mp = Math.min(S.player.mmp, S.player.mp + outcome.mp_gain);
+
+  }
+
+  if (outcome.reward_mp && S.player.mmp > 0) {
+
+    S.player.mp = Math.min(S.player.mmp, S.player.mp + outcome.reward_mp);
 
   }
 
@@ -87970,6 +88056,8 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
     S.gold = Math.max(0, (S.gold || 0) + outcome.reward_gold);
 
+    if (S.player) S.player.gold = S.gold;
+
     LOG('ECONOMY', 'outcome.reward_gold applied delta=' + outcome.reward_gold + ' new_gold=' + S.gold);
 
   }
@@ -87979,6 +88067,8 @@ function applyChoiceOutcome(choice, success, total, dc) {
   if (_cgVal > 0) {
 
     S.gold = Math.max(0, (S.gold || 0) - _cgVal);
+
+    if (S.player) S.player.gold = S.gold;
 
     LOG('ECONOMY', 'choice.consume_gold deducted=' + _cgVal + ' new_gold=' + S.gold);
 
@@ -88010,6 +88100,24 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
   }
 
+  if (outcome.give_item) {
+
+    _directItems.push(outcome.give_item);
+
+  }
+
+  if (choice && choice.consume_item) {
+
+    try { _consumeExploreItemLocal(choice.consume_item); } catch (_) {}
+
+  }
+
+  if (_directItems.length) {
+
+    try { _appendExploreLootToInventory(_directItems); } catch (_) {}
+
+  }
+
   for (var _dii = 0; _dii < _directItems.length; _dii++) {
 
     var _dit = _directItems[_dii];
@@ -88021,16 +88129,6 @@ function applyChoiceOutcome(choice, success, total, dc) {
     if (_dId) {
 
       if (typeof addItem === 'function') addItem(_dId, _dQty);
-
-      if (S.inventory && Array.isArray(S.inventory)) {
-
-        var _ex = S.inventory.find(function(it) { return it.id === _dId; });
-
-        if (_ex) _ex.count = (_ex.count || 1) + _dQty;
-
-        else S.inventory.push({ id: _dId, count: _dQty });
-
-      }
 
       LOG('INVENTORY', 'reward_item granted: ' + _dId + ' qty=' + _dQty);
 
