@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:43:07Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:48:35Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -29063,13 +29063,16 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
         var isHostile = (mt === 'e' && (ht === 'p' || ht === 'a')) || ((mt === 'p' || mt === 'a') && ht === 'e');
         if (!isHostile) continue;
 
-        var hFeats = h.feats || [];
-        var hAcq = h.acquired || [];
-        if (isDisengaged && hFeats.indexOf('sentinel') < 0 && hAcq.indexOf('sentinel') < 0 && !h.sentinel) continue;
+        var hFeats = Array.isArray(h.feats) ? h.feats : [];
+        var hAcq = Array.isArray(h.acquired) ? h.acquired : [];
+        if (isDisengaged && hFeats.indexOf('sentinel') < 0 && hFeats.indexOf('sentinela') < 0 && hAcq.indexOf('sentinel') < 0 && hAcq.indexOf('sentinela') < 0 && !h.sentinel) continue;
 
         // Mobile feat: mover atacou este hostil neste turno
-        var moverAttacked = mover._attackedThisTurn || [];
-        var moverHasMob = ((mover.feats || []).indexOf('mobile') >= 0 || (mover.acquired || []).indexOf('mobile') >= 0 || !!mover.avoid_opportunity);
+        var moverAttacked = Array.isArray(mover._attackedThisTurn) ? mover._attackedThisTurn : [];
+        var _mFeats = Array.isArray(mover.feats) ? mover.feats : [];
+        var _mAcq = Array.isArray(mover.acquired) ? mover.acquired : [];
+        var moverHasMob = (_mFeats.indexOf('mobile') >= 0 || _mFeats.indexOf('movel') >= 0 || _mFeats.indexOf('móvel') >= 0 || _mFeats.indexOf('mobilidade') >= 0
+            || _mAcq.indexOf('mobile') >= 0 || _mAcq.indexOf('movel') >= 0 || _mAcq.indexOf('móvel') >= 0 || _mAcq.indexOf('mobilidade') >= 0 || !!mover.avoid_opportunity);
         if (moverHasMob && moverAttacked.indexOf(h.n) >= 0) continue;
 
         // Incapacitado ou surpreso não pode reagir 

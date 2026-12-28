@@ -2655,7 +2655,9 @@
             var rDum = this._ringDummy || (this._ringDummy = new THREE.Object3D());
             var ahCount = 0;
             for (var ah = 0; ah < aoeCfg.affectedHexes.length && ahCount < 128; ah++) {
-                var hm = this._hexByCoord[cellKey(aoeCfg.affectedHexes[ah].col, aoeCfg.affectedHexes[ah].row)];
+                var _ahItem = aoeCfg.affectedHexes[ah];
+                if (!_ahItem || _ahItem.col == null || _ahItem.row == null) continue;
+                var hm = this._hexByCoord[cellKey(_ahItem.col, _ahItem.row)];
                 if (!hm) continue;
                 rDum.position.set(hm.worldX, hm.topY + 0.04, hm.worldZ);
                 rDum.rotation.set(0, 0, 0);
@@ -2691,9 +2693,11 @@
         }
 
         var _tpFlashPeak = tier === 'lite' ? 2.4 : 4.2;
-        this._aoeFlashLight.color.set(portalCol);
-        this._aoeFlashLight.position.set(meta.worldX, endY + 0.9, meta.worldZ);
-        this._aoeFlashLight.intensity = _tpFlashPeak;
+        if (this._aoeFlashLight) {
+            this._aoeFlashLight.color.set(portalCol);
+            this._aoeFlashLight.position.set(meta.worldX, endY + 0.9, meta.worldZ);
+            this._aoeFlashLight.intensity = _tpFlashPeak;
+        }
         node.group.position.set(meta.worldX, endY + (noMotion ? 0 : 0.48), meta.worldZ);
         node.groundHolder.position.set(meta.worldX, meta.topY, meta.worldZ);
         node.targetPos.set(meta.worldX, endY, meta.worldZ);
@@ -2712,7 +2716,7 @@
                 var p = Math.min(1, (now - t0) / dur);
                 if (p >= 1) {
                     node.group.position.y = endY;
-                    self._aoeFlashLight.intensity = 0;
+                    if (self._aoeFlashLight) self._aoeFlashLight.intensity = 0;
                     return true;
                 }
                 node.group.position.y = endY + (noMotion ? 0 : (1 - p) * 0.48);
