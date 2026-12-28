@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:07:23Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:14:46Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27069,7 +27069,7 @@ async function simApplyTacticalKnockback(s, actor, target, pushHexes, reasonLabe
                 var _bestObsDiff = 999;
                 for (var _oi = 0; _oi < neighbors.length; _oi++) {
                     var _nbO = neighbors[_oi];
-                    var _oFound = s.battlefield.obstacles.find(function (ob) { return ob && ob.col === _nbO.col && ob.row === _nbO.row && ob.interactive && ob.hp != null; });
+                    var _oFound = s.battlefield.obstacles.find(function (ob) { return ob && !ob.destroyed && ob.col === _nbO.col && ob.row === _nbO.row && ob.interactive && ob.hp != null && ob.hp > 0; });
                     if (!_oFound) continue;
                     var _oCen = hexCenter(_nbO.col, _nbO.row);
                     var _oAng = Math.atan2(_oCen.cy - originCen.cy, _oCen.cx - originCen.cx);

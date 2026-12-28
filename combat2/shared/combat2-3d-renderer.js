@@ -3314,7 +3314,7 @@
                 return Promise.resolve();
             }
             var staggerMs = clampNum(155 / spd, 55, 190);
-            var trailLen = tier === 'lite' ? 3 : 5;
+            var trailLen = tier === 'lite' ? 1 : 5;
             var dartPromises = [];
 
             list.forEach(function (item, idx) {
