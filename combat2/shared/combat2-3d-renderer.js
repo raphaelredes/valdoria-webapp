@@ -1432,7 +1432,7 @@
         var cov = obs.cover || 'half';
         var objKind = String(obs.obstacle_kind || obs.objKind || '').toLowerCase();
         var nameLow = String(obs.name || '').toLowerCase();
-        var isBroken = obs.hp != null && obs.hp <= 0;
+        var isBroken = !!(obs.destroyed || (obs.hp != null && obs.hp <= 0));
         var accentSpot = null;
 
         if (isBroken) {

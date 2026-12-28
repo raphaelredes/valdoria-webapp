@@ -1214,7 +1214,8 @@
             var actIdx = getActiveIdx();
             var act = actIdx >= 0 ? ordered[actIdx] : null;
             var nearTrap = false;
-            if (act && (act.enc.category === 'trap' || act.enc.category === 'hazard') && hexDistOddR(pCol, pRow, act.col, act.row) <= 4) {
+            var _actCat = (act && act.enc) ? String(act.enc.category || '').toLowerCase() : '';
+            if ((_actCat === 'trap' || _actCat === 'hazard') && hexDistOddR(pCol, pRow, act.col, act.row) <= 4) {
                 nearTrap = true;
             }
             var cKey = 'c_' + Math.floor(pCol / 3) + '_' + Math.floor(pRow / 3);
@@ -1228,6 +1229,10 @@
         };
 
         btnTorch.onclick = function () {
+            if (torchBonusSteps >= 4) {
+                setWhisper('A tocha já arde no brilho máximo — avance pelos corredores para revelar mais trechos.', 'alert');
+                return;
+            }
             torchBonusSteps = 4;
             revealFrom(pCol, pRow);
             persist();
@@ -1237,8 +1242,12 @@
         };
 
         stageBtn.onclick = function () {
-            renderDrawer();
-            drawer.classList.toggle('is-open');
+            if (!drawer.classList.contains('is-open')) {
+                renderDrawer();
+                drawer.classList.add('is-open');
+            } else {
+                drawer.classList.remove('is-open');
+            }
         };
 
         btnZIn.onclick = function () { var nz = Math.min(2.0, zoom + 0.2); if (nz !== zoom) { zoom = nz; scheduleDraw(); } };

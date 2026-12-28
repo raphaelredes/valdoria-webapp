@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:15:11Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:20:20Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22829,8 +22829,9 @@ function _simAttackAdvDetails(actor, target, skill) {
             var ally = currentState.order[pi];
             var sameProtTeam = targetIsEnemy ? (ally && ally.t === 'e') : (ally && (ally.t === 'p' || ally.t === 'a'));
             if (ally && ally !== target && ally.alive && !ally.isDead && !(typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(ally)) && sameProtTeam) {
-                var acq = ally.acquired || [];
-                if (acq.indexOf('fighting_style_protection') >= 0 && (ally.hasShield || ally.has_shield) && !ally.reaction_spent && !ally.reactionSpent) {
+                var _allyAcq = Array.isArray(ally.acquired) ? ally.acquired : [];
+                var _allyFeats = Array.isArray(ally.feats) ? ally.feats : [];
+                if ((_allyAcq.indexOf('fighting_style_protection') >= 0 || _allyFeats.indexOf('fighting_style_protection') >= 0) && (ally.hasShield || ally.has_shield) && !ally.reaction_spent && !ally.reactionSpent) {
                     var allyNoReact = !!ally.noReactions || !!ally.reactionDisabled || (Array.isArray(ally.se) && ally.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.noReactions || st.reactionDisabled || st.noReaction); }));
                     var allyIncap = allyNoReact || (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(ally)) || simHasCondition(ally, 'incapacitated') || simHasCondition(ally, 'blind');
                     var allySeesAtk = !simHasCondition(actor, 'invisible') || ally.blindsight || ally.truesight || ally.seeInvisibility || ally.see_invisibility;
@@ -22847,9 +22848,10 @@ function _simAttackAdvDetails(actor, target, skill) {
 
     // Sensibilidade à Luz Solar (Drow, Kobold, Duergar, Espectro)
     if (typeof _simIsDirectSunlight === 'function' && _simIsDirectSunlight(currentState)) {
-        var _srLow = String(actor.subrace || '').toLowerCase();
-        var _rLow = String(actor.race || '').toLowerCase();
-        if (actor.sunlightSensitivity || actor.sunlight_sensitivity || _srLow === 'drow' || _srLow === 'duergar' || _rLow === 'kobold') {
+        var _srLow = String(actor.subrace || '').toLowerCase().trim();
+        var _rLow = String(actor.raceKey || actor.race || '').toLowerCase().trim();
+        var _hasSunSe = Array.isArray(actor.se) && actor.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.sunlightSensitivity || st.sunlight_sensitivity); });
+        if (actor.sunlightSensitivity || actor.sunlight_sensitivity || _hasSunSe || _srLow === 'drow' || _srLow === 'duergar' || _rLow === 'kobold') {
             disReasons.push('Sensibilidade à Luz Solar');
         }
     }
