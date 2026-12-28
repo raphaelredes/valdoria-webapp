@@ -4529,8 +4529,11 @@
                         self._cam.desiredTarget.addScaledVector(self._panFwdVec, pmy * panSpd);
                         self._cam.desiredTarget.x = clampNum(self._cam.desiredTarget.x, -22, 22);
                         self._cam.desiredTarget.z = clampNum(self._cam.desiredTarget.z, -22, 22);
+                        lastMid.x = midX;
+                        lastMid.y = midY;
+                    } else {
+                        lastMid = { x: midX, y: midY };
                     }
-                    lastMid = { x: midX, y: midY };
                     dragMoved = true;
                     self._wake();
                     return;
@@ -4545,7 +4548,8 @@
                         try { evTarget.setPointerCapture(e.pointerId); } catch {}
                     }
                 }
-                lastPos = { x: e.clientX, y: e.clientY };
+                lastPos.x = e.clientX;
+                lastPos.y = e.clientY;
 
                 if (e.buttons === 2 || e.shiftKey || e.ctrlKey) {
                     var panK = self._cam.desiredRadius * 0.0020;

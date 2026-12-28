@@ -1284,6 +1284,7 @@
             }
         }
         function onPointerUp(e) {
+            try { canvas.releasePointerCapture(e.pointerId); } catch (_c) {}
             delete pointers[e.pointerId];
             var rem = Object.keys(pointers);
             if (rem.length < 2 && pinch) {
@@ -1308,8 +1309,17 @@
             tryMoveTo(h.col, h.row);
         }
         function onPointerCancel(e) {
+            try { canvas.releasePointerCapture(e.pointerId); } catch (_c) {}
             delete pointers[e.pointerId];
-            if (Object.keys(pointers).length < 2) pinch = null;
+            var remC = Object.keys(pointers);
+            if (remC.length < 2) {
+                pinch = null;
+                if (remC.length === 1) {
+                    var rc = pointers[remC[0]];
+                    drag = { x: rc.x, y: rc.y, px: panX, py: panY, moved: true };
+                    return;
+                }
+            }
             drag = null;
         }
         function onWheel(e) {

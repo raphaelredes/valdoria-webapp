@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:05:58Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:11:02Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23276,12 +23276,15 @@ function _simRacialResists(unit, dmgType) {
 
 function _simHasEvasion(u) {
     if (!u) return false;
+    if ((typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(u))
+        || (typeof simHasCondition === 'function' && simHasCondition(u, 'incapacitated'))) {
+        return false;
+    }
     if (Array.isArray(u.se) && u.se.some(function (st) {
         return st && st.halfDmgDexSaveOnly && (st.turnsLeft == null || st.turnsLeft > 0);
     })) {
         return true;
     }
-    if (typeof simHasCondition === 'function' && simHasCondition(u, 'incapacitated')) return false;
     var cNorm = String(u.cls || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     var lvl = (u.lvl | 0) || 1;
     return lvl >= 7 && (cNorm.indexOf('ladin') >= 0 || cNorm.indexOf('rogue') >= 0 || cNorm.indexOf('monge') >= 0 || cNorm.indexOf('monk') >= 0);
@@ -23289,8 +23292,8 @@ function _simHasEvasion(u) {
 
 function _tryUseLegendaryResistance(s, target, label) {
     if (!target) return false;
-    var _lrMax = target.legendaryResistances | 0;
-    var _lrUsed = target.legendaryResistancesUsed | 0;
+    var _lrMax = Math.max(target.legendaryResistances | 0, target.legendary_resistances | 0);
+    var _lrUsed = Math.max(target.legendaryResistancesUsed | 0, target.legendary_resistances_used | 0);
     if (_lrMax <= _lrUsed) return false;
     target.legendaryResistancesUsed = _lrUsed + 1;
     target.legendary_resistances_used = target.legendaryResistancesUsed;
