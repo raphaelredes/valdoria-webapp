@@ -823,12 +823,17 @@
             draw(performance.now());
         }
 
+        var HEX_COS = [], HEX_SIN = [];
+        for (var _hi = 0; _hi < 6; _hi++) {
+            var _ha = (Math.PI / 180) * (60 * _hi - 30);
+            HEX_COS.push(Math.cos(_ha));
+            HEX_SIN.push(Math.sin(_ha));
+        }
         function drawHexPoly(cx, cy, radius) {
             ctx.beginPath();
             for (var i = 0; i < 6; i++) {
-                var ang = (Math.PI / 180) * (60 * i - 30);
-                var px = cx + radius * Math.cos(ang);
-                var py = cy + radius * Math.sin(ang);
+                var px = cx + radius * HEX_COS[i];
+                var py = cy + radius * HEX_SIN[i];
                 if (i === 0) ctx.moveTo(px, py);
                 else ctx.lineTo(px, py);
             }
@@ -852,14 +857,21 @@
             ctx.translate(-camX, -camY);
 
             var vr = visionRadius();
+            var halfW = (viewW * 0.5) / zoom + hexSize * 1.45;
+            var halfH = (viewH * 0.5) / zoom + hexSize * 1.45;
+            var centerWX = camX - (panX + shX) / zoom;
+            var centerWY = camY - (panY + shY) / zoom;
+            var minWX = centerWX - halfW, maxWX = centerWX + halfW;
+            var minWY = centerWY - halfH, maxWY = centerWY + halfH;
             // 1. Tiles
             for (var r = 0; r < rows; r++) {
                 for (var c = 0; c < cols; c++) {
+                    var ctr = hexCenter(c, r);
+                    if (ctr.x < minWX || ctr.x > maxWX || ctr.y < minWY || ctr.y > maxWY) continue;
                     var k = hexKey(c, r);
                     var seen = !!visitedSet[k];
                     var d = hexDistOddR(pCol, pRow, c, r);
                     var inSight = d <= vr;
-                    var ctr = hexCenter(c, r);
                     var ch = grid[r][c];
                     drawHexPoly(ctr.x, ctr.y, hexSize - 0.6);
                     if (!seen && !inSight) {

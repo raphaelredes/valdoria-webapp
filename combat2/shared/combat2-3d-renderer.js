@@ -4805,16 +4805,10 @@
         }
         var hasVisAura = false;
         for (var ai = 0; ai < this._auraPool.length; ai++) {
-            var am = this._auraPool[ai];
-            if (am.visible) {
-                hasVisAura = true;
-                if (!noMotion && am.userData.rotateSpeed) {
-                    am.rotation.y += am.userData.rotateSpeed * dt;
-                }
-            }
+            if (this._auraPool[ai].visible) { hasVisAura = true; break; }
         }
         var hasVisBeacons = false;
-        if (this._beaconInstMesh && this._interactiveMeta && this._interactiveMeta.length > 0) {
+        if (!noMotion && tier === 'full' && this._beaconInstMesh && this._interactiveMeta && this._interactiveMeta.length > 0) {
             for (var bi = 0; bi < this._interactiveMeta.length; bi++) {
                 var bm = this._interactiveMeta[bi];
                 if (!bm.destroyed && !bm.hidden) { hasVisBeacons = true; break; }
@@ -4826,6 +4820,15 @@
         if (tier === 'lite' && !isActivePlay && (hasWeather || hasVisSurf || hasVisAura) && (++this._frameTick % 2 === 1)) {
             this._rafId = requestAnimationFrame(this._boundLoop);
             return;
+        }
+
+        if (!noMotion && hasVisAura) {
+            for (var ai2 = 0; ai2 < this._auraPool.length; ai2++) {
+                var am = this._auraPool[ai2];
+                if (am.visible && am.userData.rotateSpeed) {
+                    am.rotation.y += am.userData.rotateSpeed * dt;
+                }
+            }
         }
 
         // Pulso sutil de materiais de superficie (O(tipos) ao inves de O(hex); estatico em lite)

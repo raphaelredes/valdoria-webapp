@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T07:27:08Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T07:34:09Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27967,7 +27967,7 @@ function simComputeCover(state, attacker, target, skill) {
     var feats = (attacker && attacker.feats) || [];
     var acq = (attacker && attacker.acquired) || [];
     var hasSS = feats.indexOf('sharpshooter') >= 0 || acq.indexOf('sharpshooter') >= 0 || feats.indexOf('atirador_agucado') >= 0 || acq.indexOf('atirador_agucado') >= 0;
-    var hasSpSn = feats.indexOf('spell_sniper') >= 0 || acq.indexOf('spell_sniper') >= 0;
+    var hasSpSn = feats.indexOf('spell_sniper') >= 0 || acq.indexOf('spell_sniper') >= 0 || feats.indexOf('atirador_de_magia') >= 0 || acq.indexOf('atirador_de_magia') >= 0 || !!(attacker && attacker.has_spell_sniper);
     var spSnApplies = hasSpSn && (!skill || !!(skill.spellAttack || skill.isSpellAttack || ((skill.kind === 'spell' || skill.scale === 'cantrip') && !skill.save)));
     var ignoresPartialCover = !!(attacker && (attacker.ignores_cover || attacker.ignoresCover || hasSS || spSnApplies));
 
@@ -28646,7 +28646,7 @@ function previewTacticalHexTarget(col, row) {
  * - Armas à distância (Arco, Besta, Dardo, etc.): 16 hexes (80 pés = 24m) ou range_feet // 5.
  */
 function simGetAttackReach(unit, skill) {
-    var _snMult = (unit && ((unit.feats || []).indexOf('spell_sniper') >= 0 || (unit.acquired || []).indexOf('spell_sniper') >= 0)) ? 2 : 1;
+    var _snMult = (unit && ((unit.feats || []).indexOf('spell_sniper') >= 0 || (unit.acquired || []).indexOf('spell_sniper') >= 0 || (unit.feats || []).indexOf('atirador_de_magia') >= 0 || (unit.acquired || []).indexOf('atirador_de_magia') >= 0 || !!unit.has_spell_sniper)) ? 2 : 1;
     if (skill) {
         var _isSpAtkR = !!(skill.spellAttack || skill.isSpellAttack) || (!!(skill.kind === 'spell' || skill.scale === 'cantrip') && !skill.save);
         if (skill.rangeHexes) {
