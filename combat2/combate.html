@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:24:04Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:28:29Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -24152,27 +24152,29 @@ function clearDownedMeta(u) {
 function simDropConcentration(s, caster, logReason) {
     if (!caster || !caster.se) return [];
     var lost = [];
-    var _applyLeth = false;
+    var _lethTargets = [];
     caster.se = caster.se.filter(function (x) {
         if (x && x.concentration) {
             lost.push(x.id || 'buff');
-            if (x.lethargyOnExpire || x.id === 'haste') _applyLeth = true;
+            var _lt = caster;
             if (x.concSummonSpellId && typeof _dissipateConjuredSummons === 'function') {
                 _dissipateConjuredSummons(s, caster, x.concSummonSpellId);
             }
             if (x.linkedConditionId != null && x.linkedTargetIdx != null && s && s.order && s.order[x.linkedTargetIdx]) {
                 var lkT = s.order[x.linkedTargetIdx];
+                if (x.lethargyOnExpire || x.id === 'haste') _lt = lkT;
                 var lkBefore = (lkT.se || []).length;
                 lkT.se = (lkT.se || []).filter(function (y) { return !y || y.id !== x.linkedConditionId; });
                 if ((lkT.se || []).length < lkBefore && s.log) {
                     s.log.push((lkT.n || '?') + ' se liberta — a concentração de ' + (caster.n || '?') + ' foi encerrada.');
                 }
             }
+            if (x.lethargyOnExpire || x.id === 'haste') _lethTargets.push(_lt);
             return false;
         }
         return true;
     });
-    if (_applyLeth) _simApplyHasteLethargy(s, caster);
+    for (var _li = 0; _li < _lethTargets.length; _li++) _simApplyHasteLethargy(s, _lethTargets[_li]);
     if (lost.length && s && s.log) {
         if (logReason) s.log.push(logReason);
         else s.log.push((caster.n || '?') + ' encerra concentração — ' + lost.join(', ') + '.');
@@ -24320,17 +24322,18 @@ function simCheckConcentrationOnDamage(target, damageAmount) {
         }
     } else {
         var lost = [];
-        var _concLethargy = false;
+        var _concLethTargets = [];
         target.se = target.se.filter(function (x) {
             if (x && x.concentration) {
                 lost.push(x.n || x.id || 'buff');
-                if (x.lethargyOnExpire || x.id === 'haste') _concLethargy = true;
+                var _clt = target;
                 if (x.concSummonSpellId && typeof _dissipateConjuredSummons === 'function') {
                     _dissipateConjuredSummons(currentState, target, x.concSummonSpellId);
                 }
                 if (x.linkedConditionId != null && x.linkedTargetIdx != null
                         && currentState && currentState.order && currentState.order[x.linkedTargetIdx]) {
                     var _lkT = currentState.order[x.linkedTargetIdx];
+                    if (x.lethargyOnExpire || x.id === 'haste') _clt = _lkT;
                     var _lkBefore = (_lkT.se || []).length;
                     _lkT.se = (_lkT.se || []).filter(function (y) {
                         return !y || y.id !== x.linkedConditionId;
@@ -24349,12 +24352,13 @@ function simCheckConcentrationOnDamage(target, damageAmount) {
                         } catch (_eLkOuter) {}
                     }
                 }
+                if (x.lethargyOnExpire || x.id === 'haste') _concLethTargets.push(_clt);
                 return false;
             }
             return true;
         });
-        if (_concLethargy && typeof _simApplyHasteLethargy === 'function') {
-            _simApplyHasteLethargy(currentState, target);
+        if (typeof _simApplyHasteLethargy === 'function') {
+            for (var _cli = 0; _cli < _concLethTargets.length; _cli++) _simApplyHasteLethargy(currentState, _concLethTargets[_cli]);
         }
         if (currentState && currentState.log) {
             currentState.log.push(target.n + ' PERDE concentração (' + roll + '+' + conMod + '=' + total + ' vs CD ' + dc + ') — ' + lost.join(', ') + '.');
@@ -56776,24 +56780,29 @@ async function playTurn(aIdx, tIdx, opts) {
                 if (aed.concentration && actor) {
                     actor.se = actor.se || [];
                     var _sameAoeConcId = 'conc_' + (_debuffEntry.id || 'cond');
-                    var _applyLethOc = false;
+                    var _lethTargetsOc = [];
                     for (var _ocI = actor.se.length - 1; _ocI >= 0; _ocI--) {
                         var _ocE = actor.se[_ocI];
                         if (!_ocE || !_ocE.concentration) continue;
                         if (opts && opts.aoeSecondary && _ocE.id === _sameAoeConcId) continue;
-                        if (_ocE.lethargyOnExpire || _ocE.id === 'haste') _applyLethOc = true;
+                        var _ocLt = actor;
+                        if (_ocE.concSummonSpellId && typeof _dissipateConjuredSummons === 'function') {
+                            _dissipateConjuredSummons(s, actor, _ocE.concSummonSpellId);
+                        }
                         if (_ocE.linkedConditionId != null && _ocE.linkedTargetIdx != null
                                 && s && s.order && s.order[_ocE.linkedTargetIdx]) {
                             var _ocT = s.order[_ocE.linkedTargetIdx];
+                            if (_ocE.lethargyOnExpire || _ocE.id === 'haste') _ocLt = _ocT;
                             _ocT.se = (_ocT.se || []).filter(function (x) {
                                 return !x || x.id !== _ocE.linkedConditionId;
                             });
                             if (s.log) s.log.push((_ocT.n || '?') + ' se liberta — ' + (actor.n || '?') +
                                 ' trocou de concentração (apenas uma por vez).');
                         }
+                        if (_ocE.lethargyOnExpire || _ocE.id === 'haste') _lethTargetsOc.push(_ocLt);
                         actor.se.splice(_ocI, 1);
                     }
-                    if (_applyLethOc) _simApplyHasteLethargy(s, actor);
+                    for (var _oli = 0; _oli < _lethTargetsOc.length; _oli++) _simApplyHasteLethargy(s, _lethTargetsOc[_oli]);
                     actor.se.push({
                         id: 'conc_' + (_debuffEntry.id || 'cond'), kind: 'buff', ico: '',
                         n: 'Concentração (' + (_debuffEntry.n || 'condição') + ')',
