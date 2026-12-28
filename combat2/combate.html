@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:49:16Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:54:15Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23182,7 +23182,7 @@ function _simApplyDmgReduction(target, dmg, ctx) {
     }
     var hasHalf = Array.isArray(target.se) && target.se.some(function (st) {
         if (!st) return false;
-        if (st.resistAllDmg) return true;
+        if (st.resistAllDmg && !ctx.skipResistAll) return true;
         if (st.halfDmg) return true;
         return false;
     });
@@ -24673,9 +24673,18 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         var _isWetTarget = (target.wetTurns | 0) > 0;
         var _hasWetVuln = _isWetTarget && (_canonDt === 'cold' || _canonDt === 'lightning');
         var _hasWetRes = _isWetTarget && (_canonDt === 'fire');
-        var _hasImm = Array.isArray(target.immunities) && target.immunities.some(function (im) { return String(im).toLowerCase().trim() === _canonDt; });
-        var _hasVuln = Array.isArray(target.vulnerabilities) && target.vulnerabilities.some(function (vul) { return String(vul).toLowerCase().trim() === _canonDt; });
-        var _hasCreatRes = Array.isArray(target.resistances) && target.resistances.some(function (res) { return String(res).toLowerCase().trim() === _canonDt; });
+        var _normArrDt = function (x) { var s = String(x).toLowerCase().trim(); return _canonDtMap[s] || s; };
+        var _tgtClsDef = String(target.cls || target.classId || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        var _tgtSubDef = String(target.subclassId || target.subclass || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        var _tgtLvlDef = (target.lvl || target.level || 1) | 0;
+        var _isPetTgt = Array.isArray(target.se) && target.se.some(function (x) { return x && (x.petrified || x.id === 'petrified'); });
+        var _hasPurityOfBody = (_tgtClsDef === 'monge' || _tgtClsDef === 'monk') && _tgtLvlDef >= 10;
+        var _hasNaturesWard = ((_tgtClsDef === 'paladino' || _tgtClsDef === 'paladin') && _tgtLvlDef >= 10 && (_tgtSubDef.indexOf('ancia') >= 0 || _tgtSubDef.indexOf('ancient') >= 0)) || !!target.naturesWard;
+        var _hasTraitPoisonImm = (_canonDt === 'poison') && (_hasPurityOfBody || _hasNaturesWard || _isPetTgt);
+        var _hasImm = _hasTraitPoisonImm || (Array.isArray(target.immunities) && target.immunities.some(function (im) { return _normArrDt(im) === _canonDt; }));
+        var _hasVuln = Array.isArray(target.vulnerabilities) && target.vulnerabilities.some(function (vul) { return _normArrDt(vul) === _canonDt; });
+        var _hasCreatRes = Array.isArray(target.resistances) && target.resistances.some(function (res) { return _normArrDt(res) === _canonDt; });
+        var _hasResistAllSe = Array.isArray(target.se) && target.se.some(function (x) { return x && x.resistAllDmg && (x.turnsLeft == null || x.turnsLeft > 0) && !(_canonDt === 'force' && (x.id === 'empty_body' || x.emptyBody)); });
         var _hasRacialRes = !!_simRacialResists(target, _canonDt);
         var _isRagingHp = Array.isArray(target.se) && target.se.some(function (x) { return x && (x.rageResistance || x.rageDmg || x.id === 'furia'); });
         var _hasRageBpsRes = _isRagingHp && (['slashing', 'piercing', 'bludgeoning'].indexOf(_canonDt) >= 0);
@@ -24683,7 +24692,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             && typeof _subclassKeyNorm === 'function' && _subclassKeyNorm(target.subclass) === 'totem_warrior'
             && (target.acquired || []).indexOf('totem_bear') >= 0;
         var _hasAnyVuln = _isTargetVulnerable || _hasVuln || _hasWetVuln;
-        var _hasAnyRes = _isTargetResistant || _hasCreatRes || _hasRacialRes || _hasWetRes || _hasRageBpsRes || _hasBearTotemRes;
+        var _hasAnyRes = _isTargetResistant || _hasCreatRes || _hasRacialRes || _hasWetRes || _hasRageBpsRes || _hasBearTotemRes || _isPetTgt || _hasResistAllSe;
         if (_hasImm || _isTargetImmune) {
             _isTargetImmune = true;
             damageApplied = 0;
@@ -24734,7 +24743,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
     if (damageApplied > 0 && !dmgMeta.noReduction) {
         /* V1.7 Sprint-17 Ronda 13 (2026-04-21 QA ) — passa contexto
            completo pra Evasion: saveAbility + saveFailed. */
-        var _redCtx = { saveAbility: dmgMeta.saveAbility, saveFailed: dmgMeta.saveFailed, saveNegates: !!dmgMeta.saveNegates };
+        var _redCtx = { saveAbility: dmgMeta.saveAbility, saveFailed: dmgMeta.saveFailed, saveNegates: !!dmgMeta.saveNegates, skipResistAll: (!dmgMeta.skipModifiers && !!dmgMeta.dmgType) };
         var reduced = _simApplyDmgReduction(target, damageApplied, _redCtx);
         if (reduced < damageApplied) {
             var diff = damageApplied - reduced;
@@ -31743,6 +31752,7 @@ function simApplyHexSurface(state, col, row, surfaceType, turns, sourceName) {
         electrified_water: { n: 'Água Eletrificada', hk: 'damage', dt: 'elétrico', dd: { n: 1, d: 4 } },
         oil: { n: 'Poça de Óleo', hk: 'save_prone', dt: 'oil', dc: 10 },
         poison: { n: 'Névoa Tóxica', hk: 'damage', dt: 'veneno', dd: { n: 1, d: 4 } },
+        acid: { n: 'Poça Ácida', hk: 'damage', dt: 'ácido', dd: { n: 1, d: 4 } },
         steam: { n: 'Vapor Denso', hk: null, dt: 'steam', obscured: true }
     };
     var meta = metaMap[stNorm] || metaMap.fire;
