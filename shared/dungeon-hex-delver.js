@@ -462,9 +462,9 @@
 
         var zoomBox = document.createElement('div');
         zoomBox.className = 'dhd-zoom';
-        var btnZIn = document.createElement('button'); btnZIn.type = 'button'; btnZIn.className = 'dhd-zoom-btn'; btnZIn.textContent = '+'; btnZIn.title = 'Aproximar';
-        var btnZOut = document.createElement('button'); btnZOut.type = 'button'; btnZOut.className = 'dhd-zoom-btn'; btnZOut.textContent = '−'; btnZOut.title = 'Afastar';
-        var btnCenter = document.createElement('button'); btnCenter.type = 'button'; btnCenter.className = 'dhd-zoom-btn'; btnCenter.textContent = '◎'; btnCenter.title = 'Centralizar';
+        var btnZIn = document.createElement('button'); btnZIn.type = 'button'; btnZIn.className = 'dhd-zoom-btn'; btnZIn.textContent = '+'; btnZIn.title = 'Aproximar'; btnZIn.setAttribute('aria-label', 'Aproximar mapa');
+        var btnZOut = document.createElement('button'); btnZOut.type = 'button'; btnZOut.className = 'dhd-zoom-btn'; btnZOut.textContent = '−'; btnZOut.title = 'Afastar'; btnZOut.setAttribute('aria-label', 'Afastar mapa');
+        var btnCenter = document.createElement('button'); btnCenter.type = 'button'; btnCenter.className = 'dhd-zoom-btn'; btnCenter.textContent = '◎'; btnCenter.title = 'Centralizar'; btnCenter.setAttribute('aria-label', 'Centralizar mapa na comitiva');
         zoomBox.appendChild(btnZIn);
         zoomBox.appendChild(btnZOut);
         zoomBox.appendChild(btnCenter);
@@ -473,8 +473,8 @@
         var dpad = document.createElement('div');
         dpad.className = 'dhd-dpad';
         var dpSpec = [
-            ['', 0, 0, true], ['▲', 0, -1, false], ['', 0, 0, true],
-            ['◀', -1, 0, false], ['▼', 0, 1, false], ['▶', 1, 0, false]
+            ['', 0, 0, true, ''], ['▲', 0, -1, false, 'Mover para cima'], ['', 0, 0, true, ''],
+            ['◀', -1, 0, false, 'Mover para esquerda'], ['▼', 0, 1, false, 'Mover para baixo'], ['▶', 1, 0, false, 'Mover para direita']
         ];
         dpSpec.forEach(function (sp) {
             if (sp[3]) {
@@ -485,6 +485,7 @@
                 b.type = 'button';
                 b.className = 'dhd-dp-btn';
                 b.textContent = sp[0];
+                b.setAttribute('aria-label', sp[4]);
                 b.setAttribute('data-dx', String(sp[1]));
                 b.setAttribute('data-dy', String(sp[2]));
                 b.addEventListener('click', function (ev) {

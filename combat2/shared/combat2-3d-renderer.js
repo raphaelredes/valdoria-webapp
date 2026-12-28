@@ -2626,9 +2626,11 @@
         var portalCol = (theme === 'shadow') ? '#a855f7' : '#38bdf8';
 
         var origG = node.groundHolder.position;
+        var _tpV = this._cueVec || (this._cueVec = new THREE.Vector3());
         if (!noMotion) {
             this._spawnWaveRing(origG.x, origG.y + 0.08, origG.z, portalCol, 1.55, Math.round(280 / spd));
-            this._spawnSparks(new THREE.Vector3(node.group.position.x, node.group.position.y + 0.72, node.group.position.z), portalCol, tier === 'lite' ? 4 : 12);
+            _tpV.set(node.group.position.x, node.group.position.y + 0.72, node.group.position.z);
+            this._spawnSparks(_tpV, portalCol, tier === 'lite' ? 4 : 12);
         }
 
         var _tpFlashPeak = tier === 'lite' ? 2.4 : 4.2;
@@ -2641,7 +2643,8 @@
         node.targetGround.set(meta.worldX, meta.topY, meta.worldZ);
         if (!noMotion) {
             this._spawnWaveRing(meta.worldX, meta.topY + 0.08, meta.worldZ, portalCol, 1.75, Math.round(320 / spd));
-            this._spawnSparks(new THREE.Vector3(meta.worldX, endY + 0.65, meta.worldZ), portalCol, tier === 'lite' ? 4 : 14);
+            _tpV.set(meta.worldX, endY + 0.65, meta.worldZ);
+            this._spawnSparks(_tpV, portalCol, tier === 'lite' ? 4 : 14);
         }
 
         var dur = noMotion ? 60 : clampNum(320 / spd, 120, 380);
@@ -2995,7 +2998,9 @@
             this._fxGroup.add(warnRing);
         }
 
-        this._spawnSparks(new THREE.Vector3(center.x, center.y + 0.65, center.z), colHex, this._perfTier() === 'lite' ? 4 : 8);
+        var _wuV = this._cueVec || (this._cueVec = new THREE.Vector3());
+        _wuV.set(center.x, center.y + 0.65, center.z);
+        this._spawnSparks(_wuV, colHex, this._perfTier() === 'lite' ? 4 : 8);
 
         var baseY = node.targetPos.y;
         var t0 = performance.now();
