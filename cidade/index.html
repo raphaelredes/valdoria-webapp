@@ -50887,6 +50887,15 @@ function _resolveCityVenueKey(key) {
 
 
 
+function _cityScopedStorageKey(base) {
+  var cid = '';
+  try {
+    cid = String(window._charId || (new URLSearchParams(window.location.search || '')).get('char') || (new URLSearchParams(window.location.search || '')).get('char_id') || '');
+  } catch (_) {}
+  if (!cid || cid === 'default') return base + '_default';
+  return base + '_' + cid;
+}
+
 function _getCityCurrentVenue() {
 
   if (_cityCurrentVenue) return _cityCurrentVenue;
@@ -50895,7 +50904,7 @@ function _getCityCurrentVenue() {
 
   try {
 
-    var stored = sessionStorage.getItem('valdoria_city_current_venue');
+    var stored = sessionStorage.getItem(_cityScopedStorageKey('valdoria_city_current_venue'));
 
     if (stored) {
 
@@ -50927,11 +50936,11 @@ function _setCityCurrentVenue(venueKey) {
 
     if (_cityCurrentVenue) {
 
-      sessionStorage.setItem('valdoria_city_current_venue', _cityCurrentVenue);
+      sessionStorage.setItem(_cityScopedStorageKey('valdoria_city_current_venue'), _cityCurrentVenue);
 
     } else {
 
-      sessionStorage.removeItem('valdoria_city_current_venue');
+      sessionStorage.removeItem(_cityScopedStorageKey('valdoria_city_current_venue'));
 
     }
 
@@ -63369,7 +63378,7 @@ function _getSeenQuests(){
 
   try {
 
-    var raw = localStorage.getItem('valdoria_seen_quests');
+    var raw = localStorage.getItem(_cityScopedStorageKey('valdoria_seen_quests'));
 
     return raw ? new Set(JSON.parse(raw)) : new Set();
 
@@ -63391,7 +63400,7 @@ function _addSeenQuests(ids){
 
     });
 
-    if (changed) localStorage.setItem('valdoria_seen_quests', JSON.stringify(Array.from(seen)));
+    if (changed) localStorage.setItem(_cityScopedStorageKey('valdoria_seen_quests'), JSON.stringify(Array.from(seen)));
 
   } catch(_){}
 
