@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:43:09Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:50:01Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -49826,13 +49826,20 @@ function applyAllySpellImpact(dart, s, targetEl, skill, themeKey, srcRect) {
         var healed = [];
         for (var ai = 0; ai < s.order.length; ai++) {
             var u = s.order[ai];
-            if (!u || (u.t !== 'p' && u.t !== 'a') || !u.alive) continue;
+            if (!u || (u.t !== 'p' && u.t !== 'a') || u.isDead || u.dead || !u.alive) continue;
             if (skill.tempHp) {
                 // PV temporários: absorvem dano antes do PV real
                 var flatT = (skill.healSpec && skill.healSpec.flat) || 5;
                 u.tempHp = Math.max(u.tempHp || 0, flatT);
                 healed.push(u.n + ' (+' + flatT + ' PV temp)');
             } else {
+                var _uTagsAoE = Array.isArray(u.tags) ? u.tags.map(function (tg) { return String(tg || '').trim().toLowerCase(); }) : [];
+                if (skill.healSpell && (_uTagsAoE.indexOf('undead') >= 0 || _uTagsAoE.indexOf('construct') >= 0)) continue;
+                var _uCantHeal = Array.isArray(u.se) && u.se.some(function (st) { return st && st.cantHeal && (st.turnsLeft == null || st.turnsLeft > 0); });
+                if (_uCantHeal) {
+                    s.log.push(u.n + ' não pode recuperar Pontos de Vida!');
+                    continue;
+                }
                 var healAmount = dart.dmg || (function () {
                     var hs = skill.healSpec || { n: 1, d: 6, flat: 0 };
                     var n = hs.n | 0 || 1;
@@ -49885,10 +49892,13 @@ function applyAllySpellImpact(dart, s, targetEl, skill, themeKey, srcRect) {
     if (themeKey === 'holy' && dart.dmg > 0) {
         var _tTagsH = Array.isArray(t.tags) ? t.tags.map(function (tg) { return String(tg || '').trim().toLowerCase(); }) : [];
         var _blockedTypeH = !!skill.healSpell && (_tTagsH.indexOf('undead') >= 0 || _tTagsH.indexOf('construct') >= 0);
+        var _cantHealH = Array.isArray(t.se) && t.se.some(function (st) { return st && st.cantHeal && (st.turnsLeft == null || st.turnsLeft > 0); });
         if (t.isDead || t.dead) {
             s.log.push(skill.n + ' não pode restaurar uma criatura morta (' + t.n + ').');
         } else if (_blockedTypeH) {
             s.log.push(skill.n + ' não surte efeito em mortos-vivos ou construtos (' + t.n + ').');
+        } else if (_cantHealH) {
+            s.log.push(t.n + ' não pode recuperar Pontos de Vida!');
         } else {
             var oldHp = t.hp;
             // BUG FIX (#85): `mhp` é o campo canônico de PV máx (não `hpMax`) → Palavra
@@ -57521,7 +57531,8 @@ async function runNpcSegmentUntilPlayerTurn() {
                 var _rSupN = (c.regeneration.suppressedBy || []).map(function (x) { return String(x).toLowerCase(); });
                 var _rLastN = (c._lastDamageTypes || []).map(function (x) { return String(x).toLowerCase(); });
                 c._lastDamageTypes = [];
-                var _rBlkN = _rLastN.some(function (t) { return _rSupN.indexOf(t) >= 0; });
+                var _rCantHealN = Array.isArray(c.se) && c.se.some(function (st) { return st && st.cantHeal && (st.turnsLeft == null || st.turnsLeft > 0); });
+                var _rBlkN = _rCantHealN || _rLastN.some(function (t) { return _rSupN.indexOf(t) >= 0; });
                 if (_rBlkN) {
                     if (s.log) s.log.push('🔥 A regeneração de ' + c.n + ' foi suprimida!');
                 } else {
