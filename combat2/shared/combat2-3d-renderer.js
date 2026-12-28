@@ -2883,23 +2883,24 @@
         return 1;
     };
 
+    var DMG_COLOR_PALETTE = {
+        fire: '#ff6d24', fogo: '#ff6d24', chamas: '#ff6d24',
+        cold: '#38bdf8', frio: '#38bdf8', gelo: '#38bdf8',
+        lightning: '#facc15', eletrico: '#facc15', 'elétrico': '#facc15', relampago: '#facc15', 'relâmpago': '#facc15',
+        force: '#c084fc', energia: '#c084fc', forca: '#c084fc', 'força': '#c084fc',
+        radiant: '#fde047', radiante: '#fde047',
+        necrotic: '#9333ea', necrotico: '#9333ea', 'necrótico': '#9333ea',
+        poison: '#4ade80', veneno: '#4ade80',
+        acid: '#a3e635', acido: '#a3e635', 'ácido': '#a3e635',
+        psychic: '#ec4899', psiquico: '#ec4899', 'psíquico': '#ec4899',
+        thunder: '#60a5fa', trovao: '#60a5fa', 'trovão': '#60a5fa', trovejante: '#60a5fa',
+        piercing: '#e2e8f0', perfurante: '#e2e8f0',
+        slashing: '#f8fafc', cortante: '#f8fafc',
+        bludgeoning: '#fbbf24', concussao: '#fbbf24', 'concussão': '#fbbf24', contundente: '#fbbf24'
+    };
+
     Combat2Engine3D.prototype._resolveDmgColor = function (dmgType) {
-        var palette = {
-            fire: '#ff6d24', fogo: '#ff6d24', chamas: '#ff6d24',
-            cold: '#38bdf8', frio: '#38bdf8', gelo: '#38bdf8',
-            lightning: '#facc15', eletrico: '#facc15', 'elétrico': '#facc15', relampago: '#facc15', 'relâmpago': '#facc15',
-            force: '#c084fc', energia: '#c084fc', forca: '#c084fc', 'força': '#c084fc',
-            radiant: '#fde047', radiante: '#fde047',
-            necrotic: '#9333ea', necrotico: '#9333ea', 'necrótico': '#9333ea',
-            poison: '#4ade80', veneno: '#4ade80',
-            acid: '#a3e635', acido: '#a3e635', 'ácido': '#a3e635',
-            psychic: '#ec4899', psiquico: '#ec4899', 'psíquico': '#ec4899',
-            thunder: '#60a5fa', trovao: '#60a5fa', 'trovão': '#60a5fa', trovejante: '#60a5fa',
-            piercing: '#e2e8f0', perfurante: '#e2e8f0',
-            slashing: '#f8fafc', cortante: '#f8fafc',
-            bludgeoning: '#fbbf24', concussao: '#fbbf24', 'concussão': '#fbbf24', contundente: '#fbbf24'
-        };
-        return palette[String(dmgType || '').toLowerCase()] || '#fbbf24';
+        return DMG_COLOR_PALETTE[String(dmgType || '').toLowerCase()] || '#fbbf24';
     };
 
     Combat2Engine3D.prototype._disposeFxNode = function (node) {

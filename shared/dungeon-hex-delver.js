@@ -1194,6 +1194,7 @@
 
         // Botoes de acao
         btnPrimary.onclick = function () {
+            if (walkAnim) return;
             var adj = getAdjacentActionable();
             if (adj) {
                 triggerEncounter(adj);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:14:46Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:19:57Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -30511,7 +30511,7 @@ async function interactWithBattlefieldObject(col, row, mode, skillObj) {
     }
 
     var obs = (s.battlefield && s.battlefield.obstacles || []).find(function (o) {
-        return o && o.col === col && o.row === row && o.hp != null;
+        return o && !o.destroyed && o.col === col && o.row === row && o.hp != null && o.hp > 0;
     });
     if (!obs) return;
 
@@ -32201,7 +32201,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
     var vKey = col + ',' + row;
     if (_visited[vKey]) return null;
     var list = state.battlefield.obstacles;
-    var idx = list.findIndex(function (o) { return o && o.col === col && o.row === row && o.hp != null; });
+    var idx = list.findIndex(function (o) { return o && !o.destroyed && o.col === col && o.row === row && o.hp != null && o.hp > 0; });
     if (idx < 0) return null;
     var obs = list[idx];
     var dtLow = String(dmgType || '').toLowerCase();
