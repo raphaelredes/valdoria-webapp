@@ -4351,6 +4351,7 @@
         var lastPos = { x: 0, y: 0 };
         var lastPinchDist = 0;
         var lastMid = null;
+        var lastHoverTs = 0;
 
         function ndcFromClient(cx, cy) {
             var nowTs = performance.now();
@@ -4409,6 +4410,8 @@
                         self._panFwdVec.set(-Math.sin(self._cam.theta), 0, -Math.cos(self._cam.theta));
                         self._cam.desiredTarget.addScaledVector(self._panRightVec, -pmx * panSpd);
                         self._cam.desiredTarget.addScaledVector(self._panFwdVec, pmy * panSpd);
+                        self._cam.desiredTarget.x = clampNum(self._cam.desiredTarget.x, -22, 22);
+                        self._cam.desiredTarget.z = clampNum(self._cam.desiredTarget.z, -22, 22);
                     }
                     lastMid = { x: midX, y: midY };
                     dragMoved = true;
@@ -4433,6 +4436,8 @@
                     self._panFwdVec.set(-Math.sin(self._cam.theta), 0, -Math.cos(self._cam.theta));
                     self._cam.desiredTarget.addScaledVector(self._panRightVec, -dx * panK);
                     self._cam.desiredTarget.addScaledVector(self._panFwdVec, dy * panK);
+                    self._cam.desiredTarget.x = clampNum(self._cam.desiredTarget.x, -22, 22);
+                    self._cam.desiredTarget.z = clampNum(self._cam.desiredTarget.z, -22, 22);
                 } else {
                     self._cam.desiredTheta -= dx * 0.0075;
                     self._cam.desiredPhi = clampNum(self._cam.desiredPhi - dy * 0.006, 0.22, 1.34);
@@ -4442,6 +4447,10 @@
             }
 
             if (e.pointerType === 'mouse' && self._lastState) {
+                var _hNow = performance.now();
+                var _hGap = (self._perfTier() === 'full') ? 40 : 65;
+                if (_hNow - lastHoverTs < _hGap) return;
+                lastHoverTs = _hNow;
                 var hoverHit = self._pickFromNdc(ndcFromClient(e.clientX, e.clientY));
                 var nextHover = (hoverHit && hoverHit.col != null && hoverHit.row != null) ? { col: hoverHit.col, row: hoverHit.row } : null;
                 var changed = (!self._hoveredHex && nextHover) || (self._hoveredHex && !nextHover) ||
@@ -4463,7 +4472,13 @@
                 try { evTarget.releasePointerCapture(e.pointerId); } catch {}
             }
             delete pointers[e.pointerId];
-            if (Object.keys(pointers).length < 2) lastMid = null;
+            var remUp = Object.keys(pointers);
+            if (remUp.length < 2) {
+                lastMid = null;
+                if (remUp.length === 1) {
+                    lastPos = { x: pointers[remUp[0]].x, y: pointers[remUp[0]].y };
+                }
+            }
             if (!dragMoved && e.button !== 2) {
                 if (e.target && e.target.closest && e.target.closest('.c2-3d-plate')) return;
                 var hit = self._pickFromNdc(ndcFromClient(e.clientX, e.clientY));
@@ -4479,7 +4494,13 @@
 
         evTarget.addEventListener('pointercancel', function (e) {
             delete pointers[e.pointerId];
-            if (Object.keys(pointers).length < 2) lastMid = null;
+            var remCan = Object.keys(pointers);
+            if (remCan.length < 2) {
+                lastMid = null;
+                if (remCan.length === 1) {
+                    lastPos = { x: pointers[remCan[0]].x, y: pointers[remCan[0]].y };
+                }
+            }
         });
 
         evTarget.addEventListener('contextmenu', function (e) {

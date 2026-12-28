@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T05:04:12Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T05:27:48Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28627,13 +28627,23 @@ function previewTacticalHexTarget(col, row) {
  * - Armas à distância (Arco, Besta, Dardo, etc.): 16 hexes (80 pés = 24m) ou range_feet // 5.
  */
 function simGetAttackReach(unit, skill) {
+    var _snMult = (unit && ((unit.feats || []).indexOf('spell_sniper') >= 0 || (unit.acquired || []).indexOf('spell_sniper') >= 0)) ? 2 : 1;
     if (skill) {
-        if (skill.rangeHexes) return { reach: Math.max(1, skill.rangeHexes | 0), isRanged: (skill.ranged !== false && skill.is_ranged !== false) };
-        if (skill.rangeFeet) return { reach: Math.max(1, Math.floor(skill.rangeFeet / 5)), isRanged: (skill.ranged !== false && skill.is_ranged !== false) };
+        var _isSpAtkR = !!(skill.kind === 'spell' || skill.scale === 'cantrip' || skill.spellAttack || skill.isSpellAttack);
+        if (skill.rangeHexes) {
+            var _rh = Math.max(1, skill.rangeHexes | 0);
+            var _isRr = (skill.ranged !== false && skill.is_ranged !== false);
+            return { reach: (_isRr && _isSpAtkR) ? _rh * _snMult : _rh, isRanged: _isRr };
+        }
+        if (skill.rangeFeet) {
+            var _rf = Math.max(1, Math.floor(skill.rangeFeet / 5));
+            var _isRf = (skill.ranged !== false && skill.is_ranged !== false);
+            return { reach: (_isRf && _isSpAtkR) ? _rf * _snMult : _rf, isRanged: _isRf };
+        }
         if (skill.reachFeet) return { reach: Math.max(1, Math.floor(skill.reachFeet / 5)), isRanged: false };
         if (skill.magicMissiles) return { reach: 24, isRanged: true }; // 120 ft = 24 hexes (36m)
         if (skill.fireball) return { reach: 30, isRanged: true }; // 150 ft = 30 hexes (45m)
-        if (skill.rayOfFrost) return { reach: 12, isRanged: true }; // 60 ft = 12 hexes (18m)
+        if (skill.rayOfFrost) return { reach: 12 * _snMult, isRanged: true }; // 60 ft = 12 hexes (18m)
         if (skill.isTouch || skill.touch || skill.martialArtsDie || skill.smite || skill.sneakAttack) return { reach: 1, isRanged: false };
         if (skill.ranged || skill.is_ranged || skill.isRanged || skill.range === 'ranged') return { reach: 16, isRanged: true };
         if (skill.kind === 'spell') {
@@ -57545,7 +57555,12 @@ function _simEffectiveSpeed(u) {
     var base = (u.speed != null) ? (u.speed | 0) : 6;
     if (base <= 0) return 0;
     var zeroCond = (u.se || []).some(function (st) {
-        return st && (st.speedZero || st.speed0 || st.grappled || st.restrained || st.paralyzed || st.petrified || st.stunned || st.unconscious || st.id === 'grappled' || st.id === 'restrained');
+        if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) return false;
+        var sid = String(st.id || '').toLowerCase();
+        return !!(st.speedZero || st.speed0 || st.grappled || st.restrained || st.paralyzed || st.petrified || st.stunned || st.unconscious
+            || sid === 'grappled' || sid === 'agarrado' || sid === 'restrained' || sid === 'contido'
+            || sid === 'paralyzed' || sid === 'paralisado' || sid === 'petrified' || sid === 'petrificado'
+            || sid === 'stunned' || sid === 'atordoado' || sid === 'unconscious' || sid === 'inconsciente');
     });
     if (zeroCond) return 0;
     var hasDouble = false;
@@ -57566,7 +57581,7 @@ function _simEffectiveSpeed(u) {
 function simStandUpCost(u) {
     var eff = _simEffectiveSpeed(u);
     if (eff <= 0) return 0;
-    if (u && (u.feats || []).indexOf('athlete') >= 0) return 1;
+    if (u && ((u.feats || []).indexOf('athlete') >= 0 || (u.acquired || []).indexOf('athlete') >= 0 || u.has_athlete)) return 1;
     return Math.ceil(eff / 2);
 }
 
