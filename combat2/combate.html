@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:43:13Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:49:16Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -31785,17 +31785,19 @@ function _simRollHazardDice(dice) {
     if (dice && typeof dice === 'object') {
         var tot = 0;
         var cnt = Math.max(1, dice.n | 0 || 1);
-        var sides = Math.max(2, dice.d | 0 || 4);
+        var sides = Math.max(1, dice.d | 0 || 4);
+        var flatObj = dice.flat | 0 || 0;
         for (var i = 0; i < cnt; i++) tot += (Math.floor(Math.random() * sides) + 1);
-        return tot;
+        return Math.max(0, tot + flatObj);
     }
-    var m = String(dice || '1d4').match(/(\d*)d(\d+)/i);
+    var m = String(dice || '1d4').match(/(\d*)d(\d+)(?:\s*([+-])\s*(\d+))?/i);
     if (m) {
         var c2 = Math.max(1, parseInt(m[1] || '1', 10));
-        var s2 = Math.max(2, parseInt(m[2] || '4', 10));
+        var s2 = Math.max(1, parseInt(m[2] || '4', 10));
         var t2 = 0;
         for (var j = 0; j < c2; j++) t2 += (Math.floor(Math.random() * s2) + 1);
-        return t2;
+        if (m[3] && m[4]) t2 += (m[3] === '-' ? -1 : 1) * parseInt(m[4], 10);
+        return Math.max(0, t2);
     }
     return Math.floor(Math.random() * 4) + 1;
 }
@@ -31876,7 +31878,7 @@ function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
         var alreadyProne = !!(unit.prone || (unit.se || []).some(function (x) { return x && (x.prone || x.id === 'prone'); }));
         if (alreadyProne) return { triggered: false, interrupted: false };
         var _pImmsHz = (unit.conditionImmunities || unit.condition_immunities || []).map(function (x) { return String(x).toLowerCase(); });
-        if (_pImmsHz.indexOf('prone') >= 0) return { triggered: false, interrupted: false };
+        if (_pImmsHz.indexOf('prone') >= 0 || _pImmsHz.indexOf('caído') >= 0 || _pImmsHz.indexOf('caido') >= 0) return { triggered: false, interrupted: false };
         var dc = hz.save_dc || 10;
         var abil = String(hz.save_ability || 'dex').toLowerCase();
         var abilMod = (typeof simSaveMod === 'function') ? simSaveMod(unit, abil) : 0;
@@ -31907,7 +31909,8 @@ function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
 }
 
 function simTriggerStepHazard(state, unit, col, row, contextLabel) {
-    if (!state || !unit || !state.battlefield || !unit.alive || (unit.hp | 0) <= 0) return { triggered: false, interrupted: false };
+    var _hzDownedStep = !!(unit && (unit.dying || unit.stable) && !unit.isDead);
+    if (!state || !unit || !state.battlefield || (!_hzDownedStep && (!unit.alive || (unit.hp | 0) <= 0))) return { triggered: false, interrupted: false };
     var dtList = state.battlefield.difficult_terrain || [];
     var sfList = state.battlefield.surfaces || [];
     var hazards = [];
@@ -31931,7 +31934,8 @@ function simTriggerStepHazard(state, unit, col, row, contextLabel) {
 }
 
 function simTriggerStartTurnSurfaceHazards(state, unit) {
-    if (!state || !unit || !unit.pos || !state.battlefield || !unit.alive || (unit.hp | 0) <= 0) return null;
+    var _hzDownedStart = !!(unit && (unit.dying || unit.stable) && !unit.isDead);
+    if (!state || !unit || !unit.pos || !state.battlefield || (!_hzDownedStart && (!unit.alive || (unit.hp | 0) <= 0))) return null;
     var sfList = state.battlefield.surfaces || [];
     for (var si = 0; si < sfList.length; si++) {
         var sf = sfList[si];
