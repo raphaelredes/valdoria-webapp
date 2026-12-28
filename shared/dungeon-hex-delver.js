@@ -1090,14 +1090,15 @@
                 if (shakeT > 0.01) keepGoing = true;
             }
 
+            var camK = 1 - Math.pow(0.76, dt / 16.6667);
             if (walkAnim) {
                 walkAnim.t += dt;
                 var frac = Math.min(1, walkAnim.t / walkAnim.dur);
                 var ease = 1 - Math.pow(1 - frac, 3);
                 tokenX = walkAnim.fromX + (walkAnim.toX - walkAnim.fromX) * ease;
                 tokenY = walkAnim.fromY + (walkAnim.toY - walkAnim.fromY) * ease;
-                camX += (tokenX - camX) * 0.24;
-                camY += (tokenY - camY) * 0.24;
+                camX += (tokenX - camX) * camK;
+                camY += (tokenY - camY) * camK;
                 if (frac >= 1) {
                     pCol = walkAnim.target[0];
                     pRow = walkAnim.target[1];
@@ -1122,14 +1123,17 @@
                         previewPath = null;
                         updateUi();
                         if (cb) cb();
+                        else if (grid[pRow] && grid[pRow][pCol] === 'E') {
+                            setWhisper('Você está diante do portão de saída — use Retornar ao Mapa Regional se quiser recuar.', '');
+                        }
                     }
                 }
                 keepGoing = true;
             } else {
                 var targetP = hexCenter(pCol, pRow);
                 if (Math.abs(camX - targetP.x) > 0.5 || Math.abs(camY - targetP.y) > 0.5) {
-                    camX += (targetP.x - camX) * 0.22;
-                    camY += (targetP.y - camY) * 0.22;
+                    camX += (targetP.x - camX) * camK;
+                    camY += (targetP.y - camY) * camK;
                     keepGoing = true;
                 }
             }

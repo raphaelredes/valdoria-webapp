@@ -2679,7 +2679,8 @@
         var colAttr = this._sparkPool.geometry.getAttribute('color');
         var pArr = posAttr.array;
         var cArr = colAttr.array;
-        var col = new THREE.Color(colorHex || '#fbbf24');
+        var col = this._sparkTmpCol || (this._sparkTmpCol = new THREE.Color());
+        col.set(colorHex || '#fbbf24');
         var spawned = 0;
         for (var i = 0; i < this._sparkMax && spawned < count; i++) {
             var sp = this._sparkData[i];

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:51:22Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:55:26Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28988,33 +28988,35 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
     for (var i = 0; i < s.order.length; i++) {
         if (i === moverIdx) continue;
         var h = s.order[i];
-        if (!h || !h.alive || h.isDead || (h.hp | 0) <= 0 || !h.pos) continue;
+        if (!h || !h.alive || h.isDead || (h.hp | 0) <= 0 || !h.pos || (typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(h))) continue;
         var ht = h.t;
         var isHostile = (mt === 'e' && (ht === 'p' || ht === 'a')) || ((mt === 'p' || mt === 'a') && ht === 'e');
         if (!isHostile) continue;
 
         var hFeats = h.feats || [];
-        if (isDisengaged && hFeats.indexOf('sentinel') < 0) continue;
+        var hAcq = h.acquired || [];
+        if (isDisengaged && hFeats.indexOf('sentinel') < 0 && hAcq.indexOf('sentinel') < 0 && !h.sentinel) continue;
 
         // Mobile feat: mover atacou este hostil neste turno
         var moverAttacked = mover._attackedThisTurn || [];
-        if ((mover.feats || []).indexOf('mobile') >= 0 && moverAttacked.indexOf(h.n) >= 0) continue;
+        var moverHasMob = ((mover.feats || []).indexOf('mobile') >= 0 || (mover.acquired || []).indexOf('mobile') >= 0 || !!mover.avoid_opportunity);
+        if (moverHasMob && moverAttacked.indexOf(h.n) >= 0) continue;
 
         // Incapacitado ou surpreso não pode reagir 
         if (simIsUnitIncapacitatedForReaction(h)) continue;
 
         // Reação já gasta ou bloqueada nesta rodada
         if (h.reactionSpent || h.reaction_spent || h.noReactions || h.reactionDisabled) continue;
-        if ((h.se || []).some(function (st) { return st && (st.noReactions || st.reactionDisabled || st.noReaction); })) continue;
+        if ((h.se || []).some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.noReactions || st.reactionDisabled || st.noReaction); })) continue;
 
         // Hostil precisa ver o alvo ("that you can see")
         var isBlinded = (typeof simHasCondition === 'function') ? simHasCondition(h, 'blind') : (h.se || []).some(function (st) {
             var idLower = String(st && st.id || '').toLowerCase();
-            return st && (st.blind || st.blinded || idLower === 'blindness' || idLower === 'cego');
+            return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.blind || st.blinded || idLower === 'blindness' || idLower === 'cego');
         });
         if (isBlinded) continue;
 
-        if (moverInvisible && !h.blindsight && !h.truesight && !h.seeInvisibility) continue;
+        if (moverInvisible && !h.blindsight && !h.truesight && !h.seeInvisibility && !h.see_invisibility) continue;
 
         // Alcance corpo a corpo para Ataque de Oportunidade
         var reachInfo = (typeof simGetAttackReach === 'function') ? simGetAttackReach(h, null) : { reach: 1 };
