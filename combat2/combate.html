@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T07:55:41Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:03:04Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27982,7 +27982,7 @@ function simComputeCover(state, attacker, target, skill) {
     var obstacles = (state && state.battlefield && state.battlefield.obstacles) || [];
     for (var oi = 0; oi < obstacles.length; oi++) {
         var obs = obstacles[oi];
-        if (!obs) continue;
+        if (!obs || obs.destroyed || (obs.hp != null && obs.hp <= 0)) continue;
         var oKey = obs.col + ',' + obs.row;
         if (interMap[oKey]) {
             var cov = obs.cover || 'half';

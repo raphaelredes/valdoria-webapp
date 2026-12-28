@@ -3160,7 +3160,7 @@
 
                         self._aoeFlashLight.color.set('#ff6d24');
                         self._aoeFlashLight.position.copy(tmpPt);
-                        self._aoeFlashLight.intensity = 3.0;
+                        self._aoeFlashLight.intensity = tier === 'lite' ? 1.8 : 3.0;
 
                         for (var bi = 0; bi < trails.length; bi++) {
                             var tp = Math.max(0, p - (bi + 1) * 0.048);

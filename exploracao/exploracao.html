@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T06:02:36Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T08:03:05Z - do not edit directly, edit source -->
 
 
 
@@ -88690,7 +88690,8 @@ function triggerDefeat(reason) {
   try { if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close(); } catch (_) {}
   try { if (typeof _closeDirectionalRoadModal === 'function') _closeDirectionalRoadModal(); } catch (_) {}
   try { sessionStorage.removeItem('vld_active_road_exp_v1'); } catch (_) {}
-  try { sessionStorage.removeItem('vld_active_dg_delver'); } catch (_) {}
+  try { sessionStorage.removeItem('vld_active_dg_delver'); sessionStorage.removeItem('vld_pending_dg_enc'); } catch (_) {}
+  window._pendingDungeonEnc = null;
 
   S.ph = 'defeat';
 
@@ -88767,7 +88768,8 @@ async function triggerReturnToCity(opts) {
   try { if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close(); } catch (_) {}
   try { if (typeof _closeDirectionalRoadModal === 'function') _closeDirectionalRoadModal(); } catch (_) {}
   try { sessionStorage.removeItem('vld_active_road_exp_v1'); } catch (_) {}
-  try { sessionStorage.removeItem('vld_active_dg_delver'); } catch (_) {}
+  try { sessionStorage.removeItem('vld_active_dg_delver'); sessionStorage.removeItem('vld_pending_dg_enc'); } catch (_) {}
+  window._pendingDungeonEnc = null;
 
   var _prevPhRet = S.ph;
   S.ph = 'return';
@@ -101042,7 +101044,10 @@ window._tryResumeRoadExpeditionAfterCombat = function () {
             var _pObjDg = JSON.parse(_pRawDg);
             var _cbRes = '';
             try { _cbRes = (new URLSearchParams(window.location.search || '')).get('combat_result') || ''; } catch (_) {}
-            if (_cbRes === 'victory' && _pObjDg && _pObjDg.dgId && _pObjDg.encId && !_pObjDg.repeatable && typeof window._markDungeonEncounterCleared === 'function') {
+            var _curCidDg = '';
+            try { _curCidDg = (typeof _expCharIdSafe === 'function' ? _expCharIdSafe() : '') || (new URLSearchParams(window.location.search || '')).get('char') || ''; } catch (_) {}
+            var _cidOkDg = !_pObjDg || !_pObjDg.charId || !_curCidDg || String(_pObjDg.charId) === String(_curCidDg);
+            if (_cidOkDg && _cbRes === 'victory' && _pObjDg && _pObjDg.dgId && _pObjDg.encId && !_pObjDg.repeatable && typeof window._markDungeonEncounterCleared === 'function') {
               window._markDungeonEncounterCleared(_pObjDg.dgId, _pObjDg.encId, false);
             }
           } catch (_) {}
@@ -101397,7 +101402,7 @@ function _openPointcrawlDungeonDelver(dgId) {
     if (!enc) return;
     if (delverInst && typeof delverInst.destroy === 'function') { delverInst.destroy(); delverInst = null; }
     window._activeDungeonDelverId = dgId;
-    window._pendingDungeonEnc = { dgId: dgId, encId: enc.id, repeatable: !!enc.repeatable };
+    window._pendingDungeonEnc = { dgId: dgId, encId: enc.id, repeatable: !!enc.repeatable, charId: cid || '' };
     try {
       sessionStorage.setItem('vld_active_dg_delver', dgId);
       sessionStorage.setItem('vld_pending_dg_enc', JSON.stringify(window._pendingDungeonEnc));
