@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:28:29Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:40:11Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -24667,7 +24667,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
     var _isTargetVulnerable = !!dmgMeta.vulnerable;
     if (!dmgMeta.skipModifiers && damageApplied > 0 && target && dmgMeta.dmgType) {
         var _canonDtRaw = String(dmgMeta.dmgType).toLowerCase().trim();
-        var _canonDtMap = { fogo: 'fire', frio: 'cold', gelo: 'cold', elétrico: 'lightning', eletrico: 'lightning', ácido: 'acid', acido: 'acid', veneno: 'poison', trovão: 'thunder', trovao: 'thunder', energia: 'force', necrótico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', cortante: 'slashing', perfurante: 'piercing', concussão: 'bludgeoning', contundente: 'bludgeoning' };
+        var _canonDtMap = { fogo: 'fire', frio: 'cold', gelo: 'cold', elétrico: 'lightning', eletrico: 'lightning', relâmpago: 'lightning', relampago: 'lightning', ácido: 'acid', acido: 'acid', veneno: 'poison', trovão: 'thunder', trovao: 'thunder', energia: 'force', força: 'force', forca: 'force', necrótico: 'necrotic', necrotico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', psiquico: 'psychic', cortante: 'slashing', perfurante: 'piercing', concussão: 'bludgeoning', concussao: 'bludgeoning', contundente: 'bludgeoning' };
         var _canonDt = _canonDtMap[_canonDtRaw] || _canonDtRaw;
         // Ordem canônica: Imunidade (0) > Umidade + Vulnerabilidade + Resistência unificadas em booleanos (sem empilhar nem dobrar)
         var _isWetTarget = (target.wetTurns | 0) > 0;
@@ -31801,11 +31801,11 @@ function _simRollHazardDice(dice) {
 }
 
 function simApplyDirectHazardDamage(state, unit, dmg, dmgType, opts) {
-    var _hzDying = !!(unit && unit.dying && !unit.isDead);
+    var _hzDying = !!(unit && (unit.dying || unit.stable) && !unit.isDead);
     if (!state || !unit || (dmg | 0) <= 0 || (!_hzDying && (!unit.alive || (unit.hp | 0) <= 0))) return 0;
     var raw = dmg | 0;
     var dtLow = String(dmgType || '').toLowerCase().trim();
-    var dtNorm = ({ fogo: 'fire', frio: 'cold', gelo: 'cold', ácido: 'acid', acido: 'acid', veneno: 'poison', elétrico: 'lightning', eletrico: 'lightning', trovão: 'thunder', trovao: 'thunder', concussão: 'bludgeoning', concussao: 'bludgeoning', energia: 'force', perfurante: 'piercing', cortante: 'slashing' })[dtLow] || dtLow;
+    var dtNorm = ({ fogo: 'fire', frio: 'cold', gelo: 'cold', ácido: 'acid', acido: 'acid', veneno: 'poison', elétrico: 'lightning', eletrico: 'lightning', relâmpago: 'lightning', relampago: 'lightning', trovão: 'thunder', trovao: 'thunder', concussão: 'bludgeoning', concussao: 'bludgeoning', contundente: 'bludgeoning', energia: 'force', força: 'force', forca: 'force', necrótico: 'necrotic', necrotico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', psiquico: 'psychic', perfurante: 'piercing', cortante: 'slashing' })[dtLow] || dtLow;
 
     // 1. Imunidades / Vulnerabilidades / Resistências + Racial + Molhado (wetTurns)
     var _hasImmHz = Array.isArray(unit.immunities) && unit.immunities.some(function (im) { var s = String(im).toLowerCase().trim(); return s === dtLow || s === dtNorm; });
@@ -31814,7 +31814,7 @@ function simApplyDirectHazardDamage(state, unit, dmg, dmgType, opts) {
     }
     var effDmg = raw;
     var prevHp = unit.hp | 0;
-    var newHp = Math.max(0, prevHp - effDmg);
+    var newHp = prevHp - effDmg;
 
     if (typeof applyHpAfterDamage === 'function') {
         applyHpAfterDamage(state, unit, prevHp, newHp, {
@@ -31823,7 +31823,7 @@ function simApplyDirectHazardDamage(state, unit, dmg, dmgType, opts) {
             noReduction: !!(opts && opts.noReduction)
         });
     } else {
-        unit.hp = newHp;
+        unit.hp = Math.max(0, newHp);
         if (newHp <= 0) {
             unit.alive = false;
             unit.prone = true;
