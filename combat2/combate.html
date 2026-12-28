@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:15:38Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:23:37Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22660,7 +22660,10 @@ function _simAttackAdvDetails(actor, target, skill) {
             if (tst.selfAtkVulnerable) {
                 advReasons.push(tst.n ? ('Vulnerabilidade do alvo: ' + tst.n) : 'Vantagem no ataque');
             }
-            if (tst.targetedAdvantage || tst.targetedAdvantageByAlly || tst.id === 'help_distracted') {
+            if (tst.targetedAdvantage) {
+                advReasons.push('Alvo vulnerável');
+            }
+            if ((tst.targetedAdvantageByAlly || tst.id === 'help_distracted') && (actor.t === 'p' || actor.t === 'a') && (!tst.helperName || actor.n !== tst.helperName)) {
                 advReasons.push('Ajudado por aliado / Distraído');
             }
             if (tst.attackerDisadvantage) {
@@ -23132,17 +23135,28 @@ function _simRollD20WithAdv(mode, lucky) {
 /* Consome 1 "uso" de buffs/debuffs marcados como 1 ataque único
    (atkAdvantage / atkDisadvantage em debuffs com turnsLeft=1 após uso). */
 function _simConsumeAdvanceFlags(actor, target) {
-    function consumeOne(unit) {
-        if (!unit || !unit.se) return;
-        unit.se = unit.se.filter(function (st) {
-            if (st && st.consumeOnAttack) {
+    if (actor && Array.isArray(actor.se)) {
+        actor.se = actor.se.filter(function (st) {
+            if (!st) return false;
+            if (st.consumeOnAttack) return false;
+            if (st.singleAttack && st.id === 'helped_by') return false;
+            return true;
+        });
+    }
+    if (target && Array.isArray(target.se)) {
+        target.se = target.se.filter(function (st) {
+            if (!st) return false;
+            if (st.consumeOnAttack) return false;
+            if (st.singleAttack) {
+                if (st.targetedAdvantageByAlly || st.id === 'help_distracted') {
+                    var isAllyAtk = actor && (actor.t === 'p' || actor.t === 'a') && (!st.helperName || actor.n !== st.helperName);
+                    return !isAllyAtk;
+                }
                 return false;
             }
             return true;
         });
     }
-    consumeOne(actor);
-    consumeOne(target);
 }
 
 /* Reduz dano: halfDmg (stub), resistAllDmg (Petrificado ), ou Evasion
@@ -44176,7 +44190,7 @@ async function passPlayerMetaAction(kind, opts) {
                 s.log.push('🤝 ' + p.n + ' auxilia ' + hTgt.n + ' na próxima ação ou ataque (Vantagem garantida)!');
             } else {
                 hTgt.se = hTgt.se.filter(function (st) { return !(st && st.id === 'help_distracted'); });
-                hTgt.se.push({ id: 'help_distracted', n: 'Distraído', targetedAdvantageByAlly: true, singleAttack: true, turns: 2, turnsLeft: 2 });
+                hTgt.se.push({ id: 'help_distracted', n: 'Distraído', targetedAdvantageByAlly: true, helperName: p.n || 'Aventureiro', singleAttack: true, turns: 2, turnsLeft: 2 });
                 s.log.push(p.n + ' ajuda seu aliado criando uma distração contra ' + hTgt.n + ' (próximo ataque de aliado com Vantagem)!');
             }
         }
