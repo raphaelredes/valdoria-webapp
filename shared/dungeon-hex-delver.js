@@ -721,7 +721,7 @@
         }
 
         function walkTowardEncounter(item, openOnArrive) {
-            if (!item) return;
+            if (!item || walkAnim) return;
             if (!isItemUnlocked(item)) {
                 shakeT = 1;
                 setWhisper('Uma grade de ferro sela este corredor — conclua a etapa atual antes de avançar.', 'locked');

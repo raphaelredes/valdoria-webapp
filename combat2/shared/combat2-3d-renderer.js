@@ -2216,7 +2216,7 @@
                     : (u.prone ? 'Caído' : (u.flyMeters > 0 ? ('Voo ' + u.flyMeters + 'm') : (u.conc ? 'Conc.' : (u.condTag || ''))))));
         var distBadgeHtml = '';
         if (u.distBadgeText) {
-            distBadgeHtml = '<div class="c2-3d-plate-dist' + (u.distOutOfReach ? ' c2-3d-plate-dist--out' : '') + '">' + u.distBadgeText + '</div>';
+            distBadgeHtml = '<div class="c2-3d-plate-dist' + (u.distOutOfReach ? ' c2-3d-plate-dist--out' : '') + '">' + this._esc(u.distBadgeText) + '</div>';
         }
 
         var sig = u.name + '|' + u.hp + '|' + u.mhp + '|' + (u.ac || '') + '|' + shortTag + '|' + (u.distBadgeText || '') + '|' + (u.distOutOfReach ? 'O' : 'I');

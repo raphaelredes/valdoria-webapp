@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:47:57Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:57:12Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -57619,9 +57619,9 @@ function _simEffectiveSpeed(u) {
         if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) return false;
         var sid = String(st.id || '').toLowerCase();
         return !!(st.speedZero || st.speed0 || st.grappled || st.restrained || st.paralyzed || st.petrified || st.stunned || st.unconscious
-            || sid === 'grappled' || sid === 'agarrado' || sid === 'restrained' || sid === 'contido'
-            || sid === 'paralyzed' || sid === 'paralisado' || sid === 'petrified' || sid === 'petrificado'
-            || sid === 'stunned' || sid === 'atordoado' || sid === 'unconscious' || sid === 'inconsciente');
+            || sid === 'grappled' || sid === 'agarrado' || sid === 'agarrada' || sid === 'restrained' || sid === 'contido' || sid === 'contida'
+            || sid === 'paralyzed' || sid === 'paralisado' || sid === 'paralisada' || sid === 'petrified' || sid === 'petrificado' || sid === 'petrificada'
+            || sid === 'stunned' || sid === 'atordoado' || sid === 'atordoada' || sid === 'unconscious' || sid === 'inconsciente' || sid === 'prone_downed');
     });
     if (zeroCond) return 0;
     var hasDouble = false;
@@ -57634,7 +57634,8 @@ function _simEffectiveSpeed(u) {
     var exLv = (typeof _simExhaustionLevel === 'function') ? _simExhaustionLevel(u) : 0;
     if (exLv >= 5) return 0;
     if (hasDouble) base = base * 2;
-    if (exLv >= 2) base = Math.max(1, Math.floor(base / 2));
+    var _exhAppliedSpd = (u._exhSpeedApplied | 0);
+    if (exLv >= 2 && _exhAppliedSpd < 2) base = Math.max(1, Math.floor(base / 2));
     if (spdPen > 0) base = Math.max(0, base - spdPen);
     return base;
 }
@@ -57642,7 +57643,7 @@ function _simEffectiveSpeed(u) {
 function simStandUpCost(u) {
     var eff = _simEffectiveSpeed(u);
     if (eff <= 0) return 0;
-    if (u && ((u.feats || []).indexOf('athlete') >= 0 || (u.acquired || []).indexOf('athlete') >= 0 || u.has_athlete)) return 1;
+    if (u && ((u.feats || []).indexOf('athlete') >= 0 || (u.feats || []).indexOf('atleta') >= 0 || (u.acquired || []).indexOf('athlete') >= 0 || (u.acquired || []).indexOf('atleta') >= 0 || u.has_athlete)) return 1;
     return Math.ceil(eff / 2);
 }
 
