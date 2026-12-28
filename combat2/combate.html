@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:47:30Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:55:15Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -4046,8 +4046,8 @@ html.sim-combat-root .bf-pan-stage .battlefield {
   animation: simBuffAuraIn var(--v-transition-slow, 0.45s) ease-out forwards, simBuffAuraPulse 1.8s ease-in-out infinite;
 }
 @keyframes simBuffAuraIn {
-  from { opacity: 0; transform: scale(0.92); filter: blur(4px); }
-  to { opacity: 1; transform: scale(1); filter: blur(0); }
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
 }
 @keyframes simBuffAuraPulse {
   0%, 100% { box-shadow: inset 0 0 0 1px rgba(196,149,58,.35), 0 0 12px rgba(196,149,58,.25); }
@@ -27973,6 +27973,7 @@ function simComputeCover(state, attacker, target) {
         for (var ci = 0; ci < state.order.length; ci++) {
             var c = state.order[ci];
             if (!c || c === attacker || c === target || !c.alive || c.isDead || (c.hp != null && c.hp <= 0)) continue;
+            if (typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(c)) continue;
             if (c.pos && interMap[c.pos.col + ',' + c.pos.row]) {
                 bestCover = 'half';
                 bestBonus = 2;
@@ -30115,10 +30116,28 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
     }
 
     var skipRequested = false;
+    var _skipWake = null;
+    var _waitWalkPhase = function (ms) {
+        if (skipRequested) return Promise.resolve();
+        return new Promise(function (resolve) {
+            var _done = false;
+            var _finish = function () {
+                if (_done) return;
+                _done = true;
+                clearTimeout(_tid);
+                if (_skipWake === _finish) _skipWake = null;
+                resolve();
+            };
+            var _tid = setTimeout(_finish, ms);
+            _skipWake = _finish;
+            if (skipRequested) _finish();
+        });
+    };
     var shouldShowButton = (typeof _skipAllDiceAnim === 'undefined' || !_skipAllDiceAnim) && path.length > 2;
     if (shouldShowButton) {
         showCombatSkipMovementButton(function () {
             skipRequested = true;
+            if (typeof _skipWake === 'function') _skipWake();
         });
     }
 
@@ -30194,12 +30213,7 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
             }
 
             var phase1Ms = Math.round(stepMs * 0.5);
-            await new Promise(function (resolve) {
-                var interval = setInterval(function () {
-                    if (skipRequested) { clearInterval(interval); resolve(); }
-                }, 35);
-                setTimeout(function () { clearInterval(interval); resolve(); }, phase1Ms);
-            });
+            await _waitWalkPhase(phase1Ms);
 
             if (skipRequested) {
                 var finalStep2 = path[path.length - 1];
@@ -30222,12 +30236,7 @@ async function animateUnitHexMovement(tokenEl, path, stepDurationMs) {
             }
 
             var phase2Ms = Math.max(40, stepMs - phase1Ms);
-            await new Promise(function (resolve) {
-                var interval = setInterval(function () {
-                    if (skipRequested) { clearInterval(interval); resolve(); }
-                }, 35);
-                setTimeout(function () { clearInterval(interval); resolve(); }, phase2Ms);
-            });
+            await _waitWalkPhase(phase2Ms);
         }
         if (!_in3dMove && !skipRequested) {
             var endStepFin = path[path.length - 1];
@@ -38891,11 +38900,12 @@ function mountBattlefieldWeather(s) {
     }
 
     // Inicialização do pool de partículas persistente de alta performance (sem GC)
+    var _wTier = window._valdoriaPerformanceTier || 'full';
     var particleCount = 0;
-    if (curWeather === 'storm') particleCount = 110;
-    else if (curWeather === 'rain') particleCount = 65;
-    else if (curWeather === 'snow') particleCount = 55;
-    else if (curWeather === 'fog') particleCount = 8; // bandas suaves de névoa
+    if (curWeather === 'storm') particleCount = (_wTier === 'lite') ? 38 : (_wTier === 'medium' ? 68 : 110);
+    else if (curWeather === 'rain') particleCount = (_wTier === 'lite') ? 24 : (_wTier === 'medium' ? 42 : 65);
+    else if (curWeather === 'snow') particleCount = (_wTier === 'lite') ? 20 : (_wTier === 'medium' ? 34 : 55);
+    else if (curWeather === 'fog') particleCount = (_wTier === 'lite') ? 3 : (_wTier === 'medium' ? 5 : 8);
 
     var particles = [];
     for (var i = 0; i < particleCount; i++) {
@@ -38922,12 +38932,22 @@ function mountBattlefieldWeather(s) {
     }
 
     var lastTimestamp = null;
+    var _wFrameTick = 0;
     var lightningTimer = (curWeather === 'storm') ? (3000 + Math.random() * 4000) : 0;
     var lightningAlpha = 0;
 
     function stepWeather(timestamp) {
         if (!canvas.isConnected) {
             _bfWeatherRafId = null;
+            return;
+        }
+        if (document.hidden) {
+            lastTimestamp = null;
+            _bfWeatherRafId = requestAnimationFrame(stepWeather);
+            return;
+        }
+        if (_wTier === 'lite' && (++_wFrameTick % 2 === 1)) {
+            _bfWeatherRafId = requestAnimationFrame(stepWeather);
             return;
         }
 
@@ -50339,23 +50359,31 @@ function _rfBuildBeam(hostRect, sx, sy, tx, ty, onDone) {
         beam.style.transition = 'width ' + EXTEND_MS + 'ms cubic-bezier(.22,.61,.36,1)';
         beam.style.width = len + 'px';
     });
-    // Partículas de gelo viajando ao longo do path durante EXTEND + HOLD
+    // Partículas de gelo com throttle por hardware (evita criar dezenas de nós DOM por segundo)
     var emitTotal = EXTEND_MS + HOLD_MS;
     var emitStart = performance.now();
+    var _rfTier = window._valdoriaPerformanceTier || 'full';
+    var _rfGapMs = (_rfTier === 'lite') ? 110 : (_rfTier === 'medium' ? 65 : 35);
+    var _rfMaxSparks = (_rfTier === 'lite') ? 4 : (_rfTier === 'medium' ? 7 : 12);
+    var _rfLastEmit = 0;
+    var _rfEmitted = 0;
     function emitLoop(now) {
-        if (now - emitStart >= emitTotal) return;
-        // Posição aleatória ao longo do feixe (0..1 do len atual)
-        var tt = Math.min(1, (now - emitStart) / EXTEND_MS);
-        var progress = tt * len;
-        var pick = Math.random() * progress;
-        var px = sx + (dx / len) * pick + (Math.random() - 0.5) * 6;
-        var py = sy + (dy / len) * pick + (Math.random() - 0.5) * 6;
-        var p = document.createElement('div');
-        p.className = 'rf-beam-spark';
-        p.style.left = px + 'px';
-        p.style.top = py + 'px';
-        host.appendChild(p);
-        setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 600);
+        if (now - emitStart >= emitTotal || _rfEmitted >= _rfMaxSparks) return;
+        if (!document.hidden && (now - _rfLastEmit >= _rfGapMs)) {
+            _rfLastEmit = now;
+            _rfEmitted++;
+            var tt = Math.min(1, (now - emitStart) / EXTEND_MS);
+            var progress = tt * len;
+            var pick = Math.random() * progress;
+            var px = sx + (dx / len) * pick + (Math.random() - 0.5) * 6;
+            var py = sy + (dy / len) * pick + (Math.random() - 0.5) * 6;
+            var p = document.createElement('div');
+            p.className = 'rf-beam-spark';
+            p.style.left = px + 'px';
+            p.style.top = py + 'px';
+            host.appendChild(p);
+            setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 520);
+        }
         requestAnimationFrame(emitLoop);
     }
     requestAnimationFrame(emitLoop);
@@ -54477,7 +54505,10 @@ function showIntroChoicePopup() {
             dCta._playRollSfx = function () {};
             ctaMount._d3d = dCta;
             var _rafId = null;
-            function spinIntroDiceTurntable() {
+            var _dTier = window._valdoriaPerformanceTier || 'full';
+            var _dLast = performance.now();
+            var _dTick = 0;
+            function spinIntroDiceTurntable(now) {
                 if (!ctaMount._d3d || ctaMount._d3d !== dCta || !document.body.contains(ctaMount)) {
                     if (_rafId) cancelAnimationFrame(_rafId);
                     try { dCta.dispose(); } catch (e) {}
@@ -54485,8 +54516,23 @@ function showIntroChoicePopup() {
                     ctaMount._rafId = null;
                     return;
                 }
+                if (document.hidden) {
+                    _dLast = now || performance.now();
+                    _rafId = requestAnimationFrame(spinIntroDiceTurntable);
+                    ctaMount._rafId = _rafId;
+                    return;
+                }
+                var _skipMod = (_dTier === 'lite') ? 3 : (_dTier === 'medium' ? 2 : 1);
+                if (_skipMod > 1 && (++_dTick % _skipMod !== 0)) {
+                    _rafId = requestAnimationFrame(spinIntroDiceTurntable);
+                    ctaMount._rafId = _rafId;
+                    return;
+                }
+                var _curNow = now || performance.now();
+                var _dDt = Math.min(0.1, Math.max(0.001, (_curNow - _dLast) / 1000));
+                _dLast = _curNow;
                 if (dCta._dieMesh) {
-                    dCta._dieMesh.rotation.y += 0.005;
+                    dCta._dieMesh.rotation.y += _dDt * 0.30;
                     dCta._dieMesh.rotation.x = 0.28;
                     if (dCta._renderer && dCta._scene && dCta._camera) {
                         dCta._renderer.render(dCta._scene, dCta._camera);
@@ -59067,7 +59113,9 @@ function simInstallVolumeBtn() {
     requestAnimationFrame(_simSyncControlsPosition);
 
     if (!window._simVolSyncTimer) {
-        window._simVolSyncTimer = setInterval(_simVolSyncIcon, 800);
+        window._simVolSyncTimer = setInterval(function () {
+            if (!document.hidden) _simVolSyncIcon();
+        }, 800);
     }
     if (!window._simVolObserver) {
         try {
