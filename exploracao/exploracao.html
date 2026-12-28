@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:36:23Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:40:50Z - do not edit directly, edit source -->
 
 
 
@@ -76445,7 +76445,9 @@ function _showExploreRewardCard(items, deltas, onContinue) {
 
   items = (items || []).filter(Boolean);
 
-  try { _appendExploreLootToInventory(items); } catch (_) {}
+  if (!(deltas && deltas._skipAppend)) {
+    try { _appendExploreLootToInventory(items); } catch (_) {}
+  }
 
   if (!items.length) { if (typeof onContinue === 'function') onContinue(); return; }
 
@@ -84430,6 +84432,8 @@ function _remoteShowOutcome(ch, oc) {
 
             hp: _ld.hp > 0 ? _ld.hp : 0, mp: _ld.mp > 0 ? _ld.mp : 0,
 
+            _skipAppend: !!(oc && oc._lootAlreadyApplied),
+
           });
 
         }
@@ -85862,8 +85866,16 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
   }
   if (outcome.reward_item) _locDirectItems.push(outcome.reward_item);
   if (outcome.give_item) _locDirectItems.push(outcome.give_item);
+  var _locConsumedItems = [];
   if (ch && ch.consume_item) {
     try { _consumeExploreItemLocal(ch.consume_item); } catch (_) {}
+    var _ciArr = Array.isArray(ch.consume_item) ? ch.consume_item : [ch.consume_item];
+    _ciArr.forEach(function (ci) {
+      if (!ci) return;
+      var _cn = (typeof ci === 'string') ? ci : (ci.item || ci.item_id || ci.name || ci.id || '');
+      var _cq = (typeof ci === 'object') ? Math.max(1, Number(ci.qty || ci.q || ci.count || 1)) : 1;
+      if (_cn) _locConsumedItems.push({ item: _cn, qty: _cq });
+    });
   }
   if (outcome.loot_table) {
     var _locTblLoot = _rollExploreLootTableLocal(outcome.loot_table, outcome.loot_rolls || 1);
@@ -85923,6 +85935,8 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
     } : null,
 
     loot: (outcome.loot || []).concat(_locDirectItems),
+    _lootAlreadyApplied: true,
+    consumed_items: _locConsumedItems,
     conditions_applied: _locConds,
 
     return_to_city: !!outcome.return_to_city,
@@ -86577,7 +86591,7 @@ function _explEventVEncFinish(oc) {
 
   _explVEncResolving = false;
 
-  try { if (oc && Array.isArray(oc.loot) && oc.loot.length) _appendExploreLootToInventory(oc.loot); } catch (_) {}
+  try { if (oc && !oc._lootAlreadyApplied && Array.isArray(oc.loot) && oc.loot.length) _appendExploreLootToInventory(oc.loot); } catch (_) {}
 
   // Fase 3: chain multi-step marcada pra vEncounter (__venc) — NAO fecha; renderiza
 
@@ -86870,7 +86884,7 @@ function _explShowTileVEnc(rt) {
 
   _explVEncResolving = false;
 
-  try { if (oc && Array.isArray(oc.loot) && oc.loot.length) _appendExploreLootToInventory(oc.loot); } catch (_) {}
+  try { if (oc && !oc._lootAlreadyApplied && Array.isArray(oc.loot) && oc.loot.length) _appendExploreLootToInventory(oc.loot); } catch (_) {}
 
   var node = _explTileBodyNode(rt);
 
@@ -86900,7 +86914,7 @@ function _explTileVEncError(rt) {
 
   _explVEncResolving = false;
 
-  try { if (oc && Array.isArray(oc.loot) && oc.loot.length) _appendExploreLootToInventory(oc.loot); } catch (_) {}
+  try { if (oc && !oc._lootAlreadyApplied && Array.isArray(oc.loot) && oc.loot.length) _appendExploreLootToInventory(oc.loot); } catch (_) {}
 
   LOGW('API', 'tile_venc recoverable_error — nao fabrica (SUPREME RULE #0)');
 
@@ -87120,7 +87134,7 @@ function _explTileVEncFinish(rt, choice, outcome, rollResult, chain) {
 
   _explVEncResolving = false;
 
-  try { if (oc && Array.isArray(oc.loot) && oc.loot.length) _appendExploreLootToInventory(oc.loot); } catch (_) {}
+  try { if (oc && !oc._lootAlreadyApplied && Array.isArray(oc.loot) && oc.loot.length) _appendExploreLootToInventory(oc.loot); } catch (_) {}
 
   // Chain multi-step: renderiza o proximo passo via vEncounter (mesmo overlay).
 
