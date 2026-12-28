@@ -4452,7 +4452,7 @@
         var pUid = this._lastState && this._lastState.playerUid;
         var node = pUid ? this._unitNodes[pUid] : null;
         if (node) {
-            this._cam.desiredTarget.copy(node.targetPos).add(new THREE.Vector3(0, 0.4, 0));
+            this._cam.desiredTarget.set(node.targetPos.x, node.targetPos.y + 0.4, node.targetPos.z);
             this._cam.desiredRadius = clampNum(11.5, this._cam.minRadius, this._cam.maxRadius);
         } else {
             this.fitOverview(true);

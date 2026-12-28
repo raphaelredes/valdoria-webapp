@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:56:50Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:01:26Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -24809,7 +24809,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
     var _isTargetVulnerable = !!dmgMeta.vulnerable;
     if (!dmgMeta.skipModifiers && damageApplied > 0 && target && dmgMeta.dmgType) {
         var _canonDtRaw = String(dmgMeta.dmgType).toLowerCase().trim();
-        var _canonDtMap = { fogo: 'fire', frio: 'cold', gelo: 'cold', elétrico: 'lightning', eletrico: 'lightning', relâmpago: 'lightning', relampago: 'lightning', ácido: 'acid', acido: 'acid', veneno: 'poison', trovão: 'thunder', trovao: 'thunder', energia: 'force', força: 'force', forca: 'force', necrótico: 'necrotic', necrotico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', psiquico: 'psychic', cortante: 'slashing', perfurante: 'piercing', concussão: 'bludgeoning', concussao: 'bludgeoning', contundente: 'bludgeoning' };
+        var _canonDtMap = { fogo: 'fire', chamas: 'fire', frio: 'cold', gelo: 'cold', elétrico: 'lightning', eletrico: 'lightning', relâmpago: 'lightning', relampago: 'lightning', ácido: 'acid', acido: 'acid', veneno: 'poison', trovão: 'thunder', trovao: 'thunder', trovejante: 'thunder', energia: 'force', força: 'force', forca: 'force', necrótico: 'necrotic', necrotico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', psiquico: 'psychic', cortante: 'slashing', perfurante: 'piercing', concussão: 'bludgeoning', concussao: 'bludgeoning', contundente: 'bludgeoning' };
         var _canonDt = _canonDtMap[_canonDtRaw] || _canonDtRaw;
         // Ordem canônica: Imunidade (0) > Umidade + Vulnerabilidade + Resistência unificadas em booleanos (sem empilhar nem dobrar)
         var _isWetTarget = (target.wetTurns | 0) > 0;
@@ -24819,7 +24819,11 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         var _tgtClsDef = String(target.cls || target.classId || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         var _tgtSubDef = String(target.subclassId || target.subclass || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         var _tgtLvlDef = (target.lvl || target.level || 1) | 0;
-        var _isPetTgt = Array.isArray(target.se) && target.se.some(function (x) { return x && (x.petrified || x.id === 'petrified'); });
+        var _isPetTgt = !!target.petrified || (Array.isArray(target.se) && target.se.some(function (x) {
+            if (!x || (x.turnsLeft != null && x.turnsLeft <= 0)) return false;
+            var _pxId = String(x.id || '').toLowerCase();
+            return !!(x.petrified || _pxId === 'petrified' || _pxId === 'petrificado' || _pxId === 'petrificada');
+        }));
         var _hasPurityOfBody = (_tgtClsDef === 'monge' || _tgtClsDef === 'monk') && _tgtLvlDef >= 10;
         var _hasNaturesWard = ((_tgtClsDef === 'druida' || _tgtClsDef === 'druid') && _tgtLvlDef >= 10 && (_tgtSubDef === 'land' || _tgtSubDef.indexOf('terra') >= 0)) || !!target.naturesWard;
         var _hasTraitPoisonImm = (_canonDt === 'poison') && (_hasPurityOfBody || _hasNaturesWard || _isPetTgt);
@@ -32019,7 +32023,7 @@ function simApplyDirectHazardDamage(state, unit, dmg, dmgType, opts) {
     if (!state || !unit || (dmg | 0) <= 0 || (!_hzDying && (!unit.alive || (unit.hp | 0) <= 0))) return 0;
     var raw = dmg | 0;
     var dtLow = String(dmgType || '').toLowerCase().trim();
-    var dtNorm = ({ fogo: 'fire', frio: 'cold', gelo: 'cold', ácido: 'acid', acido: 'acid', veneno: 'poison', elétrico: 'lightning', eletrico: 'lightning', relâmpago: 'lightning', relampago: 'lightning', trovão: 'thunder', trovao: 'thunder', concussão: 'bludgeoning', concussao: 'bludgeoning', contundente: 'bludgeoning', energia: 'force', força: 'force', forca: 'force', necrótico: 'necrotic', necrotico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', psiquico: 'psychic', perfurante: 'piercing', cortante: 'slashing' })[dtLow] || dtLow;
+    var dtNorm = ({ fogo: 'fire', chamas: 'fire', frio: 'cold', gelo: 'cold', ácido: 'acid', acido: 'acid', veneno: 'poison', elétrico: 'lightning', eletrico: 'lightning', relâmpago: 'lightning', relampago: 'lightning', trovão: 'thunder', trovao: 'thunder', trovejante: 'thunder', concussão: 'bludgeoning', concussao: 'bludgeoning', contundente: 'bludgeoning', energia: 'force', força: 'force', forca: 'force', necrótico: 'necrotic', necrotico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', psiquico: 'psychic', perfurante: 'piercing', cortante: 'slashing' })[dtLow] || dtLow;
 
     // 1. Imunidades / Vulnerabilidades / Resistências + Racial + Molhado (wetTurns)
     var _hasImmHz = Array.isArray(unit.immunities) && unit.immunities.some(function (im) { var s = String(im).toLowerCase().trim(); return s === dtLow || s === dtNorm; });

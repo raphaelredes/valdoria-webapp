@@ -1322,7 +1322,7 @@
             if (disposed || !document.getElementById('pointcrawl-dungeon-modal')) return;
             var k = e.key;
             if (drawer.classList.contains('is-open')) {
-                if (k === 'Escape') { e.preventDefault(); drawer.classList.remove('is-open'); }
+                if (k === 'Escape' || k === 'e' || k === 'E') { e.preventDefault(); drawer.classList.remove('is-open'); }
                 return;
             }
             if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); stepDir(0, -1); }
