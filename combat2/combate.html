@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:35:09Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:39:16Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22822,12 +22822,12 @@ function _simAttackAdvDetails(actor, target, skill) {
         for (var pi = 0; pi < currentState.order.length; pi++) {
             var ally = currentState.order[pi];
             var sameProtTeam = targetIsEnemy ? (ally && ally.t === 'e') : (ally && (ally.t === 'p' || ally.t === 'a'));
-            if (ally && ally !== target && ally.alive && !ally.isDead && sameProtTeam) {
+            if (ally && ally !== target && ally.alive && !ally.isDead && !(typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(ally)) && sameProtTeam) {
                 var acq = ally.acquired || [];
                 if (acq.indexOf('fighting_style_protection') >= 0 && (ally.hasShield || ally.has_shield) && !ally.reaction_spent && !ally.reactionSpent) {
-                    var allyNoReact = !!ally.noReactions || !!ally.reactionDisabled || (Array.isArray(ally.se) && ally.se.some(function (st) { return st && (st.noReactions || st.reactionDisabled || st.noReaction); }));
+                    var allyNoReact = !!ally.noReactions || !!ally.reactionDisabled || (Array.isArray(ally.se) && ally.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.noReactions || st.reactionDisabled || st.noReaction); }));
                     var allyIncap = allyNoReact || (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(ally)) || simHasCondition(ally, 'incapacitated') || simHasCondition(ally, 'blind');
-                    var allySeesAtk = !simHasCondition(actor, 'invisible') || ally.blindsight || ally.truesight || ally.seeInvisibility;
+                    var allySeesAtk = !simHasCondition(actor, 'invisible') || ally.blindsight || ally.truesight || ally.seeInvisibility || ally.see_invisibility;
                     if (!allyIncap && allySeesAtk && typeof hexDistance === 'function' && target.pos && ally.pos) {
                         if (hexDistance(target.pos.col, target.pos.row, ally.pos.col, ally.pos.row) <= 1) {
                             disReasons.push('Protegido por aliado c/ escudo');
@@ -22841,7 +22841,9 @@ function _simAttackAdvDetails(actor, target, skill) {
 
     // Sensibilidade à Luz Solar (Drow, Kobold, Duergar, Espectro)
     if (typeof _simIsDirectSunlight === 'function' && _simIsDirectSunlight(currentState)) {
-        if (actor.sunlightSensitivity || actor.sunlight_sensitivity || actor.subrace === 'drow') {
+        var _srLow = String(actor.subrace || '').toLowerCase();
+        var _rLow = String(actor.race || '').toLowerCase();
+        if (actor.sunlightSensitivity || actor.sunlight_sensitivity || _srLow === 'drow' || _srLow === 'duergar' || _rLow === 'kobold') {
             disReasons.push('Sensibilidade à Luz Solar');
         }
     }
@@ -22861,11 +22863,11 @@ function _simAttackAdvDetails(actor, target, skill) {
         var alliesAdjToTarget = 0;
         for (var pti = 0; pti < currentState.order.length; pti++) {
             var pa = currentState.order[pti];
-            if (!pa || pa === actor || !pa.alive || pa.isDead || (pa.hp | 0) <= 0) continue;
+            if (!pa || pa === actor || !pa.alive || pa.isDead || (pa.hp | 0) <= 0 || (typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(pa))) continue;
             var sameSide = isEnemyActor ? (pa.t === 'e') : (pa.t === 'p' || pa.t === 'a');
             if (!sameSide) continue;
-            var paIncap = (pa.se || []).some(function (st) {
-                return st && (st.skipTurn || st.paralyzed || st.stunned || st.unconscious || st.petrified || st.incapacitated);
+            var paIncap = (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(pa)) || (pa.se || []).some(function (st) {
+                return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.skipTurn || st.paralyzed || st.stunned || st.unconscious || st.petrified || st.incapacitated);
             });
             if (paIncap) continue;
             if (pa.pos && target && target.pos && typeof hexDistance === 'function') {

@@ -1262,6 +1262,10 @@
         function onKeyDown(e) {
             if (disposed || !document.getElementById('pointcrawl-dungeon-modal')) return;
             var k = e.key;
+            if (drawer.classList.contains('is-open')) {
+                if (k === 'Escape') { e.preventDefault(); drawer.classList.remove('is-open'); }
+                return;
+            }
             if (k === 'ArrowUp' || k === 'w' || k === 'W') { e.preventDefault(); stepDir(0, -1); }
             else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); stepDir(0, 1); }
             else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); stepDir(-1, 0); }

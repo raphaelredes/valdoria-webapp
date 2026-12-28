@@ -4165,10 +4165,10 @@
         this.focusCoord(col, row);
 
         var origin = new THREE.Vector3(meta.worldX, meta.topY + 0.55, meta.worldZ);
-        this._spawnSparks(origin, fxCol, tier === 'lite' ? 8 : (bigBlast ? 18 : 11));
+        this._spawnSparks(origin, fxCol, tier === 'lite' ? 5 : (bigBlast ? 18 : 11));
         this._aoeFlashLight.color.set(fxCol);
         this._aoeFlashLight.position.copy(origin);
-        var peakInt = bigBlast ? 4.2 : 2.2;
+        var peakInt = tier === 'lite' ? (bigBlast ? 2.8 : 1.6) : (bigBlast ? 4.2 : 2.2);
         this._aoeFlashLight.intensity = peakInt;
         var lightDur = Math.max(100, Math.round(280 / spd));
         var lStart = performance.now();
@@ -4182,7 +4182,7 @@
         });
         if (!noMotion) {
             this._spawnWaveRing(meta.worldX, meta.topY + 0.06, meta.worldZ, fxCol, bigBlast ? 2.6 : 1.5, Math.round(320 / spd));
-            if (isExp || isArc) {
+            if (tier !== 'lite' && (isExp || isArc)) {
                 this._shakeIntensity = 0.065;
                 this._shakeUntil = performance.now() + Math.round(200 / spd);
             }
@@ -4201,13 +4201,16 @@
                     var vy = 1.8 + Math.random() * 1.4;
                     var shDur = Math.max(180, Math.round(420 / spd));
                     var s0 = performance.now();
+                    var prevShT = s0;
                     self._animations.push({
                         update: function (now) {
+                            var _shDtF = Math.min(3, Math.max(0.25, ((now - prevShT) || 16.6667) / 16.6667));
+                            prevShT = now;
                             var p = Math.min(1, (now - s0) / shDur);
                             var tSec = p * 0.42;
                             shM.position.set(origin.x + vx * tSec * 2.2, Math.max(meta.topY + 0.04, origin.y + vy * tSec - 4.9 * tSec * tSec * 2.2), origin.z + vz * tSec * 2.2);
-                            shM.rotation.x += 0.16;
-                            shM.rotation.y += 0.21;
+                            shM.rotation.x += 0.16 * _shDtF;
+                            shM.rotation.y += 0.21 * _shDtF;
                             shMat.opacity = 0.92 * (1 - p);
                             if (p >= 1) {
                                 self._disposeFxNode(shM);
