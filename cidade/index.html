@@ -55809,9 +55809,9 @@ var MARKET_TRANSIENT_POOL = [
 
         "icon": "",
 
-        "desc": "Regeneração de HP",
+        "desc": "Regeneração de PV",
 
-        "fullDesc": "Consumível. Ação para beber. Regenera 2 HP no início de cada turno por 3 turnos (6 HP total)."
+        "fullDesc": "Consumível. Ação para beber. Regenera 2 PV no início de cada turno por 3 turnos (6 PV total)."
 
       }
 
@@ -56443,9 +56443,9 @@ var MARKET_TRANSIENT_POOL = [
 
         "icon": "",
 
-        "desc": "Recupera 1 HP",
+        "desc": "Recupera 1 PV",
 
-        "fullDesc": "Ração. Conta como 1 dia de comida. Recupera 1 HP se comido durante descanso curto."
+        "fullDesc": "Ração. Conta como 1 dia de comida. Recupera 1 PV se comido durante descanso curto."
 
       }
 
@@ -56485,9 +56485,9 @@ var MARKET_TRANSIENT_POOL = [
 
         "icon": "",
 
-        "desc": "Recupera 3 HP",
+        "desc": "Recupera 3 PV",
 
-        "fullDesc": "Ração Preservada. Conta como 2 dias de comida. Recupera 3 HP se comido durante descanso curto."
+        "fullDesc": "Ração Preservada. Conta como 2 dias de comida. Recupera 3 PV se comido durante descanso curto."
 
       }
 
@@ -56569,9 +56569,9 @@ var MARKET_TRANSIENT_POOL = [
 
         "icon": "",
 
-        "desc": "Recupera 10 HP",
+        "desc": "Recupera 10 PV",
 
-        "fullDesc": "Consumível. Requer 10 minutos para consumir. Restaura 10 HP. +1 PV temporário por 1 hora."
+        "fullDesc": "Consumível. Requer 10 minutos para consumir. Restaura 10 PV. +1 PV temporário por 1 hora."
 
       }
 
@@ -106074,7 +106074,7 @@ var WNPC_TRAIL_COMPANION_DEPART_LINES = [
 
 var HELP_TEXTS_CITY = {
 
-    'temple': '\\n<b>TEMPLO - GUIA RÁPIDO</b>\\n\\nO Templo oferece serviços divinos:\\n\\n<b>Curar Ferimentos (30 Valdoritas)</b>\\n• Restaura HP usando magia sagrada\\n• Usa dado 2d8+2 (média 11 PV, máx 18 PV)\\n• Mais eficiente que poções para grandes danos\\n\\n<b>Purificar Veneno (40 Valdoritas)</b>\\n• Remove venenos e doenças (restauração menor)\\n• Essencial após combates com criaturas venenosas\\n\\n<b>Benção da Clareza (25 Valdoritas)</b>\\n• Restaura +5 PM\\n• Útil para usuários de magia\\n\\n<i>Dica</i>: NPCs do templo mudam diariamente e cada um oferece diálogos únicos. Converse com eles!\\n',
+    'temple': '\\n<b>TEMPLO - GUIA RÁPIDO</b>\\n\\nO Templo oferece serviços divinos:\\n\\n<b>Curar Ferimentos (30 Valdoritas)</b>\\n• Restaura PV usando magia sagrada\\n• Usa dado 2d8+2 (média 11 PV, máx 18 PV)\\n• Mais eficiente que poções para grandes danos\\n\\n<b>Purificar Veneno (40 Valdoritas)</b>\\n• Remove venenos e doenças (restauração menor)\\n• Essencial após combates com criaturas venenosas\\n\\n<b>Bênção da Clareza (25 Valdoritas)</b>\\n• Restaura +5 PM\\n• Útil para usuários de magia\\n\\n<i>Dica</i>: NPCs do templo mudam diariamente e cada um oferece diálogos únicos. Converse com eles!\\n',
 
 
 
@@ -106082,11 +106082,11 @@ var HELP_TEXTS_CITY = {
 
 
 
-    'inn': '\\n<b>ESTALAGEM - GUIA RÁPIDO</b>\\n\\nO local para descansar e recuperar energias (Descanso Longo):\\n\\n<b>Estábulo (Grátis)</b>\\n• Restaura HP (com chance de sono interrompido)\\n• +1 PM apenas\\n• Risco de penalidade temporária ou roubo por ratos\\n• Recupera 50% dos Dados de Vida (Hit Dice)\\n\\n<b>Quarto Comum (base 3 Valdoritas)</b>\\n• Restaura PV e PM completos\\n• Recupera 50% dos Dados de Vida\\n• Reduz 1 nível de exaustão\\n\\n<b>Suíte Real (base 10 Valdoritas)</b>\\n• Restaura HP, MP e Dados de Vida completos\\n• Concede <b>Inspirado</b> (vantagem no próximo teste)\\n• Reduz 1 nível de exaustão\\n\\n<b>Grupo na Estalagem</b>\\n• Preço sobe +50% por aliado no grupo\\n• Aliados são curados junto com você\\n\\n<i>Dica</i>: Apenas a Suíte garante recuperação total + Inspiração para grandes aventuras!\\n',
+    'inn': '\\n<b>ESTALAGEM - GUIA RÁPIDO</b>\\n\\nO local para descansar e recuperar energias (Descanso Longo):\\n\\n<b>Estábulo (Grátis)</b>\\n• Restaura PV (com chance de sono interrompido)\\n• +1 PM apenas\\n• Risco de penalidade temporária ou roubo por ratos\\n• Recupera 50% dos Dados de Vida\\n\\n<b>Quarto Comum (base 3 Valdoritas)</b>\\n• Restaura PV e PM completos\\n• Recupera 50% dos Dados de Vida\\n• Reduz 1 nível de exaustão\\n\\n<b>Suíte Real (base 10 Valdoritas)</b>\\n• Restaura PV, PM e Dados de Vida completos\\n• Concede <b>Inspirado</b> (vantagem no próximo teste)\\n• Reduz 1 nível de exaustão\\n\\n<b>Grupo na Estalagem</b>\\n• Preço sobe +50% por aliado no grupo\\n• Aliados são curados junto com você\\n\\n<i>Dica</i>: Apenas a Suíte garante recuperação total + Inspiração para grandes aventuras!\\n',
 
 
 
-    'bank': '\\n<b>BANCO - GUIA RÁPIDO</b>\\n\\nProteja seu patrimônio contra infortúnios:\\n\\n<b>Guardar Moedas</b>\\n• Depósitos são gratuitos (sem taxas!)\\n• Suas Valdoritas no banco sobrevivem à morte em combate\\n• Precisa sacar para usar em lojas\\n\\n<b>Retirar Moedas</b>\\n• <b>Taxa de 2%</b> sobre qualquer saque\\n• Arredondado para cima (mínimo 1 Valdoritas)\\n• Planeje seus saques para minimizar perdas!\\n\\n<b>Depositar/Recuperar Pertences</b>\\n• Guarde itens preciosos ou pesados\\n• Itens no cofre não ocupam espaço na mochila\\n• Protegidos contra roubos e morte\\n\\n<i>Dica</i>: Sempre deposite grandes quantias antes de sair para explorar!\\n',
+    'bank': '\\n<b>BANCO - GUIA RÁPIDO</b>\\n\\nProteja seu patrimônio contra infortúnios:\\n\\n<b>Guardar Moedas</b>\\n• Depósitos são gratuitos (sem taxas!)\\n• Suas Valdoritas no banco sobrevivem à morte em combate\\n• Precisa sacar para usar em lojas\\n\\n<b>Retirar Moedas</b>\\n• <b>Taxa de 2%</b> sobre qualquer saque\\n• Arredondado para cima (mínimo 1 Valdorita)\\n• Planeje seus saques para minimizar perdas!\\n\\n<b>Depositar/Recuperar Pertences</b>\\n• Guarde itens preciosos ou pesados\\n• Itens no cofre não ocupam espaço na mochila\\n• Protegidos contra roubos e morte\\n\\n<i>Dica</i>: Sempre deposite grandes quantias antes de sair para explorar!\\n',
 
 
 
@@ -130871,13 +130871,13 @@ function _innRoomInfo(id){
 
   var k = String(id || '').toLowerCase();
 
-  if (/poor|stable|estabulo/.test(k))   return { name:'Estábulo',       body:'Dormir na palha, entre os cavalos.<br>◆ Restaura parte do HP · +1 PM<br>◆ Recupera 50% dos Dados de Vida<br>◆ Risco de sono interrompido (ratos, frio)' };
+  if (/poor|stable|estabulo/.test(k))   return { name:'Estábulo',       body:'Dormir na palha, entre os cavalos.<br>◆ Restaura parte dos PV · +1 PM<br>◆ Recupera 50% dos Dados de Vida<br>◆ Risco de sono interrompido (ratos, frio)' };
 
   if (/modest|common|comum/.test(k))    return { name:'Quarto Comum',   body:'Um quarto simples, cama de verdade.<br>◆ Restaura PV e PM completos<br>◆ Recupera 50% dos Dados de Vida<br>◆ Reduz 1 nível de exaustão' };
 
-  if (/wealthy|royal|real|suite/.test(k)) return { name:'Suíte Real',   body:'Banho quente, lençóis de seda, luxo imperial.<br>◆ HP, MP e Dados de Vida completos<br>◆ Concede <b style="color:#e8c45a;">Inspirado</b> (vantagem no próximo teste)<br>◆ Reduz 1 nível de exaustão' };
+  if (/wealthy|royal|real|suite/.test(k)) return { name:'Suíte Real',   body:'Banho quente, lençóis de seda, luxo imperial.<br>◆ PV, PM e Dados de Vida completos<br>◆ Concede <b style="color:#e8c45a;">Inspirado</b> (vantagem no próximo teste)<br>◆ Reduz 1 nível de exaustão' };
 
-  if (/short|crepusculo|curto/.test(k)) return { name:'Descanso Curto',  body:'Uma soneca rápida, sem trocar de roupa.<br>◆ Gasta Dados de Vida pra recuperar HP' };
+  if (/short|crepusculo|curto/.test(k)) return { name:'Descanso Curto',  body:'Uma soneca rápida, sem trocar de roupa.<br>◆ Gasta Dados de Vida para recuperar PV' };
 
   return { name:'Quarto', body:'Descansar e recuperar as energias.' };
 
@@ -131853,9 +131853,9 @@ function _onInnRestClick(room, members){
 
   var roomDescs = {
 
-    stable: 'Palha dura, mas seguro. Descanso longo restaura HP/MP/exaustão.',
+    stable: 'Palha dura, mas seguro. Descanso longo restaura PV/PM/exaustão.',
 
-    common: 'Cama macia, padrão. Descanso longo restaura HP/MP/exaustão.',
+    common: 'Cama macia, padrão. Descanso longo restaura PV/PM/exaustão.',
 
     royal: 'Veludo, lareira, servos. Descanso premium com bônus narrativo.'
 
@@ -132601,13 +132601,13 @@ var SUBSCREEN_DATA = {
 
     header: '<svg class="v-heraldic v-h-banner"><use href="#ic-ach-forjador"/></svg> Thorne — Ferreiro',
 
-    flavor: '"Aço bom não se forja sozinho, rapaz." — soa de bigornas + cheiro de metal aquecido.',
+    flavor: '"Aço bom não se forja sozinho, rapaz." — som de bigornas + cheiro de metal aquecido.',
 
     buttons: [
 
       [_heralIco('ic-it-pedra-afiar'),       'Pedra de Afiar',     '100 <span class="vi vi-coin sm"></span> — +1 dano próx. ataque', 'buy_thorne_whetstone'],
 
-      [_heralIco('ic-it-kit-reparo'),        'Kit de Reparo',      '150 <span class="vi vi-coin sm"></span> — restaura 5 HP', 'buy_thorne_repair'],
+      [_heralIco('ic-it-kit-reparo'),        'Kit de Reparo',      '150 <span class="vi vi-coin sm"></span> — restaura 5 PV', 'buy_thorne_repair'],
 
       [_heralIco('ic-it-espada-treino'),     'Espada de Treino',   '15 <span class="vi vi-coin sm"></span> — 1d8 cortante', 'buy_thorne_sword'],
 
