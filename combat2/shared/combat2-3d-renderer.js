@@ -2534,8 +2534,14 @@
 
     Combat2Engine3D.prototype.setAoePreview = function (aoeCfg) {
         if (!this._initialized) return;
-        this._wake();
 
+        var hadAoeVis = !!(this._aoeMeshSphere && this._aoeMeshSphere.visible)
+            || !!(this._aoeMeshBox && this._aoeMeshBox.visible)
+            || !!(this._aoeMeshCone && this._aoeMeshCone.visible)
+            || !!(this._aoeMeshLine && this._aoeMeshLine.visible)
+            || !!(this._aoeOutlineRing && this._aoeOutlineRing.visible)
+            || !!(this._aoeOutlineBox && this._aoeOutlineBox.visible)
+            || !!(this._aoeHexRingInst && this._aoeHexRingInst.visible);
         if (this._aoeMeshSphere) this._aoeMeshSphere.visible = false;
         if (this._aoeMeshBox) this._aoeMeshBox.visible = false;
         if (this._aoeMeshCone) this._aoeMeshCone.visible = false;
@@ -2543,7 +2549,11 @@
         if (this._aoeOutlineRing) this._aoeOutlineRing.visible = false;
         if (this._aoeOutlineBox) this._aoeOutlineBox.visible = false;
         if (this._aoeHexRingInst) this._aoeHexRingInst.visible = false;
-        if (!aoeCfg || !aoeCfg.center) return;
+        if (!aoeCfg || !aoeCfg.center) {
+            if (hadAoeVis) this._wake();
+            return;
+        }
+        this._wake();
 
         var mCen = this._hexByCoord[cellKey(aoeCfg.center.col, aoeCfg.center.row)];
         if (!mCen) return;

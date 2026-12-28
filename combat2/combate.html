@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:30:24Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:43:07Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28710,12 +28710,12 @@ function simGetAttackReach(unit, skill) {
         var _isSpAtkR = !!(skill.spellAttack || skill.isSpellAttack) || (!!(skill.kind === 'spell' || skill.scale === 'cantrip') && !skill.save);
         if (skill.rangeHexes) {
             var _rh = Math.max(1, skill.rangeHexes | 0);
-            var _isRr = (skill.ranged !== false && skill.is_ranged !== false);
+            var _isRr = (skill.ranged !== false && skill.is_ranged !== false && skill.isRanged !== false);
             return { reach: (_isRr && _isSpAtkR) ? _rh * _snMult : _rh, isRanged: _isRr };
         }
         if (skill.rangeFeet) {
             var _rf = Math.max(1, Math.floor(skill.rangeFeet / 5));
-            var _isRf = (skill.ranged !== false && skill.is_ranged !== false);
+            var _isRf = (skill.ranged !== false && skill.is_ranged !== false && skill.isRanged !== false);
             return { reach: (_isRf && _isSpAtkR) ? _rf * _snMult : _rf, isRanged: _isRf };
         }
         if (skill.reachFeet) return { reach: Math.max(1, Math.floor(skill.reachFeet / 5)), isRanged: false };
@@ -28758,7 +28758,7 @@ function simGetAttackReach(unit, skill) {
         if (wl.indexOf('arco') >= 0 || wl.indexOf('besta') >= 0) {
             return { reach: 16, isRanged: true }; // 80 ft (16 hexes)
         }
-        if (wl.indexOf('alabarda') >= 0 || wl.indexOf('pique') >= 0 || wl.indexOf('chicote') >= 0 || wl.indexOf('glaive') >= 0) {
+        if (wl.indexOf('alabarda') >= 0 || wl.indexOf('pique') >= 0 || wl.indexOf('chicote') >= 0 || wl.indexOf('glaive') >= 0 || wl.indexOf('lança de montaria') >= 0 || wl.indexOf('lanca de montaria') >= 0 || wl.indexOf('lance') >= 0) {
             return { reach: 2, isRanged: false }; // 10 ft reach (2 hexes)
         }
     } else if (typeof w === 'object' && w) {
@@ -29044,7 +29044,7 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
     if (!mover || !mover.alive || mover.isDead || (mover.hp | 0) <= 0) return [];
 
     var isDisengaged = (mover.se || []).some(function (st) {
-        return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.id === 'desengajar' || st.preventOpportunityAttacks);
+        return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.id === 'desengajar' || st.id === 'disengage' || st.preventOpportunityAttacks);
     }) || !!mover.disengaged || (mover.t === 'p' && !!s._disengaged);
 
     var moverInvisible = (typeof simHasCondition === 'function') ? simHasCondition(mover, 'invisible') : (mover.se || []).some(function (st) {
