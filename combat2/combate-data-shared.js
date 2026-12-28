@@ -908,7 +908,7 @@ var CHAR_CLASSES = [
            nv 1). Agora: 1d8+3 base (3 = WIS mod stub), +1d8/4 níveis (simula upcast). */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.223) — usa useCastingMod:true pra
            calcular SAB mod dinâmicamente do actor (antes era flat:3 stub). */
-        { n: 'Cura', ico: '', cost: 3, kind: 'heal', desc: 'Toque sagrado: 1d8+SAB PV, +1d8 a cada 4 níveis.', healSpec: { n: 1, d: 8, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } }, healSpell: true,
+        { n: 'Cura', isSpell: true, ico: '', cost: 3, kind: 'heal', desc: 'Toque sagrado: 1d8+SAB PV, +1d8 a cada 4 níveis.', healSpec: { n: 1, d: 8, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } }, healSpell: true,
             helpDnd5e: 'Curar Ferimentos / Cure Wounds (1º nível): 1 ação; toque; 1d8 + mod de conjuração SAB. Não afeta construtos/mortos-vivos.\nAumento de círculo: +1d8 por slot acima do 1º.' },
         /* V1.7 Sprint-17 Ronda 11 (2026-04-21 QA PHB p.219) — Bless multi-target:
            afeta até 3 criaturas (PHB RAW). Arena: self + até 2 aliados. */
@@ -977,7 +977,7 @@ var CHAR_CLASSES = [
            Reusa multiTarget + save + damageSpec + concentration. */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.250) — Spirit Guardians upcast:
            +1d8 per slot above 3rd. */
-        { n: 'Espíritos Guardiões', isSpell: true, ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'radiant',
+        { n: 'Espíritos Guardiões', isSpell: true, isAura: true, ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'radiant',
             desc: 'Aura: 3d8 radiante em área (escala +1d8/slot acima 3º); TR SAB metade (concentração).',
             damageSpec: { n: 3, d: 8, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, save: { ability: 'wis' }, multiTarget: true,
             aoeRadius: 3, aoeShape: 'sphere', concentration: true,
@@ -1043,7 +1043,7 @@ var CHAR_CLASSES = [
            incapacitado + auto-fail STR/DEX saves + crit melee em 1.5m + skipTurn.
            TR SAB ao fim de cada turno do alvo (concentração 1 min). */
         /* V1.7 Sprint-17 Ronda 22 (2026-04-21 QA PHB p.251) — Hold Person humanoid-only. */
-        { n: 'Imobilizar Pessoa', isSpell: true, ico: '', cost: 2, kind: 'attack', minLevel: 3, dmgType: 'radiant', requiresTargetTag: ['humanoid'],
+        { n: 'Imobilizar Pessoa', isSpell: true, concentration: true, ico: '', cost: 2, kind: 'attack', minLevel: 3, dmgType: 'radiant', requiresTargetTag: ['humanoid'],
             desc: 'Paralisa humanoide: TR SAB ou PARALISADO 3 rodadas; TR SAB ao fim do turno.',
             damageSpec: { n: 0, d: 0 }, save: { ability: 'wis' },
             helpDnd5e: 'Imobilizar Pessoa / Hold Person (2º nível): alvo humanoide faz TR SAB; em falha fica PARALISADO até o fim da duração (1 min concentração). Ao fim de cada turno, pode repetir TR SAB.\nParalisado: incapacitado (não atk/reação), auto-falha TRs FOR e DES, ataques em 1,5m são críticos automáticos, atacantes têm vantagem.',
@@ -1546,7 +1546,7 @@ var CHAR_CLASSES = [
  'inimigos. Para invocar uma matilha maior, utilize Conjurar Animais (nível 9+).' },
         /* W2 (escolha autor 2026-04-20) — Conjurar Animais (Conjure Animals).
            Skill MAIOR que invoca matilha (4 lobos, slot 3). Patrulheiro nível 9+ apenas. */
-        { n: 'Conjurar Animais', ico: '', cost: 5, kind: 'summon_pack',
+        { n: 'Conjurar Animais', isSpell: true, concentration: true, ico: '', cost: 5, kind: 'summon_pack',
             minLevel: 9,
             desc: 'Conjura 8 lobos espirituais (ND 1/4, Táticas de Matilha) — concentração: caem se você perder a concentração.',
             helpDnd5e: 'Conjurar Animais: invoca espíritos feéricos na forma de 8 lobos ' +
@@ -1923,7 +1923,7 @@ var CHAR_CLASSES = [
             damageSpec: { n: 0, d: 0 }, save: { ability: 'con' },
             helpDnd5e: 'Contágio (5º círculo): toque mágico corpo a corpo. Em acerto, o alvo fica envenenado e repete TR de Constituição ao fim de cada turno: 3 sucessos encerram o efeito e 3 falhas consolidam a doença.\nEnvenenado: desvantagem em ataques e testes de atributo.',
             afterAttackEnemyDebuff: { id: 'contagion_poisoned', turns: 3, n: 'Envenenado (Contágio)', ico: '', atkDisadvantage: true, abilityCheckDisadv: true, repeatSave: { ability: 'con' }, dndCondition: 'Envenenado (Contágio)' } },
-        { n: 'Conjurar Animais', ico: '', cost: 5, kind: 'summon_pack',
+        { n: 'Conjurar Animais', isSpell: true, concentration: true, ico: '', cost: 5, kind: 'summon_pack',
             minLevel: 5,
             desc: 'Conjura espíritos feéricos na forma de 4 lobos espirituais (ND 1/4, Táticas de Matilha, Concentração).',
             helpDnd5e: 'Conjurar Animais (Conjure Animals): magia de 3º nível' +
