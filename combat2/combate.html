@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:54:15Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:59:25Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -14144,6 +14144,12 @@ canvas#vfxCanvas,
   stroke-width: 1.4;
   stroke-dasharray: 3 3;
 }
+.hex-surface--acid {
+  fill: url(#surfGradAcid);
+  stroke: rgba(132, 204, 22, 0.78);
+  stroke-width: 1.4;
+  stroke-dasharray: 3 2;
+}
 @keyframes surfLightningPulse {
   0% { stroke-opacity: 0.55; }
   100% { stroke-opacity: 1; }
@@ -14168,6 +14174,7 @@ canvas#vfxCanvas,
 .hex-surface-badge-bg--water { stroke: #2979ff; }
 .hex-surface-badge-bg--electrified { stroke: #ffeb3b; }
 .hex-surface-badge-bg--poison { stroke: #2ecc71; }
+.hex-surface-badge-bg--acid { stroke: #84cc16; }
 .hex-surface-badge-bg--oil { stroke: #d97706; }
 .hex-surface-badge-bg--steam { stroke: #94a3b8; }
 
@@ -14176,6 +14183,7 @@ canvas#vfxCanvas,
 .hex-surface-badge-text--water { fill: #90caf9; }
 .hex-surface-badge-text--electrified { fill: #fff59d; }
 .hex-surface-badge-text--poison { fill: #a5d6a7; }
+.hex-surface-badge-text--acid { fill: #d9f99d; }
 .hex-surface-badge-text--oil { fill: #fcd34d; }
 .hex-surface-badge-text--steam { fill: #e2e8f0; }
 
@@ -27560,7 +27568,7 @@ function drawMovementPathPreview(fromCol, fromRow, toCol, toRow, options) {
             isHazardOnStep = true;
             if (encounteredHazards.indexOf(dtStep) < 0) encounteredHazards.push(dtStep);
         }
-        if (surfStep && (surfStep.hazard_kind || surfStep.type === 'fire' || surfStep.type === 'ice' || surfStep.type === 'electrified_water')) {
+        if (surfStep && (surfStep.hazard_kind || surfStep.type === 'fire' || surfStep.type === 'ice' || surfStep.type === 'electrified_water' || surfStep.type === 'acid' || surfStep.type === 'poison')) {
             crossesHazard = true;
             isHazardOnStep = true;
             if (encounteredHazards.indexOf(surfStep) < 0) encounteredHazards.push(surfStep);
@@ -30440,7 +30448,7 @@ function showMoveConfirm(tCol, tRow) {
         if (dtStep && dtStep.hazard_kind) {
             if (encounteredHazardsInConfirm.indexOf(dtStep) < 0) encounteredHazardsInConfirm.push(dtStep);
         }
-        if (surfStep && (surfStep.hazard_kind || surfStep.type === 'fire' || surfStep.type === 'ice' || surfStep.type === 'electrified_water')) {
+        if (surfStep && (surfStep.hazard_kind || surfStep.type === 'fire' || surfStep.type === 'ice' || surfStep.type === 'electrified_water' || surfStep.type === 'acid' || surfStep.type === 'poison')) {
             if (encounteredHazardsInConfirm.indexOf(surfStep) < 0) encounteredHazardsInConfirm.push(surfStep);
         }
     }
@@ -30586,7 +30594,7 @@ function showMoveConfirm(tCol, tRow) {
             var ehz = encounteredHazardsInConfirm[hzi];
             var ehzName = ehz.name || ehz.label || 'Perigo';
             var ehzSym = ehz.symbol || ehz.ico || '🔥';
-            if (ehz.hazard_kind === 'damage' || ehz.damage_dice || ehz.type === 'fire' || ehz.type === 'electrified_water') {
+            if (ehz.hazard_kind === 'damage' || ehz.damage_dice || ehz.type === 'fire' || ehz.type === 'electrified_water' || ehz.type === 'acid' || ehz.type === 'poison') {
                 var ehzDice = (ehz.damage_dice && typeof ehz.damage_dice === 'object') ? (ehz.damage_dice.n + 'd' + ehz.damage_dice.d) : (ehz.damage_dice || '1d4');
                 var ehzType = ehz.damage_type || (ehz.type === 'fire' ? 'fogo' : 'dano');
                 hzDescriptions.push('<strong>' + ehzSym + ' ' + escHtml(ehzName) + '</strong> (' + ehzDice + ' de dano ' + ehzType + ')');
@@ -31859,7 +31867,7 @@ function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
     var _hzDowned = !!(unit.dying || unit.stable);
     if ((!unit.alive || (unit.hp | 0) <= 0) && !_hzDowned) return { triggered: false, interrupted: false };
     var sType = String(hz.type || hz.surface_type || '').toLowerCase();
-    var hk = hz.hazard_kind || (sType === 'fire' || sType === 'electrified_water' || sType === 'poison' ? 'damage' : ((sType === 'ice' || sType === 'oil') ? 'save_prone' : null));
+    var hk = hz.hazard_kind || (sType === 'fire' || sType === 'electrified_water' || sType === 'poison' || sType === 'acid' ? 'damage' : ((sType === 'ice' || sType === 'oil') ? 'save_prone' : null));
     if (!hk) return { triggered: false, interrupted: false };
     if (_hzDowned && hk !== 'damage') return { triggered: false, interrupted: false };
     var hName = hz.name || hz.label || (sType === 'fire' ? 'Chamas' : (sType === 'oil' ? 'Poça de Óleo' : (sType === 'ice' ? 'Gelo Escorregadio' : 'Terreno Perigoso')));
@@ -31957,7 +31965,8 @@ function simTriggerStartTurnSurfaceHazards(state, unit) {
 }
 
 function simApplyPushFallImpact(state, unit, elevBefore, elevAfter) {
-    if (!state || !unit || !unit.alive || (unit.hp | 0) <= 0) return null;
+    var _fallDowned = !!(unit && (unit.dying || unit.stable) && !unit.isDead);
+    if (!state || !unit || (!_fallDowned && (!unit.alive || (unit.hp | 0) <= 0))) return null;
     if (Number(unit.flyMeters || 0) > 0) return null;
     var tierDrop = (elevBefore | 0) - (elevAfter | 0);
     if (tierDrop < 2) return null;
@@ -32191,6 +32200,7 @@ function buildHexSurfacesLayerSvg(s, partyVisionMap) {
             electrified_water: { badge: '✦ Choque (1d4)', bgCls: 'hex-surface-badge-bg--electrified', txtCls: 'hex-surface-badge-text--electrified' },
             lightning: { badge: '✦ Choque (1d4)', bgCls: 'hex-surface-badge-bg--electrified', txtCls: 'hex-surface-badge-text--electrified' },
             poison: { badge: '▲ Veneno (1d4)', bgCls: 'hex-surface-badge-bg--poison', txtCls: 'hex-surface-badge-text--poison' },
+            acid: { badge: '▲ Ácido (1d4)', bgCls: 'hex-surface-badge-bg--acid', txtCls: 'hex-surface-badge-text--acid' },
             oil: { badge: '◆ Óleo (CD 10 DES)', bgCls: 'hex-surface-badge-bg--oil', txtCls: 'hex-surface-badge-text--oil' },
             steam: { badge: '✦ Vapor', bgCls: 'hex-surface-badge-bg--steam', txtCls: 'hex-surface-badge-text--steam' }
         }[sType] || { badge: '▲ Superfície', bgCls: 'hex-surface-badge-bg--fire', txtCls: 'hex-surface-badge-text--fire' };
@@ -33886,6 +33896,7 @@ function buildBattlefield(s) {
     html += '<radialGradient id="surfGradWater" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#2979ff" stop-opacity="0.32"/><stop offset="75%" stop-color="#0288d1" stop-opacity="0.18"/><stop offset="100%" stop-color="#2979ff" stop-opacity="0.05"/></radialGradient>';
     html += '<radialGradient id="surfGradLightning" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#ffff00" stop-opacity="0.48"/><stop offset="65%" stop-color="#00e5ff" stop-opacity="0.28"/><stop offset="100%" stop-color="#ffd600" stop-opacity="0.08"/></radialGradient>';
     html += '<radialGradient id="surfGradPoison" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#00e676" stop-opacity="0.38"/><stop offset="70%" stop-color="#1b5e20" stop-opacity="0.22"/><stop offset="100%" stop-color="#00e676" stop-opacity="0.06"/></radialGradient>';
+    html += '<radialGradient id="surfGradAcid" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#a3e635" stop-opacity="0.44"/><stop offset="70%" stop-color="#4d7c0f" stop-opacity="0.24"/><stop offset="100%" stop-color="#84cc16" stop-opacity="0.08"/></radialGradient>';
     html += '<radialGradient id="surfGradOil" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#292524" stop-opacity="0.72"/><stop offset="65%" stop-color="#78350f" stop-opacity="0.45"/><stop offset="100%" stop-color="#1c1917" stop-opacity="0.18"/></radialGradient>';
     html += '<radialGradient id="surfGradSteam" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#f1f5f9" stop-opacity="0.42"/><stop offset="70%" stop-color="#cbd5e1" stop-opacity="0.22"/><stop offset="100%" stop-color="#94a3b8" stop-opacity="0.04"/></radialGradient>';
     html += '</defs>';
