@@ -931,6 +931,7 @@
                 if (!visitedSet[hexKey(z.col, z.row)] && hexDistOddR(pCol, pRow, z.col, z.row) > vr + 1) continue;
                 var zc = hexCenter(z.col, z.row);
                 var zRad = (z.radius || 3.5) * hexSize * 1.1;
+                if (zc.x + zRad < minWX || zc.x - zRad > maxWX || zc.y + zRad < minWY || zc.y - zRad > maxWY) continue;
                 if (tier === 'lite') {
                     ctx.fillStyle = z.type === 'warm'
                         ? 'rgba(255,172,72,0.12)'
@@ -960,6 +961,7 @@
                 var lm = lms[li];
                 if (!visitedSet[hexKey(lm.col, lm.row)]) continue;
                 var lc = hexCenter(lm.col, lm.row);
+                if (lc.x < minWX || lc.x > maxWX || lc.y < minWY || lc.y > maxWY) continue;
                 ctx.save();
                 ctx.font = '700 12px serif';
                 ctx.textAlign = 'center';
@@ -1011,6 +1013,7 @@
             for (var ei = 0; ei < ordered.length; ei++) {
                 var item = ordered[ei];
                 var ec = hexCenter(item.col, item.row);
+                if (ec.x < minWX || ec.x > maxWX || ec.y < minWY || ec.y > maxWY) continue;
                 var ek = hexKey(item.col, item.row);
                 var eSeen = !!visitedSet[ek] || ei === activeIdx;
                 if (!eSeen && !clearedSet[item.enc.id]) continue;

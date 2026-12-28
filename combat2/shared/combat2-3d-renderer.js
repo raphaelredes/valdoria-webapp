@@ -502,6 +502,7 @@
         this._hexMeta = [];
         this._hexByCoord = {};
         this._hexRingHashes = [];
+        this._hexColorHashes = [];
 
         this._unitNodes = {};
         this._unitPlates = {};
@@ -1182,7 +1183,8 @@
 
         this._hexMeta = new Array(count);
         this._hexRingHashes = new Array(count);
-        for (var hi = 0; hi < count; hi++) this._hexRingHashes[hi] = -1;
+        this._hexColorHashes = new Array(count);
+        for (var hi = 0; hi < count; hi++) { this._hexRingHashes[hi] = -1; this._hexColorHashes[hi] = -1; }
         this._hexByCoord = {};
         this._propInstances = [];
 
@@ -1557,6 +1559,7 @@
         var tileColor = this._tmpColorA || (this._tmpColorA = new THREE.Color());
         var ringColor = this._tmpColorB || (this._tmpColorB = new THREE.Color());
         var anyRingDirty = false;
+        var anyColorDirty = false;
 
         for (var i = 0; i < this._hexMeta.length; i++) {
             var meta = this._hexMeta[i];
@@ -1565,17 +1568,24 @@
             var isDim = !!(vis && vis.dim);
             var isFogged = !isRevealed && !isDim;
 
-            tileColor.set(meta.baseHex);
-            if (isFogged) {
-                tileColor.multiplyScalar(0.28);
-            } else if (isDim) {
-                tileColor.multiplyScalar(0.62);
-            } else if (meta.elev > 0) {
-                tileColor.offsetHSL(0, 0, 0.06 * Math.min(2, meta.elev));
-            } else if (meta.elev < 0) {
-                tileColor.offsetHSL(0, 0, -0.05);
+            var _elevKey = Math.max(-2, Math.min(2, meta.elev || 0)) + 2;
+            var cCode = isFogged ? 10 : (isDim ? 11 : _elevKey);
+            if (!this._hexColorHashes || this._hexColorHashes[i] !== cCode) {
+                if (!this._hexColorHashes) this._hexColorHashes = [];
+                this._hexColorHashes[i] = cCode;
+                anyColorDirty = true;
+                tileColor.set(meta.baseHex);
+                if (isFogged) {
+                    tileColor.multiplyScalar(0.28);
+                } else if (isDim) {
+                    tileColor.multiplyScalar(0.62);
+                } else if (meta.elev > 0) {
+                    tileColor.offsetHSL(0, 0, 0.06 * Math.min(2, meta.elev));
+                } else if (meta.elev < 0) {
+                    tileColor.offsetHSL(0, 0, -0.05);
+                }
+                this._hexTopMesh.setColorAt(i, tileColor);
             }
-            this._hexTopMesh.setColorAt(i, tileColor);
 
             var isHovered = this._hoveredHex && this._hoveredHex.col === meta.col && this._hoveredHex.row === meta.row;
             var isPreviewDest = previewHex && previewHex.col === meta.col && previewHex.row === meta.row;
@@ -1630,7 +1640,7 @@
             }
         }
 
-        if (this._hexTopMesh.instanceColor) this._hexTopMesh.instanceColor.needsUpdate = true;
+        if (anyColorDirty && this._hexTopMesh.instanceColor) this._hexTopMesh.instanceColor.needsUpdate = true;
         if (anyRingDirty) {
             this._hexRingMesh.instanceMatrix.needsUpdate = true;
             if (this._hexRingMesh.instanceColor) this._hexRingMesh.instanceColor.needsUpdate = true;
