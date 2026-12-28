@@ -1332,6 +1332,9 @@
             else if (k === '+' || k === '=') { e.preventDefault(); var nzi = Math.min(2.0, zoom + 0.2); if (nzi !== zoom) { zoom = nzi; scheduleDraw(); } }
             else if (k === '-' || k === '_') { e.preventDefault(); var nzo = Math.max(0.65, zoom - 0.2); if (nzo !== zoom) { zoom = nzo; scheduleDraw(); } }
             else if (k === 'c' || k === 'C') { e.preventDefault(); panX = 0; panY = 0; setTokenImmediate(); scheduleDraw(); }
+            else if (k === 'i' || k === 'I') { e.preventDefault(); btnInspect.click(); }
+            else if (k === 't' || k === 'T') { e.preventDefault(); btnTorch.click(); }
+            else if (k === 'e' || k === 'E') { e.preventDefault(); stageBtn.click(); }
         }
 
         var drawRaf = null;

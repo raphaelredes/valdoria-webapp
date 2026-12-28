@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:52:37Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:56:50Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -32070,7 +32070,7 @@ function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
     var uEl = uid ? document.querySelector('[data-unit-id="' + uid + '"]') : null;
 
     if (hk === 'damage') {
-        if (unit.has_lands_stride && /espinho|planta|sarça|sarca/i.test(hName)) return { triggered: false, interrupted: false };
+        if ((unit.has_lands_stride || unit.landsStride) && /espinho|planta|sarça|sarca/i.test(hName)) return { triggered: false, interrupted: false };
         var dmg = _simRollHazardDice(hz.damage_dice || '1d4');
         var dType = hz.damage_type || 'perfurante';
         var actualDmg = simApplyDirectHazardDamage(state, unit, dmg, dType);
@@ -32087,7 +32087,7 @@ function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
         return { triggered: true, interrupted: (!unit.alive || (unit.hp | 0) <= 0), damage: actualDmg };
     }
     if (hk === 'save_prone' && !isStartTurn) {
-        var alreadyProne = !!(unit.prone || (unit.se || []).some(function (x) { return x && (x.prone || x.id === 'prone'); }));
+        var alreadyProne = !!(unit.prone || (unit.se || []).some(function (x) { return x && (x.turnsLeft == null || x.turnsLeft > 0) && (x.prone || x.id === 'prone'); }));
         if (alreadyProne) return { triggered: false, interrupted: false };
         var _pImmsHz = (unit.conditionImmunities || unit.condition_immunities || []).map(function (x) { return String(x).toLowerCase(); });
         if (_pImmsHz.indexOf('prone') >= 0 || _pImmsHz.indexOf('caído') >= 0 || _pImmsHz.indexOf('caido') >= 0) return { triggered: false, interrupted: false };
@@ -32095,7 +32095,15 @@ function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
         var abil = String(hz.save_ability || 'dex').toLowerCase();
         var abilMod = (typeof simSaveMod === 'function') ? simSaveMod(unit, abil) : 0;
         var abilLabel = ({ str: 'FOR', dex: 'DES', con: 'CON', int: 'INT', wis: 'SAB', cha: 'CAR' })[abil] || 'DES';
-        var _hzAutoFail = (abil === 'str' || abil === 'dex') && (unit.se || []).some(function (x) { return x && x.autoFailStrDex && (x.turnsLeft == null || x.turnsLeft > 0); });
+        var _hzAutoFail = (abil === 'str' || abil === 'dex') && (!!(unit.paralyzed || unit.stunned || unit.petrified || unit.unconscious || unit.dying) || (unit.se || []).some(function (x) {
+            if (!x || (x.turnsLeft != null && x.turnsLeft <= 0)) return false;
+            var _xid = String(x.id || '').toLowerCase();
+            return !!(x.autoFailStrDex || x.paralyzed || x.stunned || x.petrified || x.unconscious
+                || _xid === 'paralyzed' || _xid === 'paralisado' || _xid === 'paralisada'
+                || _xid === 'stunned' || _xid === 'atordoado' || _xid === 'atordoada'
+                || _xid === 'petrified' || _xid === 'petrificado' || _xid === 'petrificada'
+                || _xid === 'unconscious' || _xid === 'inconsciente' || _xid === 'desmaiado' || _xid === 'desmaiada' || _xid === 'prone_downed');
+        }));
         var _hzAdv = (typeof _simSaveAdvDetails === 'function') ? _simSaveAdvDetails(unit, abil, {}).mode : 'normal';
         var r20 = _hzAutoFail ? 1 : ((typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_hzAdv, (typeof _simIsLucky === 'function') && _simIsLucky(unit)).r : (Math.floor(Math.random() * 20) + 1));
         var ok = !_hzAutoFail && ((r20 + abilMod) >= dc);

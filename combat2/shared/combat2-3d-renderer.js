@@ -1007,6 +1007,7 @@
         }
         this._activeSparks = 0;
         if (this._sparkPool) this._sparkPool.visible = false;
+        if (this._aoeFlashLight) this._aoeFlashLight.intensity = 0;
         if (this._fxRingPool) {
             for (var ri = 0; ri < this._fxRingPool.length; ri++) {
                 this._fxRingPool[ri].visible = false;
@@ -2772,10 +2773,15 @@
                 this._animations.push({
                     update: function (now) {
                         var p = Math.min(1, (now - lungeStart) / lungeDur);
+                        if (p >= 1) {
+                            fNode.group.position.x = fNode.targetPos.x;
+                            fNode.group.position.z = fNode.targetPos.z;
+                            return true;
+                        }
                         var k = Math.sin(p * Math.PI);
                         fNode.group.position.x = fNode.targetPos.x + lDir.x * k;
                         fNode.group.position.z = fNode.targetPos.z + lDir.z * k;
-                        return p >= 1;
+                        return false;
                     }
                 });
             }
@@ -2793,10 +2799,15 @@
                 this._animations.push({
                     update: function (now) {
                         var p = Math.min(1, (now - dodgeStart) / dodgeDur);
+                        if (p >= 1) {
+                            tNode.group.position.x = tNode.targetPos.x;
+                            tNode.group.position.z = tNode.targetPos.z;
+                            return true;
+                        }
                         var k = Math.sin(p * Math.PI);
                         tNode.group.position.x = tNode.targetPos.x + lat.x * k;
                         tNode.group.position.z = tNode.targetPos.z + lat.z * k;
-                        return p >= 1;
+                        return false;
                     }
                 });
             }
