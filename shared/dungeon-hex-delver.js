@@ -1247,7 +1247,7 @@
                 panX = Math.max(-240, Math.min(240, pinch.px0 * k));
                 panY = Math.max(-240, Math.min(240, pinch.py0 * k));
                 zoom = nextZ;
-                draw(performance.now());
+                scheduleDraw();
                 return;
             }
             if (!drag) return;
@@ -1257,7 +1257,7 @@
             if (drag.moved) {
                 panX = Math.max(-240, Math.min(240, drag.px + dx));
                 panY = Math.max(-240, Math.min(240, drag.py + dy));
-                draw(performance.now());
+                scheduleDraw();
             }
         }
         function onPointerUp(e) {
@@ -1293,7 +1293,7 @@
             e.preventDefault();
             var factor = e.deltaY < 0 ? 1.12 : 0.89;
             var nextZ = Math.max(0.65, Math.min(2.0, zoom * factor));
-            if (nextZ !== zoom) { zoom = nextZ; draw(performance.now()); }
+            if (nextZ !== zoom) { zoom = nextZ; scheduleDraw(); }
         }
         function onKeyDown(e) {
             if (disposed || !document.getElementById('pointcrawl-dungeon-modal')) return;
@@ -1308,6 +1308,14 @@
             else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); stepDir(1, 0); }
         }
 
+        var drawRaf = null;
+        function scheduleDraw() {
+            if (disposed || drawRaf !== null) return;
+            drawRaf = requestAnimationFrame(function (now) {
+                drawRaf = null;
+                if (!disposed) draw(now);
+            });
+        }
         var resizeRaf = null;
         function scheduleResize() {
             if (disposed || resizeRaf !== null) return;
@@ -1347,6 +1355,7 @@
             destroy: function () {
                 disposed = true;
                 if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+                if (drawRaf !== null) { cancelAnimationFrame(drawRaf); drawRaf = null; }
                 if (resizeRaf !== null) { cancelAnimationFrame(resizeRaf); resizeRaf = null; }
                 canvas.removeEventListener('pointerdown', onPointerDown);
                 canvas.removeEventListener('pointermove', onPointerMove);

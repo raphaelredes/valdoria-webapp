@@ -3694,8 +3694,7 @@
             this._wake();
         }
 
-        var windupMs = Math.round(170 / spd);
-        return this.playSpellCastWindup(fromUid, colHex, windupMs, {}).then(function () {
+        return this.playSpellCastWindup(fromUid, { color: colHex, dmgType: dmgType, durMs: 170 }).then(function () {
             var coneMat = new THREE.MeshBasicMaterial({
                 color: colHex, transparent: true, opacity: 0.72,
                 blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
@@ -3783,7 +3782,7 @@
         var pEnd = new THREE.Vector3(p0.x + Math.sin(yaw) * spanW, ty, p0.z + Math.cos(yaw) * spanW);
         this.frameSpellCorridor(fromUid, tNode ? toTarget : null);
 
-        return this.playSpellCastWindup(fromUid, colHex, Math.round(150 / spd), {}).then(function () {
+        return this.playSpellCastWindup(fromUid, { color: colHex, dmgType: dmgType, durMs: 150 }).then(function () {
             var segCount = tier === 'lite' ? 5 : 7;
             var boltGrp = new THREE.Group();
             var segMeshes = [];
@@ -3972,7 +3971,7 @@
         var colHex = opts.color || this._resolveDmgColor(dmgType || 'fire');
         this.frameSpellCorridor(fromUid, tNode ? toTarget : null);
 
-        return this.playSpellCastWindup(fromUid, colHex, Math.round(180 / spd), {}).then(function () {
+        return this.playSpellCastWindup(fromUid, { color: colHex, dmgType: dmgType, durMs: 180 }).then(function () {
             var count = tier === 'lite' ? 3 : 4;
             var impactDone = false;
             var meteorPromises = [];
