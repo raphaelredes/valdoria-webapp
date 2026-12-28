@@ -827,7 +827,7 @@
         }
 
         function draw(now) {
-            if (disposed || !ctx) return;
+            if (disposed || !ctx || (typeof document !== 'undefined' && document.hidden)) return;
             ctx.save();
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.fillStyle = '#0c0907';
@@ -897,18 +897,24 @@
                 if (!visitedSet[hexKey(z.col, z.row)] && hexDistOddR(pCol, pRow, z.col, z.row) > vr + 1) continue;
                 var zc = hexCenter(z.col, z.row);
                 var zRad = (z.radius || 3.5) * hexSize * 1.1;
-                var grad = ctx.createRadialGradient(zc.x, zc.y, 4, zc.x, zc.y, zRad);
-                if (z.type === 'warm') {
-                    grad.addColorStop(0, 'rgba(255,172,72,0.24)');
-                    grad.addColorStop(1, 'rgba(255,172,72,0)');
-                } else if (z.type === 'cold') {
-                    grad.addColorStop(0, 'rgba(105,190,255,0.20)');
-                    grad.addColorStop(1, 'rgba(105,190,255,0)');
+                if (tier === 'lite') {
+                    ctx.fillStyle = z.type === 'warm'
+                        ? 'rgba(255,172,72,0.12)'
+                        : (z.type === 'cold' ? 'rgba(105,190,255,0.11)' : 'rgba(220,56,56,0.11)');
                 } else {
-                    grad.addColorStop(0, 'rgba(220,56,56,0.22)');
-                    grad.addColorStop(1, 'rgba(220,56,56,0)');
+                    var grad = ctx.createRadialGradient(zc.x, zc.y, 4, zc.x, zc.y, zRad);
+                    if (z.type === 'warm') {
+                        grad.addColorStop(0, 'rgba(255,172,72,0.24)');
+                        grad.addColorStop(1, 'rgba(255,172,72,0)');
+                    } else if (z.type === 'cold') {
+                        grad.addColorStop(0, 'rgba(105,190,255,0.20)');
+                        grad.addColorStop(1, 'rgba(105,190,255,0)');
+                    } else {
+                        grad.addColorStop(0, 'rgba(220,56,56,0.22)');
+                        grad.addColorStop(1, 'rgba(220,56,56,0)');
+                    }
+                    ctx.fillStyle = grad;
                 }
-                ctx.fillStyle = grad;
                 ctx.beginPath();
                 ctx.arc(zc.x, zc.y, zRad, 0, Math.PI * 2);
                 ctx.fill();

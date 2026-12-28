@@ -4553,10 +4553,11 @@
         if (!this._raycaster || !this._camera) return null;
         this._raycaster.setFromCamera(ndc, this._camera);
 
-        var unitColliders = [];
+        var unitColliders = this._unitPickBuf || (this._unitPickBuf = []);
+        unitColliders.length = 0;
         for (var uid in this._unitNodes) {
             var n = this._unitNodes[uid];
-            if (n && n.group.visible && !n.hitMesh.userData.disabled) {
+            if (n && n.hitMesh && n.group && n.group.visible && !n.hitMesh.userData.disabled) {
                 unitColliders.push(n.hitMesh);
             }
         }
