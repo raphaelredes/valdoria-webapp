@@ -1676,7 +1676,7 @@
             for (var ii = 0; ii < this._interactiveMeta.length; ii++) {
                 var it = this._interactiveMeta[ii];
                 var liveObs = obsMap[it.key];
-                if (!liveObs || (liveObs.hp != null && liveObs.hp <= 0)) {
+                if (!liveObs || liveObs.destroyed || (liveObs.hp != null && liveObs.hp <= 0)) {
                     if (!it.destroyed) this._markInteractiveBroken(it.key);
                     brokenSet[it.key] = true;
                     continue;
@@ -1724,7 +1724,7 @@
                 var entry = this._propInstances[pi];
                 var pv = entry.hexKey ? visionMap[entry.hexKey] : null;
                 var livePropObs = entry.hexKey ? obsMap[entry.hexKey] : null;
-                var isBrokenProp = !!brokenSet[entry.hexKey] || (livePropObs && livePropObs.hp != null && livePropObs.hp <= 0 && livePropObs.interactive);
+                var isBrokenProp = !!brokenSet[entry.hexKey] || (livePropObs && livePropObs.interactive && (livePropObs.destroyed || (livePropObs.hp != null && livePropObs.hp <= 0)));
                 var shouldHide = isBrokenProp || !(pv && (pv.visible || pv.dim));
                 if (shouldHide !== entry.hidden) {
                     entry.hidden = shouldHide;

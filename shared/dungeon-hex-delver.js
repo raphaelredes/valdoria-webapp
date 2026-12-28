@@ -453,6 +453,7 @@
         stageBtn.type = 'button';
         stageBtn.className = 'dhd-pill-btn';
         stageBtn.textContent = 'Etapas';
+        stageBtn.title = 'Etapas da incursão (E)';
         hudPill.appendChild(progPill);
         hudPill.appendChild(stageBtn);
         viewport.appendChild(hudPill);
@@ -504,8 +505,8 @@
         var bar = document.createElement('div');
         bar.className = 'dhd-bar';
         var btnPrimary = document.createElement('button'); btnPrimary.type = 'button'; btnPrimary.className = 'dhd-act-btn is-primary';
-        var btnInspect = document.createElement('button'); btnInspect.type = 'button'; btnInspect.className = 'dhd-act-btn'; btnInspect.textContent = 'Inspecionar';
-        var btnTorch = document.createElement('button'); btnTorch.type = 'button'; btnTorch.className = 'dhd-act-btn'; btnTorch.textContent = 'Tocha';
+        var btnInspect = document.createElement('button'); btnInspect.type = 'button'; btnInspect.className = 'dhd-act-btn'; btnInspect.textContent = 'Inspecionar'; btnInspect.title = 'Inspecionar arredores (I)';
+        var btnTorch = document.createElement('button'); btnTorch.type = 'button'; btnTorch.className = 'dhd-act-btn'; btnTorch.textContent = 'Tocha'; btnTorch.title = 'Erguer tocha (T)';
         bar.appendChild(btnPrimary);
         bar.appendChild(btnInspect);
         bar.appendChild(btnTorch);

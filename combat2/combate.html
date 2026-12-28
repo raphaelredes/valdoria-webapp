@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:57:12Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:01:59Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23041,7 +23041,14 @@ function _simSaveAdvState(defender, ability, skill) {
 // combat2_race.racial_save_advantage. Retorna {adv, label}.
 function _simRacialSaveAdv(unit, ability, effectText) {
     if (!unit) return { adv: false, label: '' };
-    var rk = String(unit.raceKey || unit.race || '').toLowerCase(), sub = String(unit.subrace || '').toLowerCase();
+    var rkRaw = String(unit.raceKey || unit.race || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    var rk = rkRaw;
+    if (rkRaw === 'gnomo') rk = 'gnome';
+    else if (rkRaw === 'anao') rk = 'dwarf';
+    else if (rkRaw === 'elfo') rk = 'elf';
+    else if (rkRaw === 'meio-elfo' || rkRaw === 'meio elfo' || rkRaw === 'meio_elfo') rk = 'halfelf';
+    var sub = String(unit.subrace || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (sub === 'robusto') sub = 'stout';
     var ab = String(ability || '').toLowerCase();
     var txt = String(effectText || '').toLowerCase();
     if (rk === 'gnome' && (ab === 'int' || ab === 'inteligencia' || ab === 'inteligência' || ab === 'intelligence' || ab === 'wis' || ab === 'sabedoria' || ab === 'wisdom' || ab === 'cha' || ab === 'carisma' || ab === 'charisma')
@@ -23269,10 +23276,22 @@ function _simConsumeAdvanceFlags(actor, target) {
 // Draconato o tipo da ancestralidade.
 function _simRacialResists(unit, dmgType) {
     if (!unit || !dmgType) return false;
-    var rk = unit.raceKey || '', sub = unit.subrace || '', dt = String(dmgType).toLowerCase();
+    var rk = String(unit.raceKey || unit.race || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (rk === 'anao') rk = 'dwarf';
+    else if (rk === 'draconato') rk = 'dragonborn';
+    var sub = String(unit.subrace || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (sub === 'robusto') sub = 'stout';
+    var dt = String(dmgType).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (dt === 'fogo' || dt === 'chamas') dt = 'fire';
+    else if (dt === 'veneno' || dt === 'venenoso') dt = 'poison';
+    else if (dt === 'frio' || dt === 'gelo') dt = 'cold';
+    else if (dt === 'acido') dt = 'acid';
+    else if (dt === 'eletrico' || dt === 'relampago' || dt === 'raio') dt = 'lightning';
+    else if (dt === 'trovao' || dt === 'trovejante') dt = 'thunder';
     if (rk === 'tiefling' && dt === 'fire') return true;
     if (dt === 'poison' && (rk === 'dwarf' || (rk === 'halfling' && sub === 'stout'))) return true;
-    if (rk === 'dragonborn' && unit.draconicAncestry === dt) return true;
+    var anc = String(unit.draconicAncestry || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (rk === 'dragonborn' && anc && anc === dt) return true;
     return false;
 }
 
