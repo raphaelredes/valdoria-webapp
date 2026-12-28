@@ -882,7 +882,7 @@
     };
 
     Combat2Engine3D.prototype._buildWeatherParticles = function (tier) {
-        var count = tier === 'lite' ? 75 : 145;
+        var count = tier === 'lite' ? 40 : (tier === 'medium' ? 85 : 145);
         var pos = new Float32Array(count * 3);
         for (var i = 0; i < count; i++) {
             pos[i * 3] = (Math.random() - 0.5) * 54;
@@ -911,7 +911,7 @@
         var cols = new Float32Array(n * 3);
         for (var i = 0; i < n; i++) {
             pos[i * 3 + 1] = -999;
-            this._sparkData.push({ active: false, vx: 0, vy: 0, vz: 0, age: 0, life: 0.35, r: 1, g: 0.8, b: 0.3 });
+            this._sparkData.push({ active: false, vx: 0, vy: 0, vz: 0, groundY: 0.05, age: 0, life: 0.35, r: 1, g: 0.8, b: 0.3 });
         }
         var geo = new THREE.BufferGeometry();
         geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -2661,6 +2661,7 @@
             sp.vx = Math.cos(ang) * spd;
             sp.vy = 1.4 + Math.random() * 2.2;
             sp.vz = Math.sin(ang) * spd;
+            sp.groundY = Math.max(0.05, origin.y - 0.72);
             pArr[i * 3] = origin.x;
             pArr[i * 3 + 1] = origin.y;
             pArr[i * 3 + 2] = origin.z;
@@ -4809,6 +4810,13 @@
                     sArr[six + 1] += sp.vy * dt;
                     sArr[six + 2] += sp.vz * dt;
                     sp.vy -= 8.8 * dt;
+                    var _gY = sp.groundY != null ? sp.groundY : 0.05;
+                    if (sArr[six + 1] < _gY && sp.vy < 0) {
+                        sArr[six + 1] = _gY;
+                        sp.vy = Math.abs(sp.vy) * 0.36;
+                        sp.vx *= 0.62;
+                        sp.vz *= 0.62;
+                    }
                 }
             }
             spAttr.needsUpdate = true;

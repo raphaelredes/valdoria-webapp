@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:55:15Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:59:12Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -5411,9 +5411,9 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
   animation: simSummonDieFade 700ms ease-in forwards;
 }
 @keyframes simSummonDieFade {
-  0%   { opacity: 1; transform: scale(1)    rotate(0deg);    filter: brightness(1) blur(0); }
-  40%  { opacity: 0.85; transform: scale(1.06) rotate(-2deg); filter: brightness(1.4) blur(0); }
-  100% { opacity: 0; transform: scale(0.7) rotate(8deg) translateY(20px); filter: brightness(0.6) blur(4px); }
+  0%   { opacity: 1; transform: scale(1)    rotate(0deg); }
+  40%  { opacity: 0.85; transform: scale(1.06) rotate(-2deg); }
+  100% { opacity: 0; transform: scale(0.7) rotate(8deg) translateY(20px); }
 }
 
 /* V1-Visual Phase 4 (2026-04-19) — projétil voador da Arma Espiritual.
@@ -9211,10 +9211,10 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
     animation: simMissFloatUp 1.25s cubic-bezier(.22,.68,.32,1.2) forwards;
 }
 @keyframes simMissFloatUp {
-    0%   { opacity: 0; transform: translate(-50%, 16px) scale(0.55); filter: blur(2px); }
-    18%  { opacity: 1; transform: translate(-50%, 4px) scale(1.16); filter: blur(0); }
+    0%   { opacity: 0; transform: translate(-50%, 16px) scale(0.55); }
+    18%  { opacity: 1; transform: translate(-50%, 4px) scale(1.16); }
     45%  { opacity: 1; transform: translate(-50%, -10px) scale(1.02); }
-    100% { opacity: 0; transform: translate(-50%, -42px) scale(0.92); filter: blur(1px); }
+    100% { opacity: 0; transform: translate(-50%, -42px) scale(0.92); }
 }
 /* PHB miss: flash cinza + mini-tremor subtl para garantir feedback visual
    mesmo quando jogador pulou as animações do d20. */
@@ -9342,10 +9342,10 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 }
 @keyframes simSkillImpactLabelFloat {
     /* Flash unico de 1.0s: aparece, sobe um pouco, some. Sem rebote ou pulse. */
-    0%   { opacity: 0; transform: translate(-50%, 12px) scale(0.7); filter: blur(1px); }
-    25%  { opacity: 1; transform: translate(-50%, 0px) scale(1.1); filter: blur(0); }
+    0%   { opacity: 0; transform: translate(-50%, 12px) scale(0.7); }
+    25%  { opacity: 1; transform: translate(-50%, 0px) scale(1.1); }
     65%  { opacity: 1; transform: translate(-50%, -14px) scale(1.0); }
-    100% { opacity: 0; transform: translate(-50%, -32px) scale(0.92); filter: blur(1px); }
+    100% { opacity: 0; transform: translate(-50%, -32px) scale(0.92); }
 }
 
 /* Overhead Impact Health HUD (Ghost Bar + Numeral) — D&D 5e / Tactical RPG standard */
@@ -13847,6 +13847,39 @@ body.perf-lite .sw-impact-shockwave.is-crit {
 }
 body.perf-lite .cell.hex-token.token-casting .token-hex {
   animation-duration: 0.2s !important;
+}
+body.perf-lite .mm-orbit-seg-dot,
+body.perf-lite .mm-orbit-missile--fireball-seg,
+body.perf-lite .mm-orbit-aura,
+body.perf-lite .fb-smoke-puff,
+body.perf-lite .rf-beam,
+body.perf-lite .rf-beam-spark,
+body.perf-lite .mm-trail-core,
+body.perf-lite .mm-trail-smoke,
+body.perf-lite .hex-torch-flame,
+body.perf-lite .cell.token-dying,
+body.perf-lite .cell.aoe-target,
+body.perf-lite .lp-help-title,
+body.perf-lite .fb-title,
+body.perf-lite .rf-title,
+body.perf-lite .hs-title,
+body.perf-lite .bs-title,
+body.perf-lite .as-title {
+  filter: none !important;
+}
+body.perf-lite .mm-orbit-missile--fireball-seg,
+body.perf-lite .mm-trail-core,
+body.perf-lite .mm-trail-smoke,
+body.perf-lite .hex-torch-flame,
+body.perf-lite .cell.token-dying,
+body.perf-lite .cell.aoe-target,
+body.perf-lite .lp-help-title,
+body.perf-lite .fb-title,
+body.perf-lite .rf-title,
+body.perf-lite .hs-title,
+body.perf-lite .bs-title,
+body.perf-lite .as-title {
+  animation: none !important;
 }
 
 /* REGRA SOBERANA (Ordem do Usuário 2026-10): Efeitos visuais e animações
@@ -51413,11 +51446,10 @@ function attachMagicMissileOrbit(container, count, darts, variant) {
         fm.appendChild(faura);
         fm.appendChild(fhead);
         wrap.appendChild(fm);
-        // Cauda física: N segmentos seguindo a MESMA órbita com animation-delay
-        // negativo progressivo — cada um fica "atrás" da bola pela lag temporal,
-        // curvando naturalmente ao longo do caminho orbital.
-        var TRAIL_SEGMENTS = 16;
-        var LAG_MS = 28; // defasagem entre segmentos
+        // Cauda física dimensionada por perfil de hardware (evita excesso de nós DOM com blur em aparelhos fracos)
+        var _fbTier = window._valdoriaPerformanceTier || 'full';
+        var TRAIL_SEGMENTS = (_fbTier === 'lite') ? 5 : (_fbTier === 'medium' ? 10 : 16);
+        var LAG_MS = Math.round(448 / TRAIL_SEGMENTS); // mantém o mesmo comprimento visual de arco
         for (var si = 1; si <= TRAIL_SEGMENTS; si++) {
             var seg = document.createElement('div');
             seg.className = 'mm-orbit-missile mm-orbit-missile--fireball-seg';
@@ -51434,12 +51466,14 @@ function attachMagicMissileOrbit(container, count, darts, variant) {
             wrap.appendChild(seg);
         }
         container.appendChild(wrap);
-        // Emissor de faíscas: cada ~110ms spawna uma spark na posição atual
-        // do elemento .mm-orbit-head (calculada via getBoundingClientRect +
-        // reposição no host), com direção de vôo aleatória em 360°.
+        if (_fbTier === 'lite') {
+            return;
+        }
+        // Emissor de faíscas: pausado em aba oculta e aliviado no perfil médio
         var sparkTick = 0;
         var sparkTimer = setInterval(function () {
             if (!wrap.isConnected) { clearInterval(sparkTimer); return; }
+            if (document.hidden) return;
             var head = fm.querySelector('.mm-orbit-head');
             if (!head) return;
             var hr = head.getBoundingClientRect();
@@ -51447,7 +51481,7 @@ function attachMagicMissileOrbit(container, count, darts, variant) {
             if (!hr.width || !wr.width) return;
             var cx = hr.left - wr.left + hr.width / 2;
             var cy = hr.top - wr.top + hr.height / 2;
-            var nSparks = 1 + ((Math.random() * 2) | 0);
+            var nSparks = (_fbTier === 'medium') ? 1 : (1 + ((Math.random() * 2) | 0));
             for (var sp = 0; sp < nSparks; sp++) {
                 var spark = document.createElement('div');
                 spark.className = 'mm-orbit-spark';
@@ -51466,7 +51500,7 @@ function attachMagicMissileOrbit(container, count, darts, variant) {
             // ao redor da bola (probabilidade de skip ≈ 55% → aparece em
             // algumas partes da cauda, nunca contínua/uniforme).
             sparkTick++;
-            if (Math.random() > 0.55) {
+            if (_fbTier === 'full' && Math.random() > 0.55) {
                 var puff = document.createElement('div');
                 puff.className = 'fb-smoke-puff';
                 // Formato alongado (width > height) pra traço, não bolha
