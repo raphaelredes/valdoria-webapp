@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:31:19Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:38:29Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22942,19 +22942,20 @@ function _simSaveAdvState(defender, ability, skill) {
 // combat2_race.racial_save_advantage. Retorna {adv, label}.
 function _simRacialSaveAdv(unit, ability, effectText) {
     if (!unit) return { adv: false, label: '' };
-    var rk = unit.raceKey || '', sub = unit.subrace || '';
+    var rk = String(unit.raceKey || unit.race || '').toLowerCase(), sub = String(unit.subrace || '').toLowerCase();
     var ab = String(ability || '').toLowerCase();
     var txt = String(effectText || '').toLowerCase();
-    if (rk === 'gnome' && (ab === 'int' || ab === 'wis' || ab === 'cha')) {
+    if (rk === 'gnome' && (ab === 'int' || ab === 'inteligencia' || ab === 'inteligência' || ab === 'intelligence' || ab === 'wis' || ab === 'sabedoria' || ab === 'wisdom' || ab === 'cha' || ab === 'carisma' || ab === 'charisma')
+        && (!txt || /(magia|spell|feiti|encant|fogo|gelo|frio|el[eé]tric|raio|trovej|[aá]cid|necr[oó]t|radiant|ps[ií]qu|energia|paralis|ceg|son|banir|imobiliz|medo|enfeit|maldi[cç]|sagrada|infernal|meteoro|explos|olhar|sopro)/.test(txt))) {
         return { adv: true, label: 'ASTÚCIA GNÔMICA' };
     }
     if (rk === 'halfling' && (txt.indexOf('amedront') >= 0 || txt.indexOf('fright') >= 0 || txt.indexOf('medo') >= 0)) {
         return { adv: true, label: 'BRAVURA' };
     }
-    if ((rk === 'elf' || rk === 'halfelf') && (txt.indexOf('enfeiti') >= 0 || txt.indexOf('charm') >= 0 || txt.indexOf('encant') >= 0)) {
+    if ((rk === 'elf' || rk === 'halfelf') && (txt.indexOf('enfeiti') >= 0 || txt.indexOf('charm') >= 0 || txt.indexOf('fascin') >= 0)) {
         return { adv: true, label: 'ANCESTRALIDADE FEÉRICA' };
     }
-    if ((txt.indexOf('venen') >= 0 || txt.indexOf('poison') >= 0)
+    if ((txt.indexOf('venen') >= 0 || txt.indexOf('poison') >= 0 || txt.indexOf('tóxic') >= 0 || txt.indexOf('toxic') >= 0)
             && (rk === 'dwarf' || (rk === 'halfling' && sub === 'stout'))) {
         return { adv: true, label: 'RESILIÊNCIA' };
     }
