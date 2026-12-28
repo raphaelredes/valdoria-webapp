@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:40:11Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:43:13Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -31843,10 +31843,13 @@ function simApplyDirectHazardDamage(state, unit, dmg, dmgType, opts) {
 }
 
 function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
-    if (!state || !unit || !hz || !unit.alive || (unit.hp | 0) <= 0) return { triggered: false, interrupted: false };
+    if (!state || !unit || !hz || unit.isDead) return { triggered: false, interrupted: false };
+    var _hzDowned = !!(unit.dying || unit.stable);
+    if ((!unit.alive || (unit.hp | 0) <= 0) && !_hzDowned) return { triggered: false, interrupted: false };
     var sType = String(hz.type || hz.surface_type || '').toLowerCase();
     var hk = hz.hazard_kind || (sType === 'fire' || sType === 'electrified_water' || sType === 'poison' ? 'damage' : ((sType === 'ice' || sType === 'oil') ? 'save_prone' : null));
     if (!hk) return { triggered: false, interrupted: false };
+    if (_hzDowned && hk !== 'damage') return { triggered: false, interrupted: false };
     var hName = hz.name || hz.label || (sType === 'fire' ? 'Chamas' : (sType === 'oil' ? 'Poça de Óleo' : (sType === 'ice' ? 'Gelo Escorregadio' : 'Terreno Perigoso')));
     var uIdx = state.order ? state.order.indexOf(unit) : -1;
     var uid = (uIdx >= 0 && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(state, uIdx) : (unit.id || null);
@@ -31856,14 +31859,18 @@ function _simEvaluateHazardObj(state, unit, hz, contextLabel, isStartTurn) {
         if (unit.has_lands_stride && /espinho|planta|sarça|sarca/i.test(hName)) return { triggered: false, interrupted: false };
         var dmg = _simRollHazardDice(hz.damage_dice || '1d4');
         var dType = hz.damage_type || 'perfurante';
-        simApplyDirectHazardDamage(state, unit, dmg, dType);
+        var actualDmg = simApplyDirectHazardDamage(state, unit, dmg, dType);
         if (state.log) {
-            state.log.push(unit.n + (isStartTurn ? ' inicia o turno em ' : ' entra em ') + hName + (contextLabel && !isStartTurn ? ' (' + contextLabel + ')' : '') + ' e sofre ' + dmg + ' de dano de ' + dType + '!');
+            if (actualDmg > 0) {
+                state.log.push(unit.n + (isStartTurn ? ' inicia o turno em ' : ' entra em ') + hName + (contextLabel && !isStartTurn ? ' (' + contextLabel + ')' : '') + ' e sofre ' + actualDmg + ' de dano de ' + dType + '!');
+            } else {
+                state.log.push(unit.n + ' é imune a ' + hName + ' (0 de dano).');
+            }
         }
-        if (uEl && typeof spawnSkillImpactLabel === 'function') {
-            try { spawnSkillImpactLabel(uEl, '▲ -' + dmg + ' PV (' + hName + ')', 'attack'); } catch (_) {}
+        if (actualDmg > 0 && uEl && typeof spawnSkillImpactLabel === 'function') {
+            try { spawnSkillImpactLabel(uEl, '▲ -' + actualDmg + ' PV (' + hName + ')', 'attack'); } catch (_) {}
         }
-        return { triggered: true, interrupted: (!unit.alive || (unit.hp | 0) <= 0), damage: dmg };
+        return { triggered: true, interrupted: (!unit.alive || (unit.hp | 0) <= 0), damage: actualDmg };
     }
     if (hk === 'save_prone' && !isStartTurn) {
         var alreadyProne = !!(unit.prone || (unit.se || []).some(function (x) { return x && (x.prone || x.id === 'prone'); }));
@@ -56091,7 +56098,7 @@ async function playTurn(aIdx, tIdx, opts) {
     var _isTargetImmune = false;
     var _isTargetVulnerable = false;
     var _isTargetResistant = false;
-    var _dtNormMap = { fogo: 'fire', frio: 'cold', gelo: 'cold', elétrico: 'lightning', eletrico: 'lightning', ácido: 'acid', acido: 'acid', veneno: 'poison', trovão: 'thunder', trovao: 'thunder', energia: 'force', necrótico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', cortante: 'slashing', perfurante: 'piercing', concussão: 'bludgeoning', contundente: 'bludgeoning' };
+    var _dtNormMap = { fogo: 'fire', frio: 'cold', gelo: 'cold', elétrico: 'lightning', eletrico: 'lightning', relâmpago: 'lightning', relampago: 'lightning', ácido: 'acid', acido: 'acid', veneno: 'poison', trovão: 'thunder', trovao: 'thunder', energia: 'force', força: 'force', forca: 'force', necrótico: 'necrotic', necrotico: 'necrotic', radiante: 'radiant', psíquico: 'psychic', psiquico: 'psychic', cortante: 'slashing', perfurante: 'piercing', concussão: 'bludgeoning', concussao: 'bludgeoning', contundente: 'bludgeoning' };
     _dtCanon = _dtNormMap[_dtCanon] || _dtCanon;
 
     var expectedDmg = total;
