@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:13:14Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:26:00Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -47762,7 +47762,8 @@ function showTargetConfirm(tgtIdx) {
                     handlePlayerMoveTo(bestHex.col, bestHex.row).then(function () {
                         if (currentState && currentState.ph === 'active' && p.alive && p.hp > 0) {
                             var newDist = (p.pos && u.pos && typeof hexDistance === 'function') ? hexDistance(p.pos.col, p.pos.row, u.pos.col, u.pos.row) : 0;
-                            var postCover = (typeof simComputeCover === 'function') ? simComputeCover(currentState, p, u) : { cover: 'none', blocksLoS: false };
+                            var _appIgnoresCover = !!(_pendingSkill && (_pendingSkill.ignoresCover || _pendingSkill.spreadsAroundCorners));
+                            var postCover = (!_appIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(currentState, p, u) : { cover: 'none', blocksLoS: false };
                             if (newDist > reachMeta.reachHex || (reachMeta.isRanged && (postCover.cover === 'total' || postCover.blocksLoS))) {
                                 _pendingSkill = null;
                                 _selectingTarget = false;
@@ -59392,12 +59393,12 @@ async function __combatAnimateOneEvent(ev) {
         if (hzEl) {
             hzEl.classList.add('dmg-flash');
             setTimeout(function () { hzEl.classList.remove('dmg-flash'); }, 350);
-            if (typeof _spawnFloatingDmgNumber === 'function') {
-                _spawnFloatingDmgNumber(hzEl, ev.damage, false, ev.damageType || 'perfurante');
+            if (typeof _spawnFloatingDmgNumber === 'function' && (ev.damage | 0) > 0) {
+                _spawnFloatingDmgNumber(hzActorUnit || hzEl, ev.damage | 0, { dmgType: ev.damageType || 'perfurante' });
             }
         }
         if (typeof _spawnOverheadImpactHealthHUD === 'function' && hzActorUnit && (ev.damage | 0) > 0) {
-            var _hzOldHp = (ev.newHp != null) ? ((ev.newHp | 0) + (ev.damage | 0)) : (hzActorUnit.hp | 0);
+            var _hzOldHp = (ev.oldHp != null) ? (ev.oldHp | 0) : ((ev.newHp != null) ? ((ev.newHp | 0) + (ev.damage | 0)) : (hzActorUnit.hp | 0));
             var _hzNewHp = (ev.newHp != null) ? (ev.newHp | 0) : Math.max(0, _hzOldHp - (ev.damage | 0));
             _spawnOverheadImpactHealthHUD(hzActorUnit, _hzOldHp, _hzNewHp, ev.damage | 0, { dmgType: ev.damageType || 'perfurante' });
         }
@@ -59416,7 +59417,11 @@ async function __combatAnimateOneEvent(ev) {
             : (hfActorIdx === (currentState.p_idx || 0) ? 'player' : 'enemy_' + hfActorIdx);
         var hfActorUnit = (currentState && currentState.order) ? currentState.order[hfActorIdx] : null;
         if (hfActorUnit) {
-            (hfActorUnit.se = hfActorUnit.se || []).push({ id: 'prone', n: 'Caído', prone: true, kind: 'debuff', ico: '' });
+            hfActorUnit.prone = true;
+            hfActorUnit.se = hfActorUnit.se || [];
+            if (!hfActorUnit.se.some(function (x) { return x && (x.prone || x.id === 'prone'); })) {
+                hfActorUnit.se.push({ id: 'prone', n: 'Caído', prone: true, kind: 'debuff', ico: '' });
+            }
         }
         var hfEl = document.querySelector('[data-unit-id="' + hfActorUid + '"]');
         if (hfEl) {
@@ -59429,6 +59434,47 @@ async function __combatAnimateOneEvent(ev) {
         }
         render(currentState);
         await new Promise(function (r) { setTimeout(r, 300); });
+        return;
+    }
+    if (kind === 'fall_damage') {
+        var fdActorIdx = ev.actorIdx != null ? ev.actorIdx : 0;
+        var fdActorUid = (typeof unitUidForOrderIndex === 'function')
+            ? unitUidForOrderIndex(currentState, fdActorIdx)
+            : (fdActorIdx === (currentState.p_idx || 0) ? 'player' : 'enemy_' + fdActorIdx);
+        var fdActorUnit = (currentState && currentState.order) ? currentState.order[fdActorIdx] : null;
+        if (fdActorUnit) {
+            if (ev.newHp != null) {
+                fdActorUnit.hp = ev.newHp;
+                fdActorUnit.alive = fdActorUnit.hp > 0;
+            }
+            if (ev.prone) {
+                fdActorUnit.prone = true;
+                fdActorUnit.se = fdActorUnit.se || [];
+                if (!fdActorUnit.se.some(function (x) { return x && (x.prone || x.id === 'prone'); })) {
+                    fdActorUnit.se.push({ id: 'prone', n: 'Caído', prone: true, kind: 'debuff', ico: '' });
+                }
+            }
+        }
+        var fdEl = document.querySelector('[data-unit-id="' + fdActorUid + '"]');
+        if (fdEl) {
+            fdEl.classList.add('dmg-flash');
+            if (ev.prone) fdEl.classList.add('token-prone');
+            setTimeout(function () { fdEl.classList.remove('dmg-flash'); }, 350);
+            if (typeof _spawnFloatingDmgNumber === 'function' && (ev.damage | 0) > 0) {
+                _spawnFloatingDmgNumber(fdActorUnit || fdEl, ev.damage | 0, { dmgType: 'concussão' });
+            }
+        }
+        if (typeof _spawnOverheadImpactHealthHUD === 'function' && fdActorUnit && (ev.damage | 0) > 0) {
+            var _fdOldHp = (ev.oldHp != null) ? (ev.oldHp | 0) : ((ev.newHp != null) ? ((ev.newHp | 0) + (ev.damage | 0)) : (fdActorUnit.hp | 0));
+            var _fdNewHp = (ev.newHp != null) ? (ev.newHp | 0) : Math.max(0, _fdOldHp - (ev.damage | 0));
+            _spawnOverheadImpactHealthHUD(fdActorUnit, _fdOldHp, _fdNewHp, ev.damage | 0, { dmgType: 'concussão' });
+        }
+        if (typeof _syncTokenHpBarDom === 'function' && fdActorUnit && ev.newHp != null) {
+            _syncTokenHpBarDom(fdActorUnit, ev.newHp | 0);
+        }
+        if (typeof sfxDamageType === 'function') sfxDamageType('concussão');
+        render(currentState);
+        await new Promise(function (r) { setTimeout(r, 280); });
         return;
     }
     if (kind === 'shove') {
@@ -59476,12 +59522,12 @@ async function __combatAnimateOneEvent(ev) {
                         if (shTargetUnit) {
                             shTargetUnit.hp = Math.max(0, (shTargetUnit.hp || 0) - ev.hazardDamage);
                             shTargetUnit.alive = shTargetUnit.hp > 0;
-                            if (shTargetUnit.hp <= 0) shTargetUnit.isDead = true;
+                            if (shTargetUnit.hp <= 0 && shTargetUnit.t === 'e') shTargetUnit.isDead = true;
                         }
                         shElT.classList.add('dmg-flash');
                         setTimeout(function () { shElT.classList.remove('dmg-flash'); }, 350);
                         if (typeof _spawnFloatingDmgNumber === 'function') {
-                            _spawnFloatingDmgNumber(shElT, ev.hazardDamage, false, 'perfurante');
+                            _spawnFloatingDmgNumber(shTargetUnit || shElT, ev.hazardDamage | 0, { dmgType: 'perfurante' });
                         }
                     }
                 } else if (shElT) {
