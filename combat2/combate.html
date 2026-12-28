@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:47:04Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:51:22Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28948,7 +28948,7 @@ function simHasHostileAdjacent(unit, order) {
         var ot = other.t;
         var isHostile = (ut === 'e' && (ot === 'p' || ot === 'a')) || ((ut === 'p' || ut === 'a') && ot === 'e');
         if (!isHostile) continue;
-        if (unitInvis && !other.blindsight && !other.truesight && !other.seeInvisibility) continue;
+        if (unitInvis && !other.blindsight && !other.truesight && !other.seeInvisibility && !other.see_invisibility) continue;
         if (!other.pos) continue;
         if (typeof hexDistance === 'function' && hexDistance(c1, r1, other.pos.col, other.pos.row) === 1) {
             return true;
@@ -28974,12 +28974,12 @@ function simCheckOpportunityAttacks(moverIdx, fromCol, fromRow, toCol, toRow) {
     if (!mover || !mover.alive || mover.isDead || (mover.hp | 0) <= 0) return [];
 
     var isDisengaged = (mover.se || []).some(function (st) {
-        return st && (st.id === 'desengajar' || st.preventOpportunityAttacks);
+        return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.id === 'desengajar' || st.preventOpportunityAttacks);
     }) || !!mover.disengaged || (mover.t === 'p' && !!s._disengaged);
 
     var moverInvisible = (typeof simHasCondition === 'function') ? simHasCondition(mover, 'invisible') : (mover.se || []).some(function (st) {
         var idLower = String(st && st.id || '').toLowerCase();
-        return st && (st.invisible || idLower.indexOf('invisib') >= 0);
+        return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.invisible || idLower.indexOf('invisib') >= 0);
     });
 
     var provokingHostiles = [];

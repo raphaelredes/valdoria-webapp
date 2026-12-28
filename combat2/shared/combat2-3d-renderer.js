@@ -2604,19 +2604,20 @@
         var origG = node.groundHolder.position;
         if (!noMotion) {
             this._spawnWaveRing(origG.x, origG.y + 0.08, origG.z, portalCol, 1.55, Math.round(280 / spd));
-            this._spawnSparks(new THREE.Vector3(node.group.position.x, node.group.position.y + 0.72, node.group.position.z), portalCol, tier === 'lite' ? 6 : 12);
+            this._spawnSparks(new THREE.Vector3(node.group.position.x, node.group.position.y + 0.72, node.group.position.z), portalCol, tier === 'lite' ? 4 : 12);
         }
 
+        var _tpFlashPeak = tier === 'lite' ? 2.4 : 4.2;
         this._aoeFlashLight.color.set(portalCol);
         this._aoeFlashLight.position.set(meta.worldX, endY + 0.9, meta.worldZ);
-        this._aoeFlashLight.intensity = 4.2;
+        this._aoeFlashLight.intensity = _tpFlashPeak;
         node.group.position.set(meta.worldX, endY + (noMotion ? 0 : 0.48), meta.worldZ);
         node.groundHolder.position.set(meta.worldX, meta.topY, meta.worldZ);
         node.targetPos.set(meta.worldX, endY, meta.worldZ);
         node.targetGround.set(meta.worldX, meta.topY, meta.worldZ);
         if (!noMotion) {
             this._spawnWaveRing(meta.worldX, meta.topY + 0.08, meta.worldZ, portalCol, 1.75, Math.round(320 / spd));
-            this._spawnSparks(new THREE.Vector3(meta.worldX, endY + 0.65, meta.worldZ), portalCol, tier === 'lite' ? 7 : 14);
+            this._spawnSparks(new THREE.Vector3(meta.worldX, endY + 0.65, meta.worldZ), portalCol, tier === 'lite' ? 4 : 14);
         }
 
         var dur = noMotion ? 60 : clampNum(320 / spd, 120, 380);
@@ -2626,7 +2627,7 @@
             update: function (now) {
                 var p = Math.min(1, (now - t0) / dur);
                 node.group.position.y = endY + (noMotion ? 0 : (1 - p) * 0.48);
-                self._aoeFlashLight.intensity = 4.2 * (1 - p);
+                self._aoeFlashLight.intensity = _tpFlashPeak * (1 - p);
                 return p >= 1;
             }
         });
@@ -4123,6 +4124,7 @@
                 this._fxRingPool.push(slot);
             }
         }
+        var myGen = (slot.userData._ringGen = (slot.userData._ringGen | 0) + 1);
         slot.material.color.set(colorHex || '#fbbf24');
         slot.material.opacity = 0.72;
         slot.position.set(wx, wy, wz);
@@ -4133,6 +4135,7 @@
         var mSc = Math.max(1.0, maxScale || 1.5);
         this._animations.push({
             update: function (now) {
+                if (slot.userData._ringGen !== myGen) return true;
                 var p = Math.min(1, (now - wStart) / dur);
                 var s = 0.35 + (mSc - 0.35) * p;
                 slot.scale.set(s, 1, s);

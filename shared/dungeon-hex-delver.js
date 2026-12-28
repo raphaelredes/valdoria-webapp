@@ -891,6 +891,19 @@
                             ctx.fillStyle = 'rgba(255,196,105,0.06)';
                             ctx.fill();
                         }
+                        if (ch === 'E') {
+                            ctx.save();
+                            ctx.strokeStyle = 'rgba(134,239,172,0.85)';
+                            ctx.lineWidth = 1.6;
+                            ctx.beginPath();
+                            ctx.arc(ctr.x, ctr.y + 1, hexSize * 0.32, Math.PI, 0, false);
+                            ctx.moveTo(ctr.x - hexSize * 0.32, ctr.y + 1);
+                            ctx.lineTo(ctr.x - hexSize * 0.32, ctr.y + 7);
+                            ctx.moveTo(ctr.x + hexSize * 0.32, ctr.y + 1);
+                            ctx.lineTo(ctr.x + hexSize * 0.32, ctr.y + 7);
+                            ctx.stroke();
+                            ctx.restore();
+                        }
                     }
                 }
             }
