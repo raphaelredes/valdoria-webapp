@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-25T12:29:58Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:24:04Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -21673,17 +21673,12 @@ function pushBuffSim(u, sim, skillIco, skillName) {
                 droppedConc.push(x.n || x.id);
                 /* — nova concentração dissipa as criaturas conjuradas
                    da magia de concentração anterior (Conjurar Animais). */
-                if (x.lethargyOnExpire || x.id === 'haste') {
-                    _simApplyHasteLethargy((typeof currentState !== 'undefined' ? currentState : null), u);
-                }
-                if (x.concSummonSpellId && typeof _dissipateConjuredSummons === 'function'
-                        && typeof currentState !== 'undefined' && currentState) {
-                    _dissipateConjuredSummons(currentState, u, x.concSummonSpellId);
-                }
+                var _lethTgt = u;
                 if (x.linkedConditionId != null && x.linkedTargetIdx != null
                         && typeof currentState !== 'undefined' && currentState
                         && currentState.order && currentState.order[x.linkedTargetIdx]) {
                     var _lkTu = currentState.order[x.linkedTargetIdx];
+                    if (x.lethargyOnExpire || x.id === 'haste') _lethTgt = _lkTu;
                     _lkTu.se = (_lkTu.se || []).filter(function (y) {
                         return !y || y.id !== x.linkedConditionId;
                     });
@@ -21691,6 +21686,13 @@ function pushBuffSim(u, sim, skillIco, skillName) {
                         currentState.log.push((_lkTu.n || '?') + ' se liberta — a concentração de ' +
                             (u.n || '?') + ' foi quebrada.');
                     }
+                }
+                if (x.lethargyOnExpire || x.id === 'haste') {
+                    _simApplyHasteLethargy((typeof currentState !== 'undefined' ? currentState : null), _lethTgt);
+                }
+                if (x.concSummonSpellId && typeof _dissipateConjuredSummons === 'function'
+                        && typeof currentState !== 'undefined' && currentState) {
+                    _dissipateConjuredSummons(currentState, u, x.concSummonSpellId);
                 }
                 return false;
             }
@@ -21913,11 +21915,12 @@ function simPushCombat2Debuff(target, cfg, casterIdx, s) {
         'stunned', 'paralyzed', 'incapacitated', 'autoFailStrDex', 'cantHeal',
         'abilityCheckDisadv', 'skipTurn', 'skipBonus', 'critMelee', 'deafened',
         'attackerDisadvantage', 'saveDisadvantage', 'resistAllDmg', 'wakeOnDamage',
-        'petrified', 'unconscious', 'grappled', 'blind', 'exhaustionLevel'
+        'petrified', 'unconscious', 'grappled', 'blind'
     ];
     for (var _cfi = 0; _cfi < _cFlags.length; _cfi++) {
         if (cfg[_cFlags[_cfi]]) entry[_cFlags[_cfi]] = true;
     }
+    if (cfg.exhaustionLevel != null) entry.exhaustionLevel = Math.max(0, cfg.exhaustionLevel | 0);
     var rs = cfg.repeatSave;
     if (rs && typeof rs === 'object' && casterIdx != null && s.order[casterIdx]) {
         entry.repeatSave = { ability: String(rs.ability || 'dex') };
