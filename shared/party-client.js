@@ -311,7 +311,7 @@
             html += '      <div class="v-party-bar-fill ' + hpTier + '" style="width:' + hpPct + '%;"></div>';
             html += '    </div>';
             html += '    <div class="v-party-bar-label">';
-            html += '      <span>MP</span><span>' + m.mp + '/' + m.max_mp + '</span>';
+            html += '      <span>PM</span><span>' + m.mp + '/' + m.max_mp + '</span>';
             html += '    </div>';
             html += '    <div class="v-party-bar-wrap v-party-bar-mp">';
             html += '      <div class="v-party-bar-fill" style="width:' + mpPct + '%;"></div>';
@@ -1331,7 +1331,7 @@
         html += '  <div class="v-party-camp-explainer">';
         html += '    <div class="v-party-camp-block">';
         html += '      <div class="v-party-camp-block-title">◆ Opção 1: Descanso Curto</div>';
-        html += '      <div class="v-party-camp-block-desc"><strong>O Que Está Sendo Escolhido:</strong> Uma pausa tática ligeira de 1 hora. Permite gastar Dados de Vida individuais (1dHD + CON) para estancar ferimentos e recuperar habilidades breves de classe (Bruxo, Monge, Guerreiro).</div>';
+        html += '      <div class="v-party-camp-block-desc"><strong>O Que Está Sendo Escolhido:</strong> Uma pausa tática ligeira de 1 hora. Permite gastar Dados de Vida individuais (1 DV + CON) para estancar ferimentos e recuperar habilidades breves de classe (Bruxo, Monge, Guerreiro).</div>';
         html += '      <div class="v-party-camp-block-benefit">✔ <strong>Benefícios:</strong> Recuperação rápida de PV sem avançar o relógio do dia.</div>';
         html += '      <div class="v-party-camp-block-risk">◇ <strong>Limitação:</strong> Consome os Dados de Vida finitos do aventureiro.</div>';
         html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-camp-propose-short" style="margin-top:8px; padding:8px; width:100%;">';
@@ -1341,7 +1341,7 @@
 
         html += '    <div class="v-party-camp-block" style="margin-top:10px;">';
         html += '      <div class="v-party-camp-block-title">◆ Opção 2: Descanso Longo</div>';
-        html += '      <div class="v-party-camp-block-desc"><strong>O Que Está Sendo Escolhido:</strong> Repouso solene e prolongado de 8 horas. Restaura 100% de PV e MP, recupera metade dos Dados de Vida totais, reduz 1 nível de exaustão e define a escala de vigília e tarefas de fogueira.</div>';
+        html += '      <div class="v-party-camp-block-desc"><strong>O Que Está Sendo Escolhido:</strong> Repouso solene e prolongado até a próxima alvorada. Restaura 100% de PV e PM, recupera metade dos Dados de Vida totais, reduz 1 nível de exaustão e define a escala de vigília e tarefas de fogueira.</div>';
         html += '      <div class="v-party-camp-block-benefit">✔ <strong>Benefícios:</strong> Vitalidade plena, bônus de refeição (+5 PV temp) e redução do alerta da masmorra (-15 pontos) se o camuflador tiver sucesso.</div>';
         html += '      <div class="v-party-camp-block-risk">◆ <strong>Atenção:</strong> Risco de emboscada se as sentinelas cochilarem durante a noite.</div>';
 
@@ -1451,7 +1451,7 @@
         html += '  <p><strong>' + proposer + '</strong> propôs um <strong>' + (isLong ? 'Descanso Longo' : 'Descanso Curto') + '</strong> para a comitiva.</p>';
         html += '  <div class="v-party-camp-explainer">';
         if (isLong) {
-            html += '    <p style="font-size:13.5px; line-height:1.55; color:#e0d0b8;">✔ <strong>Efeito:</strong> Recuperação de 100% dos PV e Mana para todos, remoção de exaustão e resolução de tarefas de vigília.</p>';
+            html += '    <p style="font-size:13.5px; line-height:1.55; color:#e0d0b8;">✔ <strong>Efeito:</strong> Recuperação de 100% dos PV e PM para todos, remoção de exaustão e resolução de tarefas de vigília.</p>';
             html += '    <div style="margin-top:8px;">';
             html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Escolha sua Tarefa na Noite:</div>';
             html += '      <div class="v-party-camp-roles-grid" id="v-camp-vote-roles">';
@@ -1463,7 +1463,7 @@
             html += '      </div>';
             html += '    </div>';
         } else {
-            html += '    <p style="font-size:13.5px; line-height:1.55; color:#e0d0b8;">✔ <strong>Efeito:</strong> Recuperação de PV gastando Dados de Vida (1dHD + CON) e recuperação rápida de recursos.</p>';
+            html += '    <p style="font-size:13.5px; line-height:1.55; color:#e0d0b8;">✔ <strong>Efeito:</strong> Recuperação de PV gastando Dados de Vida (1 DV + CON) e recuperação rápida de recursos.</p>';
             html += '    <div style="margin:8px 0; font-size:13px;">';
             html += '      <label>Dados de Vida a gastar: </label>';
             html += '      <select id="v-camp-dice-select" style="background:#1b1510; color:#e0d0b8; border:1px solid #c4953a; border-radius:4px; padding:2px 6px;">';
@@ -1980,10 +1980,10 @@
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">⚖️ Proposta de Negociação Direta</div>';
+        html += '  <div class="v-party-modal-title">Proposta de Negociação Direta</div>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
-        html += '  <p style="color:#f0e6d2; font-size:13px;">O companheiro <strong>' + (trade.p1_name || 'Aventureiro') + '</strong> convidou você para negociar itens e moedas de ouro diretamente.</p>';
+        html += '  <p style="color:#f0e6d2; font-size:13px;">O companheiro <strong>' + (trade.p1_name || 'Aventureiro') + '</strong> convidou você para negociar itens e Valdoritas diretamente.</p>';
         html += '  <p style="font-size:max(12px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#c7b59d;">As ofertas são bloqueadas em duas fases protegidas antes da confirmação mútua, prevenindo perdas ou trocas desonestas.</p>';
         html += '  <div style="display:flex; gap:8px; margin-top:12px;">';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-inv-accept" style="flex:1; padding:10px;">✔ Aceitar Negociação</button>';
@@ -2074,7 +2074,7 @@
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">⚖️ Negociação Segura (Two-Phase Commit)</div>';
+        html += '  <div class="v-party-modal-title">Negociação Segura</div>';
         html += '  <button type="button" class="v-party-icon-btn" id="v-trade-cancel-x">✖</button>';
         html += '</div>';
 
@@ -2108,11 +2108,11 @@
         html += '      </div>';
 
         html += '      <div class="v-party-trade-gold-box">';
-        html += '        <span>💰 Moedas de Ouro:</span>';
+        html += '        <span>◆ Valdoritas:</span>';
         if (!myLocked) {
             html += '    <input type="number" id="v-trade-gold-inp" min="0" value="' + myGold + '" style="width:60px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:2px;" />';
         } else {
-            html += '    <strong style="color:#ffd700;">' + myGold + ' PO</strong>';
+            html += '    <strong style="color:#ffd700;">' + myGold + (myGold === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
         }
         html += '      </div>';
 
@@ -2150,8 +2150,8 @@
         html += '      </div>';
 
         html += '      <div class="v-party-trade-gold-box">';
-        html += '        <span>💰 Moedas de Ouro:</span>';
-        html += '        <strong style="color:#ffd700;">' + partnerGold + ' PO</strong>';
+        html += '        <span>◆ Valdoritas:</span>';
+        html += '        <strong style="color:#ffd700;">' + partnerGold + (partnerGold === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
         html += '      </div>';
 
         html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#888; text-align:center; margin-top:auto; padding:4px;">';
@@ -2312,12 +2312,12 @@
         html += '<div class="v-party-modal-body">';
         html += '  <div class="v-party-camp-block">';
         html += '    <div class="v-party-camp-block-title">O Que Está Sendo Escolhido:</div>';
-        html += '    <div class="v-party-camp-block-desc">Você está prestes a concluir a troca atômica definitiva com <strong>' + partnerName + '</strong>.</div>';
+        html += '    <div class="v-party-camp-block-desc">Você está prestes a concluir a troca definitiva com <strong>' + partnerName + '</strong>.</div>';
         html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); line-height:1.45; color:#e0d0b8; margin:6px 0;">';
-        html += '      <div>📤 <strong>Você Entrega:</strong> ' + myItems.length + (myItems.length === 1 ? ' item' : ' itens') + ' e ' + myGold + ' PO.</div>';
-        html += '      <div>📥 <strong>Você Recebe:</strong> ' + partnerItems.length + (partnerItems.length === 1 ? ' item' : ' itens') + ' e ' + partnerGold + ' PO.</div>';
+        html += '      <div>◆ <strong>Você Entrega:</strong> ' + myItems.length + (myItems.length === 1 ? ' item' : ' itens') + ' e ' + myGold + (myGold === 1 ? ' Valdorita' : ' Valdoritas') + '.</div>';
+        html += '      <div>◆ <strong>Você Recebe:</strong> ' + partnerItems.length + (partnerItems.length === 1 ? ' item' : ' itens') + ' e ' + partnerGold + (partnerGold === 1 ? ' Valdorita' : ' Valdoritas') + '.</div>';
         html += '    </div>';
-        html += '    <div class="v-party-camp-block-benefit">✔ Transação segura garantida pelo servidor autoritativo (Two-Phase Commit).</div>';
+        html += '    <div class="v-party-camp-block-benefit">✔ Troca protegida: itens e Valdoritas só mudam de mãos após confirmação mútua.</div>';
         html += '  </div>';
 
         html += '  <div style="display:flex; gap:8px; margin-top:12px;">';
