@@ -3375,9 +3375,11 @@
                                     self._spawnSparks(p2, '#e0f2fe', tier === 'lite' ? 4 : 8);
                                     self._aoeFlashLight.color.set('#a855f7');
                                     self._aoeFlashLight.position.copy(p2);
-                                    self._aoeFlashLight.intensity = 2.6;
-                                    self._shakeIntensity = 0.032;
-                                    self._shakeUntil = performance.now() + Math.round(90 / spd);
+                                    self._aoeFlashLight.intensity = tier === 'lite' ? 1.8 : 2.6;
+                                    if (tier !== 'lite') {
+                                        self._shakeIntensity = 0.032;
+                                        self._shakeUntil = performance.now() + Math.round(90 / spd);
+                                    }
                                     try { onDartImpact(item, idx); } catch (_) {}
                                     resolveDart();
                                     return true;

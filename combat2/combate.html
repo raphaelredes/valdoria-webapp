@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:21:02Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:25:45Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22607,18 +22607,18 @@ function simHasCondition(unit, condKey) {
     if (!Array.isArray(unit.se)) return false;
     for (var i = 0; i < unit.se.length; i++) {
         var st = unit.se[i];
-        if (!st) continue;
+        if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) continue;
         var stId = String(st.id || '').toLowerCase();
         var stCond = String(st.dndCondition || st.n || '').toLowerCase();
 
         if (k === 'blind' || k === 'blinded' || k === 'cego') {
-            if (st.blind || st.blinded || stId === 'cego' || stId === 'blindness' || stCond.indexOf('cego') >= 0 || stCond.indexOf('blind') >= 0) return true;
+            if (st.blind || st.blinded || stId === 'cego' || stId === 'cega' || stId === 'blind' || stId === 'blinded' || stId === 'blindness' || stCond.indexOf('cego') >= 0 || stCond.indexOf('cega') >= 0 || stCond.indexOf('blind') >= 0) return true;
         } else if (k === 'invisible' || k === 'invisivel') {
             if (st.invisible || stId === 'invisivel' || stId === 'invisibility' || stCond.indexOf('invis') >= 0) return true;
         } else if (k === 'poisoned' || k === 'envenenado') {
             if (st.poisoned || stId === 'envenenado' || stId === 'poisoned' || stCond.indexOf('envenen') >= 0 || stCond.indexOf('poison') >= 0) return true;
         } else if (k === 'frightened' || k === 'amedrontado') {
-            if (st.frightened || stId === 'amedrontado' || stId === 'frightened' || stCond.indexOf('amedront') >= 0 || stCond.indexOf('fear') >= 0) return true;
+            if (st.frightened || stId === 'amedrontado' || stId === 'frightened' || stCond.indexOf('amedront') >= 0 || stCond.indexOf('fear') >= 0 || stCond.indexOf('fright') >= 0) return true;
         } else if (k === 'restrained' || k === 'contido' || k === 'impedido') {
             if (st.restrained || stId === 'contido' || stId === 'restrained' || stId === 'impedido' || stCond.indexOf('contid') >= 0 || stCond.indexOf('restrain') >= 0) return true;
         } else if (k === 'grappled' || k === 'agarrado') {
