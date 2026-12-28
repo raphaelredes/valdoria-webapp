@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:33:30Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:38:56Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -55435,7 +55435,13 @@ async function playTurn(aIdx, tIdx, opts) {
        AI decide cast vs não-cast baseado em custo/benefício).
        Critério AI simples: se acertado + MP >= custo + reactionSpent=false +
        probabilidade 80% → cast Escudo. */
-    if (hitRes.hit && target && target.t === 'e' && !target.reactionSpent
+    var _simCanReactTgt = function (u) {
+        if (!u || u.reactionSpent || u.reaction_spent || u.noReactions || u.reactionDisabled) return false;
+        if (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.noReactions || st.reactionDisabled || st.noReaction) && (st.turnsLeft == null || st.turnsLeft > 0); })) return false;
+        if (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(u)) return false;
+        return true;
+    };
+    if (hitRes.hit && target && target.t === 'e' && _simCanReactTgt(target)
             && target.isCaster && target.skills && target.skills.length) {
         var npcShieldSk = null;
         for (var _npssi = 0; _npssi < target.skills.length; _npssi++) {
@@ -55488,7 +55494,7 @@ async function playTurn(aIdx, tIdx, opts) {
         }
     }
 
-    if (hitRes.hit && target && target.t === 'p' && !target.reactionSpent
+    if (hitRes.hit && target && target.t === 'p' && _simCanReactTgt(target)
             && target.skills && target.skills.length) {
         var _isMmAttack = !!(atkSkill && atkSkill.magicMissiles);
         var _isAutoHitNonMm = !!(atkSkill && atkSkill.autoHit && !_isMmAttack);
@@ -55612,7 +55618,7 @@ async function playTurn(aIdx, tIdx, opts) {
        Se reduz abaixo de effAc, hitRes.hit vira false retroativamente (similar ao Escudo).
        Gatilhos: hitRes.hit (economiza prompt quando o ataque já erraria) + d20 válido (não autoHit)
        + player.t==='p' + !reactionSpent + player tem "Palavras Cortantes" com custo pagável. */
-    if (hitRes.hit && r != null && target && target.t === 'p' && !target.reactionSpent
+    if (hitRes.hit && r != null && target && target.t === 'p' && _simCanReactTgt(target)
             && target.skills && target.skills.length) {
         var _cutSk = null;
         for (var _csi = 0; _csi < target.skills.length; _csi++) {
@@ -55683,7 +55689,7 @@ async function playTurn(aIdx, tIdx, opts) {
        Gatilhos: hitRes.hit + player é target + !reactionSpent + tem Esquiva Sobrenatural com MP.
        Aplica-se a QUALQUER ataque visível (melee/ranged/spell attack — não só specific types). */
     var _uncannyDodgeHalve = false;
-    if (hitRes.hit && target && target.t === 'p' && !target.reactionSpent
+    if (hitRes.hit && target && target.t === 'p' && _simCanReactTgt(target)
             && target.skills && target.skills.length) {
         var _uncSk = null;
         for (var _usi = 0; _usi < target.skills.length; _usi++) {
@@ -55743,7 +55749,7 @@ async function playTurn(aIdx, tIdx, opts) {
        Diferente do Escudo: NÃO altera hitRes (acerto mantém) — altera só o dano aplicado.
        Stub: armazena `_deflectReduction` para aplicar na fase de dano abaixo. */
     var _deflectReduction = 0;
-    if (hitRes.hit && target && target.t === 'p' && !target.reactionSpent
+    if (hitRes.hit && target && target.t === 'p' && _simCanReactTgt(target)
             && target.skills && target.skills.length) {
         /* Detecta se é ataque ranged: skill.ranged:true OU actor.ranged:true OU atkSkill tem dmgType magic */
         var _isSpellRangedDefl = !!(atkSkill && _simIsSpellAttack(atkSkill));
@@ -56463,7 +56469,7 @@ async function playTurn(aIdx, tIdx, opts) {
        - Target é o player (t==='p')
        - !reactionSpent
        - Skill Repreensão Infernal no arsenal + MP suficiente */
-    if (hitRes.hit && target && target.t === 'p' && target.hp > 0 && !target.reactionSpent
+    if (hitRes.hit && target && target.t === 'p' && target.hp > 0 && _simCanReactTgt(target)
             && target.alive !== false && !target.isDead && !target.dying
             && target.skills && target.skills.length) {
         var rebukeSkP = null;
