@@ -135,12 +135,14 @@
         var spawn = snapToWalkable(parsed.grid, parsed.cols, parsed.rows, dgMap.spawnCol, dgMap.spawnRow, null);
         var distMap = computeBfsDistances(parsed.grid, parsed.cols, parsed.rows, spawn.col, spawn.row);
 
+        var useDistMap = Object.keys(distMap).length ? distMap : null;
         var regular = [];
         var camps = [];
         var bosses = [];
         for (var i = 0; i < encs.length; i++) {
             var e = encs[i];
-            var snapped = snapToWalkable(parsed.grid, parsed.cols, parsed.rows, e.col, e.row, Object.keys(distMap).length ? distMap : null);
+            if (!e) continue;
+            var snapped = snapToWalkable(parsed.grid, parsed.cols, parsed.rows, e.col, e.row, useDistMap);
             var d = distMap[hexKey(snapped.col, snapped.row)];
             if (d === undefined) d = hexDistOddR(spawn.col, spawn.row, snapped.col, snapped.row);
             var item = {

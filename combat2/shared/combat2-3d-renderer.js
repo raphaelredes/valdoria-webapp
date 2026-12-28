@@ -1838,6 +1838,7 @@
         var concTethers = payload.concTethers || [];
         for (var ci = 0; ci < concTethers.length; ci++) {
             var ct = concTethers[ci];
+            if (!ct || ct.fromCol == null || ct.fromRow == null || ct.toCol == null || ct.toRow == null) continue;
             var mA = this._hexByCoord[cellKey(ct.fromCol, ct.fromRow)];
             var mB = this._hexByCoord[cellKey(ct.toCol, ct.toRow)];
             if (!mA || !mB) continue;
@@ -1847,6 +1848,7 @@
         if (payload.showTacticalLayer && Array.isArray(payload.threatVectors)) {
             for (var ti = 0; ti < payload.threatVectors.length; ti++) {
                 var tv = payload.threatVectors[ti];
+                if (!tv || tv.fromCol == null || tv.fromRow == null || tv.toCol == null || tv.toRow == null) continue;
                 var tA = this._hexByCoord[cellKey(tv.fromCol, tv.fromRow)];
                 var tB = this._hexByCoord[cellKey(tv.toCol, tv.toRow)];
                 if (!tA || !tB) continue;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:37:48Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:42:53Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22596,6 +22596,8 @@ function simHasCondition(unit, condKey) {
         if (unit.petrified) return true;
     } else if (k === 'prone' || k === 'caido' || k === 'prostrado') {
         if (unit.prone) return true;
+    } else if (k === 'deaf' || k === 'deafened' || k === 'surdo') {
+        if (unit.deaf || unit.deafened) return true;
     } else if (k === 'dodge' || k === 'dodging' || k === 'esquiva') {
         if (unit.dodging) return true;
     } else if (k === 'incapacitated' || k === 'incapacitado') {
@@ -22614,27 +22616,27 @@ function simHasCondition(unit, condKey) {
         if (k === 'blind' || k === 'blinded' || k === 'cego') {
             if (st.blind || st.blinded || stId === 'cego' || stId === 'cega' || stId === 'blind' || stId === 'blinded' || stId === 'blindness' || stCond.indexOf('cego') >= 0 || stCond.indexOf('cega') >= 0 || stCond.indexOf('blind') >= 0) return true;
         } else if (k === 'invisible' || k === 'invisivel') {
-            if (st.invisible || stId === 'invisivel' || stId === 'invisibility' || stCond.indexOf('invis') >= 0) return true;
+            if (st.invisible || stId === 'invisivel' || stId === 'invisível' || stId === 'invisibility' || stCond.indexOf('invis') >= 0) return true;
         } else if (k === 'poisoned' || k === 'envenenado') {
-            if (st.poisoned || stId === 'envenenado' || stId === 'poisoned' || stCond.indexOf('envenen') >= 0 || stCond.indexOf('poison') >= 0) return true;
+            if (st.poisoned || stId === 'envenenado' || stId === 'envenenada' || stId === 'poisoned' || stCond.indexOf('envenen') >= 0 || stCond.indexOf('poison') >= 0) return true;
         } else if (k === 'frightened' || k === 'amedrontado') {
-            if (st.frightened || stId === 'amedrontado' || stId === 'frightened' || stCond.indexOf('amedront') >= 0 || stCond.indexOf('fear') >= 0 || stCond.indexOf('fright') >= 0) return true;
+            if (st.frightened || stId === 'amedrontado' || stId === 'amedrontada' || stId === 'frightened' || stCond.indexOf('amedront') >= 0 || stCond.indexOf('fear') >= 0 || stCond.indexOf('fright') >= 0) return true;
         } else if (k === 'restrained' || k === 'contido' || k === 'impedido') {
-            if (st.restrained || stId === 'contido' || stId === 'restrained' || stId === 'impedido' || stCond.indexOf('contid') >= 0 || stCond.indexOf('restrain') >= 0) return true;
+            if (st.restrained || stId === 'contido' || stId === 'contida' || stId === 'restrained' || stId === 'impedido' || stId === 'impedida' || stCond.indexOf('contid') >= 0 || stCond.indexOf('restrain') >= 0) return true;
         } else if (k === 'grappled' || k === 'agarrado') {
-            if (st.grappled || stId === 'agarrado' || stId === 'grappled' || stCond.indexOf('agarrad') >= 0 || stCond.indexOf('grapple') >= 0) return true;
+            if (st.grappled || stId === 'agarrado' || stId === 'agarrada' || stId === 'grappled' || stCond.indexOf('agarrad') >= 0 || stCond.indexOf('grapple') >= 0) return true;
         } else if (k === 'paralyzed' || k === 'paralisado') {
-            if (st.paralyzed || stId === 'paralisado' || stId === 'paralyzed' || stCond.indexOf('paralis') >= 0) return true;
+            if (st.paralyzed || stId === 'paralisado' || stId === 'paralisada' || stId === 'paralyzed' || stCond.indexOf('paralis') >= 0) return true;
         } else if (k === 'stunned' || k === 'atordoado') {
-            if (st.stunned || stId === 'atordoado' || stId === 'stunned' || stCond.indexOf('atordo') >= 0 || stCond.indexOf('stun') >= 0) return true;
+            if (st.stunned || stId === 'atordoado' || stId === 'atordoada' || stId === 'stunned' || stCond.indexOf('atordo') >= 0 || stCond.indexOf('stun') >= 0) return true;
         } else if (k === 'unconscious' || k === 'inconsciente') {
             if (st.unconscious || stId === 'inconsciente' || stId === 'unconscious' || stCond.indexOf('inconscien') >= 0) return true;
         } else if (k === 'petrified' || k === 'petrificado') {
-            if (st.petrified || stId === 'petrificado' || stId === 'petrified' || stCond.indexOf('petrific') >= 0) return true;
+            if (st.petrified || stId === 'petrificado' || stId === 'petrificada' || stId === 'petrified' || stCond.indexOf('petrific') >= 0) return true;
         } else if (k === 'prone' || k === 'caido' || k === 'prostrado') {
-            if (st.prone || stId === 'caido' || stId === 'caído' || stId === 'prostrado' || stId === 'prone' || stCond.indexOf('caído') >= 0 || stCond.indexOf('caido') >= 0 || stCond.indexOf('caída') >= 0 || stCond.indexOf('caida') >= 0 || stCond.indexOf('prone') >= 0) return true;
+            if (st.prone || stId === 'caido' || stId === 'caído' || stId === 'caida' || stId === 'caída' || stId === 'prostrado' || stId === 'prostrada' || stId === 'prone' || stCond.indexOf('caído') >= 0 || stCond.indexOf('caido') >= 0 || stCond.indexOf('caída') >= 0 || stCond.indexOf('caida') >= 0 || stCond.indexOf('prone') >= 0) return true;
         } else if (k === 'deaf' || k === 'deafened' || k === 'surdo') {
-            if (st.deaf || st.deafened || stId === 'surdo' || stId === 'deafened' || stId.indexOf('deaf') >= 0 || stCond.indexOf('surd') >= 0 || stCond.indexOf('deaf') >= 0) return true;
+            if (st.deaf || st.deafened || stId === 'surdo' || stId === 'surda' || stId === 'deafened' || stId.indexOf('deaf') >= 0 || stCond.indexOf('surd') >= 0 || stCond.indexOf('deaf') >= 0) return true;
         } else if (k === 'dodge' || k === 'dodging' || k === 'esquiva') {
             if (st.dodging || stId === 'dodge' || stId === 'esquiva' || stCond.indexOf('esquiv') >= 0 || stCond.indexOf('dodge') >= 0) return true;
         } else if (k === 'incapacitated' || k === 'incapacitado') {
