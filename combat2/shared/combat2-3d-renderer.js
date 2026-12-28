@@ -2279,9 +2279,11 @@
             var rawW = String(payload.weather || 'clear').toLowerCase().trim();
             var noMotion = this._isReducedMotion();
             var wActive = !noMotion && rawW !== 'clear' && rawW !== 'none' && rawW !== '';
+            var nextWMode = wActive ? rawW : 'clear';
             this._weatherPoints.visible = wActive;
-            this._weatherPoints.userData.mode = wActive ? rawW : 'clear';
-            if (wActive) {
+            this._weatherPoints.userData.mode = nextWMode;
+            if (wActive && this._lastWeatherMode !== nextWMode) {
+                this._lastWeatherMode = nextWMode;
                 if (rawW === 'snow') {
                     this._weatherPoints.material.color.set('#e2f3ff');
                     this._weatherPoints.material.size = 0.24;
@@ -2307,6 +2309,8 @@
                     this._weatherPoints.material.size = 0.20;
                     this._weatherPoints.material.opacity = 0.68;
                 }
+            } else if (!wActive) {
+                this._lastWeatherMode = 'clear';
             }
         }
 
@@ -2336,14 +2340,21 @@
 
     Combat2Engine3D.prototype.setMovementPathPreview = function (path, aooCoords) {
         if (!this._initialized) return;
-        this._wake();
 
+        var hadPathVis = !!(this._pathLine && this._pathLine.visible) || !!(this._pathDestRing && this._pathDestRing.visible);
         if (this._pathLine) this._pathLine.visible = false;
         if (this._pathDestRing) this._pathDestRing.visible = false;
         for (var pi = 0; pi < this._pathPips.length; pi++) {
-            this._pathPips[pi].visible = false;
+            if (this._pathPips[pi].visible) {
+                this._pathPips[pi].visible = false;
+                hadPathVis = true;
+            }
         }
-        if (!path || path.length < 2) return;
+        if (!path || path.length < 2) {
+            if (hadPathVis) this._wake();
+            return;
+        }
+        this._wake();
 
         var aooSet = {};
         if (Array.isArray(aooCoords)) {

@@ -575,8 +575,10 @@
         }
 
         function setWhisper(txt, tone) {
-            whisper.textContent = txt || '';
-            whisper.className = 'dhd-whisper' + (tone ? ' is-' + tone : '');
+            var _wt = txt || '';
+            var _wc = 'dhd-whisper' + (tone ? ' is-' + tone : '');
+            if (whisper.textContent !== _wt) whisper.textContent = _wt;
+            if (whisper.className !== _wc) whisper.className = _wc;
         }
 
         function updateUi() {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T09:47:58Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T10:25:21Z - do not edit directly, edit source -->
 
 
 
@@ -101039,6 +101039,7 @@ window._tryResumeRoadExpeditionAfterCombat = function () {
         var _pRawDg = sessionStorage.getItem('vld_pending_dg_enc');
         sessionStorage.removeItem('vld_pending_dg_enc');
         window._pendingDungeonEnc = null;
+        var _shouldReopenDg = true;
         if (_pRawDg) {
           try {
             var _pObjDg = JSON.parse(_pRawDg);
@@ -101047,16 +101048,20 @@ window._tryResumeRoadExpeditionAfterCombat = function () {
             var _curCidDg = '';
             try { _curCidDg = (typeof _expCharIdSafe === 'function' ? _expCharIdSafe() : '') || (new URLSearchParams(window.location.search || '')).get('char') || ''; } catch (_) {}
             var _cidOkDg = !_pObjDg || !_pObjDg.charId || !_curCidDg || String(_pObjDg.charId) === String(_curCidDg);
-            if (_cidOkDg && _cbRes === 'victory' && _pObjDg && _pObjDg.dgId && _pObjDg.encId && !_pObjDg.repeatable && typeof window._markDungeonEncounterCleared === 'function') {
+            if (!_cidOkDg || _cbRes === 'defeat') {
+              _shouldReopenDg = false;
+            } else if (_cbRes === 'victory' && _pObjDg && _pObjDg.dgId && _pObjDg.encId && !_pObjDg.repeatable && typeof window._markDungeonEncounterCleared === 'function') {
               window._markDungeonEncounterCleared(_pObjDg.dgId, _pObjDg.encId, false);
             }
           } catch (_) {}
         }
-        setTimeout(function () {
-          if (typeof _openPointcrawlDungeonDelver === 'function') {
-            _openPointcrawlDungeonDelver(activeDg);
-          }
-        }, 220);
+        if (_shouldReopenDg) {
+          setTimeout(function () {
+            if (typeof _openPointcrawlDungeonDelver === 'function') {
+              _openPointcrawlDungeonDelver(activeDg);
+            }
+          }, 220);
+        }
         return;
       }
       var queuedEdge = sessionStorage.getItem('vld_preselect_road_edge');
