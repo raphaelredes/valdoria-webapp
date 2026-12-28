@@ -1331,8 +1331,8 @@
         html += '  <div class="v-party-camp-explainer">';
         html += '    <div class="v-party-camp-block">';
         html += '      <div class="v-party-camp-block-title">◆ Opção 1: Descanso Curto</div>';
-        html += '      <div class="v-party-camp-block-desc"><strong>O Que Está Sendo Escolhido:</strong> Uma pausa tática ligeira de 1 hora. Permite gastar Dados de Vida individuais (1 DV + CON) para estancar ferimentos e recuperar habilidades breves de classe (Bruxo, Monge, Guerreiro).</div>';
-        html += '      <div class="v-party-camp-block-benefit">✔ <strong>Benefícios:</strong> Recuperação rápida de PV sem avançar o relógio do dia.</div>';
+        html += '      <div class="v-party-camp-block-desc"><strong>O Que Está Sendo Escolhido:</strong> Uma pausa tática breve para recuperar o fôlego. Permite gastar Dados de Vida individuais (1 DV + CON) para estancar ferimentos e recuperar habilidades breves de classe (Bruxo, Monge, Guerreiro).</div>';
+        html += '      <div class="v-party-camp-block-benefit">✔ <strong>Benefícios:</strong> Recuperação rápida de PV sem mudar o ciclo do dia.</div>';
         html += '      <div class="v-party-camp-block-risk">◇ <strong>Limitação:</strong> Consome os Dados de Vida finitos do aventureiro.</div>';
         html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-camp-propose-short" style="margin-top:8px; padding:8px; width:100%;">';
         html += '        ✔ Propor Descanso Curto';

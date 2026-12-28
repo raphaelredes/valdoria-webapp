@@ -207,7 +207,7 @@ var DiaryEngine = (function () {
     if (ev.xp)      out.push(_el('span', 'diary-reward diary-reward--xp', '+' + ev.xp + ' XP'));
     if (ev.gp)      out.push(_el('span', 'diary-reward', '+' + ev.gp + ' Valdoritas'));
     var hpLost = ev.hp_lost || ev.hpLost || 0;
-    if (hpLost)     out.push(_el('span', 'diary-reward diary-reward--hp', '-' + hpLost + ' HP'));
+    if (hpLost)     out.push(_el('span', 'diary-reward diary-reward--hp', '-' + hpLost + ' PV'));
     return out;
   };
 
@@ -333,7 +333,7 @@ var DiaryEngine = (function () {
 
     setTimeout(function () {
       resultEl.className = 'diary-dice-result ' + (isSuccess ? 'diary-dice-result--success' : 'diary-dice-result--fail');
-      resultEl.textContent = (isSuccess ? '\u2713 Sucesso' : '\u2717 Falha') + ' (' + total + ' vs DC ' + ev.dc + ')';
+      resultEl.textContent = (isSuccess ? '\u2713 Sucesso' : '\u2717 Falha') + ' (' + total + ' vs CD ' + ev.dc + ')';
       resultEl.style.opacity = '';
 
       var successText = ev.success_text || ev.successText || '';
@@ -345,7 +345,7 @@ var DiaryEngine = (function () {
       var failDmg = ev.fail_dmg || ev.failDmg || 0;
       if (!isSuccess && failDmg) {
         self._totalHp += failDmg;
-        var dmg = _el('span', 'diary-reward diary-reward--hp', '-' + failDmg + ' HP');
+        var dmg = _el('span', 'diary-reward diary-reward--hp', '-' + failDmg + ' PV');
         dmg.style.cssText = 'display:block;text-align:center;margin-top:6px';
         resolEl.parentNode.appendChild(dmg);
       }
@@ -459,7 +459,7 @@ var DiaryEngine = (function () {
       addStat(self._totalEvents, 'Eventos');
       if (self._totalXp) addStat('+' + self._totalXp, 'XP', ' diary-summary-stat-val--xp');
       if (self._totalGp) addStat('+' + self._totalGp, 'Valdoritas');
-      if (self._totalHp) addStat('-' + self._totalHp, 'HP', ' diary-summary-stat-val--hp');
+      if (self._totalHp) addStat('-' + self._totalHp, 'PV', ' diary-summary-stat-val--hp');
 
       page.appendChild(stats);
       self._pageArea.appendChild(page);
