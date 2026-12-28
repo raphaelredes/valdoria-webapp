@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T11:25:47Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T18:05:21Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -45918,7 +45918,7 @@ function showSkillUseConfirmPopup(skill) {
                 var dcConfirm = (skill.save.dc | 0) || (typeof simSpellSaveDc === 'function' ? simSpellSaveDc(pCur) : 13);
                 var abNamePt = (typeof simAbilityLabelPt === 'function') ? simAbilityLabelPt(skill.save.ability) : String(skill.save.ability).toUpperCase();
                 primaryRows.push('<div><span style="color:var(--v-text-dim,#a09484);">Defesa do Alvo:</span> <strong style="color:#ffd54f;">Resistência de ' + escHtml(abNamePt) + '</strong></div>');
-                advSkillRows.push('<div class="v-adv-row"><span class="v-adv-k">Salvaguarda</span><span class="v-adv-v">TR ' + escHtml(String(skill.save.ability).toUpperCase()) + ' vs CD ' + dcConfirm + '</span></div>');
+                advSkillRows.push('<div class="v-adv-row"><span class="v-adv-k">Salvaguarda</span><span class="v-adv-v">TR ' + escHtml(abNamePt) + ' vs CD ' + dcConfirm + '</span></div>');
             } else if (!skill.autoHit) {
                 var isSpAtk = !!(skill.scale === 'cantrip' || skill.isSpell);
                 var atkBVal = (isSpAtk && typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(pCur) : (pCur.atk || 0);
