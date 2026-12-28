@@ -700,7 +700,7 @@ window.TILE_EVENTS_DB['runestone.cleared'] = {
       label: 'Recolher pó arcano (Arcanismo)',
       skill: 'arcana', dc: 11,
       outcome_ok: {
-        flavor: 'Você raspa traços de pó arcano da superfície. Suficiente pra um componente.',
+        flavor: 'Você raspa traços de pó arcano da superfície. Suficiente para um componente.',
         ops: [
           { op: 'item', id: 'arcane_dust' },
           { op: 'xp', delta: 8 }
@@ -850,7 +850,7 @@ window.TILE_EVENTS_DB['fresh_tracks.dormant'] = {
       label: 'Analisar a fundo (Natureza)',
       skill: 'nature', dc: 12,
       outcome_ok: {
-        flavor: 'Você identifica a espécie e a direção. Conhecimento útil pra rotas seguras.',
+        flavor: 'Você identifica a espécie e a direção. Conhecimento útil para rotas seguras.',
         ops: [
           { op: 'xp', delta: 12 },
           { op: 'flag', id: 'fresh_tracks_analyzed', scope: 'pc' }
@@ -895,7 +895,7 @@ window.TILE_EVENTS_DB['fresh_tracks.cleared'] = {
 };
 
 window.TILE_EVENTS_DB['fresh_tracks.ruins'] = {
-  body: 'O barro secou e as pegadas viraram cicatrizes secas no chão. Velhas demais pra ler.',
+  body: 'O barro secou e as pegadas viraram cicatrizes secas no chão. Velhas demais para ler.',
   script: [
     { type: 'narration', text: 'O barro que um dia recebeu aquelas patas endureceu sob o sol, e as pegadas viraram cicatrizes rachadas no chão ressecado. As bordas desmoronaram; a profundidade se perdeu.' },
     { type: 'narration', text: 'O que passou por aqui já está longe — semanas, talvez uma estação inteira. Não há rastro vivo a seguir, apenas a impressão fóssil de um movimento antigo. <i>Terra é só terra agora.</i>' }
@@ -1182,7 +1182,7 @@ window.TILE_EVENTS_DB['sentinel_post.active'] = {
               id: 'sentinel_back_off',
               label: 'Recuar lentamente — sem virar as costas',
               outcome_ok: {
-                flavor: 'Você ergue as mãos vazias e dá passos pra trás, devagar, mantendo o olhar nele. Ele observa você até a mata engolir sua silhueta. A besta nunca abaixou — mas também nunca disparou.',
+                flavor: 'Você ergue as mãos vazias e dá passos para trás, devagar, mantendo o olhar nele. Ele observa você até a mata engolir sua silhueta. A besta nunca abaixou — mas também nunca disparou.',
                 ops: []
               }
             },
@@ -1190,7 +1190,7 @@ window.TILE_EVENTS_DB['sentinel_post.active'] = {
               id: 'sentinel_force_through',
               label: 'Forçar passagem — atacar de surpresa',
               outcome_ok: {
-                flavor: 'Você se atira pra frente. A besta dispara mas a flecha passa de raspão. Vocês dois se enfrentam ali mesmo.',
+                flavor: 'Você se atira para frente. A besta dispara mas a flecha passa de raspão. Vocês dois se enfrentam ali mesmo.',
                 ops: [],
                 combat: { enemy_id: 'bandit', enemy_count: 1 }
               }
@@ -1274,7 +1274,7 @@ window.TILE_EVENTS_DB['broken_tower.dormant'] = {
   script: [
     { type: 'narration', text: 'A torre se ergue rachada como um <i>dente partido</i> contra o céu. Metade superior despencou em algum cataclismo esquecido — pedras enormes formam uma rampa caótica até a plataforma residual.' },
     { type: 'narration', text: 'Hera cresceu sobre os escombros, abraçando o que restou. Aves de rapina giram em volta da abertura — sinal de que algo se aninhou no alto. Talvez seguro. Talvez não.' },
-    { type: 'narration', text: 'Do topo, a vista alcança léguas em todas as direções. Mas a subida testa o equilíbrio — e o que quer que more lá em cima pode não receber visitas com gentileza.' },
+    { type: 'narration', text: 'Do topo, a vista alcança o horizonte em todas as direções. Mas a subida testa o equilíbrio — e o que quer que more lá em cima pode não receber visitas com gentileza.' },
     { type: 'narration', text: 'Resíduos antigos cintilam fracamente entre as fendas — fragmentos de cristal, talvez. Quem ergueu esta torre carregava poder, e o que jaz nas ruínas pode ainda valer um teste de coragem.' }
   ],
   voiceLines: {
@@ -1630,7 +1630,7 @@ window.TILE_EVENTS_DB['hunter_camp.dormant'] = {
       label: 'Investigar respeitosamente',
       skill: 'survival', dc: 11,
       outcome_ok: {
-        flavor: 'Você encontra um pote com geleia de frutas e ração — provisões pra três dias.',
+        flavor: 'Você encontra um pote com geleia de frutas e ração — provisões para três dias.',
         ops: [
           { op: 'item', id: 'travel_rations' },
           { op: 'flag', id: 'hunter_camp_visited', scope: 'pc' }
@@ -2097,7 +2097,7 @@ window.TILE_EVENTS_DB['abandoned_camp.dormant'] = {
       label: 'Salvar o que puder',
       flavor: 'Você revira as tendas em busca de utilitários.',
       outcome_ok: {
-        flavor: 'Algumas moedas espalhadas no chão, um cantil ainda com água. Não muito — mas o suficiente pra valer o tempo.',
+        flavor: 'Algumas moedas espalhadas no chão, um cantil ainda com água. Não muito — mas o suficiente para valer o tempo.',
         ops: [{ op: 'gold', delta: 8 }],
         fsm: null
       }
