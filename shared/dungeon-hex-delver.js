@@ -1239,8 +1239,8 @@
             drawer.classList.toggle('is-open');
         };
 
-        btnZIn.onclick = function () { zoom = Math.min(2.0, zoom + 0.2); draw(performance.now()); };
-        btnZOut.onclick = function () { zoom = Math.max(0.65, zoom - 0.2); draw(performance.now()); };
+        btnZIn.onclick = function () { var nz = Math.min(2.0, zoom + 0.2); if (nz !== zoom) { zoom = nz; scheduleDraw(); } };
+        btnZOut.onclick = function () { var nz = Math.max(0.65, zoom - 0.2); if (nz !== zoom) { zoom = nz; scheduleDraw(); } };
         btnCenter.onclick = function () { panX = 0; panY = 0; setTokenImmediate(); draw(performance.now()); };
 
         // Pan / Pinch-Zoom / Wheel / Clique

@@ -4712,7 +4712,11 @@
             var prev = this._unitPlatePos[uid];
             if (!prev || Math.abs(prev.x - sx) >= 1 || Math.abs(prev.y - sy) >= 1 || prev.far !== isFarCam) {
                 plate.style.transform = 'translate3d(' + sx + 'px,' + sy + 'px,0)';
-                this._unitPlatePos[uid] = { x: sx, y: sy, far: isFarCam };
+                if (prev) {
+                    prev.x = sx; prev.y = sy; prev.far = isFarCam;
+                } else {
+                    this._unitPlatePos[uid] = { x: sx, y: sy, far: isFarCam };
+                }
             }
         }
 
