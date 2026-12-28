@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:26:00Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:29:38Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -55871,7 +55871,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 var _aUidR = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, aIdx) : null;
                 if (_aUidR) {
                     try {
-                        var _elR = document.querySelector('[data-uid="' + _aUidR + '"]');
+                        var _elR = document.querySelector('[data-unit-id="' + _aUidR + '"]');
                         if (_elR && window._combatVfx) {
                             if (typeof window._combatVfx.impact === 'function') window._combatVfx.impact(_elR, 'fire');
                             else if (window._combatVfx.critBurst) window._combatVfx.critBurst(_elR);
@@ -55879,14 +55879,18 @@ async function playTurn(aIdx, tIdx, opts) {
                     } catch (_eVfxR) {}
                 }
                 var _oldHpR = actor.hp | 0;
-                var _newHpR = Math.max(0, _oldHpR - _rebukeDmg);
-                actor.hp = _newHpR;
+                var _newHpR = _oldHpR - _rebukeDmg;
                 if (typeof applyHpAfterDamage === 'function') {
                     try {
-                        applyHpAfterDamage(s, actor, _oldHpR, _newHpR, { dmgType: 'fire' });
-                    } catch (_eH) {}
+                        applyHpAfterDamage(s, actor, _oldHpR, _newHpR, { dmgType: 'fire', rawDmg: _rebukeDmg, saveAbility: 'dex', saveFailed: !_rebukeSaveSuccess, saveHalved: _rebukeSaveSuccess });
+                    } catch (_eH) {
+                        actor.hp = Math.max(0, _newHpR);
+                        if (actor.hp <= 0) { actor.alive = false; if (actor.t === 'e') actor.isDead = true; }
+                    }
+                } else {
+                    actor.hp = Math.max(0, _newHpR);
+                    if (actor.hp <= 0) { actor.alive = false; if (actor.t === 'e') actor.isDead = true; }
                 }
-                if (actor.hp <= 0) { actor.alive = false; actor.isDead = true; }
                 s.log.push(actor.n + ' sofre ' + _rebukeDmg + ' de dano de fogo (Repreensão Infernal: ' + _rebukeD1 + '+' + _rebukeD2 + (_rebukeSaveSuccess ? '/2' : '') + ').');
                 render(s);
                 /* SFX */
@@ -56566,17 +56570,17 @@ async function playTurn(aIdx, tIdx, opts) {
                 }
                 /* Aplica dano no atacante via applyHpAfterDamage (RAW path) */
                 var _oldHpRP = actor.hp | 0;
-                var _newHpRP = Math.max(0, _oldHpRP - _rebukeDmgP);
+                var _newHpRP = _oldHpRP - _rebukeDmgP;
                 if (typeof applyHpAfterDamage === 'function') {
                     try {
                         applyHpAfterDamage(s, actor, _oldHpRP, _newHpRP, { dmgType: 'fire', rawDmg: _rebukeDmgP, saveAbility: 'dex', saveFailed: !_rebukeSaveSuccessP, saveHalved: _rebukeSaveSuccessP });
                     } catch (_eHP) {
-                        actor.hp = _newHpRP;
-                        if (actor.hp <= 0) { actor.alive = false; actor.isDead = true; }
+                        actor.hp = Math.max(0, _newHpRP);
+                        if (actor.hp <= 0) { actor.alive = false; if (actor.t === 'e') actor.isDead = true; }
                     }
                 } else {
-                    actor.hp = _newHpRP;
-                    if (actor.hp <= 0) { actor.alive = false; actor.isDead = true; }
+                    actor.hp = Math.max(0, _newHpRP);
+                    if (actor.hp <= 0) { actor.alive = false; if (actor.t === 'e') actor.isDead = true; }
                 }
                 s.log.push(actor.n + ' sofre ' + _rebukeDmgP + ' de dano de fogo retroativo (Repreensão Infernal: ' + _rebukeD1P + '+' + _rebukeD2P + (_rebukeSaveSuccessP ? '/2' : '') + ').');
                 render(s);
@@ -59848,6 +59852,14 @@ async function __combatAnimateOneEvent(ev) {
             var spEl = document.querySelector('[data-unit-id="' + spUid + '"]');
             if (spEl && typeof _spawnFloatingDmgNumber === 'function' && (ev.damage | 0) > 0) {
                 try { _spawnFloatingDmgNumber(spU || spEl, ev.damage | 0, { dmgType: ev.damageType || 'fire' }); } catch (_) {}
+            }
+            if (typeof _spawnOverheadImpactHealthHUD === 'function' && spU && (ev.damage | 0) > 0) {
+                var _spOldHp = (ev.oldHp != null) ? (ev.oldHp | 0) : ((ev.newHp != null) ? ((ev.newHp | 0) + (ev.damage | 0)) : (spU.hp | 0));
+                var _spNewHp = (ev.newHp != null) ? (ev.newHp | 0) : Math.max(0, _spOldHp - (ev.damage | 0));
+                _spawnOverheadImpactHealthHUD(spU, _spOldHp, _spNewHp, ev.damage | 0, { dmgType: ev.damageType || 'fire' });
+            }
+            if (typeof _syncTokenHpBarDom === 'function' && spU && ev.newHp != null) {
+                _syncTokenHpBarDom(spU, ev.newHp | 0);
             }
             if (window._combatVfx && spEl && typeof window._combatVfx.impact === 'function') {
                 try { window._combatVfx.impact(spEl, ev.damageType || 'fire', {}); } catch (_) {}
