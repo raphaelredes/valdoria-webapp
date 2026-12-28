@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:01:59Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:07:01Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -21635,7 +21635,7 @@ function simHasBlessStatus(u) {
     if (!u || !u.se) return false;
     for (var i = 0; i < u.se.length; i++) {
         var b = u.se[i];
-        if (b && (b.id === 'bless' || b.id === 'benção') && (b.turnsLeft == null || b.turnsLeft > 0)) return true;
+        if (b && (b.id === 'bless' || b.id === 'benção' || b.id === 'bênção' || b.id === 'bencao') && (b.turnsLeft == null || b.turnsLeft > 0)) return true;
     }
     return false;
 }
@@ -23763,18 +23763,26 @@ function simDmgTypeInfoPt(dt) {
         'contundente': { lb: 'Contundente', ico: '🔨', col: '#c9bfb0' },
         'fire':        { lb: 'Fogo',        ico: '🔥', col: '#ff7043' },
         'fogo':        { lb: 'Fogo',        ico: '🔥', col: '#ff7043' },
+        'chamas':      { lb: 'Fogo',        ico: '🔥', col: '#ff7043' },
         'cold':        { lb: 'Frio',        ico: '❄️', col: '#81d4fa' },
         'frio':        { lb: 'Frio',        ico: '❄️', col: '#81d4fa' },
+        'gelo':        { lb: 'Frio',        ico: '❄️', col: '#81d4fa' },
         'lightning':   { lb: 'Elétrico',    ico: '⚡', col: '#ffd54f' },
         'eletrico':    { lb: 'Elétrico',    ico: '⚡', col: '#ffd54f' },
         'elétrico':    { lb: 'Elétrico',    ico: '⚡', col: '#ffd54f' },
+        'relampago':   { lb: 'Elétrico',    ico: '⚡', col: '#ffd54f' },
+        'relâmpago':   { lb: 'Elétrico',    ico: '⚡', col: '#ffd54f' },
+        'raio':        { lb: 'Elétrico',    ico: '⚡', col: '#ffd54f' },
         'thunder':     { lb: 'Trovejante',  ico: '🌩️', col: '#b39ddb' },
         'trovejante':  { lb: 'Trovejante',  ico: '🌩️', col: '#b39ddb' },
+        'trovao':      { lb: 'Trovejante',  ico: '🌩️', col: '#b39ddb' },
+        'trovão':      { lb: 'Trovejante',  ico: '🌩️', col: '#b39ddb' },
         'acid':        { lb: 'Ácido',       ico: '🧪', col: '#aed581' },
         'acido':       { lb: 'Ácido',       ico: '🧪', col: '#aed581' },
         'ácido':       { lb: 'Ácido',       ico: '🧪', col: '#aed581' },
         'poison':      { lb: 'Veneno',      ico: '☠️', col: '#81c784' },
         'veneno':      { lb: 'Veneno',      ico: '☠️', col: '#81c784' },
+        'venenoso':    { lb: 'Veneno',      ico: '☠️', col: '#81c784' },
         'necrotic':    { lb: 'Necrótico',   ico: '💀', col: '#ce93d8' },
         'necrotico':   { lb: 'Necrótico',   ico: '💀', col: '#ce93d8' },
         'necrótico':   { lb: 'Necrótico',   ico: '💀', col: '#ce93d8' },
@@ -23782,6 +23790,8 @@ function simDmgTypeInfoPt(dt) {
         'radiante':    { lb: 'Radiante',    ico: '✨', col: '#ffe082' },
         'force':       { lb: 'Energia',     ico: '💠', col: '#90caf9' },
         'energia':     { lb: 'Energia',     ico: '💠', col: '#90caf9' },
+        'forca':       { lb: 'Energia',     ico: '💠', col: '#90caf9' },
+        'força':       { lb: 'Energia',     ico: '💠', col: '#90caf9' },
         'psychic':     { lb: 'Psíquico',    ico: '🧠', col: '#f48fb1' },
         'psiquico':    { lb: 'Psíquico',    ico: '🧠', col: '#f48fb1' },
         'psíquico':    { lb: 'Psíquico',    ico: '🧠', col: '#f48fb1' }

@@ -4935,9 +4935,10 @@
 
         // Pulso sutil de materiais de superficie (O(tipos) ao inves de O(hex); estatico em lite)
         if (!noMotion && tier !== 'lite' && hasVisSurf) {
+            var _sfPulse = Math.sin(now * 0.004) * 0.08;
             for (var sfk in this._surfaceTypeMats) {
                 var baseOp = (SURFACE_COLORS[sfk] && SURFACE_COLORS[sfk].opacity) || 0.5;
-                this._surfaceTypeMats[sfk].opacity = baseOp + Math.sin(now * 0.004) * 0.08;
+                this._surfaceTypeMats[sfk].opacity = baseOp + _sfPulse;
             }
         }
 
