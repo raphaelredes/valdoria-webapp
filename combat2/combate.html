@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T02:59:25Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:03:19Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -32051,7 +32051,8 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
     var nbrs = (typeof hexNeighbors === 'function') ? hexNeighbors(col, row) : [];
     var _applyObjSplash = function (nDice, dSides, sDmgType, saveDc) {
         (state.order || []).forEach(function (u) {
-            if (!u || !u.alive || u.isDead || !u.pos) return;
+            var _objDowned = !!(u && (u.dying || u.stable) && !u.isDead);
+            if (!u || (!_objDowned && !u.alive) || u.isDead || !u.pos) return;
             if (hexDistance(col, row, u.pos.col, u.pos.row) > 1) return;
             var raw = _simRollHazardDice({ n: nDice, d: dSides });
             var autoFailDex = (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
@@ -32062,7 +32063,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
             if (!ok && typeof _tryUseLegendaryResistance === 'function' && _tryUseLegendaryResistance(state, u, obs.name)) {
                 ok = true;
             }
-            var hasEvasion = (typeof _simHasEvasion === 'function') ? _simHasEvasion(u) : (Array.isArray(u.se) && u.se.some(function (st) { return st && st.halfDmgDexSaveOnly; }));
+            var hasEvasion = !autoFailDex && ((typeof _simHasEvasion === 'function') ? _simHasEvasion(u) : (Array.isArray(u.se) && u.se.some(function (st) { return st && st.halfDmgDexSaveOnly; })));
             var fin = ok ? (hasEvasion ? 0 : Math.floor(raw / 2)) : (hasEvasion ? Math.floor(raw / 2) : raw);
             var appliedSplash = fin > 0 ? simApplyDirectHazardDamage(state, u, fin, sDmgType, { noReduction: true }) : 0;
             if (state.log) state.log.push('💥 ' + obs.name + ' atinge ' + u.n + ' (TR DES ' + (autoFailDex ? 'falha auto' : (sr + (dMod >= 0 ? '+' : '') + dMod + '=' + (sr + dMod))) + ' vs CD ' + saveDc + ': ' + (ok ? (hasEvasion ? 'Evasão! 0' : 'metade') : 'falha') + ') — ' + appliedSplash + ' dano de ' + sDmgType + '!');
@@ -46538,7 +46539,7 @@ async function useSkill(skill, opts) {
                         return;
                     }
                     p.actionSpent = true;
-                    if (skill.isSpell || skill.healSpell || skill.shieldSpell) p.actionWasLeveledSpell = true;
+                    if ((skill.isSpell || skill.healSpell || skill.shieldSpell) && !skill.isCantrip && ((skill.cost | 0) > 0 || (skill.spellLevel | 0) > 0)) p.actionWasLeveledSpell = true;
                     await runNpcsUntilPlayer();
                     return;
                 }
@@ -46582,7 +46583,7 @@ async function useSkill(skill, opts) {
                 return;
             }
             p.actionSpent = true;
-            if (skill.isSpell || skill.healSpell || skill.shieldSpell) p.actionWasLeveledSpell = true;
+            if ((skill.isSpell || skill.healSpell || skill.shieldSpell) && !skill.isCantrip && ((skill.cost | 0) > 0 || (skill.spellLevel | 0) > 0)) p.actionWasLeveledSpell = true;
             await runNpcsUntilPlayer();
             return;
         }
@@ -46748,7 +46749,7 @@ async function useSkill(skill, opts) {
                 return;
             }
             p.actionSpent = true;
-            if (skill.isSpell || skill.healSpell || skill.shieldSpell || (skill.buffSim && skill.buffSim.concentration)) {
+            if ((skill.isSpell || skill.healSpell || skill.shieldSpell || (skill.buffSim && skill.buffSim.concentration)) && !skill.isCantrip && ((skill.cost | 0) > 0 || (skill.spellLevel | 0) > 0)) {
                 p.actionWasLeveledSpell = true;
             }
             await runNpcsUntilPlayer();
