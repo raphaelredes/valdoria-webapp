@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:23:37Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:31:19Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -24730,7 +24730,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         var _hasCreatRes = Array.isArray(target.resistances) && target.resistances.some(function (res) { return _normArrDt(res) === _canonDt; });
         var _hasResistAllSe = Array.isArray(target.se) && target.se.some(function (x) { return x && x.resistAllDmg && (x.turnsLeft == null || x.turnsLeft > 0) && !(_canonDt === 'force' && (x.id === 'empty_body' || x.emptyBody)); });
         var _hasRacialRes = !!_simRacialResists(target, _canonDt);
-        var _isRagingHp = Array.isArray(target.se) && target.se.some(function (x) { return x && (x.rageResistance || x.rageDmg || x.id === 'furia'); });
+        var _isRagingHp = Array.isArray(target.se) && target.se.some(function (x) { return x && (x.rageResistance || x.rageDmg || x.id === 'furia') && (x.turnsLeft == null || x.turnsLeft > 0); });
         var _hasRageBpsRes = _isRagingHp && (['slashing', 'piercing', 'bludgeoning'].indexOf(_canonDt) >= 0);
         var _hasBearTotemRes = _isRagingHp && _canonDt !== 'psychic'
             && typeof _subclassKeyNorm === 'function' && _subclassKeyNorm(target.subclass) === 'totem_warrior'
