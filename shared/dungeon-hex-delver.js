@@ -812,10 +812,14 @@
             var rect = viewport.getBoundingClientRect();
             viewW = Math.max(240, Math.floor(rect.width || 360));
             viewH = Math.max(220, Math.floor(rect.height || 300));
-            canvas.width = Math.floor(viewW * dpr);
-            canvas.height = Math.floor(viewH * dpr);
-            canvas.style.width = viewW + 'px';
-            canvas.style.height = viewH + 'px';
+            var cw = Math.floor(viewW * dpr);
+            var ch = Math.floor(viewH * dpr);
+            if (canvas.width !== cw || canvas.height !== ch) {
+                canvas.width = cw;
+                canvas.height = ch;
+                canvas.style.width = viewW + 'px';
+                canvas.style.height = viewH + 'px';
+            }
             draw(performance.now());
         }
 

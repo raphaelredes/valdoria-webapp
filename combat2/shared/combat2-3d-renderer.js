@@ -4091,9 +4091,12 @@
                         if (!impacted) {
                             impacted = true;
                             slashMesh.visible = true;
-                            self._spawnSparks(new THREE.Vector3(tNode.targetPos.x, tNode.targetPos.y + 0.72, tNode.targetPos.z), colHex, self._perfTier() === 'lite' ? 7 : 13);
+                            var _mlTier = self._perfTier();
+                            var _mlPos = self._mlTmpVec || (self._mlTmpVec = new THREE.Vector3());
+                            _mlPos.set(tNode.targetPos.x, tNode.targetPos.y + 0.72, tNode.targetPos.z);
+                            self._spawnSparks(_mlPos, colHex, _mlTier === 'lite' ? 5 : 13);
                             self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, opts.isOpportunityAttack ? '#fb7185' : colHex, opts.isOpportunityAttack ? 1.55 : 1.25, Math.round(220 / spd));
-                            if (opts.crit) {
+                            if (opts.crit && _mlTier !== 'lite') {
                                 self._shakeIntensity = 0.075;
                                 self._shakeUntil = performance.now() + Math.round(180 / spd);
                             }
