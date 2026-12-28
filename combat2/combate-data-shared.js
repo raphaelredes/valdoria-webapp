@@ -365,7 +365,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.241) — Bola de Fogo upcast:
            +1d6 per slot level above 3rd. Mago full caster: nv 5 (3rd slot) base
            8d6, nv 7 (4th): 9d6, nv 9 (5th): 10d6, nv 11 (6th): 11d6, etc. */
-        { n: 'Bola de Fogo', isSpell: true, ico: '', cost: 4, kind: 'attack', minLevel: 5, desc: 'Esfera flamejante 8d6 fogo em área. Escala +1d6 por slot acima do 3º. TR DES metade.',
+        { n: 'Bola de Fogo', isSpell: true, ico: '', cost: 4, kind: 'attack', minLevel: 5, desc: 'Esfera flamejante 8d6 fogo em área. Escala +1d6 por círculo acima do 3º. TR DES metade.',
             damageSpec: { n: 8, d: 6, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, dmgType: 'fire', save: { ability: 'dex' },
             fireball: { n: 8, d: 6, flat: 0 }, multiTarget: true,
             aoeRadius: 4, aoeShape: 'sphere', spreadsAroundCorners: true,
@@ -382,7 +382,7 @@ var CHAR_CLASSES = [
             buffSim: { id: 'escudo_arcano', vfx: 'arcane', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Escudo (magia)', condRule: 'Reação: +5 na CA contra o gatilho e até o início do próximo turno do conjurador.', acBonus: 5 } },
         /* V1.7 Sprint-17 Ronda 27 (2026-04-21 QA PHB p.271) — Ray of Frost é CANTRIP.
            PHB RAW: truque (Mago/Feiticeiro). Cost 2 → 0. Scale cantrip já estava correto. */
-        { n: 'Raio Gélido', ico: '', cost: 0, kind: 'attack', dmgType: 'cold', spellAttack: true, ranged: true, desc: 'Truque: ataque mágico à distância 1d8 frio (escala cantrip) + reduz deslocamento em 3m.',
+        { n: 'Raio Gélido', ico: '', cost: 0, kind: 'attack', dmgType: 'cold', spellAttack: true, ranged: true, desc: 'Truque: ataque mágico à distância 1d8 frio (escala por nível) + reduz deslocamento em 3m.',
             damageSpec: { n: 1, d: 8 },
             scale: 'cantrip',
             rayOfFrost: { n: 1, d: 8, flat: 0 },
@@ -394,12 +394,12 @@ var CHAR_CLASSES = [
                 ico: '',
                 dndCondition: 'Velocidade reduzida em 3m (Raio Gélido)'
             },
-            helpDnd5e: 'Raio Gélido / Ray of Frost (truque Mago/Feiticeiro): atk magia à distância; 1d8 frio; em acerto reduz velocidade 3m até início do próximo turno.\nEscala cantrip: 2d8 nv5, 3d8 nv11, 4d8 nv17.' },
+            helpDnd5e: 'Raio Gélido / Ray of Frost (truque Mago/Feiticeiro): ataque de magia à distância; 1d8 frio; em acerto reduz velocidade 3m até início do próximo turno.\nEscala do truque: 2d8 nv5, 3d8 nv11, 4d8 nv17.' },
         /* V1.7 Sprint-17 Ronda 27 (2026-04-21 QA PHB p.257) — Relâmpago era duplicata de Lightning Bolt
            sem upcast + sem multiTarget. Alinhado com Raio Relampejante (PHB-fiel): breakpoints +1d6/slot
            acima 3º + multiTarget:true. Cost 5 mantido (stub interno — desbalanceado vs Raio Relampejante
            cost 3, mas respeita expectativa do usuário que já escolheu essa skill). */
-        { n: 'Relâmpago', ico: '', cost: 5, kind: 'attack', minLevel: 5, desc: 'Linha 30m: 8d6 elétrico em área (escala +1d6/slot acima 3º). TR DES metade.',
+        { n: 'Relâmpago', ico: '', cost: 5, kind: 'attack', minLevel: 5, desc: 'Linha 30m: 8d6 elétrico em área (escala +1d6/círculo acima do 3º). TR DES metade.',
             damageSpec: { n: 8, d: 6, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, dmgType: 'lightning', save: { ability: 'dex' }, multiTarget: true, aoeRadius: 20, aoeShape: 'line', originOnCaster: true,
             helpDnd5e: 'Relâmpago / Lightning Bolt (Mago/Feiticeiro nv 3): 1 ação; linha 30m × 1,5m. Cada criatura na linha faz TR DES; 8d6 elétrico em falha, metade em sucesso. Objetos inflamáveis pegam fogo.\nAumento de círculo: +1d6 por nível acima do 3º.' },
         { n: 'Contramágica', ico: '', cost: 3, kind: 'buff', reactionOnly: true, shieldSpell: true, minLevel: 5,
@@ -512,9 +512,9 @@ var CHAR_CLASSES = [
            Mago nv 5. AOE esfera 6m 5d8 poison TR CON metade. Concentração 10 min. */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.231) — Cloudkill upcast +1d8/slot acima 5º. */
         { n: 'Nuvem Tóxica', isSpell: true, ico: '', cost: 4, kind: 'attack', minLevel: 9, dmgType: 'poison',
-            desc: 'em área: 5d8 veneno (escala +1d8/slot acima 5º). TR CON metade (concentração).',
+            desc: 'Em área: 5d8 veneno (escala +1d8/círculo acima do 5º). TR CON metade (concentração).',
             damageSpec: { n: 5, d: 8, scaleByCasterLevel: { breakpoints: [[11, 1], [13, 2], [15, 3], [17, 4]] } }, save: { ability: 'con' }, multiTarget: true, aoeRadius: 4, aoeShape: 'sphere', concentration: true,
-            helpDnd5e: 'Nuvem Tóxica / Cloudkill (Mago nv 5): 1 ação; concentração 10 min. Névoa venenosa esfera 6m raio. Criaturas que entrarem OU começarem turno fazem TR CON; 5d8 veneno em falha, metade em sucesso. Nuvem move 3m/turno afastando do caster.\nAumento de círculo: +1d8 por nível acima do 5º.' },
+            helpDnd5e: 'Nuvem Tóxica / Cloudkill (Mago nv 5): 1 ação; concentração 10 min. Névoa venenosa esfera 6m raio. Criaturas que entrarem OU começarem turno fazem TR CON; 5d8 veneno em falha, metade em sucesso. Nuvem move 3m/turno afastando-se do conjurador.\nAumento de círculo: +1d8 por nível acima do 5º.' },
         /* V1.7 Sprint-15 (2026-04-21 closeout review) — Raio de Enfraquecimento (Ray of Enfeeblement PHB p.272):
            Mago/Bruxo nv 2. Ranged spell atk; em acerto alvo sofre metade do dano em atk FOR (stub: atkDisadv). */
         { n: 'Raio de Enfraquecimento', ico: '', cost: 2, kind: 'attack', minLevel: 3, dmgType: 'necrotic', ranged: true, spellAttack: true, isSpell: true, concentration: true,
@@ -536,7 +536,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.282) — Thunderwave upcast:
            +1d8 per slot above 1st. */
         { n: 'Onda de Trovão', isSpell: true, ico: '', cost: 2, kind: 'attack', dmgType: 'thunder',
-            desc: 'Cubo: 2d8 trovão em área, escala +1d8 por slot acima do 1º. TR CON metade + empurrão.',
+            desc: 'Cubo: 2d8 trovão em área, escala +1d8 por círculo acima do 1º. TR CON metade + empurrão.',
             damageSpec: { n: 2, d: 8, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } }, save: { ability: 'con' }, multiTarget: true,
             aoeRadius: 3, aoeShape: 'cube', originOnCaster: true, pushHexes: 2,
             helpDnd5e: 'Onda de Trovão (Mago/Druida/Bardo/Feiticeiro, 1º círculo): 1 ação; cubo de 4,5m com origem em você. Criaturas fazem TR CON; em falha, 2d8 de trovão e empurrão de 3m; em sucesso, metade sem empurrão.\nAumento de círculo: +1d8 por círculo acima do 1º.' },
@@ -553,7 +553,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.236) — Cone of Cold upcast:
            +1d8 per slot above 5th. Nv 9 (5th) base 8d8, nv 11 (6th) 9d8, etc. */
         { n: 'Cone de Frio', isSpell: true, ico: '', cost: 4, kind: 'attack', minLevel: 9, dmgType: 'cold',
-            desc: 'Cone: 8d8 frio em área, escala +1d8 por slot acima do 5º. TR CON metade.',
+            desc: 'Cone: 8d8 frio em área, escala +1d8 por círculo acima do 5º. TR CON metade.',
             damageSpec: { n: 8, d: 8, scaleByCasterLevel: { breakpoints: [[11, 1], [13, 2], [15, 3], [17, 4]] } }, save: { ability: 'con' }, multiTarget: true,
             aoeRadius: 12, aoeShape: 'cone', originOnCaster: true,
             helpDnd5e: 'Cone de Frio / Cone of Cold (Mago/Feiticeiro nv 5): 1 ação; cone 18m. Criaturas na área fazem TR CON; 8d8 cold em falha, metade em sucesso. Criaturas mortas por este spell viram estátuas de gelo.\nAumento de círculo: +1d8 por nível acima do 5º.' },
@@ -562,7 +562,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.220) — Burning Hands upcast:
            +1d6 per slot above 1st. Full caster: nv 3 (2nd) 4d6, nv 5 (3rd) 5d6, etc. */
         { n: 'Mãos Flamejantes', isSpell: true, ico: '', cost: 2, kind: 'attack', dmgType: 'fire',
-            desc: 'Cone: 3d6 fogo em área, escala +1d6 por slot acima do 1º. TR DES metade.',
+            desc: 'Cone: 3d6 fogo em área, escala +1d6 por círculo acima do 1º. TR DES metade.',
             damageSpec: { n: 3, d: 6, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } }, save: { ability: 'dex' }, multiTarget: true,
             aoeRadius: 3, aoeShape: 'cone', originOnCaster: true,
             helpDnd5e: 'Mãos Flamejantes / Burning Hands (Mago/Feiticeiro nv 1): 1 ação; cone de fogo 4,5m (4,5m). Cada criatura na área faz TR DES; 3d6 fogo em falha, metade em sucesso. Objetos inflamáveis pegam fogo.\nAumento de círculo: +1d6 por nível acima do 1º.' },
@@ -571,7 +571,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.257) — Lightning Bolt upcast:
            +1d6 per slot acima do 3º. Mesmo padrão de Bola de Fogo. */
         { n: 'Raio Relampejante', isSpell: true, ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'lightning',
-            desc: 'Linha: 8d6 elétrico em área, escala +1d6 por slot acima do 3º. TR DES metade.',
+            desc: 'Linha: 8d6 elétrico em área, escala +1d6 por círculo acima do 3º. TR DES metade.',
             damageSpec: { n: 8, d: 6, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, save: { ability: 'dex' }, multiTarget: true,
             aoeRadius: 20, aoeShape: 'line', originOnCaster: true,
             helpDnd5e: 'Raio Relampejante / Lightning Bolt (Mago/Feiticeiro nv 3): 1 ação; linha 30m × 1,5m. Cada criatura na linha faz TR DES; 8d6 elétrico em falha, metade em sucesso. Objetos inflamáveis pegam fogo.\nAumento de círculo: +1d6 por nível acima do 3º.' },
@@ -834,7 +834,7 @@ var CHAR_CLASSES = [
         { n: 'Ataque Furtivo', ico: '', cost: 0, kind: 'attack', desc: 'Golpe preciso em um ponto vital. Acumula dados extras de dano conforme você sobe de nível (1d6 no nível 1, 2d6 no 3, 3d6 no 5…).',
             damageSpec: { n: 'auto', d: 6 },
             sneakAttack: true,
-            helpDnd5e: 'Referência: Ataque Furtivo: (nível+1)//2 d6 ao acertar com arma furtiva se tiver vantagem OU se outro inimigo do alvo estiver a 1,5 m dele.\nNível 1: 1d6 · 3: 2d6 · 5: 3d6 · 7: 4d6 · 9: 5d6 · … · 19: 10d6.\nNo arena: damageSpec.n = "auto" → motor calcula por nível; crítico dobra os dados.' },
+            helpDnd5e: 'Referência: Ataque Furtivo: (nível+1)//2 d6 ao acertar com arma furtiva se tiver vantagem OU se outro inimigo do alvo estiver a 1,5 m dele.\nNível 1: 1d6 · 3: 2d6 · 5: 3d6 · 7: 4d6 · 9: 5d6 · … · 19: 10d6.\nEm combate: os dados escalam automaticamente por nível; crítico dobra os dados.' },
         /* V1.7 Sprint-10 (2026-04-21 closeout) — Ataque Assassino (Assassinate PHB p.97):
            Subclass Ladino Assassin nv 3. Passive: ataques no 1º turno de combate contra
            inimigos que ainda não agiram são AUTO-CRIT. Neste combate: combatOnceId='assassinate'
@@ -909,7 +909,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.223) — usa useCastingMod:true pra
            calcular SAB mod dinâmicamente do actor (antes era flat:3 stub). */
         { n: 'Cura', isSpell: true, ico: '', cost: 3, kind: 'heal', desc: 'Toque sagrado: 1d8+SAB PV, +1d8 a cada 4 níveis.', healSpec: { n: 1, d: 8, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } }, healSpell: true,
-            helpDnd5e: 'Curar Ferimentos / Cure Wounds (1º nível): 1 ação; toque; 1d8 + mod de conjuração SAB. Não afeta construtos/mortos-vivos.\nAumento de círculo: +1d8 por slot acima do 1º.' },
+            helpDnd5e: 'Curar Ferimentos / Cure Wounds (1º nível): 1 ação; toque; 1d8 + mod. de conjuração SAB. Não afeta construtos/mortos-vivos.\nAumento de círculo: +1d8 por círculo acima do 1º.' },
         /* V1.7 Sprint-17 Ronda 11 (2026-04-21 QA PHB p.219) — Bless multi-target:
            afeta até 3 criaturas (PHB RAW). Arena: self + até 2 aliados. */
         { n: 'Bênção', isSpell: true, ico: '', cost: 2, kind: 'buff', desc: 'Bênção: +1d4 em rolagens de ataque e TR — até 3 aliados (self + 2 outros).', blessSpell: true, multiTargetBuff: 3,
@@ -924,7 +924,7 @@ var CHAR_CLASSES = [
         { n: 'Palavra de Cura', isSpell: true, ico: '', cost: 2, kind: 'heal', bonus: true, healTargets: 'ally',
             desc: 'Ação bônus: 1d4+SAB PV à distância (+1d4 a cada 4 níveis).',
             healSpec: { n: 1, d: 4, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } }, healSpell: true,
-            helpDnd5e: 'Palavra de Cura / Healing Word (Clérigo/Bardo/Druida nv 1): **AÇÃO BÔNUS**; 18m; 1d4 + mod de conjuração PV. Não funciona em construtos/mortos-vivos.\nAumento de círculo: +1d4 por slot acima do 1º.' },
+            helpDnd5e: 'Palavra de Cura / Healing Word (Clérigo/Bardo/Druida nv 1): **AÇÃO BÔNUS**; 18m; 1d4 + mod. de conjuração PV. Não funciona em construtos/mortos-vivos.\nAumento de círculo: +1d4 por círculo acima do 1º.' },
         /* V1.7 Sprint-16 (2026-04-21 closeout review) — Escudo da Fé (Shield of Faith PHB p.275):
            Clérigo/Paladino nv 1. BA: +2 CA em aliado 10 min (concentração). */
         { n: 'Escudo da Fé', isSpell: true, ico: '', cost: 1, kind: 'buff', bonus: true, shieldSpell: true, targetAlly: true,
@@ -978,15 +978,15 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.250) — Spirit Guardians upcast:
            +1d8 per slot above 3rd. */
         { n: 'Espíritos Guardiões', isSpell: true, isAura: true, ico: '', cost: 3, kind: 'attack', minLevel: 5, dmgType: 'radiant',
-            desc: 'Aura: 3d8 radiante em área (escala +1d8/slot acima 3º); TR SAB metade (concentração).',
+            desc: 'Aura: 3d8 radiante em área (escala +1d8/círculo acima do 3º); TR SAB metade (concentração).',
             damageSpec: { n: 3, d: 8, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, save: { ability: 'wis' }, multiTarget: true,
             aoeRadius: 3, aoeShape: 'sphere', concentration: true,
-            helpDnd5e: 'Espíritos Guardiões / Spirit Guardians (Clérigo nv 3): 1 ação; concentração 10 min. Espíritos em aura 4,5m ao redor do caster. Criaturas hostis que entrarem OU começarem turno na aura fazem TR SAB; 3d8 radiante (ou necrótico para clérigos de mal) em falha, metade em sucesso.\nAumento de círculo: +1d8 por nível acima do 3º.' },
+            helpDnd5e: 'Espíritos Guardiões / Spirit Guardians (Clérigo nv 3): 1 ação; concentração 10 min. Espíritos em aura 4,5m ao redor do conjurador. Criaturas hostis que entrarem OU começarem turno na aura fazem TR SAB; 3d8 radiante (ou necrótico para clérigos do mal) em falha, metade em sucesso.\nAumento de círculo: +1d8 por nível acima do 3º.' },
         /* V1.7 Sprint-12 (2026-04-21 closeout review) — Infligir Ferimentos (Inflict Wounds PHB p.254):
            Clérigo nv 1. 1 action melee spell atk; em acerto 3d10 necrotic. Cast não requer concentração. */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.254) — Inflict Wounds upcast +1d10/slot acima 1º. */
         { n: 'Infligir Ferimentos', isSpell: true, ico: '', cost: 2, kind: 'attack', spellAttack: true, dmgType: 'necrotic',
-            desc: 'Toque necrótico: 3d10 necrótico (escala +1d10/slot acima 1º).',
+            desc: 'Toque necrótico: 3d10 necrótico (escala +1d10/círculo acima do 1º).',
             damageSpec: { n: 3, d: 10, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } },
             helpDnd5e: 'Infligir Ferimentos / Inflict Wounds (Clérigo nv 1): 1 ação; ataque de magia corpo-a-corpo. Em acerto, 3d10 necrótico. Aumento de círculo: +1d10 por nível acima do 1º.' },
         /* V1.7 Sprint-11 (2026-04-21 closeout review) — Santuário PHB-FIX: Casting Time 1 BONUS ACTION. Adicionada flag `bonus:true` (era ação principal). */
@@ -999,9 +999,9 @@ var CHAR_CLASSES = [
            (que é a versão PHB-fiel posterior). */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.248) — Guiding Bolt upcast +1d6/slot acima 1º. */
         { n: 'Palavra Guia', ico: '', cost: 2, kind: 'attack', spellAttack: true, isSpell: true, dmgType: 'radiant', ranged: true,
-            desc: 'Feixe de luz sagrada: 4d6 radiante (escala +1d6/slot) + próximo atk contra alvo com vantagem.',
+            desc: 'Feixe de luz sagrada: 4d6 radiante (escala +1d6/círculo) + próximo ataque contra alvo com vantagem.',
             damageSpec: { n: 4, d: 6, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } },
-            helpDnd5e: 'Palavra Guia / Guiding Bolt (Clérigo nv 1): 1 ação; atk magia à distância. Em acerto, 4d6 radiante + alvo marcado — próximo atk contra ele tem VANTAGEM.\nAumento de círculo: +1d6 por nível acima do 1º.',
+            helpDnd5e: 'Palavra Guia / Guiding Bolt (Clérigo nv 1): 1 ação; ataque de magia à distância. Em acerto, 4d6 radiante + alvo marcado — próximo ataque contra ele tem VANTAGEM.\nAumento de círculo: +1d6 por nível acima do 1º.',
             afterAttackEnemyDebuff: { id: 'guiding_bolt_mark_palavra', turns: 1, n: 'Marcado (Luz Guia)', ico: '', targetedAdvantage: true, consumeOnAttack: true, dndCondition: 'Marcado (Luz Guia — próximo ataque com vantagem)' } },
         { n: 'Proteção Divina', isSpell: true, ico: '', cost: 2, kind: 'buff', desc: 'Escudo sagrado aplicado por toque: +2 CA e vantagem em salvaguardas contra magia por 3 turnos.',
             shieldSpell: true, targetAlly: true,
@@ -1680,7 +1680,7 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.259) — useCastingMod CHA dinâmico. */
         { n: 'Palavra de Cura', isSpell: true, ico: '', cost: 2, kind: 'heal', bonus: true, desc: 'Ação bônus: 1d4+CAR PV à distância (+1d4 a cada 4 níveis).',
             healSpec: { n: 1, d: 4, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } },
-            helpDnd5e: 'Palavra de Cura / Healing Word (Bardo nv 1): **AÇÃO BÔNUS**; alcance 18m; 1d4 + mod de conjuração CAR. Não funciona em construtos/mortos-vivos.\nAumento de círculo: +1d4 por slot acima do 1º.' },
+            helpDnd5e: 'Palavra de Cura / Healing Word (Bardo nv 1): **AÇÃO BÔNUS**; alcance 18m; 1d4 + mod. de conjuração CAR. Não funciona em construtos/mortos-vivos.\nAumento de círculo: +1d4 por círculo acima do 1º.' },
         /* V1.7 EFFECT-ADD (2026-04-21) — psíquico + mente confusa: desvantagem próximo ataque */
         { n: 'Estocada Mental', ico: '', cost: 3, kind: 'attack', spellAttack: true, isSpell: true, minLevel: 5, desc: 'Ataque psíquico: 2d6 + alvo com desvantagem no próximo ataque (mente confusa).',
             damageSpec: { n: 2, d: 6 }, dmgType: 'psychic',
@@ -1691,7 +1691,7 @@ var CHAR_CLASSES = [
            Save WIS adicionado (PHB: TR SAB; em falha toma dano + desvantagem próx atk). */
         { n: 'Palavras Cruéis', isSpell: true, ico: '', cost: 0, kind: 'attack', desc: 'Truque: insulto mágico — TR SAB; em falha 1d4 psíquico + desvantagem próximo ataque.',
             damageSpec: { n: 1, d: 4 }, dmgType: 'psychic', scale: 'cantrip', save: { ability: 'wis' }, saveNegates: true,
-            helpDnd5e: 'Zombaria Cruel / Vicious Mockery (truque do Bardo): alvo faz TR SAB; em falha, recebe dano psíquico (1d4 em nível 1, escala com nível) e desvantagem na próxima rolagem de ataque antes do fim do próximo turno.\nEscala cantrip: 2d4 nv5, 3d4 nv11, 4d4 nv17.',
+            helpDnd5e: 'Zombaria Cruel / Vicious Mockery (truque do Bardo): alvo faz TR SAB; em falha, recebe dano psíquico (1d4 em nível 1, escala com nível) e desvantagem na próxima rolagem de ataque antes do fim do próximo turno.\nEscala do truque: 2d4 nv5, 3d4 nv11, 4d4 nv17.',
             afterAttackEnemyDebuff: { id: 'zombaria_cruel', turns: 1, n: 'Zombaria', atkDisadvantage: true, dndCondition: 'Zombado (desvantagem próximo ataque)' } },
         /* V1.7 Sprint-17 Ronda 17 (2026-04-21 QA PHB p.236) — Dissonant Whispers:
            upcast +1d6 por slot acima do 1º. Downgraded skipTurn → skipBonus
@@ -1710,7 +1710,7 @@ var CHAR_CLASSES = [
         { n: 'Calmar Emoções', ico: '', cost: 2, kind: 'buff',
             desc: 'em área: esfera 6m — remove Encantado/Amedrontado OU pacifica hostis.',
             cleansesConditions: ['charmed', 'frightened', 'charm_person', 'fear_spell'],
-            helpDnd5e: 'Calmar Emoções / Calm Emotions (Bardo/Clérigo nv 2): 1 ação; concentração 1 min. Esfera 6m. Humanoides fazem TR CAR; em falha, caster escolhe (a) remover Encantado OU Amedrontado (fica imune reapplied enquanto conc) OU (b) tornar indiferentes a hostis (não atacam enquanto conc, até sofrer dano).' },
+            helpDnd5e: 'Calmar Emoções / Calm Emotions (Bardo/Clérigo nv 2): 1 ação; concentração 1 min. Esfera 6m. Humanoides fazem TR CAR; em falha, o conjurador escolhe (a) remover Encantado OU Amedrontado (fica imune a reaplicação durante a concentração) OU (b) tornar indiferentes criaturas hostis (não atacam durante a concentração, até sofrer dano).' },
         /* V1.7 Sprint-15 (2026-04-21 closeout review) — Enfeitiçar Monstros (Charm Monster PHB p.226):
            Bardo/Feiticeiro/Bruxo/Druida/Mago nv 4. Variante superior do Charm Person, afeta qualquer criatura. */
         { n: 'Enfeitiçar Monstros', ico: '', cost: 4, kind: 'attack', minLevel: 7, dmgType: 'psychic',
@@ -1760,15 +1760,15 @@ var CHAR_CLASSES = [
             /* C2.9 #90: martialArtsDie — o `d` é substituído em runtime pelo dado
                de Artes Marciais escalado por nível (d4/d6/d8/d10, PHB p.78). */
             damageSpec: { n: 2, d: 6 }, martialArtsDie: true, dmgType: 'bludgeoning',
-            helpDnd5e: 'Rajada de Golpes / Flurry of Blows (Monge nível 2): **AÇÃO BÔNUS**; gasta 1 ponto de Ki; imediatamente APÓS fazer a ação Atacar no seu turno, faz 2 ataques desarmados.\nNo arena: 2d6 concussão condensa os 2 ataques desarmados. Custo: 1 Ki + ação bônus.' },
+            helpDnd5e: 'Rajada de Golpes / Flurry of Blows (Monge nível 2): **AÇÃO BÔNUS**; gasta 1 ponto de Ki; imediatamente APÓS fazer a ação Atacar no seu turno, faz 2 ataques desarmados.\nEm combate: 2d6 concussão condensa os 2 ataques desarmados. Custo: 1 Ki + ação bônus.' },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.78) — Patient Defense Monge nv 2+. */
         { n: 'Defesa Paciente', ico: '', cost: 1, kind: 'buff', bonus: true, minLevel: 2, desc: 'Ação bônus: gasta 1 Ki para Esquivar — atacantes rolam com DESVANTAGEM até início do próximo turno.',
             helpDnd5e: 'Defesa Paciente / Patient Defense (Monge nível 2): **AÇÃO BÔNUS**; gasta 1 ponto de Ki; ação Esquivar (Dodge) no turno.\nEfeito: ataques contra você ficam com DESVANTAGEM até o início do seu próximo turno (se puder ver o atacante). TRs de Destreza com vantagem.',
             buffSim: { id: 'defesa_paciente', vfx: 'dodge', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Defesa Paciente', condRule: 'Ação bônus + 1 Ki: atacantes visíveis rolam com desvantagem e vantagem em TR de Destreza até o início do próximo turno.', enemyAtkDisadvantage: true, dexSaveAdvantage: true } },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.78) — Step of the Wind Monge nv 2+. */
         { n: 'Passo do Vento', ico: '', cost: 1, kind: 'buff', bonus: true, minLevel: 2, desc: 'Ação bônus: gasta 1 Ki para Correr ou Desengajar — vantagem no próximo ataque.',
-            helpDnd5e: 'Passo do Vento / Step of the Wind (Monge nível 2): **AÇÃO BÔNUS**; gasta 1 ponto de Ki; faz a ação Correr (Dash) ou Desengajar (Disengage).\nAlém disso: distância de salto dobrada pelo turno.\nNo arena: traduzido em vantagem no próximo ataque (efeito tático mais comum — posicionamento flanco).',
-            buffSim: { id: 'passo_vento', vfx: 'silent', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Passo do Vento', condRule: 'BA + 1 Ki: Correr/Desengajar traduzido em vantagem no próximo ataque.', atkAdvantage: true } },
+            helpDnd5e: 'Passo do Vento / Step of the Wind (Monge nível 2): **AÇÃO BÔNUS**; gasta 1 ponto de Ki; faz a ação Correr (Disparada) ou Desengajar.\nAlém disso: distância de salto dobrada pelo turno.\nEm combate: traduzido em vantagem no próximo ataque (posicionamento e flanco).',
+            buffSim: { id: 'passo_vento', vfx: 'silent', decOn: 'after_npc', turns: 1, kind: 'buff', condName: 'Passo do Vento', condRule: 'Ação bônus + 1 Ki: Correr/Desengajar traduzido em vantagem no próximo ataque.', atkAdvantage: true } },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB audit) — Golpe Atordoante custo corrigido:
            PHB p.79 RAW = 1 Ki (rider on attack). Antes era cost:2 (inconsistente com
            desc que já falava "1 Ki"). Corrigido pra cost:1 PHB-fiel. */
@@ -1834,16 +1834,16 @@ var CHAR_CLASSES = [
         { n: 'Chama Sagrada', ico: '', cost: 0, kind: 'attack', desc: 'Truque: chama celestial — TR DES; em falha, 1d8 radiante.',
             damageSpec: { n: 1, d: 8 }, dmgType: 'radiant', save: { ability: 'dex' }, saveNegates: true, ignoresCover: true,
             scale: 'cantrip', isSpell: true,
-            helpDnd5e: 'Chama Sagrada (truque): alvo faz TR de Destreza (CD magia); em falha, 1d8 radiante. Aumenta para 2d8 nv 5, 3d8 nv 11, 4d8 nv 17.\nNão se beneficia de cobertura parcial.\nNo arena: damageSpec 1d8 com scale:cantrip (motor escala por nível).' },
+            helpDnd5e: 'Chama Sagrada (truque): alvo faz TR de Destreza (CD de magia); em falha, 1d8 radiante. Aumenta para 2d8 nv 5, 3d8 nv 11, 4d8 nv 17.\nNão se beneficia de cobertura parcial.\nEm combate: 1d8 base, escalando por nível do conjurador.' },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.223) — useCastingMod WIS dinâmico. */
         { n: 'Curar Ferimentos', isSpell: true, ico: '', cost: 2, kind: 'heal', desc: 'Toque curativo: 1d8 + SAB em um alvo (próprio ou aliado).',
             healTargets: 'ally', healSpec: { n: 1, d: 8, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } },
-            helpDnd5e: 'Curar Ferimentos / Cure Wounds: 1d8 + mod de conjuração ao conjurar em slot 1º; +1d8 por slot acima.\nNo arena: 1d8+2 base; motor escala +1d8 a cada 4 níveis.' },
+            helpDnd5e: 'Curar Ferimentos / Cure Wounds: 1d8 + mod. de conjuração ao conjurar em 1º círculo; +1d8 por círculo acima.\nEm combate: 1d8+2 base, escalando +1d8 a cada 4 níveis.' },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.259) — useCastingMod WIS dinâmico. */
         { n: 'Palavra de Cura', isSpell: true, ico: '', cost: 2, kind: 'heal', bonus: true, healTargets: 'ally',
             desc: 'Ação bônus: 1d4+SAB PV à distância (+1d4 a cada 4 níveis).',
             healSpec: { n: 1, d: 4, useCastingMod: true, scaleByCasterLevel: { perLevels: 4 } }, healSpell: true,
-            helpDnd5e: 'Palavra de Cura / Healing Word (Druida nv 1): **AÇÃO BÔNUS**; 18m; 1d4 + mod de conjuração SAB. Não funciona em construtos/mortos-vivos.\nAumento de círculo: +1d4 por slot acima do 1º.' },
+            helpDnd5e: 'Palavra de Cura / Healing Word (Druida nv 1): **AÇÃO BÔNUS**; 18m; 1d4 + mod. de conjuração SAB. Não funciona em construtos/mortos-vivos.\nAumento de círculo: +1d4 por círculo acima do 1º.' },
         /* FASE 8 (sessão #82) — Forma Selvagem REAL: kind:'wildshape'. O Druida
            escolhe a forma bestial num CARD e se transforma (stat block da fera substitui o seu).
            Antes era stub buff (+tempHp). REMOTE: motor (combat2_wildshape.py) é autoridade +
@@ -1855,7 +1855,7 @@ var CHAR_CLASSES = [
            em torno do ponto escolhido). Adicionado multiTarget:true pra bater em
            todos os inimigos (arena simplifica "todos na área" como "todos vivos"). */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.228) — Call Lightning upcast +1d10/slot acima 3º. */
-        { n: 'Invocar Raio', isSpell: true, ico: '', cost: 3, kind: 'attack', minLevel: 5, desc: 'Nuvem de tempestade: 3d10 elétrico em área (escala +1d10/slot acima 3º); TR DES metade.',
+        { n: 'Invocar Raio', isSpell: true, ico: '', cost: 3, kind: 'attack', minLevel: 5, desc: 'Nuvem de tempestade: 3d10 elétrico em área (escala +1d10/círculo acima do 3º); TR DES metade.',
             damageSpec: { n: 3, d: 10, scaleByCasterLevel: { breakpoints: [[7, 1], [9, 2], [11, 3], [13, 4], [15, 5], [17, 6]] } }, dmgType: 'lightning', save: { ability: 'dex' }, multiTarget: true,
             aoeRadius: 1, aoeShape: 'cylinder', concentration: true,
             helpDnd5e: 'Invocar Raio / Call Lightning (nível 3): invoca nuvem de tempestade; escolhe ponto e um raio desce causando 3d10 elétrico em criaturas em 1,5m (TR DES metade). Nas rodadas seguintes, pode gastar ação pra outro raio.\nAumento de círculo: +1d10 por nível acima do 3º.' },
@@ -1864,7 +1864,7 @@ var CHAR_CLASSES = [
         { n: 'Chicote Espinhoso', ico: '', cost: 0, kind: 'attack', dmgType: 'piercing', ranged: true, spellAttack: true,
             desc: 'Truque: à distância 1d6 perfurante (+ puxão não modelado).',
             damageSpec: { n: 1, d: 6 }, scale: 'cantrip',
-            helpDnd5e: 'Chicote Espinhoso / Thorn Whip (Druida cantrip): 1 ação; atk magia à distância (9m). Em acerto, 1d6 perfurante + alvo Large ou menor é puxado até 3m em direção ao caster.\nEscala: 2d6 nv5, 3d6 nv11, 4d6 nv17.' },
+            helpDnd5e: 'Chicote Espinhoso / Thorn Whip (truque de Druida): 1 ação; ataque de magia à distância (9m). Em acerto, 1d6 perfurante + alvo Grande ou menor é puxado até 3m em direção ao conjurador.\nEscala: 2d6 nv5, 3d6 nv11, 4d6 nv17.' },
         /* V1.7 Sprint-16 (2026-04-21 closeout review) — Passar sem Rastro (Pass Without Trace PHB p.264):
            Druida/Patrulheiro nv 2. Buff party stealth +10. Concentração 1h. */
         { n: 'Passar sem Rastro', isSpell: true, ico: '', cost: 2, kind: 'buff',
@@ -1877,7 +1877,7 @@ var CHAR_CLASSES = [
         { n: 'Produzir Chama', ico: '', cost: 0, kind: 'attack', dmgType: 'fire', spellAttack: true, ranged: true,
             desc: 'Truque: chama à distância — ataque mágico 1d8 de fogo.',
             damageSpec: { n: 1, d: 8 }, scale: 'cantrip',
-            helpDnd5e: 'Produzir Chama / Produce Flame (Druida cantrip): 1 ação; chama se acende na palma da mão (luz 3m brilhante, 3m penumbra) por 10 min. Quando arremessada: ataque de magia à distância (até 9m), 1d8 fogo em acerto; chama some ao arremessar.\nEscala cantrip: 2d8 nv5, 3d8 nv11, 4d8 nv17.' },
+            helpDnd5e: 'Produzir Chama / Produce Flame (truque de Druida): 1 ação; chama se acende na palma da mão (luz 3m brilhante, 3m penumbra) por 10 min. Quando arremessada: ataque de magia à distância (até 9m), 1d8 fogo em acerto; chama some ao arremessar.\nEscala do truque: 2d8 nv5, 3d8 nv11, 4d8 nv17.' },
         /* V1.7 Sprint-5 (2026-04-21 closeout) — Enredar (Entangle PHB p.246) Druida nv 1.
            Aplica condição CONTIDO (Restrained, PHB Appendix A) ao alvo: atk disadvantage +
            atacantes contra ele com advantage + velocidade 0. TR FOR ao final de cada turno. */
@@ -1899,7 +1899,7 @@ var CHAR_CLASSES = [
            Druida/Clérigo nv 5. AOE esfera 6m 4d10 piercing TR CON metade. Concentração 10min. */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.253) — Insect Plague upcast +1d10/slot acima 5º. */
         { n: 'Plaga de Insetos', isSpell: true, ico: '', cost: 4, kind: 'attack', minLevel: 9, dmgType: 'piercing',
-            desc: 'em área: 4d10 perfurante (escala +1d10/slot acima 5º); TR CON metade (concentração).',
+            desc: 'Em área: 4d10 perfurante (escala +1d10/círculo acima do 5º); TR CON metade (concentração).',
             damageSpec: { n: 4, d: 10, scaleByCasterLevel: { breakpoints: [[11, 1], [13, 2], [15, 3], [17, 4]] } }, save: { ability: 'con' }, multiTarget: true,
             aoeRadius: 4, aoeShape: 'sphere', concentration: true,
             helpDnd5e: 'Plaga de Insetos / Insect Plague (Druida/Clérigo/Feiticeiro nv 5): 1 ação; concentração 10 min. Enxame gafanhotos esfera 6m. Criaturas entrando/iniciando turno fazem TR CON; 4d10 perfurante em falha, metade em sucesso. Heavily obscured (ocultamento pesado).\nAumento de círculo: +1d10 por nível acima do 5º.' },
@@ -1908,7 +1908,7 @@ var CHAR_CLASSES = [
            Reusa multiTarget + save + damageSpec + concentration. */
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.259) — Moonbeam upcast +1d10/slot acima 2º. */
         { n: 'Feixe Lunar', isSpell: true, ico: '', cost: 2, kind: 'attack', minLevel: 3, dmgType: 'radiant',
-            desc: 'Cilindro: 2d10 radiante em área (escala +1d10/slot acima 2º); TR CON metade (concentração).',
+            desc: 'Cilindro: 2d10 radiante em área (escala +1d10/círculo acima do 2º); TR CON metade (concentração).',
             damageSpec: { n: 2, d: 10, scaleByCasterLevel: { breakpoints: [[5, 1], [7, 2], [9, 3], [11, 4], [13, 5], [15, 6], [17, 7]] } }, save: { ability: 'con' }, multiTarget: true,
             aoeRadius: 1, aoeShape: 'cylinder', concentration: true,
             helpDnd5e: 'Feixe Lunar / Moonbeam (Druida nv 2): 1 ação; concentração 1 min. Feixe prateado cilindro 1,5m raio × 12m alto. Criaturas que entrarem OU começarem turno no feixe fazem TR CON; 2d10 radiante em falha, metade em sucesso. Formas de lobisomem com desvantagem.\nAumento de círculo: +1d10 por nível acima do 2º.' },
@@ -2149,9 +2149,9 @@ var CHAR_CLASSES = [
         { n: 'Raio de Fogo', ico: '', cost: 0, kind: 'attack', spellAttack: true, desc: 'Truque: ataque de magia — 1d10 de fogo.',
             damageSpec: { n: 1, d: 10 }, dmgType: 'fire',
             scale: 'cantrip',
-            helpDnd5e: 'Raio de Fogo / Fire Bolt (truque): ataque de magia à distância (CD não; usa CA). 1d10 fogo. Aumenta: 2d10 nv 5, 3d10 nv 11, 4d10 nv 17.\nNo arena: damageSpec 1d10 com scale:cantrip.' },
+            helpDnd5e: 'Raio de Fogo / Fire Bolt (truque): ataque de magia à distância (CD não; usa CA). 1d10 fogo. Aumenta: 2d10 nv 5, 3d10 nv 11, 4d10 nv 17.\nEm combate: 1d10 base, escalando por nível do conjurador.' },
         /* V1.7 Sprint-17 (2026-04-21 QA PHB p.257) — Feiticeiro Magic Missile upcast. */
-        { n: 'Míssil Mágico', ico: '', cost: 2, kind: 'attack', desc: 'Dardos de força acerto automático. 3 base + 1 por slot acima (escala por nível).',
+        { n: 'Míssil Mágico', ico: '', cost: 2, kind: 'attack', desc: 'Dardos de força acerto automático. 3 base + 1 por círculo acima (escala por nível).',
             dmgType: 'force', autoHit: true,
             magicMissiles: { count: 3, perDart: { n: 1, d: 4, flat: 1 }, scaleByCasterLevel: true },
             helpDnd5e: 'Mísseis Mágicos / Magic Missile (Feiticeiro nv 1): 3 dardos acerto automático 1d4+1 força.\nAumento de círculo: +1 dardo por nível acima do 1º.' },
@@ -2162,18 +2162,18 @@ var CHAR_CLASSES = [
             damageSpec: { n: 1, d: 8 }, dmgType: 'cold',
             scale: 'cantrip',
             debuffOnHit: { id: 'raio_gelido_slow', turns: 1, speedPenalty: 2, n: 'Deslocamento reduzido', ico: '', dndCondition: 'Velocidade reduzida em 3m (Raio Gélido)' },
-            helpDnd5e: 'Raio Gélido / Ray of Frost (truque Feiticeiro/Mago): ataque de magia à distância; 1d8 frio; em acerto reduz a velocidade do alvo em 3m até o início do seu próximo turno. Escala cantrip: 2d8 nv 5, 3d8 nv 11, 4d8 nv 17.' },
+            helpDnd5e: 'Raio Gélido / Ray of Frost (truque Feiticeiro/Mago): ataque de magia à distância; 1d8 frio; em acerto reduz a velocidade do alvo em 3m até o início do seu próximo turno. Escala do truque: 2d8 nv 5, 3d8 nv 11, 4d8 nv 17.' },
         /* V1.7 Sprint-17 Ronda 15 (2026-04-21 QA PHB p.236) — Chaos Bolt upcast:
            +1d6 per slot above 1st. PHB damage: 2d8 + 1d6, tipo random.
            Neste combate: 2d8 force + escala +1d6/slot acima 1º. */
         /* V1.7 Sprint-17 Ronda 21 (2026-04-21 QA PHB p.236) — Chaos Bolt random type:
            chaosBoltRandomType:true → sim rola d8 a cada cast e define dmgType
            baseado no PHB table (ácido/frio/fogo/força/elétrico/necrótico/veneno/psíquico). */
-        { n: 'Raio Caótico', ico: '', cost: 2, kind: 'attack', spellAttack: true, desc: 'Feiticeiro: 2d8 + 1d6 dano tipo ALEATÓRIO (rola d8 no cast).', chaosBoltRandomType: true,
+        { n: 'Raio Caótico', ico: '', cost: 2, kind: 'attack', spellAttack: true, desc: 'Feiticeiro: 2d8 + 1d6 dano tipo ALEATÓRIO (rola d8 ao conjurar).', chaosBoltRandomType: true,
             damageSpec: { n: 2, d: 8, scaleByCasterLevel: { breakpoints: [[3, 1], [5, 2], [7, 3], [9, 4], [11, 5], [13, 6], [15, 7], [17, 8]] } }, dmgType: 'force',
-            helpDnd5e: 'Raio Caótico / Chaos Bolt (Sorcerer exclusivo nível 1): ataque de magia; role 2d8 — tipo do dano é determinado pela soma (1:Ácido, 2:Frio, 3:Fogo, 4:Força, 5:Elétrico, 6:Necrótico, 7:Psíquico, 8:Radiante, 9:Trovão, 10-12:Veneno). Se 2d8 mostrarem mesmo número: salta pra alvo próximo.\nNo arena: dano fixo 2d8 force (tipo aleatório + salto simplificados).' },
+            helpDnd5e: 'Raio Caótico / Chaos Bolt (exclusivo de Feiticeiro, nível 1): ataque de magia; role 2d8 — tipo do dano é determinado pela soma (1:Ácido, 2:Frio, 3:Fogo, 4:Força, 5:Elétrico, 6:Necrótico, 7:Psíquico, 8:Radiante, 9:Trovão, 10-12:Veneno). Se 2d8 mostrarem o mesmo número: salta para alvo próximo.\nEm combate: 2d8 de dano de força (tipo aleatório e salto simplificados).' },
         { n: 'Metamagia: Duplicar', ico: '', cost: 3, kind: 'buff', bonus: true, minLevel: 3, desc: 'Ação bônus: próxima magia de ataque alvo único atinge 2 alvos.',
-            helpDnd5e: 'Feitiço Duplicado / Twinned Spell (Feiticeiro Metamagic): gasta pontos de feitiçaria = nível da magia (mín 1). Quando lança magia alvo único, pode direcionar a segundo alvo.\nNo arena: como buff bônus que marca próximo ataque como vantagem + 1d6 extra (representa o "segundo alvo" condensado).',
+            helpDnd5e: 'Feitiço Duplicado / Twinned Spell (Metamagia de Feiticeiro): gasta pontos de feitiçaria = nível da magia (mín. 1). Quando lança magia de alvo único, pode direcionar a um segundo alvo.\nEm combate: marca o próximo ataque com vantagem + 1d6 extra (representa o segundo alvo condensado).',
             buffSim: { id: 'metamagia_duplicar', vfx: 'arcane', decOn: 'after_npc', turns: 2, kind: 'buff', condName: 'Metamagia: Duplicar', condRule: 'próxima magia alvo único atinge 2 alvos. vantagem + 1d6 dano no próximo ataque.', atkAdvantage: true, dmgBonusDie: { n: 1, d: 6 } } },
         /* V1.28 (2026-10-21) — Metamagia: Magia Sutil / Subtle Spell (Feiticeiro nv 3+). */
         { n: 'Metamagia: Magia Sutil', ico: '🤫', cost: 1, kind: 'buff', bonus: true, minLevel: 3,
@@ -2322,10 +2322,10 @@ var CHAR_CLASSES = [
         /* V1.7 Sprint-17 Ronda 25 (2026-04-21 QA PHB p.244) — Eldritch Blast é CANTRIP.
            PHB RAW: truques NÃO consomem slot/MP. Divergência anterior: cost: 1. Agora cost: 0. */
         { n: 'Explosão Arcana', isSpell: true, ico: '', cost: 0, kind: 'attack', spellAttack: true, dmgType: 'force', ranged: true,
-            desc: 'Truque: beams separados — 1 raio nv 1-4, 2 nv 5, 3 nv 11, 4 nv 17. Cada raio 1d10 força.',
+            desc: 'Truque: raios separados — 1 raio nv 1-4, 2 nv 5, 3 nv 11, 4 nv 17. Cada raio 1d10 força.',
             damageSpec: { n: 1, d: 10 },
             multiRayAttack: 1, multiRayAttackBreakpoints: [[5, 1], [11, 2], [17, 3]],
-            helpDnd5e: 'Explosão Arcana / Eldritch Blast (truque Bruxo): ataque de magia à distância; 1d10 força ao acertar.\nEscala cantrip: **beams separados** (não dice scaling). Nv 1-4: 1 raio · Nv 5-10: 2 raios · Nv 11-16: 3 raios · Nv 17+: 4 raios.\nCada raio rola d20 vs CA independentemente (pode acertar/errar cada um).' },
+            helpDnd5e: 'Explosão Arcana / Eldritch Blast (truque Bruxo): ataque de magia à distância; 1d10 força ao acertar.\nEscala do truque: **raios separados** (cada raio tem rolagem própria). Nv 1-4: 1 raio · Nv 5-10: 2 raios · Nv 11-16: 3 raios · Nv 17+: 4 raios.\nCada raio rola d20 vs CA independentemente (pode acertar/errar cada um).' },
         /* V1.7 Sprint-17 Ronda 10 (2026-04-21 QA PHB p.251) — Hex target-specific.
            targetEnemy:true → auto-pick primeiro inimigo vivo. Bônus +1d6 SÓ contra alvo marcado. */
         { n: 'Maldição', isSpell: true, ico: '', cost: 1, kind: 'buff', bonus: true, targetEnemy: true, desc: 'Ação bônus: amaldiçoa primeiro inimigo — seus ataques contra ele ganham +1d6 necrótico.',
