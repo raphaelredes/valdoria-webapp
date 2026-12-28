@@ -135,6 +135,15 @@
         oil: { hex: '#3b2812', emissive: '#784e12', opacity: 0.72 },
         steam: { hex: '#e2e8f0', emissive: '#94a3b8', opacity: 0.42 }
     };
+    var SURFACE_ALIASES = {
+        fogo: 'fire', chamas: 'fire',
+        gelo: 'ice',
+        agua: 'water', 'água': 'water', water_spill: 'water',
+        eletrico: 'lightning', 'elétrico': 'lightning', relampago: 'lightning', 'relâmpago': 'lightning',
+        veneno: 'poison', acido: 'poison', 'ácido': 'poison',
+        oleo: 'oil', 'óleo': 'oil',
+        vapor: 'steam'
+    };
 
     function hexToWorld(col, row, cols, rows) {
         var x = (col - (cols - 1) * 0.5) * COL_STEP;
@@ -515,6 +524,7 @@
 
         this._lastTerrainSig = '';
         this._lastSurfSig = '';
+        this._lastAuraSig = '';
         this._lastTetherSig = '';
         this._lastState = null;
         this._lastCombatKey = '';
@@ -1108,6 +1118,7 @@
         this._interactiveColliders = [];
         this._beaconInstMesh = null;
         this._lastSurfSig = '';
+        this._lastAuraSig = '';
         this._lastTetherSig = '';
 
         // Atualiza atmosfera e iluminacao do bioma + modulacao sutil de clima
@@ -1119,15 +1130,16 @@
         this._keyLight.intensity = cfg.keyInt + 0.18;
         this._rimLight.color.set(cfg.rimColor);
         this._rimLight.intensity = cfg.rimInt + 0.12;
+        if (!this._tmpColor) this._tmpColor = new THREE.Color();
         if (rawW === 'storm' || rawW === 'rain') {
             this._scene.background.multiplyScalar(0.84);
-            this._scene.fog.color.lerp(new THREE.Color('#182436'), 0.25);
+            this._scene.fog.color.lerp(this._tmpColor.set('#182436'), 0.25);
             this._keyLight.intensity *= 0.84;
         } else if (rawW === 'fog') {
-            this._scene.fog.color.lerp(new THREE.Color('#64748b'), 0.28);
+            this._scene.fog.color.lerp(this._tmpColor.set('#64748b'), 0.28);
             this._keyLight.intensity *= 0.88;
         } else if (rawW === 'sand') {
-            this._scene.fog.color.lerp(new THREE.Color('#b45309'), 0.18);
+            this._scene.fog.color.lerp(this._tmpColor.set('#b45309'), 0.18);
         }
         this._accentLight1.color.set(cfg.accentColor);
         this._accentLight2.color.set(cfg.accentColor);
@@ -1742,7 +1754,8 @@
             if (!vis || (!vis.visible && !vis.dim)) continue;
             var meta = this._hexByCoord[sk];
             if (!meta) continue;
-            var stype = String(sf.type || sf.surface_type || 'fire').toLowerCase();
+            var rawStype = String(sf.type || sf.surface_type || 'fire').toLowerCase().trim();
+            var stype = SURFACE_ALIASES[rawStype] || rawStype;
             visSurfs.push({ meta: meta, stype: stype });
             surfSigParts.push(sk + ':' + stype);
         }

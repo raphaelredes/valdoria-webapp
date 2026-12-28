@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:26:12Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:37:48Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23574,6 +23574,7 @@ function _simSpellcastingAbility(cls) {
 }
 
 function simSpellSaveDc(actor) {
+    if (!actor) return 10;
     var prof = actor.prof != null ? (actor.prof | 0) : simProficiencyBonus(actor.lvl | 0);
     /* V1.7 Sprint-17 (2026-04-21 QA ) — DC usa atributo de conjuração
        específico da classe, não sempre INT. Fallback 14 (mod +2) quando score
@@ -23627,20 +23628,10 @@ function simClassSaveProficiencies(cls, lvl) {
     if (c.indexOf('bruxo') >= 0 || c.indexOf('warlock') >= 0) return ['wis', 'cha'];
     return [];
 }
-function simSaveMod(defender, ability) {
-    var mod = Math.floor((simAbilityScore(defender, ability) - 10) / 2);
-    var ab = (ability || '').toLowerCase();
-    var profs = (defender && Array.isArray(defender.saving_throw_proficiencies) && defender.saving_throw_proficiencies.length)
-        ? defender.saving_throw_proficiencies
-        : (defender && defender.cls ? simClassSaveProficiencies(defender.cls, defender.lvl || defender.sugLvl || 1) : []);
-    if (profs.indexOf(ab) >= 0) {
-        var profBonus = (defender && defender.prof != null) ? (defender.prof | 0) : simProficiencyBonus((defender && (defender.lvl || defender.sugLvl)) | 0);
-        mod += profBonus;
-    }
-    /* Aura de Proteção (Paladino nv 6+): +CHA mod (mín. +1) em todos os TRs
-       ao próprio Paladino consciente e aliados no raio (3m/2h; 9m/6h no L18+). */
+function _simPaladinAuraSaveBonus(defender) {
     var _palAuraBonus = 0;
-    var _isPalDef = (defender && (defender.t === 'p' || defender.t === 'a'));
+    var _isPalDef = !!(defender && (defender.t === 'p' || defender.t === 'a'));
+    if (!_isPalDef) return 0;
     var _defIncap = (typeof simIsUnitIncapacitatedForReaction === 'function') ? simIsUnitIncapacitatedForReaction(defender) : false;
     var _calcPalBonus = function (u) {
         if (!u || !u.alive || u.isDead) return 0;
@@ -23650,10 +23641,10 @@ function simSaveMod(defender, ability) {
         var chaSc = (u.cha != null) ? (u.cha | 0) : 10;
         return Math.max(1, Math.floor((chaSc - 10) / 2));
     };
-    if (_isPalDef && !_defIncap) {
+    if (!_defIncap) {
         _palAuraBonus = Math.max(_palAuraBonus, _calcPalBonus(defender));
     }
-    if (_isPalDef && typeof currentState !== 'undefined' && currentState && Array.isArray(currentState.order)) {
+    if (typeof currentState !== 'undefined' && currentState && Array.isArray(currentState.order)) {
         for (var _pai = 0; _pai < currentState.order.length; _pai++) {
             var _pc = currentState.order[_pai];
             if (!_pc || _pc === defender || (_pc.t !== 'p' && _pc.t !== 'a')) continue;
@@ -23667,6 +23658,21 @@ function simSaveMod(defender, ability) {
             if (_inAuraRng) _palAuraBonus = _pb;
         }
     }
+    return _palAuraBonus;
+}
+function simSaveMod(defender, ability) {
+    var mod = Math.floor((simAbilityScore(defender, ability) - 10) / 2);
+    var ab = (ability || '').toLowerCase();
+    var profs = (defender && Array.isArray(defender.saving_throw_proficiencies) && defender.saving_throw_proficiencies.length)
+        ? defender.saving_throw_proficiencies
+        : (defender && defender.cls ? simClassSaveProficiencies(defender.cls, defender.lvl || defender.sugLvl || 1) : []);
+    if (profs.indexOf(ab) >= 0) {
+        var profBonus = (defender && defender.prof != null) ? (defender.prof | 0) : simProficiencyBonus((defender && (defender.lvl || defender.sugLvl)) | 0);
+        mod += profBonus;
+    }
+    /* Aura de Proteção (Paladino nv 6+): +CHA mod (mín. +1) em todos os TRs
+       ao próprio Paladino consciente e aliados no raio (3m/2h; 9m/6h no L18+). */
+    var _palAuraBonus = _simPaladinAuraSaveBonus(defender);
     mod += _palAuraBonus;
     if (defender && defender.se && defender.se.length) {
         var _abLower = (ability || '').toLowerCase();
@@ -23703,12 +23709,13 @@ function simSaveModStatic(defender, ability) {
         : (defender.cls ? simClassSaveProficiencies(defender.cls, defender.lvl || defender.sugLvl || 1) : []);
     var isProf = profs.indexOf(ab) >= 0;
     var profBonus = isProf ? ((defender.prof != null) ? (defender.prof | 0) : simProficiencyBonus((defender.lvl || defender.sugLvl || 1) | 0)) : 0;
-    var extraBonus = 0;
+    var _palAuraStatic = _simPaladinAuraSaveBonus(defender);
+    var extraBonus = _palAuraStatic;
     if (Array.isArray(defender.se)) {
         defender.se.forEach(function (st) {
             if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) return;
             if (st.saveBonus && (!st.saveBonusAbility || String(st.saveBonusAbility).toLowerCase() === ab)) extraBonus += (st.saveBonus | 0);
-            if (st.saveBonusFromCasterCha) {
+            if (st.saveBonusFromCasterCha && _palAuraStatic <= 0) {
                 var chaScore = (defender.cha != null) ? defender.cha : 14;
                 extraBonus += Math.max(1, Math.floor((chaScore - 10) / 2));
             }

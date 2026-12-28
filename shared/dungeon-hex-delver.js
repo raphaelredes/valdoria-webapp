@@ -754,6 +754,7 @@
         }
 
         function tryMoveTo(tc, tr) {
+            if (walkAnim) return;
             if (!isWalkable(grid, tc, tr)) {
                 setWhisper('Muralha maciça de pedra — tente outro corredor.', '');
                 return;
@@ -1125,6 +1126,7 @@
             if (shakeT > 0.01) {
                 shakeT = Math.max(0, shakeT - dt * 0.0045);
                 if (shakeT > 0.01) keepGoing = true;
+                else shakeT = 0;
             }
 
             var camK = 1 - Math.pow(0.76, dt / 16.6667);
