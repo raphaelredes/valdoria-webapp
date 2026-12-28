@@ -3191,17 +3191,21 @@
         if (tier !== 'lite') {
             this._spawnWaveRing(gp.x, gp.y + 0.14, gp.z, '#dc2626', aoeR * 1.75, Math.round(600 / spd));
         }
-        this._spawnSparks(burstPos, '#ff6d24', tier === 'lite' ? 12 : 22);
-        this._spawnSparks(burstPos, '#fef08a', tier === 'lite' ? 6 : 12);
+        this._spawnSparks(burstPos, '#ff6d24', tier === 'lite' ? 8 : 22);
+        this._spawnSparks(burstPos, '#fef08a', tier === 'lite' ? 4 : 12);
 
         this._aoeFlashLight.color.set('#ff6d24');
         this._aoeFlashLight.position.set(gp.x, gp.y + 1.5, gp.z);
-        this._aoeFlashLight.intensity = 6.2;
-        this._shakeIntensity = 0.095;
-        this._shakeUntil = performance.now() + Math.round(230 / spd);
+        this._aoeFlashLight.intensity = tier === 'lite' ? 4.2 : 6.2;
+        if (tier !== 'lite') {
+            this._shakeIntensity = 0.095;
+            this._shakeUntil = performance.now() + Math.round(230 / spd);
+        }
 
         var tExp = performance.now();
         var expDur = clampNum(680 / spd, 260, 760);
+        var _blastPhase = 0;
+        var _flashMax = tier === 'lite' ? 4.2 : 6.2;
         this._animations.push({
             update: function (now) {
                 var p = Math.min(1, (now - tExp) / expDur);
@@ -3209,12 +3213,14 @@
                 var scX = 0.35 + (aoeR * 1.08) * ease;
                 var scY = 0.28 + (aoeR * 0.72) * ease;
                 blastSphere.scale.set(scX, scY, scX);
-                if (p < 0.3) blastMat.color.set('#fef08a');
-                else if (p < 0.68) blastMat.color.set('#ff5a1f');
-                else blastMat.color.set('#7f1d1d');
+                var wantPhase = p < 0.3 ? 1 : (p < 0.68 ? 2 : 3);
+                if (wantPhase !== _blastPhase) {
+                    _blastPhase = wantPhase;
+                    blastMat.color.set(wantPhase === 1 ? '#fef08a' : (wantPhase === 2 ? '#ff5a1f' : '#7f1d1d'));
+                }
                 blastMat.opacity = Math.max(0, 0.90 * (1 - p));
                 smokeMat.opacity = Math.max(0, 0.55 * (1 - p * 0.85));
-                self._aoeFlashLight.intensity = Math.max(0, 6.2 * (1 - p * 1.25));
+                self._aoeFlashLight.intensity = Math.max(0, _flashMax * (1 - p * 1.25));
                 if (p >= 1) {
                     self._aoeFlashLight.intensity = 0;
                     self._disposeFxNode(blastSphere);
