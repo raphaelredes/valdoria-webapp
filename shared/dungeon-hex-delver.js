@@ -1067,6 +1067,13 @@
 
             // 7. Token da comitiva (estilo standee circular dourado de combate)
             ctx.save();
+            if (torchBonusSteps > 0) {
+                ctx.beginPath();
+                ctx.arc(tokenX, tokenY, hexSize * 0.84, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(251,191,36,0.42)';
+                ctx.lineWidth = tier === 'lite' ? 1.6 : 2.2;
+                ctx.stroke();
+            }
             ctx.beginPath();
             ctx.arc(tokenX, tokenY, hexSize * 0.56, 0, Math.PI * 2);
             ctx.fillStyle = '#1b140d';

@@ -1526,6 +1526,16 @@
                 if (pl) pl.style.display = 'none';
             }
         }
+        if (this._interactiveColliders && this._interactiveColliders.length > 0) {
+            for (var ici = this._interactiveColliders.length - 1; ici >= 0; ici--) {
+                var ic = this._interactiveColliders[ici];
+                if (ic && ic.userData && ic.userData.interactiveKey === hexKey) {
+                    if (ic.parent) ic.parent.remove(ic);
+                    this._interactiveColliders.splice(ici, 1);
+                    brokenAny = true;
+                }
+            }
+        }
         if (brokenAny) {
             this._shadowDirty = true;
             this._platesDirty = true;

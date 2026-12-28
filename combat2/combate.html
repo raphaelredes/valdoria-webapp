@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T07:04:14Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T07:09:29Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28092,12 +28092,19 @@ function drawTacticalAimVector(fromCol, fromRow, toCol, toRow, options) {
         if (fromElev > toElev) elevDelta = 2;
         else if (fromElev < toElev) elevDelta = -2;
     }
+    var aimSkill = options.skill || (typeof _pendingSkill !== 'undefined' ? _pendingSkill : null);
+    var aimIgnoresCover = !!(aimSkill && (aimSkill.ignoresCover || aimSkill.spreadsAroundCorners));
+    var aimAttacker = options.attacker || ((currentState && currentState.order && currentState.order[currentState.p_idx]) || { pos: { col: fromCol, row: fromRow } });
+    if (aimAttacker && (!aimAttacker.pos || aimAttacker.pos.col !== fromCol || aimAttacker.pos.row !== fromRow)) {
+        aimAttacker = Object.assign({}, aimAttacker, { pos: { col: fromCol, row: fromRow } });
+    }
     var coverEval = null;
-    if (!isShove && currentState && typeof simComputeCover === 'function') {
+    if (!isShove && !aimIgnoresCover && currentState && typeof simComputeCover === 'function') {
         coverEval = simComputeCover(
             currentState,
-            { pos: { col: fromCol, row: fromRow } },
-            { pos: { col: toCol, row: toRow } }
+            aimAttacker,
+            { pos: { col: toCol, row: toRow } },
+            aimSkill
         );
     }
 
@@ -28339,7 +28346,7 @@ function previewTacticalTargetOnBoard(targetIdx) {
     var reachInfo = simGetAttackReach(pUnit, _pendingSkill);
     var _pvIgnoresCover = !!(_pendingSkill && (_pendingSkill.ignoresCover || _pendingSkill.spreadsAroundCorners));
     var covInfo = (!isShove && !_pvIgnoresCover && tUnit.t === 'e' && typeof simComputeCover === 'function')
-        ? simComputeCover(currentState, pUnit, tUnit)
+        ? simComputeCover(currentState, pUnit, tUnit, _pendingSkill)
         : { cover: 'none', bonus: 0 };
     var covLabel = (covInfo.cover === 'three_quarters')
         ? '⛨ ¾ Cobertura'
@@ -31219,7 +31226,7 @@ function buildHexTokenHTML(u, utype, uid, activeId, cx, cy, s, fogState, extraCl
                     inTargetReach = true;
                     classes += ' token--in-range';
                     var _bdIgnoresCover = !!(_pendingSkill && (_pendingSkill.ignoresCover || _pendingSkill.spreadsAroundCorners));
-                    var tgtCover = (!_bdIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(s, pUnit, u) : { cover: 'none', bonus: 0 };
+                    var tgtCover = (!_bdIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(s, pUnit, u, _pendingSkill) : { cover: 'none', bonus: 0 };
                     var isSaveOnlySkill = !!(_pendingSkill && _pendingSkill.save && !_pendingSkill.attackRoll && _pendingSkill.kind !== 'attack');
                     var isAutoHitSkill = !!(_pendingSkill && (_pendingSkill.autoHit || _pendingSkill.magicMissiles || _pendingSkill.powerWordKill || _pendingSkill.hpThreshold || _pendingSkill.sleepHpPool));
                     var metaChips = '';
@@ -47601,7 +47608,7 @@ function showTargetConfirm(tgtIdx) {
     }
 
     var _pcIgnoresCover = !!(skill && (skill.ignoresCover || skill.spreadsAroundCorners));
-    var coverInfo = (!_pcIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(s, p, u) : { cover: 'none', bonus: 0, blocksLoS: false };
+    var coverInfo = (!_pcIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(s, p, u, skill) : { cover: 'none', bonus: 0, blocksLoS: false };
     var isTotalCover = (coverInfo.cover === 'total' || coverInfo.blocksLoS);
     var effectiveAc = u.ac + (coverInfo.bonus || 0);
 
@@ -47970,7 +47977,7 @@ function showTargetConfirm(tgtIdx) {
                         if (currentState && currentState.ph === 'active' && p.alive && p.hp > 0) {
                             var newDist = (p.pos && u.pos && typeof hexDistance === 'function') ? hexDistance(p.pos.col, p.pos.row, u.pos.col, u.pos.row) : 0;
                             var _appIgnoresCover = !!(_pendingSkill && (_pendingSkill.ignoresCover || _pendingSkill.spreadsAroundCorners));
-                            var postCover = (!_appIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(currentState, p, u) : { cover: 'none', blocksLoS: false };
+                            var postCover = (!_appIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(currentState, p, u, _pendingSkill) : { cover: 'none', blocksLoS: false };
                             if (newDist > reachMeta.reachHex || (reachMeta.isRanged && (postCover.cover === 'total' || postCover.blocksLoS))) {
                                 _pendingSkill = null;
                                 _selectingTarget = false;
@@ -50476,7 +50483,8 @@ async function playRayOfFrostTurn(aIdx, tIdx, skill) {
     var _rfBonusPack = (typeof simRollAttackBonusDice === 'function') ? simRollAttackBonusDice(actor) : { total: 0 };
     var _rfStatusAtk = (typeof getAtkFlatFromStatuses === 'function') ? getAtkFlatFromStatuses(actor, { isSpellAtk: true }) : 0;
     var _rfElev = (typeof simCheckElevationTacticalModifier === 'function') ? simCheckElevationTacticalModifier(s, actor, target, true) : { bonus: 0 };
-    var _rfCover = (typeof simComputeCover === 'function') ? simComputeCover(s, actor, target) : { bonus: 0 };
+    var _rfIgnoresCover = !!(skill && (skill.ignoresCover || skill.spreadsAroundCorners));
+    var _rfCover = (!_rfIgnoresCover && typeof simComputeCover === 'function') ? simComputeCover(s, actor, target, skill) : { bonus: 0 };
     var _rfAtkBonus = ((typeof simSpellAttackBonus === 'function') ? simSpellAttackBonus(actor) : (actor.atk | 0)) + (_rfBonusPack.total | 0) + (_rfStatusAtk | 0) + (_rfElev.bonus | 0);
     var _rfAc = ((typeof getEffectiveAc === 'function') ? getEffectiveAc(target) : (target.ac | 0)) + (_rfCover.bonus | 0);
     var _rfDist = (actor.pos && target.pos && typeof hexDistance === 'function') ? hexDistance(actor.pos.col, actor.pos.row, target.pos.col, target.pos.row) : 2;
