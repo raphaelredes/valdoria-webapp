@@ -3620,7 +3620,7 @@
         projGrp.position.copy(p0);
         this._fxGroup.add(projGrp);
 
-        var trailN = tier === 'lite' ? 3 : 4;
+        var trailN = tier === 'lite' ? 1 : 4;
         var pTrails = [];
         for (var pti = 0; pti < trailN; pti++) {
             var ptMat = new THREE.MeshBasicMaterial({

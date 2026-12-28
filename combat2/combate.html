@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:03:04Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:07:23Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27029,7 +27029,7 @@ async function simApplyTacticalKnockback(s, actor, target, pushHexes, reasonLabe
     });
     if (s.battlefield && Array.isArray(s.battlefield.obstacles)) {
         s.battlefield.obstacles.forEach(function (ob) {
-            if (ob && ob.col != null && ob.row != null && ob.blocks_movement !== false) {
+            if (ob && !ob.destroyed && (ob.hp == null || ob.hp > 0) && ob.col != null && ob.row != null && ob.blocks_movement !== false) {
                 occ[ob.col + ',' + ob.row] = true;
             }
         });
@@ -27299,7 +27299,7 @@ function simBuildHexOccupancyMaps(s, moverIdx, mover) {
     if (s && s.battlefield && Array.isArray(s.battlefield.obstacles)) {
         for (var oi = 0; oi < s.battlefield.obstacles.length; oi++) {
             var ob = s.battlefield.obstacles[oi];
-            if (ob && ob.col != null && ob.row != null && ob.blocks_movement !== false) {
+            if (ob && !ob.destroyed && (ob.hp == null || ob.hp > 0) && ob.col != null && ob.row != null && ob.blocks_movement !== false) {
                 var ok = ob.col + ',' + ob.row;
                 cannotEndMap[ok] = true;
                 cannotTraverseMap[ok] = true;
