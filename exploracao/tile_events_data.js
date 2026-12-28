@@ -1630,7 +1630,7 @@ window.TILE_EVENTS_DB['hunter_camp.dormant'] = {
       label: 'Investigar respeitosamente',
       skill: 'survival', dc: 11,
       outcome_ok: {
-        flavor: 'Você encontra um pote com geleia de frutas e ração — provisões para três dias.',
+        flavor: 'Você encontra um pote com geleia de frutas e rações secas — o suficiente para fortalecer a marcha.',
         ops: [
           { op: 'item', id: 'travel_rations' },
           { op: 'flag', id: 'hunter_camp_visited', scope: 'pc' }
@@ -2097,7 +2097,7 @@ window.TILE_EVENTS_DB['abandoned_camp.dormant'] = {
       label: 'Salvar o que puder',
       flavor: 'Você revira as tendas em busca de utilitários.',
       outcome_ok: {
-        flavor: 'Algumas moedas espalhadas no chão, um cantil ainda com água. Não muito — mas o suficiente para valer o tempo.',
+        flavor: 'Algumas moedas espalhadas no chão e um cantil quase vazio. Não é muito — mas já vale o esforço.',
         ops: [{ op: 'gold', delta: 8 }],
         fsm: null
       }
