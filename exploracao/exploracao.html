@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T18:26:15Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T20:28:49Z - do not edit directly, edit source -->
 
 
 
@@ -81722,6 +81722,10 @@ function triggerCombatScreen(cfg) {
 
     if (window._activeRoadExpedition) {
       window._activeRoadExpedition.combatPending = true;
+      if (!window._activeRoadExpedition.charId) {
+        var _rcid = _getRoadExpCurCharId();
+        if (_rcid) window._activeRoadExpedition.charId = _rcid;
+      }
       window._activeRoadExpedition.ts = Date.now();
       sessionStorage.setItem('vld_active_road_exp_v1', JSON.stringify(window._activeRoadExpedition));
     }
@@ -86464,8 +86468,11 @@ function _explEventVEncFinish(oc) {
     try {
       var _rawExp = sessionStorage.getItem('vld_active_road_exp_v1');
       if (_rawExp) {
-        roadExp = JSON.parse(_rawExp);
-        window._activeRoadExpedition = roadExp;
+        var _parsedExp = JSON.parse(_rawExp);
+        if (_roadExpCharMatches(_parsedExp)) {
+          roadExp = _parsedExp;
+          window._activeRoadExpedition = roadExp;
+        }
       }
     } catch (_) {}
   }
@@ -88724,8 +88731,11 @@ function closeEventModal() {
     try {
       var _rawResolv = sessionStorage.getItem('vld_active_road_exp_v1');
       if (_rawResolv) {
-        roadExpResolv = JSON.parse(_rawResolv);
-        window._activeRoadExpedition = roadExpResolv;
+        var _parsedResolv = JSON.parse(_rawResolv);
+        if (_roadExpCharMatches(_parsedResolv)) {
+          roadExpResolv = _parsedResolv;
+          window._activeRoadExpedition = roadExpResolv;
+        }
       }
     } catch (_) {}
   }
@@ -99871,10 +99881,28 @@ function _closeDirectionalRoadModal() {
   if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
 }
 
+function _getRoadExpCurCharId() {
+  try {
+    return String((typeof _expCharIdSafe === 'function' ? _expCharIdSafe() : '') || (new URLSearchParams(window.location.search || '')).get('char') || '');
+  } catch (_) {
+    return '';
+  }
+}
+
+function _roadExpCharMatches(exp) {
+  if (!exp || !exp.charId) return true;
+  var curCid = _getRoadExpCurCharId();
+  return !curCid || String(exp.charId) === curCid;
+}
+
 function _saveRoadExpeditionSession(exp) {
   window._activeRoadExpedition = exp || null;
   try {
     if (exp) {
+      if (!exp.charId) {
+        var curCid = _getRoadExpCurCharId();
+        if (curCid) exp.charId = curCid;
+      }
       exp.ts = Date.now();
       sessionStorage.setItem('vld_active_road_exp_v1', JSON.stringify(exp));
     } else {
@@ -101028,8 +101056,11 @@ window._onRoadMarcoEventResolved = function () {
     try {
       var _raw = sessionStorage.getItem('vld_active_road_exp_v1');
       if (_raw) {
-        exp = JSON.parse(_raw);
-        window._activeRoadExpedition = exp;
+        var _parsedRoad = JSON.parse(_raw);
+        if (_roadExpCharMatches(_parsedRoad)) {
+          exp = _parsedRoad;
+          window._activeRoadExpedition = exp;
+        }
       }
     } catch (_) {}
   }
@@ -101150,6 +101181,15 @@ window._tryResumeRoadExpeditionAfterCombat = function () {
     }
     var parsed = JSON.parse(raw);
     if (!parsed || !parsed.edgeId || !parsed.combatPending) return;
+    if (!_roadExpCharMatches(parsed)) {
+      return;
+    }
+    var _cbResRoad = '';
+    try { _cbResRoad = (new URLSearchParams(window.location.search || '')).get('combat_result') || ''; } catch (_) {}
+    if (_cbResRoad === 'defeat') {
+      sessionStorage.removeItem('vld_active_road_exp_v1');
+      return;
+    }
     if (Date.now() - Number(parsed.ts || 0) > 45 * 60 * 1000) {
       sessionStorage.removeItem('vld_active_road_exp_v1');
       return;
