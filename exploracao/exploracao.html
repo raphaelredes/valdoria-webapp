@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-23T18:35:28Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T06:02:36Z - do not edit directly, edit source -->
 
 
 
@@ -13209,6 +13209,7 @@ document.write('<script src="../shared/encounter-popup.js?v=' + _vti + '"><\/scr
 // PADRAO_VIAGEM (#90): orquestrador UNICO de viagem (volta exploracao + map-to-map). Requer journey-data + encounter-popup + dice-3d.
 
 document.write('<script src="../shared/journey-runner.js?v=' + _vti + '"><\/script>');
+document.write('<script src="../shared/dungeon-hex-delver.js?v=' + _vti + '"><\/script>');
 
 // char-card.{css,js}: card de personagem estilo COMBATE (shared) p/ o Grupo da exploracao (padronizacao #90).
 
@@ -31605,6 +31606,9 @@ window.__explFetchTO = function(url, opts, ms) {
     if (Array.isArray(rawDd)) {
       window.__EXPLORE_DISCOVERED_DUNGEONS = rawDd.slice();
     }
+    if (payload.dungeon_progress && typeof payload.dungeon_progress === 'object') {
+      window.__EXPLORE_DUNGEON_PROGRESS = Object.assign({}, window.__EXPLORE_DUNGEON_PROGRESS || {}, payload.dungeon_progress);
+    }
     var rawRe = (payload.road_exploration && typeof payload.road_exploration === 'object') ? payload.road_exploration
       : ((payload.re && typeof payload.re === 'object') ? payload.re : null);
     if (rawRe) {
@@ -47123,12 +47127,12 @@ const FIXED_MAPS = {
       '#######......#######',
       '########....########',
       '#########..#########',
-      '####################',
-      '####################',
-      '####################',
-      '####################',
-      '####################',
-      '####################'
+      '#########..#########',
+      '#########..#########',
+      '#########..#########',
+      '#########..#########',
+      '#########..#########',
+      '#########E##########'
     ],
     dungeonEncounters: [
       {
@@ -47304,12 +47308,12 @@ const FIXED_MAPS = {
       '#######......#######',
       '########....########',
       '#########..#########',
-      '####################',
-      '####################',
-      '####################',
-      '####################',
-      '####################',
-      '####################'
+      '#########..#########',
+      '#########..#########',
+      '#########..#########',
+      '#########..#########',
+      '#########..#########',
+      '#########E##########'
     ],
     dungeonEncounters: [
       {
@@ -86436,6 +86440,12 @@ function _explEventVEncFinish(oc) {
       }
     }, 150);
   } else if (S.ph !== 'defeat' && window._activeDungeonDelverId && typeof _openPointcrawlDungeonDelver === 'function') {
+    var _pdgFin = window._pendingDungeonEnc;
+    window._pendingDungeonEnc = null;
+    try { sessionStorage.removeItem('vld_pending_dg_enc'); } catch (_) {}
+    if (_pdgFin && _pdgFin.dgId && _pdgFin.encId && !_pdgFin.repeatable && typeof window._markDungeonEncounterCleared === 'function') {
+      window._markDungeonEncounterCleared(_pdgFin.dgId, _pdgFin.encId, false);
+    }
     var activeDg = window._activeDungeonDelverId;
     setTimeout(function () { _openPointcrawlDungeonDelver(activeDg); }, 120);
   } else if (S.ph !== 'defeat' && roadExp && !roadExp.combatPending && typeof window._onRoadMarcoEventResolved === 'function') {
@@ -88647,6 +88657,12 @@ function closeEventModal() {
     } catch (_) {}
   }
   if (!chained && !pendingCombat && !pendingGameOver && S.ph !== 'defeat' && window._activeDungeonDelverId && typeof _openPointcrawlDungeonDelver === 'function') {
+    var _pdgCls = window._pendingDungeonEnc;
+    window._pendingDungeonEnc = null;
+    try { sessionStorage.removeItem('vld_pending_dg_enc'); } catch (_) {}
+    if (_pdgCls && _pdgCls.dgId && _pdgCls.encId && !_pdgCls.repeatable && typeof window._markDungeonEncounterCleared === 'function') {
+      window._markDungeonEncounterCleared(_pdgCls.dgId, _pdgCls.encId, false);
+    }
     var activeDg = window._activeDungeonDelverId;
     setTimeout(function () { _openPointcrawlDungeonDelver(activeDg); }, 120);
   } else if (!chained && !pendingCombat && !pendingGameOver && S.ph !== 'defeat' && roadExpResolv && !roadExpResolv.combatPending && typeof window._onRoadMarcoEventResolved === 'function') {
@@ -101018,6 +101034,19 @@ window._tryResumeRoadExpeditionAfterCombat = function () {
       var activeDg = sessionStorage.getItem('vld_active_dg_delver');
       if (activeDg) {
         sessionStorage.removeItem('vld_active_dg_delver');
+        var _pRawDg = sessionStorage.getItem('vld_pending_dg_enc');
+        sessionStorage.removeItem('vld_pending_dg_enc');
+        window._pendingDungeonEnc = null;
+        if (_pRawDg) {
+          try {
+            var _pObjDg = JSON.parse(_pRawDg);
+            var _cbRes = '';
+            try { _cbRes = (new URLSearchParams(window.location.search || '')).get('combat_result') || ''; } catch (_) {}
+            if (_cbRes === 'victory' && _pObjDg && _pObjDg.dgId && _pObjDg.encId && !_pObjDg.repeatable && typeof window._markDungeonEncounterCleared === 'function') {
+              window._markDungeonEncounterCleared(_pObjDg.dgId, _pObjDg.encId, false);
+            }
+          } catch (_) {}
+        }
         setTimeout(function () {
           if (typeof _openPointcrawlDungeonDelver === 'function') {
             _openPointcrawlDungeonDelver(activeDg);
@@ -101261,18 +101290,65 @@ function _triggerPointcrawlRegionalEvent(targetBiome, preselectEdgeId) {
   window._openDirectionalRoadCrossroads(biome, preselectEdgeId);
 }
 
+window._getDungeonClearedList = function (dgId) {
+  var out = {};
+  var cid = (typeof S !== 'undefined' && S && S.player && (S.player.char_id || S.player.id)) || window.__EXPLORE_USER_ID || 'shared';
+  if (typeof S !== 'undefined' && S && S._dungeonEncountersTriggered) {
+    Object.keys(S._dungeonEncountersTriggered).forEach(function (k) {
+      if (S._dungeonEncountersTriggered[k]) out[k] = true;
+    });
+  }
+  if (window.__EXPLORE_DUNGEON_PROGRESS && Array.isArray(window.__EXPLORE_DUNGEON_PROGRESS[dgId])) {
+    window.__EXPLORE_DUNGEON_PROGRESS[dgId].forEach(function (id) { if (id) out[id] = true; });
+  }
+  try {
+    var raw = localStorage.getItem('vld_dg_prog_' + cid + '_' + dgId);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.cleared)) {
+        parsed.cleared.forEach(function (id) { if (id) out[id] = true; });
+      }
+    }
+  } catch (_) {}
+  return Object.keys(out);
+};
+
+window._markDungeonEncounterCleared = function (dgId, encId, repeatable) {
+  if (!dgId || !encId || repeatable) return;
+  if (typeof S !== 'undefined' && S) {
+    if (!S._dungeonEncountersTriggered) S._dungeonEncountersTriggered = {};
+    S._dungeonEncountersTriggered[encId] = true;
+  }
+  if (!window.__EXPLORE_DUNGEON_PROGRESS) window.__EXPLORE_DUNGEON_PROGRESS = {};
+  var arr = Array.isArray(window.__EXPLORE_DUNGEON_PROGRESS[dgId]) ? window.__EXPLORE_DUNGEON_PROGRESS[dgId] : [];
+  if (arr.indexOf(encId) === -1) arr.push(encId);
+  window.__EXPLORE_DUNGEON_PROGRESS[dgId] = arr;
+  try {
+    var cid = (typeof S !== 'undefined' && S && S.player && (S.player.char_id || S.player.id)) || window.__EXPLORE_USER_ID || 'shared';
+    var key = 'vld_dg_prog_' + cid + '_' + dgId;
+    var prog = { cleared: [], visited: [], clues: [], col: null, row: null };
+    var raw = localStorage.getItem(key);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') prog = parsed;
+    }
+    if (!Array.isArray(prog.cleared)) prog.cleared = [];
+    if (prog.cleared.indexOf(encId) === -1) prog.cleared.push(encId);
+    localStorage.setItem(key, JSON.stringify(prog));
+  } catch (_) {}
+};
+
 function _openPointcrawlDungeonDelver(dgId) {
   if (!dgId || typeof FIXED_MAPS === 'undefined') return;
   var dgMap = FIXED_MAPS[dgId];
   if (!dgMap || !Array.isArray(dgMap.dungeonEncounters) || dgMap.dungeonEncounters.length === 0) {
-    // Fallback para modal de masmorra padrão
     if (typeof triggerDungeonEntry === 'function') {
       triggerDungeonEntry({ id: dgId, name: (dgMap && dgMap.name) || dgId, intro: 'Entrada descoberta nos ermos.' });
     }
     return;
   }
-  if (typeof S !== 'undefined' && S) {
-    if (!S._dungeonEncountersTriggered) S._dungeonEncountersTriggered = {};
+  if (typeof S !== 'undefined' && S && !S._dungeonEncountersTriggered) {
+    S._dungeonEncountersTriggered = {};
   }
   var existing = document.getElementById('pointcrawl-dungeon-modal');
   if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
@@ -101283,84 +101359,52 @@ function _openPointcrawlDungeonDelver(dgId) {
     : '/shared/img/map/locations/';
   var imgUrl = imgBase + artKey + '.webp';
 
-  var catLabels = {
-    combat: { ico: '◆', tag: 'Guarnição / Sentinelas', color: '#fca5a5' },
-    trap: { ico: '◆', tag: 'Perigo / Armadilha', color: '#fdba74' },
-    discovery: { ico: '◆', tag: 'Santuário / Abrigo Seguro', color: '#86efac' },
-    mystery: { ico: '◆', tag: 'Enigma / Relicário Antigo', color: '#d8b4fe' },
-    boss: { ico: '◆', tag: 'Câmara do Chefe', color: '#ffd700' }
-  };
+  var cid = (typeof S !== 'undefined' && S && S.player && (S.player.char_id || S.player.id)) || window.__EXPLORE_USER_ID || 'shared';
+  var clearedIds = (typeof window._getDungeonClearedList === 'function') ? window._getDungeonClearedList(dgId) : [];
 
-  var chambersHtml = dgMap.dungeonEncounters.map(function(enc, idx){
-    var cMeta = catLabels[enc.category] || { ico: '◆', tag: 'Câmara', color: '#d2be90' };
-    var done = !!(typeof S !== 'undefined' && S && S._dungeonEncountersTriggered && S._dungeonEncountersTriggered[enc.id] && !enc.repeatable);
-    return '<div class="pcd-chamber-card" data-enc-idx="' + idx + '" style="flex-shrink:0;background:rgba(24,18,12,0.92);border:1px solid ' + (done ? 'rgba(74,222,128,0.45)' : 'rgba(196,149,58,0.45)') + ';border-radius:6px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;">'
-      + '<div style="text-align:left;flex:1;">'
-      + '  <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:' + cMeta.color + ';font-family:Cinzel,serif;font-weight:700;">ETAPA ' + (idx + 1) + ' · ' + cMeta.ico + ' ' + cMeta.tag.toUpperCase() + (done ? ' <span style="color:#4ade80;">(CONCLUÍDA)</span>' : '') + '</div>'
-      + '  <div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;font-weight:700;margin-top:2px;">' + enc.title + '</div>'
-      + '  <div style="font-size:13px;color:#a09484;line-height:1.5;margin-top:2px;">' + (enc.flavor || '') + '</div>'
-      + '</div>'
-      + '<button type="button" style="background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));font-weight:700;padding:7px 12px;border-radius:4px;cursor:pointer;white-space:nowrap;">' + (enc.repeatable ? 'Descansar' : (done ? 'Revisitada' : 'Adentrar ▸')) + '</button>'
-      + '</div>';
-  }).join('');
-
-  var bossInfo = dgMap.boss
-    ? '<div style="flex-shrink:0;margin:2px 0 4px;padding:7px 10px;background:rgba(120,20,20,0.28);border:1px solid rgba(248,113,113,0.45);border-radius:5px;font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));line-height:1.45;color:#fecaca;text-align:left;">'
-      + '◆ <b>Senhor da Masmorra:</b> ' + dgMap.boss.name + ' (ND ' + dgMap.boss.cr + ' · Nível Sugerido ' + dgMap.boss.sugLvl + '+)'
+  var bossChip = dgMap.boss
+    ? '<div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));color:#fecaca;margin-top:2px;text-shadow:0 1px 4px #000;">'
+      + '◆ ' + dgMap.boss.name + ' (ND ' + dgMap.boss.cr + ' · Nível ' + dgMap.boss.sugLvl + '+)'
       + '</div>'
     : '';
 
   var modal = document.createElement('div');
   modal.id = 'pointcrawl-dungeon-modal';
   modal.className = 'explore-modal-overlay drm-modal-wrap';
-  modal.style.cssText = 'position:fixed !important;inset:0 !important;width:100% !important;max-width:480px !important;margin:0 auto !important;height:100vh !important;height:100dvh !important;background:rgba(0,0,0,0.88) !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:8px !important;z-index:100055 !important;overflow:hidden !important;-webkit-overflow-scrolling:touch !important;';
+  modal.style.cssText = 'position:fixed !important;inset:0 !important;width:100% !important;max-width:480px !important;margin:0 auto !important;height:100vh !important;height:100dvh !important;background:rgba(0,0,0,0.92) !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:6px !important;z-index:100055 !important;overflow:hidden !important;';
   modal.innerHTML = ''
-    + '<div class="em-card" style="max-width:430px;width:100%;max-height:min(calc(100vh - 16px), calc(100dvh - 16px), 640px) !important;display:flex;flex-direction:column;background:#16100b;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.9);">'
-    + '  <div style="position:relative;height:110px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.4);">'
-    + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.25),rgba(16,11,7,0.94));"></div>'
-    + '    <button type="button" id="pcd-close-btn" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.65);border:1px solid #c4953a;color:#f4d49a;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;">✕</button>'
-    + '    <div style="position:absolute;bottom:8px;left:12px;right:12px;text-align:left;">'
-    + '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1)));color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO EM MASMORRA</div>'
-    + '      <div style="font-family:Cinzel,serif;font-size:16px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;">' + dgMap.name + '</div>'
+    + '<div class="em-card" style="max-width:452px;width:100%;height:min(calc(100vh - 12px), calc(100dvh - 12px), 740px) !important;display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
+    + '  <div style="position:relative;height:78px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.45);">'
+    + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.28),rgba(16,11,7,0.94));"></div>'
+    + '    <button type="button" id="pcd-close-btn" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.68);border:1px solid #c4953a;color:#f4d49a;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;">✕</button>'
+    + '    <div style="position:absolute;bottom:7px;left:12px;right:44px;text-align:left;">'
+    + '      <div style="font-size:max(11px, calc(11px * var(--v-font-scale, 1)));color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO EM MASMORRA</div>'
+    + '      <div style="font-family:Cinzel,serif;font-size:15.5px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + dgMap.name + '</div>'
+    +        bossChip
     + '    </div>'
     + '  </div>'
-    + '  <div style="padding:10px 12px;overflow-y:auto;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;">'
-    +      bossInfo
-    +      chambersHtml
-    + '  </div>'
-    + '  <div style="padding:8px 12px max(8px, env(safe-area-inset-bottom, 8px)) 12px !important;flex-shrink:0;border-top:1px solid rgba(196,149,58,0.25);display:flex;justify-content:flex-end;background:rgba(10,7,5,0.9);">'
-    + '    <button type="button" id="pcd-exit-btn" style="background:rgba(40,30,20,0.9);border:1px solid rgba(196,149,58,0.5);color:#d2be90;font-family:Cinzel,serif;font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));padding:8px 14px;border-radius:4px;cursor:pointer;">Retornar ao Mapa Regional</button>'
+    + '  <div id="pcd-delver-host" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative;"></div>'
+    + '  <div style="padding:7px 12px max(7px, env(safe-area-inset-bottom, 7px)) 12px !important;flex-shrink:0;border-top:1px solid rgba(196,149,58,0.25);display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(10,7,5,0.96);">'
+    + '    <span style="font-size:11.5px;color:#a09484;font-family:Cinzel,serif;">Toque no mapa ou use as setas</span>'
+    + '    <button type="button" id="pcd-exit-btn" style="background:rgba(40,30,20,0.92);border:1px solid rgba(196,149,58,0.5);color:#d2be90;font-family:Cinzel,serif;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));padding:7px 12px;border-radius:4px;cursor:pointer;">Retornar ao Mapa Regional</button>'
     + '  </div>'
     + '</div>';
 
   document.body.appendChild(modal);
 
-  function closePcd() {
-    window._activeDungeonDelverId = null;
-    try { sessionStorage.removeItem('vld_active_dg_delver'); } catch (_) {}
-    if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
-    if (document.body.classList.contains('pointcrawl-mode')) {
-      setTimeout(function () {
-        if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') openCartography();
-        else if (typeof _openCurrentNodePointcrawlHub === 'function') _openCurrentNodePointcrawlHub();
-      }, 60);
-    }
-  }
-  modal.querySelector('#pcd-close-btn').onclick = closePcd;
-  modal.querySelector('#pcd-exit-btn').onclick = closePcd;
-  modal.addEventListener('click', function(e){
-    if (e.target === modal) { closePcd(); return; }
-    var card = e.target.closest('.pcd-chamber-card');
-    if (!card) return;
-    var idx = parseInt(card.getAttribute('data-enc-idx'), 10);
-    var enc = dgMap.dungeonEncounters[idx];
+  var delverInst = null;
+  function launchEncounter(enc) {
     if (!enc) return;
+    if (delverInst && typeof delverInst.destroy === 'function') { delverInst.destroy(); delverInst = null; }
     window._activeDungeonDelverId = dgId;
-    try { sessionStorage.setItem('vld_active_dg_delver', dgId); } catch (_) {}
+    window._pendingDungeonEnc = { dgId: dgId, encId: enc.id, repeatable: !!enc.repeatable };
+    try {
+      sessionStorage.setItem('vld_active_dg_delver', dgId);
+      sessionStorage.setItem('vld_pending_dg_enc', JSON.stringify(window._pendingDungeonEnc));
+    } catch (_) {}
     if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
     if (typeof S !== 'undefined' && S) {
       if (!S._dungeonEncountersTriggered) S._dungeonEncountersTriggered = {};
-      if (!enc.repeatable) S._dungeonEncountersTriggered[enc.id] = true;
       S.ph = 'event';
       S.event = Object.assign({}, enc, { resolved: null });
       if (window.__EXPLORE_MODE === 'remote') {
@@ -101378,7 +101422,72 @@ function _openPointcrawlDungeonDelver(dgId) {
         if (typeof openEventModal === 'function') openEventModal();
       }
     }
+  }
+
+  function closePcd() {
+    if (delverInst && typeof delverInst.destroy === 'function') { delverInst.destroy(); delverInst = null; }
+    window._activeDungeonDelverId = null;
+    window._pendingDungeonEnc = null;
+    try {
+      sessionStorage.removeItem('vld_active_dg_delver');
+      sessionStorage.removeItem('vld_pending_dg_enc');
+    } catch (_) {}
+    if (modal && modal.parentNode) modal.parentNode.removeChild(modal);
+    if (document.body.classList.contains('pointcrawl-mode')) {
+      setTimeout(function () {
+        if (window.CartShared && typeof CartShared.openRegionalMapModal === 'function' && typeof openCartography === 'function') openCartography();
+        else if (typeof _openCurrentNodePointcrawlHub === 'function') _openCurrentNodePointcrawlHub();
+      }, 60);
+    }
+  }
+  modal.querySelector('#pcd-close-btn').onclick = closePcd;
+  modal.querySelector('#pcd-exit-btn').onclick = closePcd;
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) closePcd();
   });
+
+  var host = modal.querySelector('#pcd-delver-host');
+  if (window.DungeonHexDelver && typeof window.DungeonHexDelver.mount === 'function') {
+    var pName = (typeof S !== 'undefined' && S && S.player && S.player.name) ? S.player.name : 'Aventureiro';
+    delverInst = window.DungeonHexDelver.mount(host, {
+      dgId: dgId,
+      dgMap: dgMap,
+      charId: cid,
+      playerName: pName,
+      clearedIds: clearedIds,
+      onTriggerEncounter: function (enc) {
+        launchEncounter(enc);
+      },
+      onAllCleared: function () {
+        closePcd();
+      }
+    });
+  } else {
+    // Fallback sequencial estrito caso o modulo de mapa nao tenha carregado
+    var listWrap = document.createElement('div');
+    listWrap.style.cssText = 'padding:10px 12px;overflow-y:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;';
+    var clearedMap = {};
+    clearedIds.forEach(function (id) { clearedMap[id] = true; });
+    var foundActive = false;
+    dgMap.dungeonEncounters.forEach(function (enc, idx) {
+      var done = !!clearedMap[enc.id] && !enc.repeatable;
+      var unlocked = done || !foundActive;
+      if (!done && !enc.repeatable && !foundActive) foundActive = true;
+      var row = document.createElement('div');
+      row.style.cssText = 'padding:8px 10px;border-radius:6px;border:1px solid ' + (done ? 'rgba(74,222,128,.45)' : (unlocked ? 'rgba(196,149,58,.65)' : 'rgba(120,100,80,.28)')) + ';background:rgba(24,18,12,.92);display:flex;align-items:center;justify-content:space-between;gap:8px;' + (unlocked ? '' : 'opacity:0.55;');
+      row.innerHTML = '<div style="text-align:left;flex:1;"><div style="font-family:Cinzel,serif;font-size:12px;color:#ffd700;font-weight:700;">ETAPA ' + (idx + 1) + (done ? ' · CONCLUÍDA' : (unlocked ? '' : ' · SELADA')) + '</div><div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;">' + (unlocked ? enc.title : 'Câmara Lacrada') + '</div></div>';
+      if (unlocked && !done) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = enc.repeatable ? 'Descansar' : 'Adentrar';
+        btn.style.cssText = 'background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:12px;font-weight:700;padding:7px 12px;border-radius:4px;cursor:pointer;';
+        btn.onclick = function () { launchEncounter(enc); };
+        row.appendChild(btn);
+      }
+      listWrap.appendChild(row);
+    });
+    host.appendChild(listWrap);
+  }
 }
 
 function openCartography() {
