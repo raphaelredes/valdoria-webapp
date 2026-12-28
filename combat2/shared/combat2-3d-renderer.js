@@ -1291,7 +1291,7 @@
                 if (obs) {
                     var litPos = this._addObstacleProp(meta, obs, biomeKey, pushProp);
                     if (litPos) accentSpots.push(litPos);
-                    var isBrokenObj = (obs.hp != null && obs.hp <= 0);
+                    var isBrokenObj = !!(obs.destroyed || (obs.hp != null && obs.hp <= 0));
                     if (obs.interactive && !isBrokenObj) {
                         this._interactiveMeta.push({
                             key: key,
@@ -1351,7 +1351,7 @@
             this._beaconInstMesh = new THREE.InstancedMesh(this._sharedGeos.beaconDiamond, bMat, this._interactiveMeta.length);
             this._beaconInstMesh.userData = { ownMat: true };
             var bDum = this._ringDummy;
-            var bCol = new THREE.Color();
+            var bCol = this._tmpColor || (this._tmpColor = new THREE.Color());
             for (var ii = 0; ii < this._interactiveMeta.length; ii++) {
                 var itMeta = this._interactiveMeta[ii];
                 itMeta.beaconIdx = ii;

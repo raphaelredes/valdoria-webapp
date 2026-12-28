@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:07:01Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:15:11Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22676,7 +22676,11 @@ function _simAttackAdvDetails(actor, target, skill) {
     // D&D 5e Tactical Hex Grid: Ataque à distância com inimigo hostil adjacente consciente
     var reachInfo = (typeof simGetAttackReach === 'function') ? simGetAttackReach(actor, skill) : null;
     var isRanged = reachInfo ? reachInfo.isRanged : (actor.is_ranged || actor.ranged);
-    var _hasXbowExpert = !!((actor.feats || []).indexOf('crossbow_expert') >= 0 || (actor.acquired || []).indexOf('crossbow_expert') >= 0 || actor.has_crossbow_expert || actor.hasCrossbowExpert);
+    var _xbowFeats = Array.isArray(actor.feats) ? actor.feats : [];
+    var _xbowAcq = Array.isArray(actor.acquired) ? actor.acquired : [];
+    var _hasXbowExpert = !!(_xbowFeats.indexOf('crossbow_expert') >= 0 || _xbowFeats.indexOf('especialista_em_bestas') >= 0
+        || _xbowAcq.indexOf('crossbow_expert') >= 0 || _xbowAcq.indexOf('especialista_em_bestas') >= 0
+        || actor.has_crossbow_expert || actor.hasCrossbowExpert);
     if (isRanged && !_hasXbowExpert && typeof simHasHostileAdjacent === 'function' && currentState && currentState.order) {
         if (simHasHostileAdjacent(actor, currentState.order)) {
             disReasons.push('Inimigo hostil adjacente (ataque à distância)');
@@ -22719,7 +22723,7 @@ function _simAttackAdvDetails(actor, target, skill) {
                 var _isDarkStA2 = (st.id === 'darkness' || st.id === 'escuridao' || st.id === 'escuridão' || st.id === 'magical_darkness' || st.darkness || st.magicalDarkness);
                 var _tgtSeesInv2 = _isInvStA2 && (target.blindsight || target.truesight || target.seeInvisibility || target.see_invisibility);
                 var _tgtSeesDark2 = _isDarkStA2 && (target.blindsight || target.truesight || target.devilsSight || target.has_devils_sight || (Array.isArray(target.invocations) && (target.invocations.indexOf('devils_sight') >= 0 || target.invocations.indexOf('visao_do_diabo') >= 0)));
-                if (!_tgtSeesInv2 && !_tgtSeesDark2) {
+                if (!_tgtSeesInv2 && !_tgtSeesDark2 && !(st.markedTargetOnly && st.markedTargetName && target.n !== st.markedTargetName)) {
                     advReasons.push(st.n ? ('Efeito ativo: ' + st.n) : 'Vantagem no ataque');
                 }
             }
@@ -22751,7 +22755,7 @@ function _simAttackAdvDetails(actor, target, skill) {
         for (var ti = 0; ti < target.se.length; ti++) {
             var tst = target.se[ti];
             if (!tst || (tst.turnsLeft != null && tst.turnsLeft <= 0)) continue;
-            if (tst.enemyAtkDisadvantage && tst.id !== 'esquiva' && tst.id !== 'defesa_paciente' && tst.id !== 'def_paciente') {
+            if (tst.enemyAtkDisadvantage && tst.id !== 'esquiva' && tst.id !== 'dodge' && tst.id !== 'defesa_paciente' && tst.id !== 'def_paciente') {
                 disReasons.push(tst.n ? ('Defesa do alvo: ' + tst.n) : 'Desvantagem no ataque');
             }
             if (tst.selfAtkVulnerable) {

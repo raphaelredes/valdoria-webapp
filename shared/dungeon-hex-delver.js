@@ -821,8 +821,10 @@
                 canvas.height = ch;
                 canvas.style.width = viewW + 'px';
                 canvas.style.height = viewH + 'px';
+                draw(performance.now());
+            } else {
+                scheduleDraw();
             }
-            draw(performance.now());
         }
 
         var HEX_COS = [], HEX_SIN = [];
