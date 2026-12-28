@@ -3102,7 +3102,7 @@
                     var p = Math.min(1, (now - t0) / dur);
                     var rSc = 0.58 + p * 0.65;
                     runeMesh.scale.set(rSc, 1, rSc);
-                    runeMesh.rotation.y += 0.12;
+                    runeMesh.rotation.y = p * Math.PI * 1.4;
                     runeMat.opacity = Math.sin(p * Math.PI) * 0.88;
                     var fSc = 0.75 + Math.sin(p * Math.PI) * 0.85;
                     handFlare.scale.set(fSc, fSc, 1);

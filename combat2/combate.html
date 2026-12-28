@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T11:12:23Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T11:17:24Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28157,6 +28157,15 @@ function drawTacticalAimVector(fromCol, fromRow, toCol, toRow, options) {
     var aimSkill = options.skill || (typeof _pendingSkill !== 'undefined' ? _pendingSkill : null);
     var aimIgnoresCover = !!(aimSkill && (aimSkill.ignoresCover || aimSkill.spreadsAroundCorners));
     var aimAttacker = options.attacker || ((currentState && currentState.order && currentState.order[currentState.p_idx]) || { pos: { col: fromCol, row: fromRow } });
+    if (elevDelta < 0 && aimAttacker) {
+        var _aFts = Array.isArray(aimAttacker.feats) ? aimAttacker.feats : [];
+        var _aAcq = Array.isArray(aimAttacker.acquired) ? aimAttacker.acquired : [];
+        var _aHasSS = _aFts.indexOf('sharpshooter') >= 0 || _aAcq.indexOf('sharpshooter') >= 0
+            || _aFts.indexOf('atirador_agucado') >= 0 || _aAcq.indexOf('atirador_agucado') >= 0
+            || !!(aimAttacker.has_sharpshooter || aimAttacker.hasSharpshooter || aimAttacker.sharpshooter_available || aimAttacker.ignores_cover || aimAttacker.ignoresCover);
+        var _aIsSpell = !!(aimSkill && (aimSkill.spellAttack || aimSkill.isSpellAttack || ((aimSkill.kind === 'spell' || aimSkill.scale === 'cantrip') && !aimSkill.save)));
+        if (_aHasSS && !_aIsSpell) elevDelta = 0;
+    }
     if (aimAttacker && (!aimAttacker.pos || aimAttacker.pos.col !== fromCol || aimAttacker.pos.row !== fromRow)) {
         aimAttacker = Object.assign({}, aimAttacker, { pos: { col: fromCol, row: fromRow } });
     }
