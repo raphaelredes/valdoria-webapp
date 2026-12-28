@@ -101,10 +101,20 @@
         var mouseActive = null;
         var touchPan = null;
         var pinch = null;
+        var _applyRaf = 0;
 
         function apply() {
+            _applyRaf = 0;
             stage.style.transform = 'translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + scale + ')';
             saveState();
+        }
+        function scheduleApply() {
+            if (_applyRaf) return;
+            if (typeof requestAnimationFrame === 'function') {
+                _applyRaf = requestAnimationFrame(apply);
+            } else {
+                apply();
+            }
         }
 
         function clampPanSoft() {
@@ -170,7 +180,7 @@
                 tx = mouseActive.stx + dx;
                 ty = mouseActive.sty + dy;
                 clampPanSoft();
-                apply();
+                scheduleApply();
             }
         }
 
@@ -253,12 +263,12 @@
                 var p1 = e.touches[1];
                 var d = dist(p0.clientX, p0.clientY, p1.clientX, p1.clientY) || 1;
                 var next = clamp(pinch.s0 * (d / pinch.d0), MIN, MAX);
-                var k = next / scale;
+                var k = next / pinch.s0;
                 tx = pinch.mx - k * (pinch.mx - pinch.tx0);
                 ty = pinch.my - k * (pinch.my - pinch.ty0);
                 scale = next;
                 clampPanSoft();
-                apply();
+                scheduleApply();
                 return;
             }
             if (touchPan && e.touches.length === 1) {
@@ -271,7 +281,7 @@
                     tx = touchPan.stx + dx;
                     ty = touchPan.sty + dy;
                     clampPanSoft();
-                    apply();
+                    scheduleApply();
                 }
             }
         }
@@ -342,6 +352,7 @@
         }
 
         return function teardown() {
+            if (_applyRaf) { try { cancelAnimationFrame(_applyRaf); } catch (eAf) {} _applyRaf = 0; }
             viewport.removeEventListener('pointerdown', onPointerDown);
             viewport.removeEventListener('pointermove', onPointerMove);
             viewport.removeEventListener('pointerup', onPointerUp);

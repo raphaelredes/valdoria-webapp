@@ -14,6 +14,7 @@ ctx.save();ctx.globalAlpha=(1-_easeOutCubic(t))*f.alpha;ctx.fillStyle=f.color;ct
 for(let i=this.projectiles.length-1;i>=0;i--){const p=this.projectiles[i];const t=Math.min((now-p.start)/p.duration,1);if(t>=1){if(p.onImpact)p.onImpact();this.projectiles.splice(i,1);continue;}
 const pos=this._getProjectilePos(p,t);const _trailCount=this._lite?Math.ceil(p.prof.trail.count/2):this._medium?Math.ceil(p.prof.trail.count*0.75):p.prof.trail.count;if(_trailCount>0&&Math.random()<0.6){for(let j=0;j<_trailCount;j++){this._spawnTrailParticle(pos,p.prof);}}
 this._drawHead(ctx,pos,p.prof,p.crit,t);}
+const MAX_EXTRAS=this._lite?10:(this._medium?18:32);if(this.extras.length>MAX_EXTRAS){this.extras.splice(0,this.extras.length-MAX_EXTRAS);}
 for(let i=this.extras.length-1;i>=0;i--){const e=this.extras[i];const t=(now-e.start)/e.duration;if(t>=1){this.extras.splice(i,1);continue;}
 if(t<0){continue;}
 e.draw(ctx,e.x,e.y,t,e);}
