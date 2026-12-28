@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T20:11:30Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T23:56:23Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -58837,6 +58837,28 @@ async function startCombatRemoteCanonical() {
         }
         window.__bfUserHasInteracted = false;
         render(currentState);
+        // Inicializa cliente cooperativo somente quando a sessão estiver em modo comitiva
+        try {
+            var _partySid = (data && data.setup && (data.setup.party_session_id || data.setup.partySessionId))
+                || (new URLSearchParams(window.location.search)).get('party')
+                || '';
+            if (_partySid && window.vPartyClient && typeof window.vPartyClient.init === 'function' && !window.vPartyClient.__c2Initialized) {
+                var _pu = (currentState && currentState.order && currentState.order[currentState.p_idx]) || {};
+                var _uid = window.__COMBAT_USER_ID || (data.setup && data.setup.user_id) || '';
+                if (_uid) {
+                    window.vPartyClient.__c2Initialized = true;
+                    window.vPartyClient.init({
+                        apiBase: window.__COMBAT_API_BASE || '',
+                        sessionId: String(_partySid),
+                        userId: String(_uid),
+                        charId: (data.setup && data.setup.char_id) || _pu.char_id || '',
+                        playerName: (data.setup && data.setup.player && data.setup.player.name) || _pu.n || ''
+                    });
+                }
+            }
+        } catch (_eParty) {
+            console.warn('[C-REM:PARTY] init_skip', _eParty);
+        }
         /* Sub-projeto #1 (2026-04-26) — Pre-combat banner se houver waves */
         try {
             if (window.ReinforceUI && window.ReinforceFSM &&

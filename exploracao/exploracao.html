@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T22:39:49Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T23:56:15Z - do not edit directly, edit source -->
 
 
 
@@ -18388,7 +18388,10 @@ window.__onIntroTap = function() {
 
     <div class="event-card">
 
-      <div class="event-badge-row"><span class="event-type-badge" id="event-badge">Encontro</span></div>
+      <div class="event-badge-row" style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative;">
+        <span class="event-type-badge" id="event-badge">Encontro</span>
+        <button type="button" id="event-view-3d-btn" title="Ver local do evento em 3D" style="display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid var(--v-border,#4a3828);border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:4px 9px;cursor:pointer;">◆ 3D</button>
+      </div>
 
       <!-- PADRAO_ALDRIC (2026-06-21): banner do NPC (retrato + nome) — visível só quando
 
@@ -83092,6 +83095,24 @@ function openEventModal() {
 
   badge.className = 'event-type-badge ' + cat;
 
+  const view3dBtn = document.getElementById('event-view-3d-btn');
+  if (view3dBtn) {
+    if (window.ExploreScene3DView && typeof window.ExploreScene3DView.openAreaModal === 'function') {
+      view3dBtn.style.display = 'inline-flex';
+      view3dBtn.onclick = function () {
+        window.ExploreScene3DView.openAreaModal({
+          kind: 'event',
+          biome: (typeof S !== 'undefined' && S && S.biome) || 'plains',
+          mapId: (typeof S !== 'undefined' && S && S.mapId) || 'plains_01',
+          id: String(ev.id || 'event_focus'),
+          title: String(ev._pickedTitle || ev.title || 'Local do Evento'),
+        });
+      };
+    } else {
+      view3dBtn.style.display = 'none';
+    }
+  }
+
 
 
   const flavorEl = document.getElementById('event-flavor');
@@ -85731,6 +85752,34 @@ function _explShowEventVEnc(ev) {
     });
 
     LOG('EVENT', 'vencounter_render id=' + ev.id + ' type=' + (ev.type || (ev.__dungeon ? 'dungeon' : '?')) + ' choices=' + node.choices.length);
+
+    // Botão tátil compacto ◆ 3D no cabeçalho do encontro de exploração (lazy-load sob demanda)
+    try {
+      var _encOv = document.getElementById('encounter-overlay');
+      var _encHdr = _encOv && _encOv.querySelector('.enc-header');
+      if (_encHdr && window.ExploreScene3DView && typeof window.ExploreScene3DView.openAreaModal === 'function') {
+        var _oldEv3d = _encHdr.querySelector('#venc-view-3d-btn');
+        if (_oldEv3d && _oldEv3d.parentNode) _oldEv3d.parentNode.removeChild(_oldEv3d);
+        var _ev3dBtn = document.createElement('button');
+        _ev3dBtn.type = 'button';
+        _ev3dBtn.id = 'venc-view-3d-btn';
+        _ev3dBtn.title = 'Ver local do evento em 3D';
+        _ev3dBtn.textContent = '◆ 3D';
+        _ev3dBtn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:5;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);color:#ffe89e;font-family:Cinzel,serif;font-size:11px;font-weight:700;padding:4px 8px;cursor:pointer;';
+        if (getComputedStyle(_encHdr).position === 'static') _encHdr.style.position = 'relative';
+        _ev3dBtn.onclick = function (evt) {
+          if (evt && evt.stopPropagation) evt.stopPropagation();
+          window.ExploreScene3DView.openAreaModal({
+            kind: ev.__dungeon ? 'dungeon' : 'event',
+            biome: (typeof S !== 'undefined' && S && S.biome) || 'plains',
+            mapId: (typeof S !== 'undefined' && S && (ev.__dungeon ? ev._mapId : S.mapId)) || 'plains_01',
+            id: String((ev.__dungeon && ev._mapId) ? ev._mapId : (ev.id || 'event_focus')),
+            title: String(ev._pickedTitle || ev.title || 'Local do Evento'),
+          });
+        };
+        _encHdr.appendChild(_ev3dBtn);
+      }
+    } catch (_) {}
 
   } catch (e) {
 

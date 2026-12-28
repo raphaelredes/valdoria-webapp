@@ -14,7 +14,7 @@
         charId: '',
         name: 'Aventureiro',
         cls: 'Guerreiro',
-        icon: '⚔️',
+        icon: '◆',
         level: 1,
         hp: 20,
         maxHp: 20,
@@ -40,6 +40,12 @@
             .replace(/"/g, '&quot;')
             .replace(/'/g, '&#39;');
     }
+
+    function _partyToast(msg, type, dur) {
+        if (typeof window.__V_PARTY_RAW_TOAST_FN === 'function') window.__V_PARTY_RAW_TOAST_FN(_esc(msg), type, dur);
+        else if (typeof window.vToast === 'function') window.vToast(_esc(msg), type, dur);
+    }
+
 
     // Elementos DOM cacheados
     var _hudEl = null;
@@ -181,7 +187,7 @@
         html += '    <span class="v-party-code-badge" id="v-party-copy-code" title="Toque para copiar código da sala">#' + _esc(sid) + '</span>';
         if (_partyState.dungeon_threat) {
             var dt = _partyState.dungeon_threat;
-            html += '    <span class="v-party-threat-badge threat-' + _esc(dt.stage_id || 'silent') + '" title="' + _esc(dt.stage_desc || '') + '">◆ ' + _esc(dt.stage_name || 'Silencioso') + ' (' + (dt.alert_level || 0) + '%)</span>';
+            html += '    <span class="v-party-threat-badge threat-' + _esc(dt.stage_id || 'silent') + '" title="' + _esc(dt.stage_desc || '') + '">◆ ' + _esc(dt.stage_name || 'Silencioso') + ' (' + Number(dt.alert_level || 0) + '%)</span>';
         }
         html += '  </div>';
         html += '  <div class="v-party-hud-controls">';
@@ -197,7 +203,7 @@
         // Alerta de Corda / Turn Timer Combat2
         if (_partyState.combat && _partyState.combat.rope_active) {
             html += '<div class="v-party-rope-badge">';
-            html += '  <span>◆ Turno esgotando: ' + (_partyState.combat.turn_time_left || 0) + 's (Esquiva Automática iminente)</span>';
+            html += '  <span>◆ Turno esgotando: ' + Number(_partyState.combat.turn_time_left || 0) + 's (Esquiva Automática iminente)</span>';
             html += '</div>';
         }
 
@@ -214,7 +220,7 @@
             if (isMomentum) {
                 html += '<div class="v-party-momentum-banner" title="Ímpeto Tático: Conclua as ações do bloco cooperativo em menos de 15s para ganhar +5 de Inspiração de Comitiva!">';
                 html += '  <span class="v-party-momentum-tag">◆ ÍMPETO TÁTICO ATIVO</span>';
-                html += '  <span class="v-party-momentum-clock">⏱️ ' + tRemaining + 's (+5s por ação)</span>';
+                html += '  <span class="v-party-momentum-clock">▸ ' + tRemaining + 's (+5s por ação)</span>';
                 html += '</div>';
             }
         }
@@ -293,8 +299,8 @@
             html += '    <div class="v-party-info">';
             html += '      <div class="v-party-name">' + _esc(m.name || 'Aventureiro') + (isMe ? ' (Você)' : '') + '</div>';
             html += '      <div class="v-party-subtext">';
-            html += '        <span>Nv.' + (m.level || 1) + ' ' + _esc(m.character_class || '') + '</span>';
-            html += '        <span>◆ ' + (m.armor_class || 14) + '</span>';
+            html += '        <span>Nv.' + Number(m.level || 1) + ' ' + _esc(m.character_class || '') + '</span>';
+            html += '        <span>◆ ' + Number(m.armor_class || 14) + '</span>';
             html += '      </div>';
             html += '    </div>';
             html += '  </div>';
@@ -302,14 +308,14 @@
             // Badges de Ausência e Controle Temporário
             if (m.controller_uid && m.controller_uid !== m.uid) {
                 var isMeControlling = (m.controller_uid === _cfg.uid);
-                html += '<div class="v-party-badge-controller">' + (isMeControlling ? '🎮 Você está controlando' : '🎮 Sob controle de aliado') + '</div>';
+                html += '<div class="v-party-badge-controller">' + (isMeControlling ? '◆ Você está controlando' : '◆ Sob controle de aliado') + '</div>';
             } else if (m.is_ai_controlled) {
-                html += '<div class="v-party-badge-ai">🤖 IA Tática Ativa</div>';
+                html += '<div class="v-party-badge-ai">◇ IA Tática Ativa</div>';
             }
 
             // Badges de Ação Preparada (PHB p. 193)
             if (m.ready_action) {
-                html += '<div class="v-party-ready-badge">🎯 Ação Preparada</div>';
+                html += '<div class="v-party-ready-badge">◆ Ação Preparada</div>';
             }
 
             // Barras de PV e MP
@@ -347,7 +353,7 @@
             copyBtn.onclick = function () {
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(sid);
-                    if (global.vToast) global.vToast('Código da comitiva copiado: #' + sid, 'ok');
+                    if (global.vToast) _partyToast('Código da comitiva copiado: #' + sid, 'ok');
                 }
             };
         }
@@ -414,10 +420,10 @@
         }
         if (delta.leader_migrated) {
             if (_partyState) _partyState.leader_uid = delta.leader_migrated.new_leader_uid;
-            if (global.vToast) global.vToast('👑 Liderança transferida para ' + delta.leader_migrated.new_leader_name + ' (ausência do líder anterior)', 'info');
+            if (global.vToast) _partyToast('◆ Liderança transferida para ' + delta.leader_migrated.new_leader_name + ' (ausência do líder anterior)', 'info');
         }
         if (delta.auto_dodge) {
-            if (global.vToast) global.vToast('⏳ Turno esgotou: ' + delta.auto_dodge.actor_name + ' assumiu Esquiva automática!', 'warning');
+            if (global.vToast) _partyToast('◇ Turno esgotou: ' + delta.auto_dodge.actor_name + ' assumiu Esquiva automática!', 'warning');
         }
         if (delta.camp_rest_proposal) {
             _partyState.camp_rest_proposal = delta.camp_rest_proposal;
@@ -427,7 +433,7 @@
             if (delta.camp_rest_resolved.accepted && delta.camp_rest_resolved.outcome) {
                 _showCampSummaryModal(delta.camp_rest_resolved.outcome);
             } else if (global.vToast) {
-                global.vToast('🏕️ ' + (delta.camp_rest_resolved.reason || 'Descanso cancelado.'), 'err');
+                _partyToast('◆ ' + (delta.camp_rest_resolved.reason || 'Descanso cancelado.'), 'err');
             }
         }
         if (delta.trade_requested) {
@@ -445,27 +451,27 @@
             _partyState.active_trade = null;
             _closeTradeModal();
             if (global.vToast) {
-                global.vToast('⚖️ Troca concluída com sucesso entre ' + delta.trade_completed.p1_name + ' e ' + delta.trade_completed.p2_name + '!', 'ok');
+                _partyToast('◆ Troca concluída com sucesso entre ' + delta.trade_completed.p1_name + ' e ' + delta.trade_completed.p2_name + '!', 'ok');
             }
         }
         if (delta.trade_cancelled) {
             _partyState.active_trade = null;
             _closeTradeModal();
             if (global.vToast) {
-                global.vToast('⚖️ ' + (delta.trade_cancelled.reason || 'Negociação cancelada.'), 'warning');
+                _partyToast('◆ ' + (delta.trade_cancelled.reason || 'Negociação cancelada.'), 'warning');
             }
         }
         if (delta.death_save_broadcast) {
             var dsb = delta.death_save_broadcast;
             if (dsb.crit_success) {
-                if (global.vToast) global.vToast('✦ MILAGRE EM CAMPO! ' + dsb.actorName + ' rolou Natural 20, recuperou 1 PV e se levantou!', 'ok');
+                if (global.vToast) _partyToast('✦ MILAGRE EM CAMPO! ' + dsb.actorName + ' rolou Natural 20, recuperou 1 PV e se levantou!', 'ok');
             } else if (dsb.is_dead) {
-                if (global.vToast) global.vToast('💀 Tragédia! ' + dsb.actorName + ' sucumbiu às salvaguardas contra a morte...', 'err');
+                if (global.vToast) _partyToast('✕ Tragédia! ' + dsb.actorName + ' sucumbiu às salvaguardas contra a morte...', 'err');
             } else if (dsb.is_stable) {
-                if (global.vToast) global.vToast('◆ ' + dsb.actorName + ' foi estabilizado a 0 PV e respira com alívio.', 'ok');
+                if (global.vToast) _partyToast('◆ ' + dsb.actorName + ' foi estabilizado a 0 PV e respira com alívio.', 'ok');
             } else {
                 var sLabel = dsb.success ? 'Sucesso' : 'Falha';
-                if (global.vToast) global.vToast('🎲 Salvaguarda (' + dsb.actorName + '): d20=' + dsb.d20 + ' [' + sLabel + ' ' + dsb.total_successes + '/3 S, ' + dsb.total_failures + '/3 F]', dsb.success ? 'ok' : 'warning');
+                if (global.vToast) _partyToast('◆ Salvaguarda (' + dsb.actorName + '): d20=' + dsb.d20 + ' [' + sLabel + ' ' + dsb.total_successes + '/3 S, ' + dsb.total_failures + '/3 F]', dsb.success ? 'ok' : 'warning');
             }
         }
         if (delta.challenge_started || delta.challenge_update) {
@@ -512,7 +518,7 @@
                 _partyState.active_loot_rolls = _partyState.active_loot_rolls.filter(function (x) { return x && x.roll_id !== lr.roll_id; });
             }
             if (global.vToast && lr.winner_name) {
-                global.vToast('◆ ' + lr.winner_name + ' conquistou ' + (lr.item_name || 'o item') + '!', 'ok');
+                _partyToast('◆ ' + lr.winner_name + ' conquistou ' + (lr.item_name || 'o item') + '!', 'ok');
             }
         }
         if (delta.lore_discovery) {
@@ -520,11 +526,11 @@
             var disc = delta.lore_discovery;
             _partyState.lore_journal.entries[disc.entry_id] = disc;
             _partyState.lore_journal.total_entries = Object.keys(_partyState.lore_journal.entries).length;
-            if (global.vToast) global.vToast('📖 Novo conhecimento registrado: ' + (disc.title || 'Fraqueza identificada!'), 'ok');
+            if (global.vToast) _partyToast('◆ Novo conhecimento registrado: ' + (disc.title || 'Fraqueza identificada!'), 'ok');
         }
         if (delta.combat_revivify) {
             var cr = delta.combat_revivify;
-            if (global.vToast) global.vToast('✦ ' + cr.actorName + ' canalizou Reviver sobre ' + cr.targetName + '!', 'ok');
+            if (global.vToast) _partyToast('✦ ' + cr.actorName + ' canalizou Reviver sobre ' + cr.targetName + '!', 'ok');
         }
     }
 
@@ -730,15 +736,15 @@
         html += '  <div class="v-party-modal-title">◇ Ausência de Aventureiro</div>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
-        html += '  <p><strong>' + (absentMember.name || 'O companheiro') + '</strong> (' + (absentMember.character_class || 'Aventureiro') + ') não respondeu à rodada nos últimos 30 segundos.</p>';
+        html += '  <p><strong>' + _esc(absentMember.name || 'O companheiro') + '</strong> (' + _esc(absentMember.character_class || 'Aventureiro') + ') não respondeu à rodada nos últimos 30 segundos.</p>';
         html += '  <p style="color:#beb09b; font-size:13.5px; line-height:1.5;">Como a comitiva deseja prosseguir para manter o ritmo da batalha?</p>';
         html += '  <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-ghost-ai" style="padding:10px;">';
-        html += '      <span>🤖 Ativar Controle por IA Tática</span>';
+        html += '      <span>◇ Ativar Controle por IA Tática</span>';
         html += '      <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Adota postura defensiva e ações seguras</span>';
         html += '    </button>';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ghost-takeover" style="padding:10px;">';
-        html += '      <span>🎮 Assumir Controle Temporário</span>';
+        html += '      <span>◆ Assumir Controle Temporário</span>';
         html += '      <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Você comanda as ações até o aliado reconectar</span>';
         html += '    </button>';
         html += '  </div>';
@@ -758,9 +764,9 @@
                         user_id: _cfg.uid,
                         action: { type: 'ghosting_delegate_ai', target_uid: absentMember.uid },
                     });
-                    if (global.vToast) global.vToast('IA tática assumiu o turno de ' + absentMember.name, 'ok');
+                    if (global.vToast) _partyToast('IA tática assumiu o turno de ' + absentMember.name, 'ok');
                 } catch (e) {
-                    if (global.vToast) global.vToast('Falha ao delegar para IA: ' + e.message, 'err');
+                    if (global.vToast) _partyToast('Falha ao delegar para IA: ' + e.message, 'err');
                 }
             };
         }
@@ -775,9 +781,9 @@
                         user_id: _cfg.uid,
                         action: { type: 'ghosting_takeover', target_uid: absentMember.uid },
                     });
-                    if (global.vToast) global.vToast('Você assumiu temporariamente o controle de ' + absentMember.name, 'ok');
+                    if (global.vToast) _partyToast('Você assumiu temporariamente o controle de ' + absentMember.name, 'ok');
                 } catch (e) {
-                    if (global.vToast) global.vToast('Falha ao assumir controle: ' + e.message, 'err');
+                    if (global.vToast) _partyToast('Falha ao assumir controle: ' + e.message, 'err');
                 }
             };
         }
@@ -793,7 +799,7 @@
         var itemName = lootData.item_name || 'Tesouro Encontrado';
         var itemType = lootData.item_type || 'weapon';
         var itemTags = lootData.tags || [];
-        var icon = lootData.icon || '💎';
+        var icon = lootData.icon || '◆';
         var desc = lootData.description || 'Um valioso item encontrado pela comitiva.';
 
         var isEligibleNeed = _isClassEligibleForNeed(itemType, itemTags, _cfg.cls);
@@ -807,27 +813,27 @@
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">🎲 Distribuição de Saque</div>';
+        html += '  <div class="v-party-modal-title">◆ Distribuição de Saque</div>';
         html += '</div>';
         html += '<div class="v-party-timer-bar">';
         html += '  <div class="v-party-timer-bar-fill" id="v-loot-timer-fill" style="width:100%;"></div>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <div class="v-party-loot-item-preview">';
-        html += '    <div class="v-party-loot-item-icon">' + icon + '</div>';
+        html += '    <div class="v-party-loot-item-icon">' + _esc(icon) + '</div>';
         html += '    <div class="v-party-loot-item-info">';
-        html += '      <div class="v-party-loot-item-name">' + itemName + '</div>';
-        html += '      <div class="v-party-loot-item-type">' + desc + '</div>';
+        html += '      <div class="v-party-loot-item-name">' + _esc(itemName) + '</div>';
+        html += '      <div class="v-party-loot-item-type">' + _esc(desc) + '</div>';
         html += '    </div>';
         html += '  </div>';
 
         html += '  <div class="v-party-loot-actions">';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-loot-btn-need"' + (isEligibleNeed ? '' : ' disabled title="Sua classe (' + _cfg.cls + ') não tem proficiência para Necessidade"') + '>';
-        html += '      <span>⚔️ Necessidade</span>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-loot-btn-need"' + (isEligibleNeed ? '' : ' disabled title="Sua classe (' + _esc(_cfg.cls) + ') não tem proficiência para Necessidade"') + '>';
+        html += '      <span>◆ Necessidade</span>';
         html += '      <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));">' + (isEligibleNeed ? 'Prioridade de Uso' : 'Incompatível') + '</span>';
         html += '    </button>';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-loot-btn-greed">';
-        html += '      <span>🎲 Ganância</span>';
+        html += '      <span>◆ Ganância</span>';
         html += '      <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1)));">Sorteio Aberto</span>';
         html += '    </button>';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-loot-btn-pass">';
@@ -836,7 +842,7 @@
         html += '    </button>';
         html += '  </div>';
 
-        html += '  <div class="v-party-loot-tally" id="v-loot-tally">⏳ Aguardando votos dos membros da comitiva...</div>';
+        html += '  <div class="v-party-loot-tally" id="v-loot-tally">◇ Aguardando votos dos membros da comitiva...</div>';
         html += '</div>';
 
         card.innerHTML = html;
@@ -873,7 +879,7 @@
                 choice: choice,
             }).then(function (res) {
                 if (res && res.winner_name) {
-                    if (global.vToast) global.vToast('🏆 ' + res.winner_name + ' conquistou ' + itemName + '!', 'ok');
+                    if (global.vToast) _partyToast('◆ ' + res.winner_name + ' conquistou ' + _esc(itemName) + '!', 'ok');
                 }
             }).catch(function (e) {
                 console.warn('[PartyClient] Falha no voto de saque:', e.message);
@@ -904,7 +910,7 @@
         var triggerDamage = reactionData.potential_damage || 0;
         var options = reactionData.options || [
             { id: 'shield', name: 'Escudo Arcano', icon: '◆', cost: '1 Slot Nv.1', desc: '+5 CA até próximo turno' },
-            { id: 'parry', name: 'Aparar', icon: '⚔️', cost: 'Reação', desc: 'Soma bônus de maestria à CA' },
+            { id: 'parry', name: 'Aparar', icon: '◆', cost: 'Reação', desc: 'Soma bônus de maestria à CA' },
         ];
 
         var overlay = document.createElement('div');
@@ -922,20 +928,20 @@
         html += '  <div class="v-party-timer-bar-fill" id="v-reaction-timer-fill" style="width:100%; background:linear-gradient(90deg, #ff5722, #ff9800);"></div>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
-        html += '  <p style="margin:0;"><strong>' + triggerName + '</strong> desferiu um ataque iminente contra você! (Dano estimado: <strong>' + triggerDamage + '</strong>).</p>';
+        html += '  <p style="margin:0;"><strong>' + _esc(triggerName) + '</strong> desferiu um ataque iminente contra você! (Dano estimado: <strong>' + _esc(triggerDamage) + '</strong>).</p>';
         html += '  <div class="v-party-reaction-list">';
 
         for (var i = 0; i < options.length; i++) {
             var opt = options[i];
-            html += '  <button type="button" class="v-party-reaction-opt" data-opt-id="' + opt.id + '">';
+            html += '  <button type="button" class="v-party-reaction-opt" data-opt-id="' + _esc(opt.id) + '">';
             html += '    <div style="display:flex; align-items:center; gap:8px;">';
-            html += '      <span style="font-size:18px;">' + (opt.icon || '◆') + '</span>';
+            html += '      <span style="font-size:18px;">' + _esc(opt.icon || '◆') + '</span>';
             html += '      <div>';
-            html += '        <div style="font-weight:700; font-size:13px;">' + opt.name + '</div>';
-            html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#c7b59d;">' + opt.desc + '</div>';
+            html += '        <div style="font-weight:700; font-size:13px;">' + _esc(opt.name) + '</div>';
+            html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#c7b59d;">' + _esc(opt.desc) + '</div>';
             html += '      </div>';
             html += '    </div>';
-            html += '    <span class="v-party-reaction-cost">' + (opt.cost || 'Reação') + '</span>';
+            html += '    <span class="v-party-reaction-cost">' + _esc(opt.cost || 'Reação') + '</span>';
             html += '  </button>';
         }
 
@@ -1015,11 +1021,11 @@
         menu.style.right = '12px';
 
         var pings = [
-            { type: 'focus', icon: '🎯', label: 'Foco no Alvo' },
+            { type: 'focus', icon: '◆', label: 'Foco no Alvo' },
             { type: 'danger', icon: '◇', label: 'Alerta de Perigo' },
-            { type: 'march', icon: '🚶', label: 'Ponto de Marcha' },
-            { type: 'assist', icon: '🆘', label: 'Socorro / Auxílio' },
-            { type: 'loot', icon: '💎', label: 'Espólio Valioso' },
+            { type: 'march', icon: '▸', label: 'Ponto de Marcha' },
+            { type: 'assist', icon: '◆', label: 'Socorro / Auxílio' },
+            { type: 'loot', icon: '◆', label: 'Espólio Valioso' },
         ];
 
         var html = '<div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight:700; color:var(--v-gold,#c4953a); margin-bottom:4px; text-transform:uppercase;">Pings Táticos</div>';
@@ -1068,18 +1074,18 @@
             var msg = (e && e.message && e.message.indexOf('429') !== -1)
                 ? 'Você está sinalizando rápido demais. Aguarde alguns instantes.'
                 : ('Erro ao enviar ping: ' + e.message);
-            if (global.vToast) global.vToast(msg, 'warn');
+            if (global.vToast) _partyToast(msg, 'warn');
         }
     }
 
     function _renderPingWave(ping) {
         var el = document.createElement('div');
-        el.className = 'v-party-map-ping ping-' + (ping.ping_type || 'focus');
-        var ico = '🎯';
+        var _pt = String(ping.ping_type || 'focus').replace(/[^a-z_]/gi, ''); el.className = 'v-party-map-ping ping-' + (_pt || 'focus');
+        var ico = '◆';
         if (ping.ping_type === 'danger') ico = '◇';
-        else if (ping.ping_type === 'march') ico = '🚶';
-        else if (ping.ping_type === 'assist') ico = '🆘';
-        else if (ping.ping_type === 'loot') ico = '💎';
+        else if (ping.ping_type === 'march') ico = '▸';
+        else if (ping.ping_type === 'assist') ico = '◆';
+        else if (ping.ping_type === 'loot') ico = '◆';
         el.innerHTML = ico;
 
         // Centraliza na tela ou busca elemento do hexágono se disponível
@@ -1130,7 +1136,7 @@
                 id: 'alento_coletivo',
                 title: 'Alento Coletivo',
                 subtitle: 'Proeza de Comitiva • Cura Coordenada D&D 5e',
-                icon: '💚',
+                icon: '◆',
                 explanation: 'A comitiva canaliza a inspiração mútua para reerguer as forças de todos os companheiros vivos.',
                 consequences: 'Cura instantânea de 2d6 + 3 PV para cada aventureiro vivo do grupo e estabiliza companheiros caídos. Consome 100 pontos de Inspiração.',
             },
@@ -1196,10 +1202,10 @@
                         user_id: _cfg.uid,
                         feat_id: fId,
                     });
-                    if (global.vToast) global.vToast('Proeza conclamada com sucesso!', 'ok');
+                    if (global.vToast) _partyToast('Proeza conclamada com sucesso!', 'ok');
                     await _pollState();
                 } catch (err) {
-                    if (global.vToast) global.vToast('Falha ao conclamar proeza: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Falha ao conclamar proeza: ' + err.message, 'err');
                 }
             };
         }
@@ -1221,7 +1227,7 @@
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">🎒 Baú Compartilhado da Comitiva</div>';
+        html += '  <div class="v-party-modal-title">◆ Baú Compartilhado da Comitiva</div>';
         html += '  <button type="button" class="v-party-icon-btn" id="v-stash-close">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
@@ -1235,10 +1241,10 @@
                 var it = stash[i];
                 html += '<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(30,22,16,0.8); border:1px solid rgba(196,149,58,0.25); border-radius:5px; padding:6px 10px;">';
                 html += '  <div>';
-                html += '    <div style="font-size:13px; font-weight:700; color:#f3dfa2;">' + it.name + ' <span style="color:#aaa;">(x' + it.quantity + ')</span></div>';
-                html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#888;">' + it.item_type + '</div>';
+                html += '    <div style="font-size:13px; font-weight:700; color:#f3dfa2;">' + _esc(it.name) + ' <span style="color:#aaa;">(x' + _esc(it.quantity) + ')</span></div>';
+                html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#888;">' + _esc(it.item_type) + '</div>';
                 html += '  </div>';
-                html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-take-stash" data-item-id="' + it.item_id + '" style="padding:5px 10px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">Pegar 1</button>';
+                html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-take-stash" data-item-id="' + _esc(it.item_id) + '" style="padding:5px 10px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">Pegar 1</button>';
                 html += '</div>';
             }
             html += '  </div>';
@@ -1268,11 +1274,11 @@
                         quantity: 1,
                         action_mode: 'stash_to_player',
                     });
-                    if (global.vToast) global.vToast('Item retirado para sua mochila!', 'ok');
+                    if (global.vToast) _partyToast('Item retirado para sua mochila!', 'ok');
                     await _pollState();
                     _openSharedStashModal();
                 } catch (e) {
-                    if (global.vToast) global.vToast('Erro ao pegar item: ' + e.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao pegar item: ' + e.message, 'err');
                 }
             };
         }
@@ -1295,7 +1301,7 @@
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">📖 Diário de Bordo & Bestiário Coletivo</div>';
+        html += '  <div class="v-party-modal-title">◆ Diário de Bordo & Bestiário Coletivo</div>';
         html += '  <button type="button" class="v-party-icon-btn" id="v-lore-close">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
@@ -1305,7 +1311,7 @@
 
         if (entries.length === 0) {
             html += '  <div style="text-align:center; padding:18px 12px; background:rgba(20,16,12,0.6); border:1px dashed rgba(196,149,58,0.3); border-radius:6px; color:#a09078; font-size:13.5px; line-height:1.55; margin-bottom:10px;">';
-            html += '    <div style="font-size:22px; margin-bottom:6px;">📜</div>';
+            html += '    <div style="font-size:22px; margin-bottom:6px;">◇</div>';
             html += '    O diário da comitiva ainda não possui registros ancestrais.<br>Examine criaturas ou ruínas com testes de perícia (Arcanismo, Religião, Natureza) para desvendar fraquezas!';
             html += '  </div>';
         } else {
@@ -1315,20 +1321,20 @@
                 var wClass = e.weakness_type ? ('weakness-' + e.weakness_type.toLowerCase()) : '';
                 html += '<div class="v-party-lore-card">';
                 html += '  <div class="v-party-lore-header">';
-                html += '    <span class="v-party-lore-title">' + (e.title || 'Fraqueza de Criatura') + '</span>';
+                html += '    <span class="v-party-lore-title">' + _esc(e.title || 'Fraqueza de Criatura') + '</span>';
                 if (e.weakness_type) {
-                    html += '    <span class="v-party-weakness-tag ' + wClass + '">Fraqueza: ' + e.weakness_type + ' (+' + (e.damage_bonus || 2) + ')</span>';
+                    html += '    <span class="v-party-weakness-tag ' + wClass + '">Fraqueza: ' + _esc(e.weakness_type) + ' (+' + _esc(e.damage_bonus || 2) + ')</span>';
                 }
                 html += '  </div>';
                 if (e.tactical_note) {
-                    html += '  <div class="v-party-lore-tactical"><strong>Efeito Tático:</strong> ' + e.tactical_note + '</div>';
+                    html += '  <div class="v-party-lore-tactical"><strong>Efeito Tático:</strong> ' + _esc(e.tactical_note) + '</div>';
                 }
                 if (e.lore_description) {
-                    html += '  <div class="v-party-lore-desc">' + e.lore_description + '</div>';
+                    html += '  <div class="v-party-lore-desc">' + _esc(e.lore_description) + '</div>';
                 }
                 html += '  <div class="v-party-lore-footer">';
-                html += '    <span>Descrito por: ' + (e.discovered_by_name || 'Aventureiro') + '</span>';
-                html += '    <span>' + (e.category || 'bestiário').toUpperCase() + '</span>';
+                html += '    <span>Descrito por: ' + _esc(e.discovered_by_name || 'Aventureiro') + '</span>';
+                html += '    <span>' + _esc((e.category || 'bestiário').toUpperCase()) + '</span>';
                 html += '  </div>';
                 html += '</div>';
             }
@@ -1394,11 +1400,11 @@
         html += '      <div style="margin-top:8px;">';
         html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Sua Função no Acampamento:</div>';
         html += '        <div class="v-party-camp-roles-grid" id="v-camp-propose-roles">';
-        html += '          <div class="v-party-camp-role-card is-selected" data-role="sentinel"><span class="r-icon">👁️</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
-        html += '          <div class="v-party-camp-role-card" data-role="cook"><span class="r-icon">🍲</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
-        html += '          <div class="v-party-camp-role-card" data-role="camo"><span class="r-icon">🌿</span><strong>Camuflador</strong><small>-15 Alerta</small></div>';
-        html += '          <div class="v-party-camp-role-card" data-role="medic"><span class="r-icon">🩹</span><strong>Curandeiro</strong><small>Bálsamos extras</small></div>';
-        html += '          <div class="v-party-camp-role-card" data-role="scholar"><span class="r-icon">📜</span><strong>Cronista</strong><small>+15 Cumplicidade</small></div>';
+        html += '          <div class="v-party-camp-role-card is-selected" data-role="sentinel"><span class="r-icon">◇</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
+        html += '          <div class="v-party-camp-role-card" data-role="cook"><span class="r-icon">◇</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
+        html += '          <div class="v-party-camp-role-card" data-role="camo"><span class="r-icon">◇</span><strong>Camuflador</strong><small>-15 Alerta</small></div>';
+        html += '          <div class="v-party-camp-role-card" data-role="medic"><span class="r-icon">◇</span><strong>Curandeiro</strong><small>Bálsamos extras</small></div>';
+        html += '          <div class="v-party-camp-role-card" data-role="scholar"><span class="r-icon">◇</span><strong>Cronista</strong><small>+15 Cumplicidade</small></div>';
         html += '        </div>';
         html += '      </div>';
 
@@ -1445,9 +1451,9 @@
                         rest_type: 'short',
                         hit_dice: 1,
                     });
-                    if (global.vToast) global.vToast('Proposta de Descanso Curto enviada à comitiva!', 'ok');
+                    if (global.vToast) _partyToast('Proposta de Descanso Curto enviada à comitiva!', 'ok');
                 } catch (e) {
-                    if (global.vToast) global.vToast('Erro ao propor descanso: ' + e.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao propor descanso: ' + e.message, 'err');
                 }
             };
         }
@@ -1463,9 +1469,9 @@
                         rest_type: 'long',
                         role_id: selectedProposeRole,
                     });
-                    if (global.vToast) global.vToast('Proposta de Descanso Longo enviada com sua função escolhida!', 'ok');
+                    if (global.vToast) _partyToast('Proposta de Descanso Longo enviada com sua função escolhida!', 'ok');
                 } catch (e) {
-                    if (global.vToast) global.vToast('Erro ao propor descanso: ' + e.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao propor descanso: ' + e.message, 'err');
                 }
             };
         }
@@ -1493,18 +1499,18 @@
         html += '  <div class="v-party-modal-title">◆ Proposta de ' + (isLong ? 'Descanso Longo' : 'Descanso Curto') + '</div>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
-        html += '  <p><strong>' + proposer + '</strong> propôs um <strong>' + (isLong ? 'Descanso Longo' : 'Descanso Curto') + '</strong> para a comitiva.</p>';
+        html += '  <p><strong>' + _esc(proposer) + '</strong> propôs um <strong>' + (isLong ? 'Descanso Longo' : 'Descanso Curto') + '</strong> para a comitiva.</p>';
         html += '  <div class="v-party-camp-explainer">';
         if (isLong) {
             html += '    <p style="font-size:13.5px; line-height:1.55; color:#e0d0b8;">✔ <strong>Efeito:</strong> Recuperação de 100% dos PV e PM para todos, remoção de exaustão e resolução de tarefas de vigília.</p>';
             html += '    <div style="margin-top:8px;">';
             html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Escolha sua Tarefa na Noite:</div>';
             html += '      <div class="v-party-camp-roles-grid" id="v-camp-vote-roles">';
-            html += '        <div class="v-party-camp-role-card is-selected" data-role="sentinel"><span class="r-icon">👁️</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
-            html += '        <div class="v-party-camp-role-card" data-role="cook"><span class="r-icon">🍲</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
-            html += '        <div class="v-party-camp-role-card" data-role="camo"><span class="r-icon">🌿</span><strong>Camuflador</strong><small>-15 Alerta</small></div>';
-            html += '        <div class="v-party-camp-role-card" data-role="medic"><span class="r-icon">🩹</span><strong>Curandeiro</strong><small>Bálsamos</small></div>';
-            html += '        <div class="v-party-camp-role-card" data-role="scholar"><span class="r-icon">📜</span><strong>Cronista</strong><small>+15 Cumplicidade</small></div>';
+            html += '        <div class="v-party-camp-role-card is-selected" data-role="sentinel"><span class="r-icon">◇</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
+            html += '        <div class="v-party-camp-role-card" data-role="cook"><span class="r-icon">◇</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
+            html += '        <div class="v-party-camp-role-card" data-role="camo"><span class="r-icon">◇</span><strong>Camuflador</strong><small>-15 Alerta</small></div>';
+            html += '        <div class="v-party-camp-role-card" data-role="medic"><span class="r-icon">◇</span><strong>Curandeiro</strong><small>Bálsamos</small></div>';
+            html += '        <div class="v-party-camp-role-card" data-role="scholar"><span class="r-icon">◇</span><strong>Cronista</strong><small>+15 Cumplicidade</small></div>';
             html += '      </div>';
             html += '    </div>';
         } else {
@@ -1560,9 +1566,9 @@
                         hit_dice: dVal,
                         role_id: selectedVoteRole,
                     });
-                    if (global.vToast) global.vToast('Voto de descanso e tarefa registrados!', 'ok');
+                    if (global.vToast) _partyToast('Voto de descanso e tarefa registrados!', 'ok');
                 } catch (e) {
-                    if (global.vToast) global.vToast('Falha no voto de descanso: ' + e.message, 'err');
+                    if (global.vToast) _partyToast('Falha no voto de descanso: ' + e.message, 'err');
                 }
             };
         }
@@ -1578,9 +1584,9 @@
                         proposal_id: proposal.proposal_id,
                         choice: 'decline',
                     });
-                    if (global.vToast) global.vToast('Você recusou a proposta de descanso.', 'warn');
+                    if (global.vToast) _partyToast('Você recusou a proposta de descanso.', 'warn');
                 } catch (e) {
-                    if (global.vToast) global.vToast('Falha ao recusar: ' + e.message, 'err');
+                    if (global.vToast) _partyToast('Falha ao recusar: ' + e.message, 'err');
                 }
             };
         }
@@ -1601,13 +1607,13 @@
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">🏕️ Relato da Fogueira & Desfecho do Descanso</div>';
+        html += '  <div class="v-party-modal-title">◆ Relato da Fogueira & Desfecho do Descanso</div>';
         html += '  <button type="button" class="v-party-icon-btn" id="v-camp-sum-close">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
 
         if (outcome.campfire_scene) {
-            html += '<div class="v-party-camp-scene-box">' + outcome.campfire_scene + '</div>';
+            html += '<div class="v-party-camp-scene-box">' + _esc(outcome.campfire_scene) + '</div>';
         }
 
         if (outcome.ambush_triggered) {
@@ -1616,7 +1622,7 @@
                 : '◆ ALERTA DE EMBOSCADA! As sentinelas ouviram passos nas sombras e acordaram o bando a tempo!';
             html += '<div class="v-party-camp-ambush-alert ' + (outcome.ambush_surprised ? 'is-surprised' : 'is-alert') + '">' + ambushAlert + '</div>';
         } else {
-            html += '<div class="v-party-camp-peaceful-badge">🌙 Noite pacífica sob a proteção das sentinelas. Vitalidade plena recuperada!</div>';
+            html += '<div class="v-party-camp-peaceful-badge">◇ Noite pacífica sob a proteção das sentinelas. Vitalidade plena recuperada!</div>';
         }
 
         var results = outcome.role_results || [];
@@ -1627,9 +1633,9 @@
                 var r = results[i];
                 var statusIcon = r.success ? '✦' : '◇';
                 html += '<div class="v-party-camp-result-row ' + (r.success ? 'is-success' : 'is-failure') + '">';
-                html += '  <div class="result-role">' + r.role_icon + ' ' + r.role_name + '</div>';
-                html += '  <div class="result-actor">' + r.member_name + ' (' + r.stat_used + ' ' + r.total + ' vs CD ' + r.dc + ')</div>';
-                html += '  <div class="result-summary">' + statusIcon + ' ' + r.summary + '</div>';
+                html += '  <div class="result-role">' + _esc(r.role_icon) + ' ' + _esc(r.role_name) + '</div>';
+                html += '  <div class="result-actor">' + _esc(r.member_name) + ' (' + _esc(r.stat_used) + ' ' + _esc(r.total) + ' vs CD ' + _esc(r.dc) + ')</div>';
+                html += '  <div class="result-summary">' + statusIcon + ' ' + _esc(r.summary) + '</div>';
                 html += '</div>';
             }
             html += '</div>';
@@ -1637,13 +1643,13 @@
 
         html += '<div class="v-party-camp-rewards-strip">';
         if (outcome.temp_hp_granted > 0) {
-            html += '<span class="camp-reward-tag">🍲 +' + outcome.temp_hp_granted + ' PV Temporários</span>';
+            html += '<span class="camp-reward-tag">◇ +' + _esc(outcome.temp_hp_granted) + ' PV Temporários</span>';
         }
         if (outcome.threat_delta < 0) {
-            html += '<span class="camp-reward-tag">🌿 ' + outcome.threat_delta + ' Alerta da Masmorra</span>';
+            html += '<span class="camp-reward-tag">◇ ' + _esc(outcome.threat_delta) + ' Alerta da Masmorra</span>';
         }
         if (outcome.synergy_points_granted > 0) {
-            html += '<span class="camp-reward-tag">📜 +' + outcome.synergy_points_granted + ' Cumplicidade</span>';
+            html += '<span class="camp-reward-tag">◇ +' + _esc(outcome.synergy_points_granted) + ' Cumplicidade</span>';
         }
         html += '</div>';
 
@@ -1676,7 +1682,7 @@
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">👥 Comitiva Multiplayer</div>';
+        html += '  <div class="v-party-modal-title">◆ Comitiva Multiplayer</div>';
         html += '  <button type="button" class="v-party-icon-btn" id="v-lobby-close">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
@@ -1685,7 +1691,7 @@
             html += '  <p style="color:#d5c7b3; font-size:13px;">Reúna até 4 aventureiros para desbravar masmorras e combater lado a lado.</p>';
             html += '  <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">';
             html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-party-create-btn" style="padding:12px;">';
-            html += '      <span>⚔️ Criar Nova Comitiva</span>';
+            html += '      <span>◆ Criar Nova Comitiva</span>';
             html += '      <span style="font-size:max(11.5px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Você será o líder da sala</span>';
             html += '    </button>';
             html += '    <div style="text-align:center; color:#888; font-size:max(11px, calc(11.5px * var(--v-font-scale, 1)));">— OU —</div>';
@@ -1705,9 +1711,9 @@
             html += '  <div style="display:flex; justify-content:space-between; align-items:center; background:rgba(0,0,0,0.3); border-radius:6px; padding:8px 10px;">';
             html += '    <div>';
             html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a89880;">Código da Comitiva:</div>';
-            html += '      <div style="font-family:monospace; font-size:15px; font-weight:700; color:var(--v-gold,#c4953a);">#' + _partyState.session_id + '</div>';
+            html += '      <div style="font-family:monospace; font-size:15px; font-weight:700; color:var(--v-gold,#c4953a);">#' + _esc(_partyState.session_id) + '</div>';
             html += '    </div>';
-            html += '    <button type="button" class="v-party-icon-btn" id="v-lobby-share">📋 Compartilhar</button>';
+            html += '    <button type="button" class="v-party-icon-btn" id="v-lobby-share">◇ Compartilhar</button>';
             html += '  </div>';
 
             html += '  <div style="font-size:13px; font-weight:700; color:#d8cbb8; margin-top:8px;">Aventureiros na Comitiva (' + members.length + '/4):</div>';
@@ -1716,17 +1722,17 @@
                 var mem = members[i];
                 html += '  <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(30,22,16,0.8); border:1px solid rgba(196,149,58,0.25); border-radius:5px; padding:6px 10px;">';
                 html += '    <div style="display:flex; align-items:center; gap:8px;">';
-                html += '      <span>' + (mem.icon || '⚔️') + '</span>';
+                html += '      <span>' + _esc(mem.icon || '◆') + '</span>';
                 html += '      <div>';
-                html += '        <div style="font-size:13px; font-weight:700; color:#f0e6d2;">' + mem.name + (mem.uid === _partyState.leader_uid ? ' 👑' : '') + '</div>';
-                html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078;">Nv.' + mem.level + ' ' + mem.character_class + '</div>';
+                html += '        <div style="font-size:13px; font-weight:700; color:#f0e6d2;">' + mem.name + (mem.uid === _partyState.leader_uid ? ' ◆' : '') + '</div>';
+                html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078;">Nv.' + _esc(mem.level) + ' ' + _esc(mem.character_class) + '</div>';
                 html += '      </div>';
                 html += '    </div>';
                 html += '    <div style="display:flex; align-items:center; gap:6px;">';
                 if (mem.uid !== _cfg.uid) {
-                    html += '      <button type="button" class="v-party-trade-init-btn" data-trade-uid="' + mem.uid + '" title="Trocar Itens e Moedas">⚖️ Negociar</button>';
+                    html += '      <button type="button" class="v-party-trade-init-btn" data-trade-uid="' + _esc(mem.uid) + '" title="Trocar Itens e Moedas">◆ Negociar</button>';
                 }
-                html += '      <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:' + (mem.ready ? '#4caf50' : '#ffa000') + ';">' + (mem.ready ? '✓ Pronto' : '⏳ Aguardando') + '</span>';
+                html += '      <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:' + (mem.ready ? '#4caf50' : '#ffa000') + ';">' + (mem.ready ? '✓ Pronto' : '◇ Aguardando') + '</span>';
                 html += '    </div>';
                 html += '  </div>';
             }
@@ -1738,14 +1744,14 @@
 
             var FORMATIONS_DICT = {
                 line: { name: 'Linha Padrão', icon: '◆', benefit: 'Retaguarda ganha +2 CA de cobertura contra ataques à distância.' },
-                wedge: { name: 'Cunha de Assalto', icon: '⚔️', benefit: 'Toda a comitiva recebe +1 de bônus no ataque na 1ª rodada de combate.' },
-                protect: { name: 'Proteção ao Núcleo', icon: '🧙', benefit: 'Conjuradores no centro ganham Vantagem em salvaguardas de Concentração.' },
-                scattered: { name: 'Marcha Dispersa', icon: '🌫️', benefit: 'Espaçamento aberto: Vantagem em DES contra magias ou armadilhas de área.' }
+                wedge: { name: 'Cunha de Assalto', icon: '◆', benefit: 'Toda a comitiva recebe +1 de bônus no ataque na 1ª rodada de combate.' },
+                protect: { name: 'Proteção ao Núcleo', icon: '◇', benefit: 'Conjuradores no centro ganham Vantagem em salvaguardas de Concentração.' },
+                scattered: { name: 'Marcha Dispersa', icon: '◇', benefit: 'Espaçamento aberto: Vantagem em DES contra magias ou armadilhas de área.' }
             };
 
             html += '  <div class="v-party-formation-box">';
             html += '    <div class="v-party-formation-title">';
-            html += '      <span>🧭 Formação Tática de Marcha</span>';
+            html += '      <span>◆ Formação Tática de Marcha</span>';
             html += '      <span class="v-party-formation-badge">' + (FORMATIONS_DICT[currentFormation] ? FORMATIONS_DICT[currentFormation].name : currentFormation) + '</span>';
             html += '    </div>';
 
@@ -1783,7 +1789,7 @@
                 html += '      <span class="v-party-synergy-tier-badge">' + _esc(syn.tier_name || 'Companheiros') + '</span>';
                 html += '    </div>';
                 html += '    <div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#c7b59d; margin-top:4px;">';
-                html += '      <strong>Vínculo:</strong> ' + _synPts + ' pts ' + (_synNext ? '(Próximo grau em ' + _synNext + ' pts)' : '(Grau Máximo)');
+                html += '      <strong>Vínculo:</strong> ' + _esc(_synPts) + ' pts ' + (_synNext ? '(Próximo grau em ' + _esc(_synNext) + ' pts)' : '(Grau Máximo)');
                 html += '    </div>';
                 html += '    <div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#ffd54f; margin-top:2px;">';
                 html += '      <strong>Efeito Ativo:</strong> ' + _esc(_synBenefit);
@@ -1793,7 +1799,7 @@
 
             html += '  <div style="display:flex; gap:8px; margin-top:10px;">';
             html += '    <button type="button" class="v-party-loot-btn ' + (isReady ? 'v-party-loot-btn-pass' : 'v-party-loot-btn-need') + '" id="v-lobby-ready-btn" style="flex:1; padding:10px;">';
-            html += '      <span>' + (isReady ? '⏳ Desmarcar Prontidão' : '✔ Estou Pronto') + '</span>';
+            html += '      <span>' + (isReady ? '◇ Desmarcar Prontidão' : '✔ Estou Pronto') + '</span>';
             html += '    </button>';
             html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-lobby-leave-btn" style="padding:10px 14px;">';
             html += '      <span>🚪 Sair</span>';
@@ -1818,7 +1824,7 @@
                         await _createParty();
                         _openLobbyModal();
                     } catch (e) {
-                        if (global.vToast) global.vToast('Erro ao criar comitiva: ' + e.message, 'err');
+                        if (global.vToast) _partyToast('Erro ao criar comitiva: ' + e.message, 'err');
                     }
                 };
             }
@@ -1828,14 +1834,14 @@
                     var inp = document.getElementById('v-party-join-input');
                     var code = inp ? inp.value.trim().replace(/^#/, '') : '';
                     if (!code) {
-                        if (global.vToast) global.vToast('Digite o código da comitiva.', 'warn');
+                        if (global.vToast) _partyToast('Digite o código da comitiva.', 'warn');
                         return;
                     }
                     try {
                         await _joinParty(code);
                         _openLobbyModal();
                     } catch (e) {
-                        if (global.vToast) global.vToast('Erro ao entrar na comitiva: ' + e.message, 'err');
+                        if (global.vToast) _partyToast('Erro ao entrar na comitiva: ' + e.message, 'err');
                     }
                 };
             }
@@ -1846,7 +1852,7 @@
                     var text = 'Entre na minha comitiva em Lendas de Valdoria! Código: #' + _partyState.session_id;
                     if (navigator.clipboard && navigator.clipboard.writeText) {
                         navigator.clipboard.writeText(text);
-                        if (global.vToast) global.vToast('Convite copiado para área de transferência!', 'ok');
+                        if (global.vToast) _partyToast('Convite copiado para área de transferência!', 'ok');
                     }
                 };
             }
@@ -1864,10 +1870,10 @@
                         if (res && res.ok && res.trade) {
                             _partyState.active_trade = res.trade;
                             _openTradeModal(res.trade);
-                            if (global.vToast) global.vToast('Convite de negociação enviado!', 'info');
+                            if (global.vToast) _partyToast('Convite de negociação enviado!', 'info');
                         }
                     } catch (err) {
-                        if (global.vToast) global.vToast('Falha ao negociar: ' + err.message, 'err');
+                        if (global.vToast) _partyToast('Falha ao negociar: ' + err.message, 'err');
                     }
                 };
             }
@@ -1884,7 +1890,7 @@
                         await _pollState();
                         _openLobbyModal();
                     } catch (e) {
-                        if (global.vToast) global.vToast('Erro ao alternar prontidão: ' + e.message, 'err');
+                        if (global.vToast) _partyToast('Erro ao alternar prontidão: ' + e.message, 'err');
                     }
                 };
             }
@@ -1894,9 +1900,9 @@
                     _closeModal();
                     try {
                         await _leaveParty();
-                        if (global.vToast) global.vToast('Você deixou a comitiva.', 'ok');
+                        if (global.vToast) _partyToast('Você deixou a comitiva.', 'ok');
                     } catch (e) {
-                        if (global.vToast) global.vToast('Erro ao sair da comitiva: ' + e.message, 'err');
+                        if (global.vToast) _partyToast('Erro ao sair da comitiva: ' + e.message, 'err');
                     }
                 };
             }
@@ -1915,11 +1921,11 @@
                             });
                             if (fRes && fRes.ok) {
                                 _partyState.marching_formation = targetF;
-                                if (global.vToast) global.vToast('Formação tática alterada para ' + (FORMATIONS_DICT[targetF] ? FORMATIONS_DICT[targetF].name : targetF) + '!', 'ok');
+                                if (global.vToast) _partyToast('Formação tática alterada para ' + (FORMATIONS_DICT[targetF] ? FORMATIONS_DICT[targetF].name : targetF) + '!', 'ok');
                                 _openLobbyModal();
                             }
                         } catch (err) {
-                            if (global.vToast) global.vToast('Erro ao alterar formação: ' + err.message, 'warn');
+                            if (global.vToast) _partyToast('Erro ao alterar formação: ' + err.message, 'warn');
                         }
                     };
                 }
@@ -1962,7 +1968,7 @@
             _partyState = res.state;
             _renderHud();
             _startRealtimeStream();
-            if (global.vToast) global.vToast('Comitiva criada com sucesso! Código: #' + res.session_id, 'ok');
+            if (global.vToast) _partyToast('Comitiva criada com sucesso! Código: #' + res.session_id, 'ok');
             return res.state;
         }
         throw new Error((res && res.error) || 'Falha ao criar comitiva');
@@ -1986,7 +1992,7 @@
             _partyState = res.state;
             _renderHud();
             _startRealtimeStream();
-            if (global.vToast) global.vToast('Você entrou na comitiva #' + sessionId + '!', 'ok');
+            if (global.vToast) _partyToast('Você entrou na comitiva #' + sessionId + '!', 'ok');
             return res.state;
         }
         throw new Error((res && res.error) || 'Falha ao ingressar na comitiva');
@@ -2031,7 +2037,7 @@
         html += '  <div class="v-party-modal-title">Proposta de Negociação Direta</div>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
-        html += '  <p style="color:#f0e6d2; font-size:13px;">O companheiro <strong>' + (trade.p1_name || 'Aventureiro') + '</strong> convidou você para negociar itens e Valdoritas diretamente.</p>';
+        html += '  <p style="color:#f0e6d2; font-size:13px;">O companheiro <strong>' + _esc(trade.p1_name || 'Aventureiro') + '</strong> convidou você para negociar itens e Valdoritas diretamente.</p>';
         html += '  <p style="font-size:max(12px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#c7b59d;">As ofertas são bloqueadas em duas fases protegidas antes da confirmação mútua, prevenindo perdas ou trocas desonestas.</p>';
         html += '  <div style="display:flex; gap:8px; margin-top:12px;">';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-inv-accept" style="flex:1; padding:10px;">✔ Aceitar Negociação</button>';
@@ -2059,7 +2065,7 @@
                         _openTradeModal(res.trade);
                     }
                 } catch (err) {
-                    if (global.vToast) global.vToast('Erro ao aceitar negociação: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao aceitar negociação: ' + err.message, 'err');
                 }
             };
         }
@@ -2133,10 +2139,10 @@
         html += '    <div class="v-party-trade-col">';
         html += '      <div class="v-party-trade-col-header">';
         html += '        <span>Sua Oferta</span>';
-        html += '        <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#beb09b;">(' + _cfg.name + ')</span>';
+        html += '        <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#beb09b;">(' + _esc(_cfg.name) + ')</span>';
         html += '      </div>';
         html += '      <div class="v-party-trade-lock-badge ' + (myLocked ? 'locked' : 'unlocked') + '">';
-        html += '        ' + (myLocked ? '🔒 OFERTA TRAVADA' : '🔓 AJUSTANDO OFERTA');
+        html += '        ' + (myLocked ? '◆ OFERTA TRAVADA' : '◇ AJUSTANDO OFERTA');
         html += '      </div>';
         html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078; font-weight:700;">Itens Ofertados:</div>';
         html += '      <div class="v-party-trade-items" id="v-trade-my-items">';
@@ -2146,7 +2152,7 @@
             for (var i = 0; i < myItems.length; i++) {
                 var itm = myItems[i];
                 html += '    <div class="v-party-trade-item-pill">';
-                html += '      <span>' + (itm.name || itm.item_id) + ' x' + (itm.quantity || 1) + '</span>';
+                html += '      <span>' + _esc(itm.name || itm.item_id) + ' x' + Number(itm.quantity || 1) + '</span>';
                 if (!myLocked) {
                     html += '  <button type="button" class="v-party-icon-btn v-trade-remove-item" data-idx="' + i + '" style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); padding:2px 6px;">✕</button>';
                 }
@@ -2158,7 +2164,7 @@
         html += '      <div class="v-party-trade-gold-box">';
         html += '        <span>◆ Valdoritas:</span>';
         if (!myLocked) {
-            html += '    <input type="number" id="v-trade-gold-inp" min="0" value="' + myGold + '" style="width:60px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:2px;" />';
+            html += '    <input type="number" id="v-trade-gold-inp" min="0" value="' + _esc(myGold) + '" style="width:60px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:2px;" />';
         } else {
             html += '    <strong style="color:#ffd700;">' + myGold + (myGold === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
         }
@@ -2167,10 +2173,10 @@
         if (!myLocked) {
             html += '    <div style="display:flex; gap:6px;">';
             html += '      <button type="button" class="v-party-loot-btn" id="v-trade-add-item-btn" style="flex:1; padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">+ Item da Mochila</button>';
-            html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-lock-btn" style="flex:1; padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">🔒 Travar Oferta</button>';
+            html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-lock-btn" style="flex:1; padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◆ Travar Oferta</button>';
             html += '    </div>';
         } else {
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-unlock-btn" style="padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">🔓 Destravar e Modificar</button>';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-unlock-btn" style="padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◇ Destravar e Modificar</button>';
         }
         html += '    </div>';
 
@@ -2178,10 +2184,10 @@
         html += '    <div class="v-party-trade-col">';
         html += '      <div class="v-party-trade-col-header">';
         html += '        <span>Oferta do Companheiro</span>';
-        html += '        <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#beb09b;">(' + partnerName + ')</span>';
+        html += '        <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#beb09b;">(' + _esc(partnerName) + ')</span>';
         html += '      </div>';
         html += '      <div class="v-party-trade-lock-badge ' + (partnerLocked ? 'locked' : 'unlocked') + '">';
-        html += '        ' + (partnerLocked ? '🔒 OFERTA TRAVADA' : '⏳ AJUSTANDO OFERTA');
+        html += '        ' + (partnerLocked ? '◆ OFERTA TRAVADA' : '◇ AJUSTANDO OFERTA');
         html += '      </div>';
         html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078; font-weight:700;">Itens Ofertados:</div>';
         html += '      <div class="v-party-trade-items">';
@@ -2191,7 +2197,7 @@
             for (var j = 0; j < partnerItems.length; j++) {
                 var pItm = partnerItems[j];
                 html += '    <div class="v-party-trade-item-pill">';
-                html += '      <span>' + (pItm.name || pItm.item_id) + ' x' + (pItm.quantity || 1) + '</span>';
+                html += '      <span>' + _esc(pItm.name || pItm.item_id) + ' x' + Number(pItm.quantity || 1) + '</span>';
                 html += '    </div>';
             }
         }
@@ -2213,7 +2219,7 @@
         html += '  <div style="display:flex; gap:8px; margin-top:8px;">';
         if (bothLocked) {
             html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-confirm-btn" style="flex:2; padding:12px; font-size:13.5px;" ' + (myConfirmed ? 'disabled' : '') + '>';
-            html += '    ' + (myConfirmed ? '⏳ Aguardando confirmação de ' + partnerName : '✔ Confirmar Troca Bilateral');
+            html += '    ' + (myConfirmed ? '◇ Aguardando confirmação de ' + partnerName : '✔ Confirmar Troca Bilateral');
             html += '  </button>';
         } else {
             html += '  <div style="flex:2; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#a09078; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px;">';
@@ -2273,7 +2279,7 @@
                         _refreshTradeModal(res.trade);
                     }
                 } catch (err) {
-                    if (global.vToast) global.vToast('Erro ao travar oferta: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao travar oferta: ' + err.message, 'err');
                 }
             };
         }
@@ -2293,7 +2299,7 @@
                         _refreshTradeModal(res.trade);
                     }
                 } catch (err) {
-                    if (global.vToast) global.vToast('Erro ao destravar: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao destravar: ' + err.message, 'err');
                 }
             };
         }
@@ -2332,7 +2338,7 @@
                         _refreshTradeModal(res.trade);
                     }
                 } catch (err) {
-                    if (global.vToast) global.vToast('Erro ao remover item: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao remover item: ' + err.message, 'err');
                 }
             };
         }
@@ -2360,7 +2366,7 @@
         html += '<div class="v-party-modal-body">';
         html += '  <div class="v-party-camp-block">';
         html += '    <div class="v-party-camp-block-title">O Que Está Sendo Escolhido:</div>';
-        html += '    <div class="v-party-camp-block-desc">Você está prestes a concluir a troca definitiva com <strong>' + partnerName + '</strong>.</div>';
+        html += '    <div class="v-party-camp-block-desc">Você está prestes a concluir a troca definitiva com <strong>' + _esc(partnerName) + '</strong>.</div>';
         html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); line-height:1.45; color:#e0d0b8; margin:6px 0;">';
         html += '      <div>◆ <strong>Você Entrega:</strong> ' + myItems.length + (myItems.length === 1 ? ' item' : ' itens') + ' e ' + myGold + (myGold === 1 ? ' Valdorita' : ' Valdoritas') + '.</div>';
         html += '      <div>◆ <strong>Você Recebe:</strong> ' + partnerItems.length + (partnerItems.length === 1 ? ' item' : ' itens') + ' e ' + partnerGold + (partnerGold === 1 ? ' Valdorita' : ' Valdoritas') + '.</div>';
@@ -2395,7 +2401,7 @@
                     _refreshTradeModal(res.trade);
                 }
             } catch (err) {
-                if (global.vToast) global.vToast('Erro ao confirmar: ' + err.message, 'err');
+                if (global.vToast) _partyToast('Erro ao confirmar: ' + err.message, 'err');
             }
         };
     }
@@ -2408,7 +2414,7 @@
         }
         var inv = (myMember && myMember.inventory) || [];
         if (inv.length === 0) {
-            if (global.vToast) global.vToast('Sua mochila na comitiva está vazia.', 'info');
+            if (global.vToast) _partyToast('Sua mochila na comitiva está vazia.', 'info');
             return;
         }
 
@@ -2419,13 +2425,13 @@
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
 
-        var html = '<div class="v-party-modal-header"><div class="v-party-modal-title">🎒 Selecionar Item para Troca</div><button type="button" class="v-party-icon-btn" id="v-picker-close">✖</button></div>';
+        var html = '<div class="v-party-modal-header"><div class="v-party-modal-title">◆ Selecionar Item para Troca</div><button type="button" class="v-party-icon-btn" id="v-picker-close">✖</button></div>';
         html += '<div class="v-party-modal-body"><div style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;">';
         for (var j = 0; j < inv.length; j++) {
             var itm = inv[j];
-            html += '<button type="button" class="v-party-loot-btn v-trade-pick-btn" data-id="' + itm.item_id + '" data-name="' + (itm.name || itm.item_id) + '" style="padding:8px 10px; text-align:left; align-items:flex-start;">';
-            html += '  <div style="font-weight:700;">' + (itm.name || itm.item_id) + '</div>';
-            html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#c7b59d;">Quantidade disponível: ' + (itm.quantity || 1) + '</div>';
+            html += '<button type="button" class="v-party-loot-btn v-trade-pick-btn" data-id="' + _esc(itm.item_id) + '" data-name="' + _esc(itm.name || itm.item_id) + '" style="padding:8px 10px; text-align:left; align-items:flex-start;">';
+            html += '  <div style="font-weight:700;">' + _esc(itm.name || itm.item_id) + '</div>';
+            html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#c7b59d;">Quantidade disponível: ' + Number(itm.quantity || 1) + '</div>';
             html += '</button>';
         }
         html += '</div></div>';
@@ -2462,7 +2468,7 @@
                         _refreshTradeModal(res.trade);
                     }
                 } catch (err) {
-                    if (global.vToast) global.vToast('Erro ao ofertar item: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao ofertar item: ' + err.message, 'err');
                 }
             };
         }
@@ -2495,7 +2501,7 @@
         html += '  <p style="color:#f0dcd0; font-size:13.5px; line-height:1.55; margin:0 0 8px 0;">Seu aventureiro está inconsciente a 0 PV. Três sucessos estabilizam sua respiração; três falhas resultam em morte permanente.</p>';
 
         html += '  <div class="v-ds-track">';
-        html += '    <span style="font-size:13px; font-weight:700; color:#81c784;">Sucessos (' + ds.s + '/3):</span>';
+        html += '    <span style="font-size:13px; font-weight:700; color:#81c784;">Sucessos (' + _esc(ds.s) + '/3):</span>';
         html += '    <div class="v-ds-pips-row">';
         for (var s = 1; s <= 3; s++) {
             html += '  <div class="v-ds-pip v-ds-pip-s ' + (s <= ds.s ? 'active' : '') + '"></div>';
@@ -2504,7 +2510,7 @@
         html += '  </div>';
 
         html += '  <div class="v-ds-track">';
-        html += '    <span style="font-size:13px; font-weight:700; color:#e57373;">Falhas (' + ds.f + '/3):</span>';
+        html += '    <span style="font-size:13px; font-weight:700; color:#e57373;">Falhas (' + _esc(ds.f) + '/3):</span>';
         html += '    <div class="v-ds-pips-row">';
         for (var f = 1; f <= 3; f++) {
             html += '  <div class="v-ds-pip v-ds-pip-f ' + (f <= ds.f ? 'active' : '') + '"></div>';
@@ -2514,7 +2520,7 @@
 
         if (canRoll) {
             html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-ds-roll-btn" style="width:100%; padding:12px; margin-top:10px; font-size:13.5px;">';
-            html += '    🎲 Rolar Salvaguarda Contra a Morte (1d20)';
+            html += '    ◆ Rolar Salvaguarda Contra a Morte (1d20)';
             html += '  </button>';
         } else {
             html += '  <div style="font-size:13px; line-height:1.5; color:#beb09b; text-align:center; padding:8px; background:rgba(0,0,0,0.3); border-radius:4px; margin-top:8px;">';
@@ -2523,8 +2529,8 @@
         }
 
         html += '  <div style="display:flex; gap:8px; margin-top:10px;">';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ds-ping-help" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">🆘 Sinalizar Socorro</button>';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-ds-spectate-btn" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">👁️ Ver Campo</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ds-ping-help" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◆ Sinalizar Socorro</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-ds-spectate-btn" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◇ Ver Campo</button>';
         html += '  </div>';
 
         html += '</div>';
@@ -2540,7 +2546,7 @@
         if (btnHelp) {
             btnHelp.onclick = function () {
                 _sendPing('assist', 0, 0, 'Companheiro caído a 0 PV precisa de cura!');
-                if (global.vToast) global.vToast('Alerta de socorro transmitido para a comitiva!', 'ok');
+                if (global.vToast) _partyToast('Alerta de socorro transmitido para a comitiva!', 'ok');
             };
         }
 
@@ -2557,7 +2563,7 @@
                     await _pollState();
                 } catch (err) {
                     btnRoll.disabled = false;
-                    if (global.vToast) global.vToast('Erro ao rolar salvaguarda: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao rolar salvaguarda: ' + err.message, 'err');
                 }
             };
         }
@@ -2605,13 +2611,13 @@
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">🧭 ' + (challenge.title || 'Desafio de Perícias Coletivas') + '</div>';
+        html += '  <div class="v-party-modal-title">◆ ' + _esc(challenge.title || 'Desafio de Perícias Coletivas') + '</div>';
         html += '  <button type="button" class="v-party-icon-btn" id="v-ch-close-x">✖</button>';
         html += '</div>';
 
         html += '<div class="v-party-modal-body">';
         if (challenge.description) {
-            html += '  <p style="color:#f0dcd0; font-size:13.5px; line-height:1.55; margin:0 0 8px 0;">' + challenge.description + '</p>';
+            html += '  <p style="color:#f0dcd0; font-size:13.5px; line-height:1.55; margin:0 0 8px 0;">' + _esc(challenge.description) + '</p>';
         }
 
         // Relógio de Progresso da Comitiva (Progress Clocks)
@@ -2630,13 +2636,13 @@
         }
         html += '    </div>';
 
-        html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#ffe082;">⏱️ ' + timeLeft + 's</div>';
+        html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#ffe082;">▸ ' + _esc(timeLeft) + 's</div>';
         html += '  </div>';
 
         // Desfechos do Desafio
         if (challenge.status === 'victory') {
             html += '  <div style="background:rgba(46,125,50,0.25); border:1px solid #4caf50; border-radius:6px; padding:10px; text-align:center; margin:8px 0;">';
-            html += '    <div style="font-size:14px; font-weight:700; color:#81c784;">🏆 Vitória da Comitiva!</div>';
+            html += '    <div style="font-size:14px; font-weight:700; color:#81c784;">◆ Vitória da Comitiva!</div>';
             html += '    <div style="font-size:13px; line-height:1.5; color:#c8e6c9; margin-top:2px;">O obstáculo coletivo foi superado com maestria pela comitiva.</div>';
             html += '  </div>';
         } else if (challenge.status === 'partial_victory') {
@@ -2646,7 +2652,7 @@
             html += '  </div>';
         } else if (challenge.status === 'defeat') {
             html += '  <div style="background:rgba(198,40,40,0.25); border:1px solid #f44336; border-radius:6px; padding:10px; text-align:center; margin:8px 0;">';
-            html += '    <div style="font-size:14px; font-weight:700; color:#e57373;">💀 Fracasso Crítico da Comitiva</div>';
+            html += '    <div style="font-size:14px; font-weight:700; color:#e57373;">✕ Fracasso Crítico da Comitiva</div>';
             html += '    <div style="font-size:13px; line-height:1.5; color:#ffcdd2; margin-top:2px;">O perigo ambiental cobrou seu preço, ativando armadilhas ou emboscada na câmara!</div>';
             html += '  </div>';
         }
@@ -2658,10 +2664,10 @@
             var skills = challenge.skills || [];
             for (var i = 0; i < skills.length; i++) {
                 var sk = skills[i];
-                html += '    <button type="button" class="v-challenge-skill-btn" data-key="' + sk.skill_key + '">';
+                html += '    <button type="button" class="v-challenge-skill-btn" data-key="' + _esc(sk.skill_key) + '">';
                 html += '      <div style="display:flex; flex-direction:column; gap:2px;">';
-                html += '        <div style="font-weight:700; font-size:13px; color:#ffe082;">🎲 ' + sk.skill_name + ' <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a1887f;">(CD ' + sk.dc + ' | ' + sk.attr.toUpperCase() + ')</span></div>';
-                html += '        <div style="font-size:13px; line-height:1.45; color:#ded1be;">' + sk.description + '</div>';
+                html += '        <div style="font-weight:700; font-size:13px; color:#ffe082;">◆ ' + _esc(sk.skill_name) + ' <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a1887f;">(CD ' + _esc(sk.dc) + ' | ' + sk.attr.toUpperCase() + ')</span></div>';
+                html += '        <div style="font-size:13px; line-height:1.45; color:#ded1be;">' + _esc(sk.description) + '</div>';
                 html += '      </div>';
                 html += '      <div style="font-size:16px;">▸</div>';
                 html += '    </button>';
@@ -2669,7 +2675,7 @@
             html += '  </div>';
 
             html += '  <div style="display:flex; gap:8px; margin-top:8px;">';
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ch-assist-btn" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">🤝 Ajudar Companheiro (Conceder Vantagem)</button>';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ch-assist-btn" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◆ Ajudar Companheiro (Conceder Vantagem)</button>';
             html += '  </div>';
         }
 
@@ -2684,11 +2690,11 @@
                     var sCol = ev.success ? '#81c784' : '#e57373';
                     var sTxt = ev.success ? '✔ Sucesso' : '✖ Falha';
                     var advNote = ev.has_advantage ? ' (Vantagem)' : '';
-                    html += '<div><strong>' + ev.member_name + '</strong> usou ' + ev.skill_name + advNote + ': d20=' + ev.roll + ' (Total ' + ev.total + ' vs CD ' + ev.dc + ') → <span style="color:' + sCol + '; font-weight:700;">' + sTxt + '</span></div>';
+                    html += '<div><strong>' + _esc(ev.member_name) + '</strong> usou ' + ev.skill_name + advNote + ': d20=' + _esc(ev.roll) + ' (Total ' + _esc(ev.total) + ' vs CD ' + _esc(ev.dc) + ') → <span style="color:' + sCol + '; font-weight:700;">' + sTxt + '</span></div>';
                 } else if (ev.type === 'assist') {
-                    html += '<div style="color:#ffd54f;">🤝 <strong>' + ev.member_name + '</strong> concedeu auxílio tático a ' + ev.target_name + '.</div>';
+                    html += '<div style="color:#ffd54f;">◆ <strong>' + _esc(ev.member_name) + '</strong> concedeu auxílio tático a ' + _esc(ev.target_name) + '.</div>';
                 } else if (ev.message) {
-                    html += '<div style="color:#beb09b;">' + ev.message + '</div>';
+                    html += '<div style="color:#beb09b;">' + _esc(ev.message) + '</div>';
                 }
             }
             html += '  </div>';
@@ -2733,7 +2739,7 @@
                     await _pollState();
                 } catch (err) {
                     ev.currentTarget.disabled = false;
-                    if (global.vToast) global.vToast(err.message, 'warn');
+                    if (global.vToast) _partyToast(err.message, 'warn');
                 }
             };
         }
@@ -2757,7 +2763,7 @@
         }
 
         if (eligible.length === 0) {
-            if (global.vToast) global.vToast('Não há outros companheiros na comitiva para auxiliar.', 'warn');
+            if (global.vToast) _partyToast('Não há outros companheiros na comitiva para auxiliar.', 'warn');
             return;
         }
 
@@ -2779,8 +2785,8 @@
         html += '  <div style="display:flex; flex-direction:column; gap:6px; margin:8px 0;">';
         for (var j = 0; j < eligible.length; j++) {
             var m = eligible[j];
-            html += '    <button type="button" class="v-party-loot-btn v-ast-target-btn" data-uid="' + m.uid + '" data-name="' + (m.name || 'Companheiro') + '" style="padding:8px 10px; text-align:left;">';
-            html += '      <span>' + (m.icon || '⚔️') + ' ' + (m.name || 'Companheiro') + ' (' + (m.character_class || 'Aventureiro') + ')</span>';
+            html += '    <button type="button" class="v-party-loot-btn v-ast-target-btn" data-uid="' + _esc(m.uid) + '" data-name="' + _esc(m.name || 'Companheiro') + '" style="padding:8px 10px; text-align:left;">';
+            html += '      <span>' + _esc(m.icon || '◆') + ' ' + _esc(m.name || 'Companheiro') + ' (' + _esc(m.character_class || 'Aventureiro') + ')</span>';
             html += '    </button>';
         }
         html += '  </div>';
@@ -2810,10 +2816,10 @@
                         _partyState.active_challenge = res.challenge_state;
                         _refreshSkillChallengeModal(res.challenge_state);
                     }
-                    if (global.vToast) global.vToast('Auxílio concedido a ' + targetName + ' (Vantagem no próximo teste)!', 'ok');
+                    if (global.vToast) _partyToast('Auxílio concedido a ' + targetName + ' (Vantagem no próximo teste)!', 'ok');
                     await _pollState();
                 } catch (err) {
-                    if (global.vToast) global.vToast('Erro ao auxiliar companheiro: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Erro ao auxiliar companheiro: ' + err.message, 'err');
                 }
             };
         }
@@ -2833,18 +2839,18 @@
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-summary-card';
 
-        var phaseLabel = summary.phase === 'victory' ? '🏆 VITÓRIA ESMAGADORA' : '💀 DERROTA DRAMÁTICA';
+        var phaseLabel = summary.phase === 'victory' ? '◆ VITÓRIA ESMAGADORA' : '✕ DERROTA DRAMÁTICA';
         var phaseColor = summary.phase === 'victory' ? '#81c784' : '#e57373';
 
         var html = '';
         html += '<div class="v-party-modal-header">';
-        html += '  <div class="v-party-modal-title">⚔️ Resumo Tático da Batalha</div>';
+        html += '  <div class="v-party-modal-title">◆ Resumo Tático da Batalha</div>';
         html += '  <button type="button" class="v-party-icon-btn" id="v-sum-close-x">✖</button>';
         html += '</div>';
 
         html += '<div class="v-party-modal-body">';
         html += '  <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(196,149,58,0.25); padding-bottom:6px; margin-bottom:8px;">';
-        html += '    <div style="font-size:13px; color:#ded1be;"><strong>Cenário:</strong> ' + (summary.biome || 'Masmorra') + ' | <strong>Duração:</strong> ' + (summary.rounds || 1) + ' Rodadas</div>';
+        html += '    <div style="font-size:13px; color:#ded1be;"><strong>Cenário:</strong> ' + _esc(summary.biome || 'Masmorra') + ' | <strong>Duração:</strong> ' + Number(summary.rounds || 1) + ' Rodadas</div>';
         html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:' + phaseColor + ';">' + phaseLabel + '</div>';
         html += '  </div>';
 
@@ -2855,23 +2861,23 @@
             var m = members[i];
             html += '    <div class="v-summary-member-card">';
             html += '      <div style="display:flex; justify-content:space-between; align-items:center;">';
-            html += '        <div style="font-size:13px; font-weight:700; color:#ffe082;">' + (m.icon || '⚔️') + ' ' + (m.name || 'Aventureiro') + '</div>';
-            html += '        <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#a1887f;">' + (m.character_class || 'Classe') + '</div>';
+            html += '        <div style="font-size:13px; font-weight:700; color:#ffe082;">' + _esc(m.icon || '◆') + ' ' + _esc(m.name || 'Aventureiro') + '</div>';
+            html += '        <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#a1887f;">' + _esc(m.character_class || 'Classe') + '</div>';
             html += '      </div>';
 
             if (m.honors && m.honors.length > 0) {
                 html += '    <div>';
                 for (var h = 0; h < m.honors.length; h++) {
-                    html += '    <span class="v-summary-honor-badge">' + m.honors[h] + '</span> ';
+                    html += '    <span class="v-summary-honor-badge">' + _esc(m.honors[h]) + '</span> ';
                 }
                 html += '    </div>';
             }
 
             html += '      <div style="display:flex; flex-direction:column; gap:2px; margin-top:4px;">';
-            html += '        <div class="v-summary-stat-row"><span>💥 Dano Infligido:</span><strong>' + (m.damage_dealt || 0) + '</strong></div>';
-            html += '        <div class="v-summary-stat-row"><span>◇ Dano Sofrido:</span><strong>' + (m.damage_taken || 0) + '</strong></div>';
-            html += '        <div class="v-summary-stat-row"><span>💚 Cura Concedida:</span><strong>' + (m.healing_done || 0) + '</strong></div>';
-            html += '        <div class="v-summary-stat-row"><span>💀 Inimigos Abatidos:</span><strong>' + (m.kills || 0) + '</strong></div>';
+            html += '        <div class="v-summary-stat-row"><span>◆ Dano Infligido:</span><strong>' + Number(m.damage_dealt || 0) + '</strong></div>';
+            html += '        <div class="v-summary-stat-row"><span>◇ Dano Sofrido:</span><strong>' + Number(m.damage_taken || 0) + '</strong></div>';
+            html += '        <div class="v-summary-stat-row"><span>◆ Cura Concedida:</span><strong>' + Number(m.healing_done || 0) + '</strong></div>';
+            html += '        <div class="v-summary-stat-row"><span>✕ Inimigos Abatidos:</span><strong>' + Number(m.kills || 0) + '</strong></div>';
             html += '      </div>';
             html += '    </div>';
         }
@@ -2879,12 +2885,12 @@
 
         // Totais e Espólios
         html += '  <div class="v-summary-rewards-box">';
-        html += '    <strong>Totais da Comitiva:</strong> ⚔ ' + (summary.total_party_damage || 0) + ' Dano Total | ◇ ' + (summary.total_party_taken || 0) + ' Sofrido | ✦ ' + (summary.total_party_healing || 0) + ' Curado';
+        html += '    <strong>Totais da Comitiva:</strong> ◆ ' + Number(summary.total_party_damage || 0) + ' Dano Total | ◇ ' + Number(summary.total_party_taken || 0) + ' Sofrido | ✦ ' + Number(summary.total_party_healing || 0) + ' Curado';
         html += '  </div>';
 
         // Botões de Ação
         html += '  <div style="display:flex; gap:8px; margin-top:10px;">';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-sum-copy-telegram" style="flex:2; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));">📋 Copiar Relatório para o Telegram</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-sum-copy-telegram" style="flex:2; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));">◇ Copiar Relatório para o Telegram</button>';
         html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-sum-done-btn" style="flex:1; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));">← Continuar Viagem</button>';
         html += '  </div>';
 
@@ -2910,12 +2916,12 @@
                     navigator.clipboard.writeText(text).then(function () {
                         btnCopy.textContent = '✔ Relatório Copiado!';
                         btnCopy.style.background = '#4caf50';
-                        if (global.vToast) global.vToast('Relatório tático copiado para a área de transferência!', 'ok');
+                        if (global.vToast) _partyToast('Relatório tático copiado para a área de transferência!', 'ok');
                     }).catch(function () {
-                        if (global.vToast) global.vToast('Erro ao copiar relatório.', 'warn');
+                        if (global.vToast) _partyToast('Erro ao copiar relatório.', 'warn');
                     });
                 } else {
-                    if (global.vToast) global.vToast('Área de transferência indisponível no navegador.', 'warn');
+                    if (global.vToast) _partyToast('Área de transferência indisponível no navegador.', 'warn');
                 }
             };
         }
@@ -2987,11 +2993,11 @@
                     _renderHud();
                 }
                 var msg = res.message || (res.success ? 'Distração bem-sucedida! Alerta reduzido.' : 'A distração falhou! Alerta aumentou.');
-                if (global.vToast) global.vToast(msg, res.success ? 'ok' : 'warn');
+                if (global.vToast) _partyToast(msg, res.success ? 'ok' : 'warn');
                 return res;
             }
         } catch (err) {
-            if (global.vToast) global.vToast('Falha na manobra de distração: ' + err.message, 'err');
+            if (global.vToast) _partyToast('Falha na manobra de distração: ' + err.message, 'err');
         }
         return false;
     }
@@ -3008,7 +3014,7 @@
                 return res.result;
             }
         } catch (err) {
-            if (global.vToast) global.vToast('Erro na eleição do orador: ' + err.message, 'err');
+            if (global.vToast) _partyToast('Erro na eleição do orador: ' + err.message, 'err');
         }
         return null;
     }
@@ -3025,11 +3031,11 @@
             });
             if (res && res.ok) {
                 if (res.lore_journal) _partyState.lore_journal = res.lore_journal;
-                if (global.vToast) global.vToast(res.message, res.success ? 'ok' : 'warn');
+                if (global.vToast) _partyToast(res.message, res.success ? 'ok' : 'warn');
                 return res;
             }
         } catch (err) {
-            if (global.vToast) global.vToast('Falha na identificação: ' + err.message, 'err');
+            if (global.vToast) _partyToast('Falha na identificação: ' + err.message, 'err');
         }
         return null;
     }
@@ -3044,12 +3050,12 @@
             });
             if (res && res.ok) {
                 if (res.state) _partyState.combat = res.state;
-                if (global.vToast) global.vToast('✦ Prece de Reviver canalizada com sucesso!', 'ok');
+                if (global.vToast) _partyToast('✦ Prece de Reviver canalizada com sucesso!', 'ok');
                 _renderHud();
                 return res;
             }
         } catch (err) {
-            if (global.vToast) global.vToast('Erro ao reviver companheiro: ' + err.message, 'err');
+            if (global.vToast) _partyToast('Erro ao reviver companheiro: ' + err.message, 'err');
         }
         return false;
     }
@@ -3064,7 +3070,7 @@
             cost: '1 Slot Nv.1',
             desc: 'Concede +5 na CA contra o ataque desencadeante e imunidade a Mísseis Mágicos.',
             options: [
-                { value: 'on_hit_fatal', label: 'Automático: Se o ataque acertar e for letal' },
+                { value: 'auto_if_hit_and_threat', label: 'Automático: Se o ataque acertar e for letal' },
                 { value: 'always', label: 'Automático: Sempre que o ataque for acertar a CA base' },
             ],
             defaultOption: 'on_hit_fatal',
@@ -3072,11 +3078,11 @@
         {
             id: 'protect_ally',
             name: 'Proteger Aliado / Interceptar',
-            icon: '🤝',
+            icon: '◆',
             cost: 'Reação',
             desc: 'Impõe Desvantagem no ataque do inimigo contra um companheiro adjacente (1 hexágono).',
             options: [
-                { value: 'on_ally_low_hp', label: 'Automático: Se o companheiro estiver com PV baixo (<30%)' },
+                { value: 'auto_protect_ally', label: 'Automático: Se o companheiro estiver com PV baixo (<30%)' },
                 { value: 'always', label: 'Automático: Sempre que um companheiro adjacente for alvejado' },
             ],
             defaultOption: 'on_ally_low_hp',
@@ -3088,7 +3094,7 @@
             cost: 'Reação',
             desc: 'Reduz o dano recebido pela metade contra um atacante visível.',
             options: [
-                { value: 'on_high_damage', label: 'Automático: Apenas contra dano alto (>10 PV)' },
+                { value: 'auto_halve_damage', label: 'Automático: Apenas contra dano alto (>10 PV)' },
                 { value: 'always', label: 'Automático: Contra o primeiro ataque recebido na rodada' },
             ],
             defaultOption: 'on_high_damage',
@@ -3096,7 +3102,7 @@
         {
             id: 'opportunity_attack',
             name: 'Ataque de Oportunidade',
-            icon: '⚔️',
+            icon: '◆',
             cost: 'Reação',
             desc: 'Desfere um golpe corpo a corpo imediato quando um inimigo sai do seu alcance sem Desengajar.',
             options: [
@@ -3216,7 +3222,7 @@
                 try {
                     await _setReactionMatrix(newMatrix);
                 } catch (err) {
-                    if (global.vToast) global.vToast('Falha ao salvar preferências de reação: ' + err.message, 'err');
+                    if (global.vToast) _partyToast('Falha ao salvar preferências de reação: ' + err.message, 'err');
                 }
             };
         }
@@ -3238,11 +3244,11 @@
                         break;
                     }
                 }
-                if (global.vToast) global.vToast('◆ Matriz de Reações sincronizada com sucesso!', 'ok');
+                if (global.vToast) _partyToast('◆ Matriz de Reações sincronizada com sucesso!', 'ok');
                 return res;
             }
         } catch (err) {
-            if (global.vToast) global.vToast('Erro ao atualizar matriz de reações: ' + err.message, 'err');
+            if (global.vToast) _partyToast('Erro ao atualizar matriz de reações: ' + err.message, 'err');
             throw err;
         }
         return false;
@@ -3263,12 +3269,12 @@
             });
             if (res && res.ok) {
                 if (res.combat) _partyState.combat = res.combat;
-                if (global.vToast) global.vToast('⏳ Ação adiada no bloco compartilhado. Companheiros podem agir primeiro!', 'info');
+                if (global.vToast) _partyToast('◇ Ação adiada no bloco compartilhado. Companheiros podem agir primeiro!', 'info');
                 _renderHud();
                 return res;
             }
         } catch (err) {
-            if (global.vToast) global.vToast('Erro ao adiar ação: ' + err.message, 'err');
+            if (global.vToast) _partyToast('Erro ao adiar ação: ' + err.message, 'err');
         }
         return false;
     }
@@ -3289,12 +3295,12 @@
             });
             if (res && res.ok) {
                 if (res.combat) _partyState.combat = res.combat;
-                if (global.vToast) global.vToast('Ação Preparada armada! Aguardando gatilho do inimigo.', 'ok');
+                if (global.vToast) _partyToast('Ação Preparada armada! Aguardando gatilho do inimigo.', 'ok');
                 _renderHud();
                 return res;
             }
         } catch (err) {
-            if (global.vToast) global.vToast('Erro ao armar ação preparada: ' + err.message, 'err');
+            if (global.vToast) _partyToast('Erro ao armar ação preparada: ' + err.message, 'err');
         }
         return false;
     }
