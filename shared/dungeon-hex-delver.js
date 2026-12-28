@@ -1250,6 +1250,7 @@
         var pinch = null;
         function _ptDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
         function onPointerDown(e) {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
             pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
             var ids = Object.keys(pointers);
             if (ids.length === 2) {
@@ -1262,7 +1263,10 @@
             try { canvas.setPointerCapture(e.pointerId); } catch (_c) {}
         }
         function onPointerMove(e) {
-            if (pointers[e.pointerId]) pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+            var _mp = pointers[e.pointerId];
+            if (!_mp) return;
+            _mp.x = e.clientX;
+            _mp.y = e.clientY;
             var ids = Object.keys(pointers);
             if (ids.length === 2 && pinch) {
                 var a = pointers[ids[0]], b = pointers[ids[1]];

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:20:34Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:26:12Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22960,10 +22960,10 @@ function _simSaveAdvDetails(defender, ability, skill) {
             /* Restrained: desvantagem em saves DES */
             if (st.restrained && ab === 'dex') disReasons.push('◇ Contido (TR DES)');
             /* Fúria: vantagem em TR de FOR */
-            if (ab === 'str' && (st.strCheckSaveAdvantage || st.strCheckAdvantage || st.rageDmg || st.id === 'furia')) advReasons.push('Fúria (TR FOR)');
+            if (ab === 'str' && (st.strCheckSaveAdvantage || st.strCheckAdvantage || st.rageDmg || st.id === 'furia' || st.id === 'rage')) advReasons.push('Fúria (TR FOR)');
             /* dexSaveAdvantage: Esquivar exige deslocamento > 0 e não incapacitado; outros efeitos (ex.: Pressa) aplicam diretamente */
             if (st.dexSaveAdvantage && ab === 'dex') {
-                if (st.id === 'esquiva') {
+                if (st.id === 'esquiva' || st.id === 'dodge') {
                     if ((typeof _simEffectiveSpeed !== 'function' || _simEffectiveSpeed(defender) > 0) && !(typeof simHasCondition === 'function' && simHasCondition(defender, 'incapacitated'))) {
                         advReasons.push('Esquivar (TR DES)');
                     }
@@ -24401,7 +24401,7 @@ function simCheckConcentrationOnDamage(target, damageAmount) {
     var hasConc = false;
     var concSpellName = '';
     for (var i = 0; i < target.se.length; i++) {
-        if (target.se[i] && target.se[i].concentration) {
+        if (target.se[i] && target.se[i].concentration && (target.se[i].turnsLeft == null || target.se[i].turnsLeft > 0)) {
             hasConc = true;
             concSpellName = target.se[i].n || target.se[i].id || 'Magia';
             break;
@@ -24415,8 +24415,14 @@ function simCheckConcentrationOnDamage(target, damageAmount) {
     var conMod = (typeof simSaveMod === 'function')
         ? simSaveMod(target, 'con')
         : Math.floor(((target.con != null ? target.con : 10) - 10) / 2);
-    var _concFeats = target.feats || [];
-    var _concHasWarCaster = _concFeats.indexOf('war_caster') >= 0 || !!target.concentration_advantage;
+    var _concFeats = Array.isArray(target.feats) ? target.feats : [];
+    var _concAcq = Array.isArray(target.acquired) ? target.acquired : [];
+    var _concHasWarCaster = _concFeats.indexOf('war_caster') >= 0
+        || _concFeats.indexOf('conjurador_de_guerra') >= 0
+        || _concAcq.indexOf('war_caster') >= 0
+        || _concAcq.indexOf('conjurador_de_guerra') >= 0
+        || !!target.war_caster
+        || !!target.concentration_advantage;
     var _concCondMode = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(target, 'con') : 'normal';
     var _concMode = (_concHasWarCaster && _concCondMode === 'disadvantage')
         ? 'normal'
@@ -25098,7 +25104,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
     /* Fúria Implacável (Bárbaro L11+) — ao cair a 0 PV em Fúria, TR CON CD 10 (+5/uso). */
     var _tgtClsNorm = String((target && (target.cls || target.classId)) || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     var _isBarbL11 = (target && (target.t === 'p' || target.t === 'a') && _tgtClsNorm.indexOf('barbar') >= 0 && ((target.lvl || target.level || 1) >= 11));
-    var _isRaging = target && target.se && target.se.some(function (x) { return x && (x.isRaging || x.rageResistance || x.id === 'furia'); });
+    var _isRaging = target && target.se && target.se.some(function (x) { return x && (x.isRaging || x.rageResistance || x.rageDmg || x.id === 'furia' || x.id === 'rage') && (x.turnsLeft == null || x.turnsLeft > 0); });
     var _massiveExc = Math.max(0, damageApplied - oldHp);
     var _isMassiveKill = _massiveExc >= ((target && (target.mhp | 0)) || 1);
     if (newHp <= 0 && _isBarbL11 && _isRaging && oldHp > 0 && !_isMassiveKill) {

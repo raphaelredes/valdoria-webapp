@@ -968,6 +968,8 @@
                 this._rafId = 0;
             }
         } else if (this._active) {
+            this._lastFrame = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+            this._canvasRect = null;
             this._wake();
         }
     };
@@ -4475,6 +4477,7 @@
         var downPos = { x: 0, y: 0 };
         var lastPos = { x: 0, y: 0 };
         var lastPinchDist = 0;
+        var midPool = { x: 0, y: 0 };
         var lastMid = null;
         var lastHoverTs = 0;
 
@@ -4496,14 +4499,18 @@
         evTarget.addEventListener('pointerdown', function (e) {
             pointers[e.pointerId] = { x: e.clientX, y: e.clientY, button: e.button, type: e.pointerType || 'mouse' };
             dragMoved = false;
-            downPos = { x: e.clientX, y: e.clientY };
-            lastPos = { x: e.clientX, y: e.clientY };
+            downPos.x = e.clientX;
+            downPos.y = e.clientY;
+            lastPos.x = e.clientX;
+            lastPos.y = e.clientY;
             var keys = Object.keys(pointers);
             if (keys.length === 2) {
                 var a = pointers[keys[0]];
                 var b = pointers[keys[1]];
                 lastPinchDist = Math.hypot(a.x - b.x, a.y - b.y) || 1;
-                lastMid = { x: (a.x + b.x) * 0.5, y: (a.y + b.y) * 0.5 };
+                midPool.x = (a.x + b.x) * 0.5;
+                midPool.y = (a.y + b.y) * 0.5;
+                lastMid = midPool;
             }
         });
 
@@ -4540,7 +4547,9 @@
                         lastMid.x = midX;
                         lastMid.y = midY;
                     } else {
-                        lastMid = { x: midX, y: midY };
+                        midPool.x = midX;
+                        midPool.y = midY;
+                        lastMid = midPool;
                     }
                     dragMoved = true;
                     self._wake();
@@ -4606,7 +4615,8 @@
                 lastMid = null;
                 lastPinchDist = 0;
                 if (remUp.length === 1) {
-                    lastPos = { x: pointers[remUp[0]].x, y: pointers[remUp[0]].y };
+                    lastPos.x = pointers[remUp[0]].x;
+                    lastPos.y = pointers[remUp[0]].y;
                 }
             }
             if (!dragMoved && e.button !== 2) {
@@ -4633,7 +4643,8 @@
                 lastMid = null;
                 lastPinchDist = 0;
                 if (remCan.length === 1) {
-                    lastPos = { x: pointers[remCan[0]].x, y: pointers[remCan[0]].y };
+                    lastPos.x = pointers[remCan[0]].x;
+                    lastPos.y = pointers[remCan[0]].y;
                 }
             }
         });
