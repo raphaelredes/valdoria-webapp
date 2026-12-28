@@ -938,6 +938,13 @@
                 } else if (lm.type === 'armorpile') {
                     ctx.fillStyle = '#93c5fd';
                     ctx.fillRect(lc.x - 5, lc.y - 4, 10, 8);
+                } else if (lm.type === 'bonepile') {
+                    ctx.strokeStyle = '#d6cfc2';
+                    ctx.lineWidth = 1.6;
+                    ctx.beginPath();
+                    ctx.moveTo(lc.x - 5, lc.y - 4); ctx.lineTo(lc.x + 5, lc.y + 4);
+                    ctx.moveTo(lc.x + 5, lc.y - 4); ctx.lineTo(lc.x - 5, lc.y + 4);
+                    ctx.stroke();
                 }
                 ctx.restore();
             }
@@ -1171,13 +1178,36 @@
         btnZOut.onclick = function () { zoom = Math.max(0.65, zoom - 0.2); draw(performance.now()); };
         btnCenter.onclick = function () { panX = 0; panY = 0; setTokenImmediate(); draw(performance.now()); };
 
-        // Pan / Clique
+        // Pan / Pinch-Zoom / Wheel / Clique
         var drag = null;
+        var pointers = {};
+        var pinch = null;
+        function _ptDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
         function onPointerDown(e) {
-            drag = { x: e.clientX, y: e.clientY, px: panX, py: panY, moved: false };
+            pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+            var ids = Object.keys(pointers);
+            if (ids.length === 2) {
+                var a = pointers[ids[0]], b = pointers[ids[1]];
+                pinch = { d0: Math.max(10, _ptDist(a, b)), z0: zoom, px0: panX, py0: panY };
+                drag = null;
+            } else if (ids.length === 1) {
+                drag = { x: e.clientX, y: e.clientY, px: panX, py: panY, moved: false };
+            }
             try { canvas.setPointerCapture(e.pointerId); } catch (_c) {}
         }
         function onPointerMove(e) {
+            if (pointers[e.pointerId]) pointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+            var ids = Object.keys(pointers);
+            if (ids.length === 2 && pinch) {
+                var a = pointers[ids[0]], b = pointers[ids[1]];
+                var nextZ = Math.max(0.65, Math.min(2.0, pinch.z0 * (_ptDist(a, b) / pinch.d0)));
+                var k = nextZ / pinch.z0;
+                panX = Math.max(-240, Math.min(240, pinch.px0 * k));
+                panY = Math.max(-240, Math.min(240, pinch.py0 * k));
+                zoom = nextZ;
+                draw(performance.now());
+                return;
+            }
             if (!drag) return;
             var dx = e.clientX - drag.x;
             var dy = e.clientY - drag.y;
@@ -1189,6 +1219,16 @@
             }
         }
         function onPointerUp(e) {
+            delete pointers[e.pointerId];
+            var rem = Object.keys(pointers);
+            if (rem.length < 2 && pinch) {
+                pinch = null;
+                if (rem.length === 1) {
+                    var rp = pointers[rem[0]];
+                    drag = { x: rp.x, y: rp.y, px: panX, py: panY, moved: true };
+                }
+                return;
+            }
             if (!drag) return;
             var wasMoved = drag.moved;
             drag = null;
@@ -1202,6 +1242,17 @@
             }
             tryMoveTo(h.col, h.row);
         }
+        function onPointerCancel(e) {
+            delete pointers[e.pointerId];
+            if (Object.keys(pointers).length < 2) pinch = null;
+            drag = null;
+        }
+        function onWheel(e) {
+            e.preventDefault();
+            var factor = e.deltaY < 0 ? 1.12 : 0.89;
+            var nextZ = Math.max(0.65, Math.min(2.0, zoom * factor));
+            if (nextZ !== zoom) { zoom = nextZ; draw(performance.now()); }
+        }
         function onKeyDown(e) {
             if (disposed || !document.getElementById('pointcrawl-dungeon-modal')) return;
             var k = e.key;
@@ -1214,7 +1265,8 @@
         canvas.addEventListener('pointerdown', onPointerDown);
         canvas.addEventListener('pointermove', onPointerMove);
         canvas.addEventListener('pointerup', onPointerUp);
-        canvas.addEventListener('pointercancel', function () { drag = null; });
+        canvas.addEventListener('pointercancel', onPointerCancel);
+        canvas.addEventListener('wheel', onWheel, { passive: false });
         window.addEventListener('keydown', onKeyDown);
         window.addEventListener('resize', resize);
 
@@ -1244,6 +1296,8 @@
                 canvas.removeEventListener('pointerdown', onPointerDown);
                 canvas.removeEventListener('pointermove', onPointerMove);
                 canvas.removeEventListener('pointerup', onPointerUp);
+                canvas.removeEventListener('pointercancel', onPointerCancel);
+                canvas.removeEventListener('wheel', onWheel);
                 window.removeEventListener('keydown', onKeyDown);
                 window.removeEventListener('resize', resize);
             }
