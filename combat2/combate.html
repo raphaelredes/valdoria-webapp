@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:55:26Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:59:28Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27942,7 +27942,7 @@ function drawMovementPathPreview(fromCol, fromRow, toCol, toRow, options) {
  * - Cobertura Total: obstáculo opaco bloqueia inteiramente a linha de visão.
  * Retorna também as coordenadas e o nome da barreira/criatura bloqueadora para feedback tático.
  */
-function simComputeCover(state, attacker, target) {
+function simComputeCover(state, attacker, target, skill) {
     if (!attacker || !target || !attacker.pos || !target.pos) {
         return { cover: 'none', bonus: 0, blocksLoS: false, blockerName: null, blockerCol: null, blockerRow: null };
     }
@@ -27965,7 +27965,11 @@ function simComputeCover(state, attacker, target) {
     }
 
     var feats = (attacker && attacker.feats) || [];
-    var ignoresPartialCover = !!(attacker && (attacker.ignores_cover || feats.indexOf('sharpshooter') >= 0 || feats.indexOf('spell_sniper') >= 0));
+    var acq = (attacker && attacker.acquired) || [];
+    var hasSS = feats.indexOf('sharpshooter') >= 0 || acq.indexOf('sharpshooter') >= 0 || feats.indexOf('atirador_agucado') >= 0 || acq.indexOf('atirador_agucado') >= 0;
+    var hasSpSn = feats.indexOf('spell_sniper') >= 0 || acq.indexOf('spell_sniper') >= 0;
+    var spSnApplies = hasSpSn && (!skill || !!(skill.spellAttack || skill.isSpellAttack || ((skill.kind === 'spell' || skill.scale === 'cantrip') && !skill.save)));
+    var ignoresPartialCover = !!(attacker && (attacker.ignores_cover || attacker.ignoresCover || hasSS || spSnApplies));
 
     var bestCover = 'none';
     var bestBonus = 0;

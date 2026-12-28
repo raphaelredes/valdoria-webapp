@@ -4881,9 +4881,12 @@
         if (this._sparkPool && this._activeSparks > 0) {
             var spAttr = this._sparkPool.geometry.getAttribute('position');
             var sArr = spAttr.array;
+            var _spTarget = this._activeSparks;
+            var _spSeen = 0;
             for (var spi = 0; spi < this._sparkMax; spi++) {
                 var sp = this._sparkData[spi];
                 if (!sp.active) continue;
+                _spSeen++;
                 sp.age += dt;
                 if (sp.age >= sp.life) {
                     sp.active = false;
@@ -4903,6 +4906,7 @@
                         sp.vz *= 0.62;
                     }
                 }
+                if (_spSeen >= _spTarget) break;
             }
             spAttr.needsUpdate = true;
             if (this._activeSparks <= 0) {
