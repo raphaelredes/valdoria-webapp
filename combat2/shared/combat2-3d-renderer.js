@@ -3109,19 +3109,22 @@
 
             var tmpPt = new THREE.Vector3();
             var startT = performance.now();
+            var prevOrbT = startT;
             self._wake();
 
             return new Promise(function (resolve) {
                 var finished = false;
                 self._animations.push({
                     update: function (now) {
+                        var _orbDtF = Math.min(3, Math.max(0.25, ((now - prevOrbT) || 16.6667) / 16.6667));
+                        prevOrbT = now;
                         var p = Math.min(1, (now - startT) / flightDur);
                         curve.getPoint(p, tmpPt);
                         orbGroup.position.copy(tmpPt);
                         var pulse = 1 + 0.16 * Math.sin(now * 0.025);
                         orbGroup.scale.set(pulse, pulse, pulse);
-                        orbGroup.rotation.y += 0.14;
-                        orbGroup.rotation.x += 0.09;
+                        orbGroup.rotation.y += 0.14 * _orbDtF;
+                        orbGroup.rotation.x += 0.09 * _orbDtF;
 
                         self._aoeFlashLight.color.set('#ff6d24');
                         self._aoeFlashLight.position.copy(tmpPt);
@@ -4748,7 +4751,7 @@
             var n = this._unitNodes[uid];
             if (!n.group.visible) continue;
             n.card.rotation.y = this._cam.theta;
-            if (n.flyHeight > 0.08 && !n.hitMesh.userData.disabled && !noMotion) {
+            if (n.flyHeight > 0.08 && n.hitMesh && !n.hitMesh.userData.disabled && !noMotion) {
                 hasFlying = true;
                 var bob = Math.sin(now * 0.003 + n.targetPos.x) * 0.08;
                 n.group.position.y = n.targetPos.y + bob;
@@ -4787,8 +4790,8 @@
             return;
         }
 
-        // Pulso sutil de materiais de superficie (O(tipos) ao inves de O(hex))
-        if (!noMotion && hasVisSurf) {
+        // Pulso sutil de materiais de superficie (O(tipos) ao inves de O(hex); estatico em lite)
+        if (!noMotion && tier !== 'lite' && hasVisSurf) {
             for (var sfk in this._surfaceTypeMats) {
                 var baseOp = (SURFACE_COLORS[sfk] && SURFACE_COLORS[sfk].opacity) || 0.5;
                 this._surfaceTypeMats[sfk].opacity = baseOp + Math.sin(now * 0.004) * 0.08;

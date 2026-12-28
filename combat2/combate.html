@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T05:48:38Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:17:04Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28632,7 +28632,7 @@ function previewTacticalHexTarget(col, row) {
 function simGetAttackReach(unit, skill) {
     var _snMult = (unit && ((unit.feats || []).indexOf('spell_sniper') >= 0 || (unit.acquired || []).indexOf('spell_sniper') >= 0)) ? 2 : 1;
     if (skill) {
-        var _isSpAtkR = !!(skill.kind === 'spell' || skill.scale === 'cantrip' || skill.spellAttack || skill.isSpellAttack);
+        var _isSpAtkR = !!(skill.spellAttack || skill.isSpellAttack) || (!!(skill.kind === 'spell' || skill.scale === 'cantrip') && !skill.save);
         if (skill.rangeHexes) {
             var _rh = Math.max(1, skill.rangeHexes | 0);
             var _isRr = (skill.ranged !== false && skill.is_ranged !== false);
@@ -28651,18 +28651,18 @@ function simGetAttackReach(unit, skill) {
         if (skill.ranged || skill.is_ranged || skill.isRanged || skill.range === 'ranged') return { reach: _isSpAtkR ? 16 * _snMult : 16, isRanged: true };
         if (skill.kind === 'spell') {
             if (skill.isTouch || skill.touch || skill.ranged === false || skill.is_ranged === false || skill.isRanged === false) return { reach: 1, isRanged: false };
-            return { reach: 12 * _snMult, isRanged: true }; // 60 ft padrão
+            return { reach: _isSpAtkR ? 12 * _snMult : 12, isRanged: true }; // 60 ft padrão
         }
         if (skill.scale === 'cantrip') {
             if (skill.ranged === false || skill.is_ranged === false || skill.isRanged === false) return { reach: 1, isRanged: false };
             var dtc = String(skill.dmgType || '').toLowerCase();
-            if (dtc !== 'slashing' && dtc !== 'bludgeoning' && dtc !== 'piercing') {
-                return { reach: 12 * _snMult, isRanged: true }; // 60 ft padrão de truques de ataque
+            if (['slashing', 'bludgeoning', 'piercing', 'cortante', 'concussão', 'concussao', 'contundente', 'perfurante'].indexOf(dtc) < 0) {
+                return { reach: _isSpAtkR ? 12 * _snMult : 12, isRanged: true }; // 60 ft padrão de truques de ataque
             }
         }
         if (skill.save && !skill.isTouch && skill.ranged !== false && skill.is_ranged !== false && skill.isRanged !== false) return { reach: 12, isRanged: true };
         var dt = String(skill.dmgType || '').toLowerCase();
-        if (dt && ['fire', 'cold', 'lightning', 'force', 'acid', 'thunder', 'radiant', 'necrotic', 'psychic'].indexOf(dt) >= 0 && !skill.isTouch && skill.ranged !== false && skill.is_ranged !== false && skill.isRanged !== false) {
+        if (dt && ['fire', 'cold', 'lightning', 'force', 'acid', 'thunder', 'radiant', 'necrotic', 'psychic', 'fogo', 'chamas', 'frio', 'gelo', 'elétrico', 'eletrico', 'relâmpago', 'relampago', 'energia', 'força', 'forca', 'ácido', 'acido', 'trovão', 'trovao', 'trovejante', 'radiante', 'necrótico', 'necrotico', 'psíquico', 'psiquico'].indexOf(dt) >= 0 && !skill.isTouch && skill.ranged !== false && skill.is_ranged !== false && skill.isRanged !== false) {
             return { reach: _isSpAtkR ? 12 * _snMult : 12, isRanged: true }; // 60 ft padrão de magias elementais
         }
         if (skill.kind === 'heal' || skill.kind === 'buff') {
@@ -28712,7 +28712,7 @@ function simFormatTargetConditionPills(u) {
     var isConc = !!(u.concentrationSpell || u.concentrating);
     var concSpell = u.concentrationSpell || (u.concentrating && (u.concentrating.spellName || u.concentrating.n)) || '';
     if (!isConc && u.se && Array.isArray(u.se)) {
-        var cst = u.se.find(function (x) { return x && (x.concentration || x.isConcentration); });
+        var cst = u.se.find(function (x) { return x && (x.turnsLeft == null || x.turnsLeft > 0) && (x.concentration || x.isConcentration); });
         if (cst) {
             isConc = true;
             concSpell = cst.n || cst.id || '';
@@ -28725,7 +28725,7 @@ function simFormatTargetConditionPills(u) {
     }
 
     // Caído no Chão / Prone 
-    if (u.prone || (u.se && u.se.some(function (x) { return x && (x.prone || x.id === 'prone' || String(x.n || '').toLowerCase().indexOf('caíd') >= 0); }))) {
+    if (u.prone || (u.se && u.se.some(function (x) { return x && (x.turnsLeft == null || x.turnsLeft > 0) && (x.prone || x.id === 'prone' || String(x.n || '').toLowerCase().indexOf('caíd') >= 0); }))) {
         pills.push('<span class="tcc-cond-pill tcc-cond-pill--prone" title="Caído no Chão : Ataques corpo a corpo têm Vantagem; à distância têm Desvantagem">💤 Caído</span>');
         seen['prone'] = true;
     }
