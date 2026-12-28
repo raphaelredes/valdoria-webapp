@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T19:53:30Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T20:11:30Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -20377,7 +20377,7 @@ function _simSubclassDmgBonus(a, d, skill, s) {
         if (_intMod > 0) {
             var _isCantrip = skill.scale === 'cantrip';
             if (_isCantrip && (acq.indexOf('potent_cantrip') >= 0 || _lvlSub >= 6)) {
-                out.push({ val: _intMod, label: 'Cantrip Potente +' + _intMod });
+                out.push({ val: _intMod, label: 'Truque Potente +' + _intMod });
             } else if (!_isCantrip && (skill.cost | 0) > 0 && (acq.indexOf('empowered_evocation') >= 0 || _lvlSub >= 10)) {
                 out.push({ val: _intMod, label: 'Evocação Potente +' + _intMod });
             }
