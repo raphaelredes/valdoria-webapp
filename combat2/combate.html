@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:29:38Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:33:30Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -24687,7 +24687,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         var _tgtLvlDef = (target.lvl || target.level || 1) | 0;
         var _isPetTgt = Array.isArray(target.se) && target.se.some(function (x) { return x && (x.petrified || x.id === 'petrified'); });
         var _hasPurityOfBody = (_tgtClsDef === 'monge' || _tgtClsDef === 'monk') && _tgtLvlDef >= 10;
-        var _hasNaturesWard = ((_tgtClsDef === 'paladino' || _tgtClsDef === 'paladin') && _tgtLvlDef >= 10 && (_tgtSubDef.indexOf('ancia') >= 0 || _tgtSubDef.indexOf('ancient') >= 0)) || !!target.naturesWard;
+        var _hasNaturesWard = ((_tgtClsDef === 'druida' || _tgtClsDef === 'druid') && _tgtLvlDef >= 10 && (_tgtSubDef === 'land' || _tgtSubDef.indexOf('terra') >= 0)) || !!target.naturesWard;
         var _hasTraitPoisonImm = (_canonDt === 'poison') && (_hasPurityOfBody || _hasNaturesWard || _isPetTgt);
         var _hasImm = _hasTraitPoisonImm || (Array.isArray(target.immunities) && target.immunities.some(function (im) { return _normArrDt(im) === _canonDt; }));
         var _hasVuln = Array.isArray(target.vulnerabilities) && target.vulnerabilities.some(function (vul) { return _normArrDt(vul) === _canonDt; });
