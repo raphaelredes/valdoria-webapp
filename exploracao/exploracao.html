@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T22:21:31Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T22:39:49Z - do not edit directly, edit source -->
 
 
 
@@ -13236,6 +13236,7 @@ document.write('<script src="../shared/lightbox.js?v=' + _vti + '"><\/script>');
 document.write('<link rel="stylesheet" href="../shared/party-client.css?v=' + _vti + '">');
 
 document.write('<script src="../shared/party-client.js?v=' + _vti + '"><\/script>');
+document.write('<script src="../shared/explore-scene3d-view.js?v=' + _vti + '"><\/script>');
 
 </script>
 
@@ -99163,6 +99164,20 @@ function _closeCartLocationPopup(){
         if (typeof _doPointcrawlForage === 'function') _doPointcrawlForage();
         return;
       }
+      if (action === 'inspect-3d') {
+        _closeCartLocationPopup();
+        if (window.ExploreScene3DView && typeof window.ExploreScene3DView.openAreaModal === 'function') {
+          var _bKey = (typeof _cartGetPlayerBiomeV2 === 'function') ? _cartGetPlayerBiomeV2() : ((typeof S !== 'undefined' && S && S.biome) || 'plains');
+          window.ExploreScene3DView.openAreaModal({
+            kind: 'area',
+            biome: _bKey,
+            mapId: (typeof S !== 'undefined' && S && S.mapId) || _bKey,
+            id: _bKey + '_' + (((typeof S !== 'undefined' && S && S.playerCol) || 0) + '_' + ((typeof S !== 'undefined' && S && S.playerRow) || 0)),
+            title: 'Vasculhar a Área (3D)',
+          });
+        }
+        return;
+      }
       if (action === 'open-party') {
         _closeCartLocationPopup();
         if (typeof _pointcrawlOpenParty === 'function') _pointcrawlOpenParty();
@@ -99638,6 +99653,7 @@ function _buildPointcrawlCurrentNodeActionsHtml(biome) {
     + '  <button type="button" class="clp-node-act-btn" data-clp="forage-here" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:max(12.5px, calc(13px * var(--v-font-scale, 1)));font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Forragear</button>'
     + '  <button type="button" class="clp-node-act-btn" data-clp="open-party" style="background:linear-gradient(180deg,#2a1f14,#17110a);border:1px solid rgba(196,149,58,0.5);color:#ffd685;font-family:Cinzel,serif;font-size:max(12.5px, calc(13px * var(--v-font-scale, 1)));font-weight:700;padding:9px 8px;border-radius:4px;cursor:pointer;">Comitiva</button>'
     + '</div>'
+    + '<button type="button" class="clp-node-act-btn" data-clp="inspect-3d" style="width:100%;margin-top:6px;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid var(--v-border,#4a3828);border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);color:#ffe89e;font-family:Cinzel,serif;font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));font-weight:700;min-height:38px;padding:6px 10px;cursor:pointer;">◆ Vasculhar a Área (3D)</button>'
     + dgBtns
     + '</div>';
 }
@@ -101773,6 +101789,7 @@ function _openPointcrawlDungeonDelver(dgId) {
     + '<div class="em-card" style="max-width:452px;width:100%;height:min(calc(100vh - 12px), calc(100dvh - 12px), 740px) !important;display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
     + '  <div style="position:relative;height:78px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.45);">'
     + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.28),rgba(16,11,7,0.94));"></div>'
+    + '    <button type="button" id="pcd-toggle-3d-btn" style="position:absolute;top:8px;right:42px;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;color:#ffe89e;height:28px;padding:0 9px;border-radius:5px;cursor:pointer;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;">3D</button>'
     + '    <button type="button" id="pcd-close-btn" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.68);border:1px solid #c4953a;color:#f4d49a;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;">✕</button>'
     + '    <div style="position:absolute;bottom:7px;left:12px;right:44px;text-align:left;">'
     + '      <div style="font-size:max(11px, calc(11px * var(--v-font-scale, 1)));color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO EM MASMORRA</div>'
@@ -101822,6 +101839,9 @@ function _openPointcrawlDungeonDelver(dgId) {
   }
 
   function closePcd() {
+    if (window.ExploreScene3DView && typeof window.ExploreScene3DView.unmount === 'function') {
+      try { window.ExploreScene3DView.unmount(); } catch (_) {}
+    }
     if (delverInst && typeof delverInst.destroy === 'function') { delverInst.destroy(); delverInst = null; }
     window._activeDungeonDelverId = null;
     window._pendingDungeonEnc = null;
@@ -101844,48 +101864,86 @@ function _openPointcrawlDungeonDelver(dgId) {
   });
 
   var host = modal.querySelector('#pcd-delver-host');
-  if (window.DungeonHexDelver && typeof window.DungeonHexDelver.mount === 'function') {
-    var pName = (typeof S !== 'undefined' && S && S.player && S.player.name) ? S.player.name : 'Aventureiro';
-    delverInst = window.DungeonHexDelver.mount(host, {
-      dgId: dgId,
-      dgMap: dgMap,
-      charId: cid,
-      playerName: pName,
-      clearedIds: clearedIds,
-      onTriggerEncounter: function (enc) {
-        launchEncounter(enc);
-      },
-      onAllCleared: function () {
-        closePcd();
-      }
-    });
-  } else {
-    // Fallback sequencial estrito caso o modulo de mapa nao tenha carregado
-    var listWrap = document.createElement('div');
-    listWrap.style.cssText = 'padding:10px 12px;overflow-y:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;';
-    var clearedMap = {};
-    clearedIds.forEach(function (id) { clearedMap[id] = true; });
-    var foundActive = false;
-    dgMap.dungeonEncounters.forEach(function (enc, idx) {
-      var done = !!clearedMap[enc.id] && !enc.repeatable;
-      var unlocked = done || !foundActive;
-      if (!done && !enc.repeatable && !foundActive) foundActive = true;
-      var row = document.createElement('div');
-      row.style.cssText = 'padding:8px 10px;border-radius:6px;border:1px solid ' + (done ? 'rgba(74,222,128,.45)' : (unlocked ? 'rgba(196,149,58,.65)' : 'rgba(120,100,80,.28)')) + ';background:rgba(24,18,12,.92);display:flex;align-items:center;justify-content:space-between;gap:8px;' + (unlocked ? '' : 'opacity:0.55;');
-      var _safeEncTitle = String(enc.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-      row.innerHTML = '<div style="text-align:left;flex:1;"><div style="font-family:Cinzel,serif;font-size:12px;color:#ffd700;font-weight:700;">ETAPA ' + (idx + 1) + (done ? ' · CONCLUÍDA' : (unlocked ? '' : ' · SELADA')) + '</div><div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;">' + (unlocked ? _safeEncTitle : 'Câmara Lacrada') + '</div></div>';
-      if (unlocked && !done) {
-        var btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = enc.repeatable ? 'Descansar' : 'Adentrar';
-        btn.style.cssText = 'background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:12px;font-weight:700;padding:7px 12px;border-radius:4px;cursor:pointer;';
-        btn.onclick = function () { launchEncounter(enc); };
-        row.appendChild(btn);
-      }
-      listWrap.appendChild(row);
-    });
-    host.appendChild(listWrap);
+  var is3DMode = false;
+  var toggle3dBtn = modal.querySelector('#pcd-toggle-3d-btn');
+
+  function mount2D() {
+    if (window.ExploreScene3DView && typeof window.ExploreScene3DView.unmount === 'function') {
+      try { window.ExploreScene3DView.unmount(); } catch (_) {}
+    }
+    host.innerHTML = '';
+    if (window.DungeonHexDelver && typeof window.DungeonHexDelver.mount === 'function') {
+      var pName = (typeof S !== 'undefined' && S && S.player && S.player.name) ? S.player.name : 'Aventureiro';
+      delverInst = window.DungeonHexDelver.mount(host, {
+        dgId: dgId,
+        dgMap: dgMap,
+        charId: cid,
+        playerName: pName,
+        clearedIds: clearedIds,
+        onTriggerEncounter: function (enc) {
+          launchEncounter(enc);
+        },
+        onAllCleared: function () {
+          closePcd();
+        }
+      });
+    } else {
+      // Fallback sequencial estrito caso o modulo de mapa nao tenha carregado
+      var listWrap = document.createElement('div');
+      listWrap.style.cssText = 'padding:10px 12px;overflow-y:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;';
+      var clearedMap = {};
+      clearedIds.forEach(function (id) { clearedMap[id] = true; });
+      var foundActive = false;
+      dgMap.dungeonEncounters.forEach(function (enc, idx) {
+        var done = !!clearedMap[enc.id] && !enc.repeatable;
+        var unlocked = done || !foundActive;
+        if (!done && !enc.repeatable && !foundActive) foundActive = true;
+        var row = document.createElement('div');
+        row.style.cssText = 'padding:8px 10px;border-radius:6px;border:1px solid ' + (done ? 'rgba(74,222,128,.45)' : (unlocked ? 'rgba(196,149,58,.65)' : 'rgba(120,100,80,.28)')) + ';background:rgba(24,18,12,.92);display:flex;align-items:center;justify-content:space-between;gap:8px;' + (unlocked ? '' : 'opacity:0.55;');
+        var _safeEncTitle = String(enc.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        row.innerHTML = '<div style="text-align:left;flex:1;"><div style="font-family:Cinzel,serif;font-size:12px;color:#ffd700;font-weight:700;">ETAPA ' + (idx + 1) + (done ? ' · CONCLUÍDA' : (unlocked ? '' : ' · SELADA')) + '</div><div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;">' + (unlocked ? _safeEncTitle : 'Câmara Lacrada') + '</div></div>';
+        if (unlocked && !done) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = enc.repeatable ? 'Descansar' : 'Adentrar';
+          btn.style.cssText = 'background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:12px;font-weight:700;padding:7px 12px;border-radius:4px;cursor:pointer;';
+          btn.onclick = function () { launchEncounter(enc); };
+          row.appendChild(btn);
+        }
+        listWrap.appendChild(row);
+      });
+      host.appendChild(listWrap);
+    }
   }
+
+  function mount3D() {
+    if (delverInst && typeof delverInst.destroy === 'function') { delverInst.destroy(); delverInst = null; }
+    if (window.ExploreScene3DView && typeof window.ExploreScene3DView.mountInto === 'function') {
+      window.ExploreScene3DView.mountInto(host, {
+        kind: 'dungeon',
+        id: dgId,
+        mapId: dgId,
+        biome: dgMap.biome || 'dungeon',
+        title: dgMap.name || dgId,
+        onInteract: function (marker) {
+          var enc = (marker && marker._raw) || (dgMap.dungeonEncounters || []).find(function (e) { return e && e.id === marker.id; });
+          if (enc) launchEncounter(enc);
+        }
+      });
+    } else {
+      mount2D();
+    }
+  }
+
+  if (toggle3dBtn) {
+    toggle3dBtn.onclick = function () {
+      is3DMode = !is3DMode;
+      toggle3dBtn.textContent = is3DMode ? '2D' : '3D';
+      if (is3DMode) mount3D();
+      else mount2D();
+    };
+  }
+  mount2D();
 }
 
 function openCartography() {
@@ -110117,13 +110175,18 @@ function boot() {
 
         var _apiBase = (window.__EXPLORE_API_BASE || '').replace(/\/$/, '');
 
-        var _uid = window.__EXPLORE_USER_ID || _p.id || _p.uid || _p.char_id || 1;
+        var _uid = window.__EXPLORE_USER_ID || _p.id || _p.uid || '';
+        var _parsedUid = parseInt(_uid, 10);
+        if (!_parsedUid || isNaN(_parsedUid)) return;
+        var _partyCharId = (typeof _expCharIdSafe === 'function') ? _expCharIdSafe() : (_p.char_id || '');
 
         window.vPartyClient.init({
 
           apiBase: _apiBase,
 
-          uid: parseInt(_uid, 10) || 1,
+          uid: _parsedUid,
+
+          charId: _partyCharId,
 
           name: _p.name || 'Aventureiro',
 

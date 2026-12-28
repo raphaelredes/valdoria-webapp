@@ -1,0 +1,536 @@
+/**
+ * explore-scene3d-view.js — Visualizador 3D leve e sob demanda para Exploração,
+ * Vasculhar a Área, Masmorras Fixas e Locais de Eventos.
+ *
+ * - Carrega `combat2-3d-renderer.js` APENAS no primeiro clique em "3D" / "Vasculhar em 3D".
+ * - Consome o blueprint fixo server-side via GET /api/exploracao/scene3d (remote),
+ *   com fallback determinístico local em file:// ou modo offline.
+ * - Respeita os 6 ciclos do dia, 5 climas, visão no escuro (tons de cinza),
+ *   ofuscamento, perigos e deltas persistentes (baús saqueados, inimigos caídos).
+ * - Gerencia memória de WebGL com segurança para Telegram WebView:
+ *   unmount() ao fechar (reaproveita contexto), dispose() em pagehide.
+ */
+(function (global) {
+    'use strict';
+
+    if (global.ExploreScene3DView) return;
+
+    var _rendererLoadPromise = null;
+    var _activeModal = null;
+    var _activeHost = null;
+    var _activeInfoEl = null;
+    var _activeScene = null;
+    var _activeOnInteract = null;
+
+    var _DARKVISION_RACES = [
+        'elf', 'elfo', 'dwarf', 'anao', 'anão', 'drow', 'half-orc', 'meio-orc',
+        'tiefling', 'gnome', 'gnomo', 'half-elf', 'meio-elfo', 'tabaxi',
+    ];
+
+    var _DAY_PHASE_PT = {
+        late_night: 'Madrugada',
+        dawn: 'Amanhecer',
+        day: 'Dia',
+        afternoon: 'Tarde',
+        dusk: 'Entardecer',
+        night: 'Noite',
+    };
+
+    var _WEATHER_PT = {
+        clear: 'Limpo',
+        rain: 'Chuva',
+        fog: 'Névoa',
+        snow: 'Neve',
+        storm: 'Tempestade',
+    };
+
+    var _BIOME_TO_3D = {
+        plains: 'plains', forest: 'forest', ancient_forest: 'forest',
+        mountain: 'mountain', dark_mountain: 'mountain', badlands: 'desert',
+        desert: 'desert', swamp: 'swamp', eldritch_swamp: 'swamp',
+        snow: 'snow', frozen_abyss: 'snow', cave: 'cave', cavern: 'cave',
+        dungeon: 'crypt', crypt: 'crypt', volcanic: 'volcanic',
+        graveyard: 'crypt', coast: 'coast', urban: 'urban',
+    };
+
+    function _esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    function _fnv1a(str) {
+        var h = 2166136261;
+        for (var i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0);
+    }
+
+    function _makeRng(seed) {
+        var s = seed >>> 0;
+        return function () {
+            s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+            return s / 4294967296;
+        };
+    }
+
+    function _hexDist(c1, r1, c2, r2) {
+        var x1 = c1, z1 = r1 - ((c1 - (c1 & 1)) >> 1), y1 = -x1 - z1;
+        var x2 = c2, z2 = r2 - ((c2 - (c2 & 1)) >> 1), y2 = -x2 - z2;
+        return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2), Math.abs(z1 - z2));
+    }
+
+    function _hasDarkvision() {
+        var p = (global.S && global.S.player) || {};
+        var hay = String((p.race || '') + ' ' + (p.subrace || '')).toLowerCase();
+        for (var i = 0; i < _DARKVISION_RACES.length; i++) {
+            if (hay.indexOf(_DARKVISION_RACES[i]) >= 0) return true;
+        }
+        return false;
+    }
+
+    function _loadScript(src) {
+        return new Promise(function (resolve, reject) {
+            var s = document.createElement('script');
+            s.src = src;
+            s.async = true;
+            s.onload = function () { resolve(true); };
+            s.onerror = function () { reject(new Error('load_failed:' + src)); };
+            document.head.appendChild(s);
+        });
+    }
+
+    function _rendererBasePath() {
+        var isFile = (typeof location !== 'undefined' && location.protocol === 'file:');
+        return isFile ? '../valdoria-webapp/shared/' : '/shared/';
+    }
+
+    function ensureRendererLoaded() {
+        if (global.Combat2Scene3D && typeof global.Combat2Scene3D.mount === 'function') {
+            return Promise.resolve(true);
+        }
+        if (_rendererLoadPromise) return _rendererLoadPromise;
+        var base = _rendererBasePath();
+        var isFile = (typeof location !== 'undefined' && location.protocol === 'file:');
+        var threePromise = global.THREE
+            ? Promise.resolve(true)
+            : _loadScript(base + 'three.min.js');
+        _rendererLoadPromise = threePromise.then(function () {
+            var rSrc = isFile
+                ? '../valdoria-webapp/combat2/shared/combat2-3d-renderer.js'
+                : '/combat2/shared/combat2-3d-renderer.js';
+            return _loadScript(rSrc);
+        }).then(function () {
+            return !!(global.Combat2Scene3D && global.Combat2Scene3D.isAvailable());
+        }).catch(function () {
+            _rendererLoadPromise = null;
+            return false;
+        });
+        return _rendererLoadPromise;
+    }
+
+    function _classifyTile(ch, biomeKey, weatherKey) {
+        if (ch === '#') {
+            var nm = (biomeKey === 'forest' || biomeKey === 'ancient_forest') ? 'Árvore' : 'Parede';
+            return [0, { name: nm, cover: 'total', obstacle_kind: 'wall', labelText: nm }, null, null];
+        }
+        if (ch === 'M') return [2, { name: 'Paredão', cover: 'total', obstacle_kind: 'rubble', labelText: 'Paredão' }, null, null];
+        if (ch === 'W') return [-1, null, { kind: 'water' }, 'water'];
+        if (ch === 'L') return [-1, null, { hazard_kind: 'damage', kind: 'lava' }, 'fire'];
+        if (ch === 'T') return [0, { name: 'Árvore', cover: 'total', labelText: 'Árvore' }, null, null];
+        if (ch === 'R') return [1, { name: 'Rocha', cover: 'three_quarters', labelText: 'Rocha' }, null, null];
+        if (ch === '~') {
+            var sf = (weatherKey === 'snow' || biomeKey === 'snow' || biomeKey === 'frozen_abyss') ? 'ice' : 'water';
+            return [-1, null, { kind: 'mud' }, sf];
+        }
+        if (ch === 'F') return [0, { name: 'Fogueira', cover: 'half', obstacle_kind: 'brazier', labelText: 'Fogueira' }, null, 'fire'];
+        if (ch === 'H') return [0, { name: 'Santuário', cover: 'half', obstacle_kind: 'shrine', labelText: 'Santuário' }, null, null];
+        if (ch === 'b') return [0, { name: 'Braseiro', cover: 'half', obstacle_kind: 'brazier', labelText: 'Braseiro' }, null, null];
+        if (ch === 'o') return [0, { name: 'Cristal', cover: 'half', obstacle_kind: 'arcane_crystal', labelText: 'Cristal' }, null, null];
+        if (ch === 'p') return [1, null, null, null];
+        return [0, null, null, null];
+    }
+
+    function buildLocalScenePayload(opts) {
+        opts = opts || {};
+        var kind = opts.kind || 'area';
+        var S = global.S || {};
+        var p = S.player || {};
+        var mapId = String(opts.mapId || S.mapId || 'plains_01');
+        var targetId = String(opts.id || (kind === 'dungeon' ? mapId : ((S.playerCol || 0) + '_' + (S.playerRow || 0))));
+        var dayPhase = String(opts.dayPhase || S.dayPhase || (global.__EXPLORE_DAY_PHASE) || 'day').toLowerCase();
+        if (!_DAY_PHASE_PT[dayPhase]) dayPhase = 'day';
+        var weatherKey = String(opts.weather || S.weather || 'clear').toLowerCase();
+        if (!_WEATHER_PT[weatherKey]) weatherKey = 'clear';
+        var darkvision = _hasDarkvision();
+
+        var fm = (global.FIXED_MAPS && global.FIXED_MAPS[targetId]) || null;
+        var cols = 11, rows = 11, grid = [], biomeKey = String(opts.biome || S.biome || 'plains').toLowerCase();
+        var indoor = (biomeKey === 'cave' || biomeKey === 'dungeon' || biomeKey === 'crypt');
+        var title = kind === 'event' ? 'Local do Evento' : ('Vasculhando · ' + (opts.title || biomeKey));
+        var spawnC = 5, spawnR = 9, encounters = [], restHex = null, boss = null;
+
+        if (kind === 'dungeon' && fm && Array.isArray(fm.gridTemplate) && fm.gridTemplate.length) {
+            cols = fm.cols || fm.gridTemplate[0].length;
+            rows = fm.rows || fm.gridTemplate.length;
+            grid = fm.gridTemplate.slice();
+            biomeKey = String(fm.biome || 'dungeon').toLowerCase();
+            indoor = !fm.weather_pool || (fm.weather_pool.length === 1 && fm.weather_pool[0] === 's');
+            title = fm.name || targetId;
+            spawnC = (fm.spawnCol != null) ? fm.spawnCol : Math.floor(cols / 2);
+            spawnR = (fm.spawnRow != null) ? fm.spawnRow : rows - 1;
+            encounters = Array.isArray(fm.dungeonEncounters) ? fm.dungeonEncounters : [];
+            restHex = fm.restHex || null;
+            boss = fm.boss || null;
+        } else {
+            var rng = _makeRng(_fnv1a(mapId + '|' + kind + '|' + targetId));
+            var borderCh = (biomeKey === 'forest' || biomeKey === 'ancient_forest') ? 'T'
+                : ((biomeKey === 'cave' || biomeKey === 'mountain' || biomeKey === 'dark_mountain') ? 'M' : 'R');
+            for (var rr = 0; rr < rows; rr++) {
+                var rowArr = [];
+                for (var cc = 0; cc < cols; cc++) {
+                    var ch = '.';
+                    if (cc === 0 || rr === 0 || cc === cols - 1 || rr === rows - 1) {
+                        if (!(cc === 5 && rr === rows - 1) && rng() < 0.72) ch = borderCh;
+                    } else if (_hexDist(cc, rr, 5, 5) > 1 && _hexDist(cc, rr, spawnC, spawnR) > 1) {
+                        var rl = rng();
+                        if ((biomeKey === 'forest' || biomeKey === 'ancient_forest') && rl < 0.20) ch = 'T';
+                        else if ((biomeKey === 'mountain' || biomeKey === 'dark_mountain' || biomeKey === 'cave' || biomeKey === 'badlands') && rl < 0.18) ch = 'R';
+                        else if ((biomeKey === 'swamp' || biomeKey === 'eldritch_swamp' || biomeKey === 'coast' || biomeKey === 'snow' || biomeKey === 'frozen_abyss') && rl < 0.18) ch = '~';
+                        else if (biomeKey === 'volcanic' && rl < 0.12) ch = 'L';
+                        else if ((biomeKey === 'desert' || biomeKey === 'graveyard') && rl < 0.12) ch = 'R';
+                    }
+                    rowArr.push(ch);
+                }
+                grid.push(rowArr.join(''));
+            }
+            encounters = [
+                { id: 'cache_' + targetId, col: 5, row: 5, category: (kind === 'event' ? 'event' : 'loot'), title: (kind === 'event' ? 'Local do Evento' : 'Vestígio para Vasculhar') },
+                { id: 'shrine_' + targetId, col: 3, row: 3, category: 'lore', title: 'Marco Antigo', repeatable: true },
+                { id: 'hazard_' + targetId, col: 7, row: 4, category: 'hazard', title: 'Terreno Instável' },
+            ];
+        }
+
+        var biome3d = _BIOME_TO_3D[biomeKey] || 'plains';
+        var weatherFx = indoor ? 'clear'
+            : (weatherKey === 'storm' && (biomeKey === 'desert' || biomeKey === 'badlands') ? 'sand'
+            : (weatherKey === 'storm' && biomeKey === 'volcanic' ? 'embers'
+            : (biomeKey === 'volcanic' && weatherKey === 'clear' ? 'embers' : weatherKey)));
+
+        var elevationMap = {}, obstacleMap = {}, difficultMap = {}, surfaces = [], lights = [];
+        for (var r = 0; r < Math.min(rows, grid.length); r++) {
+            var line = grid[r];
+            for (var c = 0; c < Math.min(cols, line.length); c++) {
+                var hk = c + ',' + r;
+                var info = _classifyTile(line.charAt(c), biomeKey, weatherKey);
+                if (info[0] !== 0) elevationMap[hk] = { elevation: info[0] };
+                if (info[1]) {
+                    obstacleMap[hk] = info[1];
+                    if (info[1].obstacle_kind === 'brazier') lights.push([c, r, 3, 5]);
+                    if (info[1].obstacle_kind === 'arcane_crystal') lights.push([c, r, 2, 4]);
+                }
+                if (info[2]) difficultMap[hk] = info[2];
+                if (info[3]) surfaces.push({ col: c, row: r, type: info[3] });
+                else if (!indoor && weatherKey === 'rain' && line.charAt(c) === '.' && ((c * 17 + r * 31) % 19 === 0)) {
+                    difficultMap[hk] = { kind: 'mud' };
+                }
+            }
+        }
+        if (restHex && restHex.col != null && restHex.row != null) {
+            obstacleMap[restHex.col + ',' + restHex.row] = { name: 'Fogueira Segura', cover: 'half', obstacle_kind: 'brazier', labelText: 'Descanso' };
+            lights.push([restHex.col, restHex.row, 3, 6]);
+        }
+        if (!obstacleMap[spawnC + ',' + spawnR]) {
+            obstacleMap[spawnC + ',' + spawnR] = { name: 'Saída', cover: 'half', obstacle_kind: 'exit_portal', labelText: 'Saída' };
+        }
+
+        var cleared = (kind === 'dungeon' && typeof global._getDungeonClearedList === 'function')
+            ? global._getDungeonClearedList(targetId) : [];
+        var clearedSet = {};
+        for (var ci = 0; ci < cleared.length; ci++) clearedSet[cleared[ci]] = true;
+
+        var units = [{
+            uid: 'player_self', utype: 'player',
+            name: String(p.name || 'Aventureiro').slice(0, 22),
+            cls: String(p.cls || p.char_class || 'Guerreiro'),
+            col: spawnC, row: spawnR,
+            hp: Number(p.hp || 20), mhp: Math.max(1, Number(p.mhp || p.hpMax || 20)),
+            alive: true, isDead: false,
+        }];
+        var markers = [];
+        var clearedCount = 0;
+        for (var ei = 0; ei < encounters.length; ei++) {
+            var enc = encounters[ei];
+            var ec = Number(enc.col != null ? enc.col : (enc._hex ? enc._hex[0] : 5));
+            var er = Number(enc.row != null ? enc.row : (enc._hex ? enc._hex[1] : 5));
+            var eid = String(enc.id || ('enc_' + ei));
+            var cat = String(enc.category || 'event').toLowerCase();
+            var isClr = !!clearedSet[eid];
+            if (isClr && !enc.repeatable) clearedCount++;
+            var ehk = ec + ',' + er;
+            var eidLow = eid.toLowerCase();
+            var tLow = String(enc.title || '').toLowerCase();
+            var isCamp = (cat === 'camp' || cat === 'rest' || eidLow.indexOf('campfire') >= 0 || tLow.indexOf('fogueira') >= 0);
+            var isBoss = (cat === 'boss' || eidLow.indexOf('throne') >= 0 || eidLow.indexOf('boss') >= 0);
+            if (cat === 'combat' || cat === 'boss' || cat === 'ambush' || cat === 'danger') {
+                units.push({
+                    uid: 'enc_' + eid, utype: 'enemy', name: String(enc.title || eid).slice(0, 22),
+                    cls: isBoss ? 'Boss' : 'Inimigo', col: ec, row: er,
+                    hp: isClr ? 0 : (isBoss ? 100 : 40), mhp: isBoss ? 100 : 40, alive: !isClr, isDead: isClr, isBoss: isBoss,
+                });
+            } else if (isCamp) {
+                obstacleMap[ehk] = {
+                    name: enc.title || 'Fogueira', cover: 'half',
+                    obstacle_kind: 'brazier', labelText: 'Fogueira',
+                };
+                lights.push([ec, er, 3, 6]);
+            } else if (cat === 'loot' || cat === 'treasure' || cat === 'cache') {
+                obstacleMap[ehk] = {
+                    name: isClr ? 'Baú Saqueado' : (enc.title || 'Tesouro'), cover: 'half',
+                    obstacle_kind: isClr ? 'looted_chest' : 'loot_chest', destroyed: isClr,
+                    labelText: isClr ? 'Baú Saqueado' : 'Tesouro',
+                };
+            } else if (cat === 'trap' || cat === 'hazard') {
+                obstacleMap[ehk] = {
+                    name: isClr ? 'Perigo Contido' : (enc.title || 'Perigo'), cover: 'half',
+                    obstacle_kind: isClr ? 'crate' : 'trap_hazard', destroyed: isClr,
+                    labelText: isClr ? 'Contido' : 'Perigo',
+                };
+                if (!isClr) difficultMap[ehk] = { hazard_kind: 'damage', kind: 'trap' };
+            } else if (cat === 'lore' || cat === 'shrine' || cat === 'puzzle' || cat === 'mystery' || cat === 'discovery') {
+                obstacleMap[ehk] = {
+                    name: enc.title || 'Marco', cover: 'half',
+                    obstacle_kind: 'shrine', labelText: (cat === 'lore' || cat === 'discovery') ? 'Marco' : 'Santuário',
+                };
+            } else {
+                obstacleMap[ehk] = {
+                    name: isClr ? 'Local Vasculhado' : (enc.title || 'Evento'), cover: 'half',
+                    obstacle_kind: isClr ? 'looted_chest' : 'arcane_crystal', destroyed: isClr,
+                    labelText: isClr ? 'Resolvido' : 'Evento',
+                };
+            }
+            markers.push({
+                id: eid, col: ec, row: er, category: cat, title: enc.title || eid,
+                cleared: isClr, repeatable: !!enc.repeatable, _raw: enc,
+            });
+        }
+
+        var ambientDark = indoor || dayPhase === 'night' || dayPhase === 'late_night';
+        var ambientDim = !indoor && (dayPhase === 'dawn' || dayPhase === 'dusk');
+        if (ambientDark) lights.push([spawnC, spawnR, darkvision ? 3 : 2, darkvision ? 7 : 5]);
+        var wxRad = indoor ? 99 : (weatherKey === 'fog' ? 4 : ((weatherKey === 'storm' || weatherKey === 'snow') ? 6 : 12));
+        var visionMap = {};
+        for (var vr = 0; vr < rows; vr++) {
+            for (var vc = 0; vc < cols; vc++) {
+                var vhk = vc + ',' + vr;
+                var dp = _hexDist(spawnC, spawnR, vc, vr);
+                var litB = false, litD = false;
+                for (var li = 0; li < lights.length; li++) {
+                    var dl = _hexDist(lights[li][0], lights[li][1], vc, vr);
+                    if (dl <= lights[li][2]) { litB = true; break; }
+                    if (dl <= lights[li][3]) litD = true;
+                }
+                var vis, dim;
+                if (!ambientDark && !ambientDim) { vis = dp <= wxRad; dim = !vis && dp <= wxRad + 2; }
+                else if (ambientDim) { vis = litB || (darkvision && dp <= wxRad); dim = !vis && dp <= Math.max(wxRad, 7); }
+                else { vis = litB && dp <= wxRad; dim = !vis && (litD || (darkvision && dp <= Math.max(5, wxRad))); }
+                visionMap[vhk] = { visible: !!vis, dim: !!(dim && !vis), isEdge: !!(vis || dim) && dp >= Math.max(3, wxRad - 1) };
+            }
+        }
+
+        var visionMode = (ambientDark && darkvision) ? 'darkvision' : (!indoor && weatherKey === 'fog' ? 'obscured' : 'normal');
+        return {
+            cols: cols, rows: rows, biome: biome3d, weather: weatherFx,
+            dayPhase: dayPhase, indoor: indoor, visionMode: visionMode, hideObjectHp: true,
+            combatKey: 'scene3d:' + kind + ':' + mapId + ':' + targetId,
+            terrainSig: 's3d-local:' + kind + ':' + mapId + ':' + targetId + ':' + dayPhase + ':' + weatherKey + ':' + clearedCount,
+            elevationMap: elevationMap, obstacleMap: obstacleMap, difficultMap: difficultMap,
+            surfaces: surfaces, partyVisionMap: visionMap, units: units,
+            meta: {
+                kind: kind, map_id: mapId, target_id: targetId, title: title,
+                day_phase: dayPhase, day_phase_label: _DAY_PHASE_PT[dayPhase] || 'Dia',
+                weather: weatherKey, weather_label: _WEATHER_PT[weatherKey] || 'Limpo',
+                light_label: ambientDark ? 'Escuridão' : (ambientDim ? 'Penumbra' : 'Luz Plena'),
+                obscurement_label: (ambientDark && darkvision) ? 'Visão no Escuro (tons de cinza)'
+                    : (!indoor && weatherKey === 'fog' ? 'Levemente Ofuscado (Névoa)'
+                    : (ambientDark || ambientDim ? 'Levemente Ofuscado' : 'Visibilidade Clara')),
+                darkvision: darkvision, indoor: indoor, boss: boss,
+                cleared_count: clearedCount, total_encounters: encounters.length, markers: markers,
+            },
+        };
+    }
+
+    function _fetchRemoteScene(opts) {
+        if (global.__EXPLORE_MODE !== 'remote') return Promise.resolve(null);
+        var tok = (typeof global._getExploreSessionToken === 'function' && global._getExploreSessionToken())
+            || global.__EXPLORE_MOTOR_TOKEN || global.__EXPLORE_TOKEN || '';
+        var base = String(global.__EXPLORE_API_BASE || '').replace(/\/$/, '');
+        if (!tok || !base) return Promise.resolve(null);
+        var headers = {};
+        if (global.Telegram && global.Telegram.WebApp && global.Telegram.WebApp.initData) {
+            headers['X-Telegram-Init-Data'] = global.Telegram.WebApp.initData;
+        }
+        var url = base + '/api/exploracao/scene3d?token=' + encodeURIComponent(tok)
+            + '&kind=' + encodeURIComponent(opts.kind || 'area')
+            + '&id=' + encodeURIComponent(opts.id || '');
+        return fetch(url, { headers: headers }).then(function (r) {
+            return r.ok ? r.json() : null;
+        }).then(function (d) {
+            return (d && d.ok && d.scene) ? d.scene : null;
+        }).catch(function () {
+            return null;
+        });
+    }
+
+    function _updateInfoBar(infoEl, html) {
+        if (!infoEl) return;
+        infoEl.innerHTML = html;
+    }
+
+    function _handleSelection(col, row, uid) {
+        if (!_activeScene || !_activeInfoEl) return;
+        var m = _activeScene.meta || {};
+        var markers = m.markers || [];
+        var hitMarker = null;
+        for (var i = 0; i < markers.length; i++) {
+            var mk = markers[i];
+            if ((uid && ('enc_' + mk.id) === uid) || (col != null && row != null && mk.col === col && mk.row === row)) {
+                hitMarker = mk;
+                break;
+            }
+        }
+        var envLine = _esc((m.day_phase_label || 'Dia') + ' · ' + (m.weather_label || 'Limpo') + ' · ' + (m.obscurement_label || 'Visibilidade Clara'));
+        if (hitMarker) {
+            var btnHtml = '';
+            if (typeof _activeOnInteract === 'function' && (!hitMarker.cleared || hitMarker.repeatable)) {
+                btnHtml = ' <button type="button" id="es3d-act-btn" style="margin-left:8px;padding:4px 10px;border-radius:4px;border:1px solid #c4953a;background:linear-gradient(180deg,#3a2e22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;cursor:pointer;">Interagir</button>';
+            }
+            var stTxt = hitMarker.cleared ? ' (Concluído)' : '';
+            _updateInfoBar(_activeInfoEl, '<strong>◆ ' + _esc(hitMarker.title) + _esc(stTxt) + '</strong>' + btnHtml + '<div style="font-size:11px;color:#b8a78e;margin-top:2px;">' + envLine + '</div>');
+            var ab = document.getElementById('es3d-act-btn');
+            if (ab) ab.onclick = function () { _activeOnInteract(hitMarker); };
+            return;
+        }
+        var hk = col + ',' + row;
+        var obs = (_activeScene.obstacleMap && _activeScene.obstacleMap[hk]) || null;
+        var dif = (_activeScene.difficultMap && _activeScene.difficultMap[hk]) || null;
+        var lbl = obs ? (obs.labelText || obs.name || 'Obstáculo')
+            : (dif ? (dif.kind === 'lava' ? 'Lava Ardente' : (dif.kind === 'trap' ? 'Terreno Perigoso' : 'Terreno Difícil'))
+            : 'Terreno Livre');
+        _updateInfoBar(_activeInfoEl, '<strong>◆ ' + _esc(lbl) + '</strong><div style="font-size:11px;color:#b8a78e;margin-top:2px;">' + envLine + '</div>');
+    }
+
+    function mountInto(hostEl, opts) {
+        opts = opts || {};
+        if (!hostEl) return Promise.resolve(false);
+        hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;color:#d2be90;font-family:Cinzel,serif;font-size:13px;background:#100b08;">Carregando mapa 3D fixo...</div>';
+        _activeHost = hostEl;
+        _activeOnInteract = opts.onInteract || null;
+
+        return Promise.all([
+            ensureRendererLoaded(),
+            _fetchRemoteScene(opts),
+        ]).then(function (results) {
+            var ok = results[0];
+            var scene = results[1] || buildLocalScenePayload(opts);
+            if (!ok || !global.Combat2Scene3D) {
+                hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Visualização 3D indisponível neste dispositivo. Use o modo 2D.</div>';
+                return false;
+            }
+            hostEl.innerHTML = ''
+                + '<div id="es3d-viewport" style="position:relative;flex:1 1 auto;min-height:240px;width:100%;overflow:hidden;background:#0d0907;"></div>'
+                + '<div id="es3d-info" style="flex-shrink:0;padding:7px 10px;background:rgba(16,12,8,0.96);border-top:1px solid rgba(196,149,58,0.35);color:#f0e6d2;font-size:12px;text-align:left;min-height:42px;"></div>'
+                + '<div style="flex-shrink:0;display:flex;gap:6px;padding:6px 10px;background:#0d0907;border-top:1px solid rgba(196,149,58,0.2);justify-content:flex-end;">'
+                + '  <button type="button" id="es3d-zoom-in" style="padding:4px 10px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;">+</button>'
+                + '  <button type="button" id="es3d-zoom-out" style="padding:4px 10px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;">−</button>'
+                + '  <button type="button" id="es3d-fit" style="padding:4px 10px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;cursor:pointer;">Visão Geral</button>'
+                + '</div>';
+            var vp = document.getElementById('es3d-viewport');
+            _activeInfoEl = document.getElementById('es3d-info');
+            _activeScene = scene;
+            var meta = scene.meta || {};
+            _updateInfoBar(
+                _activeInfoEl,
+                '<strong>◆ ' + _esc(meta.title || 'Mapa Fixo') + '</strong>'
+                + '<div style="font-size:11px;color:#b8a78e;margin-top:2px;">'
+                + _esc((meta.day_phase_label || 'Dia') + ' · ' + (meta.weather_label || 'Limpo') + ' · ' + (meta.obscurement_label || 'Visibilidade Clara'))
+                + '</div>'
+            );
+            scene.onTileTap = function (c, r) { _handleSelection(c, r, null); };
+            scene.onUnitTap = function (uid) { _handleSelection(null, null, uid); };
+            global.Combat2Scene3D.mount(vp, scene);
+
+            var zi = document.getElementById('es3d-zoom-in');
+            var zo = document.getElementById('es3d-zoom-out');
+            var ft = document.getElementById('es3d-fit');
+            if (zi) zi.onclick = function () { global.Combat2Scene3D.zoomIn(); };
+            if (zo) zo.onclick = function () { global.Combat2Scene3D.zoomOut(); };
+            if (ft) ft.onclick = function () { global.Combat2Scene3D.fitOverview(true); };
+            return true;
+        });
+    }
+
+    function unmount() {
+        try {
+            if (global.Combat2Scene3D && typeof global.Combat2Scene3D.unmount === 'function') {
+                global.Combat2Scene3D.unmount();
+            }
+        } catch (_) {}
+        _activeScene = null;
+        _activeInfoEl = null;
+        _activeHost = null;
+        _activeOnInteract = null;
+    }
+
+    function closeModal() {
+        unmount();
+        if (_activeModal && _activeModal.parentNode) {
+            _activeModal.parentNode.removeChild(_activeModal);
+        }
+        _activeModal = null;
+    }
+
+    function openAreaModal(opts) {
+        closeModal();
+        opts = opts || {};
+        var modal = document.createElement('div');
+        modal.id = 'explore-scene3d-modal';
+        modal.style.cssText = 'position:fixed;inset:0;width:100%;max-width:480px;margin:0 auto;height:100dvh;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;padding:8px;z-index:100056;';
+        modal.innerHTML = ''
+            + '<div style="width:100%;max-width:452px;height:min(calc(100dvh - 16px),680px);display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
+            + '  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(196,149,58,0.4);background:linear-gradient(180deg,#261c14,#16100b);">'
+            + '    <div style="font-family:Cinzel,serif;font-size:13.5px;font-weight:700;color:#ffe89e;">◆ ' + _esc(opts.title || 'Vasculhar a Área (3D)') + '</div>'
+            + '    <button type="button" id="es3d-close-btn" style="width:28px;height:28px;border-radius:50%;border:1px solid #c4953a;background:rgba(0,0,0,0.68);color:#f4d49a;cursor:pointer;">✕</button>'
+            + '  </div>'
+            + '  <div id="es3d-modal-host" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;"></div>'
+            + '</div>';
+        document.body.appendChild(modal);
+        _activeModal = modal;
+        var cb = document.getElementById('es3d-close-btn');
+        if (cb) cb.onclick = closeModal;
+        return mountInto(document.getElementById('es3d-modal-host'), opts);
+    }
+
+    if (typeof global.addEventListener === 'function') {
+        global.addEventListener('pagehide', function () {
+            try {
+                if (global.Combat2Scene3D && typeof global.Combat2Scene3D.dispose === 'function') {
+                    global.Combat2Scene3D.dispose();
+                }
+            } catch (_) {}
+        });
+    }
+
+    global.ExploreScene3DView = {
+        ensureRendererLoaded: ensureRendererLoaded,
+        buildLocalScenePayload: buildLocalScenePayload,
+        mountInto: mountInto,
+        unmount: unmount,
+        openAreaModal: openAreaModal,
+        closeModal: closeModal,
+    };
+})(typeof window !== 'undefined' ? window : this);

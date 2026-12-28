@@ -994,6 +994,13 @@
             }
         }
         this._active = true;
+        this._callbacks = (payload && (payload.onTileTap || payload.onUnitTap || payload.onTileHover))
+            ? {
+                onTileTap: payload.onTileTap || null,
+                onUnitTap: payload.onUnitTap || null,
+                onTileHover: payload.onTileHover || null,
+            }
+            : null;
         this._observeResize(viewportEl);
         this.resize();
         this.syncState(payload);
@@ -1001,8 +1008,60 @@
         return true;
     };
 
+    Combat2Engine3D.prototype.dispose = function () {
+        this.unmount();
+        this._callbacks = null;
+        try {
+            if (this._renderer && this._renderer.domElement) {
+                this._renderer.domElement.style.filter = '';
+            }
+        } catch (_) {}
+        try { this._disposeGroup(this._terrainGroup); } catch (_) {}
+        try { this._disposeGroup(this._propsGroup); } catch (_) {}
+        try {
+            if (this._sharedGeos) {
+                for (var gk in this._sharedGeos) {
+                    if (this._sharedGeos[gk] && typeof this._sharedGeos[gk].dispose === 'function') {
+                        this._sharedGeos[gk].dispose();
+                    }
+                }
+            }
+            if (this._sharedMats) {
+                for (var mk in this._sharedMats) {
+                    if (this._sharedMats[mk] && typeof this._sharedMats[mk].dispose === 'function') {
+                        this._sharedMats[mk].dispose();
+                    }
+                }
+            }
+            if (this._biomeTextures) {
+                for (var tk in this._biomeTextures) {
+                    if (this._biomeTextures[tk] && typeof this._biomeTextures[tk].dispose === 'function') {
+                        this._biomeTextures[tk].dispose();
+                    }
+                }
+            }
+            if (this._renderer && typeof this._renderer.dispose === 'function') {
+                this._renderer.dispose();
+            }
+        } catch (_) {}
+        this._sharedGeos = null;
+        this._sharedMats = null;
+        this._biomeTextures = null;
+        this._renderer = null;
+        this._scene = null;
+        this._initialized = false;
+        this._lastTerrainSig = '';
+        this._lastCombatKey = '';
+    };
+
     Combat2Engine3D.prototype.unmount = function () {
         this._active = false;
+        this._callbacks = null;
+        try {
+            if (this._renderer && this._renderer.domElement) {
+                this._renderer.domElement.style.filter = '';
+            }
+        } catch (_) {}
         if (this._hostEl && this._hostEl.parentNode) {
             this._hostEl.parentNode.removeChild(this._hostEl);
         }
@@ -1138,13 +1197,50 @@
         } else if (rawW === 'fog') {
             this._scene.fog.color.lerp(this._tmpColor.set('#64748b'), 0.28);
             this._keyLight.intensity *= 0.88;
+        } else if (rawW === 'snow') {
+            this._scene.fog.color.lerp(this._tmpColor.set('#94a3b8'), 0.24);
+            this._keyLight.intensity *= 0.90;
         } else if (rawW === 'sand') {
             this._scene.fog.color.lerp(this._tmpColor.set('#b45309'), 0.18);
+        }
+        // Ciclo diegetico de 6 periodos (late_night | dawn | day | afternoon | dusk | night)
+        var dayPhase = payload.dayPhase ? String(payload.dayPhase).toLowerCase().trim() : '';
+        var isIndoor = !!payload.indoor;
+        if (dayPhase) {
+            if (isIndoor) {
+                this._scene.background.multiplyScalar(0.45);
+                this._scene.fog.color.lerp(this._tmpColor.set('#0e1118'), 0.45);
+                this._keyLight.intensity *= 0.48;
+                this._hemiLight.intensity = Math.min(this._hemiLight.intensity || 1.0, 0.58);
+            } else if (dayPhase === 'afternoon') {
+                this._keyLight.color.lerp(this._tmpColor.set('#ffe6b0'), 0.25);
+                this._keyLight.intensity *= 1.04;
+            } else if (dayPhase === 'dawn') {
+                this._keyLight.color.lerp(this._tmpColor.set('#ffb068'), 0.45);
+                this._keyLight.intensity *= 0.86;
+                this._scene.fog.color.lerp(this._tmpColor.set('#3f2d24'), 0.26);
+            } else if (dayPhase === 'dusk') {
+                this._keyLight.color.lerp(this._tmpColor.set('#d96b34'), 0.55);
+                this._keyLight.intensity *= 0.74;
+                this._scene.background.multiplyScalar(0.76);
+                this._scene.fog.color.lerp(this._tmpColor.set('#3b1f1c'), 0.34);
+            } else if (dayPhase === 'night') {
+                this._keyLight.color.lerp(this._tmpColor.set('#6e86ba'), 0.65);
+                this._keyLight.intensity *= 0.44;
+                this._scene.background.multiplyScalar(0.42);
+                this._scene.fog.color.lerp(this._tmpColor.set('#0f172a'), 0.48);
+            } else if (dayPhase === 'late_night') {
+                this._keyLight.color.lerp(this._tmpColor.set('#4c5f94'), 0.75);
+                this._keyLight.intensity *= 0.30;
+                this._scene.background.multiplyScalar(0.28);
+                this._scene.fog.color.lerp(this._tmpColor.set('#090d16'), 0.60);
+            }
         }
         this._accentLight1.color.set(cfg.accentColor);
         this._accentLight2.color.set(cfg.accentColor);
         this._accentLight1.intensity = 0;
         this._accentLight2.intensity = 0;
+        this._envAccentBoost = (isIndoor || dayPhase === 'night' || dayPhase === 'late_night') ? 1.55 : 1.0;
 
         // Zoom out amplo e proporcional ao tamanho real do tabuleiro
         this._cam.maxRadius = Math.max(54, Math.max(cols, rows) * 3.85);
@@ -1378,21 +1474,25 @@
                 if (this._hudEl) {
                     var oPlate = document.createElement('div');
                     oPlate.className = 'c2-3d-plate c2-3d-plate--object';
-                    var iconTxt = itMeta.objKind === 'oil_barrel' ? '🔥 '
-                        : (itMeta.objKind === 'water_cask' ? '💧 '
-                        : (itMeta.objKind === 'brazier' ? '🕯️ '
-                        : (itMeta.objKind === 'arcane_crystal' ? '💎 ' : '📦 ')));
-                    var hpTxt = (itMeta.hp != null) ? (' ' + itMeta.hp + 'PV') : '';
-                    oPlate.textContent = iconTxt + itMeta.name + hpTxt;
+                    if (payload.hideObjectHp) {
+                        oPlate.textContent = '◆ ' + (itMeta.labelText || itMeta.name);
+                    } else {
+                        var iconTxt = itMeta.objKind === 'oil_barrel' ? '🔥 '
+                            : (itMeta.objKind === 'water_cask' ? '💧 '
+                            : (itMeta.objKind === 'brazier' ? '🕯️ '
+                            : (itMeta.objKind === 'arcane_crystal' ? '💎 ' : '📦 ')));
+                        var hpTxt = (itMeta.hp != null) ? (' ' + itMeta.hp + 'PV') : '';
+                        oPlate.textContent = iconTxt + itMeta.name + hpTxt;
+                    }
+                    var _selfRef = this;
                     (function (colC, rowC) {
                         var dX = 0, dY = 0;
                         oPlate.addEventListener('pointerdown', function (ev) { dX = ev.clientX; dY = ev.clientY; });
                         oPlate.addEventListener('click', function (ev) {
                             if (Math.hypot(ev.clientX - dX, ev.clientY - dY) > 10) return;
                             ev.stopPropagation();
-                            if (typeof global.__simOnCombat3DTileTap === 'function') {
-                                global.__simOnCombat3DTileTap(colC, rowC, ev.pointerType || 'mouse');
-                            }
+                            var _cb = (_selfRef._callbacks && _selfRef._callbacks.onTileTap) || global.__simOnCombat3DTileTap;
+                            if (typeof _cb === 'function') _cb(colC, rowC, ev.pointerType || 'mouse');
                         });
                     })(itMeta.col, itMeta.row);
                     this._hudEl.appendChild(oPlate);
@@ -1410,16 +1510,17 @@
         this._platesDirty = true;
 
         // Posiciona ate 2 luzes de destaque pré-alocadas (monolitos/vulcao/masmorra)
+        var _aBoost = this._envAccentBoost || 1.0;
         if (accentSpots.length > 0) {
             this._accentLight1.position.copy(accentSpots[0]);
-            this._accentLight1.intensity = 2.6;
+            this._accentLight1.intensity = 2.6 * _aBoost;
         }
         if (accentSpots.length > 1) {
             this._accentLight2.position.copy(accentSpots[accentSpots.length - 1]);
-            this._accentLight2.intensity = 2.2;
+            this._accentLight2.intensity = 2.2 * _aBoost;
         } else if (biomeKey === 'volcanic') {
             this._accentLight1.position.set(0, 1.5, 0);
-            this._accentLight1.intensity = 2.8;
+            this._accentLight1.intensity = 2.8 * _aBoost;
         }
     };
 
@@ -1464,6 +1565,30 @@
         if (objKind === 'crate') {
             pushProp('crate', this._sharedGeos.crateBox, this._sharedMats.crateWood, hk, wx, wy + 0.28, wz, 0, (seededNoise(meta.col, meta.row, 5) - 0.5) * 0.65, 0, 1, 1, 1, true);
             return null;
+        }
+        if (objKind === 'loot_chest') {
+            pushProp('chest_base', this._sharedGeos.crateBox, this._sharedMats.oilWood, hk, wx, wy + 0.24, wz, 0, 0.2, 0, 1.08, 0.72, 0.76, true);
+            pushProp('chest_trim', this._sharedGeos.barrelBand, this._sharedMats.brazierEmber, hk, wx, wy + 0.42, wz, 0, 0.2, 0, 0.42, 0.32, 0.42, false);
+            return new THREE.Vector3(wx, wy + 0.85, wz);
+        }
+        if (objKind === 'looted_chest') {
+            pushProp('chest_empty', this._sharedGeos.crateBox, this._sharedMats.damagedDebris, hk, wx, wy + 0.16, wz, 0, 0.2, 0, 0.96, 0.42, 0.68, false);
+            return null;
+        }
+        if (objKind === 'shrine') {
+            pushProp('shrine_base', this._sharedGeos.pillar, this._sharedMats.pillar, hk, wx, wy + 0.58, wz, 0, 0, 0, 0.76, 0.62, 0.76, true);
+            pushProp('shrine_gem', this._sharedGeos.arcanePrism, this._sharedMats.arcanePrism, hk, wx, wy + 1.38, wz, 0, 0.5, 0, 0.62, 1.1, 0.62, false);
+            return new THREE.Vector3(wx, wy + 1.5, wz);
+        }
+        if (objKind === 'trap_hazard') {
+            pushProp('trap_ring', this._sharedGeos.barrelBand, this._sharedMats.brazierEmber, hk, wx, wy + 0.06, wz, 0, 0, 0, 1.18, 0.18, 1.18, false);
+            pushProp('trap_core', this._sharedGeos.pebble, this._sharedMats.damagedDebris, hk, wx, wy + 0.08, wz, 0.1, 0.4, 0, 0.75, 0.32, 0.75, false);
+            return null;
+        }
+        if (objKind === 'exit_portal') {
+            pushProp('portal_ring', this._sharedGeos.barrelBand, this._sharedMats.runeCrystal, hk, wx, wy + 0.08, wz, 0, 0, 0, 1.45, 0.24, 1.45, false);
+            pushProp('portal_core', this._sharedGeos.crystal, this._sharedMats.arcanePrism, hk, wx, wy + 1.02, wz, 0, 0.4, 0, 0.75, 1.55, 0.75, false);
+            return new THREE.Vector3(wx, wy + 1.4, wz);
         }
 
         if (cov === 'total') {
@@ -1684,7 +1809,7 @@
                 if (liveObs.hp != null && liveObs.hp !== it.hp) {
                     it.hp = liveObs.hp;
                     var oPl = this._objPlates[it.key];
-                    if (oPl) {
+                    if (oPl && !(this._lastState && this._lastState.hideObjectHp)) {
                         var iconTxt = it.objKind === 'oil_barrel' ? '🔥 '
                             : (it.objKind === 'water_cask' ? '💧 '
                             : (it.objKind === 'brazier' ? '🕯️ '
@@ -2233,6 +2358,7 @@
     };
 
     Combat2Engine3D.prototype._bindPlateClick = function (plate, uid) {
+        var self = this;
         var downX = 0;
         var downY = 0;
         var downTs = 0;
@@ -2245,8 +2371,9 @@
             if (Math.hypot(ev.clientX - downX, ev.clientY - downY) > 10) return;
             if (Date.now() - downTs > 700) return;
             ev.stopPropagation();
-            if (typeof global.__simOnCombat3DUnitTap === 'function') {
-                global.__simOnCombat3DUnitTap(uid, ev.pointerType || 'mouse');
+            var _ucb = (self._callbacks && self._callbacks.onUnitTap) || global.__simOnCombat3DUnitTap;
+            if (typeof _ucb === 'function') {
+                _ucb(uid, ev.pointerType || 'mouse');
             }
         });
     };
@@ -2261,12 +2388,30 @@
     Combat2Engine3D.prototype.syncState = function (payload) {
         if (!payload || !this._initialized) return;
         this._lastState = payload;
+        if (payload.onTileTap || payload.onUnitTap || payload.onTileHover) {
+            this._callbacks = {
+                onTileTap: payload.onTileTap || null,
+                onUnitTap: payload.onUnitTap || null,
+                onTileHover: payload.onTileHover || null,
+            };
+        }
+        try {
+            if (this._renderer && this._renderer.domElement) {
+                var _nextFilter = (payload.visionMode === 'darkvision')
+                    ? 'grayscale(0.86) contrast(1.08) brightness(0.92)'
+                    : '';
+                if (this._renderer.domElement.style.filter !== _nextFilter) {
+                    this._renderer.domElement.style.filter = _nextFilter;
+                }
+            }
+        } catch (_) {}
 
         var terrainSig = [
             payload.cols || 14,
             payload.rows || 12,
             payload.biome || 'forest',
-            payload.terrainSig || ''
+            payload.terrainSig || '',
+            payload.dayPhase ? (payload.dayPhase + '|' + (payload.indoor ? 'in' : 'out') + '|' + String(payload.weather || 'clear')) : ''
         ].join('|');
 
         var terrainChanged = (terrainSig !== this._lastTerrainSig);
@@ -4684,8 +4829,9 @@
                 if (changed) {
                     self._hoveredHex = nextHover;
                     self._syncTerrainState(self._lastState);
-                    if (typeof global.__simOnCombat3DTileHover === 'function') {
-                        try { global.__simOnCombat3DTileHover(nextHover); } catch (_) {}
+                    var _hcb = (self._callbacks && self._callbacks.onTileHover) || global.__simOnCombat3DTileHover;
+                    if (typeof _hcb === 'function') {
+                        try { _hcb(nextHover); } catch (_) {}
                     }
                     self._wake();
                 }
@@ -4711,10 +4857,12 @@
                 if (e.target && e.target.closest && e.target.closest('.c2-3d-plate')) return;
                 var hit = self._pickFromNdc(ndcFromClient(e.clientX, e.clientY));
                 if (hit) {
-                    if (hit.uid && typeof global.__simOnCombat3DUnitTap === 'function') {
-                        global.__simOnCombat3DUnitTap(hit.uid, e.pointerType || 'mouse');
-                    } else if (hit.col != null && hit.row != null && typeof global.__simOnCombat3DTileTap === 'function') {
-                        global.__simOnCombat3DTileTap(hit.col, hit.row, e.pointerType || 'mouse');
+                    var _uTapCb = (self._callbacks && self._callbacks.onUnitTap) || global.__simOnCombat3DUnitTap;
+                    var _tTapCb = (self._callbacks && self._callbacks.onTileTap) || global.__simOnCombat3DTileTap;
+                    if (hit.uid && typeof _uTapCb === 'function') {
+                        _uTapCb(hit.uid, e.pointerType || 'mouse');
+                    } else if (hit.col != null && hit.row != null && typeof _tTapCb === 'function') {
+                        _tTapCb(hit.col, hit.row, e.pointerType || 'mouse');
                     }
                 }
             }

@@ -32,6 +32,15 @@
     var _activeGhostingPromptMemberId = null;
     var _lastSeenCombatSummaryId = null;
 
+    function _esc(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     // Elementos DOM cacheados
     var _hudEl = null;
     var _modalOverlayEl = null;
@@ -131,7 +140,8 @@
         }
 
         // Consumíveis e pergaminhos: utilizáveis por todos
-        if (itemType === 'potion' || itemType === 'scroll') return true;
+        if (itemType === 'potion' || itemType === 'scroll' || itemType === 'consumable' || itemType === 'ring' || itemType === 'amulet') return true;
+        if (tags.indexOf('consumable') !== -1 || tags.indexOf('potion') !== -1 || tags.indexOf('scroll') !== -1 || tags.indexOf('ring') !== -1 || tags.indexOf('amulet') !== -1 || tags.indexOf('clothing') !== -1) return true;
 
         return false;
     }
@@ -168,26 +178,26 @@
         html += '<div class="v-party-hud-bar">';
         html += '  <div class="v-party-hud-title">';
         html += '    <span>◆ Comitiva</span>';
-        html += '    <span class="v-party-code-badge" id="v-party-copy-code" title="Toque para copiar código da sala">#' + sid + '</span>';
+        html += '    <span class="v-party-code-badge" id="v-party-copy-code" title="Toque para copiar código da sala">#' + _esc(sid) + '</span>';
         if (_partyState.dungeon_threat) {
             var dt = _partyState.dungeon_threat;
-            html += '    <span class="v-party-threat-badge threat-' + (dt.stage_id || 'silent') + '" title="' + (dt.stage_desc || '') + '">' + (dt.stage_icon || '🟢') + ' ' + (dt.stage_name || 'Silencioso') + ' (' + (dt.alert_level || 0) + '%)</span>';
+            html += '    <span class="v-party-threat-badge threat-' + _esc(dt.stage_id || 'silent') + '" title="' + _esc(dt.stage_desc || '') + '">◆ ' + _esc(dt.stage_name || 'Silencioso') + ' (' + (dt.alert_level || 0) + '%)</span>';
         }
         html += '  </div>';
         html += '  <div class="v-party-hud-controls">';
         html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-reactions" title="Configurar Matriz de Reações Automáticas">◆ Reações</button>';
-        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-stash">🎒 Baú</button>';
-        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-camp">🏕️ Acampamento</button>';
-        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-lore">📖 Diário</button>';
-        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-pings">🎯 Pings</button>';
-        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-lobby">👥 Sala</button>';
+        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-stash">Baú</button>';
+        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-camp">Acampamento</button>';
+        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-lore">Diário</button>';
+        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-pings">Sinais</button>';
+        html += '    <button type="button" class="v-party-icon-btn" id="v-party-btn-lobby">Sala</button>';
         html += '  </div>';
         html += '</div>';
 
-        // Alerta de Corda / Turn Timer Combat2 (Hearthstone Rope)
+        // Alerta de Corda / Turn Timer Combat2
         if (_partyState.combat && _partyState.combat.rope_active) {
             html += '<div class="v-party-rope-badge">';
-            html += '  <span>⏳ Turno esgotando: ' + (_partyState.combat.turn_time_left || 0) + 's (Auto-Esquiva iminente)</span>';
+            html += '  <span>◆ Turno esgotando: ' + (_partyState.combat.turn_time_left || 0) + 's (Esquiva Automática iminente)</span>';
             html += '</div>';
         }
 
@@ -225,19 +235,19 @@
                 }
                 if (hasFfAlert) {
                     html += '<div class="v-party-friendly-fire-alert">';
-                    html += '  <span>◇ ALERTA DE FOGO AMIGO: Área de dispersão sob risco disparada por ' + ffNames.join(', ') + '!</span>';
+                    html += '  <span>◇ ALERTA DE FOGO AMIGO: Área de dispersão sob risco disparada por ' + _esc(ffNames.join(', ')) + '!</span>';
                     html += '</div>';
                 }
                 html += '<div class="v-party-intents-wrap">';
-                html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight:700; color:#ffd700; text-transform:uppercase;">👻 Intenções da Comitiva:</div>';
+                html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); font-weight:700; color:#ffd700; text-transform:uppercase;">◆ Intenções da Comitiva:</div>';
                 for (var ik = 0; ik < cKeys.length; ik++) {
                     var intData = cIntents[cKeys[ik]];
                     var aName = intData.actor_name || ('Membro #' + cKeys[ik]);
                     var aDesc = intData.desc || intData.type || 'Ação em preparo';
                     html += '  <div class="v-party-intent-row">';
-                    html += '    <span><strong>' + aName + ':</strong> ' + aDesc + '</span>';
+                    html += '    <span><strong>' + _esc(aName) + ':</strong> ' + _esc(aDesc) + '</span>';
                     if (intData.target_idx != null) {
-                        html += '    <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#ffb74d;">🎯 Alvo #' + intData.target_idx + '</span>';
+                        html += '    <span style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#ffb74d;">◆ Alvo #' + _esc(intData.target_idx) + '</span>';
                     }
                     html += '  </div>';
                 }
@@ -270,20 +280,20 @@
 
             var cardClass = 'v-party-member-card';
             if (m.is_current_turn) cardClass += ' is-active-turn';
-            if (!m.is_online) cardClass += ' is-offline';
+            if (m.is_connected === false || m.is_online === false) cardClass += ' is-offline';
 
-            html += '<div class="' + cardClass + '" data-uid="' + m.uid + '">';
+            html += '<div class="' + cardClass + '" data-uid="' + _esc(m.uid) + '">';
             html += '  <div class="v-party-member-header">';
             html += '    <div class="v-party-avatar">';
-            html += '      <span>' + (m.icon || '⚔️') + '</span>';
+            html += '      <span>' + _esc(m.icon || '◆') + '</span>';
             if (isLeader) {
-                html += '      <span class="v-party-leader-crown" title="Líder da Comitiva">👑</span>';
+                html += '      <span class="v-party-leader-crown" title="Líder da Comitiva">◆</span>';
             }
             html += '    </div>';
             html += '    <div class="v-party-info">';
-            html += '      <div class="v-party-name">' + (m.name || 'Aventureiro') + (isMe ? ' (Você)' : '') + '</div>';
+            html += '      <div class="v-party-name">' + _esc(m.name || 'Aventureiro') + (isMe ? ' (Você)' : '') + '</div>';
             html += '      <div class="v-party-subtext">';
-            html += '        <span>Nv.' + (m.level || 1) + ' ' + (m.character_class || '') + '</span>';
+            html += '        <span>Nv.' + (m.level || 1) + ' ' + _esc(m.character_class || '') + '</span>';
             html += '        <span>◆ ' + (m.armor_class || 14) + '</span>';
             html += '      </div>';
             html += '    </div>';
@@ -473,6 +483,38 @@
                 }
             }
         }
+        if (delta.mp_change) {
+            var memsMp = _partyState.members || [];
+            for (var uidMp in delta.mp_change) {
+                for (var iMp = 0; iMp < memsMp.length; iMp++) {
+                    if (memsMp[iMp].uid === parseInt(uidMp, 10)) {
+                        memsMp[iMp].mp = delta.mp_change[uidMp];
+                    }
+                }
+            }
+        }
+        if (delta.connection_change) {
+            var memsConn = _partyState.members || [];
+            for (var uidC in delta.connection_change) {
+                for (var iC = 0; iC < memsConn.length; iC++) {
+                    if (memsConn[iC].uid === parseInt(uidC, 10)) {
+                        memsConn[iC].is_connected = !!delta.connection_change[uidC];
+                    }
+                }
+            }
+        }
+        if (delta.marching_formation) _partyState.marching_formation = delta.marching_formation;
+        if (delta.dungeon_threat) _partyState.dungeon_threat = delta.dungeon_threat;
+        if (delta.synergy) _partyState.synergy = delta.synergy;
+        if (delta.loot_roll_resolved) {
+            var lr = delta.loot_roll_resolved;
+            if (Array.isArray(_partyState.active_loot_rolls)) {
+                _partyState.active_loot_rolls = _partyState.active_loot_rolls.filter(function (x) { return x && x.roll_id !== lr.roll_id; });
+            }
+            if (global.vToast && lr.winner_name) {
+                global.vToast('◆ ' + lr.winner_name + ' conquistou ' + (lr.item_name || 'o item') + '!', 'ok');
+            }
+        }
         if (delta.lore_discovery) {
             if (!_partyState.lore_journal) _partyState.lore_journal = { total_entries: 0, entries: {} };
             var disc = delta.lore_discovery;
@@ -490,9 +532,9 @@
         if (!_partyState || !_partyState.session_id) return;
         try {
             var curVer = _partyState.turn_version || 0;
-            var url = '/api/party/state?session_id=' + _partyState.session_id + '&uid=' + _cfg.uid;
+            var url = '/api/party/state?session_id=' + encodeURIComponent(_partyState.session_id) + '&uid=' + encodeURIComponent(_cfg.uid);
             if (curVer > 0) {
-                url += '&ack_version=' + curVer;
+                url += '&ack_version=' + encodeURIComponent(curVer);
             }
             var data = await _request(url, null, 'GET');
             if (data && data.ok) {
@@ -610,9 +652,10 @@
     }
 
     function _checkStateTriggers(state) {
-        // 1. Verifica sorteio de saque coletivo ativo
-        if (state.active_loot_roll && !_activeLootTimer) {
-            _showLootModal(state.active_loot_roll);
+        // 1. Verifica sorteio de saque coletivo ativo (lista ou singular)
+        var _activeLoot = state.active_loot_roll || (Array.isArray(state.active_loot_rolls) && state.active_loot_rolls.find(function (r) { return r && !r.resolved; }));
+        if (_activeLoot && !_activeLootTimer) {
+            _showLootModal(_activeLoot);
         }
 
         // 2. Proteção contra Ausência (Ghosting Protection — 1º Timeout de 30s)
@@ -659,9 +702,11 @@
             }
         }
 
-        // 7. Resumo Tático Pós-Combate & MVP Honors (Blizzard / Valve / Riot)
-        if (state.last_combat_summary && !_lastSeenCombatSummaryId) {
+        // 7. Resumo Tático Pós-Combate & MVP Honors
+        var _sumId = state.last_combat_summary && (state.last_combat_summary.compiled_at || state.last_combat_summary.summary_id || 'shown');
+        if (state.last_combat_summary && _lastSeenCombatSummaryId !== _sumId) {
             if (!document.getElementById('v-party-summary-modal') && state.status !== 'combat' && state.status !== 'combat2') {
+                _lastSeenCombatSummaryId = _sumId;
                 _showTacticalSummaryModal(state.last_combat_summary);
             }
         }
@@ -920,7 +965,7 @@
             _request('/api/party/combat/reaction', {
                 session_id: _partyState ? _partyState.session_id : '',
                 user_id: _cfg.uid,
-                reaction_id: choiceId,
+                choice: choiceId,
             }).catch(function (e) {
                 console.warn('[PartyClient] Falha ao despachar reação:', e.message);
             });
@@ -1255,7 +1300,7 @@
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <p style="color:#d5c7b3; font-size:13.5px; line-height:1.55; margin-top:0;">';
-        html += '    Conhecimentos anatômicos e fraquezas de criaturas catalogados pelos aventureiros da comitiva (sincronização determinística CRDT).';
+        html += '    Conhecimentos anatômicos e fraquezas de criaturas catalogados pelos aventureiros da comitiva e compartilhados com todo o grupo.';
         html += '  </p>';
 
         if (entries.length === 0) {
@@ -1637,7 +1682,7 @@
         html += '<div class="v-party-modal-body">';
 
         if (!hasParty) {
-            html += '  <p style="color:#d5c7b3; font-size:13px;">Reúna até 4 aventureiros para desbravar masmorras e combater lado a lado com regras de D&D 5e.</p>';
+            html += '  <p style="color:#d5c7b3; font-size:13px;">Reúna até 4 aventureiros para desbravar masmorras e combater lado a lado.</p>';
             html += '  <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">';
             html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-party-create-btn" style="padding:12px;">';
             html += '      <span>⚔️ Criar Nova Comitiva</span>';
@@ -1726,19 +1771,22 @@
             }
             html += '  </div>';
 
-            // Cumplicidade e Entrosamento da Comitiva (BioWare SWTOR / Larian BG3)
+            // Cumplicidade e Entrosamento da Comitiva
             var syn = _partyState.synergy;
             if (syn) {
+                var _synPts = syn.camaraderie_points != null ? syn.camaraderie_points : (syn.points || 0);
+                var _synNext = syn.next_tier_points != null ? syn.next_tier_points : syn.next_threshold;
+                var _synBenefit = syn.tier_benefit || syn.benefit || 'Laços de camaradagem fortalecidos.';
                 html += '  <div class="v-party-synergy-box">';
                 html += '    <div style="display:flex; justify-content:space-between; align-items:center;">';
-                html += '      <span style="font-size:13px; font-weight:700; color:#f0e6d2;">🤝 Cumplicidade & Entrosamento</span>';
-                html += '      <span class="v-party-synergy-tier-badge">' + (syn.tier_icon || '🤝') + ' ' + (syn.tier_name || 'Companheiros') + '</span>';
+                html += '      <span style="font-size:13px; font-weight:700; color:#f0e6d2;">◆ Cumplicidade & Entrosamento</span>';
+                html += '      <span class="v-party-synergy-tier-badge">' + _esc(syn.tier_name || 'Companheiros') + '</span>';
                 html += '    </div>';
                 html += '    <div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); color:#c7b59d; margin-top:4px;">';
-                html += '      <strong>Vínculo:</strong> ' + (syn.points || 0) + ' pts ' + (syn.next_threshold ? '(Próximo tier em ' + syn.next_threshold + ' pts)' : '(Tier Máximo)');
+                html += '      <strong>Vínculo:</strong> ' + _synPts + ' pts ' + (_synNext ? '(Próximo grau em ' + _synNext + ' pts)' : '(Grau Máximo)');
                 html += '    </div>';
                 html += '    <div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#ffd54f; margin-top:2px;">';
-                html += '      <strong>Efeito Ativo:</strong> ' + (syn.benefit || 'Laços de camaradagem fortalecidos.');
+                html += '      <strong>Efeito Ativo:</strong> ' + _esc(_synBenefit);
                 html += '    </div>';
                 html += '  </div>';
             }
@@ -3082,7 +3130,7 @@
         html += '</div>';
 
         html += '<div class="v-party-modal-body">';
-        html += '  <p style="color:#d5c7b3; font-size:13.5px; line-height:1.55; margin:0 0 6px 0;">Configure o disparo automático em <strong>0ms não-bloqueante</strong> para suas reações canônicas, preservando a fluidez tática da comitiva.</p>';
+        html += '  <p style="color:#d5c7b3; font-size:13.5px; line-height:1.55; margin:0 0 6px 0;">Configure o disparo automático instantâneo para suas reações de combate, preservando a fluidez tática da comitiva.</p>';
 
         html += '  <div class="v-party-matrix-list">';
         for (var rIdx = 0; rIdx < _REACTION_DEFS.length; rIdx++) {
