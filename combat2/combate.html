@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:11:02Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:15:57Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23346,7 +23346,8 @@ function _simExhaustionLevel(unit) {
     if (!unit.se) return maxlv;
     for (var i = 0; i < unit.se.length; i++) {
         var st = unit.se[i];
-        var lv = (st && st.exhaustionLevel) | 0;
+        if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) continue;
+        var lv = st.exhaustionLevel | 0;
         if (lv > maxlv) maxlv = lv;
     }
     return maxlv;
@@ -49542,8 +49543,8 @@ function applyMagicMissileDartImpact(dart, s, _staleTargetEl) {
             var _svMod = (typeof simSaveMod === 'function') ? simSaveMod(t, _svAb) : 0;
             var _svTotal = _svRoll + _svMod;
             var _svOk = _autoFailFb ? false : (_svTotal >= _svDc);
-            if (!_svOk && (t.legendaryResistances | 0) > (t.legendaryResistancesUsed | 0)) {
-                t.legendaryResistancesUsed = (t.legendaryResistancesUsed | 0) + 1;
+            if (!_svOk && Math.max(t.legendaryResistances | 0, t.legendary_resistances | 0) > Math.max(t.legendaryResistancesUsed | 0, t.legendary_resistances_used | 0)) {
+                t.legendaryResistancesUsed = Math.max(t.legendaryResistancesUsed | 0, t.legendary_resistances_used | 0) + 1;
                 t.legendary_resistances_used = t.legendaryResistancesUsed;
                 _svOk = true;
                 s.log.push('  → ' + t.n + ' usa Resistência Lendária para passar no TR!');
@@ -49606,8 +49607,8 @@ function applyMagicMissileDartImpact(dart, s, _staleTargetEl) {
             var _svMod = (typeof simSaveMod === 'function') ? simSaveMod(u, _svAb) : 0;
             var _svTotal = _svRoll + _svMod;
             var _svOk = _autoFailSp ? false : (_svTotal >= _svDc);
-            if (!_svOk && (u.legendaryResistances | 0) > (u.legendaryResistancesUsed | 0)) {
-                u.legendaryResistancesUsed = (u.legendaryResistancesUsed | 0) + 1;
+            if (!_svOk && Math.max(u.legendaryResistances | 0, u.legendary_resistances | 0) > Math.max(u.legendaryResistancesUsed | 0, u.legendary_resistances_used | 0)) {
+                u.legendaryResistancesUsed = Math.max(u.legendaryResistancesUsed | 0, u.legendary_resistances_used | 0) + 1;
                 u.legendary_resistances_used = u.legendaryResistancesUsed;
                 _svOk = true;
                 s.log.push('  → ' + u.n + ' usa Resistência Lendária para passar no TR!');
@@ -50870,8 +50871,8 @@ async function playTurnUndead(casterIdx, undeadIdxs, skill) {
         var _mod = (typeof simSaveMod === 'function') ? simSaveMod(u, 'wis') : 0;
         var _total = _roll + _mod;
         var _ok = _total >= dc;
-        if (!_ok && (u.legendaryResistances | 0) > (u.legendaryResistancesUsed | 0)) {
-            u.legendaryResistancesUsed = (u.legendaryResistancesUsed | 0) + 1;
+        if (!_ok && Math.max(u.legendaryResistances | 0, u.legendary_resistances | 0) > Math.max(u.legendaryResistancesUsed | 0, u.legendary_resistances_used | 0)) {
+            u.legendaryResistancesUsed = Math.max(u.legendaryResistancesUsed | 0, u.legendary_resistances_used | 0) + 1;
             u.legendary_resistances_used = u.legendaryResistancesUsed;
             _ok = true;
             s.log.push('  → ' + u.n + ' usa Resistência Lendária para resistir à expulsão!');

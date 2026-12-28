@@ -611,7 +611,7 @@
                 canvas: this._canvas,
                 antialias: tier === 'full',
                 alpha: false,
-                powerPreference: 'high-performance'
+                powerPreference: tier === 'lite' ? 'low-power' : 'high-performance'
             });
             this._renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, dprCap));
             this._renderer.outputColorSpace = THREE.SRGBColorSpace;

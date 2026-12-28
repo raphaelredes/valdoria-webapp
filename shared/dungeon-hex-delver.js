@@ -326,15 +326,15 @@
 
         var prog = loadProgress(dgId, charId);
         var clearedSet = {};
-        (prog.cleared || []).forEach(function (id) { if (id) clearedSet[id] = true; });
+        (Array.isArray(prog.cleared) ? prog.cleared : []).forEach(function (id) { if (id) clearedSet[id] = true; });
         if (opts.clearedIds && Array.isArray(opts.clearedIds)) {
             opts.clearedIds.forEach(function (id) { if (id) clearedSet[id] = true; });
         }
 
         var visitedSet = {};
-        (prog.visited || []).forEach(function (k) { if (k) visitedSet[k] = true; });
+        (Array.isArray(prog.visited) ? prog.visited : []).forEach(function (k) { if (k) visitedSet[k] = true; });
         var cluesFound = {};
-        (prog.clues || []).forEach(function (k) { if (k) cluesFound[k] = true; });
+        (Array.isArray(prog.clues) ? prog.clues : []).forEach(function (k) { if (k) cluesFound[k] = true; });
 
         var hasSavedPos = (typeof prog.col === 'number' && typeof prog.row === 'number' && isWalkable(grid, prog.col, prog.row));
         var pCol = hasSavedPos ? prog.col : spawn.col;
