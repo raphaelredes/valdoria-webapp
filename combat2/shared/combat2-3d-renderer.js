@@ -3476,10 +3476,10 @@
                         if (!impactedSky && p >= 0.35) {
                             impactedSky = true;
                             self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.8, Math.round(300 / spd));
-                            self._spawnSparks(p2, colHex, tier === 'lite' ? 7 : 14);
+                            self._spawnSparks(p2, colHex, tier === 'lite' ? 5 : 14);
                             self._aoeFlashLight.color.set(colHex);
                             self._aoeFlashLight.position.copy(p2);
-                            self._aoeFlashLight.intensity = 3.6;
+                            self._aoeFlashLight.intensity = tier === 'lite' ? 2.4 : 3.6;
                             try { onImpact(); } catch (_) {}
                         }
                         if (p >= 1) {

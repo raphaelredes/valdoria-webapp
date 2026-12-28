@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:25:45Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:30:20Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22632,13 +22632,13 @@ function simHasCondition(unit, condKey) {
         } else if (k === 'petrified' || k === 'petrificado') {
             if (st.petrified || stId === 'petrificado' || stId === 'petrified' || stCond.indexOf('petrific') >= 0) return true;
         } else if (k === 'prone' || k === 'caido' || k === 'prostrado') {
-            if (st.prone || stId === 'caido' || stId === 'prostrado' || stCond.indexOf('caído') >= 0 || stCond.indexOf('prone') >= 0) return true;
+            if (st.prone || stId === 'caido' || stId === 'caído' || stId === 'prostrado' || stId === 'prone' || stCond.indexOf('caído') >= 0 || stCond.indexOf('caido') >= 0 || stCond.indexOf('caída') >= 0 || stCond.indexOf('caida') >= 0 || stCond.indexOf('prone') >= 0) return true;
         } else if (k === 'deaf' || k === 'deafened' || k === 'surdo') {
             if (st.deaf || st.deafened || stId === 'surdo' || stId === 'deafened' || stId.indexOf('deaf') >= 0 || stCond.indexOf('surd') >= 0 || stCond.indexOf('deaf') >= 0) return true;
         } else if (k === 'dodge' || k === 'dodging' || k === 'esquiva') {
             if (st.dodging || stId === 'dodge' || stId === 'esquiva' || stCond.indexOf('esquiv') >= 0 || stCond.indexOf('dodge') >= 0) return true;
         } else if (k === 'incapacitated' || k === 'incapacitado') {
-            if (st.incapacitated || st.paralyzed || st.stunned || st.unconscious || st.petrified || st.skipTurn || stId === 'paralisado' || stId === 'paralyzed' || stId === 'stunned' || stId === 'atordoado' || stId === 'inconsciente' || stId === 'unconscious' || stId === 'banishment') return true;
+            if (st.incapacitated || st.paralyzed || st.stunned || st.unconscious || st.petrified || st.skipTurn || stId === 'paralisado' || stId === 'paralisada' || stId === 'paralyzed' || stId === 'stunned' || stId === 'atordoado' || stId === 'atordoada' || stId === 'inconsciente' || stId === 'unconscious' || stId === 'petrificado' || stId === 'petrificada' || stId === 'petrified' || stId === 'incapacitado' || stId === 'incapacitada' || stId === 'incapacitated' || stId === 'banishment' || stId === 'banido' || stId === 'banida' || stId === 'prone_downed') return true;
         } else {
             if (st[k] || stId === k || stCond.indexOf(k) >= 0) return true;
         }
