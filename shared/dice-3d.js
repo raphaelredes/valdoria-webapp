@@ -1031,25 +1031,28 @@ var Dice3D = (function () {
     };
 
     Dice3DInstance.prototype._spawnRing = function (color) {
+        if (this._disposed || (typeof document !== 'undefined' && document.hidden)) return;
         var mount = this._particlesEl || this._container;
         if (!mount || !color) return;
         mount.style.position = mount.style.position || 'relative';
         var cx = mount.offsetWidth / 2;
         var cy = mount.offsetHeight / 2;
         var _ringTotal = _isLite ? 2 : 4;
+        var _wcCss = _isLite ? '' : ';will-change:transform,opacity';
+        var self = this;
         for (var r = 0; r < _ringTotal; r++) {
             (function (rr) {
                 var ring = document.createElement('div');
                 var thick = 2 + rr;
                 var ringSize = 22 + rr * 6;
-                ring.style.cssText = 'position:absolute;left:' + cx + 'px;top:' + cy + 'px;width:' + ringSize + 'px;height:' + ringSize + 'px;margin:' + (-ringSize / 2) + 'px 0 0 ' + (-ringSize / 2) + 'px;border-radius:50%;border:' + thick + 'px solid ' + color + ';opacity:0.92;pointer-events:none;z-index:36;will-change:transform,opacity';
+                ring.style.cssText = 'position:absolute;left:' + cx + 'px;top:' + cy + 'px;width:' + ringSize + 'px;height:' + ringSize + 'px;margin:' + (-ringSize / 2) + 'px 0 0 ' + (-ringSize / 2) + 'px;border-radius:50%;border:' + thick + 'px solid ' + color + ';opacity:0.92;pointer-events:none;z-index:36' + _wcCss;
                 var delay = rr * 95;
                 ring.animate(
                     [{ transform: 'scale(0.35)', opacity: 0.9 }, { transform: 'scale(2.1)', opacity: 0 }],
                     { duration: 620 + rr * 70, easing: 'cubic-bezier(0.12,0.88,0.2,1)', delay: delay, fill: 'forwards' }
                 );
                 mount.appendChild(ring);
-                setTimeout(function () {
+                self._trackTimeout(function () {
                     if (ring.parentNode) ring.parentNode.removeChild(ring);
                 }, 1500 + delay);
             })(r);
@@ -1057,6 +1060,7 @@ var Dice3D = (function () {
     };
 
     Dice3DInstance.prototype._spawnParticles = function (color, n, epic) {
+        if (this._disposed || (typeof document !== 'undefined' && document.hidden)) return;
         epic = !!epic;
         var c = this._particlesEl;
         if (!c) return;
@@ -1066,6 +1070,7 @@ var Dice3D = (function () {
         else n = Math.max(1, Math.floor(n * mul));
         var cx = c.offsetWidth / 2;
         var cy = c.offsetHeight / 2;
+        var self = this;
         for (var i = 0; i < n; i++) {
             var p = document.createElement('div');
             var s = epic ? (4 + Math.random() * 11) : (2 + Math.random() * 5);
@@ -1081,8 +1086,8 @@ var Dice3D = (function () {
             );
             c.appendChild(p);
             (function (el, d) {
-                setTimeout(function () {
-                    el.remove();
+                self._trackTimeout(function () {
+                    if (el && el.parentNode) el.parentNode.removeChild(el);
                 }, d);
             })(p, dur);
         }
@@ -1454,6 +1459,9 @@ var Dice3D = (function () {
         if (this._disposed) return;
         this._disposed = true;
         this._clearTimers();
+        if (this._particlesEl) {
+            while (this._particlesEl.firstChild) this._particlesEl.removeChild(this._particlesEl.firstChild);
+        }
         if (this._animFrame) cancelAnimationFrame(this._animFrame);
         var self = this;
         function disposeMesh(mesh) {
