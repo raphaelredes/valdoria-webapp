@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:54:25Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:58:23Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -44881,7 +44881,7 @@ function _simIsSkillUsable(s, p, sk) {
               IMPORTANTE: bonusActionWasSpell é set APENAS no cast de magia BA
               (castAttachedSummon). Comandar uma SW já existente NÃO seta esta
               flag — então não bloqueia outras magias. */
-        var isCantrip = sk.scale === 'cantrip' || sk.cantrip === true;
+        var isCantrip = sk.scale === 'cantrip' || sk.cantrip === true || sk.isCantrip === true;
         var isLeveledSpell = !isCantrip && !!(sk.isSpell || sk.healSpell || sk.blessSpell || sk.shieldSpell || sk.magicMissiles || sk.spellAttack || sk.isSpellAttack || (sk.buffSim && sk.buffSim.concentration) || (sk.save && sk.dmgType && !sk.weaponAttack));
         if (p.bonusActionWasSpell && isLeveledSpell) return false;
     }
@@ -44951,7 +44951,7 @@ function _simSkillDisabledReason(s, p, sk) {
         if (p.actionWasLeveledSpell && _isBaSpellR) return 'Magia já conjurada na ação';
     } else {
         if (p.actionSpent) return 'Ação já gasta';
-        var isCantrip = sk.scale === 'cantrip' || sk.cantrip === true;
+        var isCantrip = sk.scale === 'cantrip' || sk.cantrip === true || sk.isCantrip === true;
         var isLeveledSpellR = !isCantrip && !!(sk.isSpell || sk.healSpell || sk.blessSpell || sk.shieldSpell || sk.magicMissiles || sk.spellAttack || sk.isSpellAttack || (sk.buffSim && sk.buffSim.concentration) || (sk.save && sk.dmgType && !sk.weaponAttack));
         if (p.bonusActionWasSpell && isLeveledSpellR) return 'Apenas truque permitido';
     }
@@ -46667,6 +46667,9 @@ async function useSkill(skill, opts) {
                 var _markedName = s.order[_markedIdx].n;
                 simForCast = Object.assign({}, sim, { markedTargetOnly: true, markedTargetName: _markedName });
                 s.log.push('⌖ ' + p.n + ' marca ' + _markedName + ' com ' + skill.n + ' (bônus ativado contra o alvo marcado).');
+            }
+            if (simForCast.noCastWhileRaging && typeof simDropConcentration === 'function') {
+                simDropConcentration(s, p, p.n + ' entra em Fúria — concentração encerrada.');
             }
             pushBuffSim(p, simForCast, skill.ico, skill.n);
 
