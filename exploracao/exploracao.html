@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:40:50Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:45:09Z - do not edit directly, edit source -->
 
 
 
@@ -85202,7 +85202,7 @@ function checkPlayerAdvantageClient(advCondition, player) {
 
     var clList = (Array.isArray(advCondition.classes || advCondition.hero_class || advCondition.class) ? (advCondition.classes || advCondition.hero_class || advCondition.class) : [advCondition.classes || advCondition.hero_class || advCondition.class]).map(norm);
 
-    if (clList.includes(norm(player.cls_key || player.char_class || ''))) return true;
+    if (clList.includes(norm(player.cls_key || player.char_class || player.cls || player.hero_class || ''))) return true;
 
   }
 
@@ -86444,12 +86444,16 @@ function _explOutcomeRewardBlock(oc) {
   if (d.hp > 0) eff.push('+' + d.hp + ' PV');
   else if (d.hp < 0) eff.push('◇ ' + d.hp + ' PV');
 
-  if (d.mp > 0) eff.push('+' + d.mp + ' Mana');
-  else if (d.mp < 0) eff.push('◇ ' + d.mp + ' Mana');
+  if (d.mp > 0) eff.push('+' + d.mp + ' PM');
+  else if (d.mp < 0) eff.push('◇ ' + d.mp + ' PM');
 
   if (consumed.length) eff.push('◇ Consumo: ' + consumed.join(', '));
 
   if (eff.length) rb.effect = eff.join(' · ');
+
+  if (!rb.title && !(d.gold > 0) && !(d.xp > 0) && !(d.hp > 0) && !(d.mp > 0) && !items.length && (d.hp < 0 || d.mp < 0 || consumed.length)) {
+    rb.title = '◆ CONSEQUÊNCIA ◆';
+  }
 
   return rb;
 
