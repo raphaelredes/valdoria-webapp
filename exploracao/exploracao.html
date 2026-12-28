@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:45:09Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:50:49Z - do not edit directly, edit source -->
 
 
 
@@ -85282,6 +85282,14 @@ function checkPlayerAdvantageClient(advCondition, player) {
 
     if (targets.some(function (t) { return flawVal.indexOf(t) !== -1; })) return true;
 
+  }
+
+  if (advCondition.skill_proficiency || advCondition.skill_proficiencies) {
+    var spReq = advCondition.skill_proficiencies || advCondition.skill_proficiency;
+    var spList = (Array.isArray(spReq) ? spReq : [spReq]).map(norm);
+    var pProfsRaw = player.skill_proficiencies || player.proficient_skills || player.skills_prof || player.profs || [];
+    var pProfs = (Array.isArray(pProfsRaw) ? pProfsRaw : []).map(norm);
+    if (spList.some(function (s) { return pProfs.indexOf(s) >= 0; })) return true;
   }
 
   return false;

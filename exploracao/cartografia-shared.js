@@ -24622,7 +24622,7 @@
 
 
 
-          failure: 'Inimigos ganham a rodada de surpresa ou forçam a comitiva a ceder 5 moedas de ouro para evitar confronto direto.'
+          failure: 'Inimigos ganham a rodada de surpresa ou forçam a comitiva a ceder 5 Valdoritas para evitar confronto direto.'
 
 
 
@@ -31834,7 +31834,7 @@
 
 
 
-        passiveBoon: 'Prestígio Cartográfico: o registro cartográfico minucioso do local rende moedas de ouro adicionais nas guildas acadêmicas.',
+        passiveBoon: 'Prestígio Cartográfico: o registro cartográfico minucioso do local rende Valdoritas adicionais nas guildas acadêmicas.',
 
 
 
@@ -36494,7 +36494,7 @@
 
 
 
-        transitCost: '1 essência ígnea menor ou 10 moedas de ouro em carvão vegetal purificado.',
+        transitCost: '1 essência ígnea menor ou 10 Valdoritas em carvão vegetal purificado.',
 
 
 
@@ -169312,7 +169312,7 @@
               script: [
                 {
                   type: 'narration',
-                  text: 'Tibor amarra o fardo de rações com corda de cânhamo impermeável e o entrega a você com presteza. Moedas de ouro tintilam na caixinha de madeira do rapaz.'
+                  text: 'Tibor amarra o fardo de rações com corda de cânhamo impermeável e o entrega a você com presteza. Valdoritas tintilam na caixinha de madeira do rapaz.'
                 },
                 {
                   type: 'speech',
