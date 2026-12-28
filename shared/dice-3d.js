@@ -1036,7 +1036,8 @@ var Dice3D = (function () {
         mount.style.position = mount.style.position || 'relative';
         var cx = mount.offsetWidth / 2;
         var cy = mount.offsetHeight / 2;
-        for (var r = 0; r < 4; r++) {
+        var _ringTotal = _isLite ? 2 : 4;
+        for (var r = 0; r < _ringTotal; r++) {
             (function (rr) {
                 var ring = document.createElement('div');
                 var thick = 2 + rr;
@@ -1060,8 +1061,8 @@ var Dice3D = (function () {
         var c = this._particlesEl;
         if (!c) return;
         var mul = epic ? 1.7 : 1;
-        if (_isLite) n = Math.max(epic ? 22 : 8, Math.floor((n * mul) / 3));
-        else if (_isMedium) n = Math.max(epic ? 32 : 10, Math.floor(n * mul * 0.75));
+        if (_isLite) n = Math.max(epic ? 10 : 5, Math.floor((n * mul) / 4));
+        else if (_isMedium) n = Math.max(epic ? 22 : 8, Math.floor(n * mul * 0.65));
         else n = Math.max(1, Math.floor(n * mul));
         var cx = c.offsetWidth / 2;
         var cy = c.offsetHeight / 2;
@@ -1347,6 +1348,7 @@ var Dice3D = (function () {
         this._fusionActive = true;
         this._resumeAnim(); /* Sessao #32: reactivate RAF on fusion */
         this._fusionStart = performance.now();
+        this._fusionLastTs = this._fusionStart;
         this._fusionDuration = 500;
         this._fusionCallback = onDone;
         this._fusionTotal = totalValue;
@@ -1357,6 +1359,8 @@ var Dice3D = (function () {
 
     Dice3DInstance.prototype._updateFusion = function (time) {
         var elapsed = time - this._fusionStart;
+        var _fDt = Math.min(3, Math.max(0.25, ((time - (this._fusionLastTs || time)) || 16.6667) / 16.6667));
+        this._fusionLastTs = time;
         var t = Math.min(elapsed / this._fusionDuration, 1);
         var eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         var self = this;
@@ -1367,14 +1371,28 @@ var Dice3D = (function () {
             mesh.scale.setScalar(targetScale);
             mesh.position.x = st.originX * (1 - eased);
             mesh.position.y = (st.originY || 0) * (1 - eased);
-            mesh.rotation.y += 0.02 * (1 + eased * 3);
+            mesh.rotation.y += 0.02 * (1 + eased * 3) * _fDt;
         }
         var angle = elapsed * 0.015;
         this._orbitLight.position.set(Math.cos(angle) * 1.5, Math.sin(angle) * 1.5, 1.5);
         this._orbitLight.intensity = eased * 1.85;
         if (elapsed >= this._fusionDuration) {
             for (var j = 0; j < this._multiMeshes.length; j++) {
-                this._scene.remove(this._multiMeshes[j]);
+                var _fm = this._multiMeshes[j];
+                _fm.traverse(function (child) {
+                    if (child.geometry) child.geometry.dispose();
+                    if (child.material) {
+                        var matsF = Array.isArray(child.material) ? child.material : [child.material];
+                        for (var mf = 0; mf < matsF.length; mf++) {
+                            var mfi = matsF[mf];
+                            if (!mfi) continue;
+                            if (mfi.map && !mfi.map.userData.cached) mfi.map.dispose();
+                            if (mfi.bumpMap && mfi.bumpMap.userData && mfi.bumpMap.userData._d3dSharedDieBump) mfi.bumpMap = null;
+                            mfi.dispose();
+                        }
+                    }
+                });
+                this._scene.remove(_fm);
             }
             this._multiMeshes = [];
             this._multiStates = [];
