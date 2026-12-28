@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:59:28Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T07:04:14Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23795,7 +23795,7 @@ function simCalcHitChanceDnd5e(s, attacker, defender, skill) {
         };
     }
     var _hcIgnoresCover = !!(skill && (skill.ignoresCover || skill.spreadsAroundCorners));
-    var coverInfo = (!_hcIgnoresCover && typeof simComputeCover === 'function' && s) ? simComputeCover(s, attacker, defender) : { cover: 'none', bonus: 0, blocksLoS: false };
+    var coverInfo = (!_hcIgnoresCover && typeof simComputeCover === 'function' && s) ? simComputeCover(s, attacker, defender, skill) : { cover: 'none', bonus: 0, blocksLoS: false };
     if (coverInfo.cover === 'total' || coverInfo.blocksLoS) {
         return {
             hitPct: 0, pct: 0, critPct: 0, critMin: 20, minD20: 20, neededRoll: 20,
@@ -23881,7 +23881,7 @@ function simCalcSaveFailChanceDnd5e(s, caster, defender, skill) {
     var saveDc = (skill.save.dc | 0) || (typeof simSpellSaveDc === 'function' ? simSpellSaveDc(caster) : 13);
     var svInfo = simSaveModStatic(defender, saveAb);
     var _skIgnoresCover = !!(skill && (skill.ignoresCover || skill.spreadsAroundCorners));
-    var coverInfo = (!_skIgnoresCover && typeof simComputeCover === 'function' && s) ? simComputeCover(s, caster, defender) : { cover: 'none', bonus: 0 };
+    var coverInfo = (!_skIgnoresCover && typeof simComputeCover === 'function' && s) ? simComputeCover(s, caster, defender, skill) : { cover: 'none', bonus: 0 };
     var coverBonus = (!_skIgnoresCover && saveAb === 'dex' && coverInfo.bonus > 0) ? (coverInfo.bonus | 0) : 0;
 
     /* Aura de Proteção (Paladino L6+ consciente a até 2 hexes / 6 hexes nv18+) */
@@ -55271,7 +55271,7 @@ async function playTurn(aIdx, tIdx, opts) {
             }
             var _svAb = String(atkSkill.save.ability || 'con').toLowerCase();
             var _svCover = (_svAb === 'dex' && !atkSkill.ignoresCover && !atkSkill.spreadsAroundCorners && typeof simComputeCover === 'function')
-                ? simComputeCover(s, actor, target)
+                ? simComputeCover(s, actor, target, atkSkill)
                 : { cover: 'none', bonus: 0 };
             saveMod = simSaveMod(target, atkSkill.save.ability) + ((_svCover && _svCover.bonus) ? (_svCover.bonus | 0) : 0);
             saveTotal = saveRoll + saveMod;
@@ -55303,7 +55303,7 @@ async function playTurn(aIdx, tIdx, opts) {
             : false;
         var _atkIgnoresCover = !!(atkSkill && (atkSkill.ignoresCover || atkSkill.spreadsAroundCorners));
         var _atkCover = (!_atkIgnoresCover && typeof simComputeCover === 'function')
-            ? simComputeCover(s, actor, target)
+            ? simComputeCover(s, actor, target, atkSkill)
             : { cover: 'none', bonus: 0 };
         var _atkElev = (typeof simCheckElevationTacticalModifier === 'function')
             ? simCheckElevationTacticalModifier(s, actor, target, !!(_atkReach && _atkReach.isRanged))

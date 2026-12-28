@@ -1004,6 +1004,13 @@
 
                 ctx.save();
                 if (!done && unlocked) {
+                    if (ei === activeIdx && tier !== 'lite') {
+                        ctx.beginPath();
+                        ctx.arc(ec.x, ec.y, hexSize * 0.78, 0, Math.PI * 2);
+                        ctx.strokeStyle = 'rgba(255,215,0,0.42)';
+                        ctx.lineWidth = 1.6;
+                        ctx.stroke();
+                    }
                     ctx.beginPath();
                     ctx.arc(ec.x, ec.y, hexSize * 0.62, 0, Math.PI * 2);
                     ctx.fillStyle = cv.fill;

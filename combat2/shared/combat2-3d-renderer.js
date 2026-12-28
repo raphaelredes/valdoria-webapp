@@ -2877,19 +2877,19 @@
 
     Combat2Engine3D.prototype._disposeFxNode = function (node) {
         if (!node) return;
-        if (this._fxGroup && node.parent === this._fxGroup) {
-            this._fxGroup.remove(node);
+        if (node.children && node.children.length) {
+            for (var ci = node.children.length - 1; ci >= 0; ci--) {
+                this._disposeFxNode(node.children[ci]);
+            }
+        }
+        if (node.parent) {
+            node.parent.remove(node);
         }
         if (node.material && node.userData && node.userData.ownMat && typeof node.material.dispose === 'function') {
             node.material.dispose();
         }
-        if (node.children && node.children.length) {
-            for (var ci = node.children.length - 1; ci >= 0; ci--) {
-                var ch = node.children[ci];
-                if (ch && ch.material && ch.userData && ch.userData.ownMat && typeof ch.material.dispose === 'function') {
-                    ch.material.dispose();
-                }
-            }
+        if (node.geometry && node.userData && node.userData.ownGeo && typeof node.geometry.dispose === 'function') {
+            node.geometry.dispose();
         }
     };
 
