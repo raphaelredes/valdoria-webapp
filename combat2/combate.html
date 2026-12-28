@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:25:20Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T10:30:24Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -32522,10 +32522,12 @@ function simCheckFlanking(actor, target, order) {
         var allySide = (ally.t === 'e') ? 'e' : 'party';
         if (allySide !== actorSide) continue;
         var isAlive = (ally.alive !== false) && !ally.isDead && (typeof ally.hp !== 'number' || ally.hp > 0);
-        if (!isAlive || !ally.pos) continue;
-        var allyIncap = (ally.se || []).some(function (st) {
-            return st && (st.skipTurn || st.paralyzed || st.stunned || st.unconscious || st.petrified || st.incapacitated);
-        });
+        if (!isAlive || !ally.pos || (typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(ally))) continue;
+        var allyIncap = (typeof simIsUnitIncapacitatedForReaction === 'function' && simIsUnitIncapacitatedForReaction(ally))
+            || !!(ally.skipTurn || ally.paralyzed || ally.stunned || ally.unconscious || ally.petrified || ally.incapacitated)
+            || (ally.se || []).some(function (st) {
+                return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.skipTurn || st.paralyzed || st.stunned || st.unconscious || st.petrified || st.incapacitated);
+            });
         if (allyIncap) continue;
 
         // O aliado deve estar também adjacente ao mesmo alvo

@@ -2435,12 +2435,18 @@
 
     Combat2Engine3D.prototype.setAimPreview = function (aimCfg) {
         if (!this._initialized) return;
-        this._wake();
 
+        var hadAimVis = !!(this._aimLine && this._aimLine.visible)
+            || !!(this._aimBlkRing && this._aimBlkRing.visible)
+            || !!(this._aimFlkLine && this._aimFlkLine.visible);
         if (this._aimLine) this._aimLine.visible = false;
         if (this._aimBlkRing) this._aimBlkRing.visible = false;
         if (this._aimFlkLine) this._aimFlkLine.visible = false;
-        if (!aimCfg || !aimCfg.from || !aimCfg.to) return;
+        if (!aimCfg || !aimCfg.from || !aimCfg.to) {
+            if (hadAimVis) this._wake();
+            return;
+        }
+        this._wake();
 
         var mFrom = this._hexByCoord[cellKey(aimCfg.from.col, aimCfg.from.row)];
         var mTo = this._hexByCoord[cellKey(aimCfg.to.col, aimCfg.to.row)];
