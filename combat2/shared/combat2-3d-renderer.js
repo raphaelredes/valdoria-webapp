@@ -566,8 +566,8 @@
         var isTouch = typeof global !== 'undefined' && ('ontouchstart' in global || (nav && nav.maxTouchPoints > 0));
         var cores = (nav && typeof nav.hardwareConcurrency === 'number') ? nav.hardwareConcurrency : 8;
         var mem = (nav && typeof nav.deviceMemory === 'number') ? nav.deviceMemory : 8;
-        if ((isTouch && (cores <= 4 || mem <= 3)) || cores <= 2) return 'lite';
-        return isTouch ? 'medium' : 'full';
+        if (cores <= 2 || mem <= 2 || (cores <= 4 && mem <= 4) || (isTouch && (cores <= 4 || mem <= 3))) return 'lite';
+        return (isTouch || (cores <= 8 && mem <= 8)) ? 'medium' : 'full';
     };
 
     Combat2Engine3D.prototype._isReducedMotion = function () {
@@ -4717,9 +4717,9 @@
             }
         }
 
-        // Em modo lite puramente ocioso com clima ativo, reduz para 30 FPS
+        // Em modo lite puramente ocioso com clima/superficies/auras ativos, reduz para 30 FPS
         var isActivePlay = camMoving || this._animations.length > 0 || this._activeSparks > 0 || shaking || hasFlying || this._dirty;
-        if (tier === 'lite' && !isActivePlay && hasWeather && (++this._frameTick % 2 === 1)) {
+        if (tier === 'lite' && !isActivePlay && (hasWeather || hasVisSurf || hasVisAura) && (++this._frameTick % 2 === 1)) {
             this._rafId = requestAnimationFrame(this._boundLoop);
             return;
         }

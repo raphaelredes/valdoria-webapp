@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:38:29Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:47:30Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -520,7 +520,26 @@ html.sim-combat-root #app {
             else __perfTier = 'full';
         }
     } catch(_) { __perfTier = 'full'; }
+    try {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            __perfTier = 'lite';
+        }
+    } catch(_eRm) {}
     window._valdoriaPerformanceTier = window._valdoriaPerformanceTier || __perfTier;
+    try {
+        var __applyPerfCls = function() {
+            var _t = window._valdoriaPerformanceTier || __perfTier;
+            var _cls = 'perf-' + _t;
+            document.documentElement.classList.remove('perf-lite', 'perf-medium', 'perf-full');
+            document.documentElement.classList.add(_cls);
+            if (document.body) {
+                document.body.classList.remove('perf-lite', 'perf-medium', 'perf-full');
+                document.body.classList.add(_cls);
+            }
+        };
+        __applyPerfCls();
+        if (!document.body) document.addEventListener('DOMContentLoaded', __applyPerfCls, { once: true });
+    } catch(_ePc) {}
 })();
 
 var v = (window.VBUNDLE_HASH || Date.now());
@@ -2735,7 +2754,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .battlefield-hex-arena .cell.hex-token.token--walking {
   z-index: 65 !important;
   pointer-events: none !important;
-  will-change: left, top, transform, filter;
+  will-change: transform;
 }
 
 /* ── Visualização Tática no Grid: Shared Intent Ghosts & Fogo Amigo (Pilar 3) ── */
@@ -5412,7 +5431,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
     drop-shadow(0 0 14px rgba(255, 224, 144, .95))
     drop-shadow(0 0 26px rgba(196, 149, 58, .7));
   transform-origin: 50% 50%;
-  will-change: transform, left, top;
+  will-change: transform;
 }
 .sw-flight-projectile.is-impact {
   animation: simSwImpactShake 280ms ease-out both;
@@ -5460,7 +5479,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
     0 0 24px rgba(255, 224, 144, .9),
     inset 0 0 12px rgba(255, 240, 200, .7);
   animation: simSwShockwave 500ms cubic-bezier(.2, .8, .2, 1) forwards;
-  will-change: transform, opacity, width, height;
+  will-change: transform, opacity;
 }
 .sw-impact-shockwave.is-crit {
   border-width: 6px;
@@ -11336,7 +11355,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .cell.fb-burning {
     position: relative;
     animation: fbBurningGlow 0.28s ease-in-out infinite alternate;
-    will-change: box-shadow;
+    will-change: auto;
 }
 .cell.fb-burning::before {
     content: '';
@@ -13789,6 +13808,45 @@ body.perf-lite .token-conc-chip,
 body.perf-lite .cell.card-frightened::after,
 body.perf-lite .token--concentrating .token-disc {
   animation: none !important;
+}
+
+/* MODO LEVE / HARDWARE FRACO: zero blur de backdrop, sem drop-shadows custosos e
+   sem animações decorativas contínuas; mantém leitura, barras de vida e impactos claros. */
+html.perf-lite *,
+body.perf-lite * {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.perf-medium .va-backdrop,
+body.perf-medium .va-backdrop,
+html.perf-medium .dice-details-modal-overlay,
+body.perf-medium .dice-details-modal-overlay {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body.perf-lite #sim-vol-btn,
+body.perf-lite .c2-hint-pulse,
+body.perf-lite .hex-intent-trajectory,
+body.perf-lite .cell.fb-burning,
+body.perf-lite .cell-buff-aura--dodge,
+body.perf-lite .dice-combat-hp-fill.fill-hp-low,
+body.perf-lite .dtc-bar-fill.fill-hp-low {
+  animation: none !important;
+}
+body.perf-lite .cell.hex-token,
+body.perf-lite .cell.hex-token.token--walking,
+body.perf-lite .cell.hex-token.token-casting .token-hex,
+body.perf-lite .sw-flight-projectile,
+body.perf-lite .sw-flight-projectile.is-impact,
+body.perf-lite .sw-flight-projectile.is-crit-impact {
+  filter: none !important;
+}
+body.perf-lite .sw-impact-shockwave,
+body.perf-lite .sw-impact-shockwave.is-crit {
+  box-shadow: none !important;
+}
+body.perf-lite .cell.hex-token.token-casting .token-hex {
+  animation-duration: 0.2s !important;
 }
 
 /* REGRA SOBERANA (Ordem do Usuário 2026-10): Efeitos visuais e animações
@@ -26966,7 +27024,27 @@ async function simApplyTacticalKnockback(s, actor, target, pushHexes, reasonLabe
                 bestN = nb;
             }
         }
-        if (!bestN) break;
+        if (!bestN) {
+            if (step === 0 && s.battlefield && Array.isArray(s.battlefield.obstacles) && typeof simDamageBattlefieldObstacle === 'function') {
+                var _obsHit = null;
+                var _bestObsDiff = 999;
+                for (var _oi = 0; _oi < neighbors.length; _oi++) {
+                    var _nbO = neighbors[_oi];
+                    var _oFound = s.battlefield.obstacles.find(function (ob) { return ob && ob.col === _nbO.col && ob.row === _nbO.row && ob.interactive && ob.hp != null; });
+                    if (!_oFound) continue;
+                    var _oCen = hexCenter(_nbO.col, _nbO.row);
+                    var _oAng = Math.atan2(_oCen.cy - originCen.cy, _oCen.cx - originCen.cx);
+                    var _oDiff = Math.abs(_oAng - pushAngle);
+                    if (_oDiff > Math.PI) _oDiff = 2 * Math.PI - _oDiff;
+                    if (_oDiff < _bestObsDiff && _oDiff < 1.0) { _bestObsDiff = _oDiff; _obsHit = _oFound; }
+                }
+                if (_obsHit) {
+                    var _impDmg = 1 + Math.floor(Math.random() * 4);
+                    simDamageBattlefieldObstacle(s, _obsHit.col, _obsHit.row, _impDmg, 'bludgeoning', target);
+                }
+            }
+            break;
+        }
         curCol = bestN.col;
         curRow = bestN.row;
         path.push({ col: curCol, row: curRow });
@@ -32011,10 +32089,11 @@ function simApplyPushFallImpact(state, unit, elevBefore, elevAfter) {
     var metersDrop = tierDrop * 1.5;
     var diceCount = Math.max(1, Math.min(20, Math.floor(metersDrop / 3)));
     var rawDmg = _simRollHazardDice({ n: diceCount, d: 6 });
-    var clsLow = String(unit.cls || '').toLowerCase();
+    var clsLow = String(unit.cls || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    var _hasSlowFallTrait = (clsLow === 'monge' || clsLow === 'monk' || !!unit.hasSlowFall || (Array.isArray(unit.acquired) && unit.acquired.indexOf('slow_fall') >= 0));
     var _canSlowFallReact = !unit.reactionSpent && !unit.reaction_spent && !unit.noReactions
         && (typeof simIsUnitIncapacitatedForReaction !== 'function' || !simIsUnitIncapacitatedForReaction(unit));
-    var slowFall = (clsLow === 'monge' && (unit.lvl || 1) >= 4 && _canSlowFallReact) ? ((unit.lvl || 1) * 5) : 0;
+    var slowFall = (_hasSlowFallTrait && (unit.lvl || 1) >= 4 && _canSlowFallReact) ? ((unit.lvl || 1) * 5) : 0;
     if (slowFall > 0 && rawDmg > 0) {
         unit.reactionSpent = true;
         unit.reaction_spent = true;
