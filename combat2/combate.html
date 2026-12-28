@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T07:41:19Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T07:48:36Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -32246,7 +32246,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
             if (!u || (!_objDowned && !u.alive) || u.isDead || !u.pos) return;
             if (hexDistance(col, row, u.pos.col, u.pos.row) > 1) return;
             var raw = _simRollHazardDice({ n: nDice, d: dSides });
-            var autoFailDex = (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
+            var autoFailDex = (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
             var _spAdv = (typeof _simSaveAdvDetails === 'function') ? _simSaveAdvDetails(u, 'dex', { n: obs.name || 'Explosão', dmgType: sDmgType }).mode : 'normal';
             var dMod = (typeof simSaveMod === 'function') ? simSaveMod(u, 'dex') : ((typeof simAttrMod === 'function') ? simAttrMod(u.dex || 10) : Math.floor(((u.dex || 10) - 10) / 2));
             var sr = autoFailDex ? 1 : ((typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_spAdv, (typeof _simIsLucky === 'function') && _simIsLucky(u)).r : (Math.floor(Math.random() * 20) + 1));
@@ -49515,7 +49515,7 @@ function applyMagicMissileDartImpact(dart, s, _staleTargetEl) {
         var _svDc = dart.saveDc || 12;
         var sv = dart.targetSave;
         if (!sv) {
-            var _autoFailFb = (Array.isArray(t.se) && t.se.some(function (st) { return st && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
+            var _autoFailFb = (_svAb === 'str' || _svAb === 'dex') && (Array.isArray(t.se) && t.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
             var _svMode = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(t, _svAb) : 'normal';
             var _svRoll = _autoFailFb ? 1 : ((typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_svMode, false).r : (Math.floor(Math.random() * 20) + 1));
             var _svMod = (typeof simSaveMod === 'function') ? simSaveMod(t, _svAb) : 0;
@@ -49579,7 +49579,7 @@ function applyMagicMissileDartImpact(dart, s, _staleTargetEl) {
         for (var vi = 0; vi < victimsIndices.length; vi++) {
             var si = victimsIndices[vi];
             var u = s.order[si];
-            var _autoFailSp = (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
+            var _autoFailSp = (_svAb === 'str' || _svAb === 'dex') && (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
             var _svMode = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(u, _svAb) : 'normal';
             var _svRoll = _autoFailSp ? 1 : ((typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_svMode, false).r : (Math.floor(Math.random() * 20) + 1));
             var _svMod = (typeof simSaveMod === 'function') ? simSaveMod(u, _svAb) : 0;
@@ -51065,7 +51065,7 @@ async function playFireballSpellTurn(aIdx, tIdxOrCoord, skill) {
         aoeAnchorCoord: isCoordTarget ? tIdxOrCoord : null
     };
     if (target) {
-        var _autoFailT = (Array.isArray(target.se) && target.se.some(function (st) { return st && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
+        var _autoFailT = (_fbSaveAb === 'str' || _fbSaveAb === 'dex') && (Array.isArray(target.se) && target.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && (st.autoFailStrDex || st.paralyzed || st.stunned || st.unconscious || st.petrified); }));
         var _tSvMode = (typeof _simSaveAdvState === 'function') ? _simSaveAdvState(target, _fbSaveAb) : 'normal';
         var _tSvRoll = _autoFailT ? 1 : ((typeof _simRollD20WithAdv === 'function') ? _simRollD20WithAdv(_tSvMode, false).r : (Math.floor(Math.random() * 20) + 1));
         var _tSvMod = (typeof simSaveMod === 'function') ? simSaveMod(target, _fbSaveAb) : 0;

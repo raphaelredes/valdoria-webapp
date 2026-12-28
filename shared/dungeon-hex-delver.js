@@ -304,7 +304,8 @@
             + '.dhd-stage-row.is-locked{opacity:.58;border-color:rgba(120,100,80,.28);background:rgba(14,11,8,.88);}'
             + '.dhd-stage-row.is-done{border-color:rgba(74,222,128,.45);}'
             + '.dhd-stage-row.is-active{border-color:#ffd700;background:rgba(48,34,14,.92);}'
-            + 'body.perf-lite .dhd-act-btn.is-ready{box-shadow:none;}'
+            + 'body.perf-lite .dhd-viewport{background:#0c0907;}'
+            + 'body.perf-lite .dhd-act-btn,body.perf-lite .dhd-act-btn.is-primary,body.perf-lite .dhd-act-btn.is-ready{box-shadow:none;}'
             + 'body.perf-lite .dhd-zoom-btn,body.perf-lite .dhd-pill,body.perf-lite .dhd-pill-btn{box-shadow:none;}';
         document.head.appendChild(st);
     }
@@ -335,8 +336,9 @@
         var cluesFound = {};
         (prog.clues || []).forEach(function (k) { if (k) cluesFound[k] = true; });
 
-        var pCol = (typeof prog.col === 'number' && isWalkable(grid, prog.col, prog.row)) ? prog.col : spawn.col;
-        var pRow = (typeof prog.row === 'number' && isWalkable(grid, prog.col, prog.row)) ? prog.row : spawn.row;
+        var hasSavedPos = (typeof prog.col === 'number' && typeof prog.row === 'number' && isWalkable(grid, prog.col, prog.row));
+        var pCol = hasSavedPos ? prog.col : spawn.col;
+        var pRow = hasSavedPos ? prog.row : spawn.row;
 
         var torchBonusSteps = 0;
         var cluesCount = Object.keys(cluesFound).length;

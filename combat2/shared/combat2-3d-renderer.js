@@ -1766,6 +1766,10 @@
             var u = units[ui];
             if (!u || !u.alive || u.hp <= 0 || !u.auraRadius || !u.pos) continue;
             var uk = cellKey(u.pos.col, u.pos.row);
+            if (u.utype === 'enemy') {
+                var uVisA = visionMap[uk];
+                if (!uVisA || (!uVisA.visible && !uVisA.dim)) continue;
+            }
             var uMeta = this._hexByCoord[uk];
             if (!uMeta) continue;
             var rWorld = Math.max(1.2, u.auraRadius * COL_STEP * 0.85);
