@@ -150037,7 +150037,29 @@ function _wireExitModalOnce(){
 
       _logCity('exit -> portões');
 
-      _travelToBiome('plains', 'Portões de Valdoria');
+      if (window.CartShared && typeof CartShared.checkTiborDepartureRations === 'function') {
+
+        CartShared.checkTiborDepartureRations({
+
+          destName: 'os Portões de Valdoria',
+
+          days: 1,
+
+          player: window.CITY_MOCK_PLAYER,
+
+          onProceed: function(){ _travelToBiome('plains', 'Portões de Valdoria'); },
+
+          onCancel: function(){},
+
+          onAfterShop: function(){ if (typeof openCityExitModal === 'function') openCityExitModal(); }
+
+        });
+
+      } else {
+
+        _travelToBiome('plains', 'Portões de Valdoria');
+
+      }
 
     } else if (target === 'cartografia') {
 
@@ -155000,6 +155022,11 @@ function _cartRenderCarousel() {
 
 
 
+  var _neededCar = (window.CartShared && typeof CartShared.getDepartureNeededRations === 'function')
+    ? CartShared.getDepartureNeededRations(p, reg.days || 1)
+    : ((reg.days || 1) * Math.max(1, 1 + ((p && Array.isArray(p.party)) ? p.party.length : ((p && Array.isArray(p.allies)) ? p.allies.length : 0))));
+  var _fmtRCar = function(n) { return n === 1 ? '1 ração' : (n + ' rações'); };
+
   wrap.innerHTML = ''
 
     + '<div class="cart-expedition-card">'
@@ -155034,7 +155061,7 @@ function _cartRenderCarousel() {
 
     + '      <span>Marcha: <strong>' + (reg.days === 1 ? '1 dia' : (reg.days + ' dias')) + '</strong></span>'
 
-    + '      <span>Provisões: <strong>' + ((reg.days || 1) * Math.max(1, 1 + ((p && Array.isArray(p.party)) ? p.party.length : ((p && Array.isArray(p.allies)) ? p.allies.length : 0)))) + ' rações</strong></span>'
+    + '      <span>Provisões: <strong>' + _fmtRCar(_neededCar) + '</strong></span>'
 
     + '      <button type="button" class="cart-rations-quick-btn" onclick="_cartOpenTiborShop()" title="Abastecer rações com Tibor nos Portões">+ Provisões</button>'
 
@@ -155070,29 +155097,33 @@ function _cartRenderCarousel() {
 
     + '</div>';
 
-  var _partySizeCar = 1 + ((p && Array.isArray(p.party)) ? p.party.length : ((p && Array.isArray(p.allies)) ? p.allies.length : 0));
-  var _neededCar = (reg.days || 1) * Math.max(1, _partySizeCar);
-
-  var inv = (typeof window !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY) && (!p || !Array.isArray(p.inventory) || p.inventory.length === 0))
-    ? window.MOCK_PLAYER_INVENTORY
-    : ((p && Array.isArray(p.inventory)) ? p.inventory : []);
   var currentRations = 0;
-  inv.forEach(function(it) {
-    if (!it) return;
-    var n = (typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
-    if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
-      var q = (typeof it === 'object' && (it.q != null || it.qty != null)) ? Number(it.q != null ? it.q : it.qty) : 1;
-      if (n.indexOf('7 dias') >= 0) q = q * 7;
-      currentRations += q;
-    }
-  });
+  if (window.CartShared && typeof CartShared.countPlayerRations === 'function') {
+    currentRations = CartShared.countPlayerRations(p);
+  } else {
+    var inv = (p && Array.isArray(p.inventory))
+      ? p.inventory
+      : ((typeof window !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY)) ? window.MOCK_PLAYER_INVENTORY : []);
+    inv.forEach(function(it) {
+      if (!it) return;
+      var n = String(typeof it === 'string' ? it : (it.name || it.n || it.item_id || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (/(?:^|[\s_-])(?:rac(?:ao|oes)|ration)/.test(n)) {
+        var qRaw = (typeof it === 'object') ? (it.quantity != null ? it.quantity : (it.qty != null ? it.qty : (it.q != null ? it.q : (it.count != null ? it.count : 1)))) : 1;
+        var q = Number(qRaw);
+        if (!isFinite(q) || q <= 0) return;
+        if (n.indexOf('7 dias') >= 0) q = q * 7;
+        currentRations += q;
+      }
+    });
+  }
 
   var neededRations = _neededCar;
   if (currentRations < neededRations) {
     if (typeof showTiborCartAlert === 'function') {
+      var _hasTxt = (currentRations === 0) ? 'está sem rações' : ('tem ' + currentRations);
       showTiborCartAlert({
         container: wrap,
-        text: 'Carroça cheia, estrada leve! A marcha até ' + reg.name + ' consome ' + neededRations + ' rações e você tem ' + currentRations + '. Não vá cruzar os portões de barriga vazia!',
+        text: 'Carroça cheia, estrada leve! A marcha até ' + reg.name + ' consome ' + _fmtRCar(neededRations) + ' e você ' + _hasTxt + '. Não vá cruzar os portões de barriga vazia!',
         btnLabel: 'Ver Provisões',
         onDone: function() {
           if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
@@ -155715,17 +155746,24 @@ function _cartOpenTiborShop(opts) {
   var p = (typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) || {};
 
   var currentRations = 0;
-  var _tInvSrc = (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY) && MOCK_PLAYER_INVENTORY.length > 0)
-    ? MOCK_PLAYER_INVENTORY : ((p && Array.isArray(p.inventory)) ? p.inventory : []);
-  _tInvSrc.forEach(function(it){
-    if (!it) return;
-    var n = String(typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
-    if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
-      var q = (typeof it === 'object' && (it.q != null || it.qty != null)) ? Number(it.q != null ? it.q : it.qty) : 1;
-      if (n.indexOf('7 dias') >= 0) q *= 7;
-      currentRations += q;
-    }
-  });
+  if (window.CartShared && typeof CartShared.countPlayerRations === 'function') {
+    currentRations = CartShared.countPlayerRations(p);
+  } else {
+    var _tInvSrc = (p && Array.isArray(p.inventory))
+      ? p.inventory
+      : ((typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) ? MOCK_PLAYER_INVENTORY : []);
+    _tInvSrc.forEach(function(it){
+      if (!it) return;
+      var n = String(typeof it === 'string' ? it : (it.name || it.n || it.item_id || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (/(?:^|[\s_-])(?:rac(?:ao|oes)|ration)/.test(n)) {
+        var qRaw = (typeof it === 'object') ? (it.quantity != null ? it.quantity : (it.qty != null ? it.qty : (it.q != null ? it.q : (it.count != null ? it.count : 1)))) : 1;
+        var q = Number(qRaw);
+        if (!isFinite(q) || q <= 0) return;
+        if (n.indexOf('7 dias') >= 0) q *= 7;
+        currentRations += q;
+      }
+    });
+  }
 
   var _tVisKey = 'vld_tibor_vis_' + (p.char_id || p.id || 'default');
   var _tSeen = false;

@@ -438,6 +438,11 @@
         out.portrait = _normalizePortraitPath(_resolveGenericEncounterPortrait(out.name, out.desc));
       }
     }
+    var _nChk = String(out.name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if ((_nChk === 'descoberta' || _nChk === 'acontecimento' || _nChk === 'ecos do passado' || _nChk === 'refugio provisorio')
+        && /(?:^|\/)(?:aldeao|square_wanderer)\.webp$/i.test(String(out.portrait || ''))) {
+      out.portrait = _normalizePortraitPath('/shared/img/ui/compendio.webp');
+    }
     return out;
   }
   // API pública: adapter da cidade / svc / exploração podem delegar em vez de

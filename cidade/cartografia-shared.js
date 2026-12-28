@@ -163929,6 +163929,175 @@
 
 
 
+  function _formatRationsPt(n) {
+    var v = Math.max(0, Math.floor(Number(n) || 0));
+    return v === 1 ? '1 ração' : (v + ' rações');
+  }
+
+  function _countPlayerRations(p) {
+    var inv = null;
+    if (p && Array.isArray(p.inventory)) {
+      inv = p.inventory;
+    } else if (typeof window !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY)) {
+      inv = window.MOCK_PLAYER_INVENTORY;
+    }
+    if (!inv || !inv.length) return 0;
+    var total = 0;
+    for (var i = 0; i < inv.length; i++) {
+      var it = inv[i];
+      if (!it) continue;
+      var raw = (typeof it === 'string') ? it : (it.name || it.n || it.item_id || it.id || '');
+      var norm = String(raw).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (!/(?:^|[\s_-])(?:rac(?:ao|oes)|ration)/.test(norm)) continue;
+      var q = 1;
+      if (typeof it === 'object') {
+        var qRaw = (it.quantity != null) ? it.quantity
+          : ((it.qty != null) ? it.qty
+            : ((it.q != null) ? it.q
+              : ((it.count != null) ? it.count : 1)));
+        q = Number(qRaw);
+        if (!isFinite(q) || q <= 0) continue;
+      }
+      if (norm.indexOf('7 dias') >= 0) q *= 7;
+      total += q;
+    }
+    return Math.max(0, Math.floor(total));
+  }
+
+  function _getDepartureNeededRations(p, regionOrDays) {
+    var livingAllies = 0;
+    if (p && Array.isArray(p.party)) {
+      for (var pi = 0; pi < p.party.length; pi++) {
+        var pm = p.party[pi];
+        if (!pm || pm.dead || pm.status === 'dead' || (typeof pm.hp === 'number' && pm.hp <= 0)) continue;
+        livingAllies++;
+      }
+    } else if (p && Array.isArray(p.allies)) {
+      for (var ai = 0; ai < p.allies.length; ai++) {
+        var am = p.allies[ai];
+        if (!am || am.dead || am.status === 'dead' || (typeof am.hp === 'number' && am.hp <= 0)) continue;
+        livingAllies++;
+      }
+    } else if (typeof window !== 'undefined' && Array.isArray(window.GROUP_MEMBERS) && window.GROUP_MEMBERS.length > 1) {
+      for (var gi = 1; gi < window.GROUP_MEMBERS.length; gi++) {
+        var gm = window.GROUP_MEMBERS[gi];
+        if (!gm || gm.dead || gm.status === 'dead' || (typeof gm.hp === 'number' && gm.hp <= 0)) continue;
+        livingAllies++;
+      }
+    }
+    var daysVal = (typeof regionOrDays === 'number')
+      ? regionOrDays
+      : ((regionOrDays && regionOrDays.days) || 1);
+    var daysCount = Math.max(1, Math.floor(Number(daysVal) || 1));
+    return Math.max(1, daysCount * Math.max(1, 1 + livingAllies));
+  }
+
+  function _getTiborPortraitPath() {
+    if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
+      return (String(window.location.href || '').indexOf('/simuladores/') >= 0)
+        ? '../valdoria-webapp/shared/img/npcs/tibor-provedor.webp'
+        : '../shared/img/npcs/tibor-provedor.webp';
+    }
+    return '/shared/img/npcs/tibor-provedor.webp';
+  }
+
+  function checkTiborDepartureRations(opts) {
+    opts = opts || {};
+    var p = opts.player || ((typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) ? window.CITY_MOCK_PLAYER : {});
+    var destName = opts.destName || 'as estradas de Valdoria';
+    var days = opts.days || 1;
+    var cur = _countPlayerRations(p);
+    var needed = _getDepartureNeededRations(p, days);
+    if (cur >= needed) {
+      if (typeof opts.onProceed === 'function') opts.onProceed();
+      return false;
+    }
+    if (!window.vEncounter || typeof window.vEncounter.render !== 'function') {
+      if (typeof opts.onProceed === 'function') opts.onProceed();
+      return false;
+    }
+    var _handled = false;
+    var speechTxt = (cur === 0)
+      ? ('Segura um instante antes de cruzar os portões! Você está sem nenhuma ração na mochila para marchar até ' + destName + '. Quer levar provisões antes de partir?')
+      : ('Segura um instante antes de cruzar os portões! A marcha até ' + destName + ' pede cerca de ' + _formatRationsPt(needed) + ', e você leva apenas ' + _formatRationsPt(cur) + '. Quer reforçar as provisões antes de partir?');
+    var departDesc = (cur === 0)
+      ? 'Seguir viagem sem nenhuma ração na mochila.'
+      : ('Seguir viagem com apenas ' + _formatRationsPt(cur) + '.');
+
+    window.vEncounter.render({
+      npc: {
+        name: 'Tibor — Provedor da Estrada',
+        desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
+        portrait: _getTiborPortraitPath()
+      },
+      script: [
+        {
+          type: 'speech',
+          speaker: 'Tibor — Provedor da Estrada',
+          text: speechTxt
+        }
+      ],
+      choices: [
+        {
+          id: 'buy_provisions',
+          label: 'Ver provisões com Tibor',
+          desc: 'Abrir a banca de rações de viagem nos Portões.'
+        },
+        {
+          id: 'depart_anyway',
+          label: 'Partir mesmo assim',
+          desc: departDesc
+        },
+        {
+          id: 'cancel_depart',
+          label: 'Ficar em Valdoria',
+          desc: 'Voltar para se preparar melhor antes da saída.'
+        }
+      ],
+      choicesTitle: 'Aviso de Provisões',
+      choicesSubtitle: 'Portões de Valdoria',
+      compact: true
+    }, {
+      player: p,
+      autoOpenChoices: false,
+      onClose: function() {
+        if (_handled) return;
+        _handled = true;
+        if (typeof opts.onCancel === 'function') opts.onCancel();
+      },
+      onChoice: function(ch) {
+        if (_handled) return;
+        _handled = true;
+        if (window.vEncounter && typeof window.vEncounter.close === 'function') {
+          window.vEncounter.close();
+        }
+        if (ch && ch.id === 'buy_provisions') {
+          var shopFn = (typeof window._cartOpenTiborShop === 'function')
+            ? window._cartOpenTiborShop
+            : ((typeof _cartOpenTiborShop === 'function') ? _cartOpenTiborShop : null);
+          if (shopFn) {
+            shopFn({
+              autoOpenChoices: true,
+              onDone: function() {
+                if (typeof opts.onAfterShop === 'function') opts.onAfterShop();
+                else if (typeof opts.onProceed === 'function') opts.onProceed();
+              }
+            });
+          } else if (typeof opts.onCancel === 'function') {
+            opts.onCancel();
+          }
+          return;
+        }
+        if (ch && ch.id === 'depart_anyway') {
+          if (typeof opts.onProceed === 'function') opts.onProceed();
+          return;
+        }
+        if (typeof opts.onCancel === 'function') opts.onCancel();
+      }
+    });
+    return true;
+  }
+
   function confirmTravel(node, onConfirm, onCancel, extraOpts) {
 
     if (!node) {
@@ -163977,9 +164146,27 @@
 
 
 
-    var rations = daysCount * 2;
+    var inCity = (typeof extraOpts.isInsideCity === 'boolean')
 
-    chips.push({ label: 'Provisões', val: rations + ' rações' });
+      ? extraOpts.isInsideCity
+
+      : (typeof window !== 'undefined' && typeof window._currentScreen !== 'undefined' && !window.__EXPLORE_MODE);
+
+    var _pConfirm = extraOpts.player || ((typeof window !== 'undefined' && window.CITY_MOCK_PLAYER) ? window.CITY_MOCK_PLAYER : {});
+
+    var neededRations = _getDepartureNeededRations(_pConfirm, daysCount);
+
+    var curRations = _countPlayerRations(_pConfirm);
+
+    var rationsChipVal = _formatRationsPt(neededRations);
+
+    if (inCity && curRations < neededRations) {
+
+      rationsChipVal += (curRations === 0) ? ' (sem rações)' : (' (você tem ' + curRations + ')');
+
+    }
+
+    chips.push({ label: 'Provisões', val: rationsChipVal });
 
 
 
@@ -163990,12 +164177,6 @@
       descHtml += '<div style="margin-bottom:8px; color:#e0d4bc; font-size:13.5px; line-height:1.55; font-style:italic; border-bottom:1px solid rgba(196,149,58,0.25); padding-bottom:6px;">' + String(node.desc).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;') + '</div>';
 
     }
-
-    var inCity = (typeof extraOpts.isInsideCity === 'boolean')
-
-      ? extraOpts.isInsideCity
-
-      : (typeof window !== 'undefined' && typeof window._currentScreen !== 'undefined' && !window.__EXPLORE_MODE);
 
     var journeySubtext = inCity
 
@@ -164013,6 +164194,34 @@
 
 
 
+    var _proceedWithTiborCheck = function() {
+
+      if (inCity && !extraOpts.skipTiborCheck && curRations < neededRations) {
+
+        checkTiborDepartureRations({
+
+          destName: destName,
+
+          days: daysCount,
+
+          player: _pConfirm,
+
+          onProceed: function() { if (typeof onConfirm === 'function') onConfirm(); },
+
+          onCancel: function() { if (typeof onCancel === 'function') onCancel(); },
+
+          onAfterShop: function() { confirmTravel(node, onConfirm, onCancel, extraOpts); }
+
+        });
+
+        return;
+
+      }
+
+      if (typeof onConfirm === 'function') onConfirm();
+
+    };
+
     if (typeof window._showInfoPopup === 'function') {
 
       window._showInfoPopup({
@@ -164029,11 +164238,7 @@
 
         cancelLabel: 'Voltar',
 
-        onConfirm: function() {
-
-          if (typeof onConfirm === 'function') onConfirm();
-
-        },
+        onConfirm: _proceedWithTiborCheck,
 
         onCancel: function() {
 
@@ -164063,7 +164268,7 @@
 
       cancelLabel: 'Voltar',
 
-      onConfirm: onConfirm,
+      onConfirm: _proceedWithTiborCheck,
 
       onCancel: onCancel
 
@@ -166157,7 +166362,7 @@
 
 
 
-    CART_BIOMES: CART_BIOMES, CART_PATHS: CART_PATHS, CART_PROVINCES: CART_PROVINCES, REGIONS_DATA: REGIONS_DATA, handleReturnToCity: handleReturnToCity, openRegionalMapModal: openRegionalMapModal, closeRegionalMapModal: closeRegionalMapModal, confirmTravel: confirmTravel, getLocationProvince: getLocationProvince, isProvinceDiscovered: isProvinceDiscovered, isNodeDiscovered: isNodeDiscovered, getDiscoveredProvinces: getDiscoveredProvinces, extractPlayerMaps: extractPlayerMaps, extractDiscoveredLocations: extractDiscoveredLocations,
+    CART_BIOMES: CART_BIOMES, CART_PATHS: CART_PATHS, CART_PROVINCES: CART_PROVINCES, REGIONS_DATA: REGIONS_DATA, handleReturnToCity: handleReturnToCity, openRegionalMapModal: openRegionalMapModal, closeRegionalMapModal: closeRegionalMapModal, confirmTravel: confirmTravel, checkTiborDepartureRations: checkTiborDepartureRations, countPlayerRations: _countPlayerRations, getDepartureNeededRations: _getDepartureNeededRations, formatRationsPt: _formatRationsPt, getLocationProvince: getLocationProvince, isProvinceDiscovered: isProvinceDiscovered, isNodeDiscovered: isNodeDiscovered, getDiscoveredProvinces: getDiscoveredProvinces, extractPlayerMaps: extractPlayerMaps, extractDiscoveredLocations: extractDiscoveredLocations,
 
 
 
@@ -168881,35 +169086,22 @@
 
       var gold = (typeof p.gold === 'number') ? p.gold : 10;
 
-      var curRations = 0;
+      var inv = (p && Array.isArray(p.inventory))
+        ? p.inventory
+        : ((typeof window !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY)) ? window.MOCK_PLAYER_INVENTORY : []);
 
-      var inv = (p && Array.isArray(p.inventory)) ? p.inventory : ((typeof window !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY)) ? window.MOCK_PLAYER_INVENTORY : []);
+      if (p && !Array.isArray(p.inventory)) p.inventory = inv;
 
-      inv.forEach(function(it) {
+      var curRations = (window.CartShared && typeof CartShared.countPlayerRations === 'function')
+        ? CartShared.countPlayerRations(p) : 0;
 
-        if (!it) return;
-
-        var n = (typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
-
-        if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
-
-          var q = (typeof it === 'object' && it.q != null) ? it.q : 1;
-
-          if (n.indexOf('7 dias') >= 0) q = q * 7;
-
-          curRations += q;
-
-        }
-
-      });
-
-
-
-      var portraitPath = '/shared/img/npcs/mercador-apressado.webp';
+      var portraitPath = '/shared/img/npcs/tibor-provedor.webp';
 
       if (typeof window !== 'undefined' && window.location && window.location.protocol === 'file:') {
 
-        portraitPath = 'shared/img/npcs/mercador-apressado.webp';
+        portraitPath = (String(window.location.href || '').indexOf('/simuladores/') >= 0)
+          ? '../valdoria-webapp/shared/img/npcs/tibor-provedor.webp'
+          : '../shared/img/npcs/tibor-provedor.webp';
 
       }
 
@@ -169093,25 +169285,21 @@
 
             var added = false;
             inv.forEach(function(it) {
-              if (it && typeof it === 'object' && (it.id === 'rations' || it.name === 'Rações de Viagem')) {
-                it.q = (it.q || 1) + ch.qty;
+              if (it && typeof it === 'object' && (it.id === 'rations' || it.name === 'Rações de Viagem' || it.n === 'Rações de Viagem')) {
+                var baseQ = (it.quantity != null) ? Number(it.quantity) : ((it.qty != null) ? Number(it.qty) : ((it.q != null) ? Number(it.q) : 0));
+                var nextQ = (isFinite(baseQ) ? baseQ : 0) + ch.qty;
+                if (it.q != null || it.n != null) it.q = nextQ;
+                if (it.qty != null) it.qty = nextQ;
+                if (it.quantity != null || (it.q == null && it.qty == null)) it.quantity = nextQ;
                 added = true;
               }
             });
             if (!added) {
-              inv.push({ id: 'rations', name: 'Rações de Viagem', q: ch.qty, type: 'consumable' });
+              inv.push({ id: 'rations', name: 'Rações de Viagem', q: ch.qty, quantity: ch.qty, type: 'consumable' });
             }
 
-            var totalRations = 0;
-            inv.forEach(function(it) {
-              if (!it) return;
-              var n = (typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
-              if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
-                var q = (typeof it === 'object' && it.q != null) ? it.q : 1;
-                if (n.indexOf('7 dias') >= 0) q = q * 7;
-                totalRations += q;
-              }
-            });
+            var totalRations = (window.CartShared && typeof CartShared.countPlayerRations === 'function')
+              ? CartShared.countPlayerRations(p) : ch.qty;
 
             if (typeof vToast === 'function') vToast('+' + ch.qty + (ch.qty === 1 ? ' Ração adquirida (' : ' Rações adquiridas (') + (ch.cost === 1 ? '1 Valdorita paga)' : (ch.cost + ' Valdoritas pagas)')), 'ok');
 

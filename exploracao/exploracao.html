@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T10:25:21Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T15:36:14Z - do not edit directly, edit source -->
 
 
 
@@ -84736,31 +84736,66 @@ function _explResolveFallbackEventPortrait(ev) {
 
   var title = (ev.title || '').toLowerCase();
 
+  var _tNorm = title.normalize ? title.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : title;
+
+  var _isNonNpcType = (type === 'discovery' || type === 'hazard' || type === 'lore' || type === 'rest');
 
 
-  // Se houver fala de NPC conhecido no script
+
+  // Se houver fala de NPC real no script (NUNCA em eventos sem NPC ou falas da comitiva/narrador)
 
   var speaker = '';
 
-  if (Array.isArray(ev.script)) {
+  if (!_isNonNpcType && Array.isArray(ev.script)) {
+
+    var _metaSpk = {
+      '{player_name}': 1, '{player}': 1, 'player': 1, 'voce': 1,
+      'narrador': 1, 'mestre': 1, 'descoberta': 1, 'acontecimento': 1,
+      'comitiva': 1, 'encontro no ermo': 1, 'ameaca no caminho': 1,
+      'perigo iminente': 1, 'presenca suspeita': 1, 'rastro misterioso': 1,
+      'ecos do passado': 1, 'refugio provisorio': 1, 'chegada ao destino': 1,
+      'coleta nos ermos': 1
+    };
+
+    var _liveAllies = (window.S && Array.isArray(window.S.allies)) ? window.S.allies : [];
 
     for (var i = 0; i < ev.script.length; i++) {
 
       var ln = ev.script[i];
 
-      if (ln && ln.speaker && !ln.is_player && ln.type !== 'player_speech') {
+      if (!ln || !ln.speaker || ln.is_player || ln.type === 'player_speech' || ln.companion || ln.is_companion || ln.companion_id) continue;
 
-        var candSpk = String(ln.speaker).trim().toLowerCase();
+      var candRaw = String(ln.speaker).trim();
 
-        if (candSpk && candSpk !== '{player_name}' && candSpk !== '{player}' && candSpk !== 'player' && candSpk !== 'você' && candSpk !== 'voce') {
+      var candSpk = candRaw.toLowerCase();
 
-          speaker = candSpk;
+      var candNorm = candSpk.normalize ? candSpk.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : candSpk;
 
-          break;
+      if (!candNorm || _metaSpk[candNorm]) continue;
+
+      var candFirst = candNorm.split(/\s+/)[0];
+
+      var _isAllySpk = !!(candFirst && _EXPL_ALLY_SLUGS && _EXPL_ALLY_SLUGS[candFirst]);
+
+      if (!_isAllySpk && _liveAllies.length) {
+
+        for (var ai = 0; ai < _liveAllies.length; ai++) {
+
+          var an = String((_liveAllies[ai] && _liveAllies[ai].name) || '').toLowerCase();
+
+          var anNorm = an.normalize ? an.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim() : an.trim();
+
+          if (anNorm && (anNorm === candNorm || anNorm.split(/\s+/)[0] === candFirst)) { _isAllySpk = true; break; }
 
         }
 
       }
+
+      if (_isAllySpk) continue;
+
+      speaker = candSpk;
+
+      break;
 
     }
 
@@ -84871,7 +84906,11 @@ function _explResolveFallbackEventPortrait(ev) {
 
     }
 
-    return '../shared/img/npcs/aldeao.webp';
+    if (type === 'social' || type === 'quest_hook') {
+
+      return '../shared/img/npcs/aldeao.webp';
+
+    }
 
   }
 
@@ -84881,19 +84920,19 @@ function _explResolveFallbackEventPortrait(ev) {
 
   if (type === 'discovery') {
 
-    if (title.indexOf('fonte') !== -1 || title.indexOf('agua') !== -1 || title.indexOf('água') !== -1 || title.indexOf('nascente') !== -1) {
+    if (_tNorm.indexOf('fonte') !== -1 || _tNorm.indexOf('agua') !== -1 || _tNorm.indexOf('nascente') !== -1) {
 
       return '../shared/img/ui/fonte.webp';
 
     }
 
-    if (title.indexOf('bau') !== -1 || title.indexOf('baú') !== -1 || title.indexOf('tesouro') !== -1 || title.indexOf('cofre') !== -1) {
+    if (_tNorm.indexOf('bau') !== -1 || _tNorm.indexOf('tesouro') !== -1 || _tNorm.indexOf('cofre') !== -1 || _tNorm.indexOf('esconderijo') !== -1 || _tNorm.indexOf('carga') !== -1 || _tNorm.indexOf('carroca') !== -1 || _tNorm.indexOf('caixa') !== -1) {
 
       return '../shared/img/ui/cofre.webp';
 
     }
 
-    if (title.indexOf('runa') !== -1 || title.indexOf('altar') !== -1 || title.indexOf('monolito') !== -1 || title.indexOf('monólito') !== -1 || title.indexOf('circulo') !== -1 || title.indexOf('círculo') !== -1) {
+    if (_tNorm.indexOf('runa') !== -1 || _tNorm.indexOf('altar') !== -1 || _tNorm.indexOf('monolito') !== -1 || _tNorm.indexOf('circulo') !== -1 || _tNorm.indexOf('pedra') !== -1 || _tNorm.indexOf('obelisco') !== -1 || _tNorm.indexOf('santuario') !== -1 || _tNorm.indexOf('totem') !== -1) {
 
       return '../shared/img/ui/runas.webp';
 
