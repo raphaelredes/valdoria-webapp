@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:45:30Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:52:37Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -31980,7 +31980,11 @@ function simTickBattlefieldSurfaces(state) {
     for (var i = 0; i < state.battlefield.surfaces.length; i++) {
         var sf = state.battlefield.surfaces[i];
         if (!sf) continue;
-        var rem = (sf.turnsLeft != null ? (sf.turnsLeft | 0) : 1) - 1;
+        if (sf.turnsLeft == null) {
+            kept.push(sf);
+            continue;
+        }
+        var rem = (sf.turnsLeft | 0) - 1;
         if (rem > 0) {
             sf.turnsLeft = rem;
             kept.push(sf);

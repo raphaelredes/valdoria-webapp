@@ -1329,6 +1329,9 @@
             else if (k === 'ArrowDown' || k === 's' || k === 'S') { e.preventDefault(); stepDir(0, 1); }
             else if (k === 'ArrowLeft' || k === 'a' || k === 'A') { e.preventDefault(); stepDir(-1, 0); }
             else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); stepDir(1, 0); }
+            else if (k === '+' || k === '=') { e.preventDefault(); var nzi = Math.min(2.0, zoom + 0.2); if (nzi !== zoom) { zoom = nzi; scheduleDraw(); } }
+            else if (k === '-' || k === '_') { e.preventDefault(); var nzo = Math.max(0.65, zoom - 0.2); if (nzo !== zoom) { zoom = nzo; scheduleDraw(); } }
+            else if (k === 'c' || k === 'C') { e.preventDefault(); panX = 0; panY = 0; setTokenImmediate(); scheduleDraw(); }
         }
 
         var drawRaf = null;

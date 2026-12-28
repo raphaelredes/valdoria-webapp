@@ -2653,9 +2653,14 @@
         this._animations.push({
             update: function (now) {
                 var p = Math.min(1, (now - t0) / dur);
+                if (p >= 1) {
+                    node.group.position.y = endY;
+                    self._aoeFlashLight.intensity = 0;
+                    return true;
+                }
                 node.group.position.y = endY + (noMotion ? 0 : (1 - p) * 0.48);
                 self._aoeFlashLight.intensity = _tpFlashPeak * (1 - p);
-                return p >= 1;
+                return false;
             }
         });
         this._wake();
@@ -2682,6 +2687,11 @@
         this._animations.push({
             update: function (now) {
                 var p = noMotion ? 1 : Math.min(1, (now - t0) / dur);
+                if (p >= 1) {
+                    node.group.position.set(meta.worldX, endY, meta.worldZ);
+                    node.groundHolder.position.set(meta.worldX, meta.topY, meta.worldZ);
+                    return true;
+                }
                 var e = 1 - Math.pow(1 - p, 2.2);
                 var stride = noMotion ? 0 : Math.abs(Math.sin(p * Math.PI * 2)) * 0.06;
                 node.group.position.set(
@@ -2694,7 +2704,7 @@
                     startG.y + (meta.topY - startG.y) * e,
                     startG.z + (meta.worldZ - startG.z) * e
                 );
-                return p >= 1;
+                return false;
             }
         });
         this._wake();
