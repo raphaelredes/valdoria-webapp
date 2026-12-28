@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T15:45:54Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T15:54:50Z - do not edit directly, edit source -->
 
 
 
@@ -83760,13 +83760,13 @@ function resolveChoice(idx) {
 
       if (oc.chain && oc.chain.choices) {
 
-        S._eventChain = Object.assign({}, oc.chain, {
+        S._eventChain = _explInheritParentChainContext(Object.assign({}, oc.chain, {
 
           resolved: null, __remote: true, __dungeon: true,
 
           _mapId: _mapD, _encId: _encD, _hexId: _hexD
 
-        });
+        }), S.event);
 
       }
 
@@ -85006,6 +85006,26 @@ function _explResolveFallbackEventPortrait(ev) {
 
 
 
+// Herda contexto visual/identidade (npc, image, type, biome) do evento-pai em chains sem NPC explícito
+
+function _explInheritParentChainContext(chainObj, parentEv) {
+
+  if (!chainObj || typeof chainObj !== 'object' || !parentEv || typeof parentEv !== 'object') return chainObj;
+
+  if (!chainObj.npc && parentEv.npc) chainObj.npc = parentEv.npc;
+
+  if (!chainObj.image && parentEv.image) chainObj.image = parentEv.image;
+
+  if (!chainObj.type && parentEv.type) chainObj.type = parentEv.type;
+
+  if (!chainObj.biome && parentEv.biome) chainObj.biome = parentEv.biome;
+
+  return chainObj;
+
+}
+
+
+
 // npc do header: sempre fornece nome e retrato temático válido
 
 function _explEventHeaderNpc(ev) {
@@ -85929,11 +85949,11 @@ function _explEventVEncResolve(ev, ch) {
 
     if (oc.chain && oc.chain.choices) {
 
-      S._eventChain = Object.assign({}, oc.chain, {
+      S._eventChain = _explInheritParentChainContext(Object.assign({}, oc.chain, {
 
         resolved: null, __remote: true, __venc: true
 
-      });
+      }), ev);
 
     }
 
@@ -85941,7 +85961,11 @@ function _explEventVEncResolve(ev, ch) {
 
       oc.consumed_items.forEach(function (ci) {
 
-        if (typeof _deductSharedInventory === 'function') _deductSharedInventory(ci.item, ci.qty || 1);
+        var _ciNm = (typeof ci === 'string') ? ci : (ci && (ci.item || ci.name));
+
+        var _ciQty = (ci && typeof ci === 'object' && ci.qty) ? ci.qty : 1;
+
+        if (_ciNm && typeof _deductSharedInventory === 'function') _deductSharedInventory(_ciNm, _ciQty);
 
       });
 
@@ -86135,13 +86159,13 @@ function _explDungeonVEncResolve(ev, ch) {
 
     if (oc.chain && oc.chain.choices) {
 
-      S._eventChain = Object.assign({}, oc.chain, {
+      S._eventChain = _explInheritParentChainContext(Object.assign({}, oc.chain, {
 
         resolved: null, __remote: true, __dungeon: true, __venc: true,
 
         _mapId: ev._mapId, _encId: ev._encId, _hexId: ev._hexId
 
-      });
+      }), ev);
 
     }
 
@@ -88292,7 +88316,7 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
   if (outcome._chainTo) {
 
-    S._eventChain = Object.assign({}, outcome._chainTo, { resolved: null });
+    S._eventChain = _explInheritParentChainContext(Object.assign({}, outcome._chainTo, { resolved: null }), S.event);
 
     LOG('DUNGEON', 'event chain queued next=' + (outcome._chainTo.id || '?'));
 
