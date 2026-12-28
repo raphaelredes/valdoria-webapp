@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:50:49Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T22:04:52Z - do not edit directly, edit source -->
 
 
 
@@ -85893,6 +85893,14 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
     try { _appendExploreLootToInventory(_locDirectItems); } catch (_) {}
   }
   var _locConds = _applyLocalConditions(outcome);
+  var _locGrantsInsp = !!(outcome.inspiration || Number(outcome.reward_inspiration || 0) > 0);
+  if (_locGrantsInsp && typeof S !== 'undefined' && S && S.player) {
+    if (!Array.isArray(S.player.conditions)) S.player.conditions = [];
+    if (S.player.conditions.indexOf('inspired') < 0) {
+      S.player.conditions.push('inspired');
+      if (S.player.conditions.length > 10) S.player.conditions = S.player.conditions.slice(-10);
+    }
+  }
 
   if (typeof updateHud === 'function') updateHud();
 
@@ -85946,6 +85954,7 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
     _lootAlreadyApplied: true,
     consumed_items: _locConsumedItems,
     conditions_applied: _locConds,
+    inspiration_granted: _locGrantsInsp,
 
     return_to_city: !!outcome.return_to_city,
 
@@ -86429,7 +86438,16 @@ function _explOutcomeRewardBlock(oc) {
 
   }
 
-  var hasReward = (d.gold !== 0 && d.gold != null) || (d.xp > 0) || (d.hp !== 0 && d.hp != null) || (d.mp !== 0 && d.mp != null) || items.length || consumed.length;
+  var condsApplied = [];
+  if (Array.isArray(oc.conditions_applied) && oc.conditions_applied.length) {
+    oc.conditions_applied.forEach(function (c) {
+      var cid = String(c || '').trim().toLowerCase();
+      if (cid) condsApplied.push((_EXPL_COND_PT && _EXPL_COND_PT[cid]) || cid);
+    });
+  }
+  var hasInsp = !!oc.inspiration_granted;
+
+  var hasReward = (d.gold !== 0 && d.gold != null) || (d.xp > 0) || (d.hp !== 0 && d.hp != null) || (d.mp !== 0 && d.mp != null) || items.length || consumed.length || condsApplied.length || hasInsp;
 
   if (!hasReward) return null;
 
@@ -86455,11 +86473,15 @@ function _explOutcomeRewardBlock(oc) {
   if (d.mp > 0) eff.push('+' + d.mp + ' PM');
   else if (d.mp < 0) eff.push('◇ ' + d.mp + ' PM');
 
+  if (hasInsp) eff.push('◆ Inspiração (vantagem no próximo teste)');
+
+  if (condsApplied.length) eff.push('◇ Condição: ' + condsApplied.join(', '));
+
   if (consumed.length) eff.push('◇ Consumo: ' + consumed.join(', '));
 
   if (eff.length) rb.effect = eff.join(' · ');
 
-  if (!rb.title && !(d.gold > 0) && !(d.xp > 0) && !(d.hp > 0) && !(d.mp > 0) && !items.length && (d.hp < 0 || d.mp < 0 || consumed.length)) {
+  if (!rb.title && !(d.gold > 0) && !(d.xp > 0) && !(d.hp > 0) && !(d.mp > 0) && !items.length && !hasInsp && (d.hp < 0 || d.mp < 0 || consumed.length || condsApplied.length)) {
     rb.title = '◆ CONSEQUÊNCIA ◆';
   }
 
@@ -88776,7 +88798,21 @@ function applyChoiceOutcome(choice, success, total, dc) {
 
   if (outcome.info) consItems.push({ kind: 'info', ico: '?', text: outcome.info });
 
-  if (outcome.starts_quest) consItems.push({ kind: 'info', ico: '', text: 'Nova missão: ' + outcome.starts_quest.title });
+  if (outcome.inspiration || Number(outcome.reward_inspiration || 0) > 0) {
+    if (S && S.player) {
+      if (!Array.isArray(S.player.conditions)) S.player.conditions = [];
+      if (S.player.conditions.indexOf('inspired') < 0) {
+        S.player.conditions.push('inspired');
+        if (S.player.conditions.length > 10) S.player.conditions = S.player.conditions.slice(-10);
+      }
+    }
+    consItems.push({ kind: 'reward', ico: '◆', text: 'Inspiração (vantagem no próximo teste)' });
+  }
+
+  if (outcome.starts_quest) {
+    var _sqTitle = (typeof outcome.starts_quest === 'object' && outcome.starts_quest.title) ? outcome.starts_quest.title : 'Nova jornada registrada';
+    consItems.push({ kind: 'info', ico: '', text: 'Nova missão: ' + _sqTitle });
+  }
 
   if (consItems.length) {
 
@@ -90946,7 +90982,9 @@ function _deductSharedInventory(itemName, qty) {
 
 function startQuest(q) {
 
-  LOG('QUEST', 'startQuest id=' + q.id + ' title=' + q.title + ' target_map=' + (q.target_map || '-'));
+  if (typeof q === 'string') { q = { id: q, title: 'Missão Descoberta' }; }
+  if (!q || !q.id) return false;
+  LOG('QUEST', 'startQuest id=' + q.id + ' title=' + (q.title || q.id) + ' target_map=' + (q.target_map || '-'));
 
   if (!S.activeQuests) S.activeQuests = [];
 
