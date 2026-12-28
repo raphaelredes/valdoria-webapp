@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:59:12Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T05:04:12Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22671,7 +22671,8 @@ function _simAttackAdvDetails(actor, target, skill) {
     // D&D 5e Tactical Hex Grid: Ataque à distância com inimigo hostil adjacente consciente
     var reachInfo = (typeof simGetAttackReach === 'function') ? simGetAttackReach(actor, skill) : null;
     var isRanged = reachInfo ? reachInfo.isRanged : (actor.is_ranged || actor.ranged);
-    if (isRanged && (actor.feats || []).indexOf('crossbow_expert') < 0 && typeof simHasHostileAdjacent === 'function' && currentState && currentState.order) {
+    var _hasXbowExpert = !!((actor.feats || []).indexOf('crossbow_expert') >= 0 || (actor.acquired || []).indexOf('crossbow_expert') >= 0 || actor.has_crossbow_expert || actor.hasCrossbowExpert);
+    if (isRanged && !_hasXbowExpert && typeof simHasHostileAdjacent === 'function' && currentState && currentState.order) {
         if (simHasHostileAdjacent(actor, currentState.order)) {
             disReasons.push('Inimigo hostil adjacente (ataque à distância)');
         }
@@ -28924,7 +28925,7 @@ function simHasHostileAdjacent(unit, order) {
     var unitInvis = !!(typeof simHasCondition === 'function' && simHasCondition(unit, 'invisible'));
     for (var i = 0; i < order.length; i++) {
         var other = order[i];
-        if (!other || simIsUnitIncapacitatedForReaction(other)) continue;
+        if (!other || (typeof simIsUnitIntangibleMarker === 'function' && simIsUnitIntangibleMarker(other)) || simIsUnitIncapacitatedForReaction(other)) continue;
         if (typeof simHasCondition === 'function' && simHasCondition(other, 'blind')) continue;
         var ot = other.t;
         var isHostile = (ut === 'e' && (ot === 'p' || ot === 'a')) || ((ut === 'p' || ut === 'a') && ot === 'e');
@@ -36131,10 +36132,14 @@ async function _playSpiritualWeaponFlightVfx(s, originIdx, targetIdx, opts) {
     useEl.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', '#ic-spiritual-weapon');
     useEl.setAttribute('href', '#ic-spiritual-weapon');
     sword.appendChild(useEl);
-    sword.style.left = ox + 'px';
-    sword.style.top = oy + 'px';
+    var flightWrap = document.createElement('div');
+    flightWrap.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:40;will-change:transform;';
+    flightWrap.style.transform = 'translate3d(' + ox + 'px, ' + oy + 'px, 0)';
+    sword.style.left = '0px';
+    sword.style.top = '0px';
     sword.style.transform = 'translate(-50%, -50%) rotate(0deg)';
-    document.body.appendChild(sword);
+    flightWrap.appendChild(sword);
+    document.body.appendChild(flightWrap);
 
     var phase1 = 500;  /* outbound — arco em direção ao alvo */
     var phase2 = 280;  /* impacto — shake reforçado (era 200ms) */
@@ -36155,7 +36160,7 @@ async function _playSpiritualWeaponFlightVfx(s, originIdx, targetIdx, opts) {
         function finish() {
             if (_done) return;
             _done = true;
-            if (sword.parentNode) sword.parentNode.removeChild(sword);
+            if (flightWrap.parentNode) flightWrap.parentNode.removeChild(flightWrap);
             resolve();
         }
         var _safety = setTimeout(finish, phase1 + phase2 + phase3 + 600);
@@ -36175,14 +36180,12 @@ async function _playSpiritualWeaponFlightVfx(s, originIdx, targetIdx, opts) {
                 var y = oy + dy * p + arcOffset;
                 var rotEnd = goingRight ? 90 : -90;
                 var rot = rotEnd * p;
-                sword.style.left = x + 'px';
-                sword.style.top = y + 'px';
+                flightWrap.style.transform = 'translate3d(' + x.toFixed(1) + 'px, ' + y.toFixed(1) + 'px, 0)';
                 sword.style.transform = 'translate(-50%, -50%) rotate(' + rot + 'deg)';
             } else if (t < phase1 + phase2) {
                 if (!impactApplied) {
                     impactApplied = true;
-                    sword.style.left = tx + 'px';
-                    sword.style.top = ty + 'px';
+                    flightWrap.style.transform = 'translate3d(' + tx.toFixed(1) + 'px, ' + ty.toFixed(1) + 'px, 0)';
                     sword.classList.add('is-impact');
                     if (isCrit) sword.classList.add('is-crit-impact');
                     /* IMPACTO REFORÇADO — request do autor:
@@ -36242,8 +36245,7 @@ async function _playSpiritualWeaponFlightVfx(s, originIdx, targetIdx, opts) {
                 var y2 = ty - dy * p2 + arcOffset2;
                 var rotEnd2 = goingRight ? 90 : -90;
                 var rot2 = rotEnd2 * (1 - p2);
-                sword.style.left = x2 + 'px';
-                sword.style.top = y2 + 'px';
+                flightWrap.style.transform = 'translate3d(' + x2.toFixed(1) + 'px, ' + y2.toFixed(1) + 'px, 0)';
                 sword.style.transform = 'translate(-50%, -50%) rotate(' + rot2 + 'deg)';
             } else {
                 clearTimeout(_safety);
@@ -49374,7 +49376,7 @@ async function launchMissilesFromOrbitToTargets(ov, darts, s) {
                                 tailEls[tsi].style.transform = 'translate3d(' + pp.x.toFixed(1) + 'px, ' + pp.y.toFixed(1) + 'px, 0)';
                             }
                         }
-                        if (!isLowPwrFb && now - lastSmoke >= smokeInterval) {
+                        if (!isLowPwrFb && !document.hidden && now - lastSmoke >= smokeInterval) {
                             lastSmoke = now;
                             if (Math.random() > 0.65) {
                                 var puffF = document.createElement('div');
@@ -49398,7 +49400,7 @@ async function launchMissilesFromOrbitToTargets(ov, darts, s) {
                                 }, 1400); })(puffF);
                             }
                         }
-                        if (!isLowPwrFb && now - lastEmber >= emberInterval) {
+                        if (!isLowPwrFb && !document.hidden && now - lastEmber >= emberInterval) {
                             lastEmber = now;
                             var nEmb = 1;
                             for (var em = 0; em < nEmb; em++) {
