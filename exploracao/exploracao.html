@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:28:49Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T21:32:42Z - do not edit directly, edit source -->
 
 
 
@@ -84368,6 +84368,14 @@ function _remoteShowOutcome(ch, oc) {
 
       else if (typeof d.mp === 'number' && d.mp < 0) consItems.push({ kind: 'penalty', ico: '◆', text: d.mp + ' PM' });
 
+      if (oc && Array.isArray(oc.conditions_applied) && oc.conditions_applied.length) {
+        for (var _rci = 0; _rci < oc.conditions_applied.length; _rci++) {
+          var _rcid = String(oc.conditions_applied[_rci] || '').toLowerCase();
+          var _rcLbl = (_EXPL_COND_PT && _EXPL_COND_PT[_rcid]) || _rcid;
+          if (_rcLbl) consItems.push({ kind: 'penalty', ico: '◇', text: 'Condição: ' + _rcLbl });
+        }
+      }
+
       if (consItems.length) {
 
         var cons = document.createElement('div');
@@ -85731,6 +85739,32 @@ function _explShowEventVEnc(ev) {
 
 
 
+var _EXPL_COND_PT = {
+  poisoned: 'Envenenado',
+  frightened: 'Amedrontado',
+  blinded: 'Cego',
+  restrained: 'Contido',
+  prone: 'Caído',
+  stunned: 'Atordoado',
+  paralyzed: 'Paralisado'
+};
+
+function _applyLocalConditions(outcome) {
+  var applied = [];
+  if (!outcome || !Array.isArray(outcome.conditions) || !outcome.conditions.length) return applied;
+  if (typeof S === 'undefined' || !S || !S.player) return applied;
+  if (!Array.isArray(S.player.conditions)) S.player.conditions = [];
+  for (var i = 0; i < outcome.conditions.length; i++) {
+    var cid = String(outcome.conditions[i] || '').trim().toLowerCase().slice(0, 24);
+    if (cid && S.player.conditions.indexOf(cid) < 0) {
+      S.player.conditions.push(cid);
+      applied.push(cid);
+    }
+  }
+  if (S.player.conditions.length > 10) S.player.conditions = S.player.conditions.slice(-10);
+  return applied;
+}
+
 // Local outcome builder para resiliência offline/local/fallback (D&D 5e RAW)
 
 function _explBuildLocalOutcome(ch, success, total, dc) {
@@ -85804,6 +85838,7 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
   if (_locDirectItems.length) {
     try { _appendExploreLootToInventory(_locDirectItems); } catch (_) {}
   }
+  var _locConds = _applyLocalConditions(outcome);
 
   if (typeof updateHud === 'function') updateHud();
 
@@ -85854,6 +85889,7 @@ function _explBuildLocalOutcome(ch, success, total, dc) {
     } : null,
 
     loot: (outcome.loot || []).concat(_locDirectItems),
+    conditions_applied: _locConds,
 
     return_to_city: !!outcome.return_to_city,
 
@@ -88656,6 +88692,19 @@ function applyChoiceOutcome(choice, success, total, dc) {
   if (outcome.mp_loss) consItems.push({ kind: 'penalty', ico: '◆', text: '−' + outcome.mp_loss + ' PM' });
 
   if (outcome.exh_gain) consItems.push({ kind: 'penalty', ico: '', text: '+' + outcome.exh_gain + ' Exaustão' });
+
+  if (outcome.damage_hp) consItems.push({ kind: 'penalty', ico: '◇', text: '−' + outcome.damage_hp + ' PV' });
+
+  if (outcome.reward_hp) consItems.push({ kind: 'reward', ico: '◆', text: '+' + outcome.reward_hp + ' PV' });
+
+  if (outcome.reward_mp) consItems.push({ kind: 'reward', ico: '◆', text: '+' + outcome.reward_mp + ' PM' });
+
+  var _acoConds = _applyLocalConditions(outcome);
+
+  for (var _aci = 0; _aci < _acoConds.length; _aci++) {
+    var _acLbl = _EXPL_COND_PT[_acoConds[_aci]] || _acoConds[_aci];
+    consItems.push({ kind: 'penalty', ico: '◇', text: 'Condição: ' + _acLbl });
+  }
 
   if (outcome.info) consItems.push({ kind: 'info', ico: '?', text: outcome.info });
 
