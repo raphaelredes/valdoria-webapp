@@ -3535,10 +3535,10 @@
                         if (!beamImpacted && travelP >= 1) {
                             beamImpacted = true;
                             self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.45, Math.round(260 / spd));
-                            self._spawnSparks(p2, colHex, tier === 'lite' ? 7 : 12);
+                            self._spawnSparks(p2, colHex, tier === 'lite' ? 4 : 12);
                             self._aoeFlashLight.color.set(colHex);
                             self._aoeFlashLight.position.copy(p2);
-                            self._aoeFlashLight.intensity = 3.0;
+                            self._aoeFlashLight.intensity = tier === 'lite' ? 2.0 : 3.0;
                             try { onImpact(); } catch (_) {}
                         }
                         if (p >= 1) {
@@ -3630,7 +3630,7 @@
                         for (var rti = 0; rti < pTrails.length; rti++) self._disposeFxNode(pTrails[rti]);
                         if (!isMissProj) {
                             self._spawnWaveRing(tNode.targetGround.x, tNode.targetGround.y + 0.08, tNode.targetGround.z, colHex, 1.35, Math.round(250 / spd));
-                            self._spawnSparks(p2, colHex, tier === 'lite' ? 6 : 12);
+                            self._spawnSparks(p2, colHex, tier === 'lite' ? 4 : 12);
                         } else {
                             self._spawnSparks(p2, '#cbd5e1', 3);
                         }

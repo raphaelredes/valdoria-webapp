@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:30:20Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:35:09Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22695,11 +22695,11 @@ function _simAttackAdvDetails(actor, target, skill) {
     if (actor.se && actor.se.length) {
         for (var ai = 0; ai < actor.se.length; ai++) {
             var st = actor.se[ai];
-            if (!st) continue;
+            if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) continue;
             if (st.atkAdvantage) {
                 var _isInvStA = (st.id === 'invisibility' || st.id === 'greater_invisibility' || st.invisible);
                 var _isDarkStA = (st.id === 'darkness' || st.id === 'escuridao' || st.id === 'escuridão' || st.id === 'magical_darkness' || st.darkness || st.magicalDarkness);
-                var _tgtSeesInv = _isInvStA && (target.blindsight || target.truesight || target.seeInvisibility);
+                var _tgtSeesInv = _isInvStA && (target.blindsight || target.truesight || target.seeInvisibility || target.see_invisibility);
                 var _tgtSeesDark = _isDarkStA && (target.blindsight || target.truesight || target.devilsSight || target.has_devils_sight || (Array.isArray(target.invocations) && (target.invocations.indexOf('devils_sight') >= 0 || target.invocations.indexOf('visao_do_diabo') >= 0)));
                 if (_tgtSeesInv || _tgtSeesDark) {
                     // oponente vê através da invisibilidade ou escuridão
@@ -22715,7 +22715,7 @@ function _simAttackAdvDetails(actor, target, skill) {
             if (st.attackAdvantage) {
                 var _isInvStA2 = (st.id === 'invisibility' || st.id === 'greater_invisibility' || st.invisible);
                 var _isDarkStA2 = (st.id === 'darkness' || st.id === 'escuridao' || st.id === 'escuridão' || st.id === 'magical_darkness' || st.darkness || st.magicalDarkness);
-                var _tgtSeesInv2 = _isInvStA2 && (target.blindsight || target.truesight || target.seeInvisibility);
+                var _tgtSeesInv2 = _isInvStA2 && (target.blindsight || target.truesight || target.seeInvisibility || target.see_invisibility);
                 var _tgtSeesDark2 = _isDarkStA2 && (target.blindsight || target.truesight || target.devilsSight || target.has_devils_sight || (Array.isArray(target.invocations) && (target.invocations.indexOf('devils_sight') >= 0 || target.invocations.indexOf('visao_do_diabo') >= 0)));
                 if (!_tgtSeesInv2 && !_tgtSeesDark2) {
                     advReasons.push(st.n ? ('Efeito ativo: ' + st.n) : 'Vantagem no ataque');
@@ -22725,7 +22725,7 @@ function _simAttackAdvDetails(actor, target, skill) {
     }
 
     // Condições D&D 5e no Atacante
-    if (simHasCondition(actor, 'invisible') && !target.blindsight && !target.truesight && !target.seeInvisibility) {
+    if (simHasCondition(actor, 'invisible') && !target.blindsight && !target.truesight && !target.seeInvisibility && !target.see_invisibility) {
         advReasons.push('Atacante invisível');
     }
     if (simHasCondition(actor, 'blind')) {
@@ -22748,7 +22748,7 @@ function _simAttackAdvDetails(actor, target, skill) {
     if (target.se && target.se.length) {
         for (var ti = 0; ti < target.se.length; ti++) {
             var tst = target.se[ti];
-            if (!tst) continue;
+            if (!tst || (tst.turnsLeft != null && tst.turnsLeft <= 0)) continue;
             if (tst.enemyAtkDisadvantage && tst.id !== 'esquiva' && tst.id !== 'defesa_paciente' && tst.id !== 'def_paciente') {
                 disReasons.push(tst.n ? ('Defesa do alvo: ' + tst.n) : 'Desvantagem no ataque');
             }
@@ -22764,7 +22764,7 @@ function _simAttackAdvDetails(actor, target, skill) {
             if (tst.attackerDisadvantage) {
                 var _isInvStT = (tst.id === 'invisibility' || tst.id === 'greater_invisibility' || tst.invisible);
                 var _isDarkStT = (tst.id === 'darkness' || tst.id === 'escuridao' || tst.id === 'escuridão' || tst.id === 'magical_darkness' || tst.darkness || tst.magicalDarkness);
-                var _actSeesInv = _isInvStT && (actor.blindsight || actor.truesight || actor.seeInvisibility);
+                var _actSeesInv = _isInvStT && (actor.blindsight || actor.truesight || actor.seeInvisibility || actor.see_invisibility);
                 var _actSeesDark = _isDarkStT && (actor.blindsight || actor.truesight || actor.devilsSight || actor.has_devils_sight || (Array.isArray(actor.invocations) && (actor.invocations.indexOf('devils_sight') >= 0 || actor.invocations.indexOf('visao_do_diabo') >= 0)));
                 if (!_actSeesInv && !_actSeesDark) {
                     disReasons.push(tst.n ? ('Efeito no alvo: ' + tst.n) : 'Desvantagem no ataque');
@@ -22777,7 +22777,7 @@ function _simAttackAdvDetails(actor, target, skill) {
     if (simHasCondition(target, 'blind')) {
         advReasons.push('Alvo cego');
     }
-    if (simHasCondition(target, 'invisible') && !actor.blindsight && !actor.truesight && !actor.seeInvisibility) {
+    if (simHasCondition(target, 'invisible') && !actor.blindsight && !actor.truesight && !actor.seeInvisibility && !actor.see_invisibility) {
         disReasons.push('Alvo invisível');
     }
     if (simHasCondition(target, 'restrained')) {
@@ -22798,7 +22798,7 @@ function _simAttackAdvDetails(actor, target, skill) {
     if (simHasCondition(target, 'dodge')) {
         var _dodgeSpdOk = (typeof _simEffectiveSpeed !== 'function') || _simEffectiveSpeed(target) > 0;
         var _dodgeNotIncap = !simHasCondition(target, 'incapacitated');
-        var _dodgeSeesAtk = !simHasCondition(target, 'blind') && !simHasCondition(actor, 'hidden') && (!simHasCondition(actor, 'invisible') || target.blindsight || target.truesight || target.seeInvisibility);
+        var _dodgeSeesAtk = !simHasCondition(target, 'blind') && !simHasCondition(actor, 'hidden') && (!simHasCondition(actor, 'invisible') || target.blindsight || target.truesight || target.seeInvisibility || target.see_invisibility);
         if (_dodgeSpdOk && _dodgeNotIncap && _dodgeSeesAtk) {
             disReasons.push('Alvo em esquiva');
         }
