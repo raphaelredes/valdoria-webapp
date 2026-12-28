@@ -4335,7 +4335,7 @@
                 this._animations.push({
                     update: function (now) {
                         var p = Math.min(1, (now - hopStart) / hopDur);
-                        node.group.position.y = node.targetPos.y + Math.sin(p * Math.PI) * 0.24;
+                        node.group.position.y = (p >= 1) ? node.targetPos.y : (node.targetPos.y + Math.sin(p * Math.PI) * 0.24);
                         return p >= 1;
                     }
                 });

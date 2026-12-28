@@ -1222,7 +1222,7 @@
                 persist();
             }
             setWhisper(buildClueText(dgMap, act, nearTrap, cluesCount), nearTrap ? 'alert' : 'ok');
-            draw(performance.now());
+            scheduleDraw();
         };
 
         btnTorch.onclick = function () {
@@ -1231,7 +1231,7 @@
             persist();
             updateUi();
             setWhisper('Você ergue a tocha bem alto: as sombras recuam revelando novos trechos da masmorra.', 'alert');
-            draw(performance.now());
+            scheduleDraw();
         };
 
         stageBtn.onclick = function () {
@@ -1373,7 +1373,7 @@
                 }
                 persist();
                 updateUi();
-                draw(performance.now());
+                scheduleDraw();
             },
             destroy: function () {
                 disposed = true;

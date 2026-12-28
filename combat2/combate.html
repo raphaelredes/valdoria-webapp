@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:31:11Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T08:38:13Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -32322,9 +32322,9 @@ function simApplyElementalBattlefieldImpact(state, col, row, dmgType, radius, dm
     if (!state || col == null || row == null) return;
     var dt = String(dmgType || '').toLowerCase();
     var surfKind = null;
-    if (dt === 'fire' || dt === 'fogo') surfKind = 'fire';
+    if (dt === 'fire' || dt === 'fogo' || dt === 'chamas') surfKind = 'fire';
     else if (dt === 'cold' || dt === 'frio' || dt === 'gelo') surfKind = 'ice';
-    else if (dt === 'lightning' || dt === 'electric' || dt === 'elétrico' || dt === 'relâmpago') surfKind = 'lightning';
+    else if (dt === 'lightning' || dt === 'electric' || dt === 'elétrico' || dt === 'eletrico' || dt === 'relâmpago' || dt === 'relampago') surfKind = 'lightning';
     else if (dt === 'poison' || dt === 'veneno' || dt === 'acid' || dt === 'ácido' || dt === 'acido') surfKind = 'poison';
     var rad = Math.max(0, Math.min(2, radius | 0));
     var bfCols = (state.battlefield && state.battlefield.cols) || 14;
@@ -32351,7 +32351,7 @@ function simApplyElementalBattlefieldImpact(state, col, row, dmgType, radius, dm
                 simApplyHexSurface(state, cc, cr, surfKind, 2, sourceName || 'Impacto');
             }
         }
-        if ((dmgAmount | 0) > 0 || dt === 'thunder' || dt === 'trovão' || dt === 'force' || dt === 'energia') {
+        if ((dmgAmount | 0) > 0 || dt === 'thunder' || dt === 'trovão' || dt === 'trovao' || dt === 'trovejante' || dt === 'force' || dt === 'energia' || dt === 'força' || dt === 'forca') {
             var effObsDmg = (dmgAmount | 0) > 0 ? (dmgAmount | 0) : 6;
             simDamageBattlefieldObstacle(state, cc, cr, effObsDmg, dt, null);
         }
