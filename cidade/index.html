@@ -136645,9 +136645,9 @@ var ACTION_HANDLERS = {
 
           var hp = (m.hp != null ? m.hp : '?') + '/' + (m.hpMax != null ? m.hpMax : '?');
 
-          return '<b>' + (m.name || 'Aventureiro') + '</b> <i>(' + (m.cls || 'classe?') + ' nv ' + (m.level || 1) + ')</i><br>' +
+          return '<b>' + (m.name || 'Aventureiro') + '</b> <i>(' + (m.cls || 'Aventureiro') + ' nv ' + (m.level || 1) + ')</i><br>' +
 
-                 '• HP ' + hp + '<br>' +
+                 '• PV ' + hp + '<br>' +
 
                  '• ' + ((m.activity) || 'Descansa em silêncio antes da próxima viagem.');
 
@@ -136659,7 +136659,7 @@ var ACTION_HANDLERS = {
 
       desc: '<i>"Quem viaja com você dorme aqui também. Cada um paga seu próprio quarto, mas a fogueira é coletiva."</i><br><br>' + rows +
 
-            '<br><br><i>Ao descansar, todo o grupo recupera HP/MP e se prepara pra próxima jornada.</i>',
+            '<br><br><i>Ao descansar, todo o grupo recupera PV e PM e se prepara para a próxima jornada.</i>',
 
       onConfirm: function(){}
 
