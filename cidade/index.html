@@ -93207,7 +93207,7 @@ var CANON_ITEMS_DB = {
 
   'Pedra de Afiar':       {e: _heralIco('ic-oficina'), v:25, r:'uncommon',t:['tool','consumable'],              desc:'+1 dano no próximo ataque.'},
 
-  'Kit de Reparo':        {e: _heralIco('ic-engrenagem'), v:40, r:'common', t:['tool','consumable','field_kit'],   desc:'Restaura 5 HP imediatos.'},
+  'Kit de Reparo':        {e: _heralIco('ic-engrenagem'), v:40, r:'common', t:['tool','consumable','field_kit'],   desc:'Restaura 5 PV imediatos.'},
 
   'Poção de Cura':        {e: _heralIco('ic-mochila'), v:50,  r:'common', t:['consumable','potion','healing'],   hb:7,  desc:'Recupera 2d4+2 PV fora de combate.'},
 
@@ -93595,7 +93595,7 @@ var CANON_ITEMS_DB = {
 
   'Runa de Trovão':    {e: _heralIco('ic-mochila'), v:800, r:'rare',      t:['rune','magic','inscribable'], rune_tier:3, rune_effect:{trigger:'on_crit', chance:1.0, effect:'bonus_damage', dice:'2d8', damage_type:'thunder'}, desc:'Inscrição rúnica trovejante. Em acerto crítico, causa +2d8 de dano de trovão.'},
 
-  'Runa de Absorção':  {e: _heralIco('ic-mochila'), v:800, r:'rare',      t:['rune','magic','inscribable'], rune_tier:3, rune_effect:{trigger:'on_hit_taken', chance:0.05, effect:'absorb_damage'}, desc:'Inscrição rúnica absorvente. Ao ser atingido, 5% de chance de absorver o dano como HP temporário.'},
+  'Runa de Absorção':  {e: _heralIco('ic-mochila'), v:800, r:'rare',      t:['rune','magic','inscribable'], rune_tier:3, rune_effect:{trigger:'on_hit_taken', chance:0.05, effect:'absorb_damage'}, desc:'Inscrição rúnica absorvente. Ao ser atingido, 5% de chance de absorver o dano como PV temporário.'},
 
   'Runa de Devastação':{e: _heralIco('ic-mochila'), v:800, r:'rare',      t:['rune','magic','inscribable'], rune_tier:3, rune_effect:{trigger:'passive', chance:1.0, effect:'damage_bonus_all', value:1}, desc:'Inscrição rúnica devastadora. +1 em todas as rolagens de dano.'},
 
@@ -131703,7 +131703,7 @@ function _innConsumeMeal(p, mealKey){
 
   } else {
 
-    rewards.push({ type:'item', amount: 0, label: '◆ HP: ' + p.hp + '/' + (p.hpMax || preHp) + ' (máximo)' });
+    rewards.push({ type:'item', amount: 0, label: '◆ PV: ' + p.hp + '/' + (p.hpMax || preHp) + ' (máximo)' });
 
   }
 
@@ -131713,7 +131713,7 @@ function _innConsumeMeal(p, mealKey){
 
   } else if (preMpMax > 0) {
 
-    rewards.push({ type:'item', amount: 0, label: '◆ MP: ' + p.mp + '/' + preMpMax + ' (máximo)' });
+    rewards.push({ type:'item', amount: 0, label: '◆ PM: ' + p.mp + '/' + preMpMax + ' (máximo)' });
 
   }
 
@@ -131817,7 +131817,7 @@ function _onInnRestClick(room, members){
 
       icon: _heralIco('ic-sono'), npc: 'Estalagem', title: 'Descanso Curto',
 
-      desc: 'Senta e fecha os olhos por alguns minutos. Recupera +5 PV (1 HD).',
+      desc: 'Senta e fecha os olhos por alguns minutos. Recupera +5 PV (1 DV).',
 
       cost: 0,
 
@@ -133331,7 +133331,7 @@ var SUBSCREEN_DATA = {
 
     header: 'Tabela do Desafio Diário',
 
-    flavor: 'Top 10 da seed VLD-2026-04-30. Tempo + HP restante = pontuação.',
+    flavor: 'Top 10 da seed VLD-2026-04-30. Tempo + PV restante = pontuação.',
 
     buttons: [
 
@@ -133351,7 +133351,7 @@ var SUBSCREEN_DATA = {
 
     header: 'Recompensas',
 
-    flavor: 'Bônus por desempenho. HP alto = mais XP.',
+    flavor: 'Bônus por desempenho. PV alto = mais XP.',
 
     buttons: [
 
@@ -135333,7 +135333,7 @@ var ACTION_HANDLERS = {
 
   'buy_thorne_whetstone':function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-it-pedra-afiar'),      npc: 'Thorne — Ferreiro', item: 'Pedra de Afiar',     desc: '<i>Consumível. Ação para aplicar. +1 dano no próximo ataque corpo-a-corpo.</i>',                              cost: 100 }); },
 
-  'buy_thorne_repair':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-it-kit-reparo'),       npc: 'Thorne — Ferreiro', item: 'Kit de Reparo',      desc: '<i>Restaura 5 HP fora de combate. 10min para usar.</i>',                                                       cost: 150, onApply: function(p){ _heal(p, 5, 0); }, resultMsg: '<i>Thorne aplica o kit. "Pronto."</i><br><br>+5 PV' }); },
+  'buy_thorne_repair':   function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-it-kit-reparo'),       npc: 'Thorne — Ferreiro', item: 'Kit de Reparo',      desc: '<i>Restaura 5 PV fora de combate. 10min para usar.</i>',                                                       cost: 150, onApply: function(p){ _heal(p, 5, 0); }, resultMsg: '<i>Thorne aplica o kit. "Pronto."</i><br><br>+5 PV' }); },
 
   'buy_thorne_sword':    function(p){ _buyConfirm({ p: p, icon: _heralIco('ic-it-espada-treino'),    npc: 'Thorne — Ferreiro', item: 'Espada de Treino',   desc: '<i>Arma Marcial. 1d8 cortante. Versátil (1d10).</i>',                                                          cost: 15 }); },
 
