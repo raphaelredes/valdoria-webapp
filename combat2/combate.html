@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:01:26Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:05:58Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23311,7 +23311,8 @@ function _tryUseLegendaryResistance(s, target, label) {
 function _simApplyDmgReduction(target, dmg, ctx) {
     if (!target || dmg <= 0) return dmg;
     ctx = ctx || {};
-    var hasEvasion = _simHasEvasion(target);
+    var _incapEv = (typeof simIsUnitIncapacitatedForReaction === 'function') && simIsUnitIncapacitatedForReaction(target);
+    var hasEvasion = !_incapEv && _simHasEvasion(target);
     if (hasEvasion && ctx.saveAbility === 'dex' && !ctx.saveNegates) {
         if (ctx.saveFailed === false) {
             return 0;
@@ -23319,7 +23320,7 @@ function _simApplyDmgReduction(target, dmg, ctx) {
         return Math.floor(dmg / 2);
     }
     var hasHalf = Array.isArray(target.se) && target.se.some(function (st) {
-        if (!st) return false;
+        if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) return false;
         if (st.resistAllDmg && !ctx.skipResistAll) return true;
         if (st.halfDmg) return true;
         return false;
@@ -24832,7 +24833,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         var _hasCreatRes = Array.isArray(target.resistances) && target.resistances.some(function (res) { return _normArrDt(res) === _canonDt; });
         var _hasResistAllSe = Array.isArray(target.se) && target.se.some(function (x) { return x && x.resistAllDmg && (x.turnsLeft == null || x.turnsLeft > 0) && !(_canonDt === 'force' && (x.id === 'empty_body' || x.emptyBody)); });
         var _hasRacialRes = !!_simRacialResists(target, _canonDt);
-        var _isRagingHp = Array.isArray(target.se) && target.se.some(function (x) { return x && (x.rageResistance || x.rageDmg || x.id === 'furia') && (x.turnsLeft == null || x.turnsLeft > 0); });
+        var _isRagingHp = Array.isArray(target.se) && target.se.some(function (x) { return x && (x.rageResistance || x.rageDmg || x.id === 'furia' || x.id === 'rage') && (x.turnsLeft == null || x.turnsLeft > 0); });
         var _hasRageBpsRes = _isRagingHp && (['slashing', 'piercing', 'bludgeoning'].indexOf(_canonDt) >= 0);
         var _hasBearTotemRes = _isRagingHp && _canonDt !== 'psychic'
             && typeof _subclassKeyNorm === 'function' && _subclassKeyNorm(target.subclass) === 'totem_warrior'

@@ -4592,6 +4592,7 @@
             var remUp = Object.keys(pointers);
             if (remUp.length < 2) {
                 lastMid = null;
+                lastPinchDist = 0;
                 if (remUp.length === 1) {
                     lastPos = { x: pointers[remUp[0]].x, y: pointers[remUp[0]].y };
                 }
@@ -4610,10 +4611,15 @@
         });
 
         evTarget.addEventListener('pointercancel', function (e) {
+            var pInfoC = pointers[e.pointerId];
+            if (pInfoC && pInfoC.captured) {
+                try { evTarget.releasePointerCapture(e.pointerId); } catch {}
+            }
             delete pointers[e.pointerId];
             var remCan = Object.keys(pointers);
             if (remCan.length < 2) {
                 lastMid = null;
+                lastPinchDist = 0;
                 if (remCan.length === 1) {
                     lastPos = { x: pointers[remCan[0]].x, y: pointers[remCan[0]].y };
                 }

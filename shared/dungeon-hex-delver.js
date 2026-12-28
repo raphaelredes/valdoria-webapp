@@ -1320,6 +1320,7 @@
         }
         function onKeyDown(e) {
             if (disposed || !document.getElementById('pointcrawl-dungeon-modal')) return;
+            if (e.target && /^(INPUT|TEXTAREA|SELECT)$/i.test(e.target.tagName || '')) return;
             var k = e.key;
             if (drawer.classList.contains('is-open')) {
                 if (k === 'Escape' || k === 'e' || k === 'E') { e.preventDefault(); drawer.classList.remove('is-open'); }
