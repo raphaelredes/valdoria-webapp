@@ -935,6 +935,10 @@
         this._canvas.addEventListener('webglcontextlost', function (e) {
             e.preventDefault();
             self._contextLost = true;
+            if (self._rafId) {
+                cancelAnimationFrame(self._rafId);
+                self._rafId = 0;
+            }
         });
         this._canvas.addEventListener('webglcontextrestored', function () {
             self._contextLost = false;
@@ -946,7 +950,13 @@
     };
 
     Combat2Engine3D.prototype._onVisibilityChange = function () {
-        if (typeof document !== 'undefined' && !document.hidden && this._active) {
+        if (typeof document === 'undefined') return;
+        if (document.hidden) {
+            if (this._rafId) {
+                cancelAnimationFrame(this._rafId);
+                this._rafId = 0;
+            }
+        } else if (this._active) {
             this._wake();
         }
     };
@@ -977,9 +987,27 @@
             cancelAnimationFrame(this._rafId);
             this._rafId = 0;
         }
+        if (this._roRaf) {
+            cancelAnimationFrame(this._roRaf);
+            this._roRaf = 0;
+        }
         if (this._resizeObserver) {
             try { this._resizeObserver.disconnect(); } catch {}
             this._roTarget = null;
+        }
+        if (this._animations && this._animations.length) {
+            var _flushNow = performance.now() + 1e7;
+            for (var ai = this._animations.length - 1; ai >= 0; ai--) {
+                try { this._animations[ai].update(_flushNow); } catch (_) {}
+            }
+            this._animations.length = 0;
+        }
+        this._activeSparks = 0;
+        if (this._sparkPool) this._sparkPool.visible = false;
+        if (this._fxRingPool) {
+            for (var ri = 0; ri < this._fxRingPool.length; ri++) {
+                this._fxRingPool[ri].visible = false;
+            }
         }
     };
 
@@ -1026,6 +1054,9 @@
         while (grp.children.length > 0) {
             var child = grp.children[grp.children.length - 1];
             grp.remove(child);
+            if (child.children && child.children.length > 0) {
+                this._disposeGroup(child);
+            }
             if (child.userData && child.userData.ownGeo && child.geometry) {
                 child.geometry.dispose();
             }
@@ -1034,9 +1065,6 @@
             }
             if (typeof child.dispose === 'function') {
                 child.dispose();
-            }
-            if (child.children && child.children.length > 0) {
-                this._disposeGroup(child);
             }
         }
     };

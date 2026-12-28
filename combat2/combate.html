@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T05:27:48Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T05:31:49Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -28645,22 +28645,22 @@ function simGetAttackReach(unit, skill) {
         if (skill.fireball) return { reach: 30, isRanged: true }; // 150 ft = 30 hexes (45m)
         if (skill.rayOfFrost) return { reach: 12 * _snMult, isRanged: true }; // 60 ft = 12 hexes (18m)
         if (skill.isTouch || skill.touch || skill.martialArtsDie || skill.smite || skill.sneakAttack) return { reach: 1, isRanged: false };
-        if (skill.ranged || skill.is_ranged || skill.isRanged || skill.range === 'ranged') return { reach: 16, isRanged: true };
+        if (skill.ranged || skill.is_ranged || skill.isRanged || skill.range === 'ranged') return { reach: _isSpAtkR ? 16 * _snMult : 16, isRanged: true };
         if (skill.kind === 'spell') {
             if (skill.isTouch || skill.touch || skill.ranged === false || skill.is_ranged === false || skill.isRanged === false) return { reach: 1, isRanged: false };
-            return { reach: 12, isRanged: true }; // 60 ft padrão
+            return { reach: 12 * _snMult, isRanged: true }; // 60 ft padrão
         }
         if (skill.scale === 'cantrip') {
             if (skill.ranged === false || skill.is_ranged === false || skill.isRanged === false) return { reach: 1, isRanged: false };
             var dtc = String(skill.dmgType || '').toLowerCase();
             if (dtc !== 'slashing' && dtc !== 'bludgeoning' && dtc !== 'piercing') {
-                return { reach: 12, isRanged: true }; // 60 ft padrão de truques de ataque
+                return { reach: 12 * _snMult, isRanged: true }; // 60 ft padrão de truques de ataque
             }
         }
         if (skill.save && !skill.isTouch && skill.ranged !== false && skill.is_ranged !== false && skill.isRanged !== false) return { reach: 12, isRanged: true };
         var dt = String(skill.dmgType || '').toLowerCase();
         if (dt && ['fire', 'cold', 'lightning', 'force', 'acid', 'thunder', 'radiant', 'necrotic', 'psychic'].indexOf(dt) >= 0 && !skill.isTouch && skill.ranged !== false && skill.is_ranged !== false && skill.isRanged !== false) {
-            return { reach: 12, isRanged: true }; // 60 ft padrão de magias elementais
+            return { reach: _isSpAtkR ? 12 * _snMult : 12, isRanged: true }; // 60 ft padrão de magias elementais
         }
         if (skill.kind === 'heal' || skill.kind === 'buff') {
             if (skill.healTargets === 'self') return { reach: 0, isRanged: false };
