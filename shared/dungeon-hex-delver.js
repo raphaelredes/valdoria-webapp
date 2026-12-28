@@ -339,7 +339,7 @@
         var cluesFound = {};
         (Array.isArray(prog.clues) ? prog.clues : []).forEach(function (k) { if (k) cluesFound[k] = true; });
 
-        var hasSavedPos = (typeof prog.col === 'number' && typeof prog.row === 'number' && isWalkable(grid, prog.col, prog.row));
+        var hasSavedPos = (typeof prog.col === 'number' && typeof prog.row === 'number' && isFinite(prog.col) && isFinite(prog.row) && isWalkable(grid, prog.col, prog.row));
         var pCol = hasSavedPos ? prog.col : spawn.col;
         var pRow = hasSavedPos ? prog.row : spawn.row;
 
@@ -352,12 +352,6 @@
             for (var i = 0; i < ordered.length; i++) {
                 var it = ordered[i];
                 if (it.isCamp) {
-                    // O acampamento fica acessivel quando todas as etapas anteriores foram concluidas
-                    var prevDone = true;
-                    for (var j = 0; j < i; j++) {
-                        if (!ordered[j].isCamp && !clearedSet[ordered[j].enc.id]) { prevDone = false; break; }
-                    }
-                    if (!prevDone) return i;
                     continue;
                 }
                 if (!clearedSet[it.enc.id]) return i;

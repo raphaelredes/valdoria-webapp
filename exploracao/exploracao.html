@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T08:03:05Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-28T09:47:58Z - do not edit directly, edit source -->
 
 
 
@@ -101480,7 +101480,8 @@ function _openPointcrawlDungeonDelver(dgId) {
       if (!done && !enc.repeatable && !foundActive) foundActive = true;
       var row = document.createElement('div');
       row.style.cssText = 'padding:8px 10px;border-radius:6px;border:1px solid ' + (done ? 'rgba(74,222,128,.45)' : (unlocked ? 'rgba(196,149,58,.65)' : 'rgba(120,100,80,.28)')) + ';background:rgba(24,18,12,.92);display:flex;align-items:center;justify-content:space-between;gap:8px;' + (unlocked ? '' : 'opacity:0.55;');
-      row.innerHTML = '<div style="text-align:left;flex:1;"><div style="font-family:Cinzel,serif;font-size:12px;color:#ffd700;font-weight:700;">ETAPA ' + (idx + 1) + (done ? ' · CONCLUÍDA' : (unlocked ? '' : ' · SELADA')) + '</div><div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;">' + (unlocked ? enc.title : 'Câmara Lacrada') + '</div></div>';
+      var _safeEncTitle = String(enc.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      row.innerHTML = '<div style="text-align:left;flex:1;"><div style="font-family:Cinzel,serif;font-size:12px;color:#ffd700;font-weight:700;">ETAPA ' + (idx + 1) + (done ? ' · CONCLUÍDA' : (unlocked ? '' : ' · SELADA')) + '</div><div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;">' + (unlocked ? _safeEncTitle : 'Câmara Lacrada') + '</div></div>';
       if (unlocked && !done) {
         var btn = document.createElement('button');
         btn.type = 'button';

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:42:53Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T09:47:57Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -21768,10 +21768,10 @@ function pushBuffSim(u, sim, skillIco, skillName) {
        REVIEW-#90 [7/28] (C4.3 paridade): Fúria também quebra concentração
        (Bárbaro em Fúria não concentra) e a quebra remove a condição
        LINKADA do alvo (Hold Person etc.) — espelha _apply_buff_self do motor. */
-    if ((sim.concentration || sim.rageDmg) && u.se.length) {
+    if ((sim.concentration || sim.rageDmg || sim.isRaging || id === 'furia' || id === 'rage') && u.se.length) {
         var droppedConc = [];
         u.se = u.se.filter(function (x) {
-            if (x && x.concentration && x.id !== id) {
+            if (x && x.concentration && x.id !== id && (x.turnsLeft == null || x.turnsLeft > 0)) {
                 droppedConc.push(x.n || x.id);
                 /* — nova concentração dissipa as criaturas conjuradas
                    da magia de concentração anterior (Conjurar Animais). */

@@ -1975,7 +1975,9 @@
             var suCorpse = !!(su.isDead || (su.utype === 'enemy' && (!su.alive || su.hp <= 0) && !su.dying && !su.stable));
             if ((su.isSummon && suCorpse) || (su.disintegrated && suCorpse)) continue;
             if (!suCorpse) {
-                standingHexOcc[cellKey(su.col, su.row)] = true;
+                var suCol = (su.col != null) ? su.col : (su.pos ? su.pos.col : 0);
+                var suRow = (su.row != null) ? su.row : (su.pos ? su.pos.row : 0);
+                standingHexOcc[cellKey(suCol, suRow)] = true;
             }
         }
 
@@ -1986,7 +1988,9 @@
             if ((u.isSummon && isCorpse) || (u.disintegrated && isCorpse)) continue;
             seenIds[u.uid] = true;
 
-            var posKey = cellKey(u.col, u.row);
+            var uCol = (u.col != null) ? u.col : (u.pos ? u.pos.col : 0);
+            var uRow = (u.row != null) ? u.row : (u.pos ? u.pos.row : 0);
+            var posKey = cellKey(uCol, uRow);
             var meta = this._hexByCoord[posKey];
             var tx = meta ? meta.worldX : 0;
             var tz = meta ? meta.worldZ : 0;
