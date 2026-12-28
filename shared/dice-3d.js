@@ -14,8 +14,9 @@ var Dice3D = (function () {
     }
 
     var _perfTier = window._valdoriaPerformanceTier || 'full';
-    var _isLite = _perfTier === 'lite';
-    var _isMedium = _perfTier === 'medium';
+    var _reducedMotionDice = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var _isLite = _perfTier === 'lite' || _reducedMotionDice;
+    var _isMedium = _perfTier === 'medium' && !_isLite;
     var _labelRes = _isLite ? 160 : 256;
     var _texCache = {};
     var _texCacheOrder = [];
@@ -734,7 +735,7 @@ var Dice3D = (function () {
         this._renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !_isLite, powerPreference: 'default' });
         this._renderer.setSize(W, H);
         this._renderer.setClearColor(0x000000, 0);
-        this._renderer.setPixelRatio(_isLite ? 1 : Math.min(window.devicePixelRatio, 2));
+        this._renderer.setPixelRatio(_isLite ? 1 : (_isMedium ? Math.min(window.devicePixelRatio || 1, 1.35) : Math.min(window.devicePixelRatio || 1, 2)));
         this._renderer.shadowMap.enabled = false;
         this._renderer.toneMapping = _isLite ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
         /* Exposição equilibrada para realçar gemas, reflexos e arestas de ouro. */
@@ -838,6 +839,7 @@ var Dice3D = (function () {
             return;
         }
         this._animFrame = requestAnimationFrame(this._animate);
+        if (typeof document !== 'undefined' && document.hidden) return;
         if (this._fusionActive) {
             this._updateFusion(time);
         } else if (this._multiMode && this._rolling) {
@@ -845,7 +847,8 @@ var Dice3D = (function () {
         } else if (this._rolling) {
             this._updateRoll(time);
         } else if (this._showingResult) {
-            this._resultTime += 0.02;
+            if (_isLite && ((this._resTick = (this._resTick | 0) + 1) % 3 !== 0)) return;
+            this._resultTime += _isLite ? 0.06 : 0.02;
             var pulse;
             var rv;
             if (this._epicResult === 'crit') {
@@ -866,19 +869,21 @@ var Dice3D = (function () {
                 var sp = this._epicResult ? 3.1 : 2.0;
                 var s = 1.0 + amp * Math.sin(this._resultTime * sp);
                 target.scale.setScalar(s);
-                // Perspectiva 3D: o dado de resultado respira com rotação nobre revelando volume, facetas e arestas de ouro
+                var _tEuler = this._tmpEuler || (this._tmpEuler = new THREE.Euler(0, 0, 0, 'YXZ'));
+                var _tQuat = this._tmpQuat || (this._tmpQuat = new THREE.Quaternion());
+                // Perspectiva 3D: reutiliza Euler/Quaternion para evitar alocações de GC por quadro
                 if (this._fusionMesh && this._fusionBaseQuat) {
                     var tiltX = 0.22 + Math.sin(this._resultTime * 1.4) * 0.05;
                     var tiltY = 0.26 + Math.cos(this._resultTime * 1.1) * 0.06;
-                    var tiltEuler = new THREE.Euler(tiltX, tiltY, 0, 'YXZ');
-                    var tiltQ = new THREE.Quaternion().setFromEuler(tiltEuler);
-                    this._fusionMesh.quaternion.copy(this._fusionBaseQuat.clone().multiply(tiltQ));
+                    _tEuler.set(tiltX, tiltY, 0, 'YXZ');
+                    _tQuat.setFromEuler(_tEuler);
+                    this._fusionMesh.quaternion.multiplyQuaternions(this._fusionBaseQuat, _tQuat);
                 } else if (this._dieMesh && this._finalQuat) {
                     var glintX = Math.sin(this._resultTime * 1.4) * 0.035;
                     var glintY = Math.cos(this._resultTime * 1.1) * 0.035;
-                    var glintEuler = new THREE.Euler(glintX, glintY, 0, 'YXZ');
-                    var glintQ = new THREE.Quaternion().setFromEuler(glintEuler);
-                    this._dieMesh.quaternion.copy(this._finalQuat.clone().multiply(glintQ));
+                    _tEuler.set(glintX, glintY, 0, 'YXZ');
+                    _tQuat.setFromEuler(_tEuler);
+                    this._dieMesh.quaternion.multiplyQuaternions(this._finalQuat, _tQuat);
                 }
             }
             var efx = this._epicDieFxGroup;
