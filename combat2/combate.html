@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T11:17:24Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T11:25:47Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27278,9 +27278,9 @@ function simCheckElevationTacticalModifier(state, attacker, target, isRanged) {
     if (atkElev > tgtElev) {
         return { state: 'high_ground', bonus: 2, atkElev: atkElev, tgtElev: tgtElev };
     }
-    var feats = attacker.feats || [];
-    var _acqElev = (attacker && attacker.acquired) || [];
-    if (feats.indexOf('sharpshooter') >= 0 || _acqElev.indexOf('sharpshooter') >= 0 || feats.indexOf('atirador_agucado') >= 0 || _acqElev.indexOf('atirador_agucado') >= 0 || attacker.ignores_cover || attacker.ignoresCover) {
+    var feats = Array.isArray(attacker.feats) ? attacker.feats : [];
+    var _acqElev = Array.isArray(attacker.acquired) ? attacker.acquired : [];
+    if (feats.indexOf('sharpshooter') >= 0 || _acqElev.indexOf('sharpshooter') >= 0 || feats.indexOf('atirador_agucado') >= 0 || _acqElev.indexOf('atirador_agucado') >= 0 || attacker.has_sharpshooter || attacker.hasSharpshooter || attacker.sharpshooter_available || attacker.ignores_cover || attacker.ignoresCover) {
         return { state: null, bonus: 0, atkElev: atkElev, tgtElev: tgtElev };
     }
     return { state: 'low_ground', bonus: -2, atkElev: atkElev, tgtElev: tgtElev };

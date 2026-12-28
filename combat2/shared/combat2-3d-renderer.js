@@ -4325,8 +4325,9 @@
         var spd = this._speedMult();
         this.focusCoord(col, row);
 
+        var ox = meta.worldX, oy = meta.topY + 0.55, oz = meta.worldZ;
         var origin = this._cueVec || (this._cueVec = new THREE.Vector3());
-        origin.set(meta.worldX, meta.topY + 0.55, meta.worldZ);
+        origin.set(ox, oy, oz);
         this._spawnSparks(origin, fxCol, tier === 'lite' ? 5 : (bigBlast ? 18 : 11));
         var peakInt = tier === 'lite' ? (bigBlast ? 2.8 : 1.6) : (bigBlast ? 4.2 : 2.2);
         if (this._aoeFlashLight) {
@@ -4358,7 +4359,7 @@
                     var shMat = new THREE.MeshBasicMaterial({ color: shardCol, transparent: true, opacity: 0.92 });
                     var shM = new THREE.Mesh(self._sharedGeos.splinterGeo, shMat);
                     shM.userData = { ownMat: true };
-                    shM.position.copy(origin);
+                    shM.position.set(ox, oy, oz);
                     self._fxGroup.add(shM);
                     var vx = Math.cos(ang) * (1.2 + Math.random() * 1.1);
                     var vz = Math.sin(ang) * (1.2 + Math.random() * 1.1);
@@ -4372,7 +4373,7 @@
                             prevShT = now;
                             var p = Math.min(1, (now - s0) / shDur);
                             var tSec = p * 0.42;
-                            shM.position.set(origin.x + vx * tSec * 2.2, Math.max(meta.topY + 0.04, origin.y + vy * tSec - 4.9 * tSec * tSec * 2.2), origin.z + vz * tSec * 2.2);
+                            shM.position.set(ox + vx * tSec * 2.2, Math.max(meta.topY + 0.04, oy + vy * tSec - 4.9 * tSec * tSec * 2.2), oz + vz * tSec * 2.2);
                             shM.rotation.x += 0.16 * _shDtF;
                             shM.rotation.y += 0.21 * _shDtF;
                             shMat.opacity = 0.92 * (1 - p);
