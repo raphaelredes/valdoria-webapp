@@ -132575,11 +132575,11 @@ var SUBSCREEN_DATA = {
 
       [_heralIco('ic-mochila'), 'Peixe Grelhado', '1 <span class="vi vi-coin sm"></span> — +2 PV / +1 INT', 'meal_fish'],
 
-      [_heralIco('ic-mochila'), 'Caldo de Carne', '1 <span class="vi vi-coin sm"></span> — +4 HP / +1 CON Save', 'meal_broth'],
+      [_heralIco('ic-mochila'), 'Caldo de Carne', '1 <span class="vi vi-coin sm"></span> — +4 PV / +1 Salvaguarda de CON', 'meal_broth'],
 
       [_heralIco('ic-mochila'), 'Queijo c/ Frutas', '1 <span class="vi vi-coin sm"></span> — +1 PV / +2 PM', 'meal_cheese'],
 
-      [_heralIco('ic-mochila'), 'Frango ao Molho', '2 <span class="vi vi-coin sm"></span> — +4 HP / +1 PM / 35% +1 ATK+SAV', 'meal_chicken']
+      [_heralIco('ic-mochila'), 'Frango ao Molho', '2 <span class="vi vi-coin sm"></span> — +4 PV / +1 PM / 35% +1 ATQ+TR', 'meal_chicken']
 
     ]
 
@@ -136935,13 +136935,13 @@ var ACTION_HANDLERS = {
 
   'oldtom_talk':            function(p){ vToast('Velho Tom: "Quando jovem, vi um dragão. Ou foi sonho. Não me lembro."'); },
 
-  'lostchild_help':         function(p){ var roll=1+Math.floor(Math.random()*20); if (roll>=10){_gainXp(p,30); vToast('WIS '+roll+' — Encontrou a mãe! +30 XP. (criança feliz)');} else vToast('WIS '+roll+' — Não encontraram. Tenta novamente?'); refreshHud(); },
+  'lostchild_help':         function(p){ var roll=1+Math.floor(Math.random()*20); if (roll>=10){_gainXp(p,30); vToast('SAB '+roll+' — Encontrou a mãe! +30 XP. (criança feliz)');} else vToast('SAB '+roll+' — Não encontraram. Tenta novamente?'); refreshHud(); },
 
-  'lostchild_bread':        function(p){ if (!_pay(p, 1)) return; _gainXp(p, 10); vToast('Criança chora menos. +1 morale +10 XP.'); },
+  'lostchild_bread':        function(p){ if (!_pay(p, 1)) return; _gainXp(p, 10); vToast('Criança chora menos. +1 moral +10 XP.'); },
 
   'lostchild_guard':        function(p){ _gainXp(p, 15); vToast('Guarda Aldric cuida da criança. +15 XP.'); },
 
-  'square_random_event':    function(p){ var events=['Placa caindo! Você empurra um cidadão. +20 XP +5 Valdoritas','Runa misteriosa toca. +10 HP','Corvo falante: "Vai pra floresta..." (+15 Valdoritas)','Maçã suspeita rolando. +5 XP de cuidado','Fantasma! +20 XP de coragem']; vToast(events[Math.floor(Math.random()*events.length)]); _gainXp(p, 10); },
+  'square_random_event':    function(p){ var events=['Placa caindo! Você empurra um cidadão. +20 XP +5 Valdoritas','Runa misteriosa toca. +10 PV','Corvo falante: "Vai pra floresta..." (+15 Valdoritas)','Maçã suspeita rolando. +5 XP de cuidado','Fantasma! +20 XP de coragem']; vToast(events[Math.floor(Math.random()*events.length)]); _gainXp(p, 10); },
 
 
 
