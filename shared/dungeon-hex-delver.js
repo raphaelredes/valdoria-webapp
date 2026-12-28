@@ -604,7 +604,7 @@
                 btnPrimary.textContent = 'Masmorra Limpa';
                 btnPrimary.className = 'dhd-act-btn';
             }
-            renderDrawer();
+            if (drawer.classList.contains('is-open')) renderDrawer();
         }
 
         function renderDrawer() {

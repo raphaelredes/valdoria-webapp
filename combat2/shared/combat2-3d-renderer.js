@@ -3709,11 +3709,12 @@
             var blastDur = clampNum(460 / spd, 180, 540);
             var t0 = performance.now();
             var impacted = false;
+            var _cnFlashPeak = tier === 'lite' ? 2.4 : 3.8;
             var midSpray = new THREE.Vector3(ox + Math.sin(yaw) * (lenW * 0.55), oy + 0.2, oz + Math.cos(yaw) * (lenW * 0.55));
-            self._spawnSparks(midSpray, colHex, tier === 'lite' ? 10 : 18);
+            self._spawnSparks(midSpray, colHex, tier === 'lite' ? 6 : 18);
             self._aoeFlashLight.color.set(colHex);
             self._aoeFlashLight.position.copy(midSpray);
-            self._aoeFlashLight.intensity = 3.8;
+            self._aoeFlashLight.intensity = _cnFlashPeak;
             self._wake();
             return new Promise(function (resolve) {
                 self._animations.push({
@@ -3723,7 +3724,7 @@
                         var curLen = 0.25 + (lenW - 0.25) * (1 - Math.pow(1 - grow, 2));
                         coneMesh.scale.set(curLen, curLen * 0.65, curLen);
                         coneMat.opacity = (p < 0.55) ? 0.72 : Math.max(0, 0.72 * (1 - (p - 0.55) / 0.45));
-                        self._aoeFlashLight.intensity = 3.8 * (1 - p);
+                        self._aoeFlashLight.intensity = _cnFlashPeak * (1 - p);
                         if (!impacted && p >= 0.44) {
                             impacted = true;
                             if (Array.isArray(opts.affectedHexes)) {
@@ -3826,9 +3827,10 @@
             var impacted = false;
             var jitterAcc = 0;
             var lastN = t0;
+            var _lnFlashPeak = tier === 'lite' ? 2.8 : 4.6;
             self._aoeFlashLight.color.set(colHex);
             self._aoeFlashLight.position.copy(pEnd);
-            self._aoeFlashLight.intensity = 4.6;
+            self._aoeFlashLight.intensity = _lnFlashPeak;
             self._wake();
             return new Promise(function (resolve) {
                 self._animations.push({
@@ -3842,12 +3844,14 @@
                         }
                         var op = p < 0.5 ? 0.96 : Math.max(0, 0.96 * (1 - (p - 0.5) / 0.5));
                         for (var mi = 0; mi < segMeshes.length; mi++) segMeshes[mi].material.opacity = op;
-                        self._aoeFlashLight.intensity = 4.6 * (1 - p);
+                        self._aoeFlashLight.intensity = _lnFlashPeak * (1 - p);
                         if (!impacted && p >= 0.32) {
                             impacted = true;
-                            self._shakeIntensity = 0.065;
-                            self._shakeUntil = performance.now() + Math.round(180 / spd);
-                            self._spawnSparks(pEnd, colHex, tier === 'lite' ? 8 : 16);
+                            if (tier !== 'lite') {
+                                self._shakeIntensity = 0.065;
+                                self._shakeUntil = performance.now() + Math.round(180 / spd);
+                            }
+                            self._spawnSparks(pEnd, colHex, tier === 'lite' ? 5 : 16);
                             if (Array.isArray(opts.affectedHexes)) {
                                 for (var ah = 0; ah < Math.min(5, opts.affectedHexes.length); ah++) {
                                     var hm = self._hexByCoord[cellKey(opts.affectedHexes[ah].col, opts.affectedHexes[ah].row)];
@@ -4005,12 +4009,14 @@
                                 if (p >= 1) {
                                     self._disposeFxNode(mGrp);
                                     self._spawnWaveRing(dx, cy + 0.08, dz, colHex, idx === 0 ? 2.6 : 1.7, Math.round(360 / spd));
-                                    self._spawnSparks(endPos, colHex, tier === 'lite' ? 8 : 16);
+                                    self._spawnSparks(endPos, colHex, tier === 'lite' ? 5 : 16);
                                     self._aoeFlashLight.color.set(colHex);
                                     self._aoeFlashLight.position.copy(endPos);
-                                    self._aoeFlashLight.intensity = 5.2;
-                                    self._shakeIntensity = 0.085;
-                                    self._shakeUntil = performance.now() + Math.round(220 / spd);
+                                    self._aoeFlashLight.intensity = tier === 'lite' ? 3.2 : 5.2;
+                                    if (tier !== 'lite') {
+                                        self._shakeIntensity = 0.085;
+                                        self._shakeUntil = performance.now() + Math.round(220 / spd);
+                                    }
                                     if (!impactDone) {
                                         impactDone = true;
                                         try { onImpact(); } catch (_) {}
