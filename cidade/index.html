@@ -156283,14 +156283,20 @@ function _handleTiborPurchase(cost, qty) {
   };
 
   var _sumRationsNow = function() {
+    if (window.CartShared && typeof CartShared.countPlayerRations === 'function') {
+      return CartShared.countPlayerRations(p);
+    }
     var total = 0;
-    var src = (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY) && MOCK_PLAYER_INVENTORY.length > 0)
-      ? MOCK_PLAYER_INVENTORY : ((p && Array.isArray(p.inventory)) ? p.inventory : []);
+    var src = (p && Array.isArray(p.inventory))
+      ? p.inventory
+      : ((typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) ? MOCK_PLAYER_INVENTORY : []);
     src.forEach(function(it){
       if (!it) return;
-      var n = String(typeof it === 'string' ? it : (it.n || it.name || '')).toLowerCase();
-      if (n.indexOf('raç') >= 0 || n.indexOf('rac') >= 0 || n.indexOf('ration') >= 0) {
-        var q = (typeof it === 'object' && (it.q != null || it.qty != null)) ? Number(it.q != null ? it.q : it.qty) : 1;
+      var n = String(typeof it === 'string' ? it : (it.name || it.n || it.item_id || '')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (/(?:^|[\s_-])(?:rac(?:ao|oes)|ration)/.test(n)) {
+        var qRaw = (typeof it === 'object') ? (it.quantity != null ? it.quantity : (it.qty != null ? it.qty : (it.q != null ? it.q : (it.count != null ? it.count : 1)))) : 1;
+        var q = Number(qRaw);
+        if (!isFinite(q) || q <= 0) return;
         if (n.indexOf('7 dias') >= 0) q *= 7;
         total += q;
       }
@@ -156476,7 +156482,13 @@ function _showTiborStarvationAdvice() {
 
           }
 
-          if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
+          var _tCbAdv = window._tiborOnDone;
+
+          window._tiborOnDone = null;
+
+          if (typeof _tCbAdv === 'function') _tCbAdv();
+
+          else if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
 
         }
 
@@ -156506,7 +156518,7 @@ function _showTiborTechnicalRules() {
 
         desc: 'Mecânicas de Marcha, Ração & Inanição',
 
-        portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/npcs/tibor-provedor.webp' : '/shared/img/npcs/tibor-provedor.webp'
+        portrait: (typeof location !== 'undefined' && location.protocol === 'file:') ? '/shared/img/ui/compendio.webp' : '/shared/img/ui/compendio.webp'
 
       },
 
@@ -156580,7 +156592,13 @@ function _showTiborTechnicalRules() {
 
           }
 
-          if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
+          var _tCbRules = window._tiborOnDone;
+
+          window._tiborOnDone = null;
+
+          if (typeof _tCbRules === 'function') _tCbRules();
+
+          else if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
 
         }
 
