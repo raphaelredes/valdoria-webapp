@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:38:56Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T03:43:09Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22179,8 +22179,23 @@ async function simResolveEndTurnConditions(s, unitIdx) {
         var tlint = tl | 0;
         if (tlint <= 1) {
             s.log.push(name + ': ' + (st.n || 'Efeito') + ' dissipou-se (fim da duração em turnos).');
+            var _expLkTgt = null;
+            if ((st.concentration || st.lethargyOnExpire || st.id === 'haste') && st.linkedTargetIdx != null && s.order) {
+                var _expLkU = s.order[st.linkedTargetIdx | 0];
+                if (_expLkU) {
+                    if (st.lethargyOnExpire || st.id === 'haste') _expLkTgt = _expLkU;
+                    if (st.linkedConditionId && Array.isArray(_expLkU.se)) {
+                        var _expBefore = _expLkU.se.length;
+                        _expLkU.se = _expLkU.se.filter(function (x) { return !(x && x.id === st.linkedConditionId); });
+                        if (_expLkU.se.length < _expBefore && s.log) {
+                            s.log.push((_expLkU.n || '?') + ' se liberta — ' + (st.n || 'efeito') + ' de ' + name + ' chegou ao fim.');
+                        }
+                    }
+                }
+            }
             if (st.lethargyOnExpire || st.id === 'haste') {
-                u._pendingHasteLethargy = true;
+                u._pendingHasteLethTargets = u._pendingHasteLethTargets || [];
+                u._pendingHasteLethTargets.push(_expLkTgt || u);
             }
             try {
                 var _expUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, unitIdx) : (u.id || null);
@@ -22195,9 +22210,12 @@ async function simResolveEndTurnConditions(s, unitIdx) {
         out.push(st);
     }
     u.se = out;
-    if (u._pendingHasteLethargy) {
-        delete u._pendingHasteLethargy;
-        _simApplyHasteLethargy(s, u);
+    if (u._pendingHasteLethTargets && u._pendingHasteLethTargets.length) {
+        var _phlList = u._pendingHasteLethTargets;
+        delete u._pendingHasteLethTargets;
+        for (var _phli = 0; _phli < _phlList.length; _phli++) {
+            _simApplyHasteLethargy(s, _phlList[_phli]);
+        }
     }
 }
 
@@ -27101,7 +27119,8 @@ function simIsUnitIntangibleMarker(u) {
 }
 
 function simIsUnitIncapacitatedForReaction(u) {
-    if (!u || !u.alive || u.isDead || u.dying || (u.hp | 0) <= 0 || u.surprised) return true;
+    if (!u || !u.alive || u.isDead || u.dying || (u.hp | 0) <= 0 || u.surprised || u.incapacitated || u.skipTurn) return true;
+    if (Array.isArray(u.se) && u.se.some(function (st) { return st && st.skipTurn && (st.turnsLeft == null || st.turnsLeft > 0); })) return true;
     return !!(typeof simHasCondition === 'function' && (
         simHasCondition(u, 'incapacitated') ||
         simHasCondition(u, 'paralyzed') ||
@@ -35685,6 +35704,7 @@ function _resetActionFlags(s) {
     p.actionWasLeveledSpell = false;
     /* — Reação reseta no início de cada turno. */
     p.reactionSpent = false;
+    p.reaction_spent = false;
     /* E2 (escolha autor 2026-04-19) — Mount/Dismount: "free action
        once per turn". Flag mountedThisTurn previne mount+dismount no mesmo turno. */
     p.mountedThisTurn = false;
