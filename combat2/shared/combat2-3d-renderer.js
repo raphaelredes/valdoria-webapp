@@ -2765,16 +2765,8 @@
             return;
         }
 
-        var impactCol = ({
-            fire: '#ff6d24',
-            cold: '#7dd3fc',
-            lightning: '#fde047',
-            radiant: '#fef08a',
-            necrotic: '#a855f7',
-            poison: '#4ade80',
-            acid: '#a3e635',
-            force: '#38bdf8'
-        })[String(dmgType || '').toLowerCase()] || (crit ? '#fde047' : '#f87171');
+        var tier = this._perfTier();
+        var impactCol = dmgType ? this._resolveDmgColor(dmgType) : (crit ? '#fde047' : '#f87171');
 
         var tPos = tNode.group.position.clone().add(new THREE.Vector3(0, 0.72 * tNode.scale, 0));
 
@@ -2804,16 +2796,17 @@
         }
 
         // Flash pontual contido + recuo do alvo ao impacto
+        var _hitFlashPeak = tier === 'lite' ? (crit ? 2.8 : 1.8) : (crit ? 4.2 : 2.6);
         this._aoeFlashLight.color.set(impactCol);
         this._aoeFlashLight.position.copy(tPos);
-        this._aoeFlashLight.intensity = crit ? 4.2 : 2.6;
+        this._aoeFlashLight.intensity = _hitFlashPeak;
 
         var lightDur = Math.max(90, Math.round(240 / spd));
         var lightStart = performance.now();
         this._animations.push({
             update: function (now) {
                 var p = Math.min(1, (now - lightStart) / lightDur);
-                self._aoeFlashLight.intensity = (crit ? 4.2 : 2.6) * (1 - p);
+                self._aoeFlashLight.intensity = _hitFlashPeak * (1 - p);
                 return p >= 1;
             }
         });
@@ -2841,11 +2834,10 @@
         }
 
         // Faiscas agrupadas em unico Points pool (zero alocacoes por hit)
-        var tier = this._perfTier();
-        var sCount = tier === 'lite' ? 6 : (crit ? 14 : 8);
+        var sCount = tier === 'lite' ? (crit ? 6 : 4) : (crit ? 14 : 8);
         this._spawnSparks(tPos, impactCol, sCount);
 
-        if (crit && !noMotion) {
+        if (crit && !noMotion && tier !== 'lite') {
             this._shakeIntensity = 0.055;
             this._shakeUntil = performance.now() + Math.round(180 / spd);
         }
@@ -2864,10 +2856,19 @@
 
     Combat2Engine3D.prototype._resolveDmgColor = function (dmgType) {
         var palette = {
-            fire: '#ff6d24', cold: '#38bdf8', lightning: '#facc15', force: '#c084fc',
-            radiant: '#fde047', necrotic: '#9333ea', poison: '#4ade80', acid: '#a3e635',
-            psychic: '#ec4899', thunder: '#60a5fa', piercing: '#e2e8f0',
-            slashing: '#f8fafc', bludgeoning: '#fbbf24'
+            fire: '#ff6d24', fogo: '#ff6d24', chamas: '#ff6d24',
+            cold: '#38bdf8', frio: '#38bdf8', gelo: '#38bdf8',
+            lightning: '#facc15', eletrico: '#facc15', 'elétrico': '#facc15', relampago: '#facc15', 'relâmpago': '#facc15',
+            force: '#c084fc', energia: '#c084fc', forca: '#c084fc', 'força': '#c084fc',
+            radiant: '#fde047', radiante: '#fde047',
+            necrotic: '#9333ea', necrotico: '#9333ea', 'necrótico': '#9333ea',
+            poison: '#4ade80', veneno: '#4ade80',
+            acid: '#a3e635', acido: '#a3e635', 'ácido': '#a3e635',
+            psychic: '#ec4899', psiquico: '#ec4899', 'psíquico': '#ec4899',
+            thunder: '#60a5fa', trovao: '#60a5fa', 'trovão': '#60a5fa', trovejante: '#60a5fa',
+            piercing: '#e2e8f0', perfurante: '#e2e8f0',
+            slashing: '#f8fafc', cortante: '#f8fafc',
+            bludgeoning: '#fbbf24', concussao: '#fbbf24', 'concussão': '#fbbf24', contundente: '#fbbf24'
         };
         return palette[String(dmgType || '').toLowerCase()] || '#fbbf24';
     };

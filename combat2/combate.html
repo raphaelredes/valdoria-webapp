@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:39:16Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T06:43:15Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27309,7 +27309,7 @@ function simBuildHexOccupancyMaps(s, moverIdx, mover) {
     if (s && Array.isArray(s.order)) {
         for (var ui = 0; ui < s.order.length; ui++) {
             var u = s.order[ui];
-            if (!u || u === mover || (moverIdx != null && ui === moverIdx)) continue;
+            if (!u || u === mover || (moverIdx != null && ui === moverIdx) || simIsUnitIntangibleMarker(u)) continue;
             if (!u.pos || u.pos.col == null || u.pos.row == null) continue;
             var k = u.pos.col + ',' + u.pos.row;
 

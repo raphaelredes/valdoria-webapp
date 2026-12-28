@@ -688,6 +688,11 @@
                 scheduleFrame();
                 return;
             }
+            if (walkAnim) {
+                walkAnim = null;
+                walkQueue = [];
+                previewPath = null;
+            }
             persist();
             if (typeof opts.onTriggerEncounter === 'function') {
                 opts.onTriggerEncounter(item.enc, item.stageIdx, item);
@@ -1272,13 +1277,21 @@
             else if (k === 'ArrowRight' || k === 'd' || k === 'D') { e.preventDefault(); stepDir(1, 0); }
         }
 
+        var resizeRaf = null;
+        function scheduleResize() {
+            if (disposed || resizeRaf !== null) return;
+            resizeRaf = requestAnimationFrame(function () {
+                resizeRaf = null;
+                if (!disposed) resize();
+            });
+        }
         canvas.addEventListener('pointerdown', onPointerDown);
         canvas.addEventListener('pointermove', onPointerMove);
         canvas.addEventListener('pointerup', onPointerUp);
         canvas.addEventListener('pointercancel', onPointerCancel);
         canvas.addEventListener('wheel', onWheel, { passive: false });
         window.addEventListener('keydown', onKeyDown);
-        window.addEventListener('resize', resize);
+        window.addEventListener('resize', scheduleResize);
 
         var initAct = getActiveIdx();
         if (initAct >= 0 && ordered[initAct]) {
@@ -1303,13 +1316,14 @@
             destroy: function () {
                 disposed = true;
                 if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+                if (resizeRaf !== null) { cancelAnimationFrame(resizeRaf); resizeRaf = null; }
                 canvas.removeEventListener('pointerdown', onPointerDown);
                 canvas.removeEventListener('pointermove', onPointerMove);
                 canvas.removeEventListener('pointerup', onPointerUp);
                 canvas.removeEventListener('pointercancel', onPointerCancel);
                 canvas.removeEventListener('wheel', onWheel);
                 window.removeEventListener('keydown', onKeyDown);
-                window.removeEventListener('resize', resize);
+                window.removeEventListener('resize', scheduleResize);
             }
         };
     }
