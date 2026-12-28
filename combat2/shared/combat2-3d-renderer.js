@@ -2850,10 +2850,15 @@
             this._animations.push({
                 update: function (now) {
                     var p = Math.min(1, (now - recStart) / recDur);
+                    if (p >= 1) {
+                        tNode.group.position.x = tNode.targetPos.x;
+                        tNode.group.position.z = tNode.targetPos.z;
+                        return true;
+                    }
                     var k = Math.sin(p * Math.PI);
                     tNode.group.position.x = tNode.targetPos.x + rDir.x * k;
                     tNode.group.position.z = tNode.targetPos.z + rDir.z * k;
-                    return p >= 1;
+                    return false;
                 }
             });
         }

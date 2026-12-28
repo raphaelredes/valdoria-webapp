@@ -1347,6 +1347,11 @@
                 if (!disposed) resize();
             });
         }
+        function onVisChange() {
+            if (!disposed && typeof document !== 'undefined' && !document.hidden && (walkAnim || dust.length > 0)) {
+                scheduleFrame();
+            }
+        }
         canvas.addEventListener('pointerdown', onPointerDown);
         canvas.addEventListener('pointermove', onPointerMove);
         canvas.addEventListener('pointerup', onPointerUp);
@@ -1354,6 +1359,7 @@
         canvas.addEventListener('wheel', onWheel, { passive: false });
         window.addEventListener('keydown', onKeyDown);
         window.addEventListener('resize', scheduleResize);
+        document.addEventListener('visibilitychange', onVisChange);
 
         var initAct = getActiveIdx();
         if (initAct >= 0 && ordered[initAct]) {
@@ -1387,6 +1393,7 @@
                 canvas.removeEventListener('wheel', onWheel);
                 window.removeEventListener('keydown', onKeyDown);
                 window.removeEventListener('resize', scheduleResize);
+                document.removeEventListener('visibilitychange', onVisChange);
             }
         };
     }
