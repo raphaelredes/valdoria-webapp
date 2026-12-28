@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:09:49Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-28T04:15:38Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -55005,12 +55005,21 @@ async function playTurn(aIdx, tIdx, opts) {
            com autoFailStrDex ativo → saveSuccess:false SEM rolar. */
         var _saveAbl = (atkSkill.save.ability || '').toLowerCase();
         var _autoFailSave = false;
-        if ((_saveAbl === 'str' || _saveAbl === 'dex') && target.se && target.se.length) {
-            for (var _afi = 0; _afi < target.se.length; _afi++) {
-                var _afSt = target.se[_afi];
-                if (_afSt && _afSt.autoFailStrDex && (_afSt.turnsLeft == null || _afSt.turnsLeft > 0)) {
-                    _autoFailSave = true;
-                    break;
+        var _isStrOrDexSave = (_saveAbl === 'str' || _saveAbl === 'forca' || _saveAbl === 'força' || _saveAbl === 'strength' || _saveAbl === 'dex' || _saveAbl === 'destreza' || _saveAbl === 'dexterity');
+        if (_isStrOrDexSave) {
+            if (target.paralyzed || target.stunned || target.unconscious || target.petrified || target.dying) {
+                _autoFailSave = true;
+            } else if (target.se && target.se.length) {
+                for (var _afi = 0; _afi < target.se.length; _afi++) {
+                    var _afSt = target.se[_afi];
+                    if (!_afSt || (_afSt.turnsLeft != null && _afSt.turnsLeft <= 0)) continue;
+                    var _afId = String(_afSt.id || '').toLowerCase();
+                    if (_afSt.autoFailStrDex || _afSt.paralyzed || _afSt.stunned || _afSt.unconscious || _afSt.petrified
+                        || _afId === 'paralyzed' || _afId === 'paralisado' || _afId === 'stunned' || _afId === 'atordoado'
+                        || _afId === 'unconscious' || _afId === 'inconsciente' || _afId === 'petrified' || _afId === 'petrificado') {
+                        _autoFailSave = true;
+                        break;
+                    }
                 }
             }
         }
