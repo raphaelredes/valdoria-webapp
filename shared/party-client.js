@@ -2821,7 +2821,7 @@
                 var sk = skills[i];
                 html += '    <button type="button" class="v-challenge-skill-btn" data-key="' + _esc(sk.skill_key) + '">';
                 html += '      <div style="display:flex; flex-direction:column; gap:2px;">';
-                html += '        <div style="font-weight:700; font-size:13px; color:#ffe082;">◆ ' + _esc(sk.skill_name) + ' <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a1887f;">(CD ' + _esc(sk.dc) + ' | ' + sk.attr.toUpperCase() + ')</span></div>';
+                html += '        <div style="font-weight:700; font-size:13px; color:#ffe082;">◆ ' + _esc(sk.skill_name) + ' <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a1887f;">(CD ' + _esc(sk.dc) + ' | ' + _esc(String(sk.attr || '').toUpperCase()) + ')</span></div>';
                 html += '        <div style="font-size:13px; line-height:1.45; color:#ded1be;">' + _esc(sk.description) + '</div>';
                 html += '      </div>';
                 html += '      <div style="font-size:16px;">▸</div>';
