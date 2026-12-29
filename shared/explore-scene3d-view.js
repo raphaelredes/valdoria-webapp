@@ -586,7 +586,8 @@
             || global.__EXPLORE_MOTOR_TOKEN || global.__EXPLORE_TOKEN || '';
         var base = String(global.__EXPLORE_API_BASE || '').replace(/\/$/, '');
         if (!tok || !base) return Promise.resolve(null);
-        var headers = {};
+        var authTok = global.__EXPLORE_TOKEN || tok;
+        var headers = { 'Authorization': 'Bearer ' + authTok };
         if (global.Telegram && global.Telegram.WebApp && global.Telegram.WebApp.initData) {
             headers['X-Telegram-Init-Data'] = global.Telegram.WebApp.initData;
         }
