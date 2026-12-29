@@ -598,7 +598,9 @@
                         _renderHud();
                         _checkStateTriggers(_partyState);
                     }
-                } catch (err) {}
+                } catch (err) {
+                    console.warn('[PartyClient] SSE initial_state inválido:', err && err.message || err);
+                }
             });
 
             _eventSource.addEventListener('state_update', function (e) {
@@ -611,14 +613,18 @@
                     }
                     _renderHud();
                     _checkStateTriggers(_partyState);
-                } catch (err) {}
+                } catch (err) {
+                    console.warn('[PartyClient] SSE state_update inválido:', err && err.message || err);
+                }
             });
 
             _eventSource.addEventListener('ping', function (e) {
                 try {
                     var pingData = JSON.parse(e.data);
                     _renderPingWave(pingData);
-                } catch (err) {}
+                } catch (err) {
+                    console.warn('[PartyClient] SSE ping inválido:', err && err.message || err);
+                }
             });
 
             _eventSource.addEventListener('intent_update', function (e) {
@@ -629,7 +635,9 @@
                         _partyState.combat.active_intents[String(it.actorUid)] = it.intent;
                         _renderHud();
                     }
-                } catch (err) {}
+                } catch (err) {
+                    console.warn('[PartyClient] SSE intent_update inválido:', err && err.message || err);
+                }
             });
 
             _eventSource.onerror = function () {
