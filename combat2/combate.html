@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T09:13:09Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T12:05:40Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -9102,7 +9102,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
 .dice-hint { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); letter-spacing: 1.2px; text-transform: uppercase; margin: 0; min-height: 14px; transition: color .2s; opacity: .85; }
 .dice-hint.pulse { color: var(--v-gold, #c4953a); opacity: 1; animation: hintPulse .4s ease; text-shadow: 0 0 6px rgba(196,149,58,.5); }
 @keyframes hintPulse { 0% { transform: scale(1); } 40% { transform: scale(1.15); } 100% { transform: scale(1); } }
-.dice-continue-btn { margin-top: var(--v-space-sm, 4px); padding: var(--v-space-md-lg, 10px) 28px; font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 600; font-size: calc(13px * var(--v-font-scale, 1)); letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(180deg, rgba(196,149,58,.3), rgba(139,100,32,.3)); border: 1px solid var(--v-gold, #c4953a); border-radius: 8px; color: var(--v-gold, #c4953a); cursor: pointer; text-shadow: 0 0 6px rgba(196,149,58,.5), 0 1px 2px rgba(0,0,0,.8); box-shadow: 0 0 14px rgba(196,149,58,.25), inset 0 0 8px rgba(196,149,58,.1); transition: all .2s ease; animation: continueEntry .4s cubic-bezier(.34,1.56,.64,1); }
+.dice-continue-btn { margin-top: var(--v-space-sm, 4px); padding: var(--v-space-md-lg, 10px) 28px; min-height: 40px; touch-action: manipulation; font-family: var(--v-font-display, 'Cinzel'), serif; font-weight: 600; font-size: calc(13px * var(--v-font-scale, 1)); letter-spacing: 2px; text-transform: uppercase; background: linear-gradient(180deg, rgba(196,149,58,.3), rgba(139,100,32,.3)); border: 1px solid var(--v-gold, #c4953a); border-radius: 8px; color: var(--v-gold, #c4953a); cursor: pointer; text-shadow: 0 0 6px rgba(196,149,58,.5), 0 1px 2px rgba(0,0,0,.8); box-shadow: 0 0 14px rgba(196,149,58,.25), inset 0 0 8px rgba(196,149,58,.1); transition: all .2s ease; animation: continueEntry .4s cubic-bezier(.34,1.56,.64,1); }
 .dice-continue-btn:hover { transform: translateY(-1px); box-shadow: 0 3px 18px rgba(196,149,58,.45), inset 0 0 12px rgba(196,149,58,.16); filter: brightness(1.12); }
 .dice-continue-btn:active { transform: translateY(0) scale(.97); }
 /* Iniciativa (5+ combatentes): pular resto das rolagens — abaixo de Continuar, no overlay do dado */
@@ -49989,13 +49989,19 @@ function showAllySpellOverlay(actor, target, dart, s, skill, themeKey) {
         mountInGameFrame(ov);
         var dice = null;
         var closed = false;
+        var _summaryShown = false;
+        var _allySafety = null;
         function closeOverlay() {
             if (closed) return; closed = true;
+            if (_allySafety) { clearTimeout(_allySafety); _allySafety = null; }
             try { dice && dice.dispose(); } catch (e) {}
             if (ov.parentNode) ov.parentNode.removeChild(ov);
             resolve();
         }
         function showSummary() {
+            if (_summaryShown || closed) return;
+            _summaryShown = true;
+            if (_allySafety) { clearTimeout(_allySafety); _allySafety = null; }
             resultEl.className = 'dice-result-label visible dmg-result-stack';
             while (resultEl.firstChild) resultEl.removeChild(resultEl.firstChild);
             var themeSuffix = themeKey === 'holy' ? 'holy' : themeKey === 'radiant' ? 'radiant' : 'arcane';
@@ -50035,7 +50041,7 @@ function showAllySpellOverlay(actor, target, dart, s, skill, themeKey) {
             pillsWrap.className = 'drl-structured-pills';
             var pillsList = [];
             if (dart.dmg) {
-                pillsList.push('<span class="dmg-pill dmg-pill--heal">❤️ +' + dart.dmg + ' PV Restaurados</span>');
+                pillsList.push('<span class="dmg-pill dmg-pill--heal">◆ +' + dart.dmg + ' PV Restaurados</span>');
                 pillsList.push('<span class="dmg-pill dmg-pill--buff">✦ Cura Divina</span>');
                 if (target && target.hp <= 0) {
                     pillsList.push('<span class="dmg-pill dmg-pill--conc-pass">✦ Consciência Restaurada</span>');
@@ -50051,7 +50057,7 @@ function showAllySpellOverlay(actor, target, dart, s, skill, themeKey) {
             toggleBtn.type = 'button';
             toggleBtn.className = 'drl-structured-toggle-btn';
             toggleBtn.setAttribute('aria-expanded', 'false');
-            toggleBtn.textContent = '⚙ Visualização Avançada (Dados & Regra)';
+            toggleBtn.textContent = '◆ Visualização Avançada (Dados & Regra)';
 
             var detailsBody = document.createElement('div');
             detailsBody.className = 'drl-structured-details-body';
@@ -50089,25 +50095,34 @@ function showAllySpellOverlay(actor, target, dart, s, skill, themeKey) {
             if (dart.rolls.length >= 1 && typeof sfxDiceRoll === 'function') {
                 try { sfxDiceRoll(); } catch (_eAS) {}
             }
-            if (dart.rolls.length >= 2) {
-                dice = new Dice3D(container, { size: 200, dieType: 'd' + dart.d, duration: 700 });
-                var configs = dart.rolls.map(function (v) { return { value: v }; });
-                dice.rollMultiple(configs, function () {
-                    dartLabel.textContent = dart.rolls.join(' + ') + (dart.flat ? ' + ' + dart.flat : '');
-                    setTimeout(function () {
+            try {
+                if (dart.rolls.length >= 2) {
+                    _allySafety = setTimeout(showSummary, Math.max(9000, dart.rolls.length * 3000 + 4000));
+                    dice = new Dice3D(container, { size: 200, dieType: 'd' + dart.d, duration: 700 });
+                    var configs = dart.rolls.map(function (v) { return { value: v }; });
+                    dice.rollMultiple(configs, function () {
+                        dartLabel.textContent = dart.rolls.join(' + ') + (dart.flat ? ' + ' + dart.flat : '');
+                        setTimeout(function () {
+                            if (closed) return;
+                            dartLabel.textContent = '';
+                            try { dice.fusionTo(dart.dmg, showSummary); } catch (_eFu) { showSummary(); }
+                        }, 800);
+                    });
+                } else if (dart.rolls.length === 1) {
+                    _allySafety = setTimeout(showSummary, 9000);
+                    dice = new Dice3D(container, { size: 200, dieType: 'd' + dart.d, duration: 700 });
+                    dice.roll(dart.rolls[0], function () {
                         dartLabel.textContent = '';
-                        dice.fusionTo(dart.dmg, showSummary);
-                    }, 800);
-                });
-            } else if (dart.rolls.length === 1) {
-                dice = new Dice3D(container, { size: 200, dieType: 'd' + dart.d, duration: 700 });
-                dice.roll(dart.rolls[0], function () {
-                    dartLabel.textContent = '';
-                    setTimeout(showSummary, 300);
-                });
-            } else {
-                // Sem rolagem (buff/shield): mostra summary direto após breve pausa
-                setTimeout(showSummary, 420);
+                        setTimeout(showSummary, 300);
+                    });
+                } else {
+                    // Sem rolagem (buff/shield): mostra summary direto após breve pausa
+                    setTimeout(showSummary, 420);
+                }
+            } catch (_eAllyD) {
+                if (_allySafety) { clearTimeout(_allySafety); _allySafety = null; }
+                console.warn('[COMBAT2] ally spell dice', _eAllyD);
+                showSummary();
             }
         }, 280);
         continueBtn.addEventListener('click', async function () {
@@ -50775,7 +50790,7 @@ function showRayOfFrostOverlay(actor, target, dart, s) {
             toggleBtn.type = 'button';
             toggleBtn.className = 'drl-structured-toggle-btn';
             toggleBtn.setAttribute('aria-expanded', 'false');
-            toggleBtn.textContent = '⚙ Visualização Avançada (Dados & Regra)';
+            toggleBtn.textContent = '◆ Visualização Avançada (Dados & Regra)';
 
             var detailsBody = document.createElement('div');
             detailsBody.className = 'drl-structured-details-body';
@@ -51089,7 +51104,7 @@ function showTurnUndeadSummaryOverlay(caster, results, dc, skill, s) {
         toggleBtn.type = 'button';
         toggleBtn.className = 'drl-structured-toggle-btn';
         toggleBtn.setAttribute('aria-expanded', 'false');
-        toggleBtn.textContent = '⚙ Visualização Avançada (Dados & Regra)';
+        toggleBtn.textContent = '◆ Visualização Avançada (Dados & Regra)';
 
         var detailsBody = document.createElement('div');
         detailsBody.className = 'drl-structured-details-body';
@@ -51359,7 +51374,7 @@ async function showFireballSpellOverlay(actor, target, dart, s) {
                         toggleBtn.type = 'button';
                         toggleBtn.className = 'drl-structured-toggle-btn';
                         toggleBtn.setAttribute('aria-expanded', 'false');
-                        toggleBtn.textContent = '⚙ Visualização Avançada (Dados & Regra)';
+                        toggleBtn.textContent = '◆ Visualização Avançada (Dados & Regra)';
 
                         var detailsBody = document.createElement('div');
                         detailsBody.className = 'drl-structured-details-body';
@@ -52493,7 +52508,7 @@ function showDice(value, cb, actor, context, opts) {
                     toggleBtn.type = 'button';
                     toggleBtn.className = 'drl-structured-toggle-btn';
                     toggleBtn.setAttribute('aria-expanded', 'false');
-                    toggleBtn.textContent = '⚙ Visualização Avançada (Dados & Regra)';
+                    toggleBtn.textContent = '◆ Visualização Avançada (Dados & Regra)';
                     toggleBtn.addEventListener('click', function (e) {
                         e.stopPropagation();
                         showDiceRuleDetailsModal(advModalRows);
@@ -53172,7 +53187,7 @@ function showHealDice(rolls, die, mod, actor, target, oldHp, newHp, rolledTotal,
                         var pillsWrap = document.createElement('div');
                         pillsWrap.className = 'drl-structured-pills';
                         var healPills = [];
-                        healPills.push('<span class="dmg-pill dmg-pill--buff">✨ +' + gained + ' PV Restaurados</span>');
+                        healPills.push('<span class="dmg-pill dmg-pill--buff">◆ +' + gained + ' PV Restaurados</span>');
                         if (showReviveLine) {
                             healPills.push('<span class="dmg-pill dmg-pill--save">Consciência Restaurada</span>');
                         }
@@ -53187,7 +53202,7 @@ function showHealDice(rolls, die, mod, actor, target, oldHp, newHp, rolledTotal,
                         toggleBtn.type = 'button';
                         toggleBtn.className = 'dmg-inspect-toggle-btn';
                         toggleBtn.setAttribute('aria-expanded', 'false');
-                        toggleBtn.textContent = '⚙ Visualização Avançada (Dados & Regra)';
+                        toggleBtn.textContent = '◆ Visualização Avançada (Dados & Regra)';
                         var detailsBody = document.createElement('div');
                         detailsBody.className = 'dmg-math-breakdown';
                         var dRows = [
