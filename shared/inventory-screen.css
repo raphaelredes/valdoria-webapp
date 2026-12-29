@@ -678,7 +678,9 @@
 
   font-family: var(--vinv-font);
 
-  font-size: var(--v-font-base);
+  font-size: max(16px, var(--v-font-base, 16px));
+
+  min-height: 40px;
 
   display: flex;
 

@@ -257,10 +257,10 @@ html::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#fff8e0 0
 .ap-auth-modal-info code{background:var(--v-gold-12);color:var(--v-gold,#c4953a);padding:1px 6px;border-radius: var(--v-radius-xs, 4px);font-family:'Courier New',monospace;font-size: var(--v-font-sm)}
 .ap-auth-modal-fields{display:flex;flex-direction:column;gap: var(--v-space-lg, 12px);margin-bottom:18px}
 .ap-auth-modal-fields label{display:flex;flex-direction:column;gap:5px;font-size: var(--v-font-md);color:var(--v-text-dim,#a09484)}
-.ap-auth-modal-fields input{padding: var(--v-space-md-lg, 10px) var(--v-space-lg, 12px);background:rgba(0,0,0,0.3);border:1px solid var(--v-border,rgba(196,149,58,0.2));border-radius:8px;color:var(--v-text,#d4c8b0);font-family:var(--v-font,'Marcellus',serif);font-size: var(--v-font-body);outline:none;transition:border-color var(--v-transition-base,0.2s)}
+.ap-auth-modal-fields input{min-height:44px;padding: var(--v-space-md-lg, 10px) var(--v-space-lg, 12px);background:rgba(0,0,0,0.3);border:1px solid var(--v-border,rgba(196,149,58,0.2));border-radius:8px;color:var(--v-text,#d4c8b0);font-family:var(--v-font,'Marcellus',serif);font-size: max(16px, var(--v-font-body, 16px));outline:none;transition:border-color var(--v-transition-base,0.2s)}
 .ap-auth-modal-fields input:focus{border-color:var(--v-gold,#c4953a);box-shadow:0 0 0 3px var(--v-gold-15)}
 .ap-auth-modal-actions{display:flex;gap: var(--v-space-md-lg, 10px);justify-content:flex-end}
-.ap-auth-modal-cancel,.ap-auth-modal-ok{padding: var(--v-space-md-lg, 10px) 18px;border-radius:var(--v-radius-pill,20px);font-family:var(--v-font,'Marcellus',serif);font-size: var(--v-font-base);cursor:pointer;transition:all var(--v-transition-base,0.2s) ease;border:1px solid var(--v-border,rgba(196,149,58,0.2))}
+.ap-auth-modal-cancel,.ap-auth-modal-ok{min-height:40px;touch-action:manipulation;padding: var(--v-space-md-lg, 10px) 18px;border-radius:var(--v-radius-pill,20px);font-family:var(--v-font,'Marcellus',serif);font-size: var(--v-font-base);cursor:pointer;transition:all var(--v-transition-base,0.2s) ease;border:1px solid var(--v-border,rgba(196,149,58,0.2))}
 .ap-auth-modal-cancel{background:transparent;color:var(--v-text-dim,#a09484)}
 .ap-auth-modal-cancel:hover{border-color:#e05555;color:#e05555}
 .ap-auth-modal-ok{background:linear-gradient(180deg,#c4953a,#8b6420);color:#1a1510;border-color:var(--v-gold,#c4953a);font-weight:600;letter-spacing:0.5px}
