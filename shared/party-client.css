@@ -64,8 +64,11 @@
 
 .v-party-hud-controls {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 6px;
+    min-width: 0;
+    max-width: 100%;
 }
 
 .v-party-icon-btn {
@@ -722,9 +725,19 @@
         min-height: 40px;
     }
     .v-party-hud-bar,
+    .v-party-hud-title,
+    .v-party-hud-controls,
     .v-party-member-card,
     .v-party-trade-col {
         min-width: 0;
+    }
+    .v-party-hud-controls {
+        width: 100%;
+        justify-content: flex-start;
+    }
+    .v-party-hud-controls .v-party-icon-btn {
+        flex: 1 1 auto;
+        white-space: nowrap;
     }
 }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T06:33:29Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T06:48:54Z - do not edit directly, edit source -->
 
 
 
@@ -91765,7 +91765,7 @@ function _renderExploreQuestDiary(listEl) {
 
       + 'font-family: inherit; font-size: max(12px, var(--v-font-sm, 12px)); cursor: pointer; '
 
-      + 'white-space: nowrap; min-height: 28px;">'
+      + 'white-space: nowrap; min-height: 36px; touch-action: manipulation;">'
 
       + t.emoji + ' ' + t.label + ' <span style="opacity:0.7;">(' + t.count + ')</span>'
 
@@ -103585,7 +103585,7 @@ function _xcartPopulateWaypointsList(filter, query) {
       + ((window.CartShared && CartShared.getLocNote && CartShared.getLocNote(b.key)) ? '<div style="font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));color:#fcd34d;font-style:italic;margin-top:2px;">◆ "' + CartShared.getLocNote(b.key) + '"</div>' : '')
       + '    </div>'
       + '  </div>'
-      + '  <button class="xcart-dock-btn" type="button" style="min-height:30px;font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));padding:4px 10px;">◆ Focar</button>'
+      + '  <button class="xcart-dock-btn" type="button" style="min-height:38px;touch-action:manipulation;font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));padding:6px 12px;">◆ Focar</button>'
       + '</div>';
   });
   listEl.innerHTML = html;
