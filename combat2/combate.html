@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T02:07:51Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T06:41:20Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -26452,19 +26452,19 @@ function showCombatScreenGuide(explicitTopic) {
     }).join('');
 
     ov.innerHTML = ''
-        + '<div style="width:100%;max-width:min(calc(100vw - 20px), 430px);max-height:min(92vh, 680px);display:flex;flex-direction:column;background-color:#241a12;background-image:radial-gradient(ellipse at 50% 12%, rgba(68, 50, 32, 0.65) 0%, rgba(20, 15, 10, 0.98) 75%);border:1.5px solid #c4953a;outline:1px solid rgba(196, 149, 58, 0.28);outline-offset:-5px;border-radius:12px;box-shadow:inset 0 0 45px rgba(8, 5, 2, 0.9), 0 0 0 1px rgba(196, 149, 58, 0.25), 0 18px 50px rgba(0, 0, 0, 0.9);overflow:hidden;">'
-        +   '<div style="display:flex;align-items:center;justify-content:space-between;padding:13px 16px;border-bottom:1px solid rgba(196, 149, 58, 0.35);background:linear-gradient(180deg, rgba(196, 149, 58, 0.18) 0%, rgba(28, 20, 14, 0.88) 100%);">'
-        +     '<div>'
+        + '<div style="width:100%;max-width:min(calc(100vw - 20px), 430px);max-height:min(92vh, 680px);max-height:min(92dvh, 680px);display:flex;flex-direction:column;background-color:#241a12;background-image:radial-gradient(ellipse at 50% 12%, rgba(68, 50, 32, 0.65) 0%, rgba(20, 15, 10, 0.98) 75%);border:1.5px solid #c4953a;outline:1px solid rgba(196, 149, 58, 0.28);outline-offset:-5px;border-radius:12px;box-shadow:inset 0 0 45px rgba(8, 5, 2, 0.9), 0 0 0 1px rgba(196, 149, 58, 0.25), 0 18px 50px rgba(0, 0, 0, 0.9);overflow:hidden;">'
+        +   '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border-bottom:1px solid rgba(196, 149, 58, 0.35);background:linear-gradient(180deg, rgba(196, 149, 58, 0.18) 0%, rgba(28, 20, 14, 0.88) 100%);">'
+        +     '<div style="min-width:0;">'
         +       '<div style="font-family:\'Cinzel\',serif;font-size:max(11px,calc(11.5px * var(--v-font-scale,1)));letter-spacing:2px;color:#d4a54a;font-weight:700;">⚜ GUIA DA TELA ATUAL — COMBATE</div>'
         +       '<div style="font-family:\'Cinzel\',serif;font-size:max(15px,calc(15.5px * var(--v-font-scale,1)));color:#fff2c4;font-weight:800;letter-spacing:1px;margin-top:2px;text-shadow:0 1px 2px rgba(0,0,0,0.95), 0 0 12px rgba(232,196,90,0.4);">' + cur.title + '</div>'
         +       '<div style="font-size:max(12px,calc(12.5px * var(--v-font-scale,1)));color:#bfaea0;font-style:italic;margin-top:2px;">' + cur.sub + '</div>'
         +     '</div>'
-        +     '<button type="button" id="cguide-close-x" style="width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(196,149,58,0.6);background:radial-gradient(circle, rgba(45, 32, 20, 0.95), rgba(20, 15, 10, 0.98));color:#e8c45a;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,0.5);">✕</button>'
+        +     '<button type="button" id="cguide-close-x" aria-label="Fechar guia" style="width:40px;height:40px;flex-shrink:0;border-radius:50%;border:1.5px solid rgba(196,149,58,0.6);background:radial-gradient(circle, rgba(45, 32, 20, 0.95), rgba(20, 15, 10, 0.98));color:#e8c45a;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;line-height:1;touch-action:manipulation;box-shadow:0 2px 6px rgba(0,0,0,0.5);">✕</button>'
         +   '</div>'
         +   '<div style="display:flex;flex-wrap:wrap;gap:5px;padding:8px 14px;border-bottom:1px solid rgba(196,149,58,0.2);background:rgba(14,10,7,0.6);">' + pillsHtml + '</div>'
-        +   '<div style="padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;flex:1;">' + itemsHtml + '</div>'
-        +   '<div style="padding:12px 16px 14px;border-top:1px solid rgba(196,149,58,0.28);background:rgba(16,12,8,0.85);">'
-        +     '<button type="button" id="cguide-close-btn" style="width:100%;padding:10px;border-radius:8px;border:1.5px solid rgba(196,149,58,0.45);background:linear-gradient(180deg,rgba(62,48,34,0.9),rgba(38,28,20,0.95));color:#e4d8c2;font-family:\'Cinzel\',serif;font-size:max(13px,calc(13px * var(--v-font-scale,1)));font-weight:700;letter-spacing:0.8px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.4);">Entendido</button>'
+        +   '<div style="padding:14px 16px;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:10px;flex:1;">' + itemsHtml + '</div>'
+        +   '<div style="padding:12px 16px max(14px,env(safe-area-inset-bottom));border-top:1px solid rgba(196,149,58,0.28);background:rgba(16,12,8,0.85);">'
+        +     '<button type="button" id="cguide-close-btn" style="width:100%;min-height:44px;padding:10px;border-radius:8px;border:1.5px solid rgba(196,149,58,0.45);background:linear-gradient(180deg,rgba(62,48,34,0.9),rgba(38,28,20,0.95));color:#e4d8c2;font-family:\'Cinzel\',serif;font-size:max(13px,calc(13px * var(--v-font-scale,1)));font-weight:700;letter-spacing:0.8px;cursor:pointer;touch-action:manipulation;box-shadow:0 4px 12px rgba(0,0,0,0.4);">Entendido</button>'
         +   '</div>'
         + '</div>';
 
