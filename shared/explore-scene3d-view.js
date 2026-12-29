@@ -200,7 +200,9 @@
             rows = fm.rows || fm.gridTemplate.length;
             grid = fm.gridTemplate.slice();
             biomeKey = String(fm.biome || 'dungeon').toLowerCase();
-            indoor = !fm.weather_pool || (fm.weather_pool.length === 1 && fm.weather_pool[0] === 's');
+            indoor = (fm.indoor != null)
+                ? !!fm.indoor
+                : (!fm.weather_pool || (fm.weather_pool.length === 1 && fm.weather_pool[0] === 's'));
             title = fm.name || targetId;
             spawnC = (fm.spawnCol != null) ? fm.spawnCol : Math.floor(cols / 2);
             spawnR = (fm.spawnRow != null) ? fm.spawnRow : rows - 1;
@@ -352,27 +354,40 @@
             if (hasTorch) lights.push([spawnC, spawnR, darkvision ? 3 : 2, darkvision ? 7 : 5]);
             else if (!darkvision) lights.push([spawnC, spawnR, 1, 2]);
         }
+        var condsRaw = Array.isArray(S.conditions) ? S.conditions : (Array.isArray(p.conditions) ? p.conditions : []);
+        var isBlinded = false;
+        for (var cdi = 0; cdi < condsRaw.length; cdi++) {
+            var cnm = String(condsRaw[cdi] || '').toLowerCase();
+            if (cnm === 'blinded' || cnm === 'cego') { isBlinded = true; break; }
+        }
+        var exhLvl = Number(S.exhaustion != null ? S.exhaustion : (p.exhaustion || 0)) || 0;
         var wxRad = indoor ? 99 : (weatherKey === 'fog' ? 4 : ((weatherKey === 'storm' || weatherKey === 'snow') ? 6 : 12));
+        if (exhLvl >= 3) wxRad = Math.min(wxRad, 4);
         var visionMap = {};
         for (var vr = 0; vr < rows; vr++) {
             for (var vc = 0; vc < cols; vc++) {
                 var vhk = vc + ',' + vr;
                 var dp = _hexDist(spawnC, spawnR, vc, vr);
-                var litB = false, litD = false;
-                for (var li = 0; li < lights.length; li++) {
-                    var dl = _hexDist(lights[li][0], lights[li][1], vc, vr);
-                    if (dl <= lights[li][2]) { litB = true; break; }
-                    if (dl <= lights[li][3]) litD = true;
-                }
                 var vis, dim;
-                if (!ambientDark && !ambientDim) { vis = dp <= wxRad; dim = !vis && dp <= wxRad + 2; }
-                else if (ambientDim) { vis = litB || (darkvision && dp <= wxRad); dim = !vis && dp <= Math.max(wxRad, 7); }
-                else { vis = litB && dp <= wxRad; dim = !vis && (litD || (darkvision && dp <= Math.max(5, wxRad))); }
+                if (isBlinded) {
+                    vis = dp <= 1;
+                    dim = false;
+                } else {
+                    var litB = false, litD = false;
+                    for (var li = 0; li < lights.length; li++) {
+                        var dl = _hexDist(lights[li][0], lights[li][1], vc, vr);
+                        if (dl <= lights[li][2]) { litB = true; break; }
+                        if (dl <= lights[li][3]) litD = true;
+                    }
+                    if (!ambientDark && !ambientDim) { vis = dp <= wxRad; dim = !vis && dp <= wxRad + 2; }
+                    else if (ambientDim) { vis = litB || (darkvision && dp <= wxRad); dim = !vis && dp <= Math.max(wxRad, 7); }
+                    else { vis = litB && dp <= wxRad; dim = !vis && (litD || (darkvision && dp <= Math.max(5, wxRad))); }
+                }
                 visionMap[vhk] = { visible: !!vis, dim: !!(dim && !vis), isEdge: !!(vis || dim) && dp >= Math.max(3, wxRad - 1) };
             }
         }
 
-        var visionMode = (ambientDark && darkvision) ? 'darkvision' : (!indoor && weatherKey === 'fog' ? 'obscured' : 'normal');
+        var visionMode = (ambientDark && darkvision && !isBlinded) ? 'darkvision' : ((isBlinded || (!indoor && weatherKey === 'fog')) ? 'obscured' : 'normal');
         return {
             cols: cols, rows: rows, biome: biome3d, weather: weatherFx,
             dayPhase: dayPhase, indoor: indoor, visionMode: visionMode, hideObjectHp: true,
@@ -385,11 +400,12 @@
                 day_phase: dayPhase, day_phase_label: _DAY_PHASE_PT[dayPhase] || 'Dia',
                 weather: weatherKey, weather_label: _WEATHER_PT[weatherKey] || 'Limpo',
                 light_label: ambientDark ? 'Escuridão' : (ambientDim ? 'Penumbra' : 'Luz Plena'),
-                obscurement_label: (ambientDark && darkvision && !hasTorch) ? 'Visão no Escuro (sem tocha · tons de cinza)'
+                obscurement_label: isBlinded ? 'Visão Bloqueada'
+                    : ((!indoor && weatherKey === 'fog') ? 'Levemente Ofuscado (Névoa)'
+                    : ((ambientDark && darkvision && !hasTorch) ? 'Visão no Escuro (sem tocha · tons de cinza)'
                     : ((ambientDark && darkvision) ? 'Visão no Escuro (tons de cinza)'
                     : ((ambientDark && !hasTorch) ? 'Escuridão (sem fonte de luz)'
-                    : (!indoor && weatherKey === 'fog' ? 'Levemente Ofuscado (Névoa)'
-                    : (ambientDark || ambientDim ? 'Levemente Ofuscado' : 'Visibilidade Clara')))),
+                    : (ambientDark || ambientDim ? 'Levemente Ofuscado' : 'Visibilidade Clara'))))),
                 darkvision: darkvision, indoor: indoor, boss: boss,
                 cleared_count: clearedCount, total_encounters: encounters.length, markers: markers,
             },
@@ -467,6 +483,7 @@
             ensureRendererLoaded(),
             _fetchRemoteScene(opts),
         ]).then(function (results) {
+            if (_activeHost !== hostEl) return false;
             var ok = results[0];
             var scene = results[1] || buildLocalScenePayload(opts);
             if (!ok || !global.Combat2Scene3D) {
@@ -490,7 +507,7 @@
                 : '';
             var stripEl = document.createElement('div');
             stripEl.id = 'es3d-env-strip';
-            stripEl.style.cssText = 'flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(20,15,10,0.98);border-top:1px solid rgba(196,149,58,0.28);color:#d2be90;font-family:Cinzel,serif;font-size:10.5px;letter-spacing:0.3px;';
+            stripEl.style.cssText = 'flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(20,15,10,0.98);border-top:1px solid rgba(196,149,58,0.28);color:#d2be90;font-family:Cinzel,serif;font-size:11px;letter-spacing:0.3px;';
             stripEl.innerHTML = '<span>◆ ' + _esc(meta.day_phase_label || 'Dia') + ' · ' + _esc(meta.weather_label || 'Limpo') + ' · ' + _esc(meta.light_label || 'Luz Plena') + '</span>' + progChip;
             hostEl.insertBefore(stripEl, _activeInfoEl);
             _updateInfoBar(
@@ -556,6 +573,9 @@
         _activeModal = modal;
         var cb = document.getElementById('es3d-close-btn');
         if (cb) cb.onclick = closeModal;
+        modal.onclick = function (ev) {
+            if (ev && ev.target === modal) closeModal();
+        };
         _escKeyHandler = function (ev) {
             if (ev && ev.key === 'Escape') closeModal();
         };

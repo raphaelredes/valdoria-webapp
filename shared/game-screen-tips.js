@@ -94,7 +94,7 @@
     'city_market': {
       badge: 'Mercado de Valdoria',
       title: 'Comércio, Compra & Venda',
-      icon: '◆◆',
+      icon: '◆',
       npc: 'Comerciantes da Praça',
       items: [
         {
@@ -115,7 +115,7 @@
     'city_guild': {
       badge: 'Guilda dos Aventureiros',
       title: 'Contratos & Comitiva',
-      icon: '◆◆',
+      icon: '◆',
       npc: 'Mestra Tavira · Comandante',
       items: [
         {
@@ -137,7 +137,7 @@
       badge: 'Oficina de Artesanato',
       title: 'Forja & Reparos de Armas',
       icon: '◆',
-      npc: 'Mestre Ferreiro',
+      npc: 'Mestre Garrick · Ferreiro-chefe',
       items: [
         {
           title: '◆ Manutenção de Equipamento',
@@ -178,12 +178,12 @@
     'city_arena': {
       badge: 'Arena de Valdoria',
       title: 'Coliseu, Duelos & Apostas',
-      icon: '◆◆',
-      npc: 'Mestre dos Jogos',
+      icon: '◆',
+      npc: 'Mestre Vorhan · Mestre de Armas',
       items: [
         {
           title: '◆ Duelos de Gladiadores',
-          desc: 'Enfrente desafios táticos em tiers de dificuldade crescentes contra feras e campeões da arena.'
+          desc: 'Enfrente desafios táticos em patamares de dificuldade crescentes contra feras e campeões da arena.'
         },
         {
           title: '◆ Apostas de Combate',
@@ -199,7 +199,7 @@
     'city_inn': {
       badge: 'Estalagem Pena-Dourada',
       title: 'Descanso Longo & Aposentos',
-      icon: '◆◆',
+      icon: '✧',
       npc: 'Martha · Estalajadeira',
       items: [
         {
@@ -220,7 +220,7 @@
     'city_square': {
       badge: 'Praça Central',
       title: 'Vida Urbana & O Cartógrafo',
-      icon: '◆◆',
+      icon: '◆',
       items: [
         {
           title: '◆ O Cartógrafo de Valdoria',
@@ -241,7 +241,7 @@
       badge: 'Portões da Cidade',
       title: 'Sentinelas da Muralha & Partida',
       icon: '◆',
-      npc: 'Sentinela Aldric',
+      npc: 'Guarda Aldric · Portões',
       items: [
         {
           title: '◆ Rumo aos Ermos Selvagens',
@@ -282,7 +282,7 @@
     'combat_main': {
       badge: 'Combate Tático',
       title: 'Iniciativa, Ações & Grade',
-      icon: '◆◆',
+      icon: '◆',
       items: [
         {
           title: '◆ Iniciativa & Ordem de Turnos',
@@ -314,7 +314,7 @@
         },
         {
           title: '◆ Salvaguarda ao Sofrer Dano',
-          desc: 'Sofrer dano enquanto concentrado exige um <strong>Teste de Resistência de Constituição</strong> (CD 10 ou metade do dano sofrido).'
+          desc: 'Sofrer dano enquanto concentrado exige uma <strong>Salvaguarda de Constituição</strong> (CD 10 ou metade do dano sofrido).'
         },
         {
           title: '◆ Invocação de Criaturas',
@@ -327,7 +327,7 @@
     'explore_travel': {
       badge: 'Cartografia & Viagem',
       title: 'Posturas de Marcha & Sobrevivência',
-      icon: '◆◆',
+      icon: '◆',
       items: [
         {
           title: '◆ Posturas de Viagem',
@@ -367,8 +367,14 @@
 
   /* Helper de persistência por charId (Regra Once-Only / 3 Aberturas) */
   function _getStorageKey(screenKey) {
-    var charId = window._charId || 'default';
-    return 'vld_screentip_' + screenKey + '_' + charId;
+    var charId = window._charId || '';
+    if (!charId) {
+      try {
+        var qs = new URLSearchParams(window.location && window.location.search || '');
+        charId = qs.get('char') || qs.get('char_id') || '';
+      } catch (_) {}
+    }
+    return 'vld_screentip_' + screenKey + '_' + (charId || 'default');
   }
 
   function _getRecord(screenKey) {
@@ -402,6 +408,7 @@
   var _activeTimer = null;
   var _activePillEl = null;
   var _activeOverlayEl = null;
+  var _activeEscHandler = null;
 
   /* Remove a pílula animada atual da tela */
   function _dismissPill() {
@@ -437,6 +444,10 @@
 
   /* Constrói e exibe o drawer modal no DOM */
   function _renderDrawer(tip) {
+    if (_activeEscHandler) {
+      document.removeEventListener('keydown', _activeEscHandler);
+      _activeEscHandler = null;
+    }
     if (_activeOverlayEl && _activeOverlayEl.parentNode) {
       _activeOverlayEl.parentNode.removeChild(_activeOverlayEl);
     }
@@ -483,17 +494,21 @@
     }
 
     function closeDrawer() {
-      document.removeEventListener('keydown', _onTipEsc);
+      if (_activeEscHandler) {
+        document.removeEventListener('keydown', _activeEscHandler);
+        _activeEscHandler = null;
+      }
       overlay.classList.remove('active');
       setTimeout(function() {
         if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
-        _activeOverlayEl = null;
+        if (_activeOverlayEl === overlay) _activeOverlayEl = null;
       }, 350);
     }
 
     var closeBtn = overlay.querySelector('#vldTipCloseBtn');
     var confirmBtn = overlay.querySelector('#vldTipConfirmBtn');
-    document.addEventListener('keydown', _onTipEsc);
+    _activeEscHandler = _onTipEsc;
+    document.addEventListener('keydown', _activeEscHandler);
     if (closeBtn) closeBtn.onclick = closeDrawer;
     if (confirmBtn) confirmBtn.onclick = closeDrawer;
     overlay.onclick = function(e) {

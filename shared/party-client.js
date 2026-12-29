@@ -1135,7 +1135,7 @@
             {
                 id: 'alento_coletivo',
                 title: 'Alento Coletivo',
-                subtitle: 'Proeza de Comitiva • Cura Coordenada D&D 5e',
+                subtitle: 'Proeza de Comitiva • Cura Coordenada',
                 icon: '◆',
                 explanation: 'A comitiva canaliza a inspiração mútua para reerguer as forças de todos os companheiros vivos.',
                 consequences: 'Cura instantânea de 2d6 + 3 PV para cada aventureiro vivo do grupo e estabiliza companheiros caídos. Consome 100 pontos de Inspiração.',
@@ -3326,6 +3326,15 @@
             console.warn('[PartyClient] Falha ao enviar prévia de intenção:', err.message);
         }
         return false;
+    }
+
+    // Fechamento via Esc para modais dispensáveis (salvaguarda contra a morte permanece obrigatória)
+    if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+        document.addEventListener('keydown', function (ev) {
+            if (!ev || ev.key !== 'Escape') return;
+            if (document.getElementById('v-party-death-save-modal')) return;
+            if (document.querySelector('.v-party-modal-overlay')) _closeModal();
+        });
     }
 
     // Exportação do Singleton Global
