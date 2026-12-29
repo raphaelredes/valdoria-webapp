@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T12:25:26Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T12:48:33Z - do not edit directly, edit source -->
 
 
 
@@ -13215,7 +13215,6 @@ document.write('<script src="../shared/encounter-popup.js?v=' + _vti + '"><\/scr
 // PADRAO_VIAGEM (#90): orquestrador UNICO de viagem (volta exploracao + map-to-map). Requer journey-data + encounter-popup + dice-3d.
 
 document.write('<script src="../shared/journey-runner.js?v=' + _vti + '"><\/script>');
-document.write('<script src="../shared/dungeon-hex-delver.js?v=' + _vti + '"><\/script>');
 
 // char-card.{css,js}: card de personagem estilo COMBATE (shared) p/ o Grupo da exploracao (padronizacao #90).
 
@@ -101828,9 +101827,8 @@ function _openPointcrawlDungeonDelver(dgId) {
     + '<div class="em-card" style="max-width:452px;width:100%;height:min(calc(100vh - 12px), calc(100dvh - 12px), 740px) !important;display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
     + '  <div style="position:relative;height:64px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.45);">'
     + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.28),rgba(16,11,7,0.94));"></div>'
-    + '    <button type="button" id="pcd-toggle-3d-btn" aria-label="Alternar visualização 3D/2D" style="position:absolute;top:6px;right:54px;min-width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;color:#ffe89e;padding:0 10px;border-radius:6px;cursor:pointer;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;touch-action:manipulation;">2D</button>'
     + '    <button type="button" id="pcd-close-btn" aria-label="Fechar masmorra" style="position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.68);border:1px solid #c4953a;color:#f4d49a;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:15px;touch-action:manipulation;">✕</button>'
-    + '    <div style="position:absolute;bottom:7px;left:12px;right:104px;text-align:left;">'
+    + '    <div style="position:absolute;bottom:7px;left:12px;right:54px;text-align:left;">'
     + '      <div style="font-size:max(11px, calc(11px * var(--v-font-scale, 1)));color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO EM MASMORRA</div>'
     + '      <div style="font-family:Cinzel,serif;font-size:15.5px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + String(dgMap.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>'
     +        bossChip
@@ -101903,71 +101901,48 @@ function _openPointcrawlDungeonDelver(dgId) {
   });
 
   var host = modal.querySelector('#pcd-delver-host');
-  var is3DMode = true;
-  var toggle3dBtn = modal.querySelector('#pcd-toggle-3d-btn');
+  var _pcdClosed = false;
 
-  function mount2D(showWebglNotice) {
+  function _releaseModalCleanup() {
+    _pcdClosed = true;
     if (window.ExploreScene3DView && typeof window.ExploreScene3DView.unmount === 'function') {
       try { window.ExploreScene3DView.unmount(); } catch (_) {}
     }
-    host.innerHTML = '';
-    if (showWebglNotice) {
-      var nEl = document.createElement('div');
-      nEl.style.cssText = 'flex-shrink:0;padding:5px 10px;background:rgba(48,34,18,0.96);border-bottom:1px solid rgba(196,149,58,0.45);color:#f3d8a0;font-family:Cinzel,serif;font-size:11px;text-align:left;';
-      nEl.textContent = 'Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica para ver o mapa 3D.';
-      host.appendChild(nEl);
-    }
-    if (window.DungeonHexDelver && typeof window.DungeonHexDelver.mount === 'function') {
-      var pName = (typeof S !== 'undefined' && S && S.player && S.player.name) ? S.player.name : 'Aventureiro';
-      var delverContainer = showWebglNotice ? document.createElement('div') : host;
-      if (showWebglNotice) {
-        delverContainer.style.cssText = 'flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative;';
-        host.appendChild(delverContainer);
-      }
-      delverInst = window.DungeonHexDelver.mount(delverContainer, {
-        dgId: dgId,
-        dgMap: dgMap,
-        charId: cid,
-        playerName: pName,
-        clearedIds: clearedIds,
-        onTriggerEncounter: function (enc) {
-          launchEncounter(enc);
-        },
-        onAllCleared: function () {
-          closePcd();
+    if (delverInst && typeof delverInst.destroy === 'function') { delverInst.destroy(); delverInst = null; }
+  }
+
+  function _show3DErrorCard(reason) {
+    if (_pcdClosed || !modal || !modal.parentNode) return;
+    if (window.console && console.error) console.error('[DUNGEON-3D] indisponivel:', reason || 'unknown');
+    host.innerHTML = ''
+      + '<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:#100b08;color:#d2be90;">'
+      + '  <div style="font-family:Cinzel,serif;font-size:14px;color:#ffe89e;font-weight:700;">◆ Tabuleiro 3D Indisponível</div>'
+      + '  <div style="font-size:12.5px;color:#c7b59d;line-height:1.45;max-width:300px;">Não foi possível iniciar o mapa 3D da masmorra agora. Verifique se a aceleração gráfica está ativada e tente novamente.</div>'
+      + '  <button type="button" id="pcd-retry-3d-btn" style="min-height:44px;padding:8px 18px;border-radius:6px;border:1px solid #c4953a;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12.5px;font-weight:700;cursor:pointer;touch-action:manipulation;">Tentar Novamente</button>'
+      + '</div>';
+    var retryBtn = host.querySelector('#pcd-retry-3d-btn');
+    if (retryBtn) {
+      retryBtn.onclick = function () {
+        if (window.Combat2Scene3D && typeof window.Combat2Scene3D.resetFailure === 'function') {
+          try { window.Combat2Scene3D.resetFailure(); } catch (_) {}
         }
-      });
-    } else {
-      // Fallback sequencial estrito caso o modulo de mapa nao tenha carregado
-      var listWrap = document.createElement('div');
-      listWrap.style.cssText = 'padding:10px 12px;overflow-y:auto;flex:1 1 auto;display:flex;flex-direction:column;gap:6px;';
-      var clearedMap = {};
-      clearedIds.forEach(function (id) { clearedMap[id] = true; });
-      var foundActive = false;
-      dgMap.dungeonEncounters.forEach(function (enc, idx) {
-        var done = !!clearedMap[enc.id] && !enc.repeatable;
-        var unlocked = done || !foundActive;
-        if (!done && !enc.repeatable && !foundActive) foundActive = true;
-        var row = document.createElement('div');
-        row.style.cssText = 'padding:8px 10px;border-radius:6px;border:1px solid ' + (done ? 'rgba(74,222,128,.45)' : (unlocked ? 'rgba(196,149,58,.65)' : 'rgba(120,100,80,.28)')) + ';background:rgba(24,18,12,.92);display:flex;align-items:center;justify-content:space-between;gap:8px;' + (unlocked ? '' : 'opacity:0.55;');
-        var _safeEncTitle = String(enc.title || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
-        row.innerHTML = '<div style="text-align:left;flex:1;"><div style="font-family:Cinzel,serif;font-size:12px;color:#ffd700;font-weight:700;">ETAPA ' + (idx + 1) + (done ? ' · CONCLUÍDA' : (unlocked ? '' : ' · SELADA')) + '</div><div style="font-family:Cinzel,serif;font-size:13.5px;color:#f4d49a;">' + (unlocked ? _safeEncTitle : 'Câmara Lacrada') + '</div></div>';
-        if (unlocked && !done) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = enc.repeatable ? 'Descansar' : 'Adentrar';
-          btn.style.cssText = 'background:linear-gradient(180deg,#4a361a,#2a1e0e);border:1px solid #ffd700;color:#ffd700;font-family:Cinzel,serif;font-size:12px;font-weight:700;padding:7px 12px;border-radius:4px;cursor:pointer;';
-          btn.onclick = function () { launchEncounter(enc); };
-          row.appendChild(btn);
-        }
-        listWrap.appendChild(row);
-      });
-      host.appendChild(listWrap);
+        mount3D(0);
+      };
     }
   }
 
-  function mount3D() {
+  function mount3D(attempt) {
+    attempt = attempt | 0;
+    if (_pcdClosed || !modal || !modal.parentNode) return;
     if (delverInst && typeof delverInst.destroy === 'function') { delverInst.destroy(); delverInst = null; }
+    // Libera contexto WebGL de dado 3D residual antes de montar a masmorra 3D
+    if (window._explLastDice3D) {
+      try { if (window._explLastDice3D.dispose) window._explLastDice3D.dispose(); } catch (_) {}
+      window._explLastDice3D = null;
+    }
+    if (attempt > 0 && window.Combat2Scene3D && typeof window.Combat2Scene3D.resetFailure === 'function') {
+      try { window.Combat2Scene3D.resetFailure(); } catch (_) {}
+    }
     if (window.ExploreScene3DView && typeof window.ExploreScene3DView.mountInto === 'function') {
       Promise.resolve(window.ExploreScene3DView.mountInto(host, {
         kind: 'dungeon',
@@ -101975,39 +101950,35 @@ function _openPointcrawlDungeonDelver(dgId) {
         mapId: dgId,
         biome: dgMap.biome || 'dungeon',
         title: dgMap.name || dgId,
+        retry: attempt > 0,
         onInteract: function (marker) {
           var enc = (marker && marker._raw) || (dgMap.dungeonEncounters || []).find(function (e) { return e && e.id === marker.id; });
           if (enc) launchEncounter(enc);
         }
       })).then(function (ok) {
-        if (!ok && is3DMode && modal && modal.parentNode) {
-          is3DMode = false;
-          if (toggle3dBtn) toggle3dBtn.textContent = '3D';
-          mount2D(true);
+        if (ok || _pcdClosed || !modal || !modal.parentNode) return;
+        if (attempt < 2) {
+          setTimeout(function () { mount3D(attempt + 1); }, attempt === 0 ? 250 : 600);
+        } else {
+          var err = (window.Combat2Scene3D && typeof window.Combat2Scene3D.getLastError === 'function') ? window.Combat2Scene3D.getLastError() : 'mount_returned_false';
+          _show3DErrorCard(err);
         }
-      }).catch(function () {
-        if (is3DMode && modal && modal.parentNode) {
-          is3DMode = false;
-          if (toggle3dBtn) toggle3dBtn.textContent = '3D';
-          mount2D(true);
+      }).catch(function (err) {
+        if (_pcdClosed || !modal || !modal.parentNode) return;
+        if (attempt < 2) {
+          setTimeout(function () { mount3D(attempt + 1); }, attempt === 0 ? 250 : 600);
+        } else {
+          _show3DErrorCard(err && err.message ? err.message : err);
         }
       });
+    } else if (attempt < 4) {
+      setTimeout(function () { mount3D(attempt + 1); }, 180);
     } else {
-      is3DMode = false;
-      if (toggle3dBtn) toggle3dBtn.textContent = '3D';
-      mount2D(false);
+      _show3DErrorCard('ExploreScene3DView_not_loaded');
     }
   }
 
-  if (toggle3dBtn) {
-    toggle3dBtn.onclick = function () {
-      is3DMode = !is3DMode;
-      toggle3dBtn.textContent = is3DMode ? '2D' : '3D';
-      if (is3DMode) mount3D();
-      else mount2D(false);
-    };
-  }
-  mount3D();
+  mount3D(0);
 }
 
 function openCartography() {

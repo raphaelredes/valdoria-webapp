@@ -279,7 +279,10 @@
             return _loadScript(rSrc);
         }).then(function () {
             return !!(global.Combat2Scene3D && global.Combat2Scene3D.isAvailable());
-        }).catch(function () {
+        }).catch(function (err) {
+            if (typeof console !== 'undefined' && console.error) {
+                console.error('[EXPLORE-3D] ensureRendererLoaded failed:', err && err.message ? err.message : err);
+            }
             _rendererLoadPromise = null;
             return false;
         });
@@ -804,7 +807,10 @@
             var ok = results[0];
             var scene = _hydrateSceneVisualParity(results[1] || buildLocalScenePayload(opts), opts);
             if (!ok || !global.Combat2Scene3D) {
-                hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica nas configurações ou use o modo 2D.</div>';
+                if (typeof console !== 'undefined' && console.error) {
+                    console.error('[EXPLORE-3D] renderer unavailable after load');
+                }
+                hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica nas configurações e tente novamente.</div>';
                 return false;
             }
             hostEl.innerHTML = ''
@@ -836,9 +842,16 @@
             );
             scene.onTileTap = function (c, r) { _handleSelection(c, r, null); };
             scene.onUnitTap = function (uid) { _handleSelection(null, null, uid); };
+            if (opts.retry && typeof global.Combat2Scene3D.resetFailure === 'function') {
+                try { global.Combat2Scene3D.resetFailure(); } catch (_) {}
+            }
             var mountedOk = global.Combat2Scene3D.mount(vp, scene);
             if (!mountedOk) {
-                hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica nas configurações ou use o modo 2D.</div>';
+                if (typeof console !== 'undefined' && console.error) {
+                    var _mErr = (typeof global.Combat2Scene3D.getLastError === 'function') ? global.Combat2Scene3D.getLastError() : 'mount_failed';
+                    console.error('[EXPLORE-3D] Combat2Scene3D.mount failed:', _mErr);
+                }
+                hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica nas configurações e tente novamente.</div>';
                 return false;
             }
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T12:10:08Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T12:48:40Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -11487,20 +11487,15 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .mm-picker-dot.filled { background: radial-gradient(circle at 40% 35%, #9b4fd8, #3a0d78 80%); border-color: rgba(230,180,255,0.95); box-shadow: 0 0 12px rgba(170,80,230,0.75); animation: mmDotFillPop 0.42s ease-out; }
 @keyframes mmDotFillPop { 0% { transform: scale(0.6); box-shadow: 0 0 0 rgba(160,80,220,0); } 55% { transform: scale(1.22); box-shadow: 0 0 18px rgba(200,120,255,0.9); } 100% { transform: scale(1); } }
 /* Spark: estrela de 4 pontas girando dentro do orbe preenchido. */
-.mm-picker-spark { position: absolute; width: 0; height: 0; transform: scale(0); pointer-events: none; mix-blend-mode: screen; transition: transform 0.35s ease; }
+.mm-picker-spark { position: absolute; width: 0; height: 0; transform: scale(0); pointer-events: none; transition: transform 0.28s ease, opacity 0.28s ease; }
 .mm-picker-dot.filled .mm-picker-spark {
-    width: 44px; height: 44px; top: 50%; left: 50%; margin-top: -22px; margin-left: -22px;
+    width: 38px; height: 38px; top: 50%; left: 50%; margin-top: -19px; margin-left: -19px;
     transform: scale(1);
-    background:
-        radial-gradient(circle, rgba(255,230,255,0.95) 0%, rgba(255,230,255,0) 55%),
-        conic-gradient(from 0deg,
-            transparent 0deg, rgba(255,220,255,0.6) 10deg, transparent 20deg,
-            transparent 80deg, rgba(255,220,255,0.6) 100deg, transparent 110deg,
-            transparent 170deg, rgba(255,220,255,0.6) 190deg, transparent 200deg,
-            transparent 260deg, rgba(255,220,255,0.6) 280deg, transparent 290deg);
-    animation: mmDotSparkSpin 2s linear infinite;
+    background: radial-gradient(circle, rgba(255,235,255,0.92) 0%, rgba(200,130,255,0.35) 38%, rgba(255,230,255,0) 70%);
+    will-change: transform, opacity;
+    animation: mmDotSparkPulse 1.6s ease-in-out infinite;
 }
-@keyframes mmDotSparkSpin { to { transform: scale(1) rotate(360deg); } }
+@keyframes mmDotSparkPulse { 0%, 100% { transform: scale(0.88); opacity: 0.72; } 50% { transform: scale(1.08); opacity: 1; } }
 /* Popup de confirmação dos Mísseis Mágicos. */
 /* Base do popup: cores PADRÃO do jogo (paleta Valdoria — dourado/pergaminho).
    Para MM (roxo arcano) existe variante explícita `--force`. */
@@ -38052,6 +38047,21 @@ function _updateActionSheetState(s) {
 
 /** Feedback visual pill "N/total" que flutua no card do alvo ao clicar.
  *  Os círculos em si são renderizados inline pelo render() acima do hint. */
+/** Atualizacao cirurgica sem rebuild completo de DOM/render() — 60fps no S20 FE. */
+function _updateMmPickUI(targetIdx, pickNum, total) {
+    var dots = document.querySelectorAll('#simTargetSelectionHud .mm-picker-dot');
+    for (var di = 0; di < dots.length; di++) {
+        if (di < pickNum) dots[di].classList.add('filled');
+    }
+    var cntEl = document.querySelector('#simTargetSelectionHud .mm-picker-count');
+    if (cntEl) cntEl.textContent = 'Toque em ' + total + ' alvos (' + pickNum + '/' + total + ')';
+    var uid = unitUidForOrderIndex(currentState, targetIdx);
+    if (uid) {
+        var el = document.querySelector('[data-unit-id="' + uid + '"]');
+        if (el) el.classList.add('selected-mm');
+    }
+}
+
 function flashMmPickFeedback(targetIdx, pickNum, total) {
     var uid = unitUidForOrderIndex(currentState, targetIdx);
     if (!uid) return;
@@ -39537,7 +39547,7 @@ function render(s) {
                 var filled = _di < mmPicked ? ' filled' : '';
                 dotsHtml += '<div class="mm-picker-dot' + filled + '"><span class="mm-picker-spark"></span></div>';
             }
-            hintSub = '<div class="mm-picker-dots mm-picker-dots--inline">' + dotsHtml + '</div><span>Toque em ' + mmNeeded + ' alvos (' + mmPicked + '/' + mmNeeded + ')</span>';
+            hintSub = '<div class="mm-picker-dots mm-picker-dots--inline">' + dotsHtml + '</div><span class="mm-picker-count">Toque em ' + mmNeeded + ' alvos (' + mmPicked + '/' + mmNeeded + ')</span>';
             themeClass = ' tsh--magic';
         } else if (_pendingAttachedSummon) {
             var swEntry = (s.attachedSummons && s.attachedSummons[s.p_idx]) || [];
@@ -39698,7 +39708,7 @@ function render(s) {
                 html += '<div class="opt1-economy-row" role="status" aria-label="Recursos do Turno">' +
                     '<span class="econ-pill ' + (actAvail ? 'active' : 'spent') + '" title="' + (actAvail ? 'Ação Principal disponível' : 'Ação Principal já gasta') + '">◆ Ação' + (actAvail ? '' : ' ✕') + '</span>' +
                     '<span class="econ-pill ' + (bnsAvail ? 'active' : 'spent') + '" title="' + (bnsAvail ? 'Ação Bônus disponível' : 'Ação Bônus já gasta') + '">▲ Bônus' + (bnsAvail ? '' : ' ✕') + '</span>' +
-                    '<span class="econ-pill ' + (movLeft > 0 ? 'active' : 'spent') + '" title="Deslocamento restante no turno">👣 ' + formatHexDistanceMeters(movLeft) + '</span>' +
+                    '<span class="econ-pill ' + (movLeft > 0 ? 'active' : 'spent') + '" title="Deslocamento restante no turno">▸ ' + formatHexDistanceMeters(movLeft) + '</span>' +
                     '<span class="econ-pill ' + (rxAvail ? 'active' : 'spent') + '" title="' + (rxAvail ? 'Reação pronta (1 por rodada)' : 'Reação já gasta') + '">Reação' + (rxAvail ? '' : ' ✕') + '</span>' +
                     concPillHtml +
                     '</div>';
@@ -40278,8 +40288,8 @@ function bindActions() {
                         if (!_mmTargets) _mmTargets = [];
                         if (_mmTargets.length >= needed) return; // trava extra
                         _mmTargets.push(idx);
-                        // Re-render: preenche círculo N + marca card como selected-mm.
-                        render(currentState);
+                        // Atualização cirúrgica (sem rebuild full render()) para fluidez 60fps no celular (S20 FE)
+                        _updateMmPickUI(idx, _mmTargets.length, needed);
                         flashMmPickFeedback(idx, _mmTargets.length, needed);
                         if (_mmTargets.length >= needed) {
                             var picks = _mmTargets.slice();
