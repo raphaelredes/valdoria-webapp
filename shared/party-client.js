@@ -2300,14 +2300,19 @@
         var btnCancel = card.querySelector('#v-trade-cancel-btn');
         var btnCancelX = card.querySelector('#v-trade-cancel-x');
         var cancelHandler = async function () {
+            var sid = _partyState && _partyState.session_id;
             _closeTradeModal();
+            if (!sid) return;
             try {
                 await _request('/api/party/trade/cancel', {
-                    session_id: _partyState.session_id,
+                    session_id: sid,
                     user_id: _cfg.uid,
                     trade_id: tid,
                 });
-            } catch (_) {}
+            } catch (err) {
+                console.warn('[PartyClient] Falha ao cancelar negociação:', err && err.message || err);
+                if (global.vToast) _partyToast('Não foi possível confirmar o cancelamento da troca agora.', 'err');
+            }
         };
         if (btnCancel) btnCancel.onclick = cancelHandler;
         if (btnCancelX) btnCancelX.onclick = cancelHandler;
