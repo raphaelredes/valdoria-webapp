@@ -9,14 +9,19 @@
 
     var SQRT3 = Math.sqrt(3);
 
+    function isReducedMotion() {
+        try {
+            return !!(global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        } catch (_e) {
+            return false;
+        }
+    }
+
     function detectPerfTier() {
         var docEl = (typeof document !== 'undefined') ? document.documentElement : null;
         var body = (typeof document !== 'undefined') ? document.body : null;
         if ((docEl && docEl.classList.contains('perf-lite')) || (body && body.classList.contains('perf-lite'))) return 'lite';
         if ((docEl && docEl.classList.contains('perf-medium')) || (body && body.classList.contains('perf-medium'))) return 'medium';
-        try {
-            if (global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches) return 'lite';
-        } catch (_e) {}
         return 'full';
     }
 
@@ -284,12 +289,12 @@
             + '.dhd-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:5px;z-index:5;}'
             + '.dhd-zoom-btn{width:40px;height:40px;border-radius:6px;background:linear-gradient(180deg,#332a22,#241c14);border:1px solid rgba(196,149,58,.55);color:#ffe89e;font-size:15px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 6px rgba(0,0,0,.6);touch-action:manipulation;}'
             + '.dhd-zoom-btn:active{transform:scale(.96);}'
-            + '.dhd-dpad{position:absolute;left:8px;bottom:8px;display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,38px);gap:4px;z-index:5;opacity:.88;}'
-            + '.dhd-dp-btn{width:38px;height:38px;border-radius:6px;background:linear-gradient(180deg,rgba(45,35,25,.92),rgba(24,18,12,.92));border:1px solid rgba(196,149,58,.45);color:#ffe89e;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;}'
+            + '.dhd-dpad{position:absolute;left:8px;bottom:8px;display:grid;grid-template-columns:repeat(3,40px);grid-template-rows:repeat(2,40px);gap:4px;z-index:5;opacity:.88;}'
+            + '.dhd-dp-btn{width:40px;height:40px;border-radius:6px;background:linear-gradient(180deg,rgba(45,35,25,.92),rgba(24,18,12,.92));border:1px solid rgba(196,149,58,.45);color:#ffe89e;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;}'
             + '.dhd-dp-btn:active{transform:scale(.94);}'
             + '.dhd-hud-pill{position:absolute;left:8px;top:8px;display:flex;gap:5px;align-items:center;z-index:5;pointer-events:auto;}'
             + '.dhd-pill{background:rgba(16,12,8,.88);border:1px solid rgba(196,149,58,.45);border-radius:999px;padding:4px 9px;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;color:#f4d49a;letter-spacing:.3px;box-shadow:0 2px 6px rgba(0,0,0,.65);}'
-            + '.dhd-pill-btn{min-height:36px;background:linear-gradient(180deg,#332a22,#241c14);border:1px solid rgba(196,149,58,.65);border-radius:999px;padding:4px 10px;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;color:#ffe89e;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.65);touch-action:manipulation;}'
+            + '.dhd-pill-btn{min-height:40px;background:linear-gradient(180deg,#332a22,#241c14);border:1px solid rgba(196,149,58,.65);border-radius:999px;padding:4px 10px;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;color:#ffe89e;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.65);touch-action:manipulation;}'
             + '.dhd-whisper{flex-shrink:0;padding:7px 12px;background:linear-gradient(180deg,rgba(24,18,12,.98),rgba(15,11,8,.98));border-top:1px solid rgba(196,149,58,.3);border-bottom:1px solid rgba(196,149,58,.2);font-size:12.5px;line-height:1.4;color:#e5d3b3;text-align:left;min-height:36px;display:flex;align-items:center;gap:6px;}'
             + '.dhd-whisper.is-alert{color:#fde68a;border-top-color:rgba(250,204,21,.5);}'
             + '.dhd-whisper.is-locked{color:#fca5a5;border-top-color:rgba(248,113,113,.5);}'
@@ -346,7 +351,7 @@
         var torchBonusSteps = 0;
         var cluesCount = Object.keys(cluesFound).length;
         var dust = [];
-        var dustCap = tier === 'lite' ? 0 : (tier === 'medium' ? 10 : 18);
+        var dustCap = (tier === 'lite' || isReducedMotion()) ? 0 : (tier === 'medium' ? 10 : 18);
 
         function getActiveIdx() {
             for (var i = 0; i < ordered.length; i++) {
