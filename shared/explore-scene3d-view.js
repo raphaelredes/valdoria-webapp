@@ -321,9 +321,16 @@
                 }
             }
         }
-        if (restHex && restHex.col != null && restHex.row != null) {
-            obstacleMap[restHex.col + ',' + restHex.row] = { name: 'Fogueira Segura', cover: 'half', obstacle_kind: 'brazier', labelText: 'Descanso' };
-            lights.push([restHex.col, restHex.row, 3, 6]);
+        if (restHex && restHex.col != null && restHex.row != null
+            && typeof restHex.col !== 'boolean' && typeof restHex.row !== 'boolean') {
+            var _rrc = Number(restHex.col), _rrr = Number(restHex.row);
+            if (isFinite(_rrc) && isFinite(_rrr)) {
+                var rc = Math.floor(_rrc), rr = Math.floor(_rrr);
+                if (rc >= 0 && rc < cols && rr >= 0 && rr < rows) {
+                    obstacleMap[rc + ',' + rr] = { name: 'Fogueira Segura', cover: 'half', obstacle_kind: 'brazier', labelText: 'Descanso' };
+                    lights.push([rc, rr, 3, 6]);
+                }
+            }
         }
         if (!obstacleMap[spawnC + ',' + spawnR]) {
             obstacleMap[spawnC + ',' + spawnR] = { name: 'Saída', cover: 'half', obstacle_kind: 'exit_portal', labelText: 'Saída' };
@@ -340,20 +347,28 @@
             }
         }
 
+        var _rawMhp = p.mhp != null ? p.mhp : p.hpMax;
+        var _pMhp = (typeof _rawMhp !== 'boolean' && _rawMhp != null && isFinite(Number(_rawMhp)))
+            ? Math.max(1, Math.floor(Number(_rawMhp))) : 20;
+        var _rawHp = p.hp;
+        var _pHp = (typeof _rawHp !== 'boolean' && _rawHp != null && isFinite(Number(_rawHp)))
+            ? Math.max(0, Math.floor(Number(_rawHp))) : _pMhp;
         var units = [{
             uid: 'player_self', utype: 'player',
             name: String(p.name || 'Aventureiro').slice(0, 22),
             cls: String(p.cls || p.char_class || 'Guerreiro'),
             col: spawnC, row: spawnR,
-            hp: Number(p.hp || 20), mhp: Math.max(1, Number(p.mhp || p.hpMax || 20)),
-            alive: true, isDead: false,
+            hp: _pHp, mhp: _pMhp,
+            alive: _pHp > 0, isDead: _pHp <= 0,
         }];
         var markers = [];
         var clearedCount = 0;
         for (var ei = 0; ei < encounters.length; ei++) {
             var enc = encounters[ei];
-            var rawEc = Number(enc.col != null ? enc.col : (enc._hex ? enc._hex[0] : 5));
-            var rawEr = Number(enc.row != null ? enc.row : (enc._hex ? enc._hex[1] : 5));
+            var _srcEc = enc.col != null ? enc.col : (enc._hex ? enc._hex[0] : 5);
+            var _srcEr = enc.row != null ? enc.row : (enc._hex ? enc._hex[1] : 5);
+            var rawEc = (typeof _srcEc === 'boolean') ? NaN : Number(_srcEc);
+            var rawEr = (typeof _srcEr === 'boolean') ? NaN : Number(_srcEr);
             var ec = Math.max(0, Math.min(cols - 1, isFinite(rawEc) ? Math.floor(rawEc) : Math.floor(cols / 2)));
             var er = Math.max(0, Math.min(rows - 1, isFinite(rawEr) ? Math.floor(rawEr) : Math.floor(rows / 2)));
             var eid = String(enc.id || ('enc_' + ei));
@@ -420,7 +435,9 @@
             if (hasTorch) lights.push([spawnC, spawnR, darkvision ? 3 : 2, darkvision ? 7 : 5]);
             else if (!darkvision) lights.push([spawnC, spawnR, 1, 2]);
         }
-        var exhLvl = Number(S.exhaustion != null ? S.exhaustion : (p.exhaustion || 0)) || 0;
+        var _rawExh = S.exhaustion != null ? S.exhaustion : p.exhaustion;
+        var exhLvl = (typeof _rawExh !== 'boolean' && _rawExh != null && isFinite(Number(_rawExh)))
+            ? Math.max(0, Math.floor(Number(_rawExh))) : 0;
         var wxRad = indoor ? 99 : ((weatherKey === 'fog' || weatherKey === 'storm' || weatherKey === 'snow') ? 4 : 8);
         if (exhLvl >= 3) wxRad = Math.min(wxRad, 4);
         var visionMap = {};

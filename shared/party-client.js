@@ -2152,7 +2152,9 @@
             for (var i = 0; i < myItems.length; i++) {
                 var itm = myItems[i];
                 html += '    <div class="v-party-trade-item-pill">';
-                html += '      <span>' + _esc(itm.name || itm.item_id) + ' x' + Number(itm.quantity || 1) + '</span>';
+                var _rawMyQty = itm.quantity;
+                var _myQty = (typeof _rawMyQty === 'boolean' || _rawMyQty == null || !isFinite(Number(_rawMyQty))) ? 1 : Math.max(0, Math.floor(Number(_rawMyQty)));
+                html += '      <span>' + _esc(itm.name || itm.item_id) + ' x' + _myQty + '</span>';
                 if (!myLocked) {
                     html += '  <button type="button" class="v-party-icon-btn v-trade-remove-item" data-idx="' + i + '" aria-label="Remover item" style="min-width:36px; min-height:36px; font-size:max(12px, calc(12px * var(--v-font-scale, 1))); padding:4px 8px; touch-action:manipulation;">✕</button>';
                 }
@@ -2197,7 +2199,9 @@
             for (var j = 0; j < partnerItems.length; j++) {
                 var pItm = partnerItems[j];
                 html += '    <div class="v-party-trade-item-pill">';
-                html += '      <span>' + _esc(pItm.name || pItm.item_id) + ' x' + Number(pItm.quantity || 1) + '</span>';
+                var _rawPQty = pItm.quantity;
+                var _pQty = (typeof _rawPQty === 'boolean' || _rawPQty == null || !isFinite(Number(_rawPQty))) ? 1 : Math.max(0, Math.floor(Number(_rawPQty)));
+                html += '      <span>' + _esc(pItm.name || pItm.item_id) + ' x' + _pQty + '</span>';
                 html += '    </div>';
             }
         }
@@ -2425,13 +2429,16 @@
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
 
-        var html = '<div class="v-party-modal-header"><div class="v-party-modal-title">◆ Selecionar Item para Troca</div><button type="button" class="v-party-icon-btn" id="v-picker-close">✖</button></div>';
+        var html = '<div class="v-party-modal-header"><div class="v-party-modal-title">◆ Selecionar Item para Troca</div><button type="button" class="v-party-icon-btn" id="v-picker-close" aria-label="Fechar" style="min-width:36px; min-height:36px; touch-action:manipulation;">✖</button></div>';
         html += '<div class="v-party-modal-body"><div style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;">';
         for (var j = 0; j < inv.length; j++) {
             var itm = inv[j];
+            var _rawQty = itm.quantity;
+            var _dispQty = (typeof _rawQty === 'boolean' || _rawQty == null || !isFinite(Number(_rawQty))) ? 1 : Math.max(0, Math.floor(Number(_rawQty)));
+            if (_dispQty <= 0) continue;
             html += '<button type="button" class="v-party-loot-btn v-trade-pick-btn" data-id="' + _esc(itm.item_id) + '" data-name="' + _esc(itm.name || itm.item_id) + '" style="min-height:44px; padding:8px 10px; text-align:left; align-items:flex-start; touch-action:manipulation;">';
             html += '  <div style="font-weight:700;">' + _esc(itm.name || itm.item_id) + '</div>';
-            html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#c7b59d;">Quantidade disponível: ' + Number(itm.quantity || 1) + '</div>';
+            html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#c7b59d;">Quantidade disponível: ' + _dispQty + '</div>';
             html += '</button>';
         }
         html += '</div></div>';
@@ -2450,7 +2457,7 @@
                 modal.remove();
 
                 var isP1 = (_cfg.uid === trade.p1_uid);
-                var myItems = isP1 ? (trade.p1_items || []) : (trade.p2_items || []);
+                var myItems = (isP1 ? (trade.p1_items || []) : (trade.p2_items || [])).slice();
                 myItems.push({ item_id: itmId, name: itmName, quantity: 1 });
 
                 var gInp = document.querySelector('#v-trade-gold-inp');

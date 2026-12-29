@@ -1683,6 +1683,8 @@
     font-size: clamp(12px, var(--v-font-base, 13px), 14px);
     font-family: var(--v-font, "Nunito", sans-serif);
     cursor: pointer;
+    min-height: 44px;
+    touch-action: manipulation;
     transition: all var(--v-transition, 0.2s) ease;
   }
   .displaced-close-btn:active {
@@ -1778,6 +1780,7 @@
     border-radius: 8px;
     padding: 12px 16px;
     cursor: pointer;
+    touch-action: manipulation;
     transition:
       transform 0.1s,
       box-shadow 0.1s;
@@ -1928,6 +1931,7 @@
     );
     color: var(--v-text-bright, #e8dcc8);
     cursor: pointer;
+    touch-action: manipulation;
     box-shadow: 0 2px 12px var(--v-gold-20, rgba(196, 149, 58, 0.2));
   }
   .displaced-actions .displaced-reopen-btn:active {
@@ -1944,6 +1948,7 @@
     background: var(--v-bg-card, #2e2520);
     color: var(--v-text, #d4c8b0);
     cursor: pointer;
+    touch-action: manipulation;
   }
   .displaced-actions .displaced-close-btn:hover,
   .displaced-actions .displaced-close-btn:focus-visible {
