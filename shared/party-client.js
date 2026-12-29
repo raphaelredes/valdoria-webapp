@@ -889,9 +889,11 @@
                 cancelAnimationFrame(_activeLootTimer);
                 _activeLootTimer = null;
             }
+            var sid = _partyState && _partyState.session_id;
             _closeModal();
+            if (!sid) return;
             _request('/api/party/loot/vote', {
-                session_id: _partyState.session_id,
+                session_id: sid,
                 user_id: _cfg.uid,
                 roll_id: rId,
                 choice: choice,
@@ -1917,12 +1919,13 @@
             var tradeBtns = card.querySelectorAll('.v-party-trade-init-btn');
             for (var tIdx = 0; tIdx < tradeBtns.length; tIdx++) {
                 tradeBtns[tIdx].onclick = async function (ev) {
+                    var sid = _partyState && _partyState.session_id;
                     var targetUid = parseInt(ev.currentTarget.getAttribute('data-trade-uid'), 10);
-                    if (!isFinite(targetUid) || targetUid <= 0) return;
+                    if (!sid || !isFinite(targetUid) || targetUid <= 0) return;
                     _closeModal();
                     try {
                         var res = await _request('/api/party/trade/request', {
-                            session_id: _partyState.session_id,
+                            session_id: sid,
                             user_id: _cfg.uid,
                             target_uid: targetUid,
                         });
@@ -1939,16 +1942,20 @@
             var btnReady = document.getElementById('v-lobby-ready-btn');
             if (btnReady) {
                 btnReady.onclick = async function () {
+                    var sid = _partyState && _partyState.session_id;
+                    if (!sid || btnReady.disabled) return;
+                    btnReady.disabled = true;
                     var nextState = !isReady;
                     try {
                         await _request('/api/party/ready', {
-                            session_id: _partyState.session_id,
+                            session_id: sid,
                             user_id: _cfg.uid,
                             ready: nextState,
                         });
                         await _pollState();
                         _openLobbyModal();
                     } catch (e) {
+                        btnReady.disabled = false;
                         if (global.vToast) _partyToast('Erro ao alternar prontidão: ' + e.message, 'err');
                     }
                 };
@@ -1970,11 +1977,12 @@
                 var formBtns = card.querySelectorAll('.v-party-formation-btn');
                 for (var fbI = 0; fbI < formBtns.length; fbI++) {
                     formBtns[fbI].onclick = async function (ev) {
+                        var sid = _partyState && _partyState.session_id;
                         var targetF = ev.currentTarget.getAttribute('data-formation-key');
-                        if (!targetF || targetF === currentFormation) return;
+                        if (!sid || !targetF || targetF === currentFormation) return;
                         try {
                             var fRes = await _request('/api/party/formation/set', {
-                                session_id: _partyState.session_id,
+                                session_id: sid,
                                 user_id: _cfg.uid,
                                 formation: targetF,
                             });
