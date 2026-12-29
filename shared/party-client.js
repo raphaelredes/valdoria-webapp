@@ -2050,7 +2050,9 @@
                 session_id: sid,
                 user_id: _cfg.uid,
             });
-        } catch (_) {}
+        } catch (err) {
+            console.warn('[PartyClient] Falha ao avisar saída no servidor:', err && err.message || err);
+        }
     }
 
     // ── Negociação Bilateral Segura em Duas Etapas (Two-Phase Commit Protocol) ─
@@ -2116,15 +2118,20 @@
         var btnDec = document.getElementById('v-trade-inv-decline');
         if (btnDec) {
             btnDec.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
                 _closeTradeModal();
+                if (!sid) return;
                 try {
                     await _request('/api/party/trade/respond', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         trade_id: trade.trade_id,
                         accept: false,
                     });
-                } catch (_) {}
+                } catch (err) {
+                    console.warn('[PartyClient] Falha ao recusar negociação:', err && err.message || err);
+                    if (global.vToast) _partyToast('Não foi possível avisar a recusa da negociação agora.', 'err');
+                }
             };
         }
     }
