@@ -2347,18 +2347,21 @@
         var btnLock = card.querySelector('#v-trade-lock-btn');
         if (btnLock) {
             btnLock.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
+                if (!sid || btnLock.disabled) return;
+                btnLock.disabled = true;
                 var gInp = card.querySelector('#v-trade-gold-inp');
                 var gVal = gInp ? Math.max(0, parseInt(gInp.value, 10) || 0) : 0;
                 try {
                     await _request('/api/party/trade/stage', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         trade_id: tid,
                         items: myItems,
                         gold: gVal,
                     });
                     var res = await _request('/api/party/trade/lock', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         trade_id: tid,
                         locked: true,
@@ -2366,8 +2369,11 @@
                     if (res && res.trade) {
                         _partyState.active_trade = res.trade;
                         _refreshTradeModal(res.trade);
+                    } else {
+                        btnLock.disabled = false;
                     }
                 } catch (err) {
+                    btnLock.disabled = false;
                     if (global.vToast) _partyToast('Erro ao travar oferta: ' + err.message, 'err');
                 }
             };
@@ -2376,9 +2382,12 @@
         var btnUnlock = card.querySelector('#v-trade-unlock-btn');
         if (btnUnlock) {
             btnUnlock.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
+                if (!sid || btnUnlock.disabled) return;
+                btnUnlock.disabled = true;
                 try {
                     var res = await _request('/api/party/trade/lock', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         trade_id: tid,
                         locked: false,
@@ -2386,8 +2395,11 @@
                     if (res && res.trade) {
                         _partyState.active_trade = res.trade;
                         _refreshTradeModal(res.trade);
+                    } else {
+                        btnUnlock.disabled = false;
                     }
                 } catch (err) {
+                    btnUnlock.disabled = false;
                     if (global.vToast) _partyToast('Erro ao destravar: ' + err.message, 'err');
                 }
             };
@@ -2410,15 +2422,19 @@
         var rmBtns = card.querySelectorAll('.v-trade-remove-item');
         for (var r = 0; r < rmBtns.length; r++) {
             rmBtns[r].onclick = async function (ev) {
-                var idx = parseInt(ev.currentTarget.getAttribute('data-idx'), 10);
+                var btn = ev.currentTarget;
+                var sid = _partyState && _partyState.session_id;
+                if (!sid || btn.disabled) return;
+                var idx = parseInt(btn.getAttribute('data-idx'), 10);
                 if (!isFinite(idx) || idx < 0 || idx >= myItems.length) return;
+                btn.disabled = true;
                 var nextItems = myItems.slice();
                 nextItems.splice(idx, 1);
                 var gInp = card.querySelector('#v-trade-gold-inp');
                 var gVal = gInp ? Math.max(0, parseInt(gInp.value, 10) || 0) : 0;
                 try {
                     var res = await _request('/api/party/trade/stage', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         trade_id: tid,
                         items: nextItems,
@@ -2427,8 +2443,11 @@
                     if (res && res.trade) {
                         _partyState.active_trade = res.trade;
                         _refreshTradeModal(res.trade);
+                    } else {
+                        btn.disabled = false;
                     }
                 } catch (err) {
+                    btn.disabled = false;
                     if (global.vToast) _partyToast('Erro ao remover item: ' + err.message, 'err');
                 }
             };
@@ -2483,10 +2502,12 @@
         };
 
         card.querySelector('#v-trade-decision-confirm').onclick = async function () {
+            var sid = _partyState && _partyState.session_id;
             modal.remove();
+            if (!sid) return;
             try {
                 var res = await _request('/api/party/trade/confirm', {
-                    session_id: _partyState.session_id,
+                    session_id: sid,
                     user_id: _cfg.uid,
                     trade_id: trade.trade_id,
                 });
