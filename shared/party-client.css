@@ -1644,6 +1644,7 @@
 /* ── Bônus de Ímpeto Tático & Chess-Clock no HUD da Comitiva (Pilar 5) ── */
 .v-party-momentum-banner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 8px;

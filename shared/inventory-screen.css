@@ -160,7 +160,9 @@
 
   /* Padding mínimo — painel ocupa ≥ 95% interno (regra: ≥90%) */
 
-  padding: var(--v-space-md, 8px);
+  padding: max(var(--v-space-md, 8px), env(safe-area-inset-top, 0px)) max(var(--v-space-md, 8px), env(safe-area-inset-right, 0px)) max(var(--v-space-md, 8px), env(safe-area-inset-bottom, 0px)) max(var(--v-space-md, 8px), env(safe-area-inset-left, 0px));
+  box-sizing: border-box;
+  overscroll-behavior: contain;
 
   font-family: var(--vinv-font);
 
@@ -383,8 +385,9 @@
 
 .vinv-header-right { display: flex; align-items: center; gap: 8px; }
 .vinv-help-btn {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
+  touch-action: manipulation;
   border-radius: 50%;
   border: 1.5px solid #e8c45a;
   background: radial-gradient(circle at 35% 30%, rgba(232, 196, 90, 0.36), rgba(40, 28, 14, 0.96));
@@ -1376,6 +1379,8 @@
 .vinv-btn {
   flex: 1 1 0;
   min-width: 0;
+  min-height: 40px;
+  touch-action: manipulation;
   box-sizing: border-box;
   padding: 9px var(--v-space-md-lg, 10px);
   border-radius: var(--v-radius, 10px);
@@ -1510,7 +1515,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  padding: clamp(8px, 2.5vw, 18px);
+  padding: max(clamp(8px, 2.5vw, 18px), env(safe-area-inset-top, 0px)) max(clamp(8px, 2.5vw, 18px), env(safe-area-inset-right, 0px)) max(clamp(8px, 2.5vw, 18px), env(safe-area-inset-bottom, 0px)) max(clamp(8px, 2.5vw, 18px), env(safe-area-inset-left, 0px));
+  overscroll-behavior: contain;
   z-index: 20;
   box-sizing: border-box;
 }
@@ -1531,7 +1537,8 @@
   display: none;
   align-items: center;
   justify-content: center;
-  padding: clamp(8px, 2.5vw, 18px);
+  padding: max(clamp(8px, 2.5vw, 18px), env(safe-area-inset-top, 0px)) max(clamp(8px, 2.5vw, 18px), env(safe-area-inset-right, 0px)) max(clamp(8px, 2.5vw, 18px), env(safe-area-inset-bottom, 0px)) max(clamp(8px, 2.5vw, 18px), env(safe-area-inset-left, 0px));
+  overscroll-behavior: contain;
   z-index: 30;
   box-sizing: border-box;
 }
@@ -1630,6 +1637,8 @@
 .vinv-confirm-actions .vinv-btn {
   flex: 1 1 0;
   min-width: 0;
+  min-height: 40px;
+  touch-action: manipulation;
   box-sizing: border-box;
 }
 
@@ -2119,6 +2128,8 @@
 .vinv-detail-actions .vinv-btn {
   flex: 1 1 0;
   min-width: 0;
+  min-height: 40px;
+  touch-action: manipulation;
   box-sizing: border-box;
   padding: 10px 10px;
   font-size: max(12.5px, calc(12.5px * var(--v-font-scale, 1)));
