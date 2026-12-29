@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:44:50Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:48:35Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23343,7 +23343,7 @@ function _tryUseLegendaryResistance(s, target, label) {
         var _lrUid = target.id || (target.t === 'e' && s && s.order ? ('enemy_' + s.order.indexOf(target)) : '');
         var _lrEl = _lrUid ? document.querySelector('[data-unit-id="' + _lrUid + '"]') : null;
         if (_lrEl && typeof spawnSkillImpactLabel === 'function') {
-            spawnSkillImpactLabel(_lrEl, '👑 RESISTÊNCIA LENDÁRIA!', 'boss');
+            spawnSkillImpactLabel(_lrEl, '◆ RESISTÊNCIA LENDÁRIA!', 'boss');
         }
     } catch (_eLr) {}
     return true;
@@ -24387,7 +24387,7 @@ function simDropConcentration(s, caster, logReason) {
             var _cstUid = caster.id || (caster.t === 'p' ? 'player' : (s && s.order ? ('enemy_' + s.order.indexOf(caster)) : ''));
             var _cstEl = _cstUid ? (document.querySelector('[data-unit-id="' + _cstUid + '"]') || document.querySelector('.hex-token[data-unit-id="' + _cstUid + '"]')) : null;
             if (_cstEl && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(_cstEl, '💔 CONCENTRAÇÃO QUEBRADA!', 'miss');
+                spawnSkillImpactLabel(_cstEl, '◇ CONCENTRAÇÃO QUEBRADA!', 'miss');
             }
         } catch (_eConc) {}
     }
@@ -24432,7 +24432,7 @@ function addDeathFailuresAndMaybeDie(s, u, n) {
         var _cellEl = _actorUid ? document.querySelector('[data-unit-id="' + _actorUid + '"]') : null;
         if (_cellEl && typeof spawnSkillImpactLabel === 'function') {
             if (u.deathSaves.f >= 3) {
-                spawnSkillImpactLabel(_cellEl, '☠️ ÓBITO (3 FALHAS)!', 'crit');
+                spawnSkillImpactLabel(_cellEl, '◇ ÓBITO (3 FALHAS)!', 'crit');
             } else {
                 spawnSkillImpactLabel(_cellEl, '+' + add + ' FALHA DE MORTE (' + u.deathSaves.f + '/3)!', 'save-fail');
             }
@@ -24555,7 +24555,7 @@ function simCheckConcentrationOnDamage(target, damageAmount) {
                             var _lkEl = _lkUid ? (document.querySelector('[data-unit-id="' + _lkUid + '"]') || document.querySelector('[data-uid="' + _lkUid + '"]')) : null;
                             if (_lkEl && typeof spawnSkillImpactLabel === 'function') {
                                 setTimeout(function () {
-                                    try { spawnSkillImpactLabel(_lkEl, '🔓 LIBERTO DA CONCENTRAÇÃO!', 'attack'); } catch (_eLk) {}
+                                    try { spawnSkillImpactLabel(_lkEl, '◆ LIBERTO DA CONCENTRAÇÃO!', 'attack'); } catch (_eLk) {}
                                 }, 450);
                             }
                         } catch (_eLkOuter) {}
@@ -24914,7 +24914,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             try {
                 var _imUid = target.id || (target.t === 'p' ? 'player' : (target.t === 'e' ? 'enemy_' + (s && s.order ? s.order.indexOf(target) : '') : ''));
                 var _imEl = _imUid ? document.querySelector('[data-unit-id="' + _imUid + '"]') : null;
-                if (_imEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_imEl, '🚫 IMUNE (0 DANO)!', 'buff');
+                if (_imEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_imEl, '◇ IMUNE (0 DANO)!', 'buff');
             } catch (_eIm) {}
         } else if (_hasAnyVuln && _hasAnyRes) {
             if (s && s.log) s.log.push(target.n + ' tem vulnerabilidade e resistência a ' + _canonDt + ' (dano normal).');
@@ -24927,7 +24927,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             try {
                 var _vulUid = target.id || (target.t === 'p' ? 'player' : (target.t === 'e' ? 'enemy_' + (s && s.order ? s.order.indexOf(target) : '') : ''));
                 var _vulEl = _vulUid ? document.querySelector('[data-unit-id="' + _vulUid + '"]') : null;
-                if (_vulEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_vulEl, '💥 VULNERABILIDADE (2× DANO)!', 'crit');
+                if (_vulEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_vulEl, '◆ VULNERABILIDADE (2× DANO)!', 'crit');
             } catch (_eVul) {}
         } else if (_hasAnyRes) {
             _isTargetResistant = true;
@@ -24939,7 +24939,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             try {
                 var _resUid = target.id || (target.t === 'p' ? 'player' : (target.t === 'e' ? 'enemy_' + (s && s.order ? s.order.indexOf(target) : '') : ''));
                 var _resEl = _resUid ? document.querySelector('[data-unit-id="' + _resUid + '"]') : null;
-                if (_resEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_resEl, _hasRacialRes && !_hasCreatRes ? 'RESISTENTE' : '🛡️ RESISTÊNCIA (½ DANO)!', 'buff');
+                if (_resEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_resEl, _hasRacialRes && !_hasCreatRes ? 'RESISTENTE' : '◆ RESISTÊNCIA (½ DANO)!', 'buff');
             } catch (_eRes) {}
         }
     }
@@ -25088,7 +25088,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
                 window._combatVfx.wildShapeRevert(_wsRvEl);
             }
             if (_wsRvEl && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(_wsRvEl, '🐾 FORMA REVERTIDA!', 'save-fail');
+                spawnSkillImpactLabel(_wsRvEl, '◇ FORMA REVERTIDA!', 'save-fail');
             }
         } catch (_eWsRv) {}
         if (s && s.log) s.log.push(_wsIco + ' A forma de ' + _wsName + ' se desfez!'
@@ -25204,7 +25204,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         try {
             var _usUid = (target.t === 'p') ? 'player' : ('ally_' + (s && s.order ? s.order.indexOf(target) : ''));
             var _usEl = _usUid ? document.querySelector('[data-unit-id="' + _usUid + '"]') : null;
-            if (_usEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_usEl, '🌿 SENTINELA IMORREDOURO (1 PV)!', 'buff');
+            if (_usEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_usEl, '◆ SENTINELA IMORREDOURO (1 PV)!', 'buff');
             if (typeof playBuffVfxOnCell === 'function') playBuffVfxOnCell(_usUid, 'bless', { durationMs: 2200 });
         } catch (_eUs) {}
         if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, target.hp);
@@ -25607,15 +25607,15 @@ function applyDeathSaveFromRoll(s, u, r, saveBonus) {
         if (_elDs && typeof spawnSkillImpactLabel === 'function') {
             if (r === 1) {
                 var _isDeadOn1 = (u.deathSaves && u.deathSaves.f >= 3) || u.isDead;
-                spawnSkillImpactLabel(_elDs, _isDeadOn1 ? '💀 FALECEU (NAT 1: 3 FALHAS)!' : '✕ NAT 1: DUAS FALHAS!', 'fumble');
+                spawnSkillImpactLabel(_elDs, _isDeadOn1 ? '◇ FALECEU (NAT 1: 3 FALHAS)!' : '✕ NAT 1: DUAS FALHAS!', 'fumble');
                 _elDs.classList.add('cell-skill-impact-flash--debuff');
             } else if (_dsTot >= 10) {
                 var _isNowStable = (u.deathSaves && u.deathSaves.s >= 3) || u.stable;
-                spawnSkillImpactLabel(_elDs, _isNowStable ? '✦ ESTABILIZOU (3 SUCESSOS)!' : ('🛡️ SUCESSO CONTRA A MORTE (' + ((u.deathSaves && u.deathSaves.s) || 1) + '/3)!'), 'buff');
+                spawnSkillImpactLabel(_elDs, _isNowStable ? '✦ ESTABILIZOU (3 SUCESSOS)!' : ('◆ SUCESSO CONTRA A MORTE (' + ((u.deathSaves && u.deathSaves.s) || 1) + '/3)!'), 'buff');
                 _elDs.classList.add('buff-flash');
             } else {
                 var _isNowDead = (u.deathSaves && u.deathSaves.f >= 3) || u.isDead;
-                spawnSkillImpactLabel(_elDs, _isNowDead ? '💀 FALECEU (3 FALHAS)!' : ('✕ FALHA CONTRA A MORTE (' + ((u.deathSaves && u.deathSaves.f) || 1) + '/3)!'), 'fumble');
+                spawnSkillImpactLabel(_elDs, _isNowDead ? '◇ FALECEU (3 FALHAS)!' : ('✕ FALHA CONTRA A MORTE (' + ((u.deathSaves && u.deathSaves.f) || 1) + '/3)!'), 'fumble');
                 _elDs.classList.add('cell-skill-impact-flash--debuff');
             }
         }
@@ -28846,7 +28846,7 @@ function simFormatTargetConditionPills(u) {
                 pills.push('<span class="tcc-cond-pill tcc-cond-pill--blind" title="Cego : Ataques sofrem Desvantagem; ataques recebidos têm Vantagem">👁️ Cego</span>');
                 seen['blind'] = true;
             } else if (!seen['poison'] && (st.poisoned || stId.indexOf('poison') >= 0 || stN.indexOf('envenenad') >= 0)) {
-                pills.push('<span class="tcc-cond-pill tcc-cond-pill--poison" title="Envenenado : Desvantagem em ataques e testes de habilidade">🧪 Envenenado</span>');
+                pills.push('<span class="tcc-cond-pill tcc-cond-pill--poison" title="Envenenado : Desvantagem em ataques e testes de habilidade">Envenenado</span>');
                 seen['poison'] = true;
             } else if (!seen['paralyzed'] && (st.paralyzed || stId.indexOf('paraly') >= 0 || stN.indexOf('paralisad') >= 0)) {
                 pills.push('<span class="tcc-cond-pill tcc-cond-pill--paralyzed" title="Paralisado : Incapacitado; falha automática em Salvaguardas de Força e Destreza; ataques a até 1,5m são críticos">Paralisado</span>');
@@ -37286,7 +37286,7 @@ async function _resolvePassiveSummonAttack(s, summonOrderIdx, targetIdx) {
                         _pills.push('<span class="dmg-pill dmg-pill--crit">Falha Crítica (Nat 1)</span>');
                     }
                     if (advMode === 'advantage') {
-                        _pills.push('<span class="dmg-pill dmg-pill--buff">🐺 Táticas de Matilha</span>');
+                        _pills.push('<span class="dmg-pill dmg-pill--buff">◆ Táticas de Matilha</span>');
                     }
                     _pills.push('<span class="dmg-pill dmg-pill--type">🐾 Invocação Aliada</span>');
 
@@ -39920,7 +39920,7 @@ function inspectTurnQueueUnitOnBar(orderIdx, nodeEl) {
 
     if (u.t === 'e' && u.it && u.it.lb) {
         var itTarget = u.it.targetName ? (' → ' + u.it.targetName) : '';
-        chips.push({ kind: 'danger', text: '🎯 Intenção: ' + (u.it.ic || '⚔') + ' ' + u.it.lb + itTarget + (u.it.dmg ? ' (~' + u.it.dmg + ')' : '') });
+        chips.push({ kind: 'danger', text: '◆ Intenção: ' + (u.it.ic || '⚔') + ' ' + u.it.lb + itTarget + (u.it.dmg ? ' (~' + u.it.dmg + ')' : '') });
     }
 
     // Vulnerabilidades / Imunidades / Resistências conhecidas (PT-BR com glifos D&D 5e)
@@ -39931,13 +39931,13 @@ function inspectTurnQueueUnitOnBar(orderIdx, nodeEl) {
         }).join(', ');
     };
     if (u.immunities && u.immunities.length > 0) {
-        chips.push({ kind: 'danger', text: '🚫 Imune: ' + _fmtDmgChipList(u.immunities) });
+        chips.push({ kind: 'danger', text: '◇ Imune: ' + _fmtDmgChipList(u.immunities) });
     }
     if (u.vulnerabilities && u.vulnerabilities.length > 0) {
-        chips.push({ kind: 'good', text: '💥 Vuln: ' + _fmtDmgChipList(u.vulnerabilities) });
+        chips.push({ kind: 'good', text: '▲ Vuln: ' + _fmtDmgChipList(u.vulnerabilities) });
     }
     if (u.resistances && u.resistances.length > 0) {
-        chips.push({ kind: 'warn', text: '🛡️ Res: ' + _fmtDmgChipList(u.resistances) });
+        chips.push({ kind: 'warn', text: '◆ Res: ' + _fmtDmgChipList(u.resistances) });
     }
 
     if (Array.isArray(u.se) && u.se.length > 0) {
@@ -57076,7 +57076,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 var _tUidRes = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
                 var _tElRes = _tUidRes ? (document.querySelector('[data-unit-id="' + _tUidRes + '"]') || document.querySelector('[data-uid="' + _tUidRes + '"]')) : null;
                 if (_tElRes && typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(_tElRes, '🛡️ RESISTIU!', 'attack');
+                    spawnSkillImpactLabel(_tElRes, '◆ RESISTIU!', 'attack');
                 }
             }
             if (applyDebuff) {
