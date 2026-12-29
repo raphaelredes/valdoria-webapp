@@ -2822,7 +2822,7 @@
                 sel.skills.splice(idx, 1);
             } else {
                 if (sel.skills.length >= needed) {
-                    _showValidation(`Você só pode escolher ${needed} habilidade(s)`);
+                    _showValidation(`Você só pode escolher ${needed} ${needed === 1 ? 'habilidade' : 'habilidades'}`);
                     return;
                 }
                 sel.skills.push(sid);
@@ -2835,7 +2835,8 @@
             const available = getAvailableSkills();
             const needed = Math.min(P.pending_skills, available.length);
             if (sel.skills.length !== needed) {
-                return `Escolha ${needed} habilidade(s) (faltam ${needed - sel.skills.length})`;
+                const _rem = needed - sel.skills.length;
+                return `Escolha ${needed} ${needed === 1 ? 'habilidade' : 'habilidades'} (${_rem === 1 ? 'falta 1' : 'faltam ' + _rem})`;
             }
             return null;
         }
