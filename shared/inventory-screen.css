@@ -502,7 +502,11 @@
 
   gap: var(--v-space-sm, 4px);
 
+  min-height: 36px;
+
   cursor: pointer;
+
+  touch-action: manipulation;
 
 }
 
@@ -610,7 +614,11 @@
 
   gap: var(--v-space-sm, 4px);
 
+  min-height: 32px;
+
   cursor: pointer;
+
+  touch-action: manipulation;
 
   padding: var(--v-space-xs, 2px) var(--v-space-sm, 4px);
 
@@ -1475,6 +1483,10 @@
 
   flex: 1;
 
+  min-height: 40px;
+
+  touch-action: manipulation;
+
   padding: 6px var(--v-space-md, 8px);
 
   border-radius: 8px;
@@ -1702,11 +1714,13 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   padding: 8px 10px;
   background: rgba(18, 12, 8, 0.65);
   border: 1px solid rgba(196, 149, 58, 0.28);
   border-radius: 8px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
   box-sizing: border-box;
   position: relative;
@@ -2266,6 +2280,8 @@
   width: 78px;
 
   height: 78px;
+
+  touch-action: manipulation;
 
   background: linear-gradient(180deg, rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.2));
 
