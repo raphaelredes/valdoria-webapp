@@ -220,7 +220,7 @@
             if (isMomentum) {
                 html += '<div class="v-party-momentum-banner" title="Ímpeto Tático: Conclua as ações do bloco cooperativo em menos de 15s para ganhar +5 de Inspiração de Comitiva!">';
                 html += '  <span class="v-party-momentum-tag">◆ ÍMPETO TÁTICO ATIVO</span>';
-                html += '  <span class="v-party-momentum-clock">▸ ' + tRemaining + 's (+5s por ação)</span>';
+                html += '  <span class="v-party-momentum-clock">▸ ' + Number(tRemaining || 0) + 's (+5s por ação)</span>';
                 html += '</div>';
             }
         }
@@ -265,10 +265,10 @@
         html += '<div class="v-party-inspiration-wrap">';
         html += '  <div class="v-party-inspiration-header">';
         html += '    <span>✦ Inspiração da Comitiva</span>';
-        html += '    <span>' + inspiration + '/100</span>';
+        html += '    <span>' + Number(inspiration || 0) + '/100</span>';
         html += '  </div>';
         html += '  <div class="v-party-inspiration-track">';
-        html += '    <div class="v-party-inspiration-fill" style="width:' + inspiration + '%;"></div>';
+        html += '    <div class="v-party-inspiration-fill" style="width:' + Number(inspiration || 0) + '%;"></div>';
         html += '  </div>';
         if (inspiration >= 100) {
             html += '  <button type="button" class="v-party-feat-btn" id="v-party-btn-feat">◆ Conclamar Proeza de Comitiva</button>';
@@ -321,13 +321,13 @@
             // Barras de PV e MP
             html += '  <div class="v-party-bars">';
             html += '    <div class="v-party-bar-label">';
-            html += '      <span>PV</span><span>' + m.hp + '/' + m.max_hp + '</span>';
+            html += '      <span>PV</span><span>' + Number(m.hp || 0) + '/' + Number(m.max_hp || 0) + '</span>';
             html += '    </div>';
             html += '    <div class="v-party-bar-wrap v-party-bar-hp">';
             html += '      <div class="v-party-bar-fill ' + hpTier + '" style="width:' + hpPct + '%;"></div>';
             html += '    </div>';
             html += '    <div class="v-party-bar-label">';
-            html += '      <span>PM</span><span>' + m.mp + '/' + m.max_mp + '</span>';
+            html += '      <span>PM</span><span>' + Number(m.mp || 0) + '/' + Number(m.max_mp || 0) + '</span>';
             html += '    </div>';
             html += '    <div class="v-party-bar-wrap v-party-bar-mp">';
             html += '      <div class="v-party-bar-fill" style="width:' + mpPct + '%;"></div>';
@@ -1032,7 +1032,7 @@
         for (var i = 0; i < pings.length; i++) {
             var p = pings[i];
             html += '<button type="button" class="v-party-ping-btn" data-type="' + p.type + '">';
-            html += '  <span>' + p.icon + '</span><span>' + p.label + '</span>';
+            html += '  <span>' + _esc(p.icon) + '</span><span>' + _esc(p.label) + '</span>';
             html += '</button>';
         }
         menu.innerHTML = html;
@@ -1620,7 +1620,7 @@
             var ambushAlert = outcome.ambush_surprised
                 ? '◇ EMBOSCADA NOTURNA! A comitiva foi surpreendida durante o sono!'
                 : '◆ ALERTA DE EMBOSCADA! As sentinelas ouviram passos nas sombras e acordaram o bando a tempo!';
-            html += '<div class="v-party-camp-ambush-alert ' + (outcome.ambush_surprised ? 'is-surprised' : 'is-alert') + '">' + ambushAlert + '</div>';
+            html += '<div class="v-party-camp-ambush-alert ' + (outcome.ambush_surprised ? 'is-surprised' : 'is-alert') + '">' + _esc(ambushAlert) + '</div>';
         } else {
             html += '<div class="v-party-camp-peaceful-badge">◇ Noite pacífica sob a proteção das sentinelas. Vitalidade plena recuperada!</div>';
         }
@@ -1763,7 +1763,7 @@
                     var fData = FORMATIONS_DICT[fKey];
                     var isAct = (fKey === currentFormation);
                     html += '      <button type="button" class="v-party-formation-btn ' + (isAct ? 'active' : '') + '" data-formation-key="' + fKey + '">';
-                    html += '        <strong>' + fData.icon + ' ' + fData.name + '</strong>';
+                    html += '        <strong>' + _esc(fData.icon) + ' ' + _esc(fData.name) + '</strong>';
                     html += '        <span class="v-party-formation-benefit">' + fData.benefit + '</span>';
                     html += '      </button>';
                 }
@@ -1802,7 +1802,7 @@
             html += '      <span>' + (isReady ? '◇ Desmarcar Prontidão' : '✔ Estou Pronto') + '</span>';
             html += '    </button>';
             html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-lobby-leave-btn" style="padding:10px 14px;">';
-            html += '      <span>🚪 Sair</span>';
+            html += '      <span>← Sair</span>';
             html += '    </button>';
             html += '  </div>';
         }

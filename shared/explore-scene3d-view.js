@@ -21,6 +21,7 @@
     var _activeInfoEl = null;
     var _activeScene = null;
     var _activeOnInteract = null;
+    var _escKeyHandler = null;
 
     var _DARKVISION_RACES = [
         'elf', 'elfo', 'dwarf', 'anao', 'anão', 'drow', 'half-orc', 'meio-orc',
@@ -488,6 +489,10 @@
 
     function closeModal() {
         unmount();
+        if (_escKeyHandler && typeof document !== 'undefined') {
+            document.removeEventListener('keydown', _escKeyHandler);
+            _escKeyHandler = null;
+        }
         if (_activeModal && _activeModal.parentNode) {
             _activeModal.parentNode.removeChild(_activeModal);
         }
@@ -512,6 +517,10 @@
         _activeModal = modal;
         var cb = document.getElementById('es3d-close-btn');
         if (cb) cb.onclick = closeModal;
+        _escKeyHandler = function (ev) {
+            if (ev && ev.key === 'Escape') closeModal();
+        };
+        document.addEventListener('keydown', _escKeyHandler);
         return mountInto(document.getElementById('es3d-modal-host'), opts);
     }
 

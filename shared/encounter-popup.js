@@ -483,6 +483,8 @@
      conflicts estruturalmente. Mantém API pública compatível. */
   function _ensureOverlay() {
     var ov = document.getElementById(OVERLAY_ID);
+    var _oldEv3d = ov && ov.querySelector('#venc-view-3d-btn');
+    if (_oldEv3d && _oldEv3d.parentNode) _oldEv3d.parentNode.removeChild(_oldEv3d);
     var isNew = false;
     if (ov) {
       // Migration: if exists as <div> from old code, replace with <dialog>
@@ -6578,6 +6580,8 @@
     _clearActiveState(_resolveStorageCharId(prevOpts));
     closeChoices(true);
     var ov = document.getElementById(OVERLAY_ID);
+    var _oldEv3d = ov && ov.querySelector('#venc-view-3d-btn');
+    if (_oldEv3d && _oldEv3d.parentNode) _oldEv3d.parentNode.removeChild(_oldEv3d);
     // task #69: idempotent state cleanup (also covers edge case where .close()
     // is called but dialog already closed — close event won't fire then).
     if (_currentRenderState && _currentRenderState.activeTypewriters) {
