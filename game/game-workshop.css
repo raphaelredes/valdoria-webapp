@@ -63,6 +63,8 @@
   align-items: center;
   gap: var(--v-space-md, 8px);
   width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
   padding: var(--v-space-md, 8px) var(--v-space-md-lg, 12px);
   background: var(--v-bg-raised, #332a22);
   border: 1px solid var(--v-border, #4a3828);
@@ -102,6 +104,8 @@
 /* Scribe button */
 .wks-scribe-btn {
   width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
   padding: var(--v-space-md, 8px) var(--v-space-md-lg, 12px);
   background: linear-gradient(165deg, #2a2a4a 0%, #1a1a30 100%);
   border: 1px solid rgba(100, 80, 180, 0.3);
@@ -128,6 +132,8 @@
 }
 
 .wks-quick-btn {
+  min-height: 44px;
+  touch-action: manipulation;
   padding: var(--v-space-md, 8px);
   background: var(--v-bg-raised, #332a22);
   border: 1px solid var(--v-border, #4a3828);

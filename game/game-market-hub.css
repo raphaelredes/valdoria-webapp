@@ -9,6 +9,7 @@
 /* Stats bar at top — gold + items count */
 .mkt-stats {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 14px;
@@ -36,6 +37,7 @@
     transform var(--v-transition),
     box-shadow var(--v-transition-base);
   position: relative;
+  touch-action: manipulation;
   box-shadow: inset 0 1px 0 var(--v-gold-08);
 }
 

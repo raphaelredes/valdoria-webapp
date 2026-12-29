@@ -180,6 +180,8 @@
   font-family: inherit;
   color: var(--v-text, #d4c8b0);
   cursor: pointer;
+  min-height: 44px;
+  touch-action: manipulation;
   text-align: left;
   width: 100%;
   transition: border-color var(--v-transition), transform var(--v-transition-fast), background var(--v-transition);
@@ -244,6 +246,8 @@
   font-family: inherit;
   color: var(--v-text, #d4c8b0);
   cursor: pointer;
+  min-height: 44px;
+  touch-action: manipulation;
   text-align: left;
   font-size: var(--v-font-md);
   overflow: hidden;

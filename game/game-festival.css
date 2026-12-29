@@ -59,6 +59,8 @@
   align-items: center;
   gap: var(--v-space-md, 8px);
   width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
   padding: var(--v-space-md, 8px) var(--v-space-md-lg, 12px);
   background: var(--v-bg-raised, #332a22);
   border: 1px solid var(--v-border, #4a3828);

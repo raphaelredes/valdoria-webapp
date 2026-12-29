@@ -110,6 +110,8 @@
 /* Craft buttons */
 .rns-craft-btn {
   width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
   padding: var(--v-space-md, 8px);
   border: 1px solid rgba(100, 80, 180, 0.3);
   border-radius: var(--v-radius-sm, 6px);
@@ -144,6 +146,8 @@
 }
 
 .rns-action-btn {
+  min-height: 44px;
+  touch-action: manipulation;
   padding: var(--v-space-md, 8px);
   background: var(--v-bg-raised, #332a22);
   border: 1px solid var(--v-border, #4a3828);
