@@ -27869,7 +27869,7 @@ body.perf-lite .vc-action-btn { transition: none; }
 
           document.body.innerHTML = html;
 
-          document.body.style.cssText = 'margin:0;padding:0;background:#1a1510;color:#d4c8b0;overflow:hidden;height:100vh';
+          document.body.style.cssText = 'margin:0;padding:0;background:#1a1510;color:#d4c8b0;overflow:hidden;height:100vh;height:100dvh';
 
           // Para qualquer script async que tenta render hub depois
 
@@ -167275,7 +167275,7 @@ function _vNumberPrompt(opts){
 
   var ov = document.createElement('dialog');
 
-  ov.setAttribute('style', 'position:fixed;inset:0;z-index:var(--v-z-critical,10000);display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.62);margin:0;padding:0;border:none;max-width:none;max-height:none;width:100vw;height:100vh;color:inherit;');
+  ov.setAttribute('style', 'position:fixed;inset:0;z-index:var(--v-z-critical,10000);display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.62);margin:0;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));box-sizing:border-box;border:none;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;color:inherit;');
 
   var card = document.createElement('div');
 
@@ -167459,7 +167459,7 @@ function _showQuestAcquiredPopup(questData, onProceed){
 
   ov.className = 'enc-popup-overlay active';
 
-  ov.style.cssText = 'position:fixed;inset:0;background:rgba(8,5,3,0.85);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:99995;padding:16px;margin:0;border:none;max-width:none;max-height:none;width:100vw;height:100vh;color:inherit;box-sizing:border-box;';
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(8,5,3,0.85);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:99995;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));margin:0;border:none;max-width:none;max-height:none;width:100vw;height:100vh;height:100dvh;color:inherit;box-sizing:border-box;';
 
 
 
