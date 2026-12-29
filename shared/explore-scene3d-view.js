@@ -153,6 +153,31 @@
         return _rendererLoadPromise;
     }
 
+    var _TILE_OBJECT_SCENE_MAP = {
+        abandoned_camp: ['camp', 'Acampamento Abandonado'],
+        bandit_camp: ['camp', 'Acampamento de Bandidos'],
+        broken_tower: ['lore', 'Torre em Ruínas'],
+        caravan_camp: ['camp', 'Acampamento de Caravana'],
+        forgotten_chest: ['loot', 'Baú Esquecido'],
+        fresh_tracks: ['lore', 'Rastros Recentes'],
+        hunter_camp: ['camp', 'Acampamento de Caçadores'],
+        orc_camp: ['camp', 'Acampamento Orc'],
+        runestone: ['event', 'Pedra Rúnica'],
+        sentinel_post: ['lore', 'Posto de Vigília'],
+        tripwire_trap: ['trap', 'Armadilha de Fio'],
+        war_drum: ['camp', 'Tambor de Guerra'],
+    };
+
+    function _resolveTileObjectPoi(targetId) {
+        var low = String(targetId || '').toLowerCase();
+        for (var k in _TILE_OBJECT_SCENE_MAP) {
+            if (Object.prototype.hasOwnProperty.call(_TILE_OBJECT_SCENE_MAP, k) && low.indexOf(k) >= 0) {
+                return _TILE_OBJECT_SCENE_MAP[k];
+            }
+        }
+        return ['event', 'Local do Evento'];
+    }
+
     function _classifyTile(ch, biomeKey, weatherKey) {
         if (ch === '#') {
             var nm = (biomeKey === 'forest' || biomeKey === 'ancient_forest') ? 'Árvore' : 'Parede';
@@ -231,11 +256,18 @@
                 }
                 grid.push(rowArr.join(''));
             }
-            encounters = [
-                { id: 'cache_' + targetId, col: 5, row: 5, category: (kind === 'event' ? 'event' : 'loot'), title: (kind === 'event' ? 'Local do Evento' : 'Vestígio para Vasculhar') },
-                { id: 'shrine_' + targetId, col: 3, row: 3, category: 'lore', title: 'Marco Antigo', repeatable: true },
-                { id: 'hazard_' + targetId, col: 7, row: 4, category: 'hazard', title: 'Terreno Instável' },
-            ];
+            if (kind === 'event') {
+                var evPoi = _resolveTileObjectPoi(targetId);
+                encounters = [
+                    { id: targetId || 'event_focus', col: 5, row: 5, category: evPoi[0], title: evPoi[1] },
+                ];
+            } else {
+                encounters = [
+                    { id: 'cache_' + targetId, col: 5, row: 5, category: 'loot', title: 'Vestígio para Vasculhar' },
+                    { id: 'shrine_' + targetId, col: 3, row: 3, category: 'lore', title: 'Marco Antigo', repeatable: true },
+                    { id: 'hazard_' + targetId, col: 7, row: 4, category: 'hazard', title: 'Terreno Instável' },
+                ];
+            }
         }
 
         var biome3d = _BIOME_TO_3D[biomeKey] || 'plains';
