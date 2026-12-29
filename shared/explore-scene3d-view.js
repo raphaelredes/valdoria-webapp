@@ -28,6 +28,25 @@
         'tiefling', 'gnome', 'gnomo', 'half-elf', 'meio-elfo', 'tabaxi',
     ];
 
+    var _LIGHT_ITEM_TOKENS = [
+        'tocha', 'torch', 'lanterna', 'lantern', 'lampião', 'lampiao',
+        'vela', 'candle', 'cajado luminoso', 'glóbulos de luz',
+    ];
+
+    function _hasLightSource() {
+        var inv = (typeof global.__EXPLORE_SERVER_INV !== 'undefined' && Array.isArray(global.__EXPLORE_SERVER_INV))
+            ? global.__EXPLORE_SERVER_INV
+            : ((global.S && global.S.player && Array.isArray(global.S.player.inventory)) ? global.S.player.inventory : []);
+        for (var i = 0; i < inv.length; i++) {
+            var it = inv[i];
+            var nm = String((it && typeof it === 'object') ? (it.name || it.item_id || '') : (it || '')).toLowerCase();
+            for (var j = 0; j < _LIGHT_ITEM_TOKENS.length; j++) {
+                if (nm.indexOf(_LIGHT_ITEM_TOKENS[j]) >= 0) return true;
+            }
+        }
+        return false;
+    }
+
     var _DAY_PHASE_PT = {
         late_night: 'Madrugada',
         dawn: 'Amanhecer',
@@ -168,6 +187,7 @@
         var weatherKey = String(opts.weather || S.weather || 'clear').toLowerCase();
         if (!_WEATHER_PT[weatherKey]) weatherKey = 'clear';
         var darkvision = _hasDarkvision();
+        var hasTorch = _hasLightSource();
 
         var fm = (global.FIXED_MAPS && global.FIXED_MAPS[targetId]) || null;
         var cols = 11, rows = 11, grid = [], biomeKey = String(opts.biome || S.biome || 'plains').toLowerCase();
@@ -253,6 +273,12 @@
             ? global._getDungeonClearedList(targetId) : [];
         var clearedSet = {};
         for (var ci = 0; ci < cleared.length; ci++) clearedSet[cleared[ci]] = true;
+        var evMet = (S.eventsMet || S.events_met || {});
+        for (var emk in evMet) {
+            if (Object.prototype.hasOwnProperty.call(evMet, emk) && Number(evMet[emk] || 0) > 0) {
+                clearedSet[emk] = true;
+            }
+        }
 
         var units = [{
             uid: 'player_self', utype: 'player',
@@ -322,7 +348,10 @@
 
         var ambientDark = indoor || dayPhase === 'night' || dayPhase === 'late_night';
         var ambientDim = !indoor && (dayPhase === 'dawn' || dayPhase === 'dusk');
-        if (ambientDark) lights.push([spawnC, spawnR, darkvision ? 3 : 2, darkvision ? 7 : 5]);
+        if (ambientDark) {
+            if (hasTorch) lights.push([spawnC, spawnR, darkvision ? 3 : 2, darkvision ? 7 : 5]);
+            else if (!darkvision) lights.push([spawnC, spawnR, 1, 2]);
+        }
         var wxRad = indoor ? 99 : (weatherKey === 'fog' ? 4 : ((weatherKey === 'storm' || weatherKey === 'snow') ? 6 : 12));
         var visionMap = {};
         for (var vr = 0; vr < rows; vr++) {
@@ -356,9 +385,11 @@
                 day_phase: dayPhase, day_phase_label: _DAY_PHASE_PT[dayPhase] || 'Dia',
                 weather: weatherKey, weather_label: _WEATHER_PT[weatherKey] || 'Limpo',
                 light_label: ambientDark ? 'Escuridão' : (ambientDim ? 'Penumbra' : 'Luz Plena'),
-                obscurement_label: (ambientDark && darkvision) ? 'Visão no Escuro (tons de cinza)'
+                obscurement_label: (ambientDark && darkvision && !hasTorch) ? 'Visão no Escuro (sem tocha · tons de cinza)'
+                    : ((ambientDark && darkvision) ? 'Visão no Escuro (tons de cinza)'
+                    : ((ambientDark && !hasTorch) ? 'Escuridão (sem fonte de luz)'
                     : (!indoor && weatherKey === 'fog' ? 'Levemente Ofuscado (Névoa)'
-                    : (ambientDark || ambientDim ? 'Levemente Ofuscado' : 'Visibilidade Clara')),
+                    : (ambientDark || ambientDim ? 'Levemente Ofuscado' : 'Visibilidade Clara')))),
                 darkvision: darkvision, indoor: indoor, boss: boss,
                 cleared_count: clearedCount, total_encounters: encounters.length, markers: markers,
             },
