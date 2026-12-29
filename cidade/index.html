@@ -72588,7 +72588,7 @@ function _showSharedNpcDialogue(opts, internalState){
 
       && typeof window._openCityDialogue === 'function'
 
-      && typeof window._isRemote === 'function' && window._isRemote()) {
+      && window.vCityServer && typeof window.vCityServer.isRemote === 'function' && window.vCityServer.isRemote()) {
 
     window._openCityDialogue('square', npc._canonKey);
 
@@ -124688,7 +124688,7 @@ function _travelersView(p, traveler){
 
         if (typeof window._openCityDialogue === 'function'
 
-            && typeof window._isRemote === 'function' && window._isRemote()) {
+            && window.vCityServer && typeof window.vCityServer.isRemote === 'function' && window.vCityServer.isRemote()) {
 
           window._openCityDialogue('wandering', traveler.id);
 
