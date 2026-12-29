@@ -123,6 +123,7 @@
   text-shadow: 0 0 10px var(--v-gold-30, rgba(196, 149, 58, 0.3)),
                0 1px 2px rgba(0, 0, 0, 0.6);
   cursor: pointer;
+  touch-action: manipulation;
   transition: background var(--v-transition, 0.2s ease),
               box-shadow var(--v-transition, 0.2s ease);
 }
@@ -459,6 +460,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
+  min-height: 36px;
   padding: var(--v-space-sm, 4px) 0;
   background: none;
   border: none;
@@ -466,6 +468,7 @@
   font-size: var(--v-font-body, 14px);
   color: var(--v-gold-dim, #9a7530);
   cursor: pointer;
+  touch-action: manipulation;
   opacity: 0.6;
   transition: opacity var(--v-transition, 0.2s ease);
 }
@@ -486,6 +489,8 @@
   background: var(--v-bg-deep, #1a1510);
   border-top: 1px solid var(--v-border, #4a3828);
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
 }
 
 /* individual tab */
@@ -496,10 +501,12 @@
   justify-content: center;
   gap: var(--v-space-xs, 2px);
   min-width: 44px;
+  min-height: 44px;
   padding: var(--v-space-sm, 4px) var(--v-space-md, 8px);
   background: none;
   border: none;
   cursor: pointer;
+  touch-action: manipulation;
   position: relative;
   transition: opacity var(--v-transition, 0.2s ease);
 }

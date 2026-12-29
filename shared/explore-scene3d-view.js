@@ -25,7 +25,8 @@
 
     var _DARKVISION_RACES = [
         'elf', 'elfo', 'dwarf', 'anao', 'anão', 'drow', 'half-orc', 'meio-orc',
-        'tiefling', 'gnome', 'gnomo', 'half-elf', 'meio-elfo', 'tabaxi',
+        'meio orc', 'tiefling', 'gnome', 'gnomo', 'duergar', 'deep_gnome', 'svirfneblin',
+        'tabaxi', 'half-elf', 'meio-elfo', 'meio elfo',
     ];
 
     var _LIGHT_ITEM_TOKENS = [
