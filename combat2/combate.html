@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:05:56Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:37:37Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -25124,18 +25124,18 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             target.alive = true;
             if (typeof clearDownedMeta === 'function') clearDownedMeta(target);
             if (s && s.log) {
-                s.log.push('🧟 ' + target.n + ' resiste com Vigor Zumbi (TR CON ' + _ufTotal + ' vs CD ' + _ufDc + ') — mantém 1 PV!');
+                s.log.push('◆ ' + target.n + ' resiste com Vigor Zumbi (Salvaguarda de Constituição ' + _ufTotal + ' vs CD ' + _ufDc + ') — mantém 1 PV!');
             }
             try {
                 var _ufUid = target.id || (target.t === 'e' && s && s.order ? 'enemy_' + s.order.indexOf(target) : '');
                 var _ufEl = _ufUid ? document.querySelector('[data-unit-id="' + _ufUid + '"]') : null;
                 if (_ufEl && typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(_ufEl, '🧟 VIGOR ZUMBI (1 PV)!', 'boss');
+                    spawnSkillImpactLabel(_ufEl, '◆ VIGOR ZUMBI (1 PV)!', 'boss');
                 }
             } catch (_eUf) {}
             return;
         } else if (s && s.log) {
-            s.log.push('🧟 ' + target.n + ' falha no Vigor Zumbi (TR CON ' + _ufTotal + ' vs CD ' + _ufDc + ').');
+            s.log.push('◆ ' + target.n + ' falha no Vigor Zumbi (Salvaguarda de Constituição ' + _ufTotal + ' vs CD ' + _ufDc + ').');
         }
     }
     /* Resistência Implacável (Meio-Orc) — ao cair a 0 PV (não por dano massivo), fica com 1 PV (1×/combate). */
@@ -25177,17 +25177,17 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             target.deathSaves = { s: 0, f: 0 };
             target.relentlessRageDc = _rrDc + 5;
             if (typeof clearDownedMeta === 'function') clearDownedMeta(target);
-            if (s && s.log) s.log.push('💥 ' + target.n + ' recusa-se a cair com Fúria Implacável (TR CON ' + _rrRoll + '+' + _rrTotMod + '=' + _rrTotal + ' vs CD ' + _rrDc + ') — mantém 1 PV! (Próxima CD: ' + (_rrDc + 5) + ').');
+            if (s && s.log) s.log.push('◆ ' + target.n + ' recusa-se a cair com Fúria Implacável (Salvaguarda de Constituição ' + _rrRoll + '+' + _rrTotMod + '=' + _rrTotal + ' vs CD ' + _rrDc + ') — mantém 1 PV! (Próxima CD: ' + (_rrDc + 5) + ').');
             try {
                 var _rrUid = (target.t === 'p') ? 'player' : ('ally_' + (s && s.order ? s.order.indexOf(target) : ''));
                 var _rrEl = _rrUid ? document.querySelector('[data-unit-id="' + _rrUid + '"]') : null;
-                if (_rrEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_rrEl, '💥 FÚRIA IMPLACÁVEL (1 PV)!', 'boss');
+                if (_rrEl && typeof spawnSkillImpactLabel === 'function') spawnSkillImpactLabel(_rrEl, '◆ FÚRIA IMPLACÁVEL (1 PV)!', 'boss');
                 if (typeof playBuffVfxOnCell === 'function') playBuffVfxOnCell(_rrUid, 'fury', { durationMs: 2200 });
             } catch (_eRr) {}
             if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, target.hp);
             return;
         } else if (s && s.log) {
-            s.log.push('💥 ' + target.n + ' falha no TR de Fúria Implacável (TR CON ' + _rrTotal + ' vs CD ' + _rrDc + ').');
+            s.log.push('◆ ' + target.n + ' falha na salvaguarda de Fúria Implacável (Salvaguarda de Constituição ' + _rrTotal + ' vs CD ' + _rrDc + ').');
         }
     }
 
@@ -28849,16 +28849,16 @@ function simFormatTargetConditionPills(u) {
                 pills.push('<span class="tcc-cond-pill tcc-cond-pill--poison" title="Envenenado : Desvantagem em ataques e testes de habilidade">🧪 Envenenado</span>');
                 seen['poison'] = true;
             } else if (!seen['paralyzed'] && (st.paralyzed || stId.indexOf('paraly') >= 0 || stN.indexOf('paralisad') >= 0)) {
-                pills.push('<span class="tcc-cond-pill tcc-cond-pill--paralyzed" title="Paralisado : Incapacitado; falha automática em TR FOR/DES; ataques a até 1,5m são críticos">Paralisado</span>');
+                pills.push('<span class="tcc-cond-pill tcc-cond-pill--paralyzed" title="Paralisado : Incapacitado; falha automática em Salvaguardas de Força e Destreza; ataques a até 1,5m são críticos">Paralisado</span>');
                 seen['paralyzed'] = true;
             } else if (!seen['stun'] && (st.stunned || stId.indexOf('stun') >= 0 || stN.indexOf('atordoad') >= 0)) {
-                pills.push('<span class="tcc-cond-pill tcc-cond-pill--stunned" title="Atordoado : Incapacitado; falha automática em TR FOR/DES; ataques recebidos com Vantagem">💫 Atordoado</span>');
+                pills.push('<span class="tcc-cond-pill tcc-cond-pill--stunned" title="Atordoado : Incapacitado; falha automática em Salvaguardas de Força e Destreza; ataques recebidos com Vantagem">Atordoado</span>');
                 seen['stun'] = true;
             } else if (!seen['frightened'] && (st.frightened || stId.indexOf('fright') >= 0 || stN.indexOf('amedrontad') >= 0)) {
-                pills.push('<span class="tcc-cond-pill tcc-cond-pill--frightened" title="Amedrontado : Desvantagem em testes e ataques enquanto a fonte do medo estiver visível">😨 Amedrontado</span>');
+                pills.push('<span class="tcc-cond-pill tcc-cond-pill--frightened" title="Amedrontado : Desvantagem em testes e ataques enquanto a fonte do medo estiver visível">Amedrontado</span>');
                 seen['frightened'] = true;
             } else if (!seen['restrained'] && (st.restrained || stId.indexOf('restrain') >= 0 || stN.indexOf('contid') >= 0)) {
-                pills.push('<span class="tcc-cond-pill tcc-cond-pill--restrained" title="Contido : Deslocamento 0; ataques recebidos com Vantagem; desvantagem em TR DES">⛓️ Contido</span>');
+                pills.push('<span class="tcc-cond-pill tcc-cond-pill--restrained" title="Contido : Deslocamento 0; ataques recebidos com Vantagem; desvantagem em Salvaguarda de Destreza">Contido</span>');
                 seen['restrained'] = true;
             } else if (!seen['dodge'] && (stId === 'esquiva' || st.dodge || stN.indexOf('esquiv') >= 0)) {
                 pills.push('<span class="tcc-cond-pill tcc-cond-pill--dodge" title="Ação Esquivar : Ataques contra este alvo sofrem Desvantagem">🛡️ Esquiva</span>');
@@ -32355,7 +32355,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
             var hasEvasion = !autoFailDex && !_spIncap && ((typeof _simHasEvasion === 'function') ? _simHasEvasion(u) : (Array.isArray(u.se) && u.se.some(function (st) { return st && (st.turnsLeft == null || st.turnsLeft > 0) && st.halfDmgDexSaveOnly; })));
             var fin = ok ? (hasEvasion ? 0 : Math.floor(raw / 2)) : (hasEvasion ? Math.floor(raw / 2) : raw);
             var appliedSplash = fin > 0 ? simApplyDirectHazardDamage(state, u, fin, sDmgType, { noReduction: true }) : 0;
-            if (state.log) state.log.push('💥 ' + obs.name + ' atinge ' + u.n + ' (TR DES ' + (autoFailDex ? 'falha auto' : (sr + (dMod >= 0 ? '+' : '') + dMod + '=' + (sr + dMod))) + ' vs CD ' + saveDc + ': ' + (ok ? (hasEvasion ? 'Evasão! 0' : 'metade') : 'falha') + ') — ' + appliedSplash + ' dano de ' + sDmgType + '!');
+            if (state.log) state.log.push('◆ ' + obs.name + ' atinge ' + u.n + ' (Salvaguarda de Destreza ' + (autoFailDex ? 'falha auto' : (sr + (dMod >= 0 ? '+' : '') + dMod + '=' + (sr + dMod))) + ' vs CD ' + saveDc + ': ' + (ok ? (hasEvasion ? 'Evasão! 0' : 'metade') : 'falha') + ') — ' + appliedSplash + ' dano de ' + sDmgType + '!');
         });
     };
 
@@ -35634,9 +35634,9 @@ function appendDamageRollSummary(parent, rolls, die, dmgMod, crit, actor, reduct
         rowsHtml += '<div class="dmg-math-breakdown-row"><span>Dano Final Aplicado:</span><strong style="color:#e8a070;">' + total + ' → ' + reductionMeta.appliedTotal + '</strong></div>';
     }
     if (reductionMeta.concRes && reductionMeta.concRes.tested) {
-        rowsHtml += '<div class="dmg-math-breakdown-row"><span>Teste de Concentração:</span><strong>TR CON ' + reductionMeta.concRes.total + ' vs CD ' + reductionMeta.concRes.dc + ' (' + (reductionMeta.concRes.success ? 'Mantida' : 'Quebrada') + ')</strong></div>';
+        rowsHtml += '<div class="dmg-math-breakdown-row"><span>Teste de Concentração:</span><strong>Salvaguarda de Constituição ' + reductionMeta.concRes.total + ' vs CD ' + reductionMeta.concRes.dc + ' (' + (reductionMeta.concRes.success ? 'Mantida' : 'Quebrada') + ')</strong></div>';
     } else if (reductionMeta && reductionMeta.hasConcentration) {
-        rowsHtml += '<div class="dmg-math-breakdown-row"><span>Salvaguarda de Concentração:</span><strong>TR CON CD ' + (reductionMeta.concDc || 10) + '</strong></div>';
+        rowsHtml += '<div class="dmg-math-breakdown-row"><span>Salvaguarda de Concentração:</span><strong>Salvaguarda de Constituição CD ' + (reductionMeta.concDc || 10) + '</strong></div>';
     }
     if (reductionMeta && reductionMeta.aoeSharedDamage) {
         rowsHtml += '<div class="dmg-math-breakdown-row"><span>Regra de Área:</span><strong>Rolagem única compartilhada por todas as criaturas na área</strong></div>';
@@ -35727,7 +35727,7 @@ function simBuildAttackSkipRows(r, atkShown, hitRes, effAc, actor, target, dmgRo
             parts += ' [Esquiva ½]';
         }
     }
-    if (reductionMeta && reductionMeta.hasConcentration) parts += ' [TR CON CD ' + (reductionMeta.concDc || 10) + ']';
+    if (reductionMeta && reductionMeta.hasConcentration) parts += ' [Salvaguarda de Constituição CD ' + (reductionMeta.concDc || 10) + ']';
 
     var actorUtype = actor.t === 'p' ? 'player' : (actor.t === 'a' ? 'ally' : 'enemy');
     var targetUtype = target.t === 'p' ? 'player' : (target.t === 'a' ? 'ally' : 'enemy');
@@ -40865,7 +40865,7 @@ function showTargetActionMenu(targetIdx, uid) {
     }
     var concBuff = (u.se || []).find(function (st) { return st && st.concentration; });
     if (concBuff) {
-        metaBadges.push('<span class="tam-meta-badge" style="background:rgba(159,122,234,0.22);border-color:rgba(183,148,244,0.7);color:#e9d8fd;" title="Dano força TR CON (CD 10 ou metade do dano) para quebrar">🧠 Conc: ' + escHtml(concBuff.n || 'Magia') + '</span>');
+        metaBadges.push('<span class="tam-meta-badge" style="background:rgba(159,122,234,0.22);border-color:rgba(183,148,244,0.7);color:#e9d8fd;" title="Dano exige Salvaguarda de Constituição (CD 10 ou metade do dano) para manter">◆ Conc: ' + escHtml(concBuff.n || 'Magia') + '</span>');
     }
     (u.se || []).forEach(function (st) {
         if (!st || st.concentration) return;
@@ -45988,7 +45988,7 @@ function showSkillUseConfirmPopup(skill) {
             } else {
                 primaryRows.push('<div style="color:#a5d6a7;">◈ Exige Concentração Ativa</div>');
             }
-            advSkillRows.push('<div class="v-adv-row"><span class="v-adv-k">Regra de Concentração</span><span class="v-adv-v">Apenas 1 magia de concentração ativa; sofrer dano exige TR CON (CD 10 ou metade do dano)</span></div>');
+            advSkillRows.push('<div class="v-adv-row"><span class="v-adv-k">Regra de Concentração</span><span class="v-adv-v">Apenas 1 magia de concentração ativa; sofrer dano exige Salvaguarda de Constituição (CD 10 ou metade do dano)</span></div>');
         }
         if (advSkillRows.length) {
             primaryRows.push(buildAdvancedViewDrawerHtml('Visualização Avançada (Fórmulas & Regras)', advSkillRows.join('')));
@@ -51007,13 +51007,13 @@ async function playTurnUndead(casterIdx, undeadIdxs, skill) {
             success: _ok
         });
         if (_ok) {
-            s.log.push('  → ' + u.n + ' — TR SAB ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (resiste à expulsão).');
+            s.log.push('  → ' + u.n + ' — Salvaguarda de Sabedoria ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (resiste à expulsão).');
             if (_elU && typeof spawnSkillImpactLabel === 'function') {
-                try { spawnSkillImpactLabel(_elU, '🛡️ RESISTIU!', 'buff'); } catch (eTuRes) {}
+                try { spawnSkillImpactLabel(_elU, '◆ RESISTIU!', 'buff'); } catch (eTuRes) {}
             }
         } else if (_destroyCrMax >= 0 && u.cr != null && Number(u.cr) <= _destroyCrMax) {
             u.hp = 0; u.alive = false; u.isDead = true; u.dying = false;
-            s.log.push('  → ' + u.n + ' — TR SAB ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (falha): DESTRUÍDO PELA LUZ DIVINA (ND ≤ ' + _destroyCrMax + ')!');
+            s.log.push('  → ' + u.n + ' — Salvaguarda de Sabedoria ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (falha): DESTRUÍDO PELA LUZ DIVINA (ND ≤ ' + _destroyCrMax + ')!');
             if (_elU && typeof spawnSkillImpactLabel === 'function') {
                 try { spawnSkillImpactLabel(_elU, '✦ DESTRUÍDO!', 'crit'); } catch (eTuDst) {}
             }
@@ -51025,7 +51025,7 @@ async function playTurnUndead(casterIdx, undeadIdxs, skill) {
                 wakeOnDamage: !!aed.wakeOnDamage,
                 dndCondition: aed.dndCondition || 'Expulso'
             });
-            s.log.push('  → ' + u.n + ' — TR SAB ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (falha): EXPULSO — foge e perde o turno!');
+            s.log.push('  → ' + u.n + ' — Salvaguarda de Sabedoria ' + _roll + '+' + _mod + '=' + _total + ' vs CD ' + dc + ' (falha): EXPULSO — foge e perde o turno!');
             if (typeof playBuffVfxOnCell === 'function' && _uUid) { try { playBuffVfxOnCell(_uUid, 'sanctuary'); } catch (e) {} }
             if (_uUid && window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function') {
                 try { window.Combat2Scene3D.playActionCue(_uUid, 'sanctuary_block'); } catch (_) {}
@@ -55219,7 +55219,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 _sanOk = true;
             }
             if (!_sanOk) {
-                s.log.push(actor.n + ' tenta atacar ' + target.n + ' — TR SAB vs Santuário FALHA (' +
+                s.log.push(actor.n + ' tenta atacar ' + target.n + ' — Salvaguarda de Sabedoria vs Santuário FALHA (' +
                     _sanRoll + '+' + _sanMod + '=' + _sanTotal + ' vs CD ' + _sanDc + ') — ataque ANULADO!');
                 render(s);
                 try {
@@ -55229,13 +55229,13 @@ async function playTurn(aIdx, tIdx, opts) {
                         window._combatVfx.sanctuaryBlock(_sanTgtEl);
                     }
                     if (_sanTgtEl && typeof spawnSkillImpactLabel === 'function') {
-                        spawnSkillImpactLabel(_sanTgtEl, '✨ SANTUÁRIO BLOQUEOU!', 'save-pass');
+                        spawnSkillImpactLabel(_sanTgtEl, '◆ SANTUÁRIO BLOQUEOU!', 'save-pass');
                     }
                 } catch (_eSanLbl) {}
                 await sleep(800);
                 return;
             } else {
-                s.log.push(actor.n + ' — TR SAB vs Santuário OK (' + _sanRoll + '+' + _sanMod + '=' + _sanTotal + ' vs CD ' + _sanDc + ') — prossegue.');
+                s.log.push(actor.n + ' — Salvaguarda de Sabedoria vs Santuário OK (' + _sanRoll + '+' + _sanMod + '=' + _sanTotal + ' vs CD ' + _sanDc + ') — prossegue.');
             }
         }
     }
@@ -56289,7 +56289,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 /* V1.7 Sprint-17 Ronda 31 (2026-04-21 QA log breakdown) — NAT 20/1 em Repreensão Infernal. */
                 var _rebRollTxt = _rebukeSaveRoll === 20 ? 'NAT 20!' : _rebukeSaveRoll === 1 ? 'NAT 1!' :
                     'd20 ' + _rebukeSaveRoll + '+' + _rebukeSaveMod + '=' + _rebukeSaveTotal;
-                s.log.push(actor.n + ' — TR DES vs Repreensão Infernal CD ' + _rebukeDc + ': ' + _rebRollTxt +
+                s.log.push(actor.n + ' — Salvaguarda de Destreza vs Repreensão Infernal CD ' + _rebukeDc + ': ' + _rebRollTxt +
                     (_rebukeSaveSuccess ? ' SUCESSO (½).' : ' FALHA (dano total).'));
                 var _aUidR = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, aIdx) : null;
                 if (_aUidR) {
@@ -56973,7 +56973,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 /* V1.7 Sprint-17 Ronda 31 (2026-04-21 QA log breakdown) — NAT 20/1 em Repreensão PÓS-DANO. */
                 var _rebRollTxtP = _rebukeSaveRollP === 20 ? 'NAT 20!' : _rebukeSaveRollP === 1 ? 'NAT 1!' :
                     'd20 ' + _rebukeSaveRollP + '+' + _rebukeSaveModP + '=' + _rebukeSaveTotalP;
-                s.log.push(actor.n + ' — TR DES vs Repreensão Infernal (pós-dano) CD ' + _rebukeDcP + ': ' + _rebRollTxtP +
+                s.log.push(actor.n + ' — Salvaguarda de Destreza vs Repreensão Infernal (pós-dano) CD ' + _rebukeDcP + ': ' + _rebRollTxtP +
                     (_rebukeSaveSuccessP ? ' SUCESSO (½).' : ' FALHA (dano total).'));
                 /* VFX de fogo no atacante */
                 var _aUidRP = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, aIdx) : null;
@@ -57392,14 +57392,14 @@ async function playTurn(aIdx, tIdx, opts) {
                 if (s && s.log) s.log.push(target.n + ' usa Resistência Lendária contra Garras Paralisantes!');
             }
             if (_pcOk) {
-                if (s && s.log) s.log.push(target.n + ' resiste às Garras Paralisantes (TR CON ' + _pcRoll + '+' + _pcMod + '=' + _pcTot + ' vs CD ' + _pcDc + ').');
+                if (s && s.log) s.log.push(target.n + ' resiste às Garras Paralisantes (Salvaguarda de Constituição ' + _pcRoll + '+' + _pcMod + '=' + _pcTot + ' vs CD ' + _pcDc + ').');
             } else {
                 target.se = target.se || [];
                 target.se = target.se.filter(function (x) { return !x || x.id !== 'paralyzed'; });
                 target.se.push({
                     id: 'paralyzed',
                     n: 'Paralisado (Garras)',
-                    ico: '⚡',
+                    ico: '◆',
                     kind: 'debuff',
                     turnsLeft: 10,
                     paralyzed: true,
@@ -57418,11 +57418,11 @@ async function playTurn(aIdx, tIdx, opts) {
                 if (typeof simDropConcentration === 'function') {
                     simDropConcentration(s, target, target.n + ' fica paralisado — concentração encerrada.');
                 }
-                if (s && s.log) s.log.push(target.n + ' falha no TR CON (' + _pcRoll + '+' + _pcMod + '=' + _pcTot + ' vs CD ' + _pcDc + ') e fica PARALISADO!');
+                if (s && s.log) s.log.push(target.n + ' falha na Salvaguarda de Constituição (' + _pcRoll + '+' + _pcMod + '=' + _pcTot + ' vs CD ' + _pcDc + ') e fica PARALISADO!');
                 var _pcUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
                 var _pcEl = _pcUid ? (document.querySelector('[data-unit-id="' + _pcUid + '"]') || document.querySelector('[data-uid="' + _pcUid + '"]')) : null;
                 if (_pcEl && typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(_pcEl, '⚡ PARALISADO!', 'condition');
+                    spawnSkillImpactLabel(_pcEl, '◆ PARALISADO!', 'condition');
                 }
             }
         }
@@ -57638,7 +57638,7 @@ async function playTurn(aIdx, tIdx, opts) {
                         var _pOldHp = target.hp;
                         applyHpAfterDamage(s, target, _pOldHp, Math.max(0, _pOldHp - _pDmg), { rawDmg: _pDmg, dmgType: 'poison', saveAbility: 'con', saveFailed: !_pOk, saveHalved: _pOk && _ohps.halfOnSave !== false });
                     }
-                    s.log.push(target.n + ' — TR CON contra Veneno (' + _pTot + ' vs CD ' + _pDc + '): ' + (_pOk ? 'resiste parcialmente (' + _pDmg + ' dano).' : 'sofre ' + _pDmg + ' dano de veneno!'));
+                    s.log.push(target.n + ' — Salvaguarda de Constituição contra Veneno (' + _pTot + ' vs CD ' + _pDc + '): ' + (_pOk ? 'resiste parcialmente (' + _pDmg + ' dano).' : 'sofre ' + _pDmg + ' dano de veneno!'));
                 }
             }
             if (actor.strengthDrain) {
@@ -57682,7 +57682,7 @@ async function playTurn(aIdx, tIdx, opts) {
                     autoFailStrDex: true, resistAllDmg: true,
                     repeatSave: { ability: _cohAb, saveDc: _cohDc }, saveDc: _cohDc
                 });
-                s.log.push(target.n + ' FALHA no TR (' + _cohAb.toUpperCase() + ' ' + _cohTot + ' vs CD ' + _cohDc + ') e começa a petrificar-se! Recupera com TR CON ao fim de cada turno.');
+                s.log.push(target.n + ' FALHA na salvaguarda (' + _cohAb.toUpperCase() + ' ' + _cohTot + ' vs CD ' + _cohDc + ') e começa a petrificar-se! Recupera com Salvaguarda de Constituição ao fim de cada turno.');
             }
         }
     } catch (_eCoh) { /* nunca quebra o turno */ }
