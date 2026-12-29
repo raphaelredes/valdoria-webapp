@@ -12,7 +12,9 @@
     flex: 1 1 auto;
     min-height: 0;
     max-height: min(58vh, 520px);
+    max-height: min(58dvh, 520px);
     overflow-y: auto;
+    overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
     margin: calc(-1 * var(--v-space-xs, 2px)) 0 var(--v-space-sm, 6px);
     padding-right: var(--v-space-xs, 2px);
@@ -55,11 +57,16 @@
     margin-top: var(--v-space-sm, 6px);
 }
 
-/* Button row -- 2 per row grid */
+/* Button row -- 2 per row grid (stacks on very narrow phones) */
 .unified-popup-btn-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: var(--v-space-sm, 6px);
+}
+@media (max-width: 340px) {
+    .unified-popup-btn-row {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Single button row -- full width */
@@ -71,6 +78,8 @@
    overflow-y:auto ensures scroll when content exceeds card budget */
 #unified-popup-overlay .v-popup-body {
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 /* Fechar button — parchment-subtle style */
@@ -89,6 +98,7 @@
 .unified-popup-buttons .v-popup-btn {
     text-align: left;
     padding-left: var(--v-space-xl, 16px);
+    touch-action: manipulation;
 }
 
 /* "Em Construção" placeholder for screens without dedicated renderer */
