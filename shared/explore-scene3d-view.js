@@ -352,8 +352,10 @@
         var clearedCount = 0;
         for (var ei = 0; ei < encounters.length; ei++) {
             var enc = encounters[ei];
-            var ec = Number(enc.col != null ? enc.col : (enc._hex ? enc._hex[0] : 5));
-            var er = Number(enc.row != null ? enc.row : (enc._hex ? enc._hex[1] : 5));
+            var rawEc = Number(enc.col != null ? enc.col : (enc._hex ? enc._hex[0] : 5));
+            var rawEr = Number(enc.row != null ? enc.row : (enc._hex ? enc._hex[1] : 5));
+            var ec = Math.max(0, Math.min(cols - 1, isFinite(rawEc) ? Math.floor(rawEc) : Math.floor(cols / 2)));
+            var er = Math.max(0, Math.min(rows - 1, isFinite(rawEr) ? Math.floor(rawEr) : Math.floor(rows / 2)));
             var eid = String(enc.id || ('enc_' + ei));
             var cat = String(enc.category || 'event').toLowerCase();
             var isClr = !!clearedSet[eid];
@@ -367,7 +369,7 @@
                 units.push({
                     uid: 'enc_' + eid, utype: 'enemy', name: String(enc.title || eid).slice(0, 22),
                     cls: isBoss ? 'Boss' : 'Inimigo', col: ec, row: er,
-                    hp: isClr ? 0 : (isBoss ? 100 : 40), mhp: isBoss ? 100 : 40, alive: !isClr, isDead: isClr, isBoss: isBoss,
+                    hp: isClr ? 0 : (isBoss ? 100 : 30), mhp: isBoss ? 100 : 30, alive: !isClr, isDead: isClr, isBoss: isBoss,
                 });
             } else if (isCamp) {
                 obstacleMap[ehk] = {
