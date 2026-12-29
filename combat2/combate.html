@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T12:56:47Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:01:05Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -22976,37 +22976,37 @@ function _simSaveAdvDetails(defender, ability, skill) {
     if (defender.se && defender.se.length) {
         defender.se.forEach(function (st) {
             if (!st || (st.turnsLeft != null && st.turnsLeft <= 0)) return;
-            /* Restrained: desvantagem em saves DES */
-            if (st.restrained && ab === 'dex') disReasons.push('◇ Contido (TR DES)');
-            /* Fúria: vantagem em TR de FOR */
-            if (ab === 'str' && (st.strCheckSaveAdvantage || st.strCheckAdvantage || st.rageDmg || st.id === 'furia' || st.id === 'rage')) advReasons.push('Fúria (TR FOR)');
+            /* Restrained: desvantagem em salvaguardas de DES */
+            if (st.restrained && ab === 'dex') disReasons.push('◇ Contido (Salvaguarda de DES)');
+            /* Fúria: vantagem em Salvaguarda de FOR */
+            if (ab === 'str' && (st.strCheckSaveAdvantage || st.strCheckAdvantage || st.rageDmg || st.id === 'furia' || st.id === 'rage')) advReasons.push('Fúria (Salvaguarda de FOR)');
             /* dexSaveAdvantage: Esquivar exige deslocamento > 0 e não incapacitado; outros efeitos (ex.: Pressa) aplicam diretamente */
             if (st.dexSaveAdvantage && ab === 'dex') {
                 if (st.id === 'esquiva' || st.id === 'dodge') {
                     if ((typeof _simEffectiveSpeed !== 'function' || _simEffectiveSpeed(defender) > 0) && !(typeof simHasCondition === 'function' && simHasCondition(defender, 'incapacitated'))) {
-                        advReasons.push('Esquivar (TR DES)');
+                        advReasons.push('Esquivar (Salvaguarda de DES)');
                     }
                 } else {
-                    advReasons.push((st.n || 'Vantagem') + ' (TR DES)');
+                    advReasons.push((st.n || 'Vantagem') + ' (Salvaguarda de DES)');
                 }
             }
             /* magicSaveAdvantage: só aplica a efeitos mágicos/magias */
             var _isMagEff = !!(skill && (skill.isSpell || skill.healSpell || skill.blessSpell || skill.shieldSpell || skill.magicMissiles || skill.spellAttack || skill.concentration));
-            if (st.magicSaveAdvantage && _isMagEff) advReasons.push('✦ Resistência à Magia');
+            if (st.magicSaveAdvantage && _isMagEff) advReasons.push('◆ Resistência à Magia');
             /* Generic flags for future use */
-            if (st.saveAdvantage) advReasons.push(st.n ? ('✦ ' + st.n) : '✦ Vantagem em TR');
-            if (st.saveDisadvantage) disReasons.push(st.n ? ('' + st.n) : 'Desvantagem em TR');
+            if (st.saveAdvantage) advReasons.push(st.n ? ('◆ ' + st.n) : '◆ Vantagem em Salvaguarda');
+            if (st.saveDisadvantage) disReasons.push(st.n ? ('' + st.n) : 'Desvantagem em Salvaguarda');
         });
     }
 
-    /* Sentido de Perigo (Bárbaro nv 2+): vantagem em TR DES se puder ver o efeito */
+    /* Sentido de Perigo (Bárbaro nv 2+): vantagem em Salvaguarda de DES se puder ver o efeito */
     if (ab === 'dex' && defender.cls) {
         var _dClsDs = String(defender.cls).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
         var _dLvlDs = (defender.lvl | 0) || 1;
         var _isBlindDeafIncap = (typeof simHasCondition === 'function')
             && (simHasCondition(defender, 'blind') || simHasCondition(defender, 'deafened') || simHasCondition(defender, 'incapacitated'));
         if (_dClsDs.indexOf('barbar') >= 0 && _dLvlDs >= 2 && !_isBlindDeafIncap) {
-            advReasons.push('Sentido de Perigo (TR DES)');
+            advReasons.push('Sentido de Perigo (Salvaguarda de DES)');
         }
     }
 
@@ -23118,8 +23118,8 @@ function _simTieflingRebukeSkill(dc) {
         save: { ability: 'dex', dc: (dc != null ? (dc | 0) : 12) },
         damageSpec: { n: 3, d: 10, flat: 0 },  /* 2º círculo = 3d10 */
         combatOnceId: 'hellish_rebuke_racial', isRacial: true,
-        desc: 'Reação: 3d10 fogo em quem te feriu (TR DES p/ metade). 1× por combate.',
-        helpDnd5e: 'Repreensão Infernal (Legado Infernal do Tiefling, nv 3): REAÇÃO ao receber dano; agressor faz TR de DES ou sofre 3d10 de fogo (metade em sucesso) — conjurada como magia de 2º NÍVEL.'
+        desc: 'Reação: 3d10 de fogo em quem atingiu você (Salvaguarda de DES p/ metade). 1× por combate.',
+        helpDnd5e: 'Repreensão Infernal (Legado Infernal do Tiefling, nv 3): REAÇÃO ao receber dano; agressor faz Salvaguarda de DES ou sofre 3d10 de fogo (metade em sucesso) — conjurada como magia de 2º nível.'
     };
 }
 
@@ -23142,8 +23142,8 @@ function _simSkillFaerieFire(dc) {
             dndCondition: 'Delineado (Fogo Feérico — atacado com vantagem)'
         },
         combatOnceId: 'drow_faerie_fire', isRacial: true,
-        desc: 'Delineia criaturas na área em luz (TR DES): atacantes têm vantagem contra elas. Concentração. 1× por combate.',
-        helpDnd5e: 'Fogo Feérico (Magia Drow nv 3): em um cubo de 6m, cada criatura faz TR de DES ou fica delineada por luz — todo ataque contra ela tem vantagem e ela não pode se beneficiar de invisibilidade. Concentração. 1× por combate.'
+        desc: 'Delineia criaturas na área em luz (Salvaguarda de DES): atacantes têm vantagem contra elas. Concentração. 1× por combate.',
+        helpDnd5e: 'Fogo Feérico (Magia Drow nv 3): em um cubo de 6m, cada criatura faz Salvaguarda de DES ou fica delineada por luz — todo ataque contra ela tem vantagem e ela não pode se beneficiar de invisibilidade. Concentração. 1× por combate.'
     };
 }
 function _simSkillDarkness() {
@@ -23151,10 +23151,10 @@ function _simSkillDarkness() {
         n: 'Escuridão', ico: '', cost: 0, kind: 'buff',
         buffSim: {
             id: 'darkness', turns: 3, attackerDisadvantage: true, concentration: true,
-            dndCondition: 'Escuridão (atacantes não te enxergam — desvantagem)'
+            dndCondition: 'Escuridão (atacantes não enxergam você — desvantagem)'
         },
         combatOnceId: 'darkness_racial', isRacial: true,
-        desc: 'Envolve-se em escuridão mágica: atacantes não te enxergam (desvantagem). Concentração. 1× por combate.',
+        desc: 'Envolve-se em escuridão mágica: atacantes não enxergam você (desvantagem). Concentração. 1× por combate.',
         helpDnd5e: 'Escuridão (Magia Drow nv5 / Legado de Asmodeus nv5): cria escuridão mágica que bloqueia até visão no escuro; atacantes ficam com DESVANTAGEM. Concentração. 1× por combate.'
     };
 }
@@ -23165,8 +23165,8 @@ function _simSkillBurningHands(dc) {
         save: { ability: 'dex', dc: dc },
         damageSpec: { n: 4, d: 6, flat: 0 },
         combatOnceId: 'mephistopheles_burning_hands', isRacial: true,
-        desc: 'Cone de fogo: 4d6 em área (TR DES p/ metade). 1× por combate.',
-        helpDnd5e: 'Mãos Flamejantes (Legado de Mephistopheles nv3): cone de fogo, 4d6 a cada alvo; TR DES p/ metade. Conjurada como magia de 2º círculo. 1× por combate.'
+        desc: 'Cone de fogo: 4d6 em área (Salvaguarda de DES p/ metade). 1× por combate.',
+        helpDnd5e: 'Mãos Flamejantes (Legado de Mephistopheles nv 3): cone de fogo, 4d6 a cada alvo; Salvaguarda de DES p/ metade. Conjurada como magia de 2º círculo. 1× por combate.'
     };
 }
 function _simSkillRayOfSickness(dc) {
