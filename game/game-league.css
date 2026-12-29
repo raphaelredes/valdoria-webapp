@@ -184,6 +184,8 @@
   font-family: var(--v-font-display, 'Cinzel', serif);
   font-weight: 700;
   font-size: var(--v-font-body, 14px);
+  min-height: 44px;
+  touch-action: manipulation;
   cursor: pointer;
   letter-spacing: 1px;
   text-shadow: 0 1px 0 rgba(255,255,255,0.4);

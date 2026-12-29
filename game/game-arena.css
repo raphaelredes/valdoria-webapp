@@ -852,6 +852,8 @@
     font-family: var(--v-font, 'Marcellus', serif);
     font-size: var(--v-font-body, 14px);
     font-weight: 600;
+    min-height: 44px;
+    touch-action: manipulation;
     cursor: pointer;
     transition: all var(--v-transition, 0.2s ease);
     -webkit-tap-highlight-color: transparent;
@@ -1100,6 +1102,8 @@
         var(--arena-stone-1) 100%);
     border: 1px solid var(--v-border, #4a3828);
     border-radius: var(--v-radius, 10px);
+    min-height: 44px;
+    touch-action: manipulation;
     cursor: pointer;
     transition: all var(--v-transition, 0.2s ease);
     -webkit-tap-highlight-color: transparent;

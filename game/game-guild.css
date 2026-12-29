@@ -286,6 +286,10 @@
 
   border-radius: var(--v-radius-sm, 6px);
 
+  min-height: 44px;
+
+  touch-action: manipulation;
+
   cursor: pointer;
 
   transition: all var(--v-transition-base, 0.3s ease);
@@ -1000,6 +1004,10 @@
 
   text-transform: uppercase;
 
+  min-height: 44px;
+
+  touch-action: manipulation;
+
   cursor: pointer;
 
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 var(--v-gold-light, #dbb668);
@@ -1233,6 +1241,10 @@
   font-weight: 700;
 
   letter-spacing: 1px;
+
+  min-height: 44px;
+
+  touch-action: manipulation;
 
   cursor: pointer;
 
@@ -1665,6 +1677,10 @@
   color: var(--v-text-bright, var(--v-text-bright, #e8dcc8));
 
   font-size: var(--v-font-sm, 12px);
+
+  min-height: 44px;
+
+  touch-action: manipulation;
 
   cursor: pointer;
 

@@ -29,6 +29,7 @@
   align-items: flex-start;
   padding: var(--v-space-md-lg, 10px) var(--v-space-md-lg, 10px) 9px var(--v-space-lg, 12px);
   min-height: 80px;
+  touch-action: manipulation;
   /* Tier accent border subtle — usa --tier-color setado via JS */
   border-color: color-mix(in srgb, var(--tier-color, var(--v-gold-35)) 35%, var(--v-gold-35));
 }
