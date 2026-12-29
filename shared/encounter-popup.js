@@ -2149,7 +2149,7 @@
           text: '• No Acampamento: Companheiro calmo e ponderado. Não cria intrigas nem entra em pânico durante vigílias noturnas ou tempestades.\n• Em Negociações: Não se impressiona com apelos emocionais ou ameaças vazias; responde apenas a argumentos racionais e termos justos.\n• Na Estrada: Mantém a marcha constante sem reclamar de cansaço ou intempéries.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Possui alta resiliência psicológica. Em testes de resistência contra medo (condição Amedrontado), intimidações ou efeitos de abalo moral, mantém postura inabalável na linha de frente da comitiva.'
         }
       ]
@@ -2168,7 +2168,7 @@
           text: '• No Acampamento: Pode soar ranzinza em conversas cotidianas, mas é leal e protege a retaguarda com ferocidade.\n• Em Negociações: Detesta enrolação. Se tentar enrolá-lo em barganhas, perderá a paciência e aumentará o valor do contrato.\n• Na Estrada: Sempre pronto para o combate, reage agressivamente a qualquer sinal de emboscada.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Eficaz em afastar curiosos, batedores e espiões através de presença intimidadora natural.'
         }
       ]
@@ -2187,7 +2187,7 @@
           text: '• No Acampamento: Passa o tempo polindo equipamentos, contando moedas e avaliando os espólios obtidos nas batalhas.\n• Em Negociações: Negociador tenaz. Pechinchar com ele exige astúcia, pois ele conhece o valor exato de cada serviço.\n• Na Estrada: Altamente motivado por recompensas gordas; enfrentará perigos maiores se houver promessa de grande pilhagem.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Percepção afiada para localizar baús trancados, compartimentos secretos e gemas preciosas entre os despojos.'
         }
       ]
@@ -2206,7 +2206,7 @@
           text: '• No Acampamento: Promove ordem e harmonia na comitiva, evitando discórdias e zelando pelo bem-estar de todos.\n• Em Negociações: Concede descontos honrados se a missão envolver defender os inocentes ou lutar por uma causa justa.\n• Na Estrada: Recusa táticas covardes ou traições, posicionando-se sempre como escudo dos mais fracos.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Inspira confiança perante guardas, nobres e clérigos da cidade, facilitando interações diplomáticas e acordos formais.'
         }
       ]
@@ -2225,7 +2225,7 @@
           text: '• No Acampamento: Analisa mapas, rotas alternativas e hábitos das criaturas da região para antecipar armadilhas.\n• Em Negociações: Respeita interlocutores inteligentes; aceita negociar o contrato se reconhecer uma proposta vantajosa para ambos.\n• Na Estrada: Sugere posições elevadas, caminhos discretos e emboscadas bem planejadas para poupar recursos.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Vantagem tática no posicionamento inicial de combate e facilidade em testes opostos de Intuição e Percepção contra blefes.'
         }
       ]
@@ -2244,7 +2244,7 @@
           text: '• No Acampamento: Inquieto durante descansos longos, sempre conferindo as armas e querendo retomar a marcha o quanto antes.\n• Em Negociações: Facilmente persuadido a aceitar contratos se a proposta prometer perigos reais e ação imediata.\n• Na Estrada: O primeiro a investir contra o perigo ao menor sinal de embate.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Bônus de prontidão para combate (Iniciativa) e rapidez ao reagir a chamados de socorro na estrada.'
         }
       ]
@@ -2263,7 +2263,7 @@
           text: '• No Acampamento: Conta relatos exagerados de suas vitórias, elevando o moral do grupo com gargalhadas e causos épicos.\n• Em Negociações: Ofende-se se seu renome for desprezado, mas cede com facilidade se receber elogios legítimos à sua destreza.\n• Na Estrada: Adora chamar a atenção dos inimigos para si e dar golpes espalhafatosos.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Chamariz natural em batalhas, atraindo o foco dos adversários para aliviar a pressão sobre conjuradores e aliados frágeis.'
         }
       ]
@@ -2282,7 +2282,7 @@
           text: '• No Acampamento: Verifica armadilhas perimetrais, raciona provisões com rigor e mantém sentinelas atentas.\n• Em Negociações: Exige garantias sobre os perigos da missão; se a estrada for perigosa demais, cobrará adicionais de segurança.\n• Na Estrada: Antecipa desmoronamentos, emboscadas de salteadores e plantas venenosas.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Previne que a comitiva seja pega de surpresa (Surprise Round) em viagens e acampamentos da estrada.'
         }
       ]
@@ -2301,7 +2301,7 @@
           text: '• No Acampamento: Cuida disciplinadamente de suas armas e armaduras; não se envolve em dilemas morais do grupo.\n• Em Negociações: Negócio é negócio. Mantém um padrão profissional e respeita contrapropostas bem fundamentadas.\n• Na Estrada: Executa ordens difíceis sem pestanejar, mantendo a disciplina da linha de batalha.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Firmeza sob fogo cerrado, disciplina de formação marcial e confiabilidade mecânica em turnos táticos.'
         }
       ]
@@ -2320,7 +2320,7 @@
           text: '• No Acampamento: Compartilha comida com os famintos, acolhe refugiados e incentiva os companheiros a manterem a esperança.\n• Em Negociações: Disposto a reduzir significativamente suas exigências financeiras se a causa for honrada e altruísta.\n• Na Estrada: Jamais abandona um aliado para trás, arriscando a própria vida para salvar os companheiros.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Fortalece a coesão do grupo contra o desespero e a corrupção mágica das terras desoladas.'
         }
       ]
@@ -2339,7 +2339,7 @@
           text: '• No Acampamento: Prefere os cantos escuros e vigílias solitárias. Não fala sobre o próprio passado, mas cumpre suas tarefas com perfeição.\n• Em Negociações: Comunica-se por olhares e acenos; aceita ou recusa termos sem discutir.\n• Na Estrada: Movimenta-se sem fazer ruído, tornando-se invisível para a maioria dos sentinelas inimigos.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Bônus natural em infiltração furtiva e discrição na floresta ou ruínas.'
         }
       ]
@@ -2358,7 +2358,7 @@
           text: '• No Acampamento: Toca canções, compartilha histórias engraçadas e ajuda a descontrair a mente dos aventureiros feridos.\n• Em Negociações: Conquista a simpatia de mercadores e estalajadeiros, conseguindo informações e descontos sociais.\n• Na Estrada: Alivia o cansaço psicológico da comitiva, renovando as forças durante descansos curtos e longos.'
         },
         {
-          title: 'Regras & Mecânica D&D 5e',
+          title: 'Regras & Mecânica',
           text: 'Facilita o descanso do grupo, ajudando a recuperar o ânimo moral e a coesão social da comitiva.'
         }
       ]
@@ -2828,7 +2828,7 @@
       title: 'Humano Variante · Sub-raça',
       subtitle: 'Especialização Precoce · Ambição e Talento',
       desc: 'Representa humanos com determinação extraordinária e vocação específica desde a juventude.',
-      traits: '• +1 em dois atributos distintos.\n• Proficiência em uma perícia adicional.\n• Um Talento de D&D 5e à escolha.',
+      traits: '• +1 em dois atributos distintos.\n• Proficiência em uma perícia adicional.\n• Um Talento à escolha.',
       rules: 'Uma das escolhas mais versáteis do RPG para customização marcial ou mágica.'
     },
     'humano_padrao': {
@@ -3106,7 +3106,7 @@
             text: 'Impacta as conversas de acampamento, diálogos na estrada e a propensão a aceitar termos de contrato e barganhas.'
           },
           {
-            title: 'Regras & Mecânica D&D 5e',
+            title: 'Regras & Mecânica',
             text: 'Molda os traços de personalidade, ideais, vínculos e falhas que orientam as decisões de interpretação e reações morais do personagem.'
           }
         ]
@@ -3132,7 +3132,7 @@
       sections.push({ title: 'Perícias & Testes Governados (d20)', text: info.skillsText });
     }
     sections.push({
-      title: 'Regras & Mecânica D&D 5e',
+      title: 'Regras & Mecânica',
       text: info.rules + '\n\n• Valor Deste Personagem: ' + val + '\n• Modificador Atual: ' + _csFmtMod(mod) + ' (somado a jogadas e testes deste atributo)'
     });
     _openSheetInfoDialog({
@@ -3150,7 +3150,7 @@
       sub: 'Estatística de Combate e Sobrevivência',
       desc: 'Métrica de combate fundamental para a resistência do aventureiro.',
       travel: 'Afeta o desempenho em batalha e na marcha.',
-      rules: 'Calculado de acordo com as regras canônicas de D&D 5e.'
+      rules: 'Calculado de acordo com as regras canônicas do sistema.'
     };
     _openSheetInfoDialog({
       title: info.name + ': ' + val,
@@ -3458,7 +3458,7 @@
       bArmor.setAttribute('role', 'button');
       bArmor.setAttribute('tabindex', '0');
       bArmor.setAttribute('title', 'Tocar para ver detalhes de ' + ch.armor_type);
-      bArmor.innerHTML = '<span>⚔️</span> <span>' + _stripEmojis(ch.armor_type) + '</span>';
+      bArmor.innerHTML = '<span>◆</span> <span>' + _stripEmojis(ch.armor_type) + '</span>';
       bArmor.addEventListener('click', function(e) {
         e.stopPropagation();
         _showArmorDetail(ch.armor_type);

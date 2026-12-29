@@ -104,6 +104,30 @@
         return Math.max(Math.abs(x1 - x2), Math.abs(y1 - y2), Math.abs(z1 - z2));
     }
 
+    function _oddqToPixel(col, row) {
+        return [col * 1.5, (row + ((col & 1) ? 0.5 : 0.0)) * Math.sqrt(3.0)];
+    }
+
+    function _hasLineOfSight(c1, r1, c2, r2, blockers) {
+        var dist = _hexDist(c1, r1, c2, r2);
+        if (dist <= 1) return true;
+        var p1 = _oddqToPixel(c1, r1);
+        var p2 = _oddqToPixel(c2, r2);
+        var steps = Math.max(2, dist * 3);
+        var sq3 = Math.sqrt(3.0);
+        for (var i = 1; i < steps; i++) {
+            var t = i / steps;
+            var px = p1[0] + (p2[0] - p1[0]) * t;
+            var py = p1[1] + (p2[1] - p1[1]) * t;
+            var colEst = Math.round(px / 1.5);
+            var rowEst = Math.round(py / sq3 - ((colEst & 1) ? 0.5 : 0.0));
+            if (!(colEst === c1 && rowEst === r1) && !(colEst === c2 && rowEst === r2)) {
+                if (blockers[colEst + ',' + rowEst]) return false;
+            }
+        }
+        return true;
+    }
+
     function _hasDarkvision() {
         var p = (global.S && global.S.player) || {};
         var hay = String((p.race || '') + ' ' + (p.subrace || '')).toLowerCase();
@@ -276,7 +300,7 @@
             : (weatherKey === 'storm' && biomeKey === 'volcanic' ? 'embers'
             : (biomeKey === 'volcanic' && weatherKey === 'clear' ? 'embers' : weatherKey)));
 
-        var elevationMap = {}, obstacleMap = {}, difficultMap = {}, surfaces = [], lights = [];
+        var elevationMap = {}, obstacleMap = {}, difficultMap = {}, surfaces = [], lights = [], blockers = {};
         for (var r = 0; r < Math.min(rows, grid.length); r++) {
             var line = grid[r];
             for (var c = 0; c < Math.min(cols, line.length); c++) {
@@ -285,6 +309,7 @@
                 if (info[0] !== 0) elevationMap[hk] = { elevation: info[0] };
                 if (info[1]) {
                     obstacleMap[hk] = info[1];
+                    if (info[1].cover === 'total') blockers[hk] = true;
                     if (info[1].obstacle_kind === 'brazier') lights.push([c, r, 3, 5]);
                     if (info[1].obstacle_kind === 'arcane_crystal') lights.push([c, r, 2, 4]);
                 }
@@ -405,15 +430,16 @@
                     vis = dp <= 1;
                     dim = false;
                 } else {
+                    var hasLos = _hasLineOfSight(spawnC, spawnR, vc, vr, blockers);
                     var litB = false, litD = false;
                     for (var li = 0; li < lights.length; li++) {
                         var dl = _hexDist(lights[li][0], lights[li][1], vc, vr);
                         if (dl <= lights[li][2]) { litB = true; break; }
                         if (dl <= lights[li][3]) litD = true;
                     }
-                    if (!ambientDark && !ambientDim) { vis = dp <= wxRad; dim = !vis && dp <= wxRad + 2; }
-                    else if (ambientDim) { vis = litB || (darkvision && dp <= wxRad); dim = !vis && dp <= Math.max(wxRad, 7); }
-                    else { vis = litB && dp <= wxRad; dim = !vis && (litD || (darkvision && dp <= Math.max(5, wxRad))); }
+                    if (!ambientDark && !ambientDim) { vis = hasLos && dp <= wxRad; dim = hasLos && !vis && dp <= wxRad + 2; }
+                    else if (ambientDim) { vis = hasLos && (litB || (darkvision && dp <= wxRad)); dim = hasLos && !vis && dp <= Math.max(wxRad, 7); }
+                    else { vis = hasLos && litB && dp <= wxRad; dim = hasLos && !vis && (litD || (darkvision && dp <= Math.max(5, wxRad))); }
                 }
                 visionMap[vhk] = { visible: !!vis, dim: !!(dim && !vis), isEdge: !!(vis || dim) && dp >= Math.max(3, wxRad - 1) };
             }

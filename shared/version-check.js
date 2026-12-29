@@ -187,7 +187,7 @@
     banner.id = _config.bannerId;
     banner.className = 'v-update-banner';
     banner.innerHTML = ''
-      + '<span class="v-update-banner-icon">✨</span>'
+      + '<span class="v-update-banner-icon">✧</span>'
       + '<span class="v-update-banner-text">Nova versão disponível'
       +   '<span class="v-update-banner-countdown" id="v-upd-cd">10s</span>'
       + '</span>'
