@@ -238,6 +238,28 @@
         return [0, null, null, null];
     }
 
+    function _ensureWalkableSpawn(gridRows, cols, rows, sc, sr) {
+        function blocked(c, r) {
+            if (r < 0 || r >= gridRows.length || c < 0 || c >= gridRows[r].length) return true;
+            var ch = gridRows[r].charAt(c);
+            return ch === '#' || ch === 'M' || ch === 'L';
+        }
+        if (!blocked(sc, sr)) return [sc, sr];
+        var drs = [-1, -2];
+        for (var i = 0; i < drs.length; i++) {
+            if (!blocked(sc, sr + drs[i])) return [sc, sr + drs[i]];
+        }
+        for (var rad = 1; rad <= 3; rad++) {
+            for (var dr = -rad; dr <= rad; dr++) {
+                for (var dc = -rad; dc <= rad; dc++) {
+                    var nc = sc + dc, nr = sr + dr;
+                    if (nc >= 0 && nc < cols && nr >= 0 && nr < rows && !blocked(nc, nr)) return [nc, nr];
+                }
+            }
+        }
+        return [sc, sr];
+    }
+
     function buildLocalScenePayload(opts) {
         opts = opts || {};
         var kind = opts.kind || 'area';
@@ -269,6 +291,11 @@
             title = fm.name || targetId;
             spawnC = (fm.spawnCol != null) ? fm.spawnCol : Math.floor(cols / 2);
             spawnR = (fm.spawnRow != null) ? fm.spawnRow : rows - 1;
+            spawnC = Math.max(0, Math.min(cols - 1, Math.floor(Number(spawnC) || 0)));
+            spawnR = Math.max(0, Math.min(rows - 1, Math.floor(Number(spawnR) || 0)));
+            var _ws = _ensureWalkableSpawn(grid, cols, rows, spawnC, spawnR);
+            spawnC = _ws[0];
+            spawnR = _ws[1];
             encounters = Array.isArray(fm.dungeonEncounters) ? fm.dungeonEncounters : [];
             restHex = fm.restHex || null;
             boss = fm.boss || null;

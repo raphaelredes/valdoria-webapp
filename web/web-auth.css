@@ -54,6 +54,10 @@ body.wa-portal {
 
   overflow-x: hidden;
 
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+
   display: flex;
 
   flex-direction: column;
@@ -492,6 +496,8 @@ body.wa-portal {
     font-weight: 700;
 
     cursor: pointer;
+
+    touch-action: manipulation;
 
     transition: border-color var(--v-transition, 0.2s), box-shadow var(--v-transition, 0.2s), transform var(--v-transition, 0.2s);
 
@@ -977,6 +983,8 @@ body.wa-portal {
 
     cursor: pointer;
 
+    touch-action: manipulation;
+
     transition: border-color var(--v-transition, 0.2s), box-shadow var(--v-transition, 0.2s), transform var(--v-transition, 0.2s);
 
     position: relative;
@@ -1187,6 +1195,8 @@ body.wa-portal {
 
     cursor: pointer;
 
+    touch-action: manipulation;
+
     box-shadow: 0 3px 12px var(--v-gold-30), inset 0 1px 0 rgba(255, 255, 255, 0.15);
 
     transition: opacity var(--v-transition, 0.2s), transform var(--v-transition, 0.2s), box-shadow var(--v-transition, 0.2s);
@@ -1254,6 +1264,8 @@ body.wa-portal {
     color: var(--v-gold, #c4953a);
 
     cursor: pointer;
+
+    touch-action: manipulation;
 
     transition: border-color var(--v-transition, 0.2s), color var(--v-transition, 0.2s), background var(--v-transition, 0.2s);
 
@@ -1423,6 +1435,8 @@ html.tg-webapp .wa-btn-logout { display: none !important; }
     color: var(--v-text-dim, #a09484);
 
     cursor: pointer;
+
+    touch-action: manipulation;
 
     transition: border-color var(--v-transition, 0.2s), color var(--v-transition, 0.2s);
 

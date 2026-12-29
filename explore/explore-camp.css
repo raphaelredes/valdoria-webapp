@@ -103,8 +103,8 @@
   white-space: nowrap;
 }
 .camp-hud-close {
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.15);
@@ -113,6 +113,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   line-height: 1;
   transition: all 0.15s ease;
@@ -907,6 +908,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   border-top: 1px solid rgba(196, 149, 58, 0.22);
   box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.7);
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 
@@ -917,6 +919,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   align-items: center;
   gap: 11px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   margin-bottom: 8px;
   position: relative;
@@ -1091,6 +1094,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   border: 1px solid rgba(196, 149, 58, 0.35);
   border-radius: 10px;
   cursor: pointer;
+  touch-action: manipulation;
   font-family: var(--v-font-display, 'Cinzel', serif);
   letter-spacing: 1px;
   transition: all 0.2s ease;
@@ -1251,6 +1255,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
   letter-spacing: 0.5px;
   transition: all 0.2s ease;
 }
@@ -1324,6 +1329,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   font-family: var(--v-font, 'Marcellus', serif);
 }
 
@@ -1332,6 +1338,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   padding: 14px 20px;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   -webkit-overflow-scrolling: touch;
@@ -1355,6 +1362,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   font-size: var(--v-font-body, 14px);
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation;
   letter-spacing: 0.5px;
   transition: all var(--v-transition, 0.2s);
 }
@@ -1418,6 +1426,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   border-radius: var(--v-radius-sm, 6px);
   border: 1px solid transparent;
   cursor: pointer;
+  touch-action: manipulation;
   margin-bottom: 3px;
   transition: all var(--v-transition, 0.2s);
   font-family: var(--v-font);
@@ -1493,6 +1502,7 @@ body.perf-medium .camp-spark:nth-child(6) { display: none; }
   border-radius: var(--v-radius-sm, 6px);
   border: 1px solid transparent;
   cursor: pointer;
+  touch-action: manipulation;
   margin-bottom: 5px;
   transition: all var(--v-transition, 0.2s);
   font-family: var(--v-font);
