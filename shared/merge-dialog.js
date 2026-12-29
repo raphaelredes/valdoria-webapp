@@ -67,7 +67,7 @@
         }).catch(function (err) {
             if (root.vProcessing && root.vProcessing.hide) root.vProcessing.hide();
             console.error('[MERGE-DIALOG] exec failed', err);
-            _toast('⚠️ Erro de rede ao mesclar.');
+            _toast('◇ Erro de rede ao mesclar.');
         });
     }
 
