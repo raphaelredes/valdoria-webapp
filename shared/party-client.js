@@ -2260,7 +2260,7 @@
                 var _myQty = (typeof _rawMyQty === 'boolean' || _rawMyQty == null || !isFinite(Number(_rawMyQty))) ? 1 : Math.max(0, Math.floor(Number(_rawMyQty)));
                 html += '      <span>' + _esc(itm.name || itm.item_id) + ' x' + _myQty + '</span>';
                 if (!myLocked) {
-                    html += '  <button type="button" class="v-party-icon-btn v-trade-remove-item" data-idx="' + i + '" aria-label="Remover item" style="min-width:36px; min-height:36px; font-size:max(12px, calc(12px * var(--v-font-scale, 1))); padding:4px 8px; touch-action:manipulation;">✕</button>';
+                    html += '  <button type="button" class="v-party-icon-btn v-trade-remove-item" data-idx="' + i + '" aria-label="Remover item" style="min-width:40px; min-height:40px; font-size:max(12px, calc(12px * var(--v-font-scale, 1))); padding:4px 8px; touch-action:manipulation;">✕</button>';
                 }
                 html += '    </div>';
             }
@@ -2270,7 +2270,7 @@
         html += '      <div class="v-party-trade-gold-box">';
         html += '        <span>◆ Valdoritas:</span>';
         if (!myLocked) {
-            html += '    <input type="number" id="v-trade-gold-inp" inputmode="numeric" min="0" value="' + _esc(myGold) + '" style="width:72px; min-height:36px; font-size:16px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:4px 6px;" />';
+            html += '    <input type="number" id="v-trade-gold-inp" inputmode="numeric" min="0" value="' + _esc(myGold) + '" style="width:72px; min-height:40px; font-size:16px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:4px 6px;" />';
         } else {
             html += '    <strong style="color:#ffd700;">' + Number(myGold || 0) + (Number(myGold || 0) === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
         }
@@ -2567,7 +2567,7 @@
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
 
-        var html = '<div class="v-party-modal-header"><div class="v-party-modal-title">◆ Selecionar Item para Troca</div><button type="button" class="v-party-icon-btn" id="v-picker-close" aria-label="Fechar" style="min-width:36px; min-height:36px; touch-action:manipulation;">✖</button></div>';
+        var html = '<div class="v-party-modal-header"><div class="v-party-modal-title">◆ Selecionar Item para Troca</div><button type="button" class="v-party-icon-btn" id="v-picker-close" aria-label="Fechar" style="min-width:40px; min-height:40px; touch-action:manipulation;">✖</button></div>';
         html += '<div class="v-party-modal-body"><div style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;">';
         for (var j = 0; j < inv.length; j++) {
             var itm = inv[j];
@@ -2939,7 +2939,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">Ação de Ajuda</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-ast-close" aria-label="Fechar" style="min-width:36px; min-height:36px; touch-action:manipulation;">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-ast-close" aria-label="Fechar" style="min-width:40px; min-height:40px; touch-action:manipulation;">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <p style="color:#ded1be; font-size:13.5px; line-height:1.5;">Selecione qual companheiro da comitiva receberá Vantagem no próximo teste do desafio:</p>';

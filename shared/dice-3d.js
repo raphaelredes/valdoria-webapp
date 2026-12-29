@@ -755,6 +755,19 @@ var Dice3D = (function () {
         this._onContextLost = function (ev) {
             if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
             if (_selfCtx._animFrame) { cancelAnimationFrame(_selfCtx._animFrame); _selfCtx._animFrame = null; }
+            var _pendingCb = null;
+            if (_selfCtx._rolling && _selfCtx._rollCallback) {
+                _selfCtx._rolling = false;
+                _pendingCb = _selfCtx._rollCallback;
+                _selfCtx._rollCallback = null;
+            } else if (_selfCtx._fusionActive && _selfCtx._fusionCallback) {
+                _selfCtx._fusionActive = false;
+                _pendingCb = _selfCtx._fusionCallback;
+                _selfCtx._fusionCallback = null;
+            }
+            if (_pendingCb) {
+                _selfCtx._trackTimeout(function () { _pendingCb(); }, 0);
+            }
         };
         if (this._renderer.domElement && typeof this._renderer.domElement.addEventListener === 'function') {
             this._renderer.domElement.addEventListener('webglcontextlost', this._onContextLost, false);
@@ -823,6 +836,9 @@ var Dice3D = (function () {
                         var mat = mats[mi];
                         if (!mat) continue;
                         if (mat.map && !mat.map.userData.cached) mat.map.dispose();
+                        if (mat.bumpMap && mat.bumpMap.userData && mat.bumpMap.userData._d3dSharedDieBump) {
+                            mat.bumpMap = null;
+                        }
                         mat.dispose();
                     }
                 }
@@ -988,7 +1004,9 @@ var Dice3D = (function () {
             this._showingResult = true;
             this._resultTime = 0;
             this._resultGlow.intensity = 0.55;
-            if (this._rollCallback) this._rollCallback();
+            var _rcb = this._rollCallback;
+            this._rollCallback = null;
+            if (_rcb) _rcb();
         }
     };
 
@@ -1230,6 +1248,9 @@ var Dice3D = (function () {
                         var mm = matsM[mk];
                         if (!mm) continue;
                         if (mm.map && !mm.map.userData.cached) mm.map.dispose();
+                        if (mm.bumpMap && mm.bumpMap.userData && mm.bumpMap.userData._d3dSharedDieBump) {
+                            mm.bumpMap = null;
+                        }
                         mm.dispose();
                     }
                 }
@@ -1470,7 +1491,9 @@ var Dice3D = (function () {
             this._showingResult = true;
             this._resultTime = 0;
             this._resultGlow.intensity = 0.62;
-            if (this._fusionCallback) this._fusionCallback();
+            var _fcb = this._fusionCallback;
+            this._fusionCallback = null;
+            if (_fcb) _fcb();
         }
     };
 
@@ -1504,6 +1527,7 @@ var Dice3D = (function () {
                 }
             });
         }
+        this._detachEpicDieFx();
         disposeMesh(this._dieMesh);
         disposeMesh(this._fusionMesh);
         for (var i = 0; i < this._multiMeshes.length; i++) disposeMesh(this._multiMeshes[i]);
