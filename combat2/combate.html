@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T01:33:55Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T02:07:51Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -1288,6 +1288,8 @@ html.sim-combat-root #app {
   position: relative !important;
   /* Containing block para position:fixed dos filhos (dock/folha) = frame do sim, não o browser */
   transform: translateZ(0) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  box-sizing: border-box !important;
 }
 /* sim-side-panel: painel lateral à ESQUERDA do frame do jogo (384px centralizado).
    X-6.5.50: largura ajustada de 430→384 (Telegram Desktop oficial).
@@ -2473,7 +2475,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .dice-overlay-footer {
   position: absolute; bottom: 0; left: 0; right: 0;
   display: flex; align-items: center; justify-content: center; gap: 10px;
-  padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  padding: 10px calc(14px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(14px + env(safe-area-inset-left, 0px));
   background: linear-gradient(180deg, transparent 0%, rgba(12, 9, 6, 0.88) 35%, rgba(10, 8, 5, 0.98) 100%);
   z-index: 100; box-sizing: border-box;
 }
@@ -2481,10 +2483,10 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
   padding-bottom: 74px !important;
 }
 .dice-overlay-footer .dice-continue-btn {
-  margin: 0; flex: 1; max-width: 170px; padding: 9px 12px;
+  margin: 0; flex: 1; max-width: 170px; min-height: 40px; padding: 9px 12px; touch-action: manipulation;
 }
 .dice-overlay-footer .dice-skip-all-btn {
-  margin: 0; flex: 1; max-width: 150px; padding: 9px 10px; white-space: nowrap;
+  margin: 0; flex: 1; max-width: 150px; min-height: 40px; padding: 9px 10px; white-space: nowrap; touch-action: manipulation;
 }
 
 /* Badge e cores nobres dark medieval para Iniciativa */
@@ -5881,7 +5883,7 @@ body.perf-lite .reinforce-countdown-badge { animation: none !important; }
    constrained pelo sim-frame), nao 90vh (que sobreestima em viewports
    desktop > 800px). User feedback: "popup ao clicar nos cards está
    estourando o limite vertical da tela". */
-.unit-detail-overlay { background: rgba(15,12,8,.88); display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; z-index: 95000 !important; padding: 12px 12px calc(24px + env(safe-area-inset-bottom, 0px)) 12px !important; animation: udcFadeIn .25s ease; box-sizing: border-box !important; }
+.unit-detail-overlay { background: rgba(15,12,8,.88); display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; z-index: 95000 !important; padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)) !important; animation: udcFadeIn .25s ease; box-sizing: border-box !important; }
 @keyframes udcFadeIn { from { opacity: 0; } to { opacity: 1; } }
 /* X-6.5.51x (2026-04-25): responsivo touch-aware. Antes: max-width:360px hardcoded.
    X-6.5.51AB (2026-04-26): max-height: calc(100% - 8px) garante que card NUNCA
@@ -6099,7 +6101,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
     flex-direction: column !important;
     justify-content: center !important;
     align-items: center !important;
-    padding: 12px 12px calc(24px + env(safe-area-inset-bottom, 0px)) 12px !important;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px)) !important;
     box-sizing: border-box !important;
     animation: udcFadeIn .18s ease;
 }
@@ -7905,6 +7907,8 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .list-panel-card .lp-list {
     flex: 1 1 auto;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     min-height: 0;
 }
 .lp-item-wrap { display: flex; align-items: stretch; gap: var(--v-space-sm, 6px); width: 100%; }
