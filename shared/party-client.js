@@ -768,10 +768,12 @@
         var btnAi = document.getElementById('v-ghost-ai');
         if (btnAi) {
             btnAi.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
                 _closeModal();
+                if (!sid) return;
                 try {
                     await _request('/api/party/combat/action', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         action: { type: 'ghosting_delegate_ai', target_uid: absentMember.uid },
                     });
@@ -785,10 +787,12 @@
         var btnTakeover = document.getElementById('v-ghost-takeover');
         if (btnTakeover) {
             btnTakeover.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
                 _closeModal();
+                if (!sid) return;
                 try {
                     await _request('/api/party/combat/action', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         action: { type: 'ghosting_takeover', target_uid: absentMember.uid },
                     });
@@ -1214,11 +1218,13 @@
         var triggerBtns = card.querySelectorAll('.v-btn-trigger-feat');
         for (var k = 0; k < triggerBtns.length; k++) {
             triggerBtns[k].onclick = async function (ev) {
+                var sid = _partyState && _partyState.session_id;
                 var fId = ev.currentTarget.getAttribute('data-feat-id');
                 _closeModal();
+                if (!sid) return;
                 try {
                     var res = await _request('/api/party/feat/trigger', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         feat_id: fId,
                     });
