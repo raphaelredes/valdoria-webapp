@@ -118743,12 +118743,12 @@ function _guildRollHaggleDice(d, p, r){
     document.body.appendChild(ov);
 
     var _done = false;
-
-    var _go = function(){ if (_done) return; _done = true; if (ov && ov.remove) ov.remove(); finish(); };
+    var inst = null;
+    var _go = function(){ if (_done) return; _done = true; try { if (inst && inst.dispose) inst.dispose(); } catch(_e){} inst = null; if (ov && ov.remove) ov.remove(); finish(); };
 
     try {
 
-      var inst = new D3D(document.getElementById('ghd-host'), { dieType: 'd20', size: 200 });
+      inst = new D3D(document.getElementById('ghd-host'), { dieType: 'd20', size: 200 });
 
       inst.roll(r.roll, function(){
 
@@ -118760,11 +118760,11 @@ function _guildRollHaggleDice(d, p, r){
 
           + ' — <b style="color:' + (r.success ? '#9adfa3' : '#d88') + '">' + (r.success ? 'Sucesso' : 'Falha') + '</b>';
 
-        setTimeout(function(){ try { if (inst.dispose) inst.dispose(); } catch(_e){} _go(); }, 1300);
+        setTimeout(_go, 1300);
 
       });
 
-      setTimeout(_go, 6000);  // safety: nunca trava se o callback do dado não disparar
+      setTimeout(_go, 9000);  // safety: nunca trava nem vaza WebGL se o callback não disparar
 
     } catch(_e){ console.warn('[CITY] haggle dice', _e); _go(); }
 
@@ -163103,8 +163103,14 @@ function _resolveCityWalkCheck(ch, player, onResolved) {
 
 
 
-    function _finishRoll() {
+    var _walkDiceInst = null;
+    var _walkShown = false;
+    var _walkSafety = null;
 
+    function _finishRoll() {
+      if (_walkSafety) { clearTimeout(_walkSafety); _walkSafety = null; }
+      try { if (_walkDiceInst && _walkDiceInst.dispose) _walkDiceInst.dispose(); } catch(_ed) {}
+      _walkDiceInst = null;
       var txt = success ? (ch.sNarr || 'Você obtém sucesso com destreza e foco.') : (ch.fNarr || 'A tentativa não sai como planejado, mas você segue em frente.');
 
       onResolved(success, txt);
@@ -163114,6 +163120,9 @@ function _resolveCityWalkCheck(ch, player, onResolved) {
 
 
     function _showRes() {
+      if (_walkShown) return;
+      _walkShown = true;
+      if (_walkSafety) { clearTimeout(_walkSafety); _walkSafety = null; }
 
       while (resEl.firstChild) resEl.removeChild(resEl.firstChild);
 
@@ -163135,7 +163144,7 @@ function _resolveCityWalkCheck(ch, player, onResolved) {
 
       btn.className = 'enc-btn enc-btn-primary';
 
-      btn.style.cssText = 'padding:8px 22px;';
+      btn.style.cssText = 'padding:8px 22px;min-height:40px;touch-action:manipulation;';
 
       btn.textContent = 'Continuar →';
 
@@ -163150,14 +163159,18 @@ function _resolveCityWalkCheck(ch, player, onResolved) {
 
 
     try {
+      _walkSafety = setTimeout(_showRes, 9000);
+      _walkDiceInst = new Dice3D(mount, { size: 156, dieType: 'd20', duration: 1500 });
 
-      var dice = new Dice3D(mount, { size: 156, dieType: 'd20', duration: 1500 });
-
-      dice.roll(d20, _showRes);
+      _walkDiceInst.roll(d20, _showRes);
 
       return;
 
-    } catch(e) {}
+    } catch(e) {
+      if (_walkSafety) { clearTimeout(_walkSafety); _walkSafety = null; }
+      try { if (_walkDiceInst && _walkDiceInst.dispose) _walkDiceInst.dispose(); } catch(_ed) {}
+      _walkDiceInst = null;
+    }
 
   }
 
