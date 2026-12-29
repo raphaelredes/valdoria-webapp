@@ -734,14 +734,6 @@ var Dice3D = (function () {
         this._camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 100);
         this._camera.position.set(0, 0, 4.5);
 
-        this._renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' });
-        this._renderer.setSize(W, H);
-        this._renderer.setClearColor(0x000000, 0);
-        this._renderer.setPixelRatio(_isLite ? Math.min(window.devicePixelRatio || 1, 1.25) : (_isMedium ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2)));
-        this._renderer.shadowMap.enabled = false;
-        this._renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        /* Exposição equilibrada para realçar gemas, reflexos e arestas de ouro em todos os dispositivos. */
-        this._renderer.toneMappingExposure = 1.05;
         if (_activeInstances.length >= _MAX_ACTIVE_INSTANCES) {
             for (var _ai = 0; _ai < _activeInstances.length; _ai++) {
                 var _oldInst = _activeInstances[_ai];
@@ -750,6 +742,22 @@ var Dice3D = (function () {
                     break;
                 }
             }
+        }
+        this._renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default', failIfMajorPerformanceCaveat: false });
+        this._renderer.setSize(W, H);
+        this._renderer.setClearColor(0x000000, 0);
+        this._renderer.setPixelRatio(_isLite ? Math.min(window.devicePixelRatio || 1, 1.25) : (_isMedium ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2)));
+        this._renderer.shadowMap.enabled = false;
+        this._renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        /* Exposição equilibrada para realçar gemas, reflexos e arestas de ouro em todos os dispositivos. */
+        this._renderer.toneMappingExposure = 1.05;
+        var _selfCtx = this;
+        this._onContextLost = function (ev) {
+            if (ev && typeof ev.preventDefault === 'function') ev.preventDefault();
+            if (_selfCtx._animFrame) { cancelAnimationFrame(_selfCtx._animFrame); _selfCtx._animFrame = null; }
+        };
+        if (this._renderer.domElement && typeof this._renderer.domElement.addEventListener === 'function') {
+            this._renderer.domElement.addEventListener('webglcontextlost', this._onContextLost, false);
         }
         _activeInstances.push(this);
         container.appendChild(this._renderer.domElement);
@@ -1515,6 +1523,10 @@ var Dice3D = (function () {
                     if (ext && ext.loseContext) ext.loseContext();
                 }
             }
+            if (this._renderer && this._renderer.domElement && this._onContextLost && typeof this._renderer.domElement.removeEventListener === 'function') {
+                this._renderer.domElement.removeEventListener('webglcontextlost', this._onContextLost, false);
+            }
+            this._onContextLost = null;
             this._renderer.dispose();
         } catch (_rd) { /* ignore */ }
         if (this._renderer && this._renderer.domElement && this._renderer.domElement.parentNode) {
