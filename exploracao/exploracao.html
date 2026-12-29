@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T01:01:53Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T01:41:13Z - do not edit directly, edit source -->
 
 
 
@@ -5947,7 +5947,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
   box-shadow: 0 -2px 12px rgba(0,0,0,0.45);
 
-  padding: var(--v-space-xs, 2px) var(--v-space-sm, 6px) var(--v-space-sm, 6px);
+  padding: var(--v-space-xs, 2px) calc(var(--v-space-sm, 6px) + env(safe-area-inset-right, 0px)) calc(var(--v-space-sm, 6px) + env(safe-area-inset-bottom, 0px)) calc(var(--v-space-sm, 6px) + env(safe-area-inset-left, 0px));
 
   display: flex;
 
@@ -5993,7 +5993,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
 .pace-btn {
 
-  flex: 1 1 0; min-height: 30px;
+  flex: 1 1 0; min-height: 36px; touch-action: manipulation;
 
   font-family: var(--v-font-display, 'Cinzel', serif);
 
@@ -6043,7 +6043,9 @@ body.perf-lite #top-danger { animation: none !important; }
 
   max-width: 100px;
 
-  min-height: 32px;
+  min-height: 38px;
+
+  touch-action: manipulation;
 
   padding: var(--v-space-xs, 2px) var(--v-space-sm, 6px);
 
@@ -6113,7 +6115,7 @@ body.perf-lite #top-danger { animation: none !important; }
 
   position: absolute;
 
-  bottom: 56px;
+  bottom: calc(56px + env(safe-area-inset-bottom, 0px));
 
   /* 2026-07-06 (user "coloque o botão de recolher/expandir centralizado; os botões
 
@@ -6127,9 +6129,11 @@ body.perf-lite #top-danger { animation: none !important; }
 
   z-index: var(--v-z-dropdown-high, 51);
 
-  width: 28px;
+  width: 34px;
 
-  height: 28px;
+  height: 34px;
+
+  touch-action: manipulation;
 
   padding: 0;
 
@@ -6177,7 +6181,7 @@ body.footer-collapsed #footer-collapse-toggle { display: none; }
 
      (bottom:10→56) pra o botão de navegação ficar ACIMA desta pill. */
 
-  bottom: var(--v-space-md, 10px); left: 50%;
+  bottom: calc(var(--v-space-md, 10px) + env(safe-area-inset-bottom, 0px)); left: 50%;
 
   transform: translateX(-50%);
 
@@ -6205,7 +6209,9 @@ body.footer-collapsed #footer-collapse-toggle { display: none; }
 
   letter-spacing: 0.1em;
 
-  min-height: 36px;
+  min-height: 40px;
+
+  touch-action: manipulation;
 
   pointer-events: auto;
 

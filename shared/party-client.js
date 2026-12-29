@@ -1239,12 +1239,12 @@
             html += '  <div style="display:flex; flex-direction:column; gap:6px; max-height:220px; overflow-y:auto;">';
             for (var i = 0; i < stash.length; i++) {
                 var it = stash[i];
-                html += '<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(30,22,16,0.8); border:1px solid rgba(196,149,58,0.25); border-radius:5px; padding:6px 10px;">';
-                html += '  <div>';
-                html += '    <div style="font-size:13px; font-weight:700; color:#f3dfa2;">' + _esc(it.name) + ' <span style="color:#aaa;">(x' + _esc(it.quantity) + ')</span></div>';
+                html += '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; background:rgba(30,22,16,0.8); border:1px solid rgba(196,149,58,0.25); border-radius:5px; padding:6px 10px;">';
+                html += '  <div style="min-width:0; flex:1;">';
+                html += '    <div style="font-size:13px; font-weight:700; color:#f3dfa2; overflow-wrap:anywhere;">' + _esc(it.name) + ' <span style="color:#aaa;">(x' + _esc(it.quantity) + ')</span></div>';
                 html += '    <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#888;">' + _esc(it.item_type) + '</div>';
                 html += '  </div>';
-                html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-take-stash" data-item-id="' + _esc(it.item_id) + '" style="padding:5px 10px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">Pegar 1</button>';
+                html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-take-stash" data-item-id="' + _esc(it.item_id) + '" style="flex-shrink:0; min-height:40px; padding:6px 14px; touch-action:manipulation; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">Pegar 1</button>';
                 html += '</div>';
             }
             html += '  </div>';
@@ -1696,8 +1696,8 @@
             html += '    </button>';
             html += '    <div style="text-align:center; color:#888; font-size:max(11px, calc(11.5px * var(--v-font-scale, 1)));">— OU —</div>';
             html += '    <div style="display:flex; gap:8px;">';
-            html += '      <input type="text" id="v-party-join-input" placeholder="Código da sala (ex: a1b2c3d4)" style="flex:1; background:#18120d; border:1px solid rgba(196,149,58,0.4); border-radius:5px; color:#fff; padding:8px 10px; font-family:monospace; text-transform:lowercase;" />';
-            html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-party-join-btn" style="padding:8px 14px;">Ingressar</button>';
+            html += '      <input type="text" id="v-party-join-input" placeholder="Código da sala (ex: a1b2c3d4)" style="flex:1; min-width:0; min-height:40px; font-size:16px; background:#18120d; border:1px solid rgba(196,149,58,0.4); border-radius:5px; color:#fff; padding:8px 10px; font-family:monospace; text-transform:lowercase;" />';
+            html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-party-join-btn" style="flex-shrink:0; min-height:40px; padding:8px 14px; touch-action:manipulation;">Ingressar</button>';
             html += '    </div>';
             html += '  </div>';
         } else {
@@ -2154,7 +2154,7 @@
                 html += '    <div class="v-party-trade-item-pill">';
                 html += '      <span>' + _esc(itm.name || itm.item_id) + ' x' + Number(itm.quantity || 1) + '</span>';
                 if (!myLocked) {
-                    html += '  <button type="button" class="v-party-icon-btn v-trade-remove-item" data-idx="' + i + '" style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); padding:2px 6px;">✕</button>';
+                    html += '  <button type="button" class="v-party-icon-btn v-trade-remove-item" data-idx="' + i + '" aria-label="Remover item" style="min-width:36px; min-height:36px; font-size:max(12px, calc(12px * var(--v-font-scale, 1))); padding:4px 8px; touch-action:manipulation;">✕</button>';
                 }
                 html += '    </div>';
             }
@@ -2164,7 +2164,7 @@
         html += '      <div class="v-party-trade-gold-box">';
         html += '        <span>◆ Valdoritas:</span>';
         if (!myLocked) {
-            html += '    <input type="number" id="v-trade-gold-inp" min="0" value="' + _esc(myGold) + '" style="width:60px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:2px;" />';
+            html += '    <input type="number" id="v-trade-gold-inp" min="0" value="' + _esc(myGold) + '" style="width:72px; min-height:36px; font-size:16px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:4px 6px;" />';
         } else {
             html += '    <strong style="color:#ffd700;">' + myGold + (myGold === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
         }

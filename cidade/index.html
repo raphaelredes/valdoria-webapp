@@ -2542,7 +2542,7 @@ LOG SINK (Fase 7):
 
       box-shadow: 0 -2px 12px rgba(0,0,0,0.45);
 
-      padding: var(--v-space-xs, 2px) var(--v-space-sm, 6px) var(--v-space-sm, 6px);
+      padding: var(--v-space-xs, 2px) calc(var(--v-space-sm, 6px) + env(safe-area-inset-right, 0px)) calc(var(--v-space-sm, 6px) + env(safe-area-inset-bottom, 0px)) calc(var(--v-space-sm, 6px) + env(safe-area-inset-left, 0px));
 
       display: flex;
 
@@ -2588,7 +2588,9 @@ LOG SINK (Fase 7):
 
       max-width: 100px;
 
-      min-height: 32px;  /* compactado de 36 — ainda dentro tap target Telegram */
+      min-height: 38px;
+
+      touch-action: manipulation;
 
       padding: var(--v-space-xs, 2px) var(--v-space-sm, 6px);
 
@@ -2674,7 +2676,7 @@ LOG SINK (Fase 7):
 
       position: absolute;
 
-      bottom: 56px;  /* logo acima do bottom-panel 1-linha (~46px + 10 gap) */
+      bottom: calc(56px + env(safe-area-inset-bottom, 0px));  /* logo acima do bottom-panel 1-linha (~47px + 9 gap) */
 
       left: 50%;
 
@@ -2689,6 +2691,8 @@ LOG SINK (Fase 7):
       width: 34px;
 
       height: 34px;
+
+      touch-action: manipulation;
 
       padding: 0;
 
@@ -2738,7 +2742,7 @@ LOG SINK (Fase 7):
 
       position: absolute;
 
-      bottom: var(--v-space-md, 10px); left: 50%;
+      bottom: calc(var(--v-space-md, 10px) + env(safe-area-inset-bottom, 0px)); left: 50%;
 
       transform: translateX(-50%);
 
@@ -2766,7 +2770,9 @@ LOG SINK (Fase 7):
 
       letter-spacing: 0.1em;
 
-      min-height: 36px;
+      min-height: 40px;
+
+      touch-action: manipulation;
 
       box-shadow: 0 2px 8px rgba(0,0,0,0.4), 0 0 12px var(--v-gold-30, rgba(196,149,58,0.3));
 
