@@ -3324,24 +3324,24 @@
             var isEnabled = Boolean(rule.enabled);
             var curCond = rule.condition || rDef.defaultOption;
 
-            html += '  <div class="v-party-matrix-row ' + (isEnabled ? 'is-enabled' : '') + '" data-reaction-id="' + rDef.id + '">';
+            html += '  <div class="v-party-matrix-row ' + (isEnabled ? 'is-enabled' : '') + '" data-reaction-id="' + _esc(rDef.id) + '">';
             html += '    <div class="v-party-matrix-row-head">';
             html += '      <div class="v-party-matrix-title">';
-            html += '        <span>' + rDef.icon + '</span>';
-            html += '        <span>' + rDef.name + '</span>';
+            html += '        <span>' + _esc(rDef.icon) + '</span>';
+            html += '        <span>' + _esc(rDef.name) + '</span>';
             html += '      </div>';
-            html += '      <span class="v-party-matrix-cost">' + rDef.cost + '</span>';
+            html += '      <span class="v-party-matrix-cost">' + _esc(rDef.cost) + '</span>';
             html += '    </div>';
-            html += '    <div class="v-party-matrix-desc">' + rDef.desc + '</div>';
+            html += '    <div class="v-party-matrix-desc">' + _esc(rDef.desc) + '</div>';
             html += '    <div class="v-party-matrix-controls">';
-            html += '      <select class="v-party-matrix-select" data-select-id="' + rDef.id + '">';
+            html += '      <select class="v-party-matrix-select" data-select-id="' + _esc(rDef.id) + '">';
             for (var o = 0; o < rDef.options.length; o++) {
                 var opt = rDef.options[o];
                 var isSel = (opt.value === curCond) ? 'selected' : '';
-                html += '        <option value="' + opt.value + '" ' + isSel + '>' + opt.label + '</option>';
+                html += '        <option value="' + _esc(opt.value) + '" ' + isSel + '>' + _esc(opt.label) + '</option>';
             }
             html += '      </select>';
-            html += '      <button type="button" class="v-party-matrix-toggle ' + (isEnabled ? 'is-active' : '') + '" data-toggle-id="' + rDef.id + '">';
+            html += '      <button type="button" class="v-party-matrix-toggle ' + (isEnabled ? 'is-active' : '') + '" data-toggle-id="' + _esc(rDef.id) + '">';
             html +=          isEnabled ? '✔ Ativado' : '✖ Inativo';
             html += '      </button>';
             html += '    </div>';
