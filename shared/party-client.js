@@ -3105,7 +3105,10 @@
             var params = new URLSearchParams(window.location.search);
             var autoParty = params.get('party');
             if (autoParty && _cfg.uid) {
-                _joinParty(autoParty).catch(function () {});
+                _joinParty(autoParty).catch(function (err) {
+                    console.warn('[PartyClient] Falha ao entrar automaticamente na comitiva:', err);
+                    if (global.vToast) _partyToast('Não foi possível entrar na comitiva #' + autoParty + '. Verifique se o código ainda está ativo.', 'warn');
+                });
             }
         } catch (_) {}
 
@@ -3124,7 +3127,9 @@
                             _renderHud();
                             _startRealtimeStream();
                         }
-                    }).catch(function () {});
+                    }).catch(function (err) {
+                        console.warn('[PartyClient] Falha ao reconectar comitiva:', err);
+                    });
                 }
             };
             document.addEventListener('visibilitychange', handleAppWakeup);
