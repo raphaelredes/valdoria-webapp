@@ -614,7 +614,7 @@
 
   gap: var(--v-space-sm, 4px);
 
-  min-height: 32px;
+  min-height: 40px;
 
   cursor: pointer;
 
