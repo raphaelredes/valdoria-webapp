@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T07:07:40Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T07:11:42Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -3766,7 +3766,7 @@ body.sim-paused-bg .sim-skip-confirm-overlay, body.sim-paused-bg .sim-skip-confi
 .v8-cond-popup-card {
   /* Responsivo touch-aware via --sim-frame-w token com scroll interno seguro */
   width: min(94vw, 340px);
-  max-height: min(85vh, 480px);
+  max-height: min(85vh, 480px); max-height: min(85dvh, 480px);
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
@@ -6399,7 +6399,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
 .combat-msg-card.sim-skip-summary-card { max-width: min(calc(100vw - 24px), 380px); width: 100%; align-items: stretch; text-align: left; gap: var(--v-space-md, 10px); }
 .sim-skip-title { text-align: center; }
 .sim-skip-subtitle { text-align: center; max-width: none; align-self: center; }
-.sim-skip-page-body { max-height: min(52vh, 420px); overflow-y: auto; width: 100%; padding: var(--v-space-sm, 4px) var(--v-space-xs, 2px) var(--v-space-md, 8px); border-top: 1px solid rgba(196,149,58,.2); border-bottom: 1px solid rgba(196,149,58,.15); }
+.sim-skip-page-body { max-height: min(52vh, 420px); max-height: min(52dvh, 420px); overflow-y: auto; width: 100%; padding: var(--v-space-sm, 4px) var(--v-space-xs, 2px) var(--v-space-md, 8px); border-top: 1px solid rgba(196,149,58,.2); border-bottom: 1px solid rgba(196,149,58,.15); }
 .sim-skip-entry { margin-bottom: var(--v-space-md, 10px); padding: var(--v-space-md-lg, 10px) var(--v-space-lg, 12px); background: rgba(15,12,8,.55); border: 1px solid var(--v-border, #4a3828); border-radius: var(--v-radius-sm, 6px); border-left: 3px solid var(--v-gold, #c4953a); }
 .sim-skip-entry:last-child { margin-bottom: 0; }
 .sim-skip-line { font-family: var(--v-font, 'MedievalSharp'), serif; font-size: var(--v-font-sm, 12px); color: var(--v-text, #d4c8b0); line-height: 1.45; letter-spacing: 0.4px; white-space: pre-wrap; word-break: break-word; }
@@ -6443,7 +6443,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   gap: 10px;
   width: 100%;
   max-width: 360px;
-  max-height: min(85vh, 520px);
+  max-height: min(85vh, 520px); max-height: min(85dvh, 520px);
   overflow-y: auto;
   overflow-x: hidden;
   background: linear-gradient(180deg, rgba(38,30,24,.97), rgba(16,13,10,.99));
@@ -7703,7 +7703,7 @@ details.udc-section--collapsible:not([open]) summary.udc-section-title::after { 
   background: rgba(196,149,58,0.22);
 }
 .lp-hint { font-size: var(--v-font-sm, 12px); color: var(--v-text-dim, #a09484); margin-top: var(--v-space-sm, 4px); }
-.lp-log-scroll { max-height: min(52vh, 420px); overflow-y: auto; text-align: center; margin-top: var(--v-space-md, 8px); padding: var(--v-space-sm, 4px) var(--v-space-md-lg, 10px); }
+.lp-log-scroll { max-height: min(52vh, 420px); max-height: min(52dvh, 420px); overflow-y: auto; text-align: center; margin-top: var(--v-space-md, 8px); padding: var(--v-space-sm, 4px) var(--v-space-md-lg, 10px); }
 /* Linha de ação: centralizada, com ponto decorativo à esquerda e separador suave.
    Remove borda em todas e usa divider entre irmãos (mais limpo). */
 .lp-log-line {
@@ -9023,7 +9023,7 @@ body.perf-lite .lp-help-title::after, body.perf-medium .lp-help-title::after {
   padding: 14px var(--v-space-xl, 16px);
   min-width: 240px;
   max-width: min(320px, 100%);
-  max-height: min(78vh, calc(var(--sim-frame-h) - 120px));
+  max-height: min(78vh, calc(var(--sim-frame-h) - 120px)); max-height: min(78dvh, calc(var(--sim-frame-h) - 120px));
   overflow-y: auto;
   box-shadow: 0 8px 28px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.04);
   animation: udcPop .4s cubic-bezier(.34,1.56,.64,1);
@@ -11508,7 +11508,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
    Para MM (roxo arcano) existe variante explícita `--force`. */
 .mm-confirm-overlay { position: fixed; inset: 0; background: radial-gradient(ellipse at center, rgba(30,22,14,0.72), rgba(0,0,0,0.88)); display: flex; align-items: center; justify-content: center; z-index: 100500 !important; animation: mmConfOvIn 0.22s ease-out; }
 @keyframes mmConfOvIn { from { opacity: 0; } to { opacity: 1; } }
-.mm-confirm-card { width: min(92vw, 320px); max-height: min(88vh, 540px); overflow-y: auto; overscroll-behavior: contain; padding: var(--v-space-xl, 16px) 18px 14px; background: linear-gradient(180deg, var(--v-bg-raised, #3a2e1e), var(--v-bg, #2a2014)); border: 1px solid rgba(196,149,58,0.6); border-radius: 16px; box-shadow: 0 0 30px rgba(196,149,58,0.35), 0 10px 24px rgba(0,0,0,0.75); color: var(--v-text, #d4c8b0); font-family: var(--v-font, 'MedievalSharp'), serif; animation: mmConfCardIn 0.3s ease-out; box-sizing: border-box; }
+.mm-confirm-card { width: min(92vw, 320px); max-height: min(88vh, 540px); max-height: min(88dvh, 540px); overflow-y: auto; overscroll-behavior: contain; padding: var(--v-space-xl, 16px) 18px 14px; background: linear-gradient(180deg, var(--v-bg-raised, #3a2e1e), var(--v-bg, #2a2014)); border: 1px solid rgba(196,149,58,0.6); border-radius: 16px; box-shadow: 0 0 30px rgba(196,149,58,0.35), 0 10px 24px rgba(0,0,0,0.75); color: var(--v-text, #d4c8b0); font-family: var(--v-font, 'MedievalSharp'), serif; animation: mmConfCardIn 0.3s ease-out; box-sizing: border-box; }
 @keyframes mmConfCardIn { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
 /* 2026-06-07: imagem WebP (OpenAI) da habilidade no topo do popup de confirmação.
    Tamanho fixo (72px) — constrange a imagem pra NUNCA renderizar no natural (512px). */
@@ -11585,7 +11585,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
 .wildshape-form-btn .ws-name { font-weight: 700; font-size: calc(13px * var(--v-font-scale, 1)); color: #e8c45a; }
 .wildshape-form-btn .ws-stats { font-size: max(11px, calc(11.5px * var(--v-font-scale, 1))); color: var(--v-text-dim, #a09484); text-align: center; }
 /* Frente 4 (#83): tela épica de Forma Selvagem — grid de arte + detalhe stat block */
-.wildshape-card { width: min(360px, 92vw); max-height: 88vh; overflow-y: auto; }
+.wildshape-card { width: min(360px, 92vw); max-height: 88vh; max-height: 88dvh; overflow-y: auto; }
 .ws-card-imgwrap { width: 100%; aspect-ratio: 1 / 1; border-radius: var(--v-radius, 10px); overflow: hidden; background: radial-gradient(circle at 50% 38%, rgba(60,46,24,0.6), rgba(20,15,9,0.9)); display: flex; align-items: center; justify-content: center; }
 .ws-card-imgwrap .ws-img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .ws-detail-imgwrap { width: clamp(120px, 42vw, 168px); aspect-ratio: 1 / 1; margin: var(--v-space-sm, 4px) auto var(--v-space-md, 8px); border-radius: 12px; overflow: hidden; background: radial-gradient(circle at 50% 38%, rgba(60,46,24,0.6), rgba(20,15,9,0.9)); border: 1px solid rgba(196,149,58,0.5); box-shadow: 0 0 22px rgba(196,149,58,0.35); display: flex; align-items: center; justify-content: center; }
@@ -12229,7 +12229,7 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
   bottom: 52px;
   /* V1 Invocações Phase 1+2 (2026-04-18) — aumentado de 50vh/380px para 70vh/560px
      pra acomodar seção BÔNUS + Focar Familiar + Encerrar Turno sem scroll oculto. */
-  max-height: min(70vh, 560px);
+  max-height: min(70vh, 560px); max-height: min(70dvh, 560px);
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   background: linear-gradient(180deg, var(--v-bg-raised, #332a22), var(--v-bg, #2a2420));
@@ -15826,7 +15826,7 @@ canvas#vfxCanvas,
   gap: 6px;
   animation: tacticsSlideUp 0.18s ease-out;
   box-shadow: 0 -8px 24px rgba(0,0,0,0.85);
-  max-height: 55vh;
+  max-height: 55vh; max-height: 55dvh;
   overflow-y: auto;
 }
 @keyframes tacticsSlideUp {
