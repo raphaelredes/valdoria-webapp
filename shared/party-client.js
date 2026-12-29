@@ -3295,7 +3295,7 @@
                 try {
                     await _setReactionMatrix(newMatrix);
                 } catch (err) {
-                    if (global.vToast) _partyToast('Falha ao salvar preferências de reação: ' + err.message, 'err');
+                    console.warn('[PartyClient] Preferências de reação não salvas:', err && err.message);
                 }
             };
         }
