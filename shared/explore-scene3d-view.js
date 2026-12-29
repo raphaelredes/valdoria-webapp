@@ -485,11 +485,19 @@
             _activeInfoEl = document.getElementById('es3d-info');
             _activeScene = scene;
             var meta = scene.meta || {};
+            var progChip = (meta.kind === 'dungeon' && Number(meta.total_encounters || 0) > 0)
+                ? ('<span style="margin-left:auto;color:#ffd685;font-weight:700;">' + Number(meta.cleared_count || 0) + '/' + Number(meta.total_encounters || 0) + '</span>')
+                : '';
+            var stripEl = document.createElement('div');
+            stripEl.id = 'es3d-env-strip';
+            stripEl.style.cssText = 'flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(20,15,10,0.98);border-top:1px solid rgba(196,149,58,0.28);color:#d2be90;font-family:Cinzel,serif;font-size:10.5px;letter-spacing:0.3px;';
+            stripEl.innerHTML = '<span>◆ ' + _esc(meta.day_phase_label || 'Dia') + ' · ' + _esc(meta.weather_label || 'Limpo') + ' · ' + _esc(meta.light_label || 'Luz Plena') + '</span>' + progChip;
+            hostEl.insertBefore(stripEl, _activeInfoEl);
             _updateInfoBar(
                 _activeInfoEl,
                 '<strong>◆ ' + _esc(meta.title || 'Mapa Fixo') + '</strong>'
                 + '<div style="font-size:11px;color:#b8a78e;margin-top:2px;">'
-                + _esc((meta.day_phase_label || 'Dia') + ' · ' + (meta.weather_label || 'Limpo') + ' · ' + (meta.obscurement_label || 'Visibilidade Clara'))
+                + _esc(meta.obscurement_label || 'Visibilidade Clara')
                 + '</div>'
             );
             scene.onTileTap = function (c, r) { _handleSelection(c, r, null); };

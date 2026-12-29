@@ -1169,12 +1169,12 @@
         for (var i = 0; i < feats.length; i++) {
             var f = feats[i];
             html += '<div class="v-party-feat-card" style="background:rgba(30,22,16,0.85); border:1px solid rgba(196,149,58,0.3); border-radius:6px; padding:10px; margin-bottom:8px;">';
-            html += '  <div style="font-size:14px; font-weight:700; color:#f3dfa2;">' + f.icon + ' ' + f.title + '</div>';
-            html += '  <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078; text-transform:uppercase;">' + f.subtitle + '</div>';
-            html += '  <div style="margin-top:6px; font-size:13px; line-height:1.5; color:#e0d2c0;"><strong>O Que Está Sendo Escolhido:</strong> ' + f.explanation + '</div>';
-            html += '  <div style="margin-top:4px; font-size:13px; line-height:1.5; color:#c4953a;"><strong>Benefícios & Consequências:</strong> ' + f.consequences + '</div>';
+            html += '  <div style="font-size:14px; font-weight:700; color:#f3dfa2;">' + _esc(f.icon) + ' ' + _esc(f.title) + '</div>';
+            html += '  <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078; text-transform:uppercase;">' + _esc(f.subtitle) + '</div>';
+            html += '  <div style="margin-top:6px; font-size:13px; line-height:1.5; color:#e0d2c0;"><strong>O Que Está Sendo Escolhido:</strong> ' + _esc(f.explanation) + '</div>';
+            html += '  <div style="margin-top:4px; font-size:13px; line-height:1.5; color:#c4953a;"><strong>Benefícios & Consequências:</strong> ' + _esc(f.consequences) + '</div>';
             html += '  <div style="display:flex; gap:8px; margin-top:8px;">';
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-trigger-feat" data-feat-id="' + f.id + '" style="flex:1; padding:8px;">✔ Conclamar ' + f.title + '</button>';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-trigger-feat" data-feat-id="' + _esc(f.id) + '" style="flex:1; padding:8px;">✔ Conclamar ' + _esc(f.title) + '</button>';
             html += '  </div>';
             html += '</div>';
         }
