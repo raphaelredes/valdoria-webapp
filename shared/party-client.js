@@ -2124,10 +2124,12 @@
         var btnAcc = document.getElementById('v-trade-inv-accept');
         if (btnAcc) {
             btnAcc.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
                 _closeTradeModal();
+                if (!sid) return;
                 try {
                     var res = await _request('/api/party/trade/respond', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         trade_id: trade.trade_id,
                         accept: true,
@@ -2574,11 +2576,13 @@
                 var myItems = (isP1 ? (trade.p1_items || []) : (trade.p2_items || [])).slice();
                 myItems.push({ item_id: itmId, name: itmName, quantity: 1 });
 
+                var sid = _partyState && _partyState.session_id;
+                if (!sid) return;
                 var gInp = document.querySelector('#v-trade-gold-inp');
                 var gVal = gInp ? Math.max(0, parseInt(gInp.value, 10) || 0) : 0;
                 try {
                     var res = await _request('/api/party/trade/stage', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         trade_id: trade.trade_id,
                         items: myItems,
@@ -2677,10 +2681,12 @@
         var btnRoll = card.querySelector('#v-ds-roll-btn');
         if (btnRoll) {
             btnRoll.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
+                if (!sid || btnRoll.disabled) return;
                 btnRoll.disabled = true;
                 try {
                     await _request('/api/party/combat/death-save', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                     });
                     overlay.remove();
@@ -2851,11 +2857,14 @@
         var skillBtns = card.querySelectorAll('.v-challenge-skill-btn');
         for (var i = 0; i < skillBtns.length; i++) {
             skillBtns[i].onclick = async function (ev) {
-                var skKey = ev.currentTarget.getAttribute('data-key');
-                ev.currentTarget.disabled = true;
+                var btn = ev.currentTarget;
+                var sid = _partyState && _partyState.session_id;
+                if (!sid || btn.disabled) return;
+                var skKey = btn.getAttribute('data-key');
+                btn.disabled = true;
                 try {
                     var res = await _request('/api/party/challenge/contribute', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         skill_key: skKey,
                     });
@@ -2933,11 +2942,13 @@
             tBtns[k].onclick = async function (ev) {
                 var targetUid = parseInt(ev.currentTarget.getAttribute('data-uid'), 10);
                 if (!isFinite(targetUid) || targetUid <= 0) return;
+                var sid = _partyState && _partyState.session_id;
                 var targetName = ev.currentTarget.getAttribute('data-name');
                 modal.remove();
+                if (!sid) return;
                 try {
                     var res = await _request('/api/party/challenge/assist', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         target_uid: targetUid,
                         assist_type: 'advantage',
