@@ -1720,15 +1720,15 @@
             html += '  <div style="display:flex; flex-direction:column; gap:6px;">';
             for (var i = 0; i < members.length; i++) {
                 var mem = members[i];
-                html += '  <div style="display:flex; align-items:center; justify-content:space-between; background:rgba(30,22,16,0.8); border:1px solid rgba(196,149,58,0.25); border-radius:5px; padding:6px 10px;">';
-                html += '    <div style="display:flex; align-items:center; gap:8px;">';
+                html += '  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; background:rgba(30,22,16,0.8); border:1px solid rgba(196,149,58,0.25); border-radius:5px; padding:6px 10px;">';
+                html += '    <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">';
                 html += '      <span>' + _esc(mem.icon || '◆') + '</span>';
-                html += '      <div>';
-                html += '        <div style="font-size:13px; font-weight:700; color:#f0e6d2;">' + mem.name + (mem.uid === _partyState.leader_uid ? ' ◆' : '') + '</div>';
+                html += '      <div style="min-width:0;">';
+                html += '        <div style="font-size:13px; font-weight:700; color:#f0e6d2; overflow-wrap:anywhere;">' + _esc(mem.name) + (mem.uid === _partyState.leader_uid ? ' ◆' : '') + '</div>';
                 html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#a09078;">Nv.' + _esc(mem.level) + ' ' + _esc(mem.character_class) + '</div>';
                 html += '      </div>';
                 html += '    </div>';
-                html += '    <div style="display:flex; align-items:center; gap:6px;">';
+                html += '    <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">';
                 if (mem.uid !== _cfg.uid) {
                     html += '      <button type="button" class="v-party-trade-init-btn" data-trade-uid="' + _esc(mem.uid) + '" title="Trocar Itens e Moedas">◆ Negociar</button>';
                 }
@@ -1752,7 +1752,7 @@
             html += '  <div class="v-party-formation-box">';
             html += '    <div class="v-party-formation-title">';
             html += '      <span>◆ Formação Tática de Marcha</span>';
-            html += '      <span class="v-party-formation-badge">' + (FORMATIONS_DICT[currentFormation] ? FORMATIONS_DICT[currentFormation].name : currentFormation) + '</span>';
+            html += '      <span class="v-party-formation-badge">' + (FORMATIONS_DICT[currentFormation] ? FORMATIONS_DICT[currentFormation].name : _esc(currentFormation)) + '</span>';
             html += '    </div>';
 
             if (isLeader) {
