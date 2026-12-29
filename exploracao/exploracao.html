@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T09:13:09Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T11:32:09Z - do not edit directly, edit source -->
 
 
 
@@ -22371,25 +22371,30 @@ window.__onIntroTap = function() {
 
       }
 
-      var safetyTimer = setTimeout(showResult, 3000);
+      var safetyTimer = setTimeout(showResult, 9000);
 
       function wrappedShow() { clearTimeout(safetyTimer); showResult(); }
 
-      if (window.Dice3D) {
-
-        try {
-
-          var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
-
-          dice.roll(d20, wrappedShow);
-
+      var _tryTileDice = function (attempt) {
+        if (window.Dice3D) {
+          try {
+            if (window._explLastDice3D && window._explLastDice3D !== null) {
+              try { window._explLastDice3D.dispose(); } catch (_ed) {}
+              window._explLastDice3D = null;
+            }
+            var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
+            window._explLastDice3D = dice;
+            dice.roll(d20, wrappedShow);
+            return;
+          } catch (e) { /* fallback abaixo */ }
+        } else if (attempt < 25) {
+          setTimeout(function () { _tryTileDice(attempt + 1); }, 100);
           return;
-
-        } catch (e) { /* fallback timer abaixo */ }
-
-      }
-
-      setTimeout(wrappedShow, 900);
+        }
+        setTimeout(wrappedShow, 600);
+      };
+      _tryTileDice(0);
+      return;
 
     });
 
@@ -26319,47 +26324,34 @@ body.perf-lite .stub-popup-voice { animation: none; }
 
 
 
-    // Safety timeout — Dice3D.roll callback pode nunca disparar
+    // Safety timeout — Dice3D.roll callback pode nunca disparar (compilacao WebGL inicial pode levar >3s)
 
-    var safety = setTimeout(showResult, 3000);
+    var safety = setTimeout(showResult, 9000);
 
     function wrappedShow() { clearTimeout(safety); showResult(); }
 
-
-
-    if (lite) {
-
-      // Lite tier: pula 3D, mostra resultado em 200ms
-
-      setTimeout(wrappedShow, 200);
-
-      return;
-
-    }
-
-
-
-    if (window.Dice3D) {
-
-      try {
-
-        var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
-
-        dice.roll(d20, wrappedShow);
-
+    // Nunca pula o dado 3D (mesmo em dispositivos leves ou com animacoes do SO desligadas).
+    var _tryCheckDice = function (attempt) {
+      if (window.Dice3D) {
+        try {
+          if (window._explLastDice3D) {
+            try { window._explLastDice3D.dispose(); } catch (_ed) {}
+            window._explLastDice3D = null;
+          }
+          var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
+          window._explLastDice3D = dice;
+          dice.roll(d20, wrappedShow);
+          return;
+        } catch (e) {
+          if (window.TileLog) window.TileLog.warn('CHECK', 'dice3d_failed', { err: e.message });
+        }
+      } else if (attempt < 25) {
+        setTimeout(function () { _tryCheckDice(attempt + 1); }, 100);
         return;
-
-      } catch (e) {
-
-        if (window.TileLog) window.TileLog.warn('CHECK', 'dice3d_failed', { err: e.message });
-
       }
-
-    }
-
-    // Sem Dice3D: fallback timing
-
-    setTimeout(wrappedShow, 600);
+      setTimeout(wrappedShow, 600);
+    };
+    _tryCheckDice(0);
 
   }
 
@@ -27839,35 +27831,13 @@ function parseRewardString(s) {
 
     var ram = navigator.deviceMemory || 8;
 
-    var prefersReduced = false;
-
-    try {
-
-      prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    } catch (_) {}
-
-
-
-    if (prefersReduced) return 'lite';
-
-    // Sessão #38 (2026-05-26) perf P0: criterios canonical alinhados com
-
-    // CLAUDE.md "Device Performance Tiers" + loading-guard.js:
-
-    //   Lite: ≤2 cores OR ≤2 GB RAM, OR (≤4 cores AND ≤4 GB RAM)
-
-    //   Medium: ≤8 cores AND ≤8 GB RAM
-
-    //   Full: tudo acima
-
-    // Antes era `cores <= 2 && ram <= 2` (AND) — Android 4GB/2cores caia em medium indevidamente.
-
+    // Desktops modernos (8+ nucleos, ou Chrome limitando deviceMemory em 8) nunca sao
+    // rebaixados por prefers-reduced-motion do SO — preserva dado 3D e tabuleiro 3D epicos.
     if (cores <= 2 || ram <= 2) return 'lite';
 
     if (cores <= 4 && ram <= 4) return 'lite';
 
-    if (cores <= 8 && ram <= 8) return 'medium';
+    if (cores < 8 && ram <= 8) return 'medium';
 
     return 'full';
 
@@ -84260,35 +84230,35 @@ function _remoteRenderDiceAndResolve(ch, oc, onDone) {
 
     showResult();
 
-  }, 3000);
+  }, 9000);
 
   function wrappedShow() { clearTimeout(safetyTimer); showResult(); }
 
-  if (window.Dice3D) {
-
-    try {
-
-      try { LOG('DICE', '_remote using Dice3D, rolling d20=' + d20); } catch (_) {}
-
-      var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
-
-      dice.roll(d20, wrappedShow);
-
+  var _tryRemDice = function (attempt) {
+    if (window.Dice3D) {
+      try {
+        try { LOG('DICE', '_remote using Dice3D, rolling d20=' + d20); } catch (_) {}
+        if (window._explLastDice3D) {
+          try { window._explLastDice3D.dispose(); } catch (_ed) {}
+          window._explLastDice3D = null;
+        }
+        var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
+        window._explLastDice3D = dice;
+        dice.roll(d20, wrappedShow);
+        return;
+      } catch (e) {
+        try { LOGE('DICE', '_remote Dice3D failed:', e.message); } catch (_) {}
+      }
+    } else if (attempt < 25) {
+      setTimeout(function () { _tryRemDice(attempt + 1); }, 100);
       return;
-
-    } catch (e) {
-
-      try { LOGE('DICE', '_remote Dice3D failed:', e.message); } catch (_) {}
-
+    } else {
+      try { LOGW('DICE', '_remote window.Dice3D not loaded — fallback timer'); } catch (_) {}
     }
-
-  } else {
-
-    try { LOGW('DICE', '_remote window.Dice3D not loaded — fallback timer'); } catch (_) {}
-
-  }
-
-  setTimeout(wrappedShow, 900);
+    setTimeout(wrappedShow, 600);
+  };
+  _tryRemDice(0);
+  return;
 
 }
 
@@ -87907,41 +87877,38 @@ function rollBlindPerceptionCheck(ev, onDone) {
 
     showResult();
 
-  }, 3500);
+  }, 9000);
 
 
 
-  if (window.Dice3D) {
-
-    try {
-
-      var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
-
-      dice.roll(d20, function () {
-
-        clearTimeout(safetyTimer);
-
-        showResult();
-
-      });
-
+  var _tryBlindDice = function (attempt) {
+    if (window.Dice3D) {
+      try {
+        if (window._explLastDice3D) {
+          try { window._explLastDice3D.dispose(); } catch (_ed) {}
+          window._explLastDice3D = null;
+        }
+        var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
+        window._explLastDice3D = dice;
+        dice.roll(d20, function () {
+          clearTimeout(safetyTimer);
+          showResult();
+        });
+        return;
+      } catch (e) {
+        console.warn('[DICE] Dice3D error in blind check:', e);
+      }
+    } else if (attempt < 25) {
+      setTimeout(function () { _tryBlindDice(attempt + 1); }, 100);
       return;
-
-    } catch (e) {
-
-      console.warn('[DICE] Dice3D error in blind check:', e);
-
     }
-
-  }
-
-  setTimeout(function () {
-
-    clearTimeout(safetyTimer);
-
-    showResult();
-
-  }, 1000);
+    setTimeout(function () {
+      clearTimeout(safetyTimer);
+      showResult();
+    }, 600);
+  };
+  _tryBlindDice(0);
+  return;
 
 }
 
@@ -88155,39 +88122,34 @@ function rollSkillCheck(choice, cb) {
 
     showResult();
 
-  }, 3000);
+  }, 9000);
 
   const wrappedShow = () => { clearTimeout(safetyTimer); showResult(); };
 
-
-
-  // Assinatura correta Dice3D: new Dice3D(container, {opts}) — validada em simuladores/combate.html
-
-  if (window.Dice3D) {
-
-    try {
-
-      LOG('DICE', 'using Dice3D, rolling d20=' + d20);
-
-      const dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
-
-      dice.roll(d20, wrappedShow);
-
+  const _tryV2Dice = (attempt) => {
+    if (window.Dice3D) {
+      try {
+        LOG('DICE', 'using Dice3D, rolling d20=' + d20);
+        if (window._explLastDice3D) {
+          try { window._explLastDice3D.dispose(); } catch (_ed) {}
+          window._explLastDice3D = null;
+        }
+        const dice = new window.Dice3D(wrap, { size: 200, dieType: 'd20', duration: 1500 });
+        window._explLastDice3D = dice;
+        dice.roll(d20, wrappedShow);
+        return;
+      } catch (e) {
+        LOGE('DICE', 'Dice3D failed, falling back:', e.message, e.stack);
+      }
+    } else if (attempt < 25) {
+      setTimeout(() => _tryV2Dice(attempt + 1), 100);
       return;
-
-    } catch (e) {
-
-      LOGE('DICE', 'Dice3D failed, falling back:', e.message, e.stack);
-
+    } else {
+      LOGW('DICE', 'window.Dice3D not loaded, using fallback timer');
     }
-
-  } else {
-
-    LOGW('DICE', 'window.Dice3D not loaded, using fallback timer');
-
-  }
-
-  setTimeout(wrappedShow, 900);
+    setTimeout(wrappedShow, 600);
+  };
+  _tryV2Dice(0);
 
 }
 
@@ -94953,33 +94915,31 @@ function _animateHealDie(dieSize, rawRoll, conMod, actualHeal, fullHp, callback)
 
 
 
-  var safety = setTimeout(showResult, 3000);
+  var safety = setTimeout(showResult, 9000);
 
   function wrappedShow() { clearTimeout(safety); showResult(); }
 
-
-
-  if (lite) { setTimeout(wrappedShow, 250); return; }  // perf-lite: sem 3D
-
-  if (window.Dice3D) {
-
-    try {
-
-      var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd' + dieSize, duration: 1500 });
-
-      dice.roll(rawRoll, wrappedShow);
-
+  var _tryHealDice = function (attempt) {
+    if (window.Dice3D) {
+      try {
+        if (window._explLastDice3D) {
+          try { window._explLastDice3D.dispose(); } catch (_ed) {}
+          window._explLastDice3D = null;
+        }
+        var dice = new window.Dice3D(wrap, { size: 200, dieType: 'd' + dieSize, duration: 1500 });
+        window._explLastDice3D = dice;
+        dice.roll(rawRoll, wrappedShow);
+        return;
+      } catch (e) {
+        try { window.serverLog && window.serverLog('exploracao', 'warn', 'heal_dice3d_failed', { err: e && e.message }); } catch (_) {}
+      }
+    } else if (attempt < 25) {
+      setTimeout(function () { _tryHealDice(attempt + 1); }, 100);
       return;
-
-    } catch (e) {
-
-      try { window.serverLog && window.serverLog('exploracao', 'warn', 'heal_dice3d_failed', { err: e && e.message }); } catch (_) {}
-
     }
-
-  }
-
-  setTimeout(wrappedShow, 600);  // sem Dice3D: fallback timing
+    setTimeout(wrappedShow, 600);
+  };
+  _tryHealDice(0);
 
 }
 
@@ -95135,15 +95095,9 @@ function _animatePotionHealDice(rolls, dieSize, bonus, actualHeal, formulaStr, i
 
 
 
-  var safety = setTimeout(showResult, 4000);
+  var safety = setTimeout(showResult, 9000);
 
   function wrappedShow() { clearTimeout(safety); showResult(); }
-
-
-
-  if (lite) { setTimeout(wrappedShow, 250); return; }
-
-
 
   if (window.Dice3D) {
 
@@ -101882,7 +101836,7 @@ function _openPointcrawlDungeonDelver(dgId) {
   modal.style.cssText = 'position:fixed !important;inset:0 !important;width:100% !important;max-width:480px !important;margin:0 auto !important;height:100vh !important;height:100dvh !important;background:rgba(0,0,0,0.92) !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left)) !important;box-sizing:border-box !important;z-index:100055 !important;overflow:hidden !important;overscroll-behavior:contain !important;';
   modal.innerHTML = ''
     + '<div class="em-card" style="max-width:452px;width:100%;height:min(calc(100vh - 12px), calc(100dvh - 12px), 740px) !important;display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
-    + '  <div style="position:relative;height:82px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.45);">'
+    + '  <div style="position:relative;height:64px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.45);">'
     + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.28),rgba(16,11,7,0.94));"></div>'
     + '    <button type="button" id="pcd-toggle-3d-btn" aria-label="Alternar visualização 3D/2D" style="position:absolute;top:6px;right:54px;min-width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;color:#ffe89e;padding:0 10px;border-radius:6px;cursor:pointer;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;touch-action:manipulation;">2D</button>'
     + '    <button type="button" id="pcd-close-btn" aria-label="Fechar masmorra" style="position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.68);border:1px solid #c4953a;color:#f4d49a;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:15px;touch-action:manipulation;">✕</button>'

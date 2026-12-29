@@ -88,6 +88,77 @@
         graveyard: 'crypt', coast: 'coast', urban: 'urban',
     };
 
+    var _CLS_PORTRAIT_SLUG = {
+        warrior: 'guerreiro', fighter: 'guerreiro', guerreiro: 'guerreiro', guerreira: 'guerreiro',
+        barbarian: 'barbaro', barbaro: 'barbaro', bárbaro: 'barbaro', barbara: 'barbaro', bárbara: 'barbaro',
+        paladin: 'paladino', paladino: 'paladino', paladina: 'paladino',
+        cleric: 'clerigo', clerigo: 'clerigo', clérigo: 'clerigo', cleriga: 'clerigo', clériga: 'clerigo',
+        rogue: 'ladino', ladino: 'ladino', ladina: 'ladino',
+        wizard: 'mago', mage: 'mago', mago: 'mago', maga: 'mago',
+        sorcerer: 'feiticeiro', feiticeiro: 'feiticeiro', feiticeira: 'feiticeiro',
+        warlock: 'bruxo', bruxo: 'bruxo', bruxa: 'bruxo',
+        bard: 'bardo', bardo: 'bardo', barda: 'bardo',
+        druid: 'druida', druida: 'druida',
+        monk: 'monge', monge: 'monge', monja: 'monge',
+        ranger: 'patrulheiro', patrulheiro: 'patrulheiro', patrulheira: 'patrulheiro',
+    };
+
+    function _imgCombatBase() {
+        var isFile = (typeof location !== 'undefined' && location.protocol === 'file:');
+        return isFile ? '../valdoria-webapp/shared/img/combat/' : '/shared/img/combat/';
+    }
+
+    function _resolveClsPortrait(cls) {
+        var base = _imgCombatBase();
+        var key = String(cls || 'guerreiro').toLowerCase().trim();
+        var slug = _CLS_PORTRAIT_SLUG[key];
+        if (!slug) {
+            for (var k in _CLS_PORTRAIT_SLUG) {
+                if (Object.prototype.hasOwnProperty.call(_CLS_PORTRAIT_SLUG, k) && key.indexOf(k) >= 0) {
+                    slug = _CLS_PORTRAIT_SLUG[k];
+                    break;
+                }
+            }
+        }
+        return {
+            url: base + (slug || 'guerreiro') + '.webp',
+            fallback: base + 'guerreiro.webp',
+        };
+    }
+
+    function _resolveEnemyPortrait(title, isBoss) {
+        var base = _imgCombatBase();
+        if (isBoss) return { url: base + 'boss.webp', fallback: base + 'inimigo.webp' };
+        var low = String(title || '').toLowerCase();
+        var slug = 'enemy-humanoid';
+        if (/lobo|urso|aranha|fera|cobra|escorpi|rato|morcego|c[aã]o|javali|pantera|grifo|hidra/.test(low)) slug = 'enemy-beast';
+        else if (/esqueleto|zumbi|fantasma|espectro|m[uú]mia|lich|vampiro|morto|carca|sombra|tumba/.test(low)) slug = 'enemy-undead';
+        else if (/fada|duende|dr[ií]ade|ninfa|treant|silvestre/.test(low)) slug = 'enemy-fey';
+        else if (/golem|elemental|aberra|olho|observador|quimera|basilisco|slime|limo|drag[aã]o|wyvern|dem[oô]nio|diabo|goblin|orc|kobold|troll|ogro|gigante/.test(low)) slug = 'enemy-monstrosity';
+        return { url: base + slug + '.webp', fallback: base + 'inimigo.webp' };
+    }
+
+    function _hydrateSceneVisualParity(scene, opts) {
+        if (!scene || !Array.isArray(scene.units)) return scene;
+        var p = (global.S && global.S.player) || {};
+        var selfUid = scene.playerUid || 'player_self';
+        if (!scene.activeUid) scene.activeUid = selfUid;
+        if (!scene.playerUid) scene.playerUid = selfUid;
+        if (scene.showTacticalLayer === undefined) scene.showTacticalLayer = true;
+        for (var ui = 0; ui < scene.units.length; ui++) {
+            var u = scene.units[ui];
+            if (!u) continue;
+            if (!u.portraitUrl) {
+                var pImgs = (u.utype === 'enemy')
+                    ? _resolveEnemyPortrait(u.name || (opts && opts.title), !!u.isBoss)
+                    : _resolveClsPortrait(u.cls || p.cls || p.char_class || 'Guerreiro');
+                u.portraitUrl = pImgs.url;
+                u.portraitFallbackUrl = pImgs.fallback;
+            }
+        }
+        return scene;
+    }
+
     function _esc(s) {
         return String(s == null ? '' : s)
             .replace(/&/g, '&amp;')
@@ -427,14 +498,62 @@
         var _rawHp = p.hp;
         var _pHp = (typeof _rawHp !== 'boolean' && _rawHp != null && isFinite(Number(_rawHp)))
             ? Math.max(0, Math.floor(Number(_rawHp))) : _pMhp;
+        var _playerCls = String(p.cls || p.char_class || 'Guerreiro');
+        var _pImgsSelf = _resolveClsPortrait(_playerCls);
         var units = [{
             uid: 'player_self', utype: 'player',
             name: String(p.name || 'Aventureiro').slice(0, 22),
-            cls: String(p.cls || p.char_class || 'Guerreiro'),
+            cls: _playerCls,
             col: spawnC, row: spawnR,
             hp: _pHp, mhp: _pMhp,
             alive: _pHp > 0, isDead: _pHp <= 0,
+            portraitUrl: (p.portrait && String(p.portrait).trim()) ? String(p.portrait) : _pImgsSelf.url,
+            portraitFallbackUrl: _pImgsSelf.fallback,
         }];
+        // Exibe companheiros ativos da comitiva ao lado do personagem (igual ao Combat2)
+        var _allies = Array.isArray(S.companions) ? S.companions
+            : (Array.isArray(S.party) ? S.party : (Array.isArray(p.party) ? p.party : []));
+        var _allyOffsets = [[-1, 0], [1, 0], [0, -1], [-1, -1], [1, -1], [0, 1]];
+        var _allyPlaced = 0;
+        for (var ai = 0; ai < _allies.length && _allyPlaced < 3; ai++) {
+            var al = _allies[ai];
+            if (!al || typeof al !== 'object') continue;
+            var alAlive = al.alive !== false && al.status !== 'dead' && !al.dead && (typeof al.hp !== 'number' || al.hp > 0);
+            if (!alAlive) continue;
+            var alCls = String(al.cls || al.char_class || al.character_class || al.class || 'Guerreiro');
+            var alImgs = _resolveClsPortrait(alCls);
+            var ac = spawnC, ar = spawnR;
+            for (var oi = 0; oi < _allyOffsets.length; oi++) {
+                var tc = spawnC + _allyOffsets[oi][0];
+                var tr = spawnR + _allyOffsets[oi][1];
+                if (tc < 0 || tc >= cols || tr < 0 || tr >= rows) continue;
+                var trStr = grid[tr] || '';
+                var tCh = trStr.charAt(tc);
+                if (tCh === '#' || tCh === 'M' || tCh === 'L') continue;
+                var tHk = tc + ',' + tr;
+                if (obstacleMap[tHk] && obstacleMap[tHk].cover === 'total') continue;
+                var taken = false;
+                for (var tu = 0; tu < units.length; tu++) {
+                    if (units[tu].col === tc && units[tu].row === tr) { taken = true; break; }
+                }
+                if (!taken) { ac = tc; ar = tr; break; }
+            }
+            if (ac === spawnC && ar === spawnR) continue;
+            var alMhp = (typeof al.mhp === 'number' && al.mhp > 0) ? al.mhp : ((typeof al.max_hp === 'number' && al.max_hp > 0) ? al.max_hp : 20);
+            var alHp = (typeof al.hp === 'number') ? Math.max(0, al.hp) : alMhp;
+            units.push({
+                uid: 'ally_' + String(al.id || al.npc_id || _allyPlaced),
+                utype: 'ally',
+                name: String(al.name || 'Aliado').slice(0, 22),
+                cls: alCls,
+                col: ac, row: ar,
+                hp: alHp, mhp: alMhp,
+                alive: alHp > 0, isDead: alHp <= 0,
+                portraitUrl: (al.portrait && String(al.portrait).trim()) ? String(al.portrait) : alImgs.url,
+                portraitFallbackUrl: alImgs.fallback,
+            });
+            _allyPlaced++;
+        }
         var markers = [];
         var clearedCount = 0;
         var _occTiles = {};
@@ -486,10 +605,13 @@
             var isCamp = (cat === 'camp' || cat === 'rest' || eidLow.indexOf('campfire') >= 0 || tLow.indexOf('fogueira') >= 0);
             var isBoss = (cat === 'boss' || eidLow.indexOf('throne') >= 0 || eidLow.indexOf('boss') >= 0);
             if (cat === 'combat' || cat === 'boss' || cat === 'ambush' || cat === 'danger') {
+                var _eImgs = _resolveEnemyPortrait(enc.title || eid, isBoss);
                 units.push({
                     uid: 'enc_' + eid, utype: 'enemy', name: String(enc.title || eid).slice(0, 22),
                     cls: isBoss ? 'Boss' : 'Inimigo', col: ec, row: er,
                     hp: isClr ? 0 : (isBoss ? 100 : 30), mhp: isBoss ? 100 : 30, alive: !isClr, isDead: isClr, isBoss: isBoss,
+                    portraitUrl: _eImgs.url,
+                    portraitFallbackUrl: _eImgs.fallback,
                 });
             } else if (isCamp) {
                 if (!(obstacleMap[ehk] && obstacleMap[ehk].labelText === 'Descanso')) {
@@ -583,6 +705,7 @@
         return {
             cols: cols, rows: rows, biome: biome3d, weather: weatherFx,
             dayPhase: dayPhase, indoor: indoor, visionMode: visionMode, hideObjectHp: true,
+            activeUid: 'player_self', playerUid: 'player_self', showTacticalLayer: true,
             combatKey: 'scene3d:' + kind + ':' + mapId + ':' + targetId,
             terrainSig: 's3d-local:' + kind + ':' + mapId + ':' + targetId + ':' + dayPhase + ':' + weatherKey + ':' + clearedCount + ':' + (hasTorch ? 't' : 'n') + (isBlinded ? 'b' : 'v') + (darkvision ? 'd' : 's') + exhLvl,
             elevationMap: elevationMap, obstacleMap: obstacleMap, difficultMap: difficultMap,
@@ -679,7 +802,7 @@
         ]).then(function (results) {
             if (mySeq !== _mountSeq || _activeHost !== hostEl) return false;
             var ok = results[0];
-            var scene = results[1] || buildLocalScenePayload(opts);
+            var scene = _hydrateSceneVisualParity(results[1] || buildLocalScenePayload(opts), opts);
             if (!ok || !global.Combat2Scene3D) {
                 hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica nas configurações ou use o modo 2D.</div>';
                 return false;
@@ -701,7 +824,7 @@
                 : '';
             var stripEl = document.createElement('div');
             stripEl.id = 'es3d-env-strip';
-            stripEl.style.cssText = 'flex-shrink:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 10px;background:rgba(20,15,10,0.98);border-top:1px solid rgba(196,149,58,0.28);color:#d2be90;font-family:Cinzel,serif;font-size:11px;letter-spacing:0.3px;';
+            stripEl.style.cssText = 'flex-shrink:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:3px 10px;background:rgba(20,15,10,0.98);border-top:1px solid rgba(196,149,58,0.28);color:#d2be90;font-family:Cinzel,serif;font-size:11px;letter-spacing:0.3px;';
             stripEl.innerHTML = '<span>◆ ' + _esc(meta.day_phase_label || 'Dia') + ' · ' + _esc(meta.weather_label || 'Limpo') + ' · ' + _esc(meta.light_label || 'Luz Plena') + '</span>' + progChip;
             hostEl.insertBefore(stripEl, _activeInfoEl);
             _updateInfoBar(

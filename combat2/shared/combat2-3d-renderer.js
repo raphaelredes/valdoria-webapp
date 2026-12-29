@@ -1326,11 +1326,12 @@
         var isIndoor = !!payload.indoor;
         if (dayPhase || isIndoor) {
             if (isIndoor) {
-                this._scene.background.multiplyScalar(0.58);
-                this._scene.fog.color.lerp(this._tmpColor.set('#101420'), 0.42);
-                this._keyLight.intensity *= 0.68;
-                this._hemiLight.intensity = 0.80;
-                this._rimLight.intensity = Math.max(this._rimLight.intensity, 0.88);
+                // Mantem atmosfera subterranea com a mesma nitidez e leitura visual do tabuleiro Combat2
+                this._scene.background.multiplyScalar(0.78);
+                this._scene.fog.color.lerp(this._tmpColor.set('#141a28'), 0.28);
+                this._keyLight.intensity *= 0.88;
+                this._hemiLight.intensity = 1.05;
+                this._rimLight.intensity = Math.max(this._rimLight.intensity, 1.05);
             } else if (dayPhase === 'afternoon') {
                 this._keyLight.color.lerp(this._tmpColor.set('#ffe6b0'), 0.25);
                 this._keyLight.intensity *= 1.04;
