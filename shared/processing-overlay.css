@@ -33,7 +33,9 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 28px 24px;
+    padding: max(28px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    overscroll-behavior: contain;
     background: radial-gradient(ellipse at center, #261c14 0%, #1a1510 60%, #0d0a08 100%);
     z-index: var(--v-z-overlay, 500);
     opacity: 0;

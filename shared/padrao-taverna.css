@@ -288,9 +288,13 @@
 
   cursor: pointer;
 
+  touch-action: manipulation;
+
   transition: all 0.18s ease;
 
 }
+
+.row-npc:active { transform: scale(0.99); }
 
 .row-npc:hover {
 
@@ -549,6 +553,8 @@
   border-radius: 8px;
 
   cursor: pointer;
+
+  touch-action: manipulation;
 
   transition: all 0.18s ease;
 
