@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T01:58:51Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T06:33:29Z - do not edit directly, edit source -->
 
 
 
@@ -18396,7 +18396,7 @@ window.__onIntroTap = function() {
 
       <div class="event-badge-row" style="display:flex;align-items:center;justify-content:center;gap:8px;position:relative;">
         <span class="event-type-badge" id="event-badge">Encontro</span>
-        <button type="button" id="event-view-3d-btn" title="Ver local do evento em 3D" style="display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid var(--v-border,#4a3828);border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:4px 9px;cursor:pointer;">◆ 3D</button>
+        <button type="button" id="event-view-3d-btn" title="Ver local do evento em 3D" aria-label="Ver local do evento em 3D" style="display:none;position:absolute;right:0;top:50%;transform:translateY(-50%);min-width:44px;min-height:38px;align-items:center;justify-content:center;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid var(--v-border,#4a3828);border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:4px 10px;cursor:pointer;touch-action:manipulation;">◆ 3D</button>
       </div>
 
       <!-- PADRAO_ALDRIC (2026-06-21): banner do NPC (retrato + nome) — visível só quando
@@ -85770,8 +85770,9 @@ function _explShowEventVEnc(ev) {
         _ev3dBtn.type = 'button';
         _ev3dBtn.id = 'venc-view-3d-btn';
         _ev3dBtn.title = 'Ver local do evento em 3D';
+        _ev3dBtn.setAttribute('aria-label', 'Ver local do evento em 3D');
         _ev3dBtn.textContent = '◆ 3D';
-        _ev3dBtn.style.cssText = 'position:absolute;top:10px;right:10px;z-index:5;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);color:#ffe89e;font-family:Cinzel,serif;font-size:11px;font-weight:700;padding:4px 8px;cursor:pointer;';
+        _ev3dBtn.style.cssText = 'position:absolute;top:8px;right:8px;z-index:5;display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:38px;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;border-radius:6px;box-shadow:0 2px 4px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.06);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;padding:4px 10px;cursor:pointer;touch-action:manipulation;';
         if (getComputedStyle(_encHdr).position === 'static') _encHdr.style.position = 'relative';
         _ev3dBtn.onclick = function (evt) {
           if (evt && evt.stopPropagation) evt.stopPropagation();
@@ -101839,23 +101840,26 @@ function _openPointcrawlDungeonDelver(dgId) {
   var modal = document.createElement('div');
   modal.id = 'pointcrawl-dungeon-modal';
   modal.className = 'explore-modal-overlay drm-modal-wrap';
-  modal.style.cssText = 'position:fixed !important;inset:0 !important;width:100% !important;max-width:480px !important;margin:0 auto !important;height:100vh !important;height:100dvh !important;background:rgba(0,0,0,0.92) !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:6px !important;z-index:100055 !important;overflow:hidden !important;';
+  modal.setAttribute('role', 'dialog');
+  modal.setAttribute('aria-modal', 'true');
+  modal.setAttribute('aria-label', String(dgMap.name || 'Incursão em Masmorra'));
+  modal.style.cssText = 'position:fixed !important;inset:0 !important;width:100% !important;max-width:480px !important;margin:0 auto !important;height:100vh !important;height:100dvh !important;background:rgba(0,0,0,0.92) !important;display:flex !important;align-items:center !important;justify-content:center !important;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left)) !important;box-sizing:border-box !important;z-index:100055 !important;overflow:hidden !important;overscroll-behavior:contain !important;';
   modal.innerHTML = ''
     + '<div class="em-card" style="max-width:452px;width:100%;height:min(calc(100vh - 12px), calc(100dvh - 12px), 740px) !important;display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
-    + '  <div style="position:relative;height:78px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.45);">'
+    + '  <div style="position:relative;height:82px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.45);">'
     + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.28),rgba(16,11,7,0.94));"></div>'
-    + '    <button type="button" id="pcd-toggle-3d-btn" style="position:absolute;top:8px;right:42px;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;color:#ffe89e;height:28px;padding:0 9px;border-radius:5px;cursor:pointer;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;">3D</button>'
-    + '    <button type="button" id="pcd-close-btn" style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.68);border:1px solid #c4953a;color:#f4d49a;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;">✕</button>'
-    + '    <div style="position:absolute;bottom:7px;left:12px;right:44px;text-align:left;">'
+    + '    <button type="button" id="pcd-toggle-3d-btn" aria-label="Alternar visualização 3D" style="position:absolute;top:6px;right:54px;min-width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;color:#ffe89e;padding:0 10px;border-radius:6px;cursor:pointer;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;touch-action:manipulation;">3D</button>'
+    + '    <button type="button" id="pcd-close-btn" aria-label="Fechar masmorra" style="position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.68);border:1px solid #c4953a;color:#f4d49a;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:15px;touch-action:manipulation;">✕</button>'
+    + '    <div style="position:absolute;bottom:7px;left:12px;right:104px;text-align:left;">'
     + '      <div style="font-size:max(11px, calc(11px * var(--v-font-scale, 1)));color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO EM MASMORRA</div>'
-    + '      <div style="font-family:Cinzel,serif;font-size:15.5px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + dgMap.name + '</div>'
+    + '      <div style="font-family:Cinzel,serif;font-size:15.5px;color:#fff;font-weight:700;text-shadow:0 2px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + String(dgMap.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div>'
     +        bossChip
     + '    </div>'
     + '  </div>'
     + '  <div id="pcd-delver-host" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative;"></div>'
-    + '  <div style="padding:7px 12px max(7px, env(safe-area-inset-bottom, 7px)) 12px !important;flex-shrink:0;border-top:1px solid rgba(196,149,58,0.25);display:flex;justify-content:space-between;align-items:center;gap:8px;background:rgba(10,7,5,0.96);">'
+    + '  <div style="padding:7px 12px max(7px, env(safe-area-inset-bottom, 7px)) 12px !important;flex-shrink:0;border-top:1px solid rgba(196,149,58,0.25);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:rgba(10,7,5,0.96);">'
     + '    <span style="font-size:11.5px;color:#a09484;font-family:Cinzel,serif;">Toque no mapa ou use as setas</span>'
-    + '    <button type="button" id="pcd-exit-btn" style="background:rgba(40,30,20,0.92);border:1px solid rgba(196,149,58,0.5);color:#d2be90;font-family:Cinzel,serif;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));padding:7px 12px;border-radius:4px;cursor:pointer;">Retornar ao Mapa Regional</button>'
+    + '    <button type="button" id="pcd-exit-btn" style="min-height:40px;background:rgba(40,30,20,0.92);border:1px solid rgba(196,149,58,0.5);color:#d2be90;font-family:Cinzel,serif;font-size:max(12px, calc(12px * var(--v-font-scale, 1)));padding:7px 12px;border-radius:4px;cursor:pointer;touch-action:manipulation;">Retornar ao Mapa Regional</button>'
     + '  </div>'
     + '</div>';
 
