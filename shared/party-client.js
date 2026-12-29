@@ -727,6 +727,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-ghosting-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Alerta de Inatividade');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -807,6 +810,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-loot-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Sorteio de Espólios');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -916,6 +922,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-reaction-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Reação Tática');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-reaction-card';
@@ -1127,6 +1136,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-feat-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Habilidade Cooperativa');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -1161,7 +1173,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">✦ Conclamar Proeza de Comitiva</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-feat-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-feat-close" aria-label="Fechar">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <p style="color:#d5c7b3; font-size:13.5px; line-height:1.55;">A sinergia e cooperação da equipe atingiram o ápice (100/100). Selecione a Proeza a ser conclamada:</p>';
@@ -1219,6 +1231,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-stash-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Baú da Comitiva');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -1228,7 +1243,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">◆ Baú Compartilhado da Comitiva</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-stash-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-stash-close" aria-label="Fechar">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <p style="color:#d5c7b3; font-size:13.5px; line-height:1.55;">Recursos comuns (poções, tochas, pergaminhos) partilhados livremente entre os aventureiros da comitiva.</p>';
@@ -1292,6 +1307,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-lore-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Diário de Bestiário');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -1302,7 +1320,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">◆ Diário de Bordo & Bestiário Coletivo</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-lore-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-lore-close" aria-label="Fechar">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <p style="color:#d5c7b3; font-size:13.5px; line-height:1.55; margin-top:0;">';
@@ -1362,6 +1380,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-camp-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Acampamento da Comitiva');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-camp-card';
@@ -1371,7 +1392,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">Acampamento & Gestão de Vigília</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-camp-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-camp-close" aria-label="Fechar">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <p style="font-size:13.5px; line-height:1.55; color:#c7b59d; margin-top:0;">';
@@ -1486,6 +1507,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-camp-vote-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Votação de Acampamento');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -1602,6 +1626,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-camp-summary-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Resumo do Acampamento');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-camp-card';
@@ -1609,7 +1636,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">◆ Relato da Fogueira & Desfecho do Descanso</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-camp-sum-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-camp-sum-close" aria-label="Fechar">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
 
@@ -1675,6 +1702,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-lobby-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Sala da Comitiva');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -1684,7 +1714,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">◆ Comitiva Multiplayer</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-lobby-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-lobby-close" aria-label="Fechar">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
 
@@ -2030,6 +2060,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-trade-invite-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Convite de Troca');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -2095,6 +2128,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-trade-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Negociação Bilateral');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-trade-card';
@@ -2131,7 +2167,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">Negociação Segura</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-trade-cancel-x">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-trade-cancel-x" aria-label="Fechar">✖</button>';
         html += '</div>';
 
         html += '<div class="v-party-modal-body">';
@@ -2504,6 +2540,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-death-save-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Salvaguarda contra a Morte');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-death-save-card';
@@ -2511,7 +2550,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">Salvaguarda Contra a Morte</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-ds-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-ds-close" aria-label="Fechar">✖</button>';
         html += '</div>';
 
         html += '<div class="v-party-modal-body">';
@@ -2598,6 +2637,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-challenge-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Desafio de Perícias Coletivas');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-challenge-card';
@@ -2629,7 +2671,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">◆ ' + _esc(challenge.title || 'Desafio de Perícias Coletivas') + '</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-ch-close-x">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-ch-close-x" aria-label="Fechar">✖</button>';
         html += '</div>';
 
         html += '<div class="v-party-modal-body">';
@@ -2856,6 +2898,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-summary-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Resumo da Expedição');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-summary-card';
@@ -2866,7 +2911,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">◆ Resumo Tático da Batalha</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-sum-close-x">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-sum-close-x" aria-label="Fechar">✖</button>';
         html += '</div>';
 
         html += '<div class="v-party-modal-body">';
@@ -3150,6 +3195,9 @@
         var overlay = document.createElement('div');
         overlay.className = 'v-party-modal-overlay';
         overlay.id = 'v-party-reaction-matrix-modal';
+        overlay.setAttribute('role', 'dialog');
+        overlay.setAttribute('aria-modal', 'true');
+        overlay.setAttribute('aria-label', 'Matriz de Reações');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card v-party-reaction-matrix-card';
@@ -3157,7 +3205,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">Matriz Inteligente de Reações</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-rx-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-rx-close" aria-label="Fechar">✖</button>';
         html += '</div>';
 
         html += '<div class="v-party-modal-body">';
