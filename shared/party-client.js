@@ -1909,10 +1909,21 @@
             var btnShare = document.getElementById('v-lobby-share');
             if (btnShare) {
                 btnShare.onclick = function () {
-                    var text = 'Entre na minha comitiva em Lendas de Valdoria! Código: #' + _partyState.session_id;
+                    var sid = _partyState && _partyState.session_id;
+                    if (!sid) {
+                        if (global.vToast) _partyToast('Nenhuma comitiva ativa no momento.', 'warn');
+                        return;
+                    }
+                    var text = 'Entre na minha comitiva em Lendas de Valdoria! Código: #' + sid;
                     if (navigator.clipboard && navigator.clipboard.writeText) {
-                        navigator.clipboard.writeText(text);
-                        if (global.vToast) _partyToast('Convite copiado para área de transferência!', 'ok');
+                        navigator.clipboard.writeText(text).then(function () {
+                            if (global.vToast) _partyToast('Convite copiado para área de transferência!', 'ok');
+                        }).catch(function (err) {
+                            console.warn('[PartyClient] Falha ao copiar convite:', err);
+                            if (global.vToast) _partyToast('Não foi possível copiar automaticamente. Código: #' + sid, 'warn');
+                        });
+                    } else if (global.vToast) {
+                        _partyToast('Compartilhe o código da comitiva: #' + sid, 'info');
                     }
                 };
             }
