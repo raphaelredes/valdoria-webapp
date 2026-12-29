@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T12:48:40Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T12:56:47Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -30875,7 +30875,7 @@ function showMoveConfirm(tCol, tRow) {
                 hzDescriptions.push('<strong>' + ehzSym + ' ' + escHtml(ehzName) + '</strong> (' + ehzDice + ' de dano ' + ehzType + ')');
             } else if (ehz.hazard_kind === 'save_prone' || ehz.type === 'ice') {
                 var ehzDc = ehz.save_dc || 10;
-                hzDescriptions.push('<strong>' + ehzSym + ' ' + escHtml(ehzName) + '</strong> (TR Destreza CD ' + ehzDc + ' ou fica Caído)');
+                hzDescriptions.push('<strong>' + ehzSym + ' ' + escHtml(ehzName) + '</strong> (Salvaguarda de Destreza CD ' + ehzDc + ' ou fica Caído)');
             } else {
                 hzDescriptions.push('<strong>' + ehzSym + ' ' + escHtml(ehzName) + '</strong>');
             }
@@ -39793,33 +39793,33 @@ function inspectHexTerrainOnBar(col, row) {
     }
     if (!elev && !dt && !surf) return false;
 
-    var title = '🗺️ Terreno Tático (' + col + ',' + row + ')';
+    var title = '◆ Terreno Tático (' + col + ',' + row + ')';
     var chips = [];
     var tone = 'normal';
 
     if (surf) {
         var sKind = String(surf.type || surf.surface_type || 'elemental').toLowerCase();
-        title = '🔥 Superfície: ' + (surf.source || sKind.toUpperCase());
+        title = '◆ Superfície: ' + (surf.source || sKind.toUpperCase());
         tone = 'hazard';
         if (sKind.indexOf('fire') >= 0 || sKind.indexOf('fogo') >= 0) {
-            chips.push({ kind: 'danger', text: '🔥 Dano de Fogo ao entrar/iniciar turno' });
+            chips.push({ kind: 'danger', text: '◆ Dano de Fogo ao entrar/iniciar turno' });
         } else if (sKind.indexOf('ice') >= 0 || sKind.indexOf('gelo') >= 0) {
-            chips.push({ kind: 'warn', text: '❄️ Gelo Escorregadio (TR Destreza ou Caído)' });
+            chips.push({ kind: 'warn', text: '◆ Gelo Escorregadio (Salvaguarda de Destreza ou Caído)' });
         } else if (sKind.indexOf('elec') >= 0) {
             chips.push({ kind: 'danger', text: 'Água Eletrizada (Dano Elétrico)' });
         } else {
-            chips.push({ kind: 'danger', text: '☠️ Superfície Perigosa (' + (surf.turns || 1) + ' rodadas)' });
+            chips.push({ kind: 'danger', text: '◆ Superfície Perigosa (' + (surf.turns || 1) + ' rodadas)' });
         }
     }
     if (dt) {
-        if (!surf) title = '🌿 ' + (dt.name || 'Terreno Difícil');
+        if (!surf) title = '◆ ' + (dt.name || 'Terreno Difícil');
         chips.push({ kind: 'warn', text: '◆ Terreno Difícil: Custo 3m (2 hexes) por passo ' });
         if (dt.hazard_kind === 'damage') {
             tone = 'hazard';
             chips.push({ kind: 'danger', text: '▲ Causa ' + (dt.damage_dice || '1d4') + ' de dano ao atravessar' });
         } else if (dt.hazard_kind === 'save_prone') {
             tone = 'hazard';
-            chips.push({ kind: 'warn', text: '❄️ Exige TR Destreza CD ' + (dt.save_dc || 10) + ' ou fica Caído' });
+            chips.push({ kind: 'warn', text: '◆ Exige Salvaguarda de Destreza CD ' + (dt.save_dc || 10) + ' ou fica Caído' });
         }
     }
     if (elev !== 0) {
@@ -42001,7 +42001,7 @@ function showShieldReactionPromptLocal(target, actor, d20, atkExtra, total, effA
             ruleDetailText = 'Intercepta e encerra a conjuração inimiga no momento do disparo.';
         } else if (variant === 'rebuke') {
             reactionPills.push('<span class="dmg-pill dmg-pill--crit">🔥 2d10 Fogo no Inimigo</span>');
-            ruleDetailText = 'Reação ao sofrer dano, envolvendo o agressor em chamas infernais (2d10 fogo, TR Destreza para metade).';
+            ruleDetailText = 'Reação ao sofrer dano, envolvendo o agressor em chamas infernais (2d10 fogo, Salvaguarda de Destreza para metade).';
         } else if (variant === 'deflect') {
             reactionPills.push('<span class="dmg-pill dmg-pill--save">✋ Reduz 1d10+DES+Nível</span>');
             ruleDetailText = 'Monge usa reação para amortecer o projétil disparado à distância (1d10 + mod DES + nível de Monge).';
@@ -51393,7 +51393,7 @@ async function showFireballSpellOverlay(actor, target, dart, s) {
                         var dRows = [
                             { l: 'Magia', v: 'Bola de Fogo (3º Círculo)' },
                             { l: 'Alvo', v: target ? target.n : 'Alvo' },
-                            { l: 'Salvaguarda', v: 'TR Destreza ' + svTotalStr + ' vs CD ' + svDcStr + ' (' + (sv.success ? 'Sucesso: sofre metade' : 'Falha: sofre dano total') + ')' },
+                            { l: 'Salvaguarda', v: 'Salvaguarda de Destreza ' + svTotalStr + ' vs CD ' + svDcStr + ' (' + (sv.success ? 'Sucesso: sofre metade' : 'Falha: sofre dano total') + ')' },
                             { l: 'Rolagem de Dano', v: diceBadgeText + ': (' + rollMath + ')' },
                             { l: 'Cálculo Final', v: sv.success ? (dart.dmg + ' / 2 = ' + finalDmg + ' PV de fogo') : (dart.dmg + ' PV de fogo pleno') },
                             { l: 'Mecânica', v: 'Cada criatura em uma esfera de 6m de raio (4 hexágonos) deve fazer uma salvaguarda de Destreza. Sofre 8d6 de dano de fogo se falhar, ou metade se obtiver sucesso.' }
