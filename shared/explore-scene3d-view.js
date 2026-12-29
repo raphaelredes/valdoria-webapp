@@ -477,9 +477,9 @@
                 + '<div id="es3d-viewport" style="position:relative;flex:1 1 auto;min-height:240px;width:100%;overflow:hidden;background:#0d0907;"></div>'
                 + '<div id="es3d-info" style="flex-shrink:0;padding:7px 10px;background:rgba(16,12,8,0.96);border-top:1px solid rgba(196,149,58,0.35);color:#f0e6d2;font-size:12px;text-align:left;min-height:42px;"></div>'
                 + '<div style="flex-shrink:0;display:flex;gap:6px;padding:6px 10px;background:#0d0907;border-top:1px solid rgba(196,149,58,0.2);justify-content:flex-end;">'
-                + '  <button type="button" id="es3d-zoom-in" style="padding:4px 10px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;">+</button>'
-                + '  <button type="button" id="es3d-zoom-out" style="padding:4px 10px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;">−</button>'
-                + '  <button type="button" id="es3d-fit" style="padding:4px 10px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;cursor:pointer;">Visão Geral</button>'
+                + '  <button type="button" id="es3d-zoom-in" style="min-width:36px;min-height:36px;padding:4px 12px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:13px;cursor:pointer;">+</button>'
+                + '  <button type="button" id="es3d-zoom-out" style="min-width:36px;min-height:36px;padding:4px 12px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:13px;cursor:pointer;">−</button>'
+                + '  <button type="button" id="es3d-fit" style="min-height:36px;padding:4px 12px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;cursor:pointer;">Visão Geral</button>'
                 + '</div>';
             var vp = document.getElementById('es3d-viewport');
             _activeInfoEl = document.getElementById('es3d-info');
@@ -497,7 +497,7 @@
                 _activeInfoEl,
                 '<strong>◆ ' + _esc(meta.title || 'Mapa Fixo') + '</strong>'
                 + '<div style="font-size:11px;color:#b8a78e;margin-top:2px;">'
-                + _esc(meta.obscurement_label || 'Visibilidade Clara')
+                + _esc(meta.obscurement_label || 'Visibilidade Clara') + ' · Toque no terreno ou marcador para inspecionar'
                 + '</div>'
             );
             scene.onTileTap = function (c, r) { _handleSelection(c, r, null); };
@@ -548,7 +548,7 @@
             + '<div style="width:100%;max-width:452px;height:min(calc(100dvh - 16px),680px);display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
             + '  <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:1px solid rgba(196,149,58,0.4);background:linear-gradient(180deg,#261c14,#16100b);">'
             + '    <div style="font-family:Cinzel,serif;font-size:13.5px;font-weight:700;color:#ffe89e;">◆ ' + _esc(opts.title || 'Vasculhar a Área (3D)') + '</div>'
-            + '    <button type="button" id="es3d-close-btn" style="width:28px;height:28px;border-radius:50%;border:1px solid #c4953a;background:rgba(0,0,0,0.68);color:#f4d49a;cursor:pointer;">✕</button>'
+            + '    <button type="button" id="es3d-close-btn" style="width:32px;height:32px;border-radius:50%;border:1px solid #c4953a;background:rgba(0,0,0,0.68);color:#f4d49a;cursor:pointer;font-size:14px;">✕</button>'
             + '  </div>'
             + '  <div id="es3d-modal-host" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;"></div>'
             + '</div>';
