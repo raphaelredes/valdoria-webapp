@@ -2974,6 +2974,10 @@
             };
             document.addEventListener('visibilitychange', handleAppWakeup);
             window.addEventListener('online', handleAppWakeup);
+            window.addEventListener('pagehide', function () {
+                _stopRealtimeStream();
+                _stopPolling();
+            });
         }
     }
 
