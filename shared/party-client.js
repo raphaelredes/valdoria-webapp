@@ -351,9 +351,20 @@
         var copyBtn = document.getElementById('v-party-copy-code');
         if (copyBtn) {
             copyBtn.onclick = function () {
+                var code = (_partyState && _partyState.session_id) || sid;
+                if (!code) {
+                    if (global.vToast) _partyToast('Nenhuma comitiva ativa no momento.', 'warn');
+                    return;
+                }
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(sid);
-                    if (global.vToast) _partyToast('Código da comitiva copiado: #' + sid, 'ok');
+                    navigator.clipboard.writeText(code).then(function () {
+                        if (global.vToast) _partyToast('Código da comitiva copiado: #' + code, 'ok');
+                    }).catch(function (err) {
+                        console.warn('[PartyClient] Falha ao copiar código da comitiva:', err);
+                        if (global.vToast) _partyToast('Não foi possível copiar automaticamente. Código: #' + code, 'warn');
+                    });
+                } else if (global.vToast) {
+                    _partyToast('Código da comitiva: #' + code, 'info');
                 }
             };
         }
