@@ -106,7 +106,7 @@
   .stat-actions .v-btn { padding: var(--v-space-2xs, 6px) var(--v-space-md, 10px) !important; }
   .gender-grid { gap: 5px !important; }
   .name-section { margin-top: var(--v-space-sm, 8px) !important; }
-  .v-input { padding: var(--v-space-sm, 8px) var(--v-space-md, 10px) !important; font-size: max(14px, var(--v-font-base, 14px)) !important; }
+  .v-input { padding: var(--v-space-sm, 8px) var(--v-space-md, 10px) !important; font-size: max(16px, var(--v-font-base, 16px)) !important; }
   .char-limit { font-size: max(11px, var(--v-font-xs, 11.5px)) !important; }
   .section-label { font-size: max(12.5px, var(--v-font-sm, 12.5px)) !important; margin-top: var(--v-space-sm, 8px) !important; }
 }
