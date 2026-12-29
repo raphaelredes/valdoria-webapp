@@ -158556,7 +158556,8 @@ function _openCartLocationPopup(biome){
 
         var p = window.CITY_MOCK_PLAYER || {};
 
-        var hasDv = !!(p.race && ['elf', 'drow', 'dwarf', 'half-elf', 'tiefling'].indexOf(p.race.toLowerCase()) >= 0);
+        var _dvRaceLow = String(p.race || '').toLowerCase();
+        var hasDv = !!(p.darkvision || (_dvRaceLow && ['elf', 'elfo', 'drow', 'dwarf', 'anão', 'anao', 'half-elf', 'meio-elfo', 'half-orc', 'meio-orc', 'gnome', 'gnomo', 'tiefling', 'tiferino'].some(function(r){ return _dvRaceLow.indexOf(r) >= 0; })));
 
         var ilObj = CartShared.calcTravelIllumination(isNight ? 'night' : 'day', lType, hasDv);
 

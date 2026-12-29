@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T12:21:05Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T12:25:26Z - do not edit directly, edit source -->
 
 
 
@@ -98848,7 +98848,8 @@ function _openCartLocationPopup(biome){
       if (lightNote && window.CartShared && CartShared.calcTravelIllumination) {
         var p = (typeof window.PLAYER !== 'undefined') ? window.PLAYER : (window.S ? window.S.player : {});
         p = p || {};
-        var hasDv = !!(p.race && ['elf', 'drow', 'dwarf', 'half-elf', 'tiefling'].indexOf(p.race.toLowerCase()) >= 0);
+        var _dvRaceLow = String(p.race || '').toLowerCase();
+        var hasDv = !!(p.darkvision || (_dvRaceLow && ['elf', 'elfo', 'drow', 'dwarf', 'anão', 'anao', 'half-elf', 'meio-elfo', 'half-orc', 'meio-orc', 'gnome', 'gnomo', 'tiefling', 'tiferino'].some(function(r){ return _dvRaceLow.indexOf(r) >= 0; })));
         var ilObj = CartShared.calcTravelIllumination(isNight ? 'night' : 'day', lType, hasDv);
         lightNote.textContent = ilObj.effectiveVision + ' · ' + ilObj.stealthRisk;
         lightNote.style.color = ilObj.color;
