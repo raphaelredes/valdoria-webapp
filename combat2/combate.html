@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T14:12:02Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T17:54:54Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -59716,9 +59716,6 @@ async function animLaunchMagicMissiles(fromEl, targetEl, darts, tU) {
     var _mmRemUidT = targetEl.getAttribute && (targetEl.getAttribute('data-unit-id') || targetEl.getAttribute('data-unit-id-2d'));
     if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
             && typeof window.Combat2Scene3D.playMagicMissileSequence === 'function' && _mmRemUidT) {
-        if (window._combatVfx && typeof window._combatVfx.magicMissiles === 'function') {
-            try { window._combatVfx.magicMissiles(fromEl, targetEl, darts.length); } catch (_) {}
-        }
         await window.Combat2Scene3D.playMagicMissileSequence(_mmRemUidA, _mmRemUidT, {
             count: darts.length,
             onDartImpact: function (_item, dIdx) {
