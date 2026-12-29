@@ -274,7 +274,9 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    box-sizing: border-box;
+    overscroll-behavior: contain;
     animation: partyFadeIn 0.2s ease-out;
 }
 
@@ -284,8 +286,13 @@
     border-radius: 10px;
     width: 100%;
     max-width: 440px;
+    max-height: 90vh;
+    max-height: 90dvh;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9), 0 0 20px rgba(196, 149, 58, 0.25);
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
 }
@@ -387,6 +394,8 @@
 
 .v-party-loot-btn {
     padding: 10px 8px;
+    min-height: 44px;
+    touch-action: manipulation;
     border-radius: 6px;
     font-size: max(12.5px, calc(13px * var(--v-font-scale, 1)));
     font-weight: 700;
