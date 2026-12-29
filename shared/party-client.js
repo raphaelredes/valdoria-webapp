@@ -1453,11 +1453,11 @@
         html += '      <div style="margin-top:8px;">';
         html += '        <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Sua Função no Acampamento:</div>';
         html += '        <div class="v-party-camp-roles-grid" id="v-camp-propose-roles">';
-        html += '          <div class="v-party-camp-role-card is-selected" data-role="sentinel"><span class="r-icon">◇</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
-        html += '          <div class="v-party-camp-role-card" data-role="cook"><span class="r-icon">◇</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
-        html += '          <div class="v-party-camp-role-card" data-role="camo"><span class="r-icon">◇</span><strong>Camuflador</strong><small>-15 Alerta</small></div>';
-        html += '          <div class="v-party-camp-role-card" data-role="medic"><span class="r-icon">◇</span><strong>Curandeiro</strong><small>Bálsamos extras</small></div>';
-        html += '          <div class="v-party-camp-role-card" data-role="scholar"><span class="r-icon">◇</span><strong>Cronista</strong><small>+15 Cumplicidade</small></div>';
+        html += '          <div class="v-party-camp-role-card is-selected" role="button" tabindex="0" aria-pressed="true" data-role="sentinel"><span class="r-icon">◇</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
+        html += '          <div class="v-party-camp-role-card" role="button" tabindex="0" aria-pressed="false" data-role="cook"><span class="r-icon">◇</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
+        html += '          <div class="v-party-camp-role-card" role="button" tabindex="0" aria-pressed="false" data-role="camo"><span class="r-icon">◇</span><strong>Camuflador</strong><small>-15 Alerta</small></div>';
+        html += '          <div class="v-party-camp-role-card" role="button" tabindex="0" aria-pressed="false" data-role="medic"><span class="r-icon">◇</span><strong>Curandeiro</strong><small>Bálsamos extras</small></div>';
+        html += '          <div class="v-party-camp-role-card" role="button" tabindex="0" aria-pressed="false" data-role="scholar"><span class="r-icon">◇</span><strong>Cronista</strong><small>+15 Cumplicidade</small></div>';
         html += '        </div>';
         html += '      </div>';
 
@@ -1484,12 +1484,22 @@
         if (backBtn) backBtn.onclick = _closeModal;
 
         var roleCards = card.querySelectorAll('#v-camp-propose-roles .v-party-camp-role-card');
+        var _selectProposeRole = function (el) {
+            for (var j = 0; j < roleCards.length; j++) {
+                roleCards[j].classList.remove('is-selected');
+                roleCards[j].setAttribute('aria-pressed', 'false');
+            }
+            el.classList.add('is-selected');
+            el.setAttribute('aria-pressed', 'true');
+            selectedProposeRole = el.getAttribute('data-role');
+        };
         for (var rc = 0; rc < roleCards.length; rc++) {
-            roleCards[rc].onclick = function (ev) {
-                var el = ev.currentTarget;
-                for (var j = 0; j < roleCards.length; j++) roleCards[j].classList.remove('is-selected');
-                el.classList.add('is-selected');
-                selectedProposeRole = el.getAttribute('data-role');
+            roleCards[rc].onclick = function (ev) { _selectProposeRole(ev.currentTarget); };
+            roleCards[rc].onkeydown = function (ev) {
+                if (ev.key === 'Enter' || ev.key === ' ') {
+                    ev.preventDefault();
+                    _selectProposeRole(ev.currentTarget);
+                }
             };
         }
 
@@ -1566,11 +1576,11 @@
             html += '    <div style="margin-top:8px;">';
             html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); font-weight:700; color:#c4953a; text-transform:uppercase; margin-bottom:4px;">Escolha sua Tarefa na Noite:</div>';
             html += '      <div class="v-party-camp-roles-grid" id="v-camp-vote-roles">';
-            html += '        <div class="v-party-camp-role-card is-selected" data-role="sentinel"><span class="r-icon">◇</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
-            html += '        <div class="v-party-camp-role-card" data-role="cook"><span class="r-icon">◇</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
-            html += '        <div class="v-party-camp-role-card" data-role="camo"><span class="r-icon">◇</span><strong>Camuflador</strong><small>-15 Alerta</small></div>';
-            html += '        <div class="v-party-camp-role-card" data-role="medic"><span class="r-icon">◇</span><strong>Curandeiro</strong><small>Bálsamos</small></div>';
-            html += '        <div class="v-party-camp-role-card" data-role="scholar"><span class="r-icon">◇</span><strong>Cronista</strong><small>+15 Cumplicidade</small></div>';
+            html += '        <div class="v-party-camp-role-card is-selected" role="button" tabindex="0" aria-pressed="true" data-role="sentinel"><span class="r-icon">◇</span><strong>Sentinela</strong><small>Vigília noturna</small></div>';
+            html += '        <div class="v-party-camp-role-card" role="button" tabindex="0" aria-pressed="false" data-role="cook"><span class="r-icon">◇</span><strong>Cozinheiro</strong><small>+5 PV temp</small></div>';
+            html += '        <div class="v-party-camp-role-card" role="button" tabindex="0" aria-pressed="false" data-role="camo"><span class="r-icon">◇</span><strong>Camuflador</strong><small>-15 Alerta</small></div>';
+            html += '        <div class="v-party-camp-role-card" role="button" tabindex="0" aria-pressed="false" data-role="medic"><span class="r-icon">◇</span><strong>Curandeiro</strong><small>Bálsamos</small></div>';
+            html += '        <div class="v-party-camp-role-card" role="button" tabindex="0" aria-pressed="false" data-role="scholar"><span class="r-icon">◇</span><strong>Cronista</strong><small>+15 Cumplicidade</small></div>';
             html += '      </div>';
             html += '    </div>';
         } else {
@@ -1602,12 +1612,22 @@
         document.body.appendChild(overlay);
 
         var vRoleCards = card.querySelectorAll('#v-camp-vote-roles .v-party-camp-role-card');
+        var _selectVoteRole = function (el) {
+            for (var j = 0; j < vRoleCards.length; j++) {
+                vRoleCards[j].classList.remove('is-selected');
+                vRoleCards[j].setAttribute('aria-pressed', 'false');
+            }
+            el.classList.add('is-selected');
+            el.setAttribute('aria-pressed', 'true');
+            selectedVoteRole = el.getAttribute('data-role');
+        };
         for (var vr = 0; vr < vRoleCards.length; vr++) {
-            vRoleCards[vr].onclick = function (ev) {
-                var el = ev.currentTarget;
-                for (var j = 0; j < vRoleCards.length; j++) vRoleCards[j].classList.remove('is-selected');
-                el.classList.add('is-selected');
-                selectedVoteRole = el.getAttribute('data-role');
+            vRoleCards[vr].onclick = function (ev) { _selectVoteRole(ev.currentTarget); };
+            vRoleCards[vr].onkeydown = function (ev) {
+                if (ev.key === 'Enter' || ev.key === ' ') {
+                    ev.preventDefault();
+                    _selectVoteRole(ev.currentTarget);
+                }
             };
         }
 
