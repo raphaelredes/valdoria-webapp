@@ -24,6 +24,7 @@
     text-align: center;
     box-shadow: 0 0 8px var(--v-gold-10);
     cursor: pointer;
+    touch-action: manipulation;
     transition: transform var(--v-transition-fast, 0.15s) ease, background var(--v-transition-fast, 0.15s) ease;
 }
 
@@ -92,6 +93,7 @@
     background: rgba(0,0,0,0.25);
     border: 1px solid var(--v-border-35);
     cursor: pointer;
+    touch-action: manipulation;
     transition: transform var(--v-transition-fast, 0.15s) ease, background var(--v-transition-fast, 0.15s) ease;
 }
 

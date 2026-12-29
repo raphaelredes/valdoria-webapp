@@ -411,6 +411,11 @@
             var rawEr = (typeof _srcEr === 'boolean') ? NaN : Number(_srcEr);
             var ec = Math.max(0, Math.min(cols - 1, isFinite(rawEc) ? Math.floor(rawEc) : Math.floor(cols / 2)));
             var er = Math.max(0, Math.min(rows - 1, isFinite(rawEr) ? Math.floor(rawEr) : Math.floor(rows / 2)));
+            if (kind === 'dungeon' && fm) {
+                var _wenc = _ensureWalkableSpawn(grid, cols, rows, ec, er);
+                ec = _wenc[0];
+                er = _wenc[1];
+            }
             var eid = String(enc.id || ('enc_' + ei));
             var cat = String(enc.category || 'event').toLowerCase();
             var isClr = !!clearedSet[eid];

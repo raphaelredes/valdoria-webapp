@@ -69,6 +69,7 @@
 .cell.occupied {
     background: rgba(0,0,0,0.18);
     cursor: pointer;
+    touch-action: manipulation;
 }
 
 /* Enemy cell */

@@ -20,6 +20,6 @@
 .bf-token-hp-fill.hp-mid{background:var(--v-hp-warn-flat,#f97316)}
 .bf-token-hp-fill.hp-low{background:var(--v-hp-crit-flat,#ef4444)}
 .bf-move-row{display:flex;gap:var(--v-space-xs,2px);justify-content:center;margin-top: var(--v-space-xs, 2px)}
-.bf-move-btn{font-size:var(--v-font-micro, 11px);padding:1px 6px;border:1px solid var(--v-border,#4a3828);border-radius:var(--v-radius-sm,6px);background:var(--v-bg-raised,#332a22);color:var(--v-text-dim,#a09484);cursor:pointer;white-space:nowrap}
+.bf-move-btn{font-size:var(--v-font-micro, 11px);padding:4px 8px;min-height:30px;border:1px solid var(--v-border,#4a3828);border-radius:var(--v-radius-sm,6px);background:var(--v-bg-raised,#332a22);color:var(--v-text-dim,#a09484);cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .bf-move-btn:active{background:var(--v-gold,#c4952a);color:var(--v-bg,#2a2420)}
 body.perf-lite .bf-token{box-shadow:none}

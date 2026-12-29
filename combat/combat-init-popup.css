@@ -123,6 +123,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   padding: var(--v-space-sm, 6px) var(--v-space-lg, 16px);
   display: flex;
   flex-direction: column;
@@ -274,6 +276,7 @@
   letter-spacing: 1px;
   text-transform: uppercase;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all var(--v-transition-fast, 0.15s) ease;
   -webkit-tap-highlight-color: transparent;
   min-height: 48px;

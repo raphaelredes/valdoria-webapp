@@ -173,6 +173,8 @@
     justify-content: center;
     overflow-x: hidden;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     padding: var(--v-space-md) var(--v-space-xl);
     font-family: var(--v-font, 'Marcellus', serif);
     scrollbar-width: thin;
@@ -392,6 +394,7 @@ body.combat-init-order-active #vfxCanvas {
     border: 1px solid var(--v-gold-25);
     border-radius: var(--v-radius-sm, 6px);
     cursor: pointer;
+    touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
 }
 
