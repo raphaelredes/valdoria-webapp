@@ -385,8 +385,8 @@
 
 .vinv-header-right { display: flex; align-items: center; gap: 8px; }
 .vinv-help-btn {
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   touch-action: manipulation;
   border-radius: 50%;
   border: 1.5px solid #e8c45a;
