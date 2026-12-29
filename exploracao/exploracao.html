@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T01:41:13Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T01:58:51Z - do not edit directly, edit source -->
 
 
 
@@ -4319,7 +4319,7 @@ html body .camp-screen {
 
   gap: var(--v-space-md, 8px);
 
-  padding: var(--v-space-md, 8px) 14px var(--v-space-md-lg, 10px);
+  padding: calc(var(--v-space-md, 8px) + env(safe-area-inset-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) var(--v-space-md-lg, 10px) calc(14px + env(safe-area-inset-left, 0px));
 
   background: linear-gradient(180deg, rgba(20,16,12,0.95) 0%, rgba(26,21,16,0.85) 60%, rgba(26,21,16,0) 100%);
 

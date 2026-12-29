@@ -2166,17 +2166,17 @@
         if (!myLocked) {
             html += '    <input type="number" id="v-trade-gold-inp" min="0" value="' + _esc(myGold) + '" style="width:72px; min-height:36px; font-size:16px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:4px 6px;" />';
         } else {
-            html += '    <strong style="color:#ffd700;">' + myGold + (myGold === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
+            html += '    <strong style="color:#ffd700;">' + Number(myGold || 0) + (Number(myGold || 0) === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
         }
         html += '      </div>';
 
         if (!myLocked) {
-            html += '    <div style="display:flex; gap:6px;">';
-            html += '      <button type="button" class="v-party-loot-btn" id="v-trade-add-item-btn" style="flex:1; padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">+ Item da Mochila</button>';
-            html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-lock-btn" style="flex:1; padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◆ Travar Oferta</button>';
+            html += '    <div style="display:flex; flex-wrap:wrap; gap:6px;">';
+            html += '      <button type="button" class="v-party-loot-btn" id="v-trade-add-item-btn" style="flex:1 1 120px; min-height:40px; padding:8px 10px; touch-action:manipulation; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">+ Item da Mochila</button>';
+            html += '      <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-lock-btn" style="flex:1 1 120px; min-height:40px; padding:8px 10px; touch-action:manipulation; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◆ Travar Oferta</button>';
             html += '    </div>';
         } else {
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-unlock-btn" style="padding:7px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◇ Destravar e Modificar</button>';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-unlock-btn" style="min-height:40px; padding:8px 10px; touch-action:manipulation; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◇ Destravar e Modificar</button>';
         }
         html += '    </div>';
 
@@ -2205,7 +2205,7 @@
 
         html += '      <div class="v-party-trade-gold-box">';
         html += '        <span>◆ Valdoritas:</span>';
-        html += '        <strong style="color:#ffd700;">' + partnerGold + (partnerGold === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
+        html += '        <strong style="color:#ffd700;">' + Number(partnerGold || 0) + (Number(partnerGold || 0) === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
         html += '      </div>';
 
         html += '      <div style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); color:#888; text-align:center; margin-top:auto; padding:4px;">';
@@ -2216,17 +2216,17 @@
         html += '  </div>';
 
         // Barra Inferior de Ação Mútua
-        html += '  <div style="display:flex; gap:8px; margin-top:8px;">';
+        html += '  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">';
         if (bothLocked) {
-            html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-confirm-btn" style="flex:2; padding:12px; font-size:13.5px;" ' + (myConfirmed ? 'disabled' : '') + '>';
-            html += '    ' + (myConfirmed ? '◇ Aguardando confirmação de ' + partnerName : '✔ Confirmar Troca Bilateral');
+            html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-trade-confirm-btn" style="flex:2 1 160px; min-height:44px; padding:10px 12px; touch-action:manipulation; font-size:13.5px;" ' + (myConfirmed ? 'disabled' : '') + '>';
+            html += '    ' + (myConfirmed ? '◇ Aguardando confirmação de ' + _esc(partnerName) : '✔ Confirmar Troca Bilateral');
             html += '  </button>';
         } else {
-            html += '  <div style="flex:2; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#a09078; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px;">';
+            html += '  <div style="flex:2 1 160px; background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.1); border-radius:6px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); line-height:1.45; color:#a09078; display:flex; align-items:center; justify-content:center; text-align:center; padding:8px;">';
             html += '    Ambos os aventureiros devem travar suas ofertas antes de confirmar a troca.';
             html += '  </div>';
         }
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-cancel-btn" style="flex:1; padding:10px;">';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-trade-cancel-btn" style="flex:1 1 100px; min-height:44px; padding:10px; touch-action:manipulation;">';
         html += '      ✖ Cancelar';
         html += '    </button>';
         html += '  </div>';
