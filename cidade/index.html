@@ -21165,7 +21165,16 @@ body.perf-lite .vc-action-btn { transition: none; }
 
     }
 
-
+/* R271: contenção de rolagem em modais/listas no Telegram Mobile */
+.csp-body,
+.rdo-body,
+.ndo-body,
+.cam-grid,
+.fhs-grid,
+.destinations-box {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
 </style>
 

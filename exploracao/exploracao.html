@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T06:48:54Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T07:07:33Z - do not edit directly, edit source -->
 
 
 
@@ -114207,7 +114207,22 @@ body.silhouettes-demo-mode #silhouettes-demo-hud { display: block; }
   transform: translateY(-1px);
 }
 
-
+/* R271: contenção de rolagem em modais/listas no Telegram Mobile */
+.stub-popup-card,
+.tb-cp-body,
+.bdp-card,
+.bdtp-card,
+.explore-modal-overlay .em-card,
+#explore-pace-modal .epm-body,
+#explore-settings-overlay .exs-card,
+.journal-body,
+.party-body,
+.event-card,
+.confirm-card,
+.inv-body {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
 
 </style>
 
