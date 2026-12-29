@@ -125,25 +125,30 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
   font-weight: 700;
   color: #1a1306;
   background: #f3d489;
-  padding: 3px 8px;
+  padding: 6px 10px;
+  min-height: 32px;
   border-radius: 4px;
   white-space: nowrap;
   border: none;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
   cursor: pointer;
+  touch-action: manipulation;
 }
 
 .vld-tip-dismiss-btn {
   background: none;
   border: none;
   color: #8c857b;
-  font-size: 13px;
+  font-size: 14px;
+  min-width: 32px;
+  min-height: 32px;
   padding: 2px 4px;
   cursor: pointer;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
+  touch-action: manipulation;
 }
 .vld-tip-dismiss-btn:active {
   color: #ffffff;
@@ -173,6 +178,7 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
   max-width: 480px;
   margin: 0 auto;
   max-height: 85vh;
+  max-height: 85dvh;
   background: #14181f;
   border-top: 2px solid #c9a050;
   border-radius: 14px 14px 0 0;
@@ -242,21 +248,23 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(201, 160, 80, 0.3);
   color: #f3d489;
-  width: 28px;
-  height: 28px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  font-size: 13px;
+  font-size: 15px;
   flex-shrink: 0;
+  touch-action: manipulation;
 }
 
 .vld-tip-drawer-body {
   padding: 14px 16px;
   overflow-y: auto;
   overflow-x: hidden;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -286,13 +294,15 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
 }
 
 .vld-tip-drawer-footer {
-  padding: 10px 16px 14px;
+  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
   border-top: 1px solid #232b36;
   background: #13171d;
   flex-shrink: 0;
 }
 .vld-tip-confirm-btn {
   width: 100%;
+  min-height: 44px;
+  touch-action: manipulation;
   background: linear-gradient(180deg, #d4a037 0%, #8c6317 100%);
   border: 1px solid #f3d489;
   color: #1a1306;
