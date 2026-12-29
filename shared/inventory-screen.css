@@ -908,6 +908,8 @@
 
   cursor: pointer;
 
+  touch-action: manipulation;
+
 }
 
 .vinv-cell::before {
@@ -2688,11 +2690,11 @@
 
 }
 
-.vinv-slot.filled { cursor: pointer; transition: transform 0.15s, box-shadow 0.15s; }
+.vinv-slot.filled { cursor: pointer; touch-action: manipulation; transition: transform 0.15s, box-shadow 0.15s; }
 
 .vinv-slot.filled:hover { transform: translateY(-2px) scale(1.03); }
 
-.vinv-slot.empty { cursor: pointer; transition: border-color 0.15s; }
+.vinv-slot.empty { cursor: pointer; touch-action: manipulation; transition: border-color 0.15s; }
 
 .vinv-slot.empty:hover {
 

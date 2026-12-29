@@ -185,7 +185,7 @@
   .combat-stats, .attr-grid { margin-bottom: var(--v-space-xs, 2px) !important; }
   #summarySections .section-body { max-height: 110px !important; }
   /* Esconder síntese opcional pra dar espaço ao essencial */
-  .save-list, .skill-list { max-height: 80px !important; overflow-y: auto !important; }
+  .save-list, .skill-list { max-height: 80px !important; overflow-y: auto !important; overscroll-behavior: contain !important; -webkit-overflow-scrolling: touch; }
 }
 
 /* ====================================================================

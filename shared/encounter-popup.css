@@ -2705,6 +2705,7 @@ body.perf-lite .enc-cho-row {
   text-decoration: underline dotted #ffd685 1.5px !important;
   text-underline-offset: 3px !important;
   cursor: pointer !important;
+  touch-action: manipulation;
   font-weight: 700 !important;
   display: inline-block;
   padding: 0 1px;

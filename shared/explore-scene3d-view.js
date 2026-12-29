@@ -460,11 +460,20 @@
                     hp: isClr ? 0 : (isBoss ? 100 : 30), mhp: isBoss ? 100 : 30, alive: !isClr, isDead: isClr, isBoss: isBoss,
                 });
             } else if (isCamp) {
-                obstacleMap[ehk] = {
-                    name: enc.title || 'Fogueira', cover: 'half',
-                    obstacle_kind: 'brazier', labelText: 'Fogueira',
-                };
-                lights.push([ec, er, 3, 6]);
+                if (!(obstacleMap[ehk] && obstacleMap[ehk].labelText === 'Descanso')) {
+                    obstacleMap[ehk] = {
+                        name: enc.title || 'Fogueira', cover: 'half',
+                        obstacle_kind: 'brazier', labelText: 'Fogueira',
+                    };
+                }
+                var _dupL = false;
+                for (var _li = 0; _li < lights.length; _li++) {
+                    if (lights[_li][0] === ec && lights[_li][1] === er && lights[_li][2] === 3 && lights[_li][3] === 6) {
+                        _dupL = true;
+                        break;
+                    }
+                }
+                if (!_dupL) lights.push([ec, er, 3, 6]);
             } else if (cat === 'loot' || cat === 'treasure' || cat === 'cache') {
                 obstacleMap[ehk] = {
                     name: isClr ? 'Baú Saqueado' : (enc.title || 'Tesouro'), cover: 'half',
