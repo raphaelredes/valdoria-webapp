@@ -38,7 +38,9 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.3s ease;
-    padding: 28px 24px;
+    padding: max(28px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(28px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+    box-sizing: border-box;
+    overscroll-behavior: contain;
     user-select: none;
 }
 .v-conn-overlay.active {

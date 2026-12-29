@@ -30,7 +30,7 @@
        Smartphone-Only Layout (viewport <=430px). */
     width: fit-content;
     min-width: min-content;
-    max-width: min(380px, calc(100vw - 32px));
+    max-width: min(380px, calc(100vw - 32px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
 
     /* Reset padding que legacy .v-toast aplica (10px 16px).
        Padding real fica no .v-toast-msg adaptativo. */
@@ -60,6 +60,8 @@
     z-index: var(--v-z-toast, 100120);
     pointer-events: auto;
     cursor: pointer;
+    touch-action: manipulation;
+    overflow-wrap: anywhere;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
 
