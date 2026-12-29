@@ -252,13 +252,11 @@ var DiaryEngine = (function () {
       /* formula (delayed via CSS animation) */
       page.appendChild(_el('div', 'diary-dice-formula', ev.formula));
 
-      /* canvas */
-      var cw     = _el('div', 'diary-dice-canvas-wrap');
-      var canvas = document.createElement('canvas');
-      canvas.className = 'diary-dice-canvas';
-      canvas.width  = 120;
-      canvas.height = 120;
-      cw.appendChild(canvas);
+      /* host para dado 3D (div — nunca montar WebGL dentro de <canvas>) */
+      var cw = _el('div', 'diary-dice-canvas-wrap');
+      cw.style.width = '120px';
+      cw.style.height = '120px';
+      cw.style.margin = '0 auto';
       page.appendChild(cw);
 
       /* placeholders */
@@ -278,26 +276,50 @@ var DiaryEngine = (function () {
       var isSuccess = total >= ev.dc;
 
       setTimeout(function () {
-        self._rollDice3D(canvas, rollValue, function () {
+        self._rollDice3D(cw, rollValue, function () {
           self._showDiceResult(resultEl, resolEl, ev, isSuccess, total);
         });
       }, DICE_FORMULA_DELAY);
     });
   };
 
-  DiaryEngine.prototype._rollDice3D = function (canvas, value, onDone) {
-    /* Try real 3D dice */
-    if (typeof Dice3D !== 'undefined' && Dice3D) {
+  DiaryEngine.prototype._rollDice3D = function (host, value, onDone) {
+    /* Try real 3D dice inside a DIV container (nunca <canvas>, cujo conteúdo filho não renderiza) */
+    if (typeof Dice3D !== 'undefined' && Dice3D && host && host.tagName !== 'CANVAS') {
+      var _done = false;
+      var _dice = null;
+      var _safety = null;
+      var _finish = function () {
+        if (_done) return;
+        _done = true;
+        if (_safety) { clearTimeout(_safety); _safety = null; }
+        if (onDone) onDone();
+        setTimeout(function () {
+          try { if (_dice && _dice.dispose) _dice.dispose(); } catch (_ed) {}
+          _dice = null;
+        }, 1600);
+      };
       try {
-        var dice = new Dice3D(canvas, { size: 120, dieType: 'd20', duration: 1500 });
-        dice.roll(value, onDone);
+        _safety = setTimeout(_finish, 9000);
+        _dice = new Dice3D(host, { size: 120, dieType: 'd20', duration: 1500 });
+        _dice.roll(value, _finish);
         return;
       } catch (e) {
+        if (_safety) { clearTimeout(_safety); _safety = null; }
+        try { if (_dice && _dice.dispose) _dice.dispose(); } catch (_ed) {}
+        _dice = null;
         console.warn('[DIARY] Dice3D init error, using fallback', e);
       }
     }
 
-    /* Fallback: 2D animated number cycling */
+    /* Fallback: 2D animated number cycling (quando WebGL está indisponível) */
+    var canvas = (host && host.tagName === 'CANVAS') ? host : document.createElement('canvas');
+    if (canvas !== host && host) {
+      canvas.className = 'diary-dice-canvas';
+      canvas.width = 120;
+      canvas.height = 120;
+      host.appendChild(canvas);
+    }
     var ctx       = canvas.getContext('2d');
     var frames    = 0;
     var maxFrames = 12;

@@ -944,7 +944,12 @@
     }
     function _onDiceCancel(ev) { if (ev && typeof ev.preventDefault === 'function') ev.preventDefault(); if (actEl.style.opacity === '1') _finish(); }
     ov.addEventListener('cancel', _onDiceCancel);
+    var _shown = false;
+    var _diceSafety = null;
     function _showResult() {
+      if (_shown || _done) return;
+      _shown = true;
+      if (_diceSafety) { clearTimeout(_diceSafety); _diceSafety = null; }
       while (resEl.firstChild) resEl.removeChild(resEl.firstChild);
       var _rList = Array.isArray(roll.rolls) ? roll.rolls.join(', ') : String(roll.d20);
       var rollNote = (roll.advantage ? ' com Vantagem (' + _rList + ')' : (roll.disadvantage ? ' com Desvantagem (' + _rList + ')' : ''));
@@ -954,7 +959,7 @@
       resEl.appendChild(_mk('div', 'font-size:calc(18px * var(--v-font-scale,1));color:' + statusColor + ';font-weight:700;letter-spacing:2px;font-family:Cinzel,serif;', statusTxt));
       var btn = document.createElement('button');
       btn.className = 'enc-btn enc-btn-primary';
-      btn.style.cssText = 'padding: var(--v-space-md, 8px) 22px;';
+      btn.style.cssText = 'padding: var(--v-space-md, 8px) 22px;min-height:40px;touch-action:manipulation;';
       btn.textContent = 'Continuar →';
       btn.addEventListener('click', _finish);
       actEl.appendChild(btn);
@@ -964,11 +969,12 @@
       var D3D = (typeof global.Dice3D === 'function') ? global.Dice3D : (typeof Dice3D === 'function' ? Dice3D : null);
       if (D3D && typeof global.THREE !== 'undefined') {
         try {
+          _diceSafety = setTimeout(_showResult, 9000);
           _diceInst = new D3D(mount, { size: 156, dieType: 'd20', duration: 1600 });
           _diceInst.roll(roll.d20, _showResult);
-          setTimeout(function () { if (!_done && actEl.style.opacity !== '1') _showResult(); }, 5000);
           return;
         } catch (e) {
+          if (_diceSafety) { clearTimeout(_diceSafety); _diceSafety = null; }
           _log('journey Dice3D failed: ' + e.message);
           if (_diceInst && typeof _diceInst.dispose === 'function') {
             try { _diceInst.dispose(); } catch (_eD2) {}

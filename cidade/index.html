@@ -95255,7 +95255,7 @@ function _squareRollArtistDie(p, data, perf, res){
 
       + '<div id="sad-label" style="margin-top: var(--v-space-md, 10px);font-size:calc(clamp(14px,4vw,16px) * var(--v-font-scale, 1));min-height:1.4em;">&nbsp;</div>'
 
-      + '<button id="sad-continue-btn" type="button" style="display:none;margin-top:16px;padding:10px 28px;border-radius:8px;border:1px solid var(--v-gold,#c4953a);background:linear-gradient(180deg,#3d2b18,#24180c);color:#f3d27a;font-family:var(--v-font-display,Cinzel),serif;font-weight:700;font-size:calc(clamp(13px,3.8vw,15px)*var(--v-font-scale,1));cursor:pointer;">Continuar ▸</button>';
+      + '<button id="sad-continue-btn" type="button" style="display:none;margin-top:16px;padding:10px 28px;min-height:40px;touch-action:manipulation;border-radius:8px;border:1px solid var(--v-gold,#c4953a);background:linear-gradient(180deg,#3d2b18,#24180c);color:#f3d27a;font-family:var(--v-font-display,Cinzel),serif;font-weight:700;font-size:calc(clamp(13px,3.8vw,15px)*var(--v-font-scale,1));cursor:pointer;">Continuar ▸</button>';
 
     document.body.appendChild(ov);
 
@@ -95263,11 +95263,15 @@ function _squareRollArtistDie(p, data, perf, res){
 
     var instance = null;
 
+    var _sadSafety = null;
+
     var _finish = function(){
 
       if (_done) return;
 
       _done = true;
+
+      if (_sadSafety) { clearTimeout(_sadSafety); _sadSafety = null; }
 
       try { if (instance && instance.dispose) instance.dispose(); } catch(_e){}
 
@@ -95281,21 +95285,27 @@ function _squareRollArtistDie(p, data, perf, res){
 
     if (cBtn) cBtn.addEventListener('click', _finish);
 
+    var _showSadBtn = function(){
+      var lbl = document.getElementById('sad-label');
+      if (lbl && lbl.innerHTML.indexOf('1d20:') === -1) lbl.innerHTML = '1d20: <b style="color:var(--v-gold, #c4953a)">' + rolled + '</b> vs CD <b>' + (res.dc || 13) + '</b>';
+      if (cBtn) cBtn.style.display = 'inline-block';
+    };
+
     try {
+
+      _sadSafety = setTimeout(_showSadBtn, 9000);
 
       instance = new D3D(document.getElementById('sad-host'), { dieType: 'd20', size: 200 });
 
       instance.roll(rolled, function(){
 
-        var lbl = document.getElementById('sad-label');
+        if (_sadSafety) { clearTimeout(_sadSafety); _sadSafety = null; }
 
-        if (lbl) lbl.innerHTML = '1d20: <b style="color:var(--v-gold, #c4953a)">' + rolled + '</b> vs CD <b>' + (res.dc || 13) + '</b>';
-
-        if (cBtn) cBtn.style.display = 'inline-block';
+        _showSadBtn();
 
       });
 
-    } catch(_e){ if (window.console && console.warn) console.warn('[CITY] artist die', _e); _finish(); }
+    } catch(_e){ if (_sadSafety) { clearTimeout(_sadSafety); _sadSafety = null; } if (window.console && console.warn) console.warn('[CITY] artist die', _e); _finish(); }
 
   } else {
 
@@ -98722,7 +98732,7 @@ function _squareRollGambleDice(p, stake, res, preGoldBeforeStake){
 
       + '<div id="sgd-label" style="margin-top: var(--v-space-md, 10px);font-size:calc(clamp(14px,4vw,16px) * var(--v-font-scale, 1));min-height:1.4em;">&nbsp;</div>'
 
-      + '<button id="sgd-continue-btn" type="button" style="display:none;margin-top:16px;padding:10px 28px;border-radius:8px;border:1px solid var(--v-gold,#c4953a);background:linear-gradient(180deg,#3d2b18,#24180c);color:#f3d27a;font-family:var(--v-font-display,Cinzel),serif;font-weight:700;font-size:calc(clamp(13px,3.8vw,15px)*var(--v-font-scale,1));cursor:pointer;">Continuar ▸</button>';
+      + '<button id="sgd-continue-btn" type="button" style="display:none;margin-top:16px;padding:10px 28px;min-height:40px;touch-action:manipulation;border-radius:8px;border:1px solid var(--v-gold,#c4953a);background:linear-gradient(180deg,#3d2b18,#24180c);color:#f3d27a;font-family:var(--v-font-display,Cinzel),serif;font-weight:700;font-size:calc(clamp(13px,3.8vw,15px)*var(--v-font-scale,1));cursor:pointer;">Continuar ▸</button>';
 
     document.body.appendChild(ov);
 
@@ -98730,11 +98740,15 @@ function _squareRollGambleDice(p, stake, res, preGoldBeforeStake){
 
     var instance = null;
 
+    var _sgdSafety = null;
+
     var _finish = function(){
 
       if (_done) return;
 
       _done = true;
+
+      if (_sgdSafety) { clearTimeout(_sgdSafety); _sgdSafety = null; }
 
       try { if (instance && instance.dispose) instance.dispose(); } catch(_e){}
 
@@ -98748,7 +98762,15 @@ function _squareRollGambleDice(p, stake, res, preGoldBeforeStake){
 
     if (cBtn) cBtn.addEventListener('click', _finish);
 
+    var _showSgdBtn = function(){
+      var lbl2 = document.getElementById('sgd-label');
+      if (lbl2) lbl2.innerHTML = 'Você: <b style="color:var(--v-gold, #c4953a)">' + playerRoll + '</b> vs Casa: <b style="color:#a85050">' + houseRoll + '</b>';
+      if (cBtn) cBtn.style.display = 'inline-block';
+    };
+
     try {
+
+      _sgdSafety = setTimeout(_showSgdBtn, 12000);
 
       instance = new D3D(document.getElementById('sgd-host'), { dieType: 'd20', size: 200 });
 
@@ -98760,13 +98782,13 @@ function _squareRollGambleDice(p, stake, res, preGoldBeforeStake){
 
         setTimeout(function(){
 
+          if (_done) return;
+
           instance.roll(houseRoll, function(){
 
-            var lbl2 = document.getElementById('sgd-label');
+            if (_sgdSafety) { clearTimeout(_sgdSafety); _sgdSafety = null; }
 
-            if (lbl2) lbl2.innerHTML = 'Você: <b style="color:var(--v-gold, #c4953a)">' + playerRoll + '</b> vs Casa: <b style="color:#a85050">' + houseRoll + '</b>';
-
-            if (cBtn) cBtn.style.display = 'inline-block';
+            _showSgdBtn();
 
           });
 
@@ -98774,7 +98796,7 @@ function _squareRollGambleDice(p, stake, res, preGoldBeforeStake){
 
       });
 
-    } catch(_e){ console.warn('[CITY] gamble dice', _e); _finish(); }
+    } catch(_e){ if (_sgdSafety) { clearTimeout(_sgdSafety); _sgdSafety = null; } console.warn('[CITY] gamble dice', _e); _finish(); }
 
   } else {
 
