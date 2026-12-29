@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T12:05:40Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T12:10:08Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -35437,7 +35437,7 @@ function appendDamageRollSummary(parent, rolls, die, dmgMod, crit, actor, reduct
     var finalDmgShown = (reductionMeta && typeof reductionMeta.appliedTotal === 'number') ? reductionMeta.appliedTotal : total;
     var mainImpactLine = document.createElement('div');
     mainImpactLine.className = 'dmg-sum-line dmg-sum-em';
-    mainImpactLine.innerHTML = (crit ? '💥 <strong>Golpe Crítico!</strong> ' : 'Impacto: ') + simRollSpan(finalDmgShown, 'drl-num--total') + ' ' + dtBadgeHtml;
+    mainImpactLine.innerHTML = (crit ? '◆ <strong>Golpe Crítico!</strong> ' : 'Impacto: ') + simRollSpan(finalDmgShown, 'drl-num--total') + ' ' + dtBadgeHtml;
     box.appendChild(mainImpactLine);
 
     // Pílulas táticas (Resistência, Vulnerabilidade, Imunidade, TR, Concentração, Evasão, Buffs)
@@ -35581,7 +35581,7 @@ function appendDamageRollSummary(parent, rolls, die, dmgMod, crit, actor, reduct
     toggleBtn.type = 'button';
     toggleBtn.className = 'dmg-inspect-toggle-btn';
     toggleBtn.setAttribute('aria-expanded', 'false');
-    toggleBtn.innerHTML = '⚙ Visualização Avançada (Dados &amp; Regra)';
+    toggleBtn.innerHTML = '◆ Visualização Avançada (Dados &amp; Regra)';
 
     var breakdownEl = document.createElement('div');
     breakdownEl.className = 'dmg-math-breakdown';
@@ -35666,7 +35666,7 @@ function appendDamageRollSummary(parent, rolls, die, dmgMod, crit, actor, reduct
         if (isOpen) {
             breakdownEl.classList.remove('is-open');
             toggleBtn.setAttribute('aria-expanded', 'false');
-            toggleBtn.innerHTML = '⚙ Visualização Avançada (Dados &amp; Regra)';
+            toggleBtn.innerHTML = '◆ Visualização Avançada (Dados &amp; Regra)';
         } else {
             breakdownEl.classList.add('is-open');
             toggleBtn.setAttribute('aria-expanded', 'true');
@@ -37917,7 +37917,7 @@ function _updateActionSheetState(s) {
             pills[1].title = bnsAvail ? 'Ação Bônus disponível' : 'Ação Bônus já gasta';
 
             pills[2].className = baseCls + ' ' + (movLeft > 0 ? availCls : 'spent');
-            pills[2].textContent = '👣 ' + formatHexDistanceMeters(movLeft);
+            pills[2].textContent = '▸ ' + formatHexDistanceMeters(movLeft);
             pills[2].title = 'Deslocamento restante no turno';
 
             pills[3].className = baseCls + ' ' + (rxAvail ? availCls : 'spent');
@@ -39686,7 +39686,7 @@ function render(s) {
                     html += '<button type="button" class="action-btn secondary" data-act="flee">' + _actBtnIco('acao-fugir') + '<span class="action-btn-label">Fugir' + _fleeChip + '</span>' + actionGlyph + '</button>';
                     html += '<button type="button" class="action-btn secondary" data-act="log">' + _actBtnIco('acao-log') + '<span class="action-btn-label">Log</span></button>';
                     html += '<button type="button" class="action-btn secondary" style="grid-column: 1 / -1;" data-act="toggle-skip-dice" aria-pressed="' + (_skipAllDiceAnim ? 'true' : 'false') + '" title="' + (_skipAllDiceAnim ? 'Animações de dados DESLIGADAS — resultado instantâneo. Toque para ver rolagens 3D.' : 'Pular as animações de dados — vê só o resultado final.') + '">' +
-                        '<span class="action-btn-label">' + (_skipAllDiceAnim ? '✓ Pulando dados (Instantâneo)' : '🎲 Pular animações de dados') + '</span></button>';
+                        '<span class="action-btn-label">' + (_skipAllDiceAnim ? '✓ Pulando dados (Instantâneo)' : '◆ Pular animações de dados') + '</span></button>';
                     html += '<div class="action-btns-grid action-btns-grid--bonus" id="bonus-action-grid" style="grid-column: 1 / -1;"></div>';
                     html += '<button type="button" class="command-companion-btn" id="command-companion-btn" data-act="command-companion" style="grid-column: 1 / -1;">' + _actBtnIco('acao-comandar') + 'Comandar Companheiro <span class="action-btn-res-icon res-action" aria-hidden="true">◆</span></button>';
                     html += '<button type="button" class="mount-toggle-btn" id="mount-toggle-btn" data-act="mount-toggle" style="grid-column: 1 / -1;">' + _actBtnIco('cavalo') + 'Montar</button>';
@@ -43238,10 +43238,10 @@ function onBtnClick(ev) {
             var _sdBtn = _sdBtns[_sdi];
             _sdBtn.setAttribute('aria-pressed', _skipAllDiceAnim ? 'true' : 'false');
             if (_sdBtn.classList.contains('ticker-btn')) {
-                _sdBtn.textContent = (_skipAllDiceAnim ? '✓ Dados' : '🎲');
+                _sdBtn.textContent = (_skipAllDiceAnim ? '✓ Dados' : '◆ Dados');
             } else {
                 var _lblSpan = _sdBtn.querySelector('.action-btn-label');
-                var _sdTxt = (_skipAllDiceAnim ? '✓ Pulando dados (Instantâneo)' : '🎲 Pular animações de dados');
+                var _sdTxt = (_skipAllDiceAnim ? '✓ Pulando dados (Instantâneo)' : '◆ Pular animações de dados');
                 if (_lblSpan) _lblSpan.textContent = _sdTxt;
                 else _sdBtn.textContent = _sdTxt;
             }
@@ -49283,7 +49283,7 @@ function appendMagicMissileVolleySummary(parent, groupList, darts, s) {
 
     var kicker = document.createElement('div');
     kicker.className = 'drl-structured-kicker';
-    kicker.textContent = '✨ Evocação de 1º Círculo · Acerto Automático';
+    kicker.textContent = '◆ Evocação de 1º Círculo · Acerto Automático';
     structCard.appendChild(kicker);
 
     var metrics = document.createElement('div');
@@ -51339,7 +51339,7 @@ async function showFireballSpellOverlay(actor, target, dart, s) {
 
                         var kicker = document.createElement('div');
                         kicker.className = 'drl-structured-kicker';
-                        kicker.textContent = '🔥 Evocação de 3º Círculo · Esfera de 6m';
+                        kicker.textContent = '◆ Evocação de 3º Círculo · Esfera de 6m';
                         structCard.appendChild(kicker);
 
                         var metrics = document.createElement('div');
@@ -52191,7 +52191,7 @@ function showDiceRuleDetailsModal(rows) {
     header.className = 'dice-details-modal-header';
     var title = document.createElement('h3');
     title.className = 'dice-details-modal-title';
-    title.textContent = '⚙ Visualização Avançada (Dados & Regras)';
+    title.textContent = '◆ Visualização Avançada (Dados & Regras)';
     var closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'dice-details-modal-close';
@@ -53016,7 +53016,7 @@ function showDamageDice(rolls, die, crit, actor, target, oldHp, newHp, dmgMod, o
                                 if (newHp <= 0) {
                                     cellRoot.classList.add('defeated');
                                     if (diffNum) {
-                                        diffNum.textContent = (target.t === 'p' || target.t === 'a') ? 'CAÍDO' : '💀 DERROTADO';
+                                        diffNum.textContent = (target.t === 'p' || target.t === 'a') ? 'CAÍDO' : 'DERROTADO';
                                     }
                                 }
                             }
