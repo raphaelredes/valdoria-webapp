@@ -145872,9 +145872,11 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieLabel: (cls === 'ladino')
 
-        ? '◆ [CAR 13] "Conheço muito bem a fama da Guilda das Sombras e já lidei com figurões piores do que eles no submundo. Pode falar de igual para igual comigo."'
+        ? '◆ [CAR 13] Mentir (Blefe) — "Conheço muito bem a fama da Guilda das Sombras e já lidei com figurões piores no submundo. Pode falar de igual para igual comigo."'
 
-        : ('◆ [CAR 13] "Conheço muito bem os rumores sobre ' + lore.favorTitle.split('·')[0].trim() + ' e já lidei com casos idênticos antes. Pode abrir os detalhes comigo."'),
+        : ('◆ [CAR 13] Mentir (Blefe) — "Conheço muito bem os rumores sobre ' + lore.favorTitle.split('·')[0].trim() + ' e já lidei com casos idênticos antes. Pode abrir os detalhes comigo."'),
+
+      lieDc: 13,
 
       lieDesc: 'Mentir (Teste de Enganação) · Fingir que já conhece a fundo o assunto para impressionar ' + displayName,
 
@@ -145896,11 +145898,14 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       loreLabel: (cls === 'ladino')
 
-        ? '◆ [INT 13] "Já ouvi rumores sobre sindicatos portuários que forjam notas em livros-caixa para chantagear ex-membros. É assim que a Guilda das Sombras prende você?"'
+        ? '◆ [INT 13] Deduzir pelos indícios — "Pelo modo como esses sindicatos agem nas docas, aposto que forjam notas em livros-caixa para chantagear quem sai. É assim que a Guilda das Sombras prende você?"'
 
-        : ('◆ [INT 13] "Pelo que conheço das crônicas locais, isso envolve ' + (lore.favorTitle.split('·')[1] || lore.favorTitle).trim().toLowerCase() + '. Estou certo?"'),
+        : ('◆ [INT 13] Deduzir pelos indícios — "Se entendi bem o que você contou, o ponto crítico envolve ' + (lore.favorTitle.split('·')[1] || lore.favorTitle).trim().toLowerCase() + '. Estou no caminho certo?"'),
 
-      loreDesc: 'Teste de Investigação · Deduzir os detalhes a partir de rumores e indícios',
+      loreSkill: 'investigation',
+      loreDc: 13,
+
+      loreDesc: 'Teste de Investigação · Deduzir os detalhes a partir do que acabou de ouvir',
 
       loreSuccNarr: displayName + ' arregala os olhos, genuinamente ' + (isFem ? 'impressionada' : 'impressionado') + ' com sua sagacidade e leitura rápida do caso (<b>+4 de Aprovação</b>).',
 
@@ -145938,7 +145943,9 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainSpeech: 'Naquele tempo, precisei tomar uma decisão sem volta envolvendo ' + secretEventSelf + '. Foi o que forjou quem sou hoje, mas ainda deixou cicatrizes e inimigos atentos.',
 
-      lieLabel: '◆ [CAR 13] "Claro, a história sobre ' + lore.backstoryTitle.split('·')[0].trim() + ' corre por todas as tavernas. Eu já sabia de cada detalhe antes mesmo de viajarmos juntos."',
+      lieLabel: '◆ [CAR 13] Mentir (Blefe) — "Claro, a história sobre ' + lore.backstoryTitle.split('·')[0].trim() + ' corre por todas as tavernas. Eu já sabia de cada detalhe antes mesmo de viajarmos juntos."',
+
+      lieDc: 13,
 
       lieDesc: 'Mentir (Teste de Enganação) · Fingir que já conhecia toda a história de origem de ' + displayName,
 
@@ -145950,17 +145957,20 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieFailSpeech: '"Ninguém nas tavernas sabe dessa história porque eu nunca contei! Não precisa fingir que já sabia. A verdade é que tudo girou em torno ' + _prepDe(secretEventSelf) + '."',
 
-      loreLabel: '◆ [INT 13] "Lembro de relatos antigos sobre ' + lore.backstoryTitle.split('·')[0].trim() + '. Você estava lá durante ' + lore.backstorySecretEvent + '?"',
+      loreLabel: '◆ [INT 13] Ligar pistas — "Pelo jeito como você reagiu ao falar sobre ' + lore.backstoryTitle.split('·')[0].trim() + ', aquilo deixou marcas profundas. Esse episódio envolveu uma perda ou traição que ainda cobra preço hoje?"',
 
-      loreDesc: 'Teste de Intuição/História · Ligar os relatos antigos à origem de ' + displayName,
+      loreSkill: 'history',
+      loreDc: 13,
 
-      loreSuccNarr: displayName + ' olha para você com admiração sincera ao perceber que você conectou os fatos corretamente (<b>+4 de Aprovação</b>).',
+      loreDesc: 'Teste de História · Ligar os indícios da conversa à origem de ' + displayName,
 
-      loreSuccSpeech: '"Pouca gente liga os pontos com tanta clareza. Sim, eu estava lá durante ' + secretEventSelf + ', e aquilo mudou minha vida para sempre."',
+      loreSuccNarr: displayName + ' olha para você com admiração sincera ao perceber sua leitura cuidadosa do que acaba de ser dito (<b>+4 de Aprovação</b>).',
 
-      loreFailNarr: displayName + ' corrige gentilmente os rumores que você ouviu na estrada.',
+      loreSuccSpeech: '"Você leu nas entrelinhas com muita clareza. Sim — tudo aconteceu ' + _prepEm(secretEventSelf) + ', e aquilo mudou minha vida para sempre."',
 
-      loreFailSpeech: '"Os boatos de taverna exageram metade e esquecem o principal. O que realmente aconteceu foi ' + secretEventSelf + '."'
+      loreFailNarr: displayName + ' balança a cabeça com serenidade e decide contar o que realmente aconteceu.',
+
+      loreFailSpeech: '"Não foi exatamente por aí, mas entendo por que pareceu. A verdade é que tudo girou em torno ' + _prepDe(secretEventSelf) + '."'
 
     },
 
@@ -145982,7 +145992,9 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainSpeech: 'Vi muita gente poderosa usar leis e discursos bonitos apenas para explorar os fracos. Por isso decidi que minhas ações seriam guiadas ' + _prepPor(lore.moralsCreed) + ', custe o que custar.',
 
-      lieLabel: '◆ [CAR 13] "Eu sigo exatamente o mesmo preceito ' + _prepDe(lore.moralsTitle.split('·')[0].trim()) + ' desde que comecei a andar por Valdoria, sem nunca ter tido uma única dúvida."',
+      lieLabel: '◆ [CAR 13] Mentir (Blefe) — "Eu sigo exatamente o mesmo preceito ' + _prepDe(lore.moralsTitle.split('·')[0].trim()) + ' desde que comecei a andar por Valdoria, sem nunca ter tido uma única dúvida."',
+
+      lieDc: 13,
 
       lieDesc: 'Mentir (Teste de Enganação) · Fingir alinhamento moral absoluto e sem dilemas',
 
@@ -145994,9 +146006,12 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieFailSpeech: '"Não precisa dizer apenas o que acha que quero ouvir — todo mundo tem dilemas na estrada. O importante para mim é respeitarmos ' + lore.moralsCreed + '."',
 
-      loreLabel: '◆ [INT 13] "Essa postura lembra a tradição ' + _prepDe(lore.moralsTitle.split('·')[0].trim()) + ', que coloca ' + lore.moralsCreed + ' acima de interesses pessoais."',
+      loreLabel: '◆ [INT 13] Analisar o princípio — "Pelo que você acabou de descrever, esse código coloca ' + lore.moralsCreed + ' acima de interesses pessoais. Entendi bem?"',
 
-      loreDesc: 'Teste de Religião/Filosofia · Reconhecer as raízes do código ético de ' + displayName,
+      loreSkill: 'religion',
+      loreDc: 13,
+
+      loreDesc: 'Teste de Religião · Compreender as raízes do código ético de ' + displayName,
 
       loreSuccNarr: displayName + ' sorri com respeito intelectual diante da sua compreensão sobre seus princípios (<b>+4 de Aprovação</b>).',
 
@@ -146026,7 +146041,9 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainSpeech: 'Funciona de forma simples e letal: basta ' + tacticComp + '. Assim nenhum inimigo consegue cercar nossa linha ou quebrar nossa guarda.',
 
-      lieLabel: '◆ [CAR 13] "Domino a formação de ' + lore.combatTitle.split('·')[0].trim() + ' de olhos fechados; já liderei dezenas de cercos usando exatamente esse movimento."',
+      lieLabel: '◆ [CAR 13] Mentir (Blefe) — "Domino a formação de ' + lore.combatTitle.split('·')[0].trim() + ' de olhos fechados; já liderei dezenas de cercos usando exatamente esse movimento."',
+
+      lieDc: 13,
 
       lieDesc: 'Mentir (Teste de Enganação) · Gabar-se de experiência veterana nessa formação específica',
 
@@ -146038,9 +146055,12 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieFailSpeech: '"Pela posição dos seus pés deu para ver que você está exagerando o currículo! Mas não tem problema — na prática, o segredo é ' + tacticComp + '."',
 
-      loreLabel: '◆ [FOR 13] "Conheço a mecânica de ' + lore.combatTitle.split('·')[0].trim() + ': o segredo é sincronizar o tempo para ' + tacticPlayer + '."',
+      loreLabel: '◆ [FOR 13] Avaliar a formação — "Observando como você se posiciona com ' + lore.combatWeapon + ', parece que a chave seria ' + tacticPlayer + '. Faz sentido?"',
 
-      loreDesc: 'Teste de Atletismo/Tática · Demonstrar domínio técnico da formação de combate',
+      loreSkill: 'athletics',
+      loreDc: 13,
+
+      loreDesc: 'Teste de Atletismo · Demonstrar compreensão prática da formação de combate',
 
       loreSuccNarr: displayName + ' acompanha seu movimento técnico e confirma que o tempo de resposta entre vocês é perfeito (<b>+4 de Aprovação</b>).',
 
@@ -146078,7 +146098,9 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainSpeech: 'Não é fácil baixar a guarda em um mundo tão perigoso, mas a confiança que construímos faz eu me sentir ' + (isFem ? 'segura' : 'seguro') + ' ao seu lado como há muito tempo não sentia.',
 
-      lieLabel: '◆ [CAR 12] "Eu sabia desde o primeiro dia em que nos vimos que você não tirava os olhos de mim — nada me escapa."',
+      lieLabel: '◆ [CAR 12] Mentir com charme — "Eu sabia desde o primeiro dia em que nos vimos que você não tirava os olhos de mim — nada me escapa."',
+
+      lieDc: 12,
 
       lieDesc: 'Mentir com charme (Teste de Enganação) · Fingir que já sabia de tudo desde o início',
 
@@ -146090,7 +146112,10 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieFailSpeech: '"Que mentira deslavada — no primeiro dia você mal sabia o meu nome! Mas gosto de ver você tentando me ganhar no charme."',
 
-      loreLabel: '◆ [CAR 12] "Percebi pelos pequenos gestos: mesmo tentando ' + lore.romanceHabit + ', você sempre guarda o lugar ao meu lado."',
+      loreLabel: '◆ [CAR 12] Falar com sinceridade — "Percebi pelos pequenos gestos: mesmo tentando ' + lore.romanceHabit + ', você sempre guarda o lugar ao meu lado."',
+
+      loreSkill: 'persuasion',
+      loreDc: 12,
 
       loreDesc: 'Teste de Persuasão · Mostrar atenção genuína aos gestos sutis de ' + displayName,
 
@@ -146122,7 +146147,9 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainSpeech: 'O objetivo não é ferir com força bruta, e sim testar ' + lore.sparringDrill + ': quem tocar a guarda do outro ou desviar três ataques em sequência vence a rodada.',
 
-      lieLabel: '◆ [CAR 13] "Fui campeão invicto exatamente nessa modalidade de ' + lore.sparringTitle.split('·')[1].trim().toLowerCase() + ' antes de vir para cá."',
+      lieLabel: '◆ [CAR 13] Mentir (Blefe) — "Fui campeão invicto exatamente nessa modalidade de ' + lore.sparringTitle.split('·')[1].trim().toLowerCase() + ' antes de vir para cá."',
+
+      lieDc: 13,
 
       lieDesc: 'Mentir (Teste de Enganação) · Blefar sobre ser mestre invicto no exercício para intimidar no treino',
 
@@ -146134,7 +146161,10 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieFailSpeech: '"Campeão invicto com o calcanhar levantado desse jeito? Boa tentativa de blefe! Venha, vou mostrar como funciona ' + lore.sparringDrill + '."',
 
-      loreLabel: '◆ [DES 13] "Conheço a base de ' + lore.sparringTitle.split('·')[1].trim().toLowerCase() + ': o segredo é manter o centro baixo durante ' + lore.sparringDrill + '."',
+      loreLabel: '◆ [DES 13] Avaliar a postura — "Pelo que vejo na sua base, manter o centro baixo durante ' + lore.sparringDrill + ' parece ser o segredo. Assim?"',
+
+      loreSkill: 'acrobatics',
+      loreDc: 13,
 
       loreDesc: 'Teste de Acrobacia · Demonstrar postura técnica correta para o exercício',
 
@@ -146166,7 +146196,9 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       explainSpeech: 'O segredo na vigília é manter a fogueira baixa para não cegar nossa visão periférica e usar o silêncio para ' + lore.campNightSkill + '.',
 
-      lieLabel: '◆ [CAR 13] "Conheço cada som desta floresta de olhos fechados; já acampei sozinho em lugares dez vezes mais perigosos sem nunca precisar de ajuda."',
+      lieLabel: '◆ [CAR 13] Mentir (Blefe) — "Conheço cada som desta floresta de olhos fechados; já acampei sozinho em lugares dez vezes mais perigosos sem nunca precisar de ajuda."',
+
+      lieDc: 13,
 
       lieDesc: 'Mentir (Teste de Enganação) · Gabar-se de experiência solitária infalível nos ermos',
 
@@ -146178,9 +146210,12 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       lieFailSpeech: '"Para quem conhece cada som da mata, esse galho seco debaixo da sua bota entregou você! Não precisa inventar — eu mostro como ' + lore.campNightSkill + '."',
 
-      loreLabel: '◆ [CAR 13] "Sei que manter o fogo baixo preserva a visão noturna e ajuda a ' + lore.campNightSkill + '."',
+      loreLabel: '◆ [SAB 13] Sugerir tática — "Imagino que manter o fogo baixo preserve a visão noturna e ajude a ' + lore.campNightSkill + '. Acertei?"',
 
-      loreDesc: 'Teste de Persuasão/Sobrevivência · Compartilhar conhecimento real de vigília',
+      loreSkill: 'survival',
+      loreDc: 13,
+
+      loreDesc: 'Teste de Sobrevivência · Sugerir tática prática de vigília',
 
       loreSuccNarr: displayName + ' acena com satisfação ao ver que vocês têm a mesma disciplina de acampamento (<b>+4 de Aprovação</b>).',
 
@@ -146358,7 +146393,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       desc: '',
 
-      check: { skill: 'deception', dc: 13 }, deltaApproval: 4,
+      check: { skill: 'deception', dc: tm.lieDc || 13 }, deltaApproval: 4,
 
       resultNarration: tm.lieSuccNarr,
 
@@ -146384,7 +146419,7 @@ function _buildClientAllyTopicNode(cls, topicKey, displayName, m) {
 
       desc: '',
 
-      check: { skill: skill, dc: 13 }, deltaApproval: 4,
+      check: { skill: tm.loreSkill || 'history', dc: tm.loreDc || 13 }, deltaApproval: 4,
 
       resultNarration: tm.loreSuccNarr,
 

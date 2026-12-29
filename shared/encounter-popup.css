@@ -1636,6 +1636,26 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   letter-spacing: 0.6px;
   vertical-align: middle;
 }
+.enc-cho-intent-tag {
+  display: inline-block;
+  padding: 1px 7px;
+  margin-right: 6px;
+  margin-bottom: 2px;
+  font-family: var(--v-font-display, 'Cinzel', serif);
+  font-size: max(11px, calc(11px * var(--v-font-scale, 1)));
+  font-weight: 600;
+  border: 1px solid rgba(180, 165, 130, 0.45);
+  border-radius: 4px;
+  color: #e6d6b4;
+  background: rgba(180, 165, 130, 0.14);
+  letter-spacing: 0.35px;
+  vertical-align: middle;
+}
+.enc-cho-intent-tag--lie {
+  border-color: rgba(218, 112, 82, 0.65);
+  color: #f6b69d;
+  background: rgba(182, 68, 48, 0.22);
+}
 .enc-cho-speech {
   font-family: var(--v-font, 'Marcellus', 'Georgia', serif);
   font-size: max(13.5px, calc(14px * var(--v-font-scale, 1)));

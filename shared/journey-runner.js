@@ -931,7 +931,17 @@
     try { if (typeof ov.showModal === 'function' && !ov.open) ov.showModal(); } catch (_e) {}
     ov.classList.add('active');
     var _done = false;
-    function _finish() { if (_done) return; _done = true; ov.removeEventListener('cancel', _onDiceCancel); if (typeof onDone === 'function') onDone(); }
+    var _diceInst = null;
+    function _finish() {
+      if (_done) return;
+      _done = true;
+      if (_diceInst && typeof _diceInst.dispose === 'function') {
+        try { _diceInst.dispose(); } catch (_eD) {}
+        _diceInst = null;
+      }
+      ov.removeEventListener('cancel', _onDiceCancel);
+      if (typeof onDone === 'function') onDone();
+    }
     function _onDiceCancel(ev) { if (ev && typeof ev.preventDefault === 'function') ev.preventDefault(); if (actEl.style.opacity === '1') _finish(); }
     ov.addEventListener('cancel', _onDiceCancel);
     function _showResult() {
@@ -951,16 +961,35 @@
       actEl.style.opacity = '1';
     }
     setTimeout(function () {
-      if (typeof global.Dice3D === 'function' && typeof global.THREE !== 'undefined') {
+      var D3D = (typeof global.Dice3D === 'function') ? global.Dice3D : (typeof Dice3D === 'function' ? Dice3D : null);
+      if (D3D && typeof global.THREE !== 'undefined') {
         try {
-          var dice = new global.Dice3D(mount, { size: 156, dieType: 'd20', duration: 1600 });
-          dice.roll(roll.d20, _showResult);
+          _diceInst = new D3D(mount, { size: 156, dieType: 'd20', duration: 1600 });
+          _diceInst.roll(roll.d20, _showResult);
           setTimeout(function () { if (!_done && actEl.style.opacity !== '1') _showResult(); }, 5000);
           return;
-        } catch (e) { _log('journey Dice3D failed: ' + e.message); }
+        } catch (e) {
+          _log('journey Dice3D failed: ' + e.message);
+          if (_diceInst && typeof _diceInst.dispose === 'function') {
+            try { _diceInst.dispose(); } catch (_eD2) {}
+            _diceInst = null;
+          }
+        }
       }
-      mount.appendChild(_mk('div', 'font-size:80px;color:#f4d896;line-height:160px;font-family:Cinzel,serif;', String(roll.d20)));
-      setTimeout(_showResult, 700);
+      if (!document.getElementById('v-dice-svg-spin-style')) {
+        var st = document.createElement('style');
+        st.id = 'v-dice-svg-spin-style';
+        st.textContent = '@keyframes vDiceSvgSpin{0%{transform:rotate(0deg) scale(0.86);}55%{transform:rotate(320deg) scale(1.06);}100%{transform:rotate(360deg) scale(1);}}';
+        document.head.appendChild(st);
+      }
+      var svgWrap = _mk('div', 'width:146px;height:146px;margin:7px auto;display:flex;align-items:center;justify-content:center;animation:vDiceSvgSpin 0.9s cubic-bezier(0.22,1,0.36,1) both;');
+      svgWrap.innerHTML = '<svg viewBox="0 0 120 120" width="146" height="146" aria-label="Dado d20">'
+        + '<polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="#241910" stroke="#d4af37" stroke-width="3"/>'
+        + '<polygon points="60,18 96,42 82,92 38,92 24,42" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.5"/>'
+        + '<text x="60" y="67" text-anchor="middle" dominant-baseline="middle" fill="#fff4d0" stroke="#0c0a08" stroke-width="3" paint-order="stroke" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="38">' + String(roll.d20) + '</text>'
+        + '</svg>';
+      mount.appendChild(svgWrap);
+      setTimeout(_showResult, 900);
     }, 80);
   }
 

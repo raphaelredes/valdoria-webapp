@@ -180,7 +180,12 @@
       + '<div id="dice-result" style="min-height:48px;font-size:15px;color:#f4d896;letter-spacing:1px;line-height:1.6;"></div>'
       + '<div id="dice-actions" style="display:flex;gap:10px;justify-content:center;margin-top:14px;opacity:0;transition:opacity 0.4s;"></div>';
     ov.appendChild(card);
-    ov.classList.add('active');
+    ov.style.display = '';
+    if (ov.tagName && ov.tagName.toLowerCase() === 'dialog' && typeof ov.showModal === 'function') {
+      try { if (!ov.open) ov.showModal(); } catch (_eShow) { ov.classList.add('active'); ov.style.display = 'flex'; }
+    } else {
+      ov.classList.add('active');
+    }
 
     var faction = opts.faction || (window._SVC_CONFIG && window._SVC_CONFIG.faction) || 'unknown';
 
@@ -288,6 +293,10 @@
         actions.innerHTML = '<button class="enc-btn enc-btn-primary" style="padding:8px 18px;">Continuar →</button>';
         actions.style.opacity = '1';
         actions.querySelector('button').addEventListener('click', function() {
+          if (window._svcActiveDice && typeof window._svcActiveDice.dispose === 'function') {
+            try { window._svcActiveDice.dispose(); } catch (_eDisp) {}
+            window._svcActiveDice = null;
+          }
           // Sessão #23 v8: Toast de Renome + continuação do diálogo se houver.
           // deltaR=0 ou diálogo de companheiro (usa Aprovação) → sem toast "+Renome · unknown".
           if (typeof window.vToast === 'function' && deltaR !== 0 && faction && faction !== 'unknown' && !(opts.ch && opts.ch.ally_source && opts.ch.ally_source.topic)) {
@@ -579,21 +588,55 @@
             + ' &nbsp;·&nbsp; modificador ' + (roll.mod>=0?'+':'') + roll.mod;
         }
       }
+      function _renderStylizedD20Svg(targetMount, val, cb) {
+        if (!document.getElementById('v-dice-svg-spin-style')) {
+          var st = document.createElement('style');
+          st.id = 'v-dice-svg-spin-style';
+          st.textContent = '@keyframes vDiceSvgSpin{0%{transform:rotate(0deg) scale(0.86);}55%{transform:rotate(320deg) scale(1.06);}100%{transform:rotate(360deg) scale(1);}}';
+          document.head.appendChild(st);
+        }
+        targetMount.innerHTML = '<div style="width:146px;height:146px;margin:7px auto;display:flex;align-items:center;justify-content:center;animation:vDiceSvgSpin 0.9s cubic-bezier(0.22,1,0.36,1) both;">'
+          + '<svg viewBox="0 0 120 120" width="146" height="146" aria-label="Dado d20">'
+          + '<defs><linearGradient id="vd20g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3a2c1c"/><stop offset="55%" stop-color="#1e150e"/><stop offset="100%" stop-color="#4e3820"/></linearGradient></defs>'
+          + '<polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="url(#vd20g)" stroke="#d4af37" stroke-width="3"/>'
+          + '<polygon points="60,18 96,42 82,92 38,92 24,42" fill="none" stroke="rgba(212,175,55,0.45)" stroke-width="1.5"/>'
+          + '<line x1="60" y1="6" x2="60" y2="18" stroke="rgba(212,175,55,0.5)" stroke-width="1.5"/>'
+          + '<line x1="108" y1="33" x2="96" y2="42" stroke="rgba(212,175,55,0.5)" stroke-width="1.5"/>'
+          + '<line x1="12" y1="33" x2="24" y2="42" stroke="rgba(212,175,55,0.5)" stroke-width="1.5"/>'
+          + '<line x1="108" y1="87" x2="82" y2="92" stroke="rgba(212,175,55,0.5)" stroke-width="1.5"/>'
+          + '<line x1="12" y1="87" x2="38" y2="92" stroke="rgba(212,175,55,0.5)" stroke-width="1.5"/>'
+          + '<line x1="60" y1="114" x2="60" y2="92" stroke="rgba(212,175,55,0.5)" stroke-width="1.5"/>'
+          + '<text x="60" y="67" text-anchor="middle" dominant-baseline="middle" fill="#fff4d0" stroke="#0c0a08" stroke-width="3" paint-order="stroke" font-family="Cinzel,Georgia,serif" font-weight="700" font-size="38">' + val + '</text>'
+          + '</svg></div>';
+        setTimeout(cb, 950);
+      }
+
       setTimeout(function() {
         var mount = card.querySelector('#dice-mount');
+        if (!mount) { showResult(roll); return; }
         var done = function(){ showResult(roll); };
-        if (window.Dice3D) {
+        if (window._svcActiveDice && typeof window._svcActiveDice.dispose === 'function') {
+          try { window._svcActiveDice.dispose(); } catch (_ePrev) {}
+          window._svcActiveDice = null;
+        }
+        var D3D = window.Dice3D || (typeof Dice3D === 'function' ? Dice3D : null);
+        if (D3D) {
           try {
-            var dice = new window.Dice3D(mount, { size: 156, dieType: 'd20', duration: 2200 });
+            var dice = new D3D(mount, { size: 156, dieType: 'd20', duration: 2200 });
+            window._svcActiveDice = dice;
             dice.roll(roll.d20, done);
+            return;
           } catch(e) {
-            mount.innerHTML = '<div style="font-size:80px;color:#f4d896;line-height:160px;">'+roll.d20+'</div>';
-            setTimeout(done, 800);
+            console.warn('[SVC] Dice3D falhou, usando d20 estilizado:', e);
+            if (window._svcActiveDice && typeof window._svcActiveDice.dispose === 'function') {
+              try { window._svcActiveDice.dispose(); } catch (_eErr) {}
+            }
+            window._svcActiveDice = null;
           }
         } else {
-          mount.innerHTML = '<div style="font-size:80px;color:#f4d896;line-height:160px;">'+roll.d20+'</div>';
-          setTimeout(done, 800);
+          console.warn('[SVC] Dice3D indisponível no momento da rolagem; usando d20 estilizado.');
         }
+        _renderStylizedD20Svg(mount, roll.d20, done);
       }, 100);
     }
 

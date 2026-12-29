@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T07:20:17Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T08:59:42Z - do not edit directly, edit source -->
 
 
 
@@ -30437,33 +30437,63 @@ function parseRewardString(s) {
 
 
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-
 <script>
 
 (function() {
 
   var v = (window.VBUNDLE_HASH || Date.now());
 
-  // X-6.5.51m: + heraldic-icons.js pro popup do grupo
+  var base = (location.protocol === 'file:' || !location.origin || location.origin === 'null') ? '../valdoria-webapp' : location.origin;
 
-  // 2026-05-04: + state-checkpoint.js (AAA persistence — heartbeat 30s + sendBeacon)
-
-  ['/shared/dice-3d.js', '/shared/audio-manager.js', '/shared/heraldic-icons.js',
-
-   '/shared/toast.js', '/shared/state-checkpoint.js',
-
-   '/shared/clock-skew-guard.js'].forEach(function(src) {
+  function _loadScript(src, onload, onerror) {
 
     var s = document.createElement('script');
 
-    s.src = ((location.protocol === 'file:' || !location.origin || location.origin === 'null') ? 'https://jogo.lendasdevaldoria.com.br' : location.origin) + src + '?v=' + v; /* #base-same-origin: JS da MESMA origem (DEV->dev., PROD->jogo.); file:// usa CDN PROD */
+    s.src = src;
 
     s.async = false;
 
+    if (onload) s.onload = onload;
+
+    if (onerror) s.onerror = onerror;
+
     document.head.appendChild(s);
 
-  });
+  }
+
+  function _loadDice() {
+
+    _loadScript(base + '/shared/dice-3d.js?v=' + v);
+
+  }
+
+  _loadScript(
+
+    base + '/shared/three.min.js?v=' + v,
+
+    _loadDice,
+
+    function() {
+
+      _loadScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js', _loadDice);
+
+    }
+
+  );
+
+  [
+
+    base + '/shared/audio-manager.js?v=' + v,
+
+    base + '/shared/heraldic-icons.js?v=' + v,
+
+    base + '/shared/toast.js?v=' + v,
+
+    base + '/shared/state-checkpoint.js?v=' + v,
+
+    base + '/shared/clock-skew-guard.js?v=' + v
+
+  ].forEach(function(src) { _loadScript(src); });
 
 })();
 

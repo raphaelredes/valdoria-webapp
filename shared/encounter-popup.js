@@ -4495,8 +4495,11 @@
       var _isThought = (speechClean && ((speechClean.charAt(0) === '(' && speechClean.charAt(speechClean.length - 1) === ')') || (speechClean.charAt(0) === '*' && speechClean.charAt(speechClean.length - 1) === '*'))) || !!ch.is_thought || !!ch.thought;
 
       if (isCompact) {
+        var _intentCleanC = (hasSpeech && subText && subText.length <= 32) ? _stripEmojis(subText).trim() : '';
+        var _intentClsC = /^mentir|^blef|^engan/i.test(_intentCleanC) ? ' enc-cho-intent-tag--lie' : '';
+        var intentPillC = _intentCleanC ? '<span class="enc-cho-intent-tag' + _intentClsC + '">' + _escEncHtml(_intentCleanC) + '</span>' : '';
         var speechFormattedCompact = _isThought ? _coinify(speechClean) : ('“' + _coinify(speechClean) + '”');
-        var titleText = hasSpeech ? (tagPill + speechFormattedCompact) : (tagPill ? (tagPill + ' ' + _choLabel) : _choLabel);
+        var titleText = hasSpeech ? (tagPill + intentPillC + speechFormattedCompact) : (tagPill ? (tagPill + ' ' + _choLabel) : _choLabel);
         if (_isParenAction && !ch.cost && !ch.itemName) subText = '';
         if (_choLabel.indexOf(':') !== -1 && !hasSpeech && !_isParenAction) {
           var lp = _choLabel.split(':');
@@ -4549,10 +4552,13 @@
         var mainContent = '';
         var subDesc = '';
         if (hasSpeech) {
+          var _intentClean = (subText && subText.length <= 32) ? _stripEmojis(subText).trim() : '';
+          var _intentCls = /^mentir|^blef|^engan/i.test(_intentClean) ? ' enc-cho-intent-tag--lie' : '';
+          var intentPill = _intentClean ? '<span class="enc-cho-intent-tag' + _intentCls + '">' + _escEncHtml(_intentClean) + '</span>' : '';
           var speechFormatted = _isThought
             ? ('<span class="enc-cho-speech enc-cho-thought">' + _coinify(speechClean) + '</span>')
             : ('<span class="enc-cho-speech">“' + _coinify(speechClean) + '”</span>');
-          mainContent = tagPill + speechFormatted;
+          mainContent = tagPill + intentPill + speechFormatted;
           // REGRA SOBERANA (Ordem do Usuário 2026-11): Falas diretas entre aspas ("...") NUNCA exibem
           // sub-descrição editorial/metalinguística abaixo da fala (exceto se for item de compra).
           subDesc = (ch.cost || ch.itemName) ? _stripEmojis(ch.desc || subText || '') : '';

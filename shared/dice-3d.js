@@ -13,11 +13,13 @@ var Dice3D = (function () {
         return null;
     }
 
-    var _perfTier = window._valdoriaPerformanceTier || 'full';
-    var _reducedMotionDice = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-    var _isLite = _perfTier === 'lite' || _reducedMotionDice;
+    var _perfTier = (typeof window !== 'undefined' && window._valdoriaPerformanceTier) || 'full';
+    // Nunca degradar nem ocultar o dado 3D em desktops (mesmo com animações do SO desligadas).
+    var _isLite = _perfTier === 'lite';
     var _isMedium = _perfTier === 'medium' && !_isLite;
-    var _labelRes = _isLite ? 160 : 256;
+    var _labelRes = _isLite ? 192 : 256;
+    var _activeInstances = [];
+    var _MAX_ACTIVE_INSTANCES = 6;
     var _texCache = {};
     var _texCacheOrder = [];
     var _TEX_CACHE_MAX = 48;
@@ -732,14 +734,24 @@ var Dice3D = (function () {
         this._camera = new THREE.PerspectiveCamera(40, W / H, 0.1, 100);
         this._camera.position.set(0, 0, 4.5);
 
-        this._renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !_isLite, powerPreference: 'default' });
+        this._renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'default' });
         this._renderer.setSize(W, H);
         this._renderer.setClearColor(0x000000, 0);
-        this._renderer.setPixelRatio(_isLite ? 1 : (_isMedium ? Math.min(window.devicePixelRatio || 1, 1.35) : Math.min(window.devicePixelRatio || 1, 2)));
+        this._renderer.setPixelRatio(_isLite ? Math.min(window.devicePixelRatio || 1, 1.25) : (_isMedium ? Math.min(window.devicePixelRatio || 1, 1.5) : Math.min(window.devicePixelRatio || 1, 2)));
         this._renderer.shadowMap.enabled = false;
-        this._renderer.toneMapping = _isLite ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
-        /* Exposição equilibrada para realçar gemas, reflexos e arestas de ouro. */
-        this._renderer.toneMappingExposure = _isLite ? 1 : 1.05;
+        this._renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        /* Exposição equilibrada para realçar gemas, reflexos e arestas de ouro em todos os dispositivos. */
+        this._renderer.toneMappingExposure = 1.05;
+        if (_activeInstances.length >= _MAX_ACTIVE_INSTANCES) {
+            for (var _ai = 0; _ai < _activeInstances.length; _ai++) {
+                var _oldInst = _activeInstances[_ai];
+                if (_oldInst && !_oldInst._disposed && !_oldInst._rolling && !_oldInst._fusionActive) {
+                    try { _oldInst.dispose(); } catch (_ed) {}
+                    break;
+                }
+            }
+        }
+        _activeInstances.push(this);
         container.appendChild(this._renderer.domElement);
         try {
             this._renderer.domElement.style.background = 'transparent';
@@ -847,8 +859,7 @@ var Dice3D = (function () {
         } else if (this._rolling) {
             this._updateRoll(time);
         } else if (this._showingResult) {
-            if (_isLite && ((this._resTick = (this._resTick | 0) + 1) % 3 !== 0)) return;
-            this._resultTime += _isLite ? 0.06 : 0.02;
+            this._resultTime += 0.02;
             var pulse;
             var rv;
             if (this._epicResult === 'crit') {
@@ -1458,6 +1469,8 @@ var Dice3D = (function () {
     Dice3DInstance.prototype.dispose = function () {
         if (this._disposed) return;
         this._disposed = true;
+        var _idxActive = _activeInstances.indexOf(this);
+        if (_idxActive !== -1) _activeInstances.splice(_idxActive, 1);
         this._clearTimers();
         if (this._particlesEl) {
             while (this._particlesEl.firstChild) this._particlesEl.removeChild(this._particlesEl.firstChild);
@@ -1511,3 +1524,6 @@ var Dice3D = (function () {
 
     return Dice3DInstance;
 })();
+if (typeof window !== 'undefined' && Dice3D) {
+    window.Dice3D = Dice3D;
+}
