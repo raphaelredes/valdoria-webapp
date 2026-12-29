@@ -314,6 +314,10 @@
 
   overflow-y: auto;
 
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+
   min-height: 160px;
 
 }
@@ -624,6 +628,8 @@
 
   cursor: pointer;
 
+  touch-action: manipulation;
+
   text-align: left;
 
   transition: transform var(--v-transition-fast), border-color var(--v-transition-fast), background var(--v-transition-fast);
@@ -715,6 +721,10 @@
   flex: 1;
 
   overflow-y: auto;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
 
   font-size: var(--v-font-body);
 
@@ -1221,6 +1231,10 @@
 
   overflow-y: auto;
 
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+
   padding: 14px;
 
   background: linear-gradient(165deg, var(--v-bg-card) 0%, #241e18 100%);
@@ -1289,6 +1303,8 @@
 
   cursor: pointer;
 
+  touch-action: manipulation;
+
   transition: all var(--v-transition);
 
   text-align: left;
@@ -1334,6 +1350,8 @@
   letter-spacing: 1px;
 
   cursor: pointer;
+
+  touch-action: manipulation;
 
   transition: all var(--v-transition);
 
@@ -1398,6 +1416,8 @@
   letter-spacing: 0.6px;
 
   cursor: pointer;
+
+  touch-action: manipulation;
 
   transition: all var(--v-transition);
 
