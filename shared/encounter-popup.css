@@ -256,6 +256,7 @@ body.perf-lite #encounter-overlay.active .enc-card {
   overflow: hidden;
   box-shadow: 0 0 10px rgba(196, 149, 58, 0.45);
   cursor: pointer;
+  touch-action: manipulation;
   position: relative; /* anchor p/ .enc-portrait-fallback::after (PADRAO_LOCAIS #2) */
 }
 .enc-portrait img {
@@ -1152,6 +1153,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   letter-spacing: 0.8px;
   font-weight: 700;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.15s ease;
   min-width: 90px;
   text-align: center;
@@ -1234,6 +1236,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   font-size: max(12.5px, var(--v-font-base, 13px));
   letter-spacing: 0.6px;
   cursor: pointer;
+  touch-action: manipulation;
   text-align: left;
   transition: all 0.15s ease;
 }
@@ -1553,6 +1556,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
   font-size: var(--v-font-base);
   text-align: left;
   cursor: pointer;
+  touch-action: manipulation;
   position: relative;
   overflow: hidden;
   /* Cascade reveal — staggered by --idx */
@@ -1777,6 +1781,7 @@ body.perf-lite .enc-body.revealed .enc-cs-line { animation: none; }
 .enc-cho-item-fallback svg { width: 72%; height: 72%; }
 .enc-cho-item-thumb--clickable {
   cursor: pointer;
+  touch-action: manipulation;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 .enc-cho-item-thumb--clickable:hover {
@@ -1912,6 +1917,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   font-size: var(--v-font-md);
   letter-spacing: 0.6px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.15s ease;
   margin-top: var(--v-space-sm, 4px);
 }
@@ -1982,8 +1988,8 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
 /* Info button inside the row */
 .enc-cho-info-btn {
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: rgba(196, 149, 58, 0.16);
   border: 1px solid rgba(196, 149, 58, 0.55);
@@ -1992,6 +1998,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.18s ease;
   font-family: 'Cinzel', 'Georgia', serif;
   font-size: 13px;
@@ -2028,6 +2035,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
   letter-spacing: 0.8px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.15s ease;
 }
 .enc-cho-guide-btn:hover {
@@ -2246,6 +2254,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   font-weight: 700;
   letter-spacing: 0.8px;
   cursor: pointer;
+  touch-action: manipulation;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2272,6 +2281,7 @@ body.perf-lite .enc-cho-item-thumb--clickable:hover { transform: none; }
   font-size: clamp(12px, calc(12.5px * var(--v-font-scale, 1)), 14px);
   letter-spacing: 0.6px;
   cursor: pointer;
+  touch-action: manipulation;
   transition: all 0.15s ease;
 }
 .enc-cd-btn-back:hover {
@@ -2773,6 +2783,7 @@ body.perf-lite .enc-cho-row {
   background: #17120e;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52);
   cursor: pointer;
+  touch-action: manipulation;
 }
 .enc-scene-img {
   display: block;

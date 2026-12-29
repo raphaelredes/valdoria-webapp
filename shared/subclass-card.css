@@ -16,6 +16,7 @@
     border-radius: var(--v-radius, 10px);
     padding: var(--v-space-sm, 6px);
     cursor: pointer;
+    touch-action: manipulation;
     text-align: center;
     transition: all var(--v-transition, 0.2s);
     -webkit-tap-highlight-color: transparent;

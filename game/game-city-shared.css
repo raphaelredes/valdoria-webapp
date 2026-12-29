@@ -150,6 +150,8 @@
 
   cursor: pointer;
 
+  touch-action: manipulation;
+
   text-align: center;
 
   min-height: 44px;
@@ -487,6 +489,8 @@
   font-size: var(--v-font-body, 14px);
 
   cursor: pointer;
+
+  touch-action: manipulation;
 
   text-align: left;
 

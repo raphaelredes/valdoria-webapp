@@ -39,6 +39,7 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
   box-shadow: 2px 4px 16px rgba(0, 0, 0, 0.65), 0 0 10px rgba(201, 160, 80, 0.25);
   backdrop-filter: blur(4px);
   cursor: pointer;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   transition: transform 0.3s ease, opacity 0.3s ease;
