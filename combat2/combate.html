@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:48:35Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:51:46Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -27186,7 +27186,7 @@ async function simApplyTacticalKnockback(s, actor, target, pushHexes, reasonLabe
     render(s);
     var tElAfter = tUid ? (document.querySelector('[data-unit-id="' + tUid + '"]') || document.querySelector('.hex-token[data-unit-id="' + tUid + '"]')) : null;
     if (tElAfter && typeof spawnSkillImpactLabel === 'function') {
-        try { spawnSkillImpactLabel(tElAfter, '💨 EMPURRADO ' + metersStr.toUpperCase() + '!', 'condition'); } catch (_eLbl) {}
+        try { spawnSkillImpactLabel(tElAfter, '▸ EMPURRADO ' + metersStr.toUpperCase() + '!', 'condition'); } catch (_eLbl) {}
     }
     return pushedSteps;
 }
@@ -32287,7 +32287,7 @@ function simApplyPushFallImpact(state, unit, elevBefore, elevAfter) {
     var uid = (uIdx >= 0 && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(state, uIdx) : (unit.id || null);
     var uEl = uid ? document.querySelector('[data-unit-id="' + uid + '"]') : null;
     if (uEl && typeof spawnSkillImpactLabel === 'function' && finalDmg > 0) {
-        try { spawnSkillImpactLabel(uEl, '🔻 QUEDA -' + finalDmg + ' PV!', 'attack'); } catch (_) {}
+        try { spawnSkillImpactLabel(uEl, '▼ QUEDA -' + finalDmg + ' PV!', 'attack'); } catch (_) {}
     }
     return { damage: finalDmg, meters: metersDrop };
 }
@@ -44212,12 +44212,12 @@ async function passPlayerMetaAction(kind, opts) {
             p.se = (p.se || []).filter(function (st) { return !(st && (st.grappled || st.id === 'grappled' || st.id === 'agarrado')); });
             if (pElEg) { pElEg.classList.remove('token-grappled', 'token--grappled'); }
             if (pElEg && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(pElEg, '🔓 ESCAPOU [' + totEg + ' vs ' + totOppEg + ']!', 'condition');
+                spawnSkillImpactLabel(pElEg, '◆ ESCAPOU [' + totEg + ' vs ' + totOppEg + ']!', 'condition');
             }
             s.log.push('🔓 ' + p.n + ' se solta do agarrão [' + totEg + ' vs ' + totOppEg + ']!');
         } else {
             if (pElEg && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(pElEg, '✊ PRESO [' + totEg + ' vs ' + totOppEg + ']', 'miss');
+                spawnSkillImpactLabel(pElEg, '◇ PRESO [' + totEg + ' vs ' + totOppEg + ']', 'miss');
             }
             s.log.push('✊ ' + p.n + ' tenta se soltar do agarrão, mas permanece imobilizado [' + totEg + ' vs ' + totOppEg + '].');
         }
@@ -44365,7 +44365,7 @@ async function passPlayerMetaAction(kind, opts) {
                             simTriggerStepHazard(s, sTgt, shDest.destCol, shDest.destRow, 'empurrão');
                         }
                         if (sTgtEl && typeof spawnSkillImpactLabel === 'function') {
-                            spawnSkillImpactLabel(sTgtEl, '💨 EMPURRADO 1,5m' + resPart + '!', 'attack');
+                            spawnSkillImpactLabel(sTgtEl, '▸ EMPURRADO 1,5m' + resPart + '!', 'attack');
                         }
                         var extraNote = '';
                         if (shDest.surface) {
@@ -44380,12 +44380,12 @@ async function passPlayerMetaAction(kind, opts) {
                             simApplyDirectHazardDamage(s, sTgt, colDmg, 'concussão');
                             simDamageBattlefieldObstacle(s, shDest.destCol, shDest.destRow, colDmg, 'concussão', p);
                             if (sTgtEl && typeof spawnSkillImpactLabel === 'function') {
-                                spawnSkillImpactLabel(sTgtEl, '💥 COLISÃO -' + colDmg + ' PV!', 'attack');
+                                spawnSkillImpactLabel(sTgtEl, '◆ COLISÃO -' + colDmg + ' PV!', 'attack');
                             }
                             s.log.push(p.n + ' arremessa ' + sTgt.n + ' contra ' + (shDest.collisionReason || 'objeto tático') + ' causando ' + colDmg + ' de concussão' + resPart + '!');
                         } else {
                             if (sTgtEl && typeof spawnSkillImpactLabel === 'function') {
-                                spawnSkillImpactLabel(sTgtEl, '💥 RECUO BLOQUEADO!', 'miss');
+                                spawnSkillImpactLabel(sTgtEl, '◇ RECUO BLOQUEADO!', 'miss');
                             }
                             s.log.push(p.n + ' empurra ' + sTgt.n + ', mas o recuo é bloqueado por ' + (shDest.collisionReason || 'obstáculo') + resPart + '!');
                         }
@@ -44398,7 +44398,7 @@ async function passPlayerMetaAction(kind, opts) {
                     sTgtEl.classList.add('miss-target-flash');
                     setTimeout(function () { sTgtEl.classList.remove('miss-target-flash'); }, 350);
                     if (typeof spawnSkillImpactLabel === 'function') {
-                        spawnSkillImpactLabel(sTgtEl, '🛡️ RESISTIU EMPURRÃO [' + totDef + ' vs ' + totAtk + ']!', 'miss');
+                        spawnSkillImpactLabel(sTgtEl, '◆ RESISTIU EMPURRÃO [' + totDef + ' vs ' + totAtk + ']!', 'miss');
                     }
                 }
                 s.log.push(p.n + ' tenta empurrar ' + sTgt.n + ', mas o alvo resiste ao teste oposto [' + totDef + ' vs ' + totAtk + ']!');
@@ -44456,7 +44456,7 @@ async function passPlayerMetaAction(kind, opts) {
                 if (gTgtEl) {
                     gTgtEl.classList.add('token-grappled');
                     if (typeof spawnSkillImpactLabel === 'function') {
-                        spawnSkillImpactLabel(gTgtEl, '✊ AGARRADO (DESLOCAMENTO 0)' + resPart + '!', 'attack');
+                        spawnSkillImpactLabel(gTgtEl, '◆ AGARRADO (DESLOCAMENTO 0)' + resPart + '!', 'attack');
                     }
                 }
                 s.log.push(p.n + ' agarra ' + gTgt.n + ' imobilizando seu deslocamento (Agarrado)' + resPart + '!');
@@ -44465,7 +44465,7 @@ async function passPlayerMetaAction(kind, opts) {
                     gTgtEl.classList.add('miss-target-flash');
                     setTimeout(function () { gTgtEl.classList.remove('miss-target-flash'); }, 350);
                     if (typeof spawnSkillImpactLabel === 'function') {
-                        spawnSkillImpactLabel(gTgtEl, '🛡️ RESISTIU AGARRÃO [' + totDef + ' vs ' + totAtk + ']!', 'miss');
+                        spawnSkillImpactLabel(gTgtEl, '◆ RESISTIU AGARRÃO [' + totDef + ' vs ' + totAtk + ']!', 'miss');
                     }
                 }
                 s.log.push(p.n + ' tenta agarrar ' + gTgt.n + ', mas o alvo resiste ao teste oposto [' + totDef + ' vs ' + totAtk + ']!');
@@ -55890,7 +55890,7 @@ async function playTurn(aIdx, tIdx, opts) {
                                 window._combatVfx.buffArcaneShield(_elNS);
                             }
                             if (typeof spawnSkillImpactLabel === 'function') {
-                                spawnSkillImpactLabel(_elNS, '🛡️ ESCUDO ARCANO (+5 CA)!', 'attack');
+                                spawnSkillImpactLabel(_elNS, '◆ ESCUDO ARCANO (+5 CA)!', 'attack');
                             }
                         }
                     } catch (_eVN) {}
@@ -55984,7 +55984,7 @@ async function playTurn(aIdx, tIdx, opts) {
                                     window._combatVfx.buffArcaneShield(_elSh);
                                 }
                                 if (typeof spawnSkillImpactLabel === 'function') {
-                                    spawnSkillImpactLabel(_elSh, '🛡️ ESCUDO ARCANO (+5 CA)!', 'attack');
+                                    spawnSkillImpactLabel(_elSh, '◆ ESCUDO ARCANO (+5 CA)!', 'attack');
                                 }
                             }
                         } catch (_eVfx) {}
@@ -56082,7 +56082,7 @@ async function playTurn(aIdx, tIdx, opts) {
                                 if (typeof window._combatVfx.impact === 'function') window._combatVfx.impact(_elC, 'psychic');
                             }
                             if (typeof spawnSkillImpactLabel === 'function') {
-                                spawnSkillImpactLabel(_elC, '🎵 PALAVRAS CORTANTES (−' + _cutRoll + ')!', 'condition');
+                                spawnSkillImpactLabel(_elC, '◆ PALAVRAS CORTANTES (−' + _cutRoll + ')!', 'condition');
                             }
                         }
                     } catch (_eVCP) {}
@@ -56149,7 +56149,7 @@ async function playTurn(aIdx, tIdx, opts) {
                                 window._combatVfx.dodgeEvade(_elU);
                             }
                             if (typeof spawnSkillImpactLabel === 'function') {
-                                spawnSkillImpactLabel(_elU, '💨 ESQUIVA SOBRENATURAL (½ DANO)!', 'attack');
+                                spawnSkillImpactLabel(_elU, '◆ ESQUIVA SOBRENATURAL (½ DANO)!', 'attack');
                             }
                         }
                     } catch (_eVU2) {}
@@ -56221,7 +56221,7 @@ async function playTurn(aIdx, tIdx, opts) {
                                     window._combatVfx.buffArcaneShield(_elD);
                                 }
                                 if (typeof spawnSkillImpactLabel === 'function') {
-                                    spawnSkillImpactLabel(_elD, '✋ DESVIAR PROJÉTEIS (−' + _deflectReduction + ')!', 'attack');
+                                    spawnSkillImpactLabel(_elD, '◆ DESVIAR PROJÉTEIS (−' + _deflectReduction + ')!', 'attack');
                                 }
                             }
                         } catch (_eVD2) {}
@@ -56776,7 +56776,7 @@ async function playTurn(aIdx, tIdx, opts) {
             var _disUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
             var _disEl = _disUid ? document.querySelector('[data-unit-id="' + _disUid + '"]') : null;
             if (_disEl && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(_disEl, '💥 DESINTEGRADO EM CINZAS!', 'crit');
+                spawnSkillImpactLabel(_disEl, '◆ DESINTEGRADO EM CINZAS!', 'crit');
             }
             if (window.Combat2Scene3D && typeof window.isCombat3DActive === 'function' && window.isCombat3DActive()
                     && typeof window.Combat2Scene3D.playActionCue === 'function' && _disUid) {
@@ -56854,7 +56854,7 @@ async function playTurn(aIdx, tIdx, opts) {
             try {
                 var _dobEl = document.querySelector('[data-unit-id="player"]');
                 if (_dobEl && typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(_dobEl, '🔥 +' + _dobV + ' PV TEMP!', 'buff');
+                    spawnSkillImpactLabel(_dobEl, '◆ +' + _dobV + ' PV TEMP!', 'buff');
                 }
                 if (typeof playBuffVfxOnCell === 'function') playBuffVfxOnCell('player', 'rally', { durationMs: 2200 });
             } catch (_eDob) {}
@@ -56870,7 +56870,7 @@ async function playTurn(aIdx, tIdx, opts) {
             try {
                 var _ghEl = document.querySelector('[data-unit-id="player"]');
                 if (_ghEl && typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(_ghEl, '💀 +' + (actor.hp - _ghOld) + ' PV COLHEITA!', 'buff');
+                    spawnSkillImpactLabel(_ghEl, '◆ +' + (actor.hp - _ghOld) + ' PV COLHEITA!', 'buff');
                 }
                 if (typeof playBuffVfxOnCell === 'function') playBuffVfxOnCell('player', 'bless', { durationMs: 2200 });
             } catch (_eGh) {}
@@ -56986,7 +56986,7 @@ async function playTurn(aIdx, tIdx, opts) {
                                 else if (window._combatVfx.critBurst) window._combatVfx.critBurst(_elRP);
                             }
                             if (typeof spawnSkillImpactLabel === 'function') {
-                                spawnSkillImpactLabel(_elRP, '🔥 REPREENSÃO INFERNAL!', 'crit');
+                                spawnSkillImpactLabel(_elRP, '◆ REPREENSÃO INFERNAL!', 'crit');
                             }
                         }
                     } catch (_eVfxRP) {}
@@ -57026,7 +57026,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 var _thrUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
                 var _thrEl = _thrUid ? document.querySelector('[data-unit-id="' + _thrUid + '"]') : null;
                 if (_thrEl && typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(_thrEl, '🛡️ ACIMA DO LIMIAR (>' + atkSkill.hpThreshold + ' PV)!', 'save-pass');
+                    spawnSkillImpactLabel(_thrEl, '◇ ACIMA DO LIMIAR (>' + atkSkill.hpThreshold + ' PV)!', 'save-pass');
                 }
             } catch (_eThr) {}
             /* Skip afterAttackEnemyDebuff entirely — atkSkill.afterAttackEnemyDebuff
@@ -57049,7 +57049,7 @@ async function playTurn(aIdx, tIdx, opts) {
                     var _tagUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
                     var _tagEl = _tagUid ? document.querySelector('[data-unit-id="' + _tagUid + '"]') : null;
                     if (_tagEl && typeof spawnSkillImpactLabel === 'function') {
-                        spawnSkillImpactLabel(_tagEl, '🚫 TIPO INVÁLIDO!', 'save-pass');
+                        spawnSkillImpactLabel(_tagEl, '◇ TIPO INVÁLIDO!', 'save-pass');
                     }
                 } catch (_eTag) {}
                 atkSkill = Object.assign({}, atkSkill, { afterAttackEnemyDebuff: null });
@@ -58234,7 +58234,7 @@ async function runNpcSegmentUntilPlayerTurn() {
                                                 window._combatVfx.buffArcaneShield(_cEl);
                                             }
                                             if (typeof spawnSkillImpactLabel === 'function') {
-                                                spawnSkillImpactLabel(_cEl, _csSuccess ? '✨ CONTRAMÁGICA!' : '✕ CONTRAMÁGICA FALHOU!', _csSuccess ? 'attack' : 'condition');
+                                                spawnSkillImpactLabel(_cEl, _csSuccess ? '✦ CONTRAMÁGICA!' : '✕ CONTRAMÁGICA FALHOU!', _csSuccess ? 'attack' : 'condition');
                                             }
                                         }
                                     } catch (_eV) {}
@@ -59972,7 +59972,7 @@ async function __combatAnimateOneEvent(ev) {
                         if (typeof ensureProceduralBattlefield === 'function') ensureProceduralBattlefield(currentState);
                     }
                     if (typeof spawnSkillImpactLabel === 'function') {
-                        spawnSkillImpactLabel(shElT, '💨 EMPURRADO 1,5m' + _shResPart + '!', 'attack');
+                        spawnSkillImpactLabel(shElT, '▸ EMPURRADO 1,5m' + _shResPart + '!', 'attack');
                     } else if (typeof spawnMissFloatLabel === 'function') {
                         spawnMissFloatLabel(shElT, 'Empurrado! 1,5m' + _shResPart);
                     }
@@ -60021,7 +60021,7 @@ async function __combatAnimateOneEvent(ev) {
                 setTimeout(function () { shElT.classList.remove('miss-target-flash'); }, 350);
                 var _shDefPart = (ev.targetTotal != null && ev.actorTotal != null) ? ' [' + ev.targetTotal + ' vs ' + ev.actorTotal + ']' : '';
                 if (typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(shElT, '🛡️ RESISTIU EMPURRÃO' + _shDefPart + '!', 'miss');
+                    spawnSkillImpactLabel(shElT, '◆ RESISTIU EMPURRÃO' + _shDefPart + '!', 'miss');
                 } else if (typeof spawnMissFloatLabel === 'function') {
                     spawnMissFloatLabel(shElT, 'Resistiu!' + _shDefPart);
                 }
@@ -60080,7 +60080,7 @@ async function __combatAnimateOneEvent(ev) {
             dEl.classList.add('buff-flash');
             setTimeout(function () { if (dEl) dEl.classList.remove('buff-flash'); }, 450);
             if (typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(dEl, '🛡️ ESQUIVAR (DESVANTAGEM NOS ATAQUES)!', 'buff');
+                spawnSkillImpactLabel(dEl, '◆ ESQUIVAR (DESVANTAGEM NOS ATAQUES)!', 'buff');
             }
         }
         if (window._combatVfx && dEl && typeof window._combatVfx.dodgeEvade === 'function') {
@@ -60104,7 +60104,7 @@ async function __combatAnimateOneEvent(ev) {
             setTimeout(function () { if (dsEl) dsEl.classList.remove('buff-flash'); }, 400);
             var dashBonusM = (ev.movementAddedFeet != null) ? ' (+' + (ev.movementAddedFeet * 0.3).toFixed(1) + 'm)' : '';
             if (typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(dsEl, '🏃 DISPARADA' + dashBonusM + '!', 'buff');
+                spawnSkillImpactLabel(dsEl, '▸ DISPARADA' + dashBonusM + '!', 'buff');
             }
         }
         if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playActionCue === 'function' && dsActorUid) {
@@ -60127,7 +60127,7 @@ async function __combatAnimateOneEvent(ev) {
             dgEl.classList.add('buff-flash');
             setTimeout(function () { if (dgEl) dgEl.classList.remove('buff-flash'); }, 400);
             if (typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(dgEl, '💨 DESENGAJOU (SEM OPORTUNIDADE)!', 'buff');
+                spawnSkillImpactLabel(dgEl, '▸ DESENGAJOU (SEM OPORTUNIDADE)!', 'buff');
             }
         }
         render(currentState);
@@ -60154,7 +60154,7 @@ async function __combatAnimateOneEvent(ev) {
         var oorEl = document.querySelector('[data-unit-id="' + oorUid + '"]');
         if (oorEl && typeof spawnSkillImpactLabel === 'function') {
             var oorDist = ev.distFeet != null ? (' (' + (ev.distFeet * 0.3).toFixed(1).replace('.', ',') + 'm)') : '';
-            spawnSkillImpactLabel(oorEl, '🏹 FORA DE ALCANCE' + oorDist + '!', 'miss');
+            spawnSkillImpactLabel(oorEl, '◇ FORA DE ALCANCE' + oorDist + '!', 'miss');
         }
         render(currentState);
         await new Promise(function (r) { setTimeout(r, 240); });
@@ -60205,13 +60205,13 @@ async function __combatAnimateOneEvent(ev) {
                     try { window.Combat2Scene3D.playActionCue(hdActorUid, 'hide'); } catch (_) {}
                 }
                 if (typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(hdEl, '🌫️ ESCONDER-SE: OCULTO' + hdScore + '!', 'buff');
+                    spawnSkillImpactLabel(hdEl, '◆ ESCONDER-SE: OCULTO' + hdScore + '!', 'buff');
                 }
             } else {
                 hdEl.classList.add('miss-target-flash');
                 setTimeout(function () { if (hdEl) hdEl.classList.remove('miss-target-flash'); }, 400);
                 if (typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(hdEl, '👁️ ESCONDER-SE FALHOU: VISTO' + hdScore + '!', 'miss');
+                    spawnSkillImpactLabel(hdEl, '◇ ESCONDER-SE FALHOU: VISTO' + hdScore + '!', 'miss');
                 }
             }
         }
@@ -60248,7 +60248,7 @@ async function __combatAnimateOneEvent(ev) {
                 gpElT.classList.add('token-grappled', 'token--grappled', 'miss-target-flash');
                 setTimeout(function () { if (gpElT) gpElT.classList.remove('miss-target-flash'); }, 400);
                 if (typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(gpElT, '✊ AGARRADO (DESLOCAMENTO 0)' + _gpScore + '!', 'attack');
+                    spawnSkillImpactLabel(gpElT, '◆ AGARRADO (DESLOCAMENTO 0)' + _gpScore + '!', 'attack');
                 }
             }
         } else {
@@ -60256,7 +60256,7 @@ async function __combatAnimateOneEvent(ev) {
                 gpElT.classList.add('miss-target-flash');
                 setTimeout(function () { if (gpElT) gpElT.classList.remove('miss-target-flash'); }, 350);
                 if (typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(gpElT, '🛡️ RESISTIU AGARRÃO' + _gpScore + '!', 'miss');
+                    spawnSkillImpactLabel(gpElT, '◆ RESISTIU AGARRÃO' + _gpScore + '!', 'miss');
                 }
             }
         }
@@ -60278,7 +60278,7 @@ async function __combatAnimateOneEvent(ev) {
         if (egEl) {
             if (ev.success) egEl.classList.remove('token-grappled', 'token--grappled');
             if (typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(egEl, ev.success ? '🔓 ESCAPOU DO AGARRÃO!' : '✊ AGARRÃO MANTIDO', ev.success ? 'buff' : 'miss');
+                spawnSkillImpactLabel(egEl, ev.success ? '◆ ESCAPOU DO AGARRÃO!' : '◇ AGARRÃO MANTIDO', ev.success ? 'buff' : 'miss');
             }
         }
         render(currentState);
@@ -60417,23 +60417,23 @@ async function __combatAnimateOneEvent(ev) {
         } else if (kind === 'reaction_riposte' && elA && typeof spawnSkillImpactLabel === 'function') {
             try { spawnSkillImpactLabel(elA, '⚔️ REAÇÃO: RESPOSTA!', 'attack'); } catch (eRipLbl) {}
         } else if (kind === 'reaction_retaliation' && elA && typeof spawnSkillImpactLabel === 'function') {
-            try { spawnSkillImpactLabel(elA, '🔥 REAÇÃO: RETALIAÇÃO!', 'attack'); } catch (eRetLbl) {}
+            try { spawnSkillImpactLabel(elA, '◆ REAÇÃO: RETALIAÇÃO!', 'attack'); } catch (eRetLbl) {}
         } else if (kind === 'reaction_giant_killer' && elA && typeof spawnSkillImpactLabel === 'function') {
-            try { spawnSkillImpactLabel(elA, '🏹 MATADOR DE GIGANTES!', 'attack'); } catch (eGkLbl) {}
+            try { spawnSkillImpactLabel(elA, '◆ MATADOR DE GIGANTES!', 'attack'); } catch (eGkLbl) {}
         } else if (kind === 'reaction_opportunist' && elA && typeof spawnSkillImpactLabel === 'function') {
-            try { spawnSkillImpactLabel(elA, '🥋 OPORTUNISTA!', 'attack'); } catch (eOppLbl) {}
+            try { spawnSkillImpactLabel(elA, '◆ OPORTUNISTA!', 'attack'); } catch (eOppLbl) {}
         } else if (kind === 'reaction_soul_of_vengeance' && elA && typeof spawnSkillImpactLabel === 'function') {
             try { spawnSkillImpactLabel(elA, '⚖️ ALMA DA VINGANÇA!', 'attack'); } catch (eSovLbl) {}
         } else if (kind === 'reaction_stand_against_the_tide' && elA && typeof spawnSkillImpactLabel === 'function') {
-            try { spawnSkillImpactLabel(elA, '🌊 CONTRA A MARÉ!', 'attack'); } catch (eSatLbl) {}
+            try { spawnSkillImpactLabel(elA, '◆ CONTRA A MARÉ!', 'attack'); } catch (eSatLbl) {}
         } else if (kind === 'whirlwind_sub' && elA && typeof spawnSkillImpactLabel === 'function') {
-            try { spawnSkillImpactLabel(elA, '🌪️ ATAQUE GIRATÓRIO!', 'attack'); } catch (eWhLbl) {}
+            try { spawnSkillImpactLabel(elA, '◆ ATAQUE GIRATÓRIO!', 'attack'); } catch (eWhLbl) {}
         } else if (kind === 'volley_sub' && elA && typeof spawnSkillImpactLabel === 'function') {
-            try { spawnSkillImpactLabel(elA, '🏹 SALVA DE FLECHAS!', 'attack'); } catch (eVolLbl) {}
+            try { spawnSkillImpactLabel(elA, '◆ SALVA DE FLECHAS!', 'attack'); } catch (eVolLbl) {}
         } else if (kind === 'horde_breaker_sub' && elA && typeof spawnSkillImpactLabel === 'function') {
             try { spawnSkillImpactLabel(elA, '⚔️ QUEBRADOR DE HORDAS!', 'attack'); } catch (eHbLbl) {}
         } else if (kind === 'split_enchantment_sub' && elA && typeof spawnSkillImpactLabel === 'function') {
-            try { spawnSkillImpactLabel(elA, '✨ ENCANTAMENTO DIVIDIDO!', 'attack'); } catch (eSpLbl) {}
+            try { spawnSkillImpactLabel(elA, '◆ ENCANTAMENTO DIVIDIDO!', 'attack'); } catch (eSpLbl) {}
         } else if (_isOaLike && elA && typeof spawnSkillImpactLabel === 'function') {
             try { spawnSkillImpactLabel(elA, 'ATAQUE DE OPORTUNIDADE!', 'attack'); } catch (eOaLbl) {}
         } else if (ev.multiAttackTotal > 1 && elA && typeof spawnSkillImpactLabel === 'function') {
