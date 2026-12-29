@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:51:46Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:56:26Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -23337,7 +23337,7 @@ function _tryUseLegendaryResistance(s, target, label) {
     target.legendary_resistances_used = target.legendaryResistancesUsed;
     var _lrRem = Math.max(0, _lrMax - target.legendaryResistancesUsed);
     if (s && s.log) {
-        s.log.push('👑 ' + target.n + ' usa Resistência Lendária contra ' + (label || 'efeito') + ' — sucesso automático! (restam ' + _lrRem + ').');
+        s.log.push('◆ ' + target.n + ' usa Resistência Lendária contra ' + (label || 'efeito') + ' — sucesso automático! (restam ' + _lrRem + ').');
     }
     try {
         var _lrUid = target.id || (target.t === 'e' && s && s.order ? ('enemy_' + s.order.indexOf(target)) : '');
@@ -25200,7 +25200,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
         target.isDead = false; target.stable = false;
         target.deathSaves = { s: 0, f: 0 };
         if (typeof clearDownedMeta === 'function') clearDownedMeta(target);
-        if (s && s.log) s.log.push('🌿 ' + target.n + ' recusa-se a sucumbir com SENTINELA IMORREDOURO — a luz primordial o sustenta com 1 PV!');
+        if (s && s.log) s.log.push('◆ ' + target.n + ' recusa-se a sucumbir com SENTINELA IMORREDOURO — a luz primordial o sustenta com 1 PV!');
         try {
             var _usUid = (target.t === 'p') ? 'player' : ('ally_' + (s && s.order ? s.order.indexOf(target) : ''));
             var _usEl = _usUid ? document.querySelector('[data-unit-id="' + _usUid + '"]') : null;
@@ -25238,7 +25238,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             target.alive = true;
             target.isDead = false;
             target._regenDown = true;
-            if (s && s.log) s.log.push('🩸 ' + target.n + ' cai a 0 PV, mas sua regeneração continua ativa — só morre se sofrer dano supressor antes do próximo turno!');
+            if (s && s.log) s.log.push('◇ ' + target.n + ' cai a 0 PV, mas sua regeneração continua ativa — só morre se sofrer dano supressor antes do próximo turno!');
             if (typeof _syncTokenHpBarDom === 'function') _syncTokenHpBarDom(target, 0);
             return;
         }
@@ -27181,7 +27181,7 @@ async function simApplyTacticalKnockback(s, actor, target, pushHexes, reasonLabe
     }
     var metersStr = formatHexDistanceMeters(pushedSteps);
     if (s.log) {
-        s.log.push('💨 ' + target.n + ' é empurrado ' + metersStr + ' para trás' + (reasonLabel ? ' (' + reasonLabel + ')' : '') + '!');
+        s.log.push('▸ ' + target.n + ' é empurrado ' + metersStr + ' para trás' + (reasonLabel ? ' (' + reasonLabel + ')' : '') + '!');
     }
     render(s);
     var tElAfter = tUid ? (document.querySelector('[data-unit-id="' + tUid + '"]') || document.querySelector('.hex-token[data-unit-id="' + tUid + '"]')) : null;
@@ -44214,12 +44214,12 @@ async function passPlayerMetaAction(kind, opts) {
             if (pElEg && typeof spawnSkillImpactLabel === 'function') {
                 spawnSkillImpactLabel(pElEg, '◆ ESCAPOU [' + totEg + ' vs ' + totOppEg + ']!', 'condition');
             }
-            s.log.push('🔓 ' + p.n + ' se solta do agarrão [' + totEg + ' vs ' + totOppEg + ']!');
+            s.log.push('◆ ' + p.n + ' se solta do agarrão [' + totEg + ' vs ' + totOppEg + ']!');
         } else {
             if (pElEg && typeof spawnSkillImpactLabel === 'function') {
                 spawnSkillImpactLabel(pElEg, '◇ PRESO [' + totEg + ' vs ' + totOppEg + ']', 'miss');
             }
-            s.log.push('✊ ' + p.n + ' tenta se soltar do agarrão, mas permanece imobilizado [' + totEg + ' vs ' + totOppEg + '].');
+            s.log.push('◇ ' + p.n + ' tenta se soltar do agarrão, mas permanece imobilizado [' + totEg + ' vs ' + totOppEg + '].');
         }
         render(s);
         return;
@@ -44411,7 +44411,7 @@ async function passPlayerMetaAction(kind, opts) {
         var gPSz = (typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(p) : 2;
         var gTSz = (gTgt && typeof simGetUnitSizeTier === 'function') ? simGetUnitSizeTier(gTgt) : 2;
         if (gTgt && gTSz >= gPSz + 2) {
-            s.log.push('⚠️ ' + gTgt.n + ' é grande demais para ser agarrado por ' + p.n + '!');
+            s.log.push('◇ ' + gTgt.n + ' é grande demais para ser agarrado por ' + p.n + '!');
             if (typeof showToast === 'function') showToast('Alvo grande demais (2+ categorias maior) para Agarrar.');
             render(s);
             return;
@@ -44481,7 +44481,7 @@ async function passPlayerMetaAction(kind, opts) {
                 hTgt.helped_by = p.n || 'Aventureiro';
                 hTgt.se = hTgt.se.filter(function (st) { return !(st && st.id === 'helped_by'); });
                 hTgt.se.push({ id: 'helped_by', n: 'Ajudado', kind: 'buff', singleAttack: true, turns: 2, turnsLeft: 2 });
-                s.log.push('🤝 ' + p.n + ' auxilia ' + hTgt.n + ' na próxima ação ou ataque (Vantagem garantida)!');
+                s.log.push('◆ ' + p.n + ' auxilia ' + hTgt.n + ' na próxima ação ou ataque (Vantagem garantida)!');
             } else {
                 hTgt.se = hTgt.se.filter(function (st) { return !(st && st.id === 'help_distracted'); });
                 hTgt.se.push({ id: 'help_distracted', n: 'Distraído', targetedAdvantageByAlly: true, helperName: p.n || 'Aventureiro', singleAttack: true, turns: 2, turnsLeft: 2 });
@@ -44519,7 +44519,7 @@ async function passPlayerMetaAction(kind, opts) {
                 condName: 'Oculto (Furtividade)',
                 condRule: 'Seus ataques recebem Vantagem; atacantes sofrem Desvantagem contra você. O efeito encerra ao atacar.'
             }, '', 'Oculto');
-            s.log.push('🕶️ ' + p.n + ' oculta-se nas sombras (Furtividade ' + d20St + '+' + stealthBonus + '=' + stealthTotal + ' vs Percepção Passiva ' + maxPP + ')!');
+            s.log.push('◆ ' + p.n + ' oculta-se nas sombras (Furtividade ' + d20St + '+' + stealthBonus + '=' + stealthTotal + ' vs Percepção Passiva ' + maxPP + ')!');
             if (window.CombatVFX && typeof window.CombatVFX.buffStealth === 'function') {
                 var pElSt = document.querySelector('[data-unit-id="player"]');
                 if (pElSt) window.CombatVFX.buffStealth(pElSt);
@@ -44528,7 +44528,7 @@ async function passPlayerMetaAction(kind, opts) {
                 try { window.Combat2Scene3D.playActionCue('player', 'hide'); } catch (_) {}
             }
         } else {
-            s.log.push('👁️ ' + p.n + ' tenta se esconder, mas é avistado (Furtividade ' + d20St + '+' + stealthBonus + '=' + stealthTotal + ' vs Percepção Passiva ' + maxPP + ').');
+            s.log.push('◇ ' + p.n + ' tenta se esconder, mas é avistado (Furtividade ' + d20St + '+' + stealthBonus + '=' + stealthTotal + ' vs Percepção Passiva ' + maxPP + ').');
         }
         render(s);
     } else if (kind === 'ready') {
@@ -47032,7 +47032,7 @@ async function useSkill(skill, opts) {
                     p.pos = { col: _bestTp.col, row: _bestTp.row };
                     ensureProceduralBattlefield(s);
                     var _tpColL = String.fromCharCode(65 + _bestTp.col) + (_bestTp.row + 1);
-                    s.log.push('✨ ' + p.n + ' teletransporta-se para o hexágono ' + _tpColL + ' sem provocar ataques de oportunidade!');
+                    s.log.push('✦ ' + p.n + ' teletransporta-se para o hexágono ' + _tpColL + ' sem provocar ataques de oportunidade!');
                 }
             }
 
@@ -49086,7 +49086,7 @@ async function showMagicMissileVolleyOverlay(actor, darts, groupList, s, perDart
             groupList.forEach(function (g) {
                 var t = s.order[g.tIdx];
                 if (t && Array.isArray(t.se) && t.se.some(function (x) { return x && (x.id === 'escudo_arcano' || x.id === 'escudo_arcano_npc' || x.id === 'shield'); })) {
-                    s.log.push('🛡️ ' + t.n + ' bloqueia todos os Mísseis Mágicos com Escudo Arcano!');
+                    s.log.push('◆ ' + t.n + ' bloqueia todos os Mísseis Mágicos com Escudo Arcano!');
                     return;
                 }
                 var _dartList = (g.darts && g.darts.length) ? g.darts : [{ dmg: g.total }];
@@ -55446,7 +55446,7 @@ async function playTurn(aIdx, tIdx, opts) {
         if (advDetails && advDetails.protectionAlly && !advDetails.protectionAlly.reactionSpent && !advDetails.protectionAlly.reaction_spent) {
             advDetails.protectionAlly.reactionSpent = true;
             advDetails.protectionAlly.reaction_spent = true;
-            if (s && s.log) s.log.push('🛡️ ' + advDetails.protectionAlly.n + ' usa reação (Proteção) para impor desvantagem ao ataque contra ' + target.n + '!');
+            if (s && s.log) s.log.push('◆ ' + advDetails.protectionAlly.n + ' usa reação (Proteção) para impor desvantagem ao ataque contra ' + target.n + '!');
         }
         var d20Pack = _simRollD20WithAdv(advMode, _simIsLucky(actor));  // C1.5 #90
         r = d20Pack.r;
@@ -56348,10 +56348,10 @@ async function playTurn(aIdx, tIdx, opts) {
         var _missCustomLabel = null;
         if (_isShieldBlocked) {
             _missCustomLabel = '🛡️ Escudo Arcano Bloqueou!';
-            s.log.push(_oaLogPrefix + '🛡️ O ataque de ' + actor.n + ' foi BLOQUEADO PELO ESCUDO ARCANO (+5 CA) de ' + target.n + ' — ' + _missAtkPart + '.');
+            s.log.push(_oaLogPrefix + '◆ O ataque de ' + actor.n + ' foi BLOQUEADO PELO ESCUDO ARCANO (+5 CA) de ' + target.n + ' — ' + _missAtkPart + '.');
         } else if (_isCoverBlocked) {
             _missCustomLabel = '⛨ Cobertura Bloqueou!';
-            s.log.push(_oaLogPrefix + '⛨ O golpe de ' + actor.n + ' foi BLOQUEADO PELA COBERTURA (+' + _atkCover.bonus + ' CA) que protegia ' + target.n + ' — ' + _missAtkPart + '.');
+            s.log.push(_oaLogPrefix + '◆ O golpe de ' + actor.n + ' foi BLOQUEADO PELA COBERTURA (+' + _atkCover.bonus + ' CA) que protegia ' + target.n + ' — ' + _missAtkPart + '.');
         } else if (r === 1) {
             _missCustomLabel = 'Erro Crítico!';
             s.log.push(_oaLogPrefix + actor.n + ' erra feio o golpe contra ' + target.n + ' — ' + _missAtkPart + '.');
@@ -56499,7 +56499,7 @@ async function playTurn(aIdx, tIdx, opts) {
     var rageResisted = false;
     if (isMagicMissiles && target && Array.isArray(target.se) && target.se.some(function (x) { return x && (x.id === 'escudo_arcano' || x.id === 'escudo_arcano_npc' || x.id === 'shield'); })) {
         fullDmg = 0;
-        if (s && s.log) s.log.push('🛡️ ' + target.n + ' bloqueia todos os dardos de Mísseis Mágicos com Escudo Arcano!');
+        if (s && s.log) s.log.push('◆ ' + target.n + ' bloqueia todos os dardos de Mísseis Mágicos com Escudo Arcano!');
     }
     if (fullDmg > 0 && ['slashing', 'piercing', 'bludgeoning'].indexOf(dmgTypeForRage) >= 0) {
         if (target.se && target.se.some(function (x) { return x && x.rageResistance; })) {
@@ -56771,7 +56771,7 @@ async function playTurn(aIdx, tIdx, opts) {
         target.alive = false;
         target.noDeathSaves = true;
         target.disintegrated = true;
-        if (s && s.log) s.log.push('💥 ' + target.n + ' foi totalmente DESINTEGRADO em um monte de cinzas!');
+        if (s && s.log) s.log.push('◆ ' + target.n + ' foi totalmente DESINTEGRADO em um monte de cinzas!');
         try {
             var _disUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
             var _disEl = _disUid ? document.querySelector('[data-unit-id="' + _disUid + '"]') : null;
@@ -56832,7 +56832,7 @@ async function playTurn(aIdx, tIdx, opts) {
                 s.order.push(zombieUnit);
                 s.order.sort(function(a, b) { return (b.init || 0) - (a.init || 0); });
             }
-            if (s && s.log) s.log.push('💀 ' + target.n + ' perece sob o Dedo da Morte e ergue-se como ' + zombieUnit.n + ' a serviço de ' + actor.n + '!');
+            if (s && s.log) s.log.push('◇ ' + target.n + ' perece sob o Dedo da Morte e ergue-se como ' + zombieUnit.n + ' a serviço de ' + actor.n + '!');
             var _zmbUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
             var _zmbEl = _zmbUid ? document.querySelector('[data-unit-id="' + _zmbUid + '"]') : null;
             if (_zmbEl && typeof spawnSkillImpactLabel === 'function') {
@@ -57646,11 +57646,11 @@ async function playTurn(aIdx, tIdx, opts) {
                 var _curStr = (target.str != null) ? (target.str | 0) : 10;
                 var _newStr = Math.max(0, _curStr - _sdAmt);
                 target.str = _newStr;
-                s.log.push('🌑 Dreno de Força! ' + target.n + ' perde ' + _sdAmt + ' de Força (' + _curStr + ' → ' + _newStr + ').');
+                s.log.push('◇ Dreno de Força! ' + target.n + ' perde ' + _sdAmt + ' de Força (' + _curStr + ' → ' + _newStr + ').');
                 if (_newStr <= 0) {
                     if (typeof simDropConcentration === 'function') simDropConcentration(s, target, 'Morte por Dreno de Força');
                     target.hp = 0; target.alive = false; target.isDead = true;
-                    s.log.push('💀 A Força de ' + target.n + ' chegou a zero — morte instantânea!');
+                    s.log.push('◇ A Força de ' + target.n + ' chegou a zero — morte instantânea!');
                 }
             }
         }
@@ -57927,14 +57927,14 @@ async function runNpcSegmentUntilPlayerTurn() {
                 var _rCantHealN = Array.isArray(c.se) && c.se.some(function (st) { return st && st.cantHeal && (st.turnsLeft == null || st.turnsLeft > 0); });
                 var _rBlkN = _rCantHealN || _rLastN.some(function (t) { return _rSupN.indexOf(t) >= 0; });
                 if (_rBlkN) {
-                    if (s.log) s.log.push('🔥 A regeneração de ' + c.n + ' foi suprimida!');
+                    if (s.log) s.log.push('◇ A regeneração de ' + c.n + ' foi suprimida!');
                 } else {
                     var _rAmtN = Math.max(0, (c.regeneration.amount | 0));
                     var _rHealN = Math.min(_rAmtN, Math.max(0, (c.mhp | 0) - (c.hp | 0)));
                     if (_rHealN > 0) {
                         c.hp = (c.hp | 0) + _rHealN;
                         c.alive = true;
-                        if (s.log) s.log.push('🩸 Regeneração: ' + c.n + ' recupera ' + _rHealN + ' PV (' + c.hp + '/' + c.mhp + ').');
+                        if (s.log) s.log.push('◆ Regeneração: ' + c.n + ' recupera ' + _rHealN + ' PV (' + c.hp + '/' + c.mhp + ').');
                     }
                 }
             }
