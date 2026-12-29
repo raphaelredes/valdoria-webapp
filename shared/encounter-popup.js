@@ -3432,7 +3432,7 @@
       bRace.setAttribute('role', 'button');
       bRace.setAttribute('tabindex', '0');
       bRace.setAttribute('title', 'Tocar para ver explicação da raça ' + raceLabel);
-      bRace.innerHTML = '<span>🌿</span> <b>' + raceLabel + '</b>';
+      bRace.innerHTML = '<span>◆</span> <b>' + raceLabel + '</b>';
       bRace.addEventListener('click', function(e) {
         e.stopPropagation();
         _showRaceDetail(raceLabel);
@@ -4371,7 +4371,7 @@
       if (Array.isArray(pVotes) && pVotes.length > 0) {
         var voterPills = pVotes.map(function(v) {
           var vName = _stripEmojis(v.name || 'Companheiro');
-          var vIco = v.icon || '👤';
+          var vIco = v.icon || '◆';
           var vArch = v.archetype ? ' (' + v.archetype + ')' : '';
           return '<span class="enc-cho-voter-pill" title="' + vName + vArch + '">' +
                    '<span class="enc-cho-voter-ico">' + vIco + '</span>' +

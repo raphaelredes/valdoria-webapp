@@ -2122,9 +2122,9 @@
       if (dndEval) {
         isDowngrade = dndEval.isDowngrade;
         if (dndEval.deltaAc < 0) {
-          deltaBadge = '<span class="vinv-swap-delta neg" title="Reduz sua Classe de Armadura">🔻 ' + dndEval.deltaAc + ' CA (' + dndEval.projectedAc + ')</span>';
+          deltaBadge = '<span class="vinv-swap-delta neg" title="Reduz sua Classe de Armadura">▼ ' + dndEval.deltaAc + ' CA (' + dndEval.projectedAc + ')</span>';
         } else if (dndEval.deltaAc > 0) {
-          deltaBadge = '<span class="vinv-swap-delta pos" title="Aumenta sua Classe de Armadura">🔺 +' + dndEval.deltaAc + ' CA (' + dndEval.projectedAc + ')</span>';
+          deltaBadge = '<span class="vinv-swap-delta pos" title="Aumenta sua Classe de Armadura">▲ +' + dndEval.deltaAc + ' CA (' + dndEval.projectedAc + ')</span>';
         } else if (dndEval.projectedAc != null) {
           deltaBadge = '<span class="vinv-swap-delta eq" title="Mesma Classe de Armadura">(=) CA ' + dndEval.projectedAc + '</span>';
         }

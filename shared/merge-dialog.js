@@ -100,7 +100,7 @@
             + '<div>' + (opt.label || '') + '</div>'
             + '<div style="color:var(--v-text-dim,#a09484);font-size:13px;line-height:1.55;margin-top:6px">'
             + '<b>Consequência:</b> ' + (opt.result || '') + '<br>'
-            + '🛡 <i>Um backup completo do estado de ambas as contas é gravado automaticamente antes da operação.</i>'
+            + '◆ <i>Um backup completo do estado de ambas as contas é gravado automaticamente antes da operação.</i>'
             + '</div>';
         card.appendChild(infoBox);
 
