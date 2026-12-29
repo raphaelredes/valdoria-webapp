@@ -19,27 +19,27 @@
     'city_bank': {
       badge: 'Banco de Valdoria',
       title: 'Cofres Reais & Custódia',
-      icon: '🏦',
+      icon: '◆',
       npc: 'Aldwin de Tholram · Banqueiro',
       items: [
         {
-          title: '💰 Depósito Livre (Taxa Zero - 0%)',
+          title: '◆ Depósito Livre (Taxa Zero - 0%)',
           desc: 'Depositar Valdoritas no Banco é <strong>100% gratuito</strong>. Cada moeda entregue a Aldwin é guardada integralmente no seu cofre pessoal.'
         },
         {
-          title: '🛡️ Proteção nos Ermos (D&D 5e)',
+          title: '◆ Proteção nos Ermos',
           desc: 'Se você for derrotado ou cair inconsciente a 0 PV nas estradas e masmorras, <strong>todo o ouro e itens mantidos no Banco permanecem intactos</strong>. Moedas soltas na bolsa de viagem podem ser saqueadas por monstros ou bandidos!'
         },
         {
-          title: '⚖️ Saque de Conveniência (Taxa de 2%)',
+          title: '◆ Saque de Conveniência (Taxa de 2%)',
           desc: 'Ao retirar Valdoritas do cofre, incide apenas uma modesta taxa administrativa de <strong>2% sobre o montante sacado</strong>. Retire apenas o que pretende gastar no comércio urbano.'
         },
         {
-          title: '🎒 Cofre de Pertences (Alívio de Carga)',
+          title: '◆ Cofre de Pertences (Alívio de Carga)',
           desc: 'Armaduras pesadas, armas extras e relíquias raras podem ser guardadas no cofre de itens, liberando peso da mochila e <strong>evitando penalidades de sobrepeso</strong> nas marchas.'
         },
         {
-          title: '⚔️ Dica Tática de Andarilho',
+          title: '◆ Dica Tática de Andarilho',
           desc: 'Antes de cruzar os portões da cidade para uma longa expedição pelos ermos, passe no Banco e deposite o excesso de moedas. Viaje leve e prevenido!'
         }
       ]
@@ -48,23 +48,23 @@
     'city_tavern': {
       badge: 'Taverna do Javali Bêbado',
       title: 'Boatos, Dados & Descanso',
-      icon: '🍺',
-      npc: 'Grond · Taverneiro & Bardo',
+      icon: '◆',
+      npc: 'Grom, o Caolho · Taverneiro',
       items: [
         {
-          title: '👂 Boatos & Segredos',
+          title: '◆ Boatos & Segredos',
           desc: 'Converse com clientes e beba canecas de hidromel para descobrir <strong>fraquezas de monstros</strong> e rumores de tesouros escondidos nos ermos.'
         },
         {
-          title: '🎲 Jogos de Dados (Valdoria Bones)',
+          title: '◆ Jogos de Dados (Valdoria Bones)',
           desc: 'Teste sua sorte e perspicácia nas mesas de apostas para multiplicar Valdoritas e aumentar seu renome local.'
         },
         {
-          title: '🍖 Refeições Revigorantes',
+          title: '◆ Refeições Revigorantes',
           desc: 'Pratos quentes na taverna restauram vigor e concedem bônus de recuperação para suas viagens.'
         },
         {
-          title: '👥 Recrutamento de Aliados',
+          title: '◆ Recrutamento de Aliados',
           desc: 'Conheça mercenários e andarilhos dispostos a integrar sua comitiva em troca de uma fatia justa dos espólios.'
         }
       ]
@@ -73,19 +73,19 @@
     'city_temple': {
       badge: 'Templo dos Quatro',
       title: 'Bênçãos & Curas Divinas',
-      icon: '✨',
-      npc: 'Irmã Melissa · Alta Sacerdotisa',
+      icon: '✧',
+      npc: 'Irmã Elara · Sacerdotisa',
       items: [
         {
-          title: '🕊️ Cura Sagrada',
+          title: '◆ Cura Sagrada',
           desc: 'Sacerdotes canalizam a energia divina para <strong>restaurar pontos de vida</strong>, neutralizar venenos e purificar maldições antigas.'
         },
         {
-          title: '🙏 Doações & Bênçãos',
+          title: '◆ Doações & Bênçãos',
           desc: 'Oferendas no altar concedem bênçãos sagradas com bônus de salvaguarda (<strong>+1d4 de Suporte Divino</strong>) durante a próxima expedição.'
         },
         {
-          title: '🕯️ Renome com o Clero',
+          title: '◆ Renome com o Clero',
           desc: 'Quanto maior sua reputação com o templo, menores são os custos de rituais de ressurreição e restauração maior.'
         }
       ]
@@ -94,19 +94,19 @@
     'city_market': {
       badge: 'Mercado de Valdoria',
       title: 'Comércio, Compra & Venda',
-      icon: '⚖️',
+      icon: '◆◆',
       npc: 'Comerciantes da Praça',
       items: [
         {
-          title: '💰 Venda de Espólios',
+          title: '◆ Venda de Espólios',
           desc: 'Venda armas excedentes, gemas preciosas e despojos de criaturas abatidas por <strong>60% do valor de tabela comercial</strong>.'
         },
         {
-          title: '🧪 Suprimentos Essenciais',
+          title: '◆ Suprimentos Essenciais',
           desc: 'Mantenha sempre em sua mochila tochas, cordas de cânhamo, rações de viagem e <strong>poções de cura</strong> antes de marchar.'
         },
         {
-          title: '💬 Pechincha & Persuasão',
+          title: '◆ Pechincha & Persuasão',
           desc: 'Testes de lábia ou persuasão bem-sucedidos podem render <strong>descontos vantajosos</strong> em equipamentos raros.'
         }
       ]
@@ -115,19 +115,19 @@
     'city_guild': {
       badge: 'Guilda dos Aventureiros',
       title: 'Contratos & Comitiva',
-      icon: '⚔️',
+      icon: '◆◆',
       npc: 'Mestra Tavira · Comandante',
       items: [
         {
-          title: '📜 Contratos de Caça',
+          title: '◆ Contratos de Caça',
           desc: 'Escolha missões com níveis de desafio (ND) adequados ao poder da sua comitiva para obter <strong>XP substancial e recompensas em ouro</strong>.'
         },
         {
-          title: '🛡️ Formação de Batalha',
+          title: '◆ Formação de Batalha',
           desc: 'Organize as posições de <strong>vanguarda</strong> (combatentes corpo a corpo) e <strong>retaguarda</strong> (conjuradores e atiradores) da sua comitiva.'
         },
         {
-          title: '🏅 Ranque de Membro',
+          title: '◆ Ranque de Membro',
           desc: 'Concluir missões eleva sua patente na Guilda, garantindo acesso a equipamentos de patente superior e mercenários veteranos.'
         }
       ]
@@ -136,19 +136,19 @@
     'city_workshop': {
       badge: 'Oficina de Artesanato',
       title: 'Forja & Reparos de Armas',
-      icon: '🔨',
+      icon: '◆',
       npc: 'Mestre Ferreiro',
       items: [
         {
-          title: '⚒️ Manutenção de Equipamento',
+          title: '◆ Manutenção de Equipamento',
           desc: 'Armas e armaduras desgastadas após confrontos intensos podem ser restauradas para recuperar sua <strong>eficácia total</strong>.'
         },
         {
-          title: '🛡️ Forja Customizada',
+          title: '◆ Forja Customizada',
           desc: 'Forje armaduras com lingotes de minério e peles colhidas nos ermos para elevar a <strong>Classe de Armadura (CA)</strong> dos personagens.'
         },
         {
-          title: '🔧 Aprimoramento de Balcão',
+          title: '◆ Aprimoramento de Balcão',
           desc: 'Melhore o balanceamento de lâminas e o reforço de escudos antes de enfrentar inimigos de grande porte.'
         }
       ]
@@ -161,15 +161,15 @@
       npc: 'Eirik · Sábio das Runas',
       items: [
         {
-          title: '🔮 Gravação de Runas',
+          title: '◆ Gravação de Runas',
           desc: 'Insira pedras rúnicas nos engastes de suas armas para converter ou adicionar <strong>dano mágico</strong> (flamejante, gélido, elétrico).'
         },
         {
-          title: '📜 Desencantamento',
+          title: '◆ Desencantamento',
           desc: 'Desmonte relíquias e peças arcanas obsoletas para recuperar <strong>pó arcano</strong> e fragmentos rúnicos raros.'
         },
         {
-          title: '⚡ Combinações Rúnicas',
+          title: '◆ Combinações Rúnicas',
           desc: 'Certos conjuntos de runas gravados no mesmo equipamento ativam <strong>poderes passivos lendários</strong>.'
         }
       ]
@@ -178,19 +178,19 @@
     'city_arena': {
       badge: 'Arena de Valdoria',
       title: 'Coliseu, Duelos & Apostas',
-      icon: '🏟️',
+      icon: '◆◆',
       npc: 'Mestre dos Jogos',
       items: [
         {
-          title: '⚔️ Duelos de Gladiadores',
+          title: '◆ Duelos de Gladiadores',
           desc: 'Enfrente desafios táticos em tiers de dificuldade crescentes contra feras e campeões da arena.'
         },
         {
-          title: '🪙 Apostas de Combate',
+          title: '◆ Apostas de Combate',
           desc: 'Avalie as probabilidades dos confrontos e aposte Valdoritas para multiplicar suas riquezas.'
         },
         {
-          title: '🏆 Glória Urbana',
+          title: '◆ Glória Urbana',
           desc: 'Vitórias na arena aumentam seu renome entre a guarda e autoridades de Valdoria, abrindo portas em toda a cidade.'
         }
       ]
@@ -199,19 +199,19 @@
     'city_inn': {
       badge: 'Estalagem Pena-Dourada',
       title: 'Descanso Longo & Aposentos',
-      icon: '🛏️',
+      icon: '◆◆',
       npc: 'Martha · Estalajadeira',
       items: [
         {
-          title: '🌙 Descanso Longo Seguro',
+          title: '◆ Descanso Longo Seguro',
           desc: 'Dormir na estalagem recupera <strong>100% dos Pontos de Vida (PV)</strong>, restaura todos os Espaços de Magia e Dados de Vida.'
         },
         {
-          title: '🛌 Dissipar Exaustão',
+          title: '◆ Dissipar Exaustão',
           desc: 'O repouso completo em cama quente zera níveis de <strong>exaustão</strong> acumulados durante marchas duras.'
         },
         {
-          title: '👑 Aposentos de Luxo',
+          title: '◆ Aposentos de Luxo',
           desc: 'Quartos superiores concedem <strong>PV temporários</strong> adicionais que duram até os primeiros combates da jornada seguinte.'
         }
       ]
@@ -220,18 +220,18 @@
     'city_square': {
       badge: 'Praça Central',
       title: 'Vida Urbana & O Cartógrafo',
-      icon: '🏛️',
+      icon: '◆◆',
       items: [
         {
-          title: '🗺️ O Cartógrafo de Valdoria',
+          title: '◆ O Cartógrafo de Valdoria',
           desc: 'Adquira mapas de províncias vizinhas para facilitar navegação e reduzir drasticamente o risco de se perder.'
         },
         {
-          title: '🔨 Trabalhos Temporários',
+          title: '◆ Trabalhos Temporários',
           desc: 'Realize pequenas tarefas urbanas para obter Valdoritas garantidas sem arriscar a vida nos ermos.'
         },
         {
-          title: '🗣️ Andarilhos & Viajantes',
+          title: '◆ Andarilhos & Viajantes',
           desc: 'Converse com habitantes locais para destravar novas pistas de missões e contatos comerciais.'
         }
       ]
@@ -240,19 +240,19 @@
     'city_gates': {
       badge: 'Portões da Cidade',
       title: 'Sentinelas da Muralha & Partida',
-      icon: '🚪',
+      icon: '◆',
       npc: 'Sentinela Aldric',
       items: [
         {
-          title: '🌲 Rumo aos Ermos Selvagens',
+          title: '◆ Rumo aos Ermos Selvagens',
           desc: 'Ponto oficial de partida para expedições nos mapas continentais e provinciais de Valdoria.'
         },
         {
-          title: '🎒 Checklist de Sobrevivência',
+          title: '◆ Checklist de Sobrevivência',
           desc: 'Confirme rações, água, tochas e certifique-se de que o excesso de ouro está seguro no Banco antes de cruzar os portões.'
         },
         {
-          title: '🌦️ Relatório dos Sentinelas',
+          title: '◆ Relatório dos Sentinelas',
           desc: 'Sentinelas fornecem informações valiosas sobre o tempo meteorológico e movimentação de bandidos na região.'
         }
       ]
@@ -261,18 +261,18 @@
     'city_hub': {
       badge: 'Cidade de Valdoria',
       title: 'Seu Refúgio Seguro',
-      icon: '🏰',
+      icon: '◆',
       items: [
         {
-          title: '🛡️ Zona Pacífica',
+          title: '◆ Zona Pacífica',
           desc: 'As ruas fortificadas de Valdoria são imunes a ataques aleatórios e emboscadas de monstros.'
         },
         {
-          title: '📋 Menu Rápido Inferior',
+          title: '◆ Menu Rápido Inferior',
           desc: 'Acesse a Mochila, Ficha do Personagem e Diário a qualquer momento pela barra de navegação inferior.'
         },
         {
-          title: '🧭 Preparação Estratégica',
+          title: '◆ Preparação Estratégica',
           desc: 'Visite cada distrito urbano para preparar suprimentos e alianças antes de longas jornadas.'
         }
       ]
@@ -280,24 +280,24 @@
 
     // === COMBATE TÁTICO ===
     'combat_main': {
-      badge: 'Combate Tático D&D 5e',
+      badge: 'Combate Tático',
       title: 'Iniciativa, Ações & Grade',
-      icon: '⚔️',
+      icon: '◆◆',
       items: [
         {
-          title: '🎲 Iniciativa & Ordem de Turnos',
+          title: '◆ Iniciativa & Ordem de Turnos',
           desc: 'O confronto inicia com a rolagem de iniciativa (<strong>d20 + Destreza</strong>). Quem obtiver maior valor age primeiro.'
         },
         {
-          title: '⚡ Economia de Ações',
+          title: '◆ Economia de Ações',
           desc: 'A cada rodada você tem: <strong>1 Ação Principal</strong> (Atacar, Magia, Desengajar, Esquivar), <strong>1 Ação Bônus</strong> e <strong>Movimento</strong> na grade hexagonal.'
         },
         {
-          title: '🏃 Desengajar vs Ataque de Oportunidade',
+          title: '◆ Desengajar vs Ataque de Oportunidade',
           desc: 'Sair do alcance corpo a corpo de um inimigo sem a ação <strong>Desengajar</strong> concede a ele um ataque de oportunidade imediato!'
         },
         {
-          title: '🛡️ Ação Esquivar',
+          title: '◆ Ação Esquivar',
           desc: 'A ação Esquivar impõe <strong>desvantagem em todos os ataques</strong> inimigos direcionados a você até seu próximo turno.'
         }
       ]
@@ -306,18 +306,18 @@
     'combat_magic': {
       badge: 'Magia & Invocações',
       title: 'Concentração & Táticas Arcanas',
-      icon: '🔮',
+      icon: '◆',
       items: [
         {
-          title: '🧘 Limite de Concentração',
+          title: '◆ Limite de Concentração',
           desc: 'Apenas <strong>uma magia com concentração</strong> pode ser mantida ativa por conjurador por vez. Lançar outra encerra a primeira.'
         },
         {
-          title: '💔 Salvaguarda ao Sofrer Dano',
+          title: '◆ Salvaguarda ao Sofrer Dano',
           desc: 'Sofrer dano enquanto concentrado exige um <strong>Teste de Resistência de Constituição</strong> (CD 10 ou metade do dano sofrido).'
         },
         {
-          title: '🐾 Invocação de Criaturas',
+          title: '◆ Invocação de Criaturas',
           desc: 'Criaturas invocadas por magias de concentração dissipam se o conjurador cair inconsciente a 0 PV.'
         }
       ]
@@ -327,18 +327,18 @@
     'explore_travel': {
       badge: 'Cartografia & Viagem',
       title: 'Posturas de Marcha & Sobrevivência',
-      icon: '🗺️',
+      icon: '◆◆',
       items: [
         {
-          title: '🧭 Posturas de Viagem',
+          title: '◆ Posturas de Viagem',
           desc: 'Escolha entre <strong>Cautelosa</strong> (maior percepção e furtividade), <strong>Padrão</strong> (equilibrada) ou <strong>Acelerada</strong> (maior distância com risco de emboscada).'
         },
         {
-          title: '⛺ Acampamento & Exaustão',
+          title: '◆ Acampamento & Exaustão',
           desc: 'Viajar sem descanso, comida ou água acumula níveis graves de <strong>Exaustão</strong>, que penalizam atributos e velocidade.'
         },
         {
-          title: '🌦️ Clima & Terreno',
+          title: '◆ Clima & Terreno',
           desc: 'Tempestades, pântanos e terrenos acidentados dobram o custo de movimento e atraem predadores nativos.'
         }
       ]
@@ -347,18 +347,18 @@
     'explore_dungeon': {
       badge: 'Ermos de Valdoria',
       title: 'Descoberta de Masmorras',
-      icon: '🔍',
+      icon: '◆',
       items: [
         {
-          title: '🗝️ Incursões Ocultas por Padrão',
+          title: '◆ Incursões Ocultas por Padrão',
           desc: 'Nenhuma masmorra ou covil secreto aparece exposto por padrão nos nós do mapa.'
         },
         {
-          title: '🔍 Ação Explorar',
-          desc: 'Ao parar em um nó dos ermos, use <strong>🔍 Explorar</strong> para realizar testes de Percepção/Investigação D&D 5e e revelar segredos.'
+          title: '◆ Ação Explorar',
+          desc: 'Ao parar em um nó dos ermos, use <strong>◆ Explorar</strong> para realizar testes de Percepção ou Investigação e revelar segredos.'
         },
         {
-          title: '📜 Mapeamento Permanente',
+          title: '◆ Mapeamento Permanente',
           desc: 'Uma vez revelada pelo teste, a masmorra fica permanentemente salva na sua cartografia.'
         }
       ]
@@ -456,7 +456,7 @@
       '<div class="vld-tip-drawer-content">' +
       '  <div class="vld-tip-drawer-header">' +
       '    <div class="vld-tip-header-left">' +
-      '      <div class="vld-tip-avatar-box">' + (tip.icon || '💡') + '</div>' +
+      '      <div class="vld-tip-avatar-box">' + (tip.icon || '◆') + '</div>' +
       '      <div class="vld-tip-header-titles">' +
       '        <div class="vld-tip-modal-title">' + tip.title + '</div>' +
       '        <div class="vld-tip-modal-sub">' + (tip.npc || tip.badge) + '</div>' +
@@ -478,7 +478,12 @@
       overlay.classList.add('active');
     });
 
+    function _onTipEsc(e) {
+      if (e && e.key === 'Escape') closeDrawer();
+    }
+
     function closeDrawer() {
+      document.removeEventListener('keydown', _onTipEsc);
       overlay.classList.remove('active');
       setTimeout(function() {
         if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
@@ -488,6 +493,7 @@
 
     var closeBtn = overlay.querySelector('#vldTipCloseBtn');
     var confirmBtn = overlay.querySelector('#vldTipConfirmBtn');
+    document.addEventListener('keydown', _onTipEsc);
     if (closeBtn) closeBtn.onclick = closeDrawer;
     if (confirmBtn) confirmBtn.onclick = closeDrawer;
     overlay.onclick = function(e) {
@@ -515,7 +521,7 @@
       '    <circle class="vld-tip-ring-bg" cx="16" cy="16" r="14" />' +
       '    <circle class="vld-tip-ring-val" cx="16" cy="16" r="14" />' +
       '  </svg>' +
-      '  <span class="vld-tip-icon">' + (tip.icon || '💡') + '</span>' +
+      '  <span class="vld-tip-icon">' + (tip.icon || '◆') + '</span>' +
       '</div>' +
       '<div class="vld-tip-text-col">' +
       '  <div class="vld-tip-badge">' + tip.badge + '</div>' +
