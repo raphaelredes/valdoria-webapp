@@ -314,14 +314,22 @@
                     } else if (_hexDist(cc, rr, 5, 5) > 1 && _hexDist(cc, rr, spawnC, spawnR) > 1) {
                         var rl = rng();
                         if ((biomeKey === 'forest' || biomeKey === 'ancient_forest') && rl < 0.20) ch = 'T';
-                        else if ((biomeKey === 'mountain' || biomeKey === 'dark_mountain' || biomeKey === 'cave' || biomeKey === 'badlands') && rl < 0.18) ch = 'R';
-                        else if ((biomeKey === 'swamp' || biomeKey === 'eldritch_swamp' || biomeKey === 'coast' || biomeKey === 'snow' || biomeKey === 'frozen_abyss') && rl < 0.18) ch = '~';
+                        else if ((biomeKey === 'mountain' || biomeKey === 'dark_mountain' || biomeKey === 'badlands' || biomeKey === 'cave') && rl < 0.18) ch = 'R';
+                        else if ((biomeKey === 'swamp' || biomeKey === 'eldritch_swamp' || biomeKey === 'coast') && rl < 0.20) ch = '~';
                         else if (biomeKey === 'volcanic' && rl < 0.12) ch = 'L';
-                        else if ((biomeKey === 'desert' || biomeKey === 'graveyard') && rl < 0.12) ch = 'R';
+                        else if (biomeKey === 'desert' && rl < 0.10) ch = 'R';
+                        else if ((biomeKey === 'snow' || biomeKey === 'frozen_abyss') && rl < 0.14) ch = '~';
+                        else if (biomeKey === 'graveyard' && rl < 0.14) ch = 'R';
                     }
                     rowArr.push(ch);
                 }
                 grid.push(rowArr.join(''));
+            }
+            for (var pathR = 5; pathR <= spawnR; pathR++) {
+                var pRow = grid[pathR];
+                if (pRow && pRow.charAt(5) !== '.') {
+                    grid[pathR] = pRow.slice(0, 5) + '.' + pRow.slice(6);
+                }
             }
             if (kind === 'event') {
                 var evPoi = _resolveTileObjectPoi(targetId);
@@ -384,7 +392,7 @@
         for (var ci = 0; ci < cleared.length; ci++) clearedSet[cleared[ci]] = true;
         var evMet = (S.eventsMet || S.events_met || {});
         for (var emk in evMet) {
-            if (Object.prototype.hasOwnProperty.call(evMet, emk) && Number(evMet[emk] || 0) > 0) {
+            if (Object.prototype.hasOwnProperty.call(evMet, emk) && typeof evMet[emk] !== 'boolean' && Number(evMet[emk] || 0) > 0) {
                 clearedSet[emk] = true;
             }
         }

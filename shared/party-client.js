@@ -885,7 +885,7 @@
                 choice: choice,
             }).then(function (res) {
                 if (res && res.winner_name) {
-                    if (global.vToast) _partyToast('◆ ' + res.winner_name + ' conquistou ' + _esc(itemName) + '!', 'ok');
+                    if (global.vToast) _partyToast('◆ ' + res.winner_name + ' conquistou ' + itemName + '!', 'ok');
                 }
             }).catch(function (e) {
                 console.warn('[PartyClient] Falha no voto de saque:', e.message);

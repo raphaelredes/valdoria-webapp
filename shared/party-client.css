@@ -717,6 +717,15 @@
     .v-party-trade-grid {
         grid-template-columns: 1fr;
     }
+    .v-party-icon-btn {
+        min-width: 40px;
+        min-height: 40px;
+    }
+    .v-party-hud-bar,
+    .v-party-member-card,
+    .v-party-trade-col {
+        min-width: 0;
+    }
 }
 
 .v-party-trade-col {
