@@ -53,6 +53,7 @@
     font-family: monospace;
     color: #e6c88b;
     cursor: pointer;
+    touch-action: manipulation;
     user-select: all;
     transition: background 0.2s;
 }
@@ -469,7 +470,9 @@
     border: 1px solid rgba(255, 140, 0, 0.4);
     border-radius: 6px;
     padding: 10px 12px;
+    min-height: 44px;
     cursor: pointer;
+    touch-action: manipulation;
     transition: all 0.18s ease;
     color: #fff;
     text-align: left;
@@ -515,8 +518,10 @@
     border-radius: 5px;
     color: #e5dac9;
     padding: 8px 12px;
+    min-height: 40px;
     font-size: 13px;
     cursor: pointer;
+    touch-action: manipulation;
     transition: all 0.15s ease;
 }
 
@@ -604,6 +609,7 @@
 
 .v-party-feat-btn {
     margin-top: 2px;
+    min-height: 36px;
     padding: 7px 10px;
     font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
     font-weight: 700;
@@ -612,6 +618,7 @@
     border: 1px solid #ffe899;
     border-radius: 4px;
     cursor: pointer;
+    touch-action: manipulation;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     animation: featPulse 1.6s infinite;
@@ -737,6 +744,8 @@
     min-height: 70px;
     max-height: 120px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -924,18 +933,22 @@
     margin: 10px 0;
     max-height: 220px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .v-challenge-skill-btn {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-height: 44px;
     background: rgba(35, 25, 15, 0.9);
     border: 1px solid rgba(196, 149, 58, 0.4);
     border-radius: 6px;
     padding: 8px 12px;
     color: #f7edd8;
     cursor: pointer;
+    touch-action: manipulation;
     text-align: left;
     transition: all 0.15s ease;
 }
@@ -958,6 +971,8 @@
     padding: 6px 8px;
     max-height: 92px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
     font-size: max(12px, calc(12px * var(--v-font-scale, 1)));
     line-height: 1.45;
     color: #c9bda9;
@@ -1427,6 +1442,8 @@
     margin-top: 6px;
     max-height: 180px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .v-party-camp-result-row {
@@ -1493,6 +1510,8 @@
     margin: 8px 0;
     max-height: 380px;
     overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
 }
 
 .v-party-matrix-row {
