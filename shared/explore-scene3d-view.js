@@ -22,6 +22,7 @@
     var _activeScene = null;
     var _activeOnInteract = null;
     var _escKeyHandler = null;
+    var _mountSeq = 0;
 
     var _DARKVISION_RACES = [
         'elf', 'elfo', 'dwarf', 'anao', 'anão', 'drow', 'half-orc', 'meio-orc',
@@ -645,6 +646,7 @@
         opts = opts || {};
         if (!hostEl) return Promise.resolve(false);
         hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;color:#d2be90;font-family:Cinzel,serif;font-size:13px;background:#100b08;">Carregando mapa 3D fixo...</div>';
+        var mySeq = ++_mountSeq;
         _activeHost = hostEl;
         _activeOnInteract = opts.onInteract || null;
 
@@ -652,7 +654,7 @@
             ensureRendererLoaded(),
             _fetchRemoteScene(opts),
         ]).then(function (results) {
-            if (_activeHost !== hostEl) return false;
+            if (mySeq !== _mountSeq || _activeHost !== hostEl) return false;
             var ok = results[0];
             var scene = results[1] || buildLocalScenePayload(opts);
             if (!ok || !global.Combat2Scene3D) {
@@ -701,6 +703,7 @@
     }
 
     function unmount() {
+        _mountSeq++;
         try {
             if (global.Combat2Scene3D && typeof global.Combat2Scene3D.unmount === 'function') {
                 global.Combat2Scene3D.unmount();
