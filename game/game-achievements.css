@@ -74,6 +74,7 @@
   color: var(--v-text, #d4c8b0);
   font-family: var(--v-font, 'MedievalSharp', serif);
   cursor: pointer;
+  touch-action: manipulation;
   position: relative;
   transition: all var(--v-transition, 0.2s ease);
 }
@@ -98,6 +99,7 @@
   font-weight: 700;
   font-size: var(--v-font-secondary, 13px);
   color: var(--v-gold, #c4953a);
+  overflow-wrap: anywhere;
   margin-top: 6px;
   letter-spacing: 1px;
 }

@@ -17,6 +17,8 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
   scrollbar-color: var(--v-border, #4a3828) transparent;
 }
@@ -66,6 +68,8 @@
 .cdx-tabs::-webkit-scrollbar { display: none; }
 
 .cdx-tab {
+  min-height: 36px;
+  touch-action: manipulation;
   padding: var(--v-space-sm, 6px) var(--v-space-md, 8px);
   background: transparent;
   border: 1px solid var(--v-border, #4a3828);
@@ -92,13 +96,14 @@
 
 .cdx-search-input {
   width: 100%;
+  min-height: 40px;
   padding: var(--v-space-sm, 6px) var(--v-space-md, 8px);
   background: var(--v-bg, #2a2420);
   border: 1px solid var(--v-border, #4a3828);
   border-radius: var(--v-radius, 8px);
   color: var(--v-text, #d4c8b0);
   font-family: var(--v-font, 'Marcellus', serif);
-  font-size: var(--v-font-sm, 12px);
+  font-size: max(16px, var(--v-font-sm, 16px));
   outline: none;
   box-sizing: border-box;
 }
