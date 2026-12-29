@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:56:26Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T14:00:45Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -32281,7 +32281,7 @@ function simApplyPushFallImpact(state, unit, elevBefore, elevAfter) {
         }
     }
     if (state.log) {
-        state.log.push('🔻 ' + unit.n + ' despenca ' + metersDrop.toFixed(1).replace('.', ',') + 'm e sofre ' + finalDmg + ' de dano de queda' + (slowFall > 0 ? ' (Queda Lenta -' + slowFall + ')' : '') + '!');
+        state.log.push('▼ ' + unit.n + ' despenca ' + metersDrop.toFixed(1).replace('.', ',') + 'm e sofre ' + finalDmg + ' de dano de queda' + (slowFall > 0 ? ' (Queda Lenta -' + slowFall + ')' : '') + '!');
     }
     var uIdx = state.order ? state.order.indexOf(unit) : -1;
     var uid = (uIdx >= 0 && typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(state, uIdx) : (unit.id || null);
@@ -32312,7 +32312,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
         _visited[vKey] = true;
         list.splice(idx, 1);
         simApplyHexSurface(state, col, row, 'steam', 2, obs.name + ' apagado');
-        if (state.log) state.log.push('💨 ' + obs.name + ' é apagado pelo frio e gera uma nuvem de vapor denso!');
+        if (state.log) state.log.push('▸ ' + obs.name + ' é apagado pelo frio e gera uma nuvem de vapor denso!');
         if (typeof refreshHexSurfacesLayerLive === 'function') refreshHexSurfacesLayerLive();
         if (window.Combat2Scene3D && typeof window.Combat2Scene3D.playObjectBreak === 'function') {
             try { window.Combat2Scene3D.playObjectBreak(col, row, 'steam', dtLow); } catch (_) {}
@@ -32326,7 +32326,7 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
     obs.hp = Math.max(0, (obs.hp | 0) - effDmg);
     var actN = (attackerUnit && attackerUnit.n) ? attackerUnit.n : 'Impacto';
     if (obs.hp > 0) {
-        if (state.log) state.log.push('🪵 ' + actN + ' atinge ' + obs.name + ' (' + obs.hp + '/' + (obs.maxHp || obs.hp) + ' PV restantes).');
+        if (state.log) state.log.push('◆ ' + actN + ' atinge ' + obs.name + ' (' + obs.hp + '/' + (obs.maxHp || obs.hp) + ' PV restantes).');
         return { destroyed: false, hp: obs.hp };
     }
 
@@ -32370,18 +32370,18 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
             simApplyHexSurface(state, nbrs[i1].col, nbrs[i1].row, oSurf, 2, obs.name);
         }
         if (isFire) {
-            if (state.log) state.log.push('💥 ' + obs.name + ' explode em uma bola de chamas!');
+            if (state.log) state.log.push('◆ ' + obs.name + ' explode em uma bola de chamas!');
             _applyObjSplash(2, 6, 'fogo', 12);
             chainDmg = 8; chainType = 'fire';
         } else if (state.log) {
-            state.log.push('🛢️ ' + obs.name + ' rompe-se e espalha óleo escorregadio pelo chão!');
+            state.log.push('◆ ' + obs.name + ' rompe-se e espalha óleo escorregadio pelo chão!');
         }
     } else if (onBreak === 'fire_burst') {
         simApplyHexSurface(state, col, row, 'fire', 3, obs.name);
         for (var i2 = 0; i2 < Math.min(2, nbrs.length); i2++) {
             if (_inObBounds(nbrs[i2].col, nbrs[i2].row)) simApplyHexSurface(state, nbrs[i2].col, nbrs[i2].row, 'fire', 2, obs.name);
         }
-        if (state.log) state.log.push('🔥 ' + obs.name + ' tomba e espalha brasas ardentes ao redor!');
+        if (state.log) state.log.push('◆ ' + obs.name + ' tomba e espalha brasas ardentes ao redor!');
         _applyObjSplash(1, 6, 'fogo', 11);
         chainDmg = 5; chainType = 'fire';
     } else if (onBreak === 'water_spill') {
@@ -32390,16 +32390,16 @@ function simDamageBattlefieldObstacle(state, col, row, dmg, dmgType, attackerUni
         for (var i3 = 0; i3 < nbrs.length; i3++) {
             if (_inObBounds(nbrs[i3].col, nbrs[i3].row)) simApplyHexSurface(state, nbrs[i3].col, nbrs[i3].row, wSurf, 2, obs.name);
         }
-        if (state.log) state.log.push('💧 ' + obs.name + ' se rompe e alaga os hexágonos próximos!');
+        if (state.log) state.log.push('◆ ' + obs.name + ' se rompe e alaga os hexágonos próximos!');
         chainDmg = 4; chainType = (wSurf === 'electrified_water') ? 'lightning' : 'water';
     } else if (onBreak === 'arcane_pulse') {
-        if (state.log) state.log.push('💎 ' + obs.name + ' estilhaça liberando um pulso arcano!');
+        if (state.log) state.log.push('✦ ' + obs.name + ' estilhaça liberando um pulso arcano!');
         _applyObjSplash(2, 4, 'energia', 12);
         state.battlefield.difficult_terrain = state.battlefield.difficult_terrain || [];
         state.battlefield.difficult_terrain.push({ col: col, row: row, name: 'Estilhaços Arcanos', cost: 2, kind: 'rubble', symbol: '💎' });
         chainDmg = 6; chainType = 'force';
     } else {
-        if (state.log) state.log.push('💥 ' + obs.name + ' é destruído, liberando passagem com estilhaços!');
+        if (state.log) state.log.push('◆ ' + obs.name + ' é destruído, liberando passagem com estilhaços!');
         state.battlefield.difficult_terrain = state.battlefield.difficult_terrain || [];
         state.battlefield.difficult_terrain.push({ col: col, row: row, name: 'Estilhaços', cost: 2, kind: 'rubble', symbol: '🪵' });
     }
