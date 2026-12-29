@@ -1517,7 +1517,7 @@
             html += '    <p style="font-size:13.5px; line-height:1.55; color:#e0d0b8;">✔ <strong>Efeito:</strong> Recuperação de PV gastando Dados de Vida (1 DV + CON) e recuperação rápida de recursos.</p>';
             html += '    <div style="margin:8px 0; font-size:13px;">';
             html += '      <label>Dados de Vida a gastar: </label>';
-            html += '      <select id="v-camp-dice-select" style="background:#1b1510; color:#e0d0b8; border:1px solid #c4953a; border-radius:4px; padding:2px 6px;">';
+            html += '      <select id="v-camp-dice-select" style="min-height:40px; font-size:16px; background:#1b1510; color:#e0d0b8; border:1px solid #c4953a; border-radius:4px; padding:6px 10px; touch-action:manipulation;">';
             var maxDice = Math.max(1, _cfg.level || 1);
             for (var d = 1; d <= maxDice; d++) {
                 html += '        <option value="' + d + '">' + d + (d === 1 ? ' Dado de Vida' : ' Dados de Vida') + '</option>';

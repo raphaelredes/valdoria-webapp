@@ -1327,13 +1327,16 @@
     background: rgba(22, 16, 12, 0.85);
     border: 1px solid rgba(196, 149, 58, 0.25);
     border-radius: 6px;
-    padding: 6px 4px;
+    padding: 8px 6px;
+    min-height: 54px;
     text-align: center;
     cursor: pointer;
+    touch-action: manipulation;
     transition: all 0.18s ease;
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 2px;
 }
 
@@ -1357,7 +1360,7 @@
 .v-party-camp-role-card strong {
     font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
     color: #f5e3b5;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
 }
 
 .v-party-camp-role-card small {
@@ -1536,6 +1539,7 @@
 
 .v-party-matrix-controls {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
@@ -1543,14 +1547,17 @@
 }
 
 .v-party-matrix-select {
-    flex: 1;
+    flex: 1 1 160px;
+    min-width: 0;
+    min-height: 40px;
     background: #140f0b;
     color: #e5dac9;
     border: 1px solid rgba(196, 149, 58, 0.4);
     border-radius: 4px;
-    padding: 5px 8px;
+    padding: 6px 10px;
     font-size: 13px;
     outline: none;
+    touch-action: manipulation;
 }
 
 @media (pointer: coarse) {
@@ -1561,11 +1568,14 @@
 
 .v-party-matrix-toggle {
     cursor: pointer;
+    flex-shrink: 0;
+    min-height: 40px;
+    touch-action: manipulation;
     background: #2a2016;
     color: #aaa;
     border: 1px solid rgba(196, 149, 58, 0.3);
     border-radius: 4px;
-    padding: 5px 10px;
+    padding: 6px 12px;
     font-size: max(12px, calc(12.5px * var(--v-font-scale, 1)));
     font-weight: 700;
     transition: all 0.2s;
