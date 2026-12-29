@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:37:37Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:44:50Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -24971,9 +24971,9 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
                 var _evEl = _evUid ? document.querySelector('[data-unit-id="' + _evUid + '"]') : null;
                 if (_evEl && typeof spawnSkillImpactLabel === 'function') {
                     if (reduced === 0) {
-                        spawnSkillImpactLabel(_evEl, '🛡️ EVASÃO (0 DANO)!', 'buff');
+                        spawnSkillImpactLabel(_evEl, '◆ EVASÃO (0 DANO)!', 'buff');
                     } else {
-                        spawnSkillImpactLabel(_evEl, '🛡️ EVASÃO (½ DANO)!', 'buff');
+                        spawnSkillImpactLabel(_evEl, '◆ EVASÃO (½ DANO)!', 'buff');
                     }
                 }
             } catch (_eEv) {}
@@ -24982,7 +24982,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
                 var _shUid = target.id || (target.t === 'p' ? 'player' : (target.t === 'e' ? 'enemy_' + (s && s.order ? s.order.indexOf(target) : '') : ''));
                 var _shEl = _shUid ? document.querySelector('[data-unit-id="' + _shUid + '"]') : null;
                 if (_shEl && typeof spawnSkillImpactLabel === 'function') {
-                    spawnSkillImpactLabel(_shEl, '🛡️ TR PASSOU (½ DANO)!', 'buff');
+                    spawnSkillImpactLabel(_shEl, '◆ SALVAGUARDA (½ DANO)!', 'buff');
                 }
             } catch (_eSh) {}
         }
@@ -24991,7 +24991,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             var _snUid = target.id || (target.t === 'p' ? 'player' : (target.t === 'e' ? 'enemy_' + (s && s.order ? s.order.indexOf(target) : '') : ''));
             var _snEl = _snUid ? document.querySelector('[data-unit-id="' + _snUid + '"]') : null;
             if (_snEl && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(_snEl, '🛡️ TR PASSOU (0 DANO)!', 'buff');
+                spawnSkillImpactLabel(_snEl, '◆ SALVAGUARDA (0 DANO)!', 'buff');
             }
         } catch (_eSn) {}
     }
@@ -25022,7 +25022,7 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             var _thpUid = target.id || (target.t === 'p' ? 'player' : (target.t === 'e' ? 'enemy_' + (s && s.order ? s.order.indexOf(target) : '') : ''));
             var _thpEl = _thpUid ? document.querySelector('[data-unit-id="' + _thpUid + '"]') : null;
             if (_thpEl && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(_thpEl, '🛡 -' + absorbed + ' PV TEMP', 'buff');
+                spawnSkillImpactLabel(_thpEl, '◆ -' + absorbed + ' PV TEMP', 'buff');
             }
         } catch (_eThp) {}
     }
@@ -25060,11 +25060,11 @@ function applyHpAfterDamage(s, target, oldHp, newHp, dmgMeta) {
             var _svLblEl = _svLblUid ? document.querySelector('[data-unit-id="' + _svLblUid + '"]') : null;
             if (_svLblEl && typeof spawnSkillImpactLabel === 'function') {
                 if (dmgMeta.saveNegated) {
-                    spawnSkillImpactLabel(_svLblEl, '🛡️ TR ANULADO (0 DANO)!', 'buff');
+                    spawnSkillImpactLabel(_svLblEl, '◆ SALVAGUARDA (0 DANO)!', 'buff');
                 } else if (dmgMeta.saveHalved) {
-                    spawnSkillImpactLabel(_svLblEl, '🛡️ TR SUCESSO (½ DANO)!', 'buff');
+                    spawnSkillImpactLabel(_svLblEl, '◆ SALVAGUARDA (½ DANO)!', 'buff');
                 } else if (dmgMeta.saveFailed) {
-                    spawnSkillImpactLabel(_svLblEl, '💥 TR FALHOU!', 'save-fail');
+                    spawnSkillImpactLabel(_svLblEl, '◆ SALVAGUARDA FALHOU!', 'save-fail');
                 }
             }
         } catch (_eSvLbl) {}
@@ -40026,7 +40026,7 @@ function bindActions() {
                     var uPrefix = uObj ? (uObj.n + ' · ') : '';
                     var cTip = clickedChip.getAttribute('title') || clickedChip.textContent.trim();
                     var cText = clickedChip.textContent.trim();
-                    var cTitle = '📜 Efeito Tático';
+                    var cTitle = '◆ Efeito Tático';
                     var cTone = 'adv';
                     if (clickedChip.classList.contains('token-conc-chip')) {
                         cTitle = '◈ Concentração';
@@ -40035,7 +40035,7 @@ function bindActions() {
                         cTitle = '▾ Caído';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-death-saves')) {
-                        cTitle = '💀 Salvaguardas contra a Morte';
+                        cTitle = '◇ Salvaguardas contra a Morte';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-stable-chip')) {
                         cTitle = '✦ Estabilizado';
@@ -40047,16 +40047,16 @@ function bindActions() {
                         cTitle = 'Reação Utilizada ';
                         cTone = 'warn';
                     } else if (clickedChip.classList.contains('token-cond-chip--grappled')) {
-                        cTitle = '✊ Agarrado ';
+                        cTitle = '◆ Agarrado ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--restrained')) {
-                        cTitle = '🕸️ Contido ';
+                        cTitle = '◆ Contido ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--paralyzed')) {
                         cTitle = 'Paralisado ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--stun')) {
-                        cTitle = '💫 Atordoado ';
+                        cTitle = '◆ Atordoado ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--blind')) {
                         cTitle = '◉ Cego ';
@@ -40065,16 +40065,16 @@ function bindActions() {
                         cTitle = '▲ Envenenado ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--frightened')) {
-                        cTitle = '🚫 Amedrontado ';
+                        cTitle = '◇ Amedrontado ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--charmed')) {
                         cTitle = '✦ Enfeitiçado ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--petrified')) {
-                        cTitle = '🗿 Petrificado ';
+                        cTitle = '◆ Petrificado ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--incapacitated')) {
-                        cTitle = '🚫 Incapacitado ';
+                        cTitle = '◇ Incapacitado ';
                         cTone = 'hazard';
                     } else if (clickedChip.classList.contains('token-cond-chip--surprised')) {
                         cTitle = 'Surpreso';
@@ -40086,31 +40086,31 @@ function bindActions() {
                         cTitle = '✦ Invisível ';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--dodge')) {
-                        cTitle = '🛡️ Esquiva ';
+                        cTitle = '◆ Esquiva ';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--disengage')) {
-                        cTitle = '💨 Desengajado ';
+                        cTitle = '▸ Desengajado ';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--rage')) {
-                        cTitle = '🔥 Fúria Bárbara';
+                        cTitle = '◆ Fúria Bárbara';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--shield')) {
-                        cTitle = '⛨ Escudo Arcano (+5 CA)';
+                        cTitle = '◆ Escudo Arcano (+5 CA)';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--bless')) {
                         cTitle = '✦ Bênção (+1d4)';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--paladin-aura')) {
-                        cTitle = '⛨ Aura de Proteção';
+                        cTitle = '◆ Aura de Proteção';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--wildshape')) {
-                        cTitle = '🐾 Forma Selvagem ';
+                        cTitle = '◆ Forma Selvagem ';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--regen')) {
-                        cTitle = '🌿 Regeneração Ativa';
+                        cTitle = '◆ Regeneração Ativa';
                         cTone = 'adv';
                     } else if (clickedChip.classList.contains('token-cond-chip--more')) {
-                        cTitle = '📜 Condições Adicionais';
+                        cTitle = '◆ Condições Adicionais';
                         cTone = 'warn';
                     } else if (clickedChip.classList.contains('token-cond-chip')) {
                         cTitle = '✦ ' + (cText || 'Condição Ativa');
@@ -40822,25 +40822,25 @@ function showTargetActionMenu(targetIdx, uid) {
     if (u.it && u.it.lb) {
         var itTgtStr = u.it.targetName ? (' → ' + u.it.targetName) : '';
         var itDmgStr = u.it.dmg ? (' (~' + u.it.dmg + ' dano)') : '';
-        metaBadges.push('<span class="tam-meta-badge danger">🎯 Intenção: ' + escHtml((u.it.ic || '⚔') + ' ' + u.it.lb + itTgtStr + itDmgStr) + '</span>');
+        metaBadges.push('<span class="tam-meta-badge danger">◆ Intenção: ' + escHtml((u.it.ic || '⚔') + ' ' + u.it.lb + itTgtStr + itDmgStr) + '</span>');
     }
     if (isTotalCover) metaBadges.push('<span class="tam-meta-badge danger">✕ Cobertura Total</span>');
-    else if (coverInfo.cover === 'half') metaBadges.push('<span class="tam-meta-badge warn">⛨ ½ Cobertura (+2 CA)</span>');
-    else if (coverInfo.cover === 'three_quarters') metaBadges.push('<span class="tam-meta-badge warn">⛨ ¾ Cobertura (+5 CA)</span>');
+    else if (coverInfo.cover === 'half') metaBadges.push('<span class="tam-meta-badge warn">◆ ½ Cobertura (+2 CA)</span>');
+    else if (coverInfo.cover === 'three_quarters') metaBadges.push('<span class="tam-meta-badge warn">◆ ¾ Cobertura (+5 CA)</span>');
 
-    if (advDetails.state === 'cancelled') metaBadges.push('<span class="tam-meta-badge" style="background:rgba(74,85,104,0.3);border-color:#718096;color:#e2e8f0;" title="Vantagem e Desvantagem ativas se anulam mutuamente">⚖️ Vant/Desv Anuladas</span>');
+    if (advDetails.state === 'cancelled') metaBadges.push('<span class="tam-meta-badge" style="background:rgba(74,85,104,0.3);border-color:#718096;color:#e2e8f0;" title="Vantagem e Desvantagem ativas se anulam mutuamente">◇ Vant/Desv Anuladas</span>');
     else if (isFlanked) metaBadges.push('<span class="tam-meta-badge good">▲ Flanqueado (Vantagem)</span>');
     else if (advState === 'advantage') metaBadges.push('<span class="tam-meta-badge good">▲ Vantagem</span>');
     else if (advState === 'disadvantage') metaBadges.push('<span class="tam-meta-badge danger">▼ Desvantagem</span>');
 
     if (u.prone) metaBadges.push('<span class="tam-meta-badge warn">▾ Caído no Chão</span>');
-    if (u.grappled) metaBadges.push('<span class="tam-meta-badge danger" title="Agarrado — Deslocamento é 0m e não pode ser aumentado. Termina se o agarrador for incapacitado ou empurrado.">✊ Agarrado (0m)</span>');
-    if (u.restrained) metaBadges.push('<span class="tam-meta-badge danger" title="Contido — Deslocamento é 0m; ataques contra têm Vantagem; ataques do alvo têm Desvantagem">🕸️ Contido (0m)</span>');
+    if (u.grappled) metaBadges.push('<span class="tam-meta-badge danger" title="Agarrado — Deslocamento é 0m e não pode ser aumentado. Termina se o agarrador for incapacitado ou empurrado.">Agarrado (0m)</span>');
+    if (u.restrained) metaBadges.push('<span class="tam-meta-badge danger" title="Contido — Deslocamento é 0m; ataques contra têm Vantagem; ataques do alvo têm Desvantagem">Contido (0m)</span>');
     if (u.blinded || u.blind) metaBadges.push('<span class="tam-meta-badge warn" title="Cego — Ataques contra têm Vantagem; ataques do alvo têm Desvantagem">◉ Cego</span>');
     if (u.paralyzed) metaBadges.push('<span class="tam-meta-badge danger" title="Paralisado — Incapacitado; ataques a até 1,5m são acertos críticos automáticos">Paralisado (Crítico!)</span>');
-    if (u.stunned) metaBadges.push('<span class="tam-meta-badge danger" title="Atordoado — Incapacitado; ataques contra têm Vantagem">💫 Atordoado</span>');
-    if (u.poisoned) metaBadges.push('<span class="tam-meta-badge warn" title="Envenenado — Desvantagem em ataques e testes">🧪 Envenenado</span>');
-    if (u.packTactics) metaBadges.push('<span class="tam-meta-badge warn" title="Vantagem no ataque quando há aliado adjacente">🐺 Táticas de Matilha</span>');
+    if (u.stunned) metaBadges.push('<span class="tam-meta-badge danger" title="Atordoado — Incapacitado; ataques contra têm Vantagem">Atordoado</span>');
+    if (u.poisoned) metaBadges.push('<span class="tam-meta-badge warn" title="Envenenado — Desvantagem em ataques e testes">Envenenado</span>');
+    if (u.packTactics) metaBadges.push('<span class="tam-meta-badge warn" title="Vantagem no ataque quando há aliado adjacente">◆ Táticas de Matilha</span>');
     if ((u.multiAttack | 0) > 1) metaBadges.push('<span class="tam-meta-badge danger" title="Realiza múltiplos ataques por turno">⚔ Ataque Múltiplo (' + u.multiAttack + '×)</span>');
     if (u.vulnerabilities && u.vulnerabilities.length) {
         var vList = u.vulnerabilities.map(function (v) { return simDmgTypeInfoPt(v).lb; }).join(', ');
@@ -40848,11 +40848,11 @@ function showTargetActionMenu(targetIdx, uid) {
     }
     if (u.resistances && u.resistances.length) {
         var rList = u.resistances.slice(0, 2).map(function (r) { return simDmgTypeInfoPt(r).lb; }).join(', ') + (u.resistances.length > 2 ? '…' : '');
-        metaBadges.push('<span class="tam-meta-badge warn" title="Sofre metade do dano (½)">🛡 Res: ' + escHtml(rList) + '</span>');
+        metaBadges.push('<span class="tam-meta-badge warn" title="Sofre metade do dano (½)">◆ Res: ' + escHtml(rList) + '</span>');
     }
     if (u.immunities && u.immunities.length) {
         var imList = u.immunities.slice(0, 2).map(function (im) { return (typeof simDmgTypeInfoPt === 'function') ? simDmgTypeInfoPt(im).lb : im; }).join(', ') + (u.immunities.length > 2 ? '…' : '');
-        metaBadges.push('<span class="tam-meta-badge" style="background:rgba(160,174,192,0.2);border-color:rgba(203,213,225,0.6);color:#f1f5f9;" title="Imune — não sofre dano deste tipo">🚫 Imune: ' + escHtml(imList) + '</span>');
+        metaBadges.push('<span class="tam-meta-badge" style="background:rgba(160,174,192,0.2);border-color:rgba(203,213,225,0.6);color:#f1f5f9;" title="Imune — não sofre dano deste tipo">◇ Imune: ' + escHtml(imList) + '</span>');
     }
     var condImms = [].concat(u.condition_immunities || [], u.conditionImmunities || []);
     if (condImms.length > 0) {
@@ -40861,7 +40861,7 @@ function showTargetActionMenu(targetIdx, uid) {
             return rule ? rule.name : c;
         });
         var ciText = ciLabels.join(', ') + (condImms.length > 3 ? '…' : '');
-        metaBadges.push('<span class="tam-meta-badge" style="background:rgba(147,51,234,0.2);border-color:rgba(168,85,247,0.6);color:#f3e8ff;" title="Imune a condições — ' + escHtml(condImms.join(', ')) + '">🚫 Imunidade: ' + escHtml(ciText) + '</span>');
+        metaBadges.push('<span class="tam-meta-badge" style="background:rgba(147,51,234,0.2);border-color:rgba(168,85,247,0.6);color:#f3e8ff;" title="Imune a condições — ' + escHtml(condImms.join(', ')) + '">◇ Imunidade: ' + escHtml(ciText) + '</span>');
     }
     var concBuff = (u.se || []).find(function (st) { return st && st.concentration; });
     if (concBuff) {
@@ -41275,21 +41275,21 @@ function showAllyActionMenu(targetIdx, uid) {
     var allyBadges = [];
     if (u.hp <= 0 && u.dying && !u.stable) {
         var ds = u.deathSaves || { s: 0, f: 0 };
-        allyBadges.push('<span class="tam-meta-badge danger" title="Caído a 0 PV fazendo testes de morte">💀 Inconsciente (' + ds.s + 'S / ' + ds.f + 'F)</span>');
+        allyBadges.push('<span class="tam-meta-badge danger" title="Caído a 0 PV fazendo testes de morte">◇ Inconsciente (' + ds.s + 'S / ' + ds.f + 'F)</span>');
     } else if (u.hp <= 0 && u.stable) {
         allyBadges.push('<span class="tam-meta-badge good" title="Estabilizado a 0 PV">✦ Estável (0 PV)</span>');
     }
     if (u.tempHp > 0) {
-        allyBadges.push('<span class="tam-meta-badge good" title="Pontos de vida temporários ativos">🛡 +' + u.tempHp + ' PV Temp</span>');
+        allyBadges.push('<span class="tam-meta-badge good" title="Pontos de vida temporários ativos">◆ +' + u.tempHp + ' PV Temp</span>');
     }
     if (u.prone) {
         allyBadges.push('<span class="tam-meta-badge warn" title="Caído no Chão">▾ Caído</span>');
     }
     if (u.grappled) {
-        allyBadges.push('<span class="tam-meta-badge danger" title="Agarrado — Deslocamento é 0m">✊ Agarrado (0m)</span>');
+        allyBadges.push('<span class="tam-meta-badge danger" title="Agarrado — Deslocamento é 0m">Agarrado (0m)</span>');
     }
     if (u.restrained) {
-        allyBadges.push('<span class="tam-meta-badge danger" title="Contido — Deslocamento é 0m">🕸️ Contido (0m)</span>');
+        allyBadges.push('<span class="tam-meta-badge danger" title="Contido — Deslocamento é 0m">Contido (0m)</span>');
     }
     if (u.blinded || u.blind) {
         allyBadges.push('<span class="tam-meta-badge warn" title="Cego — Ataques contra o companheiro têm Vantagem">◉ Cego</span>');
@@ -41298,14 +41298,14 @@ function showAllyActionMenu(targetIdx, uid) {
         allyBadges.push('<span class="tam-meta-badge danger" title="Paralisado — Incapacitado">Paralisado</span>');
     }
     if (u.stunned) {
-        allyBadges.push('<span class="tam-meta-badge danger" title="Atordoado — Incapacitado">💫 Atordoado</span>');
+        allyBadges.push('<span class="tam-meta-badge danger" title="Atordoado — Incapacitado">Atordoado</span>');
     }
     if (u.poisoned) {
-        allyBadges.push('<span class="tam-meta-badge warn" title="Envenenado — Desvantagem em ataques e testes">🧪 Envenenado</span>');
+        allyBadges.push('<span class="tam-meta-badge warn" title="Envenenado — Desvantagem em ataques e testes">Envenenado</span>');
     }
     var aConcBuff = (u.se || []).find(function (st) { return st && st.concentration; });
     if (aConcBuff) {
-        allyBadges.push('<span class="tam-meta-badge" style="background:rgba(159,122,234,0.22);border-color:rgba(183,148,244,0.7);color:#e9d8fd;" title="Concentrando em magia ativa">🧠 Conc: ' + escHtml(aConcBuff.n || 'Magia') + '</span>');
+        allyBadges.push('<span class="tam-meta-badge" style="background:rgba(159,122,234,0.22);border-color:rgba(183,148,244,0.7);color:#e9d8fd;" title="Concentrando em magia ativa">◆ Conc: ' + escHtml(aConcBuff.n || 'Magia') + '</span>');
     }
     (u.se || []).forEach(function (st) {
         if (!st || st.concentration) return;
@@ -56836,7 +56836,7 @@ async function playTurn(aIdx, tIdx, opts) {
             var _zmbUid = (typeof unitUidForOrderIndex === 'function') ? unitUidForOrderIndex(s, tIdx) : null;
             var _zmbEl = _zmbUid ? document.querySelector('[data-unit-id="' + _zmbUid + '"]') : null;
             if (_zmbEl && typeof spawnSkillImpactLabel === 'function') {
-                spawnSkillImpactLabel(_zmbEl, '🧟 ERGUIDO COMO ZUMBI!', 'boss');
+                spawnSkillImpactLabel(_zmbEl, '◆ ERGUIDO COMO ZUMBI!', 'boss');
             }
         } catch (_eZ) {}
     }
