@@ -40,7 +40,20 @@
             : ((global.S && global.S.player && Array.isArray(global.S.player.inventory)) ? global.S.player.inventory : []);
         for (var i = 0; i < inv.length; i++) {
             var it = inv[i];
-            var nm = String((it && typeof it === 'object') ? (it.name || it.item_id || '') : (it || '')).toLowerCase();
+            var nm = '';
+            if (it && typeof it === 'object') {
+                var rawQ = (it.quantity !== undefined) ? it.quantity
+                    : ((it.q !== undefined) ? it.q
+                    : ((it.qty !== undefined) ? it.qty
+                    : it.count));
+                if (rawQ !== undefined) {
+                    var qVal = (typeof rawQ === 'boolean' || rawQ == null || !isFinite(Number(rawQ))) ? 0 : Math.floor(Number(rawQ));
+                    if (qVal <= 0) continue;
+                }
+                nm = String(it.name || it.item || it.i || it.item_id || '').toLowerCase();
+            } else {
+                nm = String(it || '').toLowerCase();
+            }
             for (var j = 0; j < _LIGHT_ITEM_TOKENS.length; j++) {
                 if (nm.indexOf(_LIGHT_ITEM_TOKENS[j]) >= 0) return true;
             }
