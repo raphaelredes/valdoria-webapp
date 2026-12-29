@@ -1294,10 +1294,14 @@
         var takeBtns = card.querySelectorAll('.v-btn-take-stash');
         for (var k = 0; k < takeBtns.length; k++) {
             takeBtns[k].onclick = async function (ev) {
-                var itId = ev.currentTarget.getAttribute('data-item-id');
+                var btn = ev.currentTarget;
+                var sid = _partyState && _partyState.session_id;
+                if (!sid || btn.disabled) return;
+                btn.disabled = true;
+                var itId = btn.getAttribute('data-item-id');
                 try {
                     await _request('/api/party/stash/transfer', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         item_id: itId,
                         quantity: 1,
@@ -1307,6 +1311,7 @@
                     await _pollState();
                     _openSharedStashModal();
                 } catch (e) {
+                    btn.disabled = false;
                     if (global.vToast) _partyToast('Erro ao pegar item: ' + e.message, 'err');
                 }
             };
@@ -1478,10 +1483,12 @@
         var btnShort = document.getElementById('v-camp-propose-short');
         if (btnShort) {
             btnShort.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
                 _closeModal();
+                if (!sid) return;
                 try {
                     await _request('/api/party/camp/propose', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         rest_type: 'short',
                         hit_dice: 1,
@@ -1496,10 +1503,12 @@
         var btnLong = document.getElementById('v-camp-propose-long');
         if (btnLong) {
             btnLong.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
                 _closeModal();
+                if (!sid) return;
                 try {
                     await _request('/api/party/camp/propose', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         rest_type: 'long',
                         role_id: selectedProposeRole,
@@ -1592,13 +1601,15 @@
         var btnAccept = document.getElementById('v-camp-vote-accept');
         if (btnAccept) {
             btnAccept.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
                 var diceInp = document.getElementById('v-camp-dice-select');
                 var _rawD = diceInp ? parseInt(diceInp.value, 10) : 1;
                 var dVal = isFinite(_rawD) ? Math.max(0, Math.min(20, _rawD)) : 1;
                 _closeModal();
+                if (!sid) return;
                 try {
                     await _request('/api/party/camp/vote', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         proposal_id: proposal.proposal_id,
                         choice: 'accept',
@@ -1615,10 +1626,12 @@
         var btnDecline = document.getElementById('v-camp-vote-decline');
         if (btnDecline) {
             btnDecline.onclick = async function () {
+                var sid = _partyState && _partyState.session_id;
                 _closeModal();
+                if (!sid) return;
                 try {
                     await _request('/api/party/camp/vote', {
-                        session_id: _partyState.session_id,
+                        session_id: sid,
                         user_id: _cfg.uid,
                         proposal_id: proposal.proposal_id,
                         choice: 'decline',
