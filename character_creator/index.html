@@ -4740,7 +4740,7 @@ Busca rápida:
                 const bgSkills = bg ? bg.skills : [];
                 const available = cls.skills.opts.filter(s => !bgSkills.includes(s) && s !== sel.variantSkill && !(sel.halfElfSkills || []).includes(s));
                 const needed = Math.min(cls.skills.count, available.length);
-                if (sel.skillProfs.length !== needed) return `Selecione ${needed} perícia(s).`;
+                if (sel.skillProfs.length !== needed) return `Selecione ${needed} ${needed === 1 ? 'perícia' : 'perícias'}.`;
                 // Sessao #34 (2026-05-25): Rogue Expertise gate (PHB p.96 L1)
                 // Antes de avancar pra screen 6, ladino deve escolher 2 skills
                 // pra ganhar Especializacao (double prof bonus).
@@ -4763,7 +4763,7 @@ Busca rápida:
             }
             if (currentScreen === 6) {
                 const tc = getToolChoiceCount();
-                if (sel.toolProfs.length !== tc) return `Selecione ${tc} ferramenta(s).`;
+                if (sel.toolProfs.length !== tc) return `Selecione ${tc} ${tc === 1 ? 'ferramenta' : 'ferramentas'}.`;
             }
             if (currentScreen === 7 || (currentScreen === 8 && sel._wasRandom)) {
                 if (!sel.gender) return 'Selecione um gênero.';
@@ -7270,7 +7270,9 @@ Busca rápida:
                     });
                 }
                 if (bg.toolChoice) {
-                    const _tlabel = bg.toolPool === 'gaming' ? 'conjunto(s) de jogo' : 'ferramenta(s) de artesão';
+                    const _tlabel = bg.toolPool === 'gaming'
+                        ? (bg.toolChoice === 1 ? 'conjunto de jogo' : 'conjuntos de jogo')
+                        : (bg.toolChoice === 1 ? 'ferramenta de artesão' : 'ferramentas de artesão');
                     // 2026-06-12 (user): escolha de ferramenta DIFERIDA pro in-game (sem etapa na criação).
                     html += `<div class="detail-row" style="color:var(--v-text-dim)">Direito a ${bg.toolChoice} ${_tlabel} — você escolherá durante o jogo.</div>`;
                 }
@@ -7301,7 +7303,7 @@ Busca rápida:
                 const _allLangs = [...LANGUAGES.standard, ...LANGUAGES.exotic];
                 const _availLangs = _allLangs.filter(l => !_raceKnown.includes(l.key) && !_racePicked.includes(l.key));
                 html += `<div class="detail-section"><div class="detail-section-title">Idiomas do Antecedente <span class="section-summary" id="bgLangStatus">0/${bg.languageChoice}</span></div>`;
-                html += `<div class="v-caption" style="margin-bottom: var(--v-space-md, 8px)">Escolha ${bg.languageChoice} idioma(s).</div>`;
+                html += `<div class="v-caption" style="margin-bottom: var(--v-space-md, 8px)">Escolha ${bg.languageChoice} ${bg.languageChoice === 1 ? 'idioma' : 'idiomas'}.</div>`;
                 html += `<div class="lang-grid" id="bgLangOptions">`;
                 _availLangs.forEach(l => {
                     const _on = (sel.bgLanguages || []).includes(l.key);
@@ -7479,7 +7481,7 @@ Busca rápida:
             const available = cls.skills.opts.filter(s => !bgSkills.includes(s) && s !== sel.variantSkill && !(sel.halfElfSkills || []).includes(s));
             const needed = Math.min(cls.skills.count, available.length);
             sel.skillProfs = sel.skillProfs.filter(s => available.includes(s));
-            document.getElementById('skillDesc').textContent = `Escolha ${needed} perícia(s) de classe.`;
+            document.getElementById('skillDesc').textContent = `Escolha ${needed} ${needed === 1 ? 'perícia' : 'perícias'} de classe.`;
             document.getElementById('skillCount').textContent = `${sel.skillProfs.length}/${needed}`;
 
             // Show background granted skills
@@ -7545,7 +7547,7 @@ Busca rápida:
             if (bg && bg.tools) bg.tools.filter(t => !t.startsWith('_')).forEach(t => granted.push(t));
             if (sel.race === 'Gnome' && sel.subrace === 'rock') granted.push('tinker_tools');
 
-            document.getElementById('toolDesc').textContent = `Escolha ${tc} ferramenta(s) artesanais.`;
+            document.getElementById('toolDesc').textContent = `Escolha ${tc} ${tc === 1 ? 'ferramenta artesanal' : 'ferramentas artesanais'}.`;
             document.getElementById('toolCount').textContent = `${sel.toolProfs.length}/${tc}`;
 
             const confirmBtn = document.getElementById('toolConfirm');
