@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T14:00:45Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T14:12:02Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -10425,6 +10425,37 @@ body.perf-lite .boss-charge-dust { animation-duration: 0.3s !important; }
         transparent 100%);
     filter: blur(0.8px) drop-shadow(0 0 5px rgba(180,160,255,0.65)); will-change: transform, opacity;
     mix-blend-mode: screen;
+}
+
+/* Mobile 60fps (Pillar 6/12): keep full stacked conic/screen/blur VFX on desktop,
+   remove expensive offscreen readback layers on touch devices (S20 FE / Telegram Mobile). */
+@media (hover: none) and (pointer: coarse) {
+    .mm-orbit-missile--fireball .mm-orbit-head::after,
+    .mm-orbit-missile--ice .mm-orbit-head::after,
+    .mm-orbit-missile--holy .mm-orbit-head::after,
+    .mm-orbit-missile--radiant .mm-orbit-head::after,
+    .mm-orbit-missile--arcane .mm-orbit-head::after,
+    .mm-orbit-aura,
+    .mm-orbit-aura::after,
+    .mm-orbit-spark,
+    .mm-orbit-seg-dot,
+    .rf-ice-shard-dot,
+    .as-hex-dot {
+        mix-blend-mode: normal !important;
+        filter: none !important;
+        will-change: transform, opacity;
+    }
+    .mm-orbit-missile--fireball .mm-orbit-aura::before,
+    .mm-orbit-missile--ice .mm-orbit-aura::before,
+    .mm-orbit-missile--holy .mm-orbit-aura::before,
+    .mm-orbit-missile--radiant .mm-orbit-aura::before,
+    .mm-orbit-missile--arcane .mm-orbit-aura::before {
+        display: none !important;
+        animation: none !important;
+    }
+    .mm-orbit-missile--fireball-seg .mm-orbit-seg-dot {
+        animation: none !important;
+    }
 }
 
 /* ============================================================
