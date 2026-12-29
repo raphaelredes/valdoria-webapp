@@ -2168,7 +2168,7 @@
         html += '      <div class="v-party-trade-gold-box">';
         html += '        <span>◆ Valdoritas:</span>';
         if (!myLocked) {
-            html += '    <input type="number" id="v-trade-gold-inp" min="0" value="' + _esc(myGold) + '" style="width:72px; min-height:36px; font-size:16px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:4px 6px;" />';
+            html += '    <input type="number" id="v-trade-gold-inp" inputmode="numeric" min="0" value="' + _esc(myGold) + '" style="width:72px; min-height:36px; font-size:16px; background:#18120d; border:1px solid #ffd700; color:#ffd700; text-align:right; border-radius:4px; padding:4px 6px;" />';
         } else {
             html += '    <strong style="color:#ffd700;">' + Number(myGold || 0) + (Number(myGold || 0) === 1 ? ' Valdorita' : ' Valdoritas') + '</strong>';
         }
@@ -2363,6 +2363,9 @@
         var modal = document.createElement('div');
         modal.className = 'v-party-modal-overlay';
         modal.id = 'v-trade-confirm-dialog';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', 'Confirmar Negociação Bilateral');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -2429,6 +2432,9 @@
         var modal = document.createElement('div');
         modal.className = 'v-party-modal-overlay';
         modal.id = 'v-trade-item-picker';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', 'Selecionar Item para Troca');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -2781,6 +2787,9 @@
         var modal = document.createElement('div');
         modal.className = 'v-party-modal-overlay';
         modal.id = 'v-ch-assist-dialog';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', 'Ação de Ajuda');
 
         var card = document.createElement('div');
         card.className = 'v-party-modal-card';
@@ -2789,7 +2798,7 @@
         var html = '';
         html += '<div class="v-party-modal-header">';
         html += '  <div class="v-party-modal-title">Ação de Ajuda</div>';
-        html += '  <button type="button" class="v-party-icon-btn" id="v-ast-close">✖</button>';
+        html += '  <button type="button" class="v-party-icon-btn" id="v-ast-close" aria-label="Fechar" style="min-width:36px; min-height:36px; touch-action:manipulation;">✖</button>';
         html += '</div>';
         html += '<div class="v-party-modal-body">';
         html += '  <p style="color:#ded1be; font-size:13.5px; line-height:1.5;">Selecione qual companheiro da comitiva receberá Vantagem no próximo teste do desafio:</p>';

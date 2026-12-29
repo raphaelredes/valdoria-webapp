@@ -552,7 +552,7 @@
             cols: cols, rows: rows, biome: biome3d, weather: weatherFx,
             dayPhase: dayPhase, indoor: indoor, visionMode: visionMode, hideObjectHp: true,
             combatKey: 'scene3d:' + kind + ':' + mapId + ':' + targetId,
-            terrainSig: 's3d-local:' + kind + ':' + mapId + ':' + targetId + ':' + dayPhase + ':' + weatherKey + ':' + clearedCount + ':' + (hasTorch ? 't' : 'n') + (isBlinded ? 'b' : 'v') + exhLvl,
+            terrainSig: 's3d-local:' + kind + ':' + mapId + ':' + targetId + ':' + dayPhase + ':' + weatherKey + ':' + clearedCount + ':' + (hasTorch ? 't' : 'n') + (isBlinded ? 'b' : 'v') + (darkvision ? 'd' : 's') + exhLvl,
             elevationMap: elevationMap, obstacleMap: obstacleMap, difficultMap: difficultMap,
             surfaces: surfaces, partyVisionMap: visionMap, units: units,
             meta: {
@@ -720,6 +720,9 @@
         opts = opts || {};
         var modal = document.createElement('div');
         modal.id = 'explore-scene3d-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', opts.title || 'Vasculhar a Área (3D)');
         modal.style.cssText = 'position:fixed;inset:0;width:100%;max-width:480px;margin:0 auto;height:100vh;height:100dvh;box-sizing:border-box;background:rgba(0,0,0,0.92);display:flex;align-items:center;justify-content:center;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));z-index:100056;overscroll-behavior:contain;';
         modal.innerHTML = ''
             + '<div style="width:100%;max-width:452px;height:100%;max-height:680px;display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
