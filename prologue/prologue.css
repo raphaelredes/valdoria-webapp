@@ -70,11 +70,13 @@
 
   flex-direction: column;
 
-  padding: var(--v-space-lg, 12px);
+  padding: max(var(--v-space-lg, 12px), env(safe-area-inset-top, 0px)) max(var(--v-space-lg, 12px), env(safe-area-inset-right, 0px)) max(var(--v-space-lg, 12px), env(safe-area-inset-bottom, 0px)) max(var(--v-space-lg, 12px), env(safe-area-inset-left, 0px));
 
   box-sizing: border-box;
 
   overflow: hidden;
+
+  overscroll-behavior: contain;
 
   background: linear-gradient(180deg, #2a2218 0%, #1a1410 100%);
 

@@ -739,11 +739,11 @@
         html += '  <p><strong>' + _esc(absentMember.name || 'O companheiro') + '</strong> (' + _esc(absentMember.character_class || 'Aventureiro') + ') não respondeu à rodada nos últimos 30 segundos.</p>';
         html += '  <p style="color:#beb09b; font-size:13.5px; line-height:1.5;">Como a comitiva deseja prosseguir para manter o ritmo da batalha?</p>';
         html += '  <div style="display:flex; flex-direction:column; gap:8px; margin-top:8px;">';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-ghost-ai" style="padding:10px;">';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-ghost-ai" style="min-height:44px; padding:10px; touch-action:manipulation;">';
         html += '      <span>◇ Ativar Controle por IA Tática</span>';
         html += '      <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Adota postura defensiva e ações seguras</span>';
         html += '    </button>';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ghost-takeover" style="padding:10px;">';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ghost-takeover" style="min-height:44px; padding:10px; touch-action:manipulation;">';
         html += '      <span>◆ Assumir Controle Temporário</span>';
         html += '      <span style="font-size:max(12px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Você comanda as ações até o aliado reconectar</span>';
         html += '    </button>';
@@ -945,7 +945,7 @@
             html += '  </button>';
         }
 
-        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-reaction-pass" style="padding:8px; margin-top:4px;">';
+        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-reaction-pass" style="min-height:44px; padding:10px; margin-top:4px; touch-action:manipulation;">';
         html += '    ✖ Não Reagir / Poupar Reação';
         html += '  </button>';
         html += '  </div>';
@@ -1174,12 +1174,12 @@
             html += '  <div style="margin-top:6px; font-size:13px; line-height:1.5; color:#e0d2c0;"><strong>O Que Está Sendo Escolhido:</strong> ' + _esc(f.explanation) + '</div>';
             html += '  <div style="margin-top:4px; font-size:13px; line-height:1.5; color:#c4953a;"><strong>Benefícios & Consequências:</strong> ' + _esc(f.consequences) + '</div>';
             html += '  <div style="display:flex; gap:8px; margin-top:8px;">';
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-trigger-feat" data-feat-id="' + _esc(f.id) + '" style="flex:1; padding:8px;">✔ Conclamar ' + _esc(f.title) + '</button>';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need v-btn-trigger-feat" data-feat-id="' + _esc(f.id) + '" style="flex:1; min-height:44px; padding:10px; touch-action:manipulation;">✔ Conclamar ' + _esc(f.title) + '</button>';
             html += '  </div>';
             html += '</div>';
         }
 
-        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-feat-back" style="width:100%; padding:8px; margin-top:4px;">← Voltar ao Jogo</button>';
+        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-feat-back" style="width:100%; min-height:40px; padding:8px; margin-top:4px; touch-action:manipulation;">← Voltar ao Jogo</button>';
         html += '</div>';
 
         card.innerHTML = html;
@@ -1250,7 +1250,7 @@
             html += '  </div>';
         }
 
-        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-stash-back" style="width:100%; padding:8px; margin-top:8px;">← Voltar</button>';
+        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-stash-back" style="width:100%; min-height:40px; padding:8px; margin-top:8px; touch-action:manipulation;">← Voltar</button>';
         html += '</div>';
 
         card.innerHTML = html;
@@ -1341,7 +1341,7 @@
             html += '  </div>';
         }
 
-        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-lore-back" style="width:100%; padding:8px; margin-top:8px;">← Voltar</button>';
+        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-lore-back" style="width:100%; min-height:40px; padding:8px; margin-top:8px; touch-action:manipulation;">← Voltar</button>';
         html += '</div>';
 
         card.innerHTML = html;
@@ -1653,7 +1653,7 @@
         }
         html += '</div>';
 
-        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-camp-sum-back" style="width:100%; padding:10px; margin-top:12px;">← Levantar Acampamento e Avançar</button>';
+        html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-camp-sum-back" style="width:100%; min-height:44px; padding:10px; margin-top:12px; touch-action:manipulation;">← Levantar Acampamento e Avançar</button>';
         html += '</div>';
 
         card.innerHTML = html;
@@ -1690,7 +1690,7 @@
         if (!hasParty) {
             html += '  <p style="color:#d5c7b3; font-size:13px;">Reúna até 4 aventureiros para desbravar masmorras e combater lado a lado.</p>';
             html += '  <div style="display:flex; flex-direction:column; gap:10px; margin-top:8px;">';
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-party-create-btn" style="padding:12px;">';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-party-create-btn" style="min-height:48px; padding:12px; touch-action:manipulation;">';
             html += '      <span>◆ Criar Nova Comitiva</span>';
             html += '      <span style="font-size:max(11.5px, calc(12px * var(--v-font-scale, 1))); opacity:0.85;">Você será o líder da sala</span>';
             html += '    </button>';
@@ -1797,11 +1797,11 @@
                 html += '  </div>';
             }
 
-            html += '  <div style="display:flex; gap:8px; margin-top:10px;">';
-            html += '    <button type="button" class="v-party-loot-btn ' + (isReady ? 'v-party-loot-btn-pass' : 'v-party-loot-btn-need') + '" id="v-lobby-ready-btn" style="flex:1; padding:10px;">';
+            html += '  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">';
+            html += '    <button type="button" class="v-party-loot-btn ' + (isReady ? 'v-party-loot-btn-pass' : 'v-party-loot-btn-need') + '" id="v-lobby-ready-btn" style="flex:1 1 150px; min-height:44px; padding:10px; touch-action:manipulation;">';
             html += '      <span>' + (isReady ? '◇ Desmarcar Prontidão' : '✔ Estou Pronto') + '</span>';
             html += '    </button>';
-            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-lobby-leave-btn" style="padding:10px 14px;">';
+            html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-lobby-leave-btn" style="flex:0 0 auto; min-height:44px; padding:10px 14px; touch-action:manipulation;">';
             html += '      <span>← Sair</span>';
             html += '    </button>';
             html += '  </div>';
@@ -2426,10 +2426,10 @@
         card.className = 'v-party-modal-card';
 
         var html = '<div class="v-party-modal-header"><div class="v-party-modal-title">◆ Selecionar Item para Troca</div><button type="button" class="v-party-icon-btn" id="v-picker-close">✖</button></div>';
-        html += '<div class="v-party-modal-body"><div style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto;">';
+        html += '<div class="v-party-modal-body"><div style="display:flex; flex-direction:column; gap:6px; max-height:200px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;">';
         for (var j = 0; j < inv.length; j++) {
             var itm = inv[j];
-            html += '<button type="button" class="v-party-loot-btn v-trade-pick-btn" data-id="' + _esc(itm.item_id) + '" data-name="' + _esc(itm.name || itm.item_id) + '" style="padding:8px 10px; text-align:left; align-items:flex-start;">';
+            html += '<button type="button" class="v-party-loot-btn v-trade-pick-btn" data-id="' + _esc(itm.item_id) + '" data-name="' + _esc(itm.name || itm.item_id) + '" style="min-height:44px; padding:8px 10px; text-align:left; align-items:flex-start; touch-action:manipulation;">';
             html += '  <div style="font-weight:700;">' + _esc(itm.name || itm.item_id) + '</div>';
             html += '  <div style="font-size:max(11.5px, calc(11.5px * var(--v-font-scale, 1))); color:#c7b59d;">Quantidade disponível: ' + Number(itm.quantity || 1) + '</div>';
             html += '</button>';
@@ -2519,7 +2519,7 @@
         html += '  </div>';
 
         if (canRoll) {
-            html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-ds-roll-btn" style="width:100%; padding:12px; margin-top:10px; font-size:13.5px;">';
+            html += '  <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-ds-roll-btn" style="width:100%; min-height:48px; padding:12px; margin-top:10px; font-size:13.5px; touch-action:manipulation;">';
             html += '    ◆ Rolar Salvaguarda Contra a Morte (1d20)';
             html += '  </button>';
         } else {
@@ -2528,9 +2528,9 @@
             html += '  </div>';
         }
 
-        html += '  <div style="display:flex; gap:8px; margin-top:10px;">';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ds-ping-help" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◆ Sinalizar Socorro</button>';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-ds-spectate-btn" style="flex:1; padding:9px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1)));">◇ Ver Campo</button>';
+        html += '  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-greed" id="v-ds-ping-help" style="flex:1 1 130px; min-height:44px; padding:10px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1))); touch-action:manipulation;">◆ Sinalizar Socorro</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-ds-spectate-btn" style="flex:1 1 110px; min-height:44px; padding:10px; font-size:max(12px, calc(12.5px * var(--v-font-scale, 1))); touch-action:manipulation;">◇ Ver Campo</button>';
         html += '  </div>';
 
         html += '</div>';
@@ -2785,7 +2785,7 @@
         html += '  <div style="display:flex; flex-direction:column; gap:6px; margin:8px 0;">';
         for (var j = 0; j < eligible.length; j++) {
             var m = eligible[j];
-            html += '    <button type="button" class="v-party-loot-btn v-ast-target-btn" data-uid="' + _esc(m.uid) + '" data-name="' + _esc(m.name || 'Companheiro') + '" style="padding:8px 10px; text-align:left;">';
+            html += '    <button type="button" class="v-party-loot-btn v-ast-target-btn" data-uid="' + _esc(m.uid) + '" data-name="' + _esc(m.name || 'Companheiro') + '" style="min-height:44px; padding:8px 10px; text-align:left; touch-action:manipulation;">';
             html += '      <span>' + _esc(m.icon || '◆') + ' ' + _esc(m.name || 'Companheiro') + ' (' + _esc(m.character_class || 'Aventureiro') + ')</span>';
             html += '    </button>';
         }
@@ -2889,9 +2889,9 @@
         html += '  </div>';
 
         // Botões de Ação
-        html += '  <div style="display:flex; gap:8px; margin-top:10px;">';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-sum-copy-telegram" style="flex:2; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));">◇ Copiar Relatório para o Telegram</button>';
-        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-sum-done-btn" style="flex:1; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1)));">← Continuar Viagem</button>';
+        html += '  <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:10px;">';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-need" id="v-sum-copy-telegram" style="flex:2 1 170px; min-height:44px; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); touch-action:manipulation;">◇ Copiar Relatório para o Telegram</button>';
+        html += '    <button type="button" class="v-party-loot-btn v-party-loot-btn-pass" id="v-sum-done-btn" style="flex:1 1 130px; min-height:44px; padding:10px; font-size:max(12.5px, calc(12.5px * var(--v-font-scale, 1))); touch-action:manipulation;">← Continuar Viagem</button>';
         html += '  </div>';
 
         html += '</div>';
