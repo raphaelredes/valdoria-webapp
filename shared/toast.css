@@ -241,7 +241,7 @@ body.perf-lite #v-shared-toast {
     }
 }
 
-/* Elevated quando ha popup overlay aberto — fica em cima */
+/* Elevated quando ha popup overlay aberto — fica sempre acima de modais e overlays */
 #v-shared-toast.v-toast-elevated {
-    z-index: calc(var(--v-z-loading, 1000) + 5);
+    z-index: calc(var(--v-z-toast, 100120) + 10);
 }
