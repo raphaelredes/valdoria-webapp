@@ -286,6 +286,8 @@
   align-items: center;
   gap: var(--v-space-xs, 2px);
   padding: var(--v-space-md, 8px);
+  min-height: 56px;
+  touch-action: manipulation;
   background: var(--v-bg-card, var(--v-bg-card, #2e2520));
   border: 1px solid var(--v-border, #4a3828);
   border-radius: var(--v-radius-sm, 6px);
