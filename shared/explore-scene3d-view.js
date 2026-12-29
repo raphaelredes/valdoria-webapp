@@ -238,9 +238,11 @@
         return [0, null, null, null];
     }
 
-    function _ensureWalkableSpawn(gridRows, cols, rows, sc, sr) {
+    function _ensureWalkableSpawn(gridRows, cols, rows, sc, sr, occupied) {
+        var occ = occupied || {};
         function blocked(c, r) {
             if (r < 0 || r >= gridRows.length || c < 0 || c >= gridRows[r].length) return true;
+            if (occ[c + ',' + r]) return true;
             var ch = gridRows[r].charAt(c);
             return ch === '#' || ch === 'M' || ch === 'L';
         }
@@ -249,7 +251,7 @@
         for (var i = 0; i < drs.length; i++) {
             if (!blocked(sc, sr + drs[i])) return [sc, sr + drs[i]];
         }
-        for (var rad = 1; rad <= 3; rad++) {
+        for (var rad = 1; rad <= 4; rad++) {
             for (var dr = -rad; dr <= rad; dr++) {
                 for (var dc = -rad; dc <= rad; dc++) {
                     var nc = sc + dc, nr = sr + dr;
@@ -403,6 +405,21 @@
         }];
         var markers = [];
         var clearedCount = 0;
+        var _occTiles = {};
+        _occTiles[spawnC + ',' + spawnR] = true;
+        if (kind === 'dungeon' && fm) {
+            for (var oei = 0; oei < encounters.length; oei++) {
+                var oe = encounters[oei];
+                var _oec = oe.col != null ? oe.col : (oe._hex ? oe._hex[0] : Math.floor(cols / 2));
+                var _oer = oe.row != null ? oe.row : (oe._hex ? oe._hex[1] : Math.floor(rows / 2));
+                var _c0 = (typeof _oec !== 'boolean' && isFinite(Number(_oec))) ? Math.floor(Number(_oec)) : Math.floor(cols / 2);
+                var _r0 = (typeof _oer !== 'boolean' && isFinite(Number(_oer))) ? Math.floor(Number(_oer)) : Math.floor(rows / 2);
+                if (_r0 >= 0 && _r0 < grid.length && _c0 >= 0 && _c0 < grid[_r0].length) {
+                    var _ch0 = grid[_r0].charAt(_c0);
+                    if (_ch0 !== '#' && _ch0 !== 'M' && _ch0 !== 'L') _occTiles[_c0 + ',' + _r0] = true;
+                }
+            }
+        }
         for (var ei = 0; ei < encounters.length; ei++) {
             var enc = encounters[ei];
             var _srcEc = enc.col != null ? enc.col : (enc._hex ? enc._hex[0] : 5);
@@ -412,9 +429,20 @@
             var ec = Math.max(0, Math.min(cols - 1, isFinite(rawEc) ? Math.floor(rawEc) : Math.floor(cols / 2)));
             var er = Math.max(0, Math.min(rows - 1, isFinite(rawEr) ? Math.floor(rawEr) : Math.floor(rows / 2)));
             if (kind === 'dungeon' && fm) {
-                var _wenc = _ensureWalkableSpawn(grid, cols, rows, ec, er);
+                var _useOcc = _occTiles;
+                var _ownOk = er >= 0 && er < grid.length && ec >= 0 && ec < grid[er].length
+                    && grid[er].charAt(ec) !== '#' && grid[er].charAt(ec) !== 'M' && grid[er].charAt(ec) !== 'L'
+                    && !(ec === spawnC && er === spawnR);
+                if (_ownOk) {
+                    _useOcc = {};
+                    for (var _ok in _occTiles) {
+                        if (Object.prototype.hasOwnProperty.call(_occTiles, _ok) && _ok !== (ec + ',' + er)) _useOcc[_ok] = true;
+                    }
+                }
+                var _wenc = _ensureWalkableSpawn(grid, cols, rows, ec, er, _useOcc);
                 ec = _wenc[0];
                 er = _wenc[1];
+                _occTiles[ec + ',' + er] = true;
             }
             var eid = String(enc.id || ('enc_' + ei));
             var cat = String(enc.category || 'event').toLowerCase();

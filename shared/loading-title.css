@@ -16,6 +16,7 @@
   justify-content: center;
   background: var(--v-bg-deep, #1a1510);
   cursor: pointer;
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   overflow: hidden;
 }
