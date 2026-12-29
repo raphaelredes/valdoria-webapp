@@ -507,6 +507,10 @@
 
     var closeBtn = overlay.querySelector('#vldTipCloseBtn');
     var confirmBtn = overlay.querySelector('#vldTipConfirmBtn');
+    if (_activeEscHandler) {
+      document.removeEventListener('keydown', _activeEscHandler);
+      _activeEscHandler = null;
+    }
     _activeEscHandler = _onTipEsc;
     document.addEventListener('keydown', _activeEscHandler);
     if (closeBtn) closeBtn.onclick = closeDrawer;

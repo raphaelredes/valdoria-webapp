@@ -13,11 +13,11 @@
 
 .vld-screen-tip-anchor {
   position: fixed;
-  left: 0;
-  top: 135px;
+  left: env(safe-area-inset-left, 0px);
+  top: calc(135px + env(safe-area-inset-top, 0px));
   z-index: 450;
   pointer-events: auto;
-  max-width: 90%;
+  max-width: calc(100vw - 12px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
   transition: opacity 0.15s ease;
 }
 
@@ -126,7 +126,7 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
   color: #1a1306;
   background: #f3d489;
   padding: 6px 10px;
-  min-height: 32px;
+  min-height: 36px;
   border-radius: 4px;
   white-space: nowrap;
   border: none;
@@ -140,8 +140,8 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
   border: none;
   color: #8c857b;
   font-size: 14px;
-  min-width: 32px;
-  min-height: 32px;
+  min-width: 36px;
+  min-height: 36px;
   padding: 2px 4px;
   cursor: pointer;
   line-height: 1;
@@ -166,6 +166,7 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
   display: none;
   align-items: flex-end;
   opacity: 0;
+  overscroll-behavior: contain;
   transition: opacity 0.3s ease;
 }
 .vld-tip-drawer-overlay.active {
@@ -194,7 +195,7 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
 }
 
 .vld-tip-drawer-header {
-  padding: 12px 16px;
+  padding: 12px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
   border-bottom: 1px solid rgba(201, 160, 80, 0.25);
   background: #181e26;
   display: flex;
@@ -294,7 +295,7 @@ body:has(.unit-detail-overlay, .target-action-menu-overlay, .target-confirm-over
 }
 
 .vld-tip-drawer-footer {
-  padding: 10px 16px max(14px, env(safe-area-inset-bottom));
+  padding: 10px max(16px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   border-top: 1px solid #232b36;
   background: #13171d;
   flex-shrink: 0;

@@ -406,20 +406,20 @@
             });
         }
 
-        var ambientDark = indoor || dayPhase === 'night' || dayPhase === 'late_night';
-        var ambientDim = !indoor && (dayPhase === 'dawn' || dayPhase === 'dusk');
-        if (ambientDark) {
-            if (hasTorch) lights.push([spawnC, spawnR, darkvision ? 3 : 2, darkvision ? 7 : 5]);
-            else if (!darkvision) lights.push([spawnC, spawnR, 1, 2]);
-        }
         var condsRaw = Array.isArray(S.conditions) ? S.conditions : (Array.isArray(p.conditions) ? p.conditions : []);
         var isBlinded = false;
         for (var cdi = 0; cdi < condsRaw.length; cdi++) {
             var cnm = String(condsRaw[cdi] || '').toLowerCase();
             if (cnm === 'blinded' || cnm === 'cego') { isBlinded = true; break; }
         }
+        var ambientDark = indoor || dayPhase === 'night' || dayPhase === 'late_night';
+        var ambientDim = !indoor && (dayPhase === 'dawn' || dayPhase === 'dusk');
+        if (ambientDark && !isBlinded) {
+            if (hasTorch) lights.push([spawnC, spawnR, darkvision ? 3 : 2, darkvision ? 7 : 5]);
+            else if (!darkvision) lights.push([spawnC, spawnR, 1, 2]);
+        }
         var exhLvl = Number(S.exhaustion != null ? S.exhaustion : (p.exhaustion || 0)) || 0;
-        var wxRad = indoor ? 99 : (weatherKey === 'fog' ? 4 : ((weatherKey === 'storm' || weatherKey === 'snow') ? 6 : 12));
+        var wxRad = indoor ? 99 : ((weatherKey === 'fog' || weatherKey === 'storm' || weatherKey === 'snow') ? 4 : 8);
         if (exhLvl >= 3) wxRad = Math.min(wxRad, 4);
         var visionMap = {};
         for (var vr = 0; vr < rows; vr++) {
@@ -451,7 +451,7 @@
             cols: cols, rows: rows, biome: biome3d, weather: weatherFx,
             dayPhase: dayPhase, indoor: indoor, visionMode: visionMode, hideObjectHp: true,
             combatKey: 'scene3d:' + kind + ':' + mapId + ':' + targetId,
-            terrainSig: 's3d-local:' + kind + ':' + mapId + ':' + targetId + ':' + dayPhase + ':' + weatherKey + ':' + clearedCount,
+            terrainSig: 's3d-local:' + kind + ':' + mapId + ':' + targetId + ':' + dayPhase + ':' + weatherKey + ':' + clearedCount + ':' + (hasTorch ? 't' : 'n') + (isBlinded ? 'b' : 'v') + exhLvl,
             elevationMap: elevationMap, obstacleMap: obstacleMap, difficultMap: difficultMap,
             surfaces: surfaces, partyVisionMap: visionMap, units: units,
             meta: {
