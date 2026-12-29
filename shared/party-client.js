@@ -1861,6 +1861,7 @@
             for (var tIdx = 0; tIdx < tradeBtns.length; tIdx++) {
                 tradeBtns[tIdx].onclick = async function (ev) {
                     var targetUid = parseInt(ev.currentTarget.getAttribute('data-trade-uid'), 10);
+                    if (!isFinite(targetUid) || targetUid <= 0) return;
                     _closeModal();
                     try {
                         var res = await _request('/api/party/trade/request', {
@@ -2812,6 +2813,7 @@
         for (var k = 0; k < tBtns.length; k++) {
             tBtns[k].onclick = async function (ev) {
                 var targetUid = parseInt(ev.currentTarget.getAttribute('data-uid'), 10);
+                if (!isFinite(targetUid) || targetUid <= 0) return;
                 var targetName = ev.currentTarget.getAttribute('data-name');
                 modal.remove();
                 try {
