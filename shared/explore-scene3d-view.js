@@ -513,10 +513,10 @@
         if (hitMarker) {
             var btnHtml = '';
             if (typeof _activeOnInteract === 'function' && (!hitMarker.cleared || hitMarker.repeatable)) {
-                btnHtml = ' <button type="button" id="es3d-act-btn" style="margin-left:8px;padding:4px 10px;border-radius:4px;border:1px solid #c4953a;background:linear-gradient(180deg,#3a2e22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:11.5px;cursor:pointer;">Interagir</button>';
+                btnHtml = '<button type="button" id="es3d-act-btn" style="flex-shrink:0;min-height:40px;padding:6px 14px;border-radius:5px;border:1px solid #c4953a;background:linear-gradient(180deg,#3a2e22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;touch-action:manipulation;">Interagir</button>';
             }
             var stTxt = hitMarker.cleared ? ' (Concluído)' : '';
-            _updateInfoBar(_activeInfoEl, '<strong>◆ ' + _esc(hitMarker.title) + _esc(stTxt) + '</strong>' + btnHtml + '<div style="font-size:11px;color:#b8a78e;margin-top:2px;">' + envLine + '</div>');
+            _updateInfoBar(_activeInfoEl, '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;"><div style="min-width:0;flex:1 1 160px;"><strong>◆ ' + _esc(hitMarker.title) + _esc(stTxt) + '</strong><div style="font-size:11px;color:#b8a78e;margin-top:2px;">' + envLine + '</div></div>' + btnHtml + '</div>');
             var ab = document.getElementById('es3d-act-btn');
             if (ab) ab.onclick = function () { _activeOnInteract(hitMarker); };
             return;

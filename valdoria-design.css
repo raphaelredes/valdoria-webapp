@@ -2160,8 +2160,10 @@ body::before {
   html.app-frame {
     max-width: 100vw !important;
     max-height: 100vh !important;
+    max-height: 100dvh !important;
     width: 100vw !important;
     height: 100vh !important;
+    height: 100dvh !important;
     margin: 0 !important;
     display: grid !important;
     place-items: center !important;
