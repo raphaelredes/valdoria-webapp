@@ -2443,7 +2443,8 @@ var DEPARTURES = {
                 var it = inv[i];
                 if (typeof it === 'string') pool.push(it);
                 else if (it && typeof it === 'object') {
-                    pool.push(it.name || it.i || it.item || it.id || '');
+                    var qIt = (it.quantity != null ? it.quantity : (it.qty != null ? it.qty : (it.q != null ? it.q : (it.count != null ? it.count : 1))));
+                    if (Number(qIt) > 0) pool.push(it.name || it.n || it.i || it.item || it.id || '');
                 }
             }
         }
@@ -2475,7 +2476,8 @@ var DEPARTURES = {
                         var ait = al.inventory[ai];
                         if (typeof ait === 'string') pool.push(ait);
                         else if (ait && typeof ait === 'object') {
-                            pool.push(ait.name || ait.i || ait.item || ait.id || '');
+                            var qAit = (ait.quantity != null ? ait.quantity : (ait.qty != null ? ait.qty : (ait.q != null ? ait.q : (ait.count != null ? ait.count : 1))));
+                            if (Number(qAit) > 0) pool.push(ait.name || ait.n || ait.i || ait.item || ait.id || '');
                         }
                     }
                 }
@@ -2517,13 +2519,18 @@ var DEPARTURES = {
                 var target = targets[tIdx];
                 for (var i = 0; i < inv.length; i++) {
                     var it = inv[i];
-                    var name = typeof it === 'string' ? it : (it && (it.name || it.i || it.item || it.id || ''));
+                    var name = typeof it === 'string' ? it : (it && (it.name || it.n || it.i || it.item || it.id || ''));
                     if (_itemMatches(name, target)) {
                         var consumedName = name;
+                        var isSevenDayPack = (_normItem(name).indexOf('7 dia') >= 0);
                         if (typeof it === 'string') {
                             inv.splice(i, 1);
+                            if (isSevenDayPack) {
+                                for (var _sd = 0; _sd < 6; _sd++) inv.push('Rações de Viagem');
+                            }
                         } else if (it && typeof it === 'object') {
                             var qty = parseInt(it.quantity != null ? it.quantity : (it.qty != null ? it.qty : (it.q != null ? it.q : (it.count != null ? it.count : 1))), 10);
+                            if (isNaN(qty) || qty <= 0) continue;
                             if (qty > 1) {
                                 if (it.quantity != null) it.quantity = qty - 1;
                                 if (it.q != null) it.q = qty - 1;
@@ -2531,6 +2538,9 @@ var DEPARTURES = {
                                 if (it.count != null) it.count = qty - 1;
                             } else {
                                 inv.splice(i, 1);
+                            }
+                            if (isSevenDayPack) {
+                                inv.push({ n: 'Rações de Viagem', name: 'Rações de Viagem', q: 6, quantity: 6 });
                             }
                         }
                         return consumedName;

@@ -169244,45 +169244,111 @@
           }
 
           if (ch.cost && ch.qty) {
-
-            if (gold < ch.cost) {
-
+            var curGold = (p && p.gold != null) ? Number(p.gold) : 0;
+            var _renderTiborDone = function(totalRations) {
+              if (typeof vToast === 'function') vToast('+' + ch.qty + (ch.qty === 1 ? ' Ração adquirida (' : ' Rações adquiridas (') + (ch.cost === 1 ? '1 Valdorita paga)' : (ch.cost + ' Valdoritas pagas)')), 'ok');
               window.vEncounter.render({
-
-                npc: { name: 'Tibor — Provedor da Estrada', desc: 'Banca de Suprimentos', portrait: portraitPath },
-
-                script: [{ type: 'speech', speaker: 'Tibor', text: 'Você não tem ouro suficiente para essa quantia, viajante.' }],
-
-                choices: [
-
-                  { id: 'back_tibor', label: 'Ver outras opções' },
-
-                  { id: 'exit', label: '↩ Voltar' }
-
+                npc: {
+                  name: 'Tibor — Provedor da Estrada',
+                  desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
+                  portrait: portraitPath
+                },
+                script: [
+                  {
+                    type: 'narration',
+                    text: 'Tibor amarra o fardo de rações com corda de cânhamo impermeável e o entrega a você com presteza. Valdoritas tintilam na caixinha de madeira do rapaz.'
+                  },
+                  {
+                    type: 'speech',
+                    speaker: 'Tibor — Provedor da Estrada',
+                    text: 'Perfeito! Aqui ' + (ch.qty === 1 ? 'está sua 1 ração bem guardada' : ('estão suas ' + ch.qty + ' rações bem guardadas')) + '. Agora você tem um total de ' + (totalRations === 1 ? '1 ração' : (totalRations + ' rações')) + ' na mochila. Andarilho bem alimentado não cai em emboscada de pernas bambas!'
+                  },
+                  {
+                    type: 'reward',
+                    title: '◆ ITENS ADQUIRIDOS ◆',
+                    items: [ch.qty === 1 ? '+1 Ração de Viagem' : ('+' + ch.qty + ' Rações de Viagem')],
+                    gold_cost: ch.cost,
+                    item_label: 'Item Adquirido'
+                  }
                 ],
-
-                inline: true
-
-              }, { player: p, autoOpenChoices: false, onChoice: function(subCh) {
-
-                if (subCh && subCh.id === 'back_tibor') _cartOpenTiborShop({ autoOpenChoices: true });
-
-                else {
-
-                  if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close();
-
-                  if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
-
+                choices: [
+                  { id: 'buy_more', label: 'Comprar mais provisões', desc: 'Abastecer ainda mais rações para a comitiva.' },
+                  { id: 'done', label: '↩ Pronto para partir', desc: 'Retornar aos preparativos de viagem.' }
+                ],
+                choicesTitle: 'Compra Realizada com Sucesso',
+                compact: true
+              }, {
+                player: p,
+                autoOpenChoices: false,
+                onChoice: function(subCh) {
+                  if (subCh && subCh.id === 'buy_more') {
+                    _cartOpenTiborShop(opts ? Object.assign({}, opts, { autoOpenChoices: true }) : { autoOpenChoices: true });
+                  } else {
+                    if (window.vEncounter && typeof window.vEncounter.close === 'function') {
+                      window.vEncounter.close();
+                    }
+                    if (opts && typeof opts.onDone === 'function') {
+                      opts.onDone();
+                    } else if (typeof _cartRenderCarousel === 'function') {
+                      _cartRenderCarousel();
+                    }
+                  }
                 }
-
+              });
+            };
+            var _renderTiborNoGold = function() {
+              window.vEncounter.render({
+                npc: { name: 'Tibor — Provedor da Estrada', desc: 'Banca de Suprimentos', portrait: portraitPath },
+                script: [{ type: 'speech', speaker: 'Tibor', text: 'Você não tem ouro suficiente para essa quantia, viajante.' }],
+                choices: [
+                  { id: 'back_tibor', label: 'Ver outras opções' },
+                  { id: 'exit', label: '↩ Voltar' }
+                ],
+                inline: true
+              }, { player: p, autoOpenChoices: false, onChoice: function(subCh) {
+                if (subCh && subCh.id === 'back_tibor') _cartOpenTiborShop({ autoOpenChoices: true });
+                else {
+                  if (window.vEncounter && typeof window.vEncounter.close === 'function') window.vEncounter.close();
+                  if (typeof _cartRenderCarousel === 'function') _cartRenderCarousel();
+                }
               } });
-
+            };
+            if (curGold < ch.cost) { _renderTiborNoGold(); return; }
+            var _isRemCs = !!(window.vCityServer && typeof window.vCityServer.isRemote === 'function' && window.vCityServer.isRemote() && typeof window.vCityServer.cityAction === 'function');
+            if (_isRemCs) {
+              if (window._tiborBuyInFlight) return;
+              window._tiborBuyInFlight = true;
+              window.vCityServer.cityAction('service.gates_buy_rations', { qty: ch.qty }).then(function(res){
+                window._tiborBuyInFlight = false;
+                if (!res || !res.ok) {
+                  if (res && res.error === 'insufficient_gold') { _renderTiborNoGold(); return; }
+                  if (typeof vToast === 'function') vToast('Não foi possível registrar a compra com Tibor.', 'warn');
+                  return;
+                }
+                if (res.gold != null) p.gold = res.gold;
+                if (Array.isArray(res.inventory)) {
+                  var _cntCs = {};
+                  for (var _ciCs = 0; _ciCs < res.inventory.length; _ciCs++) {
+                    var _itCs = res.inventory[_ciCs];
+                    var _nmCs = (typeof _itCs === 'string') ? _itCs : ((_itCs && (_itCs.name || _itCs.n || _itCs.item_id)) || '');
+                    var _qtCs = (typeof _itCs === 'string') ? 1 : (Number(_itCs && (_itCs.quantity != null ? _itCs.quantity : (_itCs.qty != null ? _itCs.qty : _itCs.q))) || 1);
+                    if (_nmCs && _qtCs > 0) _cntCs[_nmCs] = (_cntCs[_nmCs] || 0) + _qtCs;
+                  }
+                  p.inventory = Object.keys(_cntCs).map(function(k){ return { n: k, name: k, q: _cntCs[k], quantity: _cntCs[k] }; });
+                  if (typeof window !== 'undefined' && Array.isArray(window.MOCK_PLAYER_INVENTORY)) {
+                    window.MOCK_PLAYER_INVENTORY.length = 0;
+                    Object.keys(_cntCs).forEach(function(k){ window.MOCK_PLAYER_INVENTORY.push({ n: k, name: k, q: _cntCs[k], quantity: _cntCs[k] }); });
+                  }
+                }
+                if (typeof refreshHud === 'function') { try { refreshHud(); } catch (_) {} }
+                _renderTiborDone((window.CartShared && typeof CartShared.countPlayerRations === 'function') ? CartShared.countPlayerRations(p) : ch.qty);
+              }).catch(function(){
+                window._tiborBuyInFlight = false;
+                if (typeof vToast === 'function') vToast('Falha de rede ao comprar provisões.', 'warn');
+              });
               return;
-
             }
-
-            p.gold = gold - ch.cost;
-
+            p.gold = curGold - ch.cost;
             var added = false;
             inv.forEach(function(it) {
               if (it && typeof it === 'object' && (it.id === 'rations' || it.name === 'Rações de Viagem' || it.n === 'Rações de Viagem')) {
@@ -169295,62 +169361,10 @@
               }
             });
             if (!added) {
-              inv.push({ id: 'rations', name: 'Rações de Viagem', q: ch.qty, quantity: ch.qty, type: 'consumable' });
+              inv.push({ id: 'rations', name: 'Rações de Viagem', n: 'Rações de Viagem', q: ch.qty, quantity: ch.qty, type: 'consumable' });
             }
-
-            var totalRations = (window.CartShared && typeof CartShared.countPlayerRations === 'function')
-              ? CartShared.countPlayerRations(p) : ch.qty;
-
-            if (typeof vToast === 'function') vToast('+' + ch.qty + (ch.qty === 1 ? ' Ração adquirida (' : ' Rações adquiridas (') + (ch.cost === 1 ? '1 Valdorita paga)' : (ch.cost + ' Valdoritas pagas)')), 'ok');
-
-            window.vEncounter.render({
-              npc: {
-                name: 'Tibor — Provedor da Estrada',
-                desc: 'Assistente dos Armazéns de Garlen · Portões de Valdoria',
-                portrait: portraitPath
-              },
-              script: [
-                {
-                  type: 'narration',
-                  text: 'Tibor amarra o fardo de rações com corda de cânhamo impermeável e o entrega a você com presteza. Valdoritas tintilam na caixinha de madeira do rapaz.'
-                },
-                {
-                  type: 'speech',
-                  speaker: 'Tibor — Provedor da Estrada',
-                  text: 'Perfeito! Aqui ' + (ch.qty === 1 ? 'está sua 1 ração bem guardada' : ('estão suas ' + ch.qty + ' rações bem guardadas')) + '. Agora você tem um total de ' + (totalRations === 1 ? '1 ração' : (totalRations + ' rações')) + ' na mochila. Andarilho bem alimentado não cai em emboscada de pernas bambas!'
-                },
-                {
-                  type: 'reward',
-                  title: '◆ ITENS ADQUIRIDOS ◆',
-                  items: ['+' + ch.qty + ' Rações de Viagem'],
-                  gold_cost: ch.cost,
-                  item_label: 'Item Adquirido'
-                }
-              ],
-              choices: [
-                { id: 'buy_more', label: 'Comprar mais provisões', desc: 'Abastecer ainda mais rações para a comitiva.' },
-                { id: 'done', label: '↩ Pronto para partir', desc: 'Retornar aos preparativos de viagem.' }
-              ],
-              choicesTitle: 'Compra Realizada com Sucesso',
-              compact: true
-            }, {
-              player: p,
-              autoOpenChoices: false,
-              onChoice: function(subCh) {
-                if (subCh && subCh.id === 'buy_more') {
-                  _cartOpenTiborShop(opts ? Object.assign({}, opts, { autoOpenChoices: true }) : { autoOpenChoices: true });
-                } else {
-                  if (window.vEncounter && typeof window.vEncounter.close === 'function') {
-                    window.vEncounter.close();
-                  }
-                  if (opts && typeof opts.onDone === 'function') {
-                    opts.onDone();
-                  } else if (typeof _cartRenderCarousel === 'function') {
-                    _cartRenderCarousel();
-                  }
-                }
-              }
-            });}
+            _renderTiborDone((window.CartShared && typeof CartShared.countPlayerRations === 'function') ? CartShared.countPlayerRations(p) : ch.qty);
+          }
 
         }
 

@@ -28719,6 +28719,9 @@ body.perf-lite .vc-action-btn { transition: none; }
           });
 
           if (typeof _syncInventoryToLocalStorage === 'function') _syncInventoryToLocalStorage();
+          p.inventory = MOCK_PLAYER_INVENTORY.map(function(_mi){
+            return { n: _mi.n, name: _mi.n, q: _mi.q, quantity: _mi.q };
+          });
 
         } catch(_inve){ console.warn('[CITY] inventory hydrate failed:', _inve); }
 
@@ -123124,7 +123127,7 @@ function _gatesShowPrep(p, opts){
             if (typeof _syncInventoryToLocalStorage === 'function') { try { _syncInventoryToLocalStorage(); } catch(_){} }
           };
           var preGold = p.gold;
-          var _isRemPrep = (typeof window._isRemote === 'function' && window._isRemote() && window.vCityServer && typeof window.vCityServer.cityAction === 'function');
+          var _isRemPrep = !!(window.vCityServer && typeof window.vCityServer.isRemote === 'function' && window.vCityServer.isRemote() && typeof window.vCityServer.cityAction === 'function');
           if (_isRemPrep) {
             window.vCityServer.cityAction('service.gates_prep_buy', { item_id: it.id }).then(function(res){
               if (!res || !res.ok) {
@@ -123133,17 +123136,17 @@ function _gatesShowPrep(p, opts){
               }
               if (res.gold != null) p.gold = res.gold;
               if (Array.isArray(res.inventory)) {
-                p.inventory = res.inventory.slice();
+                var _countsP = {};
+                for (var _ciP = 0; _ciP < res.inventory.length; _ciP++) {
+                  var _itP = res.inventory[_ciP];
+                  var _nmP = (typeof _itP === 'string') ? _itP : ((_itP && (_itP.name || _itP.n || _itP.item_id)) || '');
+                  var _qtP = (typeof _itP === 'string') ? 1 : (Number(_itP && (_itP.quantity != null ? _itP.quantity : (_itP.qty != null ? _itP.qty : _itP.q))) || 1);
+                  if (_nmP && _qtP > 0) _countsP[_nmP] = (_countsP[_nmP] || 0) + _qtP;
+                }
+                p.inventory = Object.keys(_countsP).map(function(k){ return { n: k, name: k, q: _countsP[k], quantity: _countsP[k] }; });
                 if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
-                  var _countsP = {};
-                  for (var _ciP = 0; _ciP < res.inventory.length; _ciP++) {
-                    var _itP = res.inventory[_ciP];
-                    var _nmP = (typeof _itP === 'string') ? _itP : ((_itP && (_itP.name || _itP.n || _itP.item_id)) || '');
-                    var _qtP = (typeof _itP === 'string') ? 1 : (Number(_itP && (_itP.quantity != null ? _itP.quantity : (_itP.qty != null ? _itP.qty : _itP.q))) || 1);
-                    if (_nmP) _countsP[_nmP] = (_countsP[_nmP] || 0) + _qtP;
-                  }
                   MOCK_PLAYER_INVENTORY.length = 0;
-                  Object.keys(_countsP).forEach(function(k){ MOCK_PLAYER_INVENTORY.push({ n: k, q: _countsP[k] }); });
+                  Object.keys(_countsP).forEach(function(k){ MOCK_PLAYER_INVENTORY.push({ n: k, name: k, q: _countsP[k], quantity: _countsP[k] }); });
                 }
               }
               if (typeof _syncInventoryToLocalStorage === 'function') { try { _syncInventoryToLocalStorage(); } catch(_){} }
@@ -151188,7 +151191,53 @@ function startCityJourney(mapId, displayName, finalUrl, opts) {
 
       displayName: displayName,
 
-      player: function () { return window.CITY_MOCK_PLAYER || {}; },
+      player: function () {
+        var _jp = window.CITY_MOCK_PLAYER || {};
+        if (!Array.isArray(_jp.inventory) && typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
+          _jp.inventory = MOCK_PLAYER_INVENTORY.map(function(_mi){
+            return { n: _mi.n || _mi.name, name: _mi.name || _mi.n, q: _mi.q || _mi.quantity || 1, quantity: _mi.quantity || _mi.q || 1 };
+          });
+        }
+        return _jp;
+      },
+
+      onInventoryChange: function (op, nm, q) {
+        if (op !== 'consume' || !/ra[cç]/i.test(String(nm || ''))) return;
+        var _qtyC = Math.max(1, parseInt(q, 10) || 1);
+        var _jpC = window.CITY_MOCK_PLAYER || {};
+        var _isRemC = !!(window.vCityServer && typeof window.vCityServer.isRemote === 'function' && window.vCityServer.isRemote() && typeof window.vCityServer.cityAction === 'function');
+        if (_isRemC) {
+          window.vCityServer.cityAction('service.gates_consume_ration', { qty: _qtyC }).then(function(res){
+            if (res && res.ok && Array.isArray(res.inventory)) {
+              var _countsC = {};
+              for (var _ciC = 0; _ciC < res.inventory.length; _ciC++) {
+                var _itC = res.inventory[_ciC];
+                var _nmC = (typeof _itC === 'string') ? _itC : ((_itC && (_itC.name || _itC.n || _itC.item_id)) || '');
+                var _qtC = (typeof _itC === 'string') ? 1 : (Number(_itC && (_itC.quantity != null ? _itC.quantity : (_itC.qty != null ? _itC.qty : _itC.q))) || 1);
+                if (_nmC && _qtC > 0) _countsC[_nmC] = (_countsC[_nmC] || 0) + _qtC;
+              }
+              _jpC.inventory = Object.keys(_countsC).map(function(k){ return { n: k, name: k, q: _countsC[k], quantity: _countsC[k] }; });
+              if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
+                MOCK_PLAYER_INVENTORY.length = 0;
+                Object.keys(_countsC).forEach(function(k){ MOCK_PLAYER_INVENTORY.push({ n: k, name: k, q: _countsC[k], quantity: _countsC[k] }); });
+              }
+            }
+          }).catch(function(){});
+          return;
+        }
+        if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY) && Array.isArray(_jpC.inventory)) {
+          var _countsL = {};
+          for (var _ciL = 0; _ciL < _jpC.inventory.length; _ciL++) {
+            var _itL = _jpC.inventory[_ciL];
+            var _nmL = (typeof _itL === 'string') ? _itL : ((_itL && (_itL.name || _itL.n || _itL.item_id)) || '');
+            var _qtL = (typeof _itL === 'string') ? 1 : (Number(_itL && (_itL.quantity != null ? _itL.quantity : (_itL.qty != null ? _itL.qty : _itL.q))) || 1);
+            if (_nmL && _qtL > 0) _countsL[_nmL] = (_countsL[_nmL] || 0) + _qtL;
+          }
+          MOCK_PLAYER_INVENTORY.length = 0;
+          Object.keys(_countsL).forEach(function(k){ MOCK_PLAYER_INVENTORY.push({ n: k, name: k, q: _countsL[k], quantity: _countsL[k] }); });
+          if (typeof _syncInventoryToLocalStorage === 'function') { try { _syncInventoryToLocalStorage(); } catch(_){} }
+        }
+      },
 
       confirm: shouldConfirm,
 
@@ -151227,7 +151276,7 @@ function startCityJourney(mapId, displayName, finalUrl, opts) {
       onArrive: function (biome, dn, meta) { _cityJourneyArrive(info.biome, displayName, finalUrl, meta); },
 
       onDefeat: function () {
-        var _isRemDef = (typeof window._isRemote === 'function' && window._isRemote());
+        var _isRemDef = !!(window.vCityServer && typeof window.vCityServer.isRemote === 'function' && window.vCityServer.isRemote());
         if (_isRemDef && window.vCityServer && typeof window.vCityServer.cityAction === 'function') {
           window.vCityServer.cityAction('service.temple_awakening', {}).then(function(){
             if (typeof _showCityHub === 'function') _showCityHub();
@@ -156436,9 +156485,12 @@ function _handleTiborPurchase(cost, qty) {
 
   if (gold < cost) { _showTiborNoGold(gold); return; }
 
-  var _isRemTibor = (typeof window._isRemote === 'function' && window._isRemote() && window.vCityServer && typeof window.vCityServer.cityAction === 'function');
+  var _isRemTibor = !!(window.vCityServer && typeof window.vCityServer.isRemote === 'function' && window.vCityServer.isRemote() && typeof window.vCityServer.cityAction === 'function');
   if (_isRemTibor) {
+    if (window._tiborBuyInFlight) return;
+    window._tiborBuyInFlight = true;
     window.vCityServer.cityAction('service.gates_buy_rations', { qty: qty }).then(function(res){
+      window._tiborBuyInFlight = false;
       if (!res || !res.ok) {
         if (res && res.error === 'insufficient_gold') { _showTiborNoGold(res.gold != null ? res.gold : gold); return; }
         if (typeof vToast === 'function') vToast('Não foi possível registrar a compra com Tibor.', 'warn');
@@ -156446,23 +156498,24 @@ function _handleTiborPurchase(cost, qty) {
       }
       if (res.gold != null) p.gold = res.gold;
       if (Array.isArray(res.inventory)) {
-        p.inventory = res.inventory.slice();
+        var _countsT = {};
+        for (var _ciT = 0; _ciT < res.inventory.length; _ciT++) {
+          var _itT = res.inventory[_ciT];
+          var _nmT = (typeof _itT === 'string') ? _itT : ((_itT && (_itT.name || _itT.n || _itT.item_id)) || '');
+          var _qtT = (typeof _itT === 'string') ? 1 : (Number(_itT && (_itT.quantity != null ? _itT.quantity : (_itT.qty != null ? _itT.qty : _itT.q))) || 1);
+          if (_nmT && _qtT > 0) _countsT[_nmT] = (_countsT[_nmT] || 0) + _qtT;
+        }
+        p.inventory = Object.keys(_countsT).map(function(k){ return { n: k, name: k, q: _countsT[k], quantity: _countsT[k] }; });
         if (typeof MOCK_PLAYER_INVENTORY !== 'undefined' && Array.isArray(MOCK_PLAYER_INVENTORY)) {
-          var _countsT = {};
-          for (var _ciT = 0; _ciT < res.inventory.length; _ciT++) {
-            var _itT = res.inventory[_ciT];
-            var _nmT = (typeof _itT === 'string') ? _itT : ((_itT && (_itT.name || _itT.n || _itT.item_id)) || '');
-            var _qtT = (typeof _itT === 'string') ? 1 : (Number(_itT && (_itT.quantity != null ? _itT.quantity : (_itT.qty != null ? _itT.qty : _itT.q))) || 1);
-            if (_nmT) _countsT[_nmT] = (_countsT[_nmT] || 0) + _qtT;
-          }
           MOCK_PLAYER_INVENTORY.length = 0;
-          Object.keys(_countsT).forEach(function(k){ MOCK_PLAYER_INVENTORY.push({ n: k, q: _countsT[k] }); });
+          Object.keys(_countsT).forEach(function(k){ MOCK_PLAYER_INVENTORY.push({ n: k, name: k, q: _countsT[k], quantity: _countsT[k] }); });
         }
         if (typeof _syncInventoryToLocalStorage === 'function') { try { _syncInventoryToLocalStorage(); } catch(_){} }
       }
       if (typeof refreshHud === 'function') { try { refreshHud(); } catch (_) {} }
       _showTiborSuccess(_sumRationsNow());
     }).catch(function(){
+      window._tiborBuyInFlight = false;
       if (typeof vToast === 'function') vToast('Falha de rede ao comprar provisões.', 'warn');
     });
     return;
