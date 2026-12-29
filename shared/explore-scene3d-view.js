@@ -615,7 +615,7 @@
         if (hitMarker) {
             var btnHtml = '';
             if (typeof _activeOnInteract === 'function' && (!hitMarker.cleared || hitMarker.repeatable)) {
-                btnHtml = '<button type="button" id="es3d-act-btn" style="flex-shrink:0;min-height:40px;padding:6px 14px;border-radius:5px;border:1px solid #c4953a;background:linear-gradient(180deg,#3a2e22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;touch-action:manipulation;">Interagir</button>';
+                btnHtml = '<button type="button" id="es3d-act-btn" style="flex-shrink:0;min-height:44px;padding:6px 14px;border-radius:5px;border:1px solid #c4953a;background:linear-gradient(180deg,#3a2e22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;touch-action:manipulation;">Interagir</button>';
             }
             var stTxt = hitMarker.cleared ? ' (Concluído)' : '';
             _updateInfoBar(_activeInfoEl, '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;"><div style="min-width:0;flex:1 1 160px;"><strong>◆ ' + _esc(hitMarker.title) + _esc(stTxt) + '</strong><div style="font-size:11px;color:#b8a78e;margin-top:2px;">' + envLine + '</div></div>' + btnHtml + '</div>');
@@ -651,12 +651,12 @@
                 return false;
             }
             hostEl.innerHTML = ''
-                + '<div id="es3d-viewport" style="position:relative;flex:1 1 auto;min-height:240px;width:100%;overflow:hidden;background:#0d0907;touch-action:none;"></div>'
+                + '<div id="es3d-viewport" style="position:relative;flex:1 1 auto;min-height:180px;width:100%;overflow:hidden;background:#0d0907;touch-action:none;"></div>'
                 + '<div id="es3d-info" style="flex-shrink:0;padding:7px 10px;background:rgba(16,12,8,0.96);border-top:1px solid rgba(196,149,58,0.35);color:#f0e6d2;font-size:12px;text-align:left;min-height:42px;word-break:break-word;"></div>'
-                + '<div style="flex-shrink:0;display:flex;gap:8px;padding:6px 10px max(8px,env(safe-area-inset-bottom));background:#0d0907;border-top:1px solid rgba(196,149,58,0.2);justify-content:flex-end;">'
-                + '  <button type="button" id="es3d-zoom-in" aria-label="Aproximar" style="min-width:40px;min-height:40px;padding:4px 12px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:15px;cursor:pointer;touch-action:manipulation;">+</button>'
-                + '  <button type="button" id="es3d-zoom-out" aria-label="Afastar" style="min-width:40px;min-height:40px;padding:4px 12px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:15px;cursor:pointer;touch-action:manipulation;">−</button>'
-                + '  <button type="button" id="es3d-fit" style="min-height:40px;padding:4px 14px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;touch-action:manipulation;">Visão Geral</button>'
+                + '<div style="flex-shrink:0;display:flex;flex-wrap:wrap;gap:8px;padding:6px 10px max(8px,env(safe-area-inset-bottom));background:#0d0907;border-top:1px solid rgba(196,149,58,0.2);justify-content:flex-end;">'
+                + '  <button type="button" id="es3d-zoom-in" aria-label="Aproximar" style="min-width:44px;min-height:44px;padding:4px 12px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:15px;cursor:pointer;touch-action:manipulation;">+</button>'
+                + '  <button type="button" id="es3d-zoom-out" aria-label="Afastar" style="min-width:44px;min-height:44px;padding:4px 12px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:15px;cursor:pointer;touch-action:manipulation;">−</button>'
+                + '  <button type="button" id="es3d-fit" style="min-height:44px;padding:4px 14px;border-radius:4px;border:1px solid #4a3828;background:linear-gradient(180deg,#332a22,#2a2218);color:#ffe89e;font-family:Cinzel,serif;font-size:12px;cursor:pointer;touch-action:manipulation;">Visão Geral</button>'
                 + '</div>';
             var vp = document.getElementById('es3d-viewport');
             _activeInfoEl = document.getElementById('es3d-info');
@@ -667,7 +667,7 @@
                 : '';
             var stripEl = document.createElement('div');
             stripEl.id = 'es3d-env-strip';
-            stripEl.style.cssText = 'flex-shrink:0;display:flex;align-items:center;gap:6px;padding:4px 10px;background:rgba(20,15,10,0.98);border-top:1px solid rgba(196,149,58,0.28);color:#d2be90;font-family:Cinzel,serif;font-size:11px;letter-spacing:0.3px;';
+            stripEl.style.cssText = 'flex-shrink:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:4px 10px;background:rgba(20,15,10,0.98);border-top:1px solid rgba(196,149,58,0.28);color:#d2be90;font-family:Cinzel,serif;font-size:11px;letter-spacing:0.3px;';
             stripEl.innerHTML = '<span>◆ ' + _esc(meta.day_phase_label || 'Dia') + ' · ' + _esc(meta.weather_label || 'Limpo') + ' · ' + _esc(meta.light_label || 'Luz Plena') + '</span>' + progChip;
             hostEl.insertBefore(stripEl, _activeInfoEl);
             _updateInfoBar(
@@ -725,7 +725,7 @@
             + '<div style="width:100%;max-width:452px;height:100%;max-height:680px;display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
             + '  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid rgba(196,149,58,0.4);background:linear-gradient(180deg,#261c14,#16100b);">'
             + '    <div style="font-family:Cinzel,serif;font-size:13.5px;font-weight:700;color:#ffe89e;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">◆ ' + _esc(opts.title || 'Vasculhar a Área (3D)') + '</div>'
-            + '    <button type="button" id="es3d-close-btn" aria-label="Fechar mapa 3D" style="width:40px;height:40px;flex-shrink:0;border-radius:50%;border:1px solid #c4953a;background:rgba(0,0,0,0.68);color:#f4d49a;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;">✕</button>'
+            + '    <button type="button" id="es3d-close-btn" aria-label="Fechar mapa 3D" style="width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid #c4953a;background:rgba(0,0,0,0.68);color:#f4d49a;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;touch-action:manipulation;">✕</button>'
             + '  </div>'
             + '  <div id="es3d-modal-host" style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;"></div>'
             + '</div>';
