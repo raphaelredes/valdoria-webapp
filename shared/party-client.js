@@ -1555,7 +1555,8 @@
         if (btnAccept) {
             btnAccept.onclick = async function () {
                 var diceInp = document.getElementById('v-camp-dice-select');
-                var dVal = diceInp ? parseInt(diceInp.value, 10) : 1;
+                var _rawD = diceInp ? parseInt(diceInp.value, 10) : 1;
+                var dVal = isFinite(_rawD) ? Math.max(0, Math.min(20, _rawD)) : 1;
                 _closeModal();
                 try {
                     await _request('/api/party/camp/vote', {
@@ -2263,7 +2264,7 @@
         if (btnLock) {
             btnLock.onclick = async function () {
                 var gInp = card.querySelector('#v-trade-gold-inp');
-                var gVal = gInp ? parseInt(gInp.value, 10) || 0 : 0;
+                var gVal = gInp ? Math.max(0, parseInt(gInp.value, 10) || 0) : 0;
                 try {
                     await _request('/api/party/trade/stage', {
                         session_id: _partyState.session_id,
@@ -2326,15 +2327,17 @@
         for (var r = 0; r < rmBtns.length; r++) {
             rmBtns[r].onclick = async function (ev) {
                 var idx = parseInt(ev.currentTarget.getAttribute('data-idx'), 10);
-                myItems.splice(idx, 1);
+                if (!isFinite(idx) || idx < 0 || idx >= myItems.length) return;
+                var nextItems = myItems.slice();
+                nextItems.splice(idx, 1);
                 var gInp = card.querySelector('#v-trade-gold-inp');
-                var gVal = gInp ? parseInt(gInp.value, 10) || 0 : 0;
+                var gVal = gInp ? Math.max(0, parseInt(gInp.value, 10) || 0) : 0;
                 try {
                     var res = await _request('/api/party/trade/stage', {
                         session_id: _partyState.session_id,
                         user_id: _cfg.uid,
                         trade_id: tid,
-                        items: myItems,
+                        items: nextItems,
                         gold: gVal,
                     });
                     if (res && res.trade) {
@@ -2461,7 +2464,7 @@
                 myItems.push({ item_id: itmId, name: itmName, quantity: 1 });
 
                 var gInp = document.querySelector('#v-trade-gold-inp');
-                var gVal = gInp ? parseInt(gInp.value, 10) || 0 : 0;
+                var gVal = gInp ? Math.max(0, parseInt(gInp.value, 10) || 0) : 0;
                 try {
                     var res = await _request('/api/party/trade/stage', {
                         session_id: _partyState.session_id,
