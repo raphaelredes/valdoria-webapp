@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T07:11:42Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T09:13:09Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -513,18 +513,16 @@ html.sim-combat-root #app {
         if (__pref === '1') __perfTier = 'lite';
         else if (__pref === '0') __perfTier = 'full';
         else {
+            var __isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
             var __cores = navigator.hardwareConcurrency || 8;
             var __mem = navigator.deviceMemory || 8;
-            if (__cores <= 2 || __mem <= 2 || (__cores <= 4 && __mem <= 4)) __perfTier = 'lite';
+            if (__cores <= 2 || __mem <= 2 || (__cores <= 4 && __mem <= 4) || (__isTouch && (__cores <= 4 || __mem <= 3))) __perfTier = 'lite';
+            else if (!__isTouch && __cores >= 8) __perfTier = 'full';
             else if (__cores <= 8 && __mem <= 8) __perfTier = 'medium';
             else __perfTier = 'full';
         }
     } catch(_) { __perfTier = 'full'; }
-    try {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            __perfTier = 'lite';
-        }
-    } catch(_eRm) {}
+    /* Nao rebaixa o motor 3D para 'lite' em desktops apenas por prefers-reduced-motion. */
     window._valdoriaPerformanceTier = window._valdoriaPerformanceTier || __perfTier;
     try {
         var __applyPerfCls = function() {
@@ -34049,7 +34047,11 @@ function buildBattlefield(s) {
     html += '<button type="button" class="bf-zoom-btn" data-bf-zoom-act="fit" title="Visão Geral do Cenário (Ajustar)" aria-label="Visão Geral">⛶</button>';
     html += '<button type="button" class="bf-zoom-btn' + (showTacticalLayer ? ' bf-zoom-btn--active' : '') + '" data-bf-zoom-act="toggleTacticalLayer" title="Camada de Alcance no Terreno: Mostrar ou ocultar a camada escura e custos de movimento no seu turno" aria-label="Camada de Alcance no Terreno" aria-pressed="' + (showTacticalLayer ? 'true' : 'false') + '">▦</button>';
     var is3dOn = (typeof isCombat3DActive === 'function') ? isCombat3DActive() : false;
-    html += '<button type="button" class="bf-zoom-btn' + (is3dOn ? ' bf-zoom-btn--active' : '') + '" data-bf-zoom-act="toggle3d" title="' + (is3dOn ? 'Visão 3D Tática ativa — toque para alternar para Mapa 2D' : 'Mapa 2D Clássico — toque para alternar para Mesa 3D') + '" aria-label="Alternar Mesa 3D" aria-pressed="' + (is3dOn ? 'true' : 'false') + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5L20 7v10l-8 4.5-8-4.5V7l8-4.5z"/><path d="M12 12l8-5"/><path d="M12 12v9.5"/><path d="M12 12L4 7"/></svg></button>';
+    var is3dFailed = !!(window.Combat2Scene3D && window.Combat2Scene3D._webglFailed);
+    var t3dTitle = is3dFailed
+        ? 'Mesa 3D indisponível neste navegador — ative a aceleração gráfica nas configurações'
+        : (is3dOn ? 'Visão 3D Tática ativa — toque para alternar para Mapa 2D' : 'Mapa 2D Clássico — toque para alternar para Mesa 3D');
+    html += '<button type="button" class="bf-zoom-btn' + (is3dOn ? ' bf-zoom-btn--active' : '') + '" data-bf-zoom-act="toggle3d" title="' + t3dTitle + '" aria-label="Alternar Mesa 3D" aria-pressed="' + (is3dOn ? 'true' : 'false') + '"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5L20 7v10l-8 4.5-8-4.5V7l8-4.5z"/><path d="M12 12l8-5"/><path d="M12 12v9.5"/><path d="M12 12L4 7"/></svg></button>';
     html += '<button type="button" class="bf-zoom-btn' + (showHudLegends ? ' bf-zoom-btn--active' : '') + '" data-bf-zoom-act="toggleHudLegends" title="Mostrar ou ocultar as legendas no topo do mapa" aria-label="Legendas do Mapa" aria-pressed="' + (showHudLegends ? 'true' : 'false') + '">ℹ</button>';
     html += '</div>';
     html += '<div class="' + hudCls + '">';
@@ -38841,9 +38843,18 @@ function mountBattlefieldPanZoom() {
                     }
                 });
             } else if (act === 'toggle3d') {
+                if (window.Combat2Scene3D && window.Combat2Scene3D._webglFailed && typeof window.Combat2Scene3D.resetFailure === 'function') {
+                    window.Combat2Scene3D.resetFailure();
+                }
                 window.__bfUse3D = true;
                 try { localStorage.setItem('valdoria_bf_3d', '1'); } catch (_eD1) {}
                 if (currentState) render(currentState);
+                if (window.Combat2Scene3D && window.Combat2Scene3D._webglFailed) {
+                    window.__bfUse3D = false;
+                    if (typeof vToast === 'function') {
+                        vToast('Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica nas configurações.', 'warn');
+                    }
+                }
             }
         };
         // Suporte omnidirecional a toque, clique e caneta sem engolir gestos
@@ -61870,8 +61881,8 @@ function loadDice3dUrl(url, ondone) {
         ondone(err);
     });
 }
-var _THREE_SRC = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
-var _THREE_FALLBACK_SRC = (location.protocol === 'file:') ? '../shared/three.min.js' : (BASE + '/shared/three.min.js');
+var _THREE_SRC = (location.protocol === 'file:') ? '../shared/three.min.js' : (BASE + '/shared/three.min.js?v=' + v);
+var _THREE_FALLBACK_SRC = 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';
 function _bootAfterThreeLoaded() {
     var diceRemote = BASE + '/shared/dice-3d.js?v=' + v;
     var diceLocal = '';

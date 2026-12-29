@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T08:59:42Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T09:13:09Z - do not edit directly, edit source -->
 
 
 
@@ -32110,7 +32110,13 @@ window.__explFetchTO = function(url, opts, ms) {
 
       var res = await _post('/api/exploracao/journey_combat',
 
-        { token: tok, enemy_id: enemyId, direction: direction });
+        {
+          token: tok,
+          enemy_id: enemyId,
+          direction: direction,
+          map_id: (window.S && S.mapId) || window.__EXPLORE_MAP_ID || '',
+          biome: (window.S && S.biome) || ''
+        });
 
       console.info('[E-REM:API-JOURNEY_COMBAT] ok combat_redirect='
 
@@ -101878,7 +101884,7 @@ function _openPointcrawlDungeonDelver(dgId) {
     + '<div class="em-card" style="max-width:452px;width:100%;height:min(calc(100vh - 12px), calc(100dvh - 12px), 740px) !important;display:flex;flex-direction:column;background:#120d09;border:1.5px solid #c4953a;border-radius:8px;overflow:hidden;box-shadow:0 12px 32px rgba(0,0,0,0.92);">'
     + '  <div style="position:relative;height:82px;flex-shrink:0;background:url(' + imgUrl + ') center/cover no-repeat;border-bottom:1px solid rgba(196,149,58,0.45);">'
     + '    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,6,0.28),rgba(16,11,7,0.94));"></div>'
-    + '    <button type="button" id="pcd-toggle-3d-btn" aria-label="Alternar visualização 3D" style="position:absolute;top:6px;right:54px;min-width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;color:#ffe89e;padding:0 10px;border-radius:6px;cursor:pointer;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;touch-action:manipulation;">3D</button>'
+    + '    <button type="button" id="pcd-toggle-3d-btn" aria-label="Alternar visualização 3D/2D" style="position:absolute;top:6px;right:54px;min-width:44px;height:40px;display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#332a22,#2a2218);border:1px solid #c4953a;color:#ffe89e;padding:0 10px;border-radius:6px;cursor:pointer;font-family:Cinzel,serif;font-size:11.5px;font-weight:700;touch-action:manipulation;">2D</button>'
     + '    <button type="button" id="pcd-close-btn" aria-label="Fechar masmorra" style="position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.68);border:1px solid #c4953a;color:#f4d49a;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:15px;touch-action:manipulation;">✕</button>'
     + '    <div style="position:absolute;bottom:7px;left:12px;right:104px;text-align:left;">'
     + '      <div style="font-size:max(11px, calc(11px * var(--v-font-scale, 1)));color:#ffd700;font-family:Cinzel,serif;font-weight:700;letter-spacing:1px;">◆ INCURSÃO EM MASMORRA</div>'
@@ -101953,17 +101959,28 @@ function _openPointcrawlDungeonDelver(dgId) {
   });
 
   var host = modal.querySelector('#pcd-delver-host');
-  var is3DMode = false;
+  var is3DMode = true;
   var toggle3dBtn = modal.querySelector('#pcd-toggle-3d-btn');
 
-  function mount2D() {
+  function mount2D(showWebglNotice) {
     if (window.ExploreScene3DView && typeof window.ExploreScene3DView.unmount === 'function') {
       try { window.ExploreScene3DView.unmount(); } catch (_) {}
     }
     host.innerHTML = '';
+    if (showWebglNotice) {
+      var nEl = document.createElement('div');
+      nEl.style.cssText = 'flex-shrink:0;padding:5px 10px;background:rgba(48,34,18,0.96);border-bottom:1px solid rgba(196,149,58,0.45);color:#f3d8a0;font-family:Cinzel,serif;font-size:11px;text-align:left;';
+      nEl.textContent = 'Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica para ver o mapa 3D.';
+      host.appendChild(nEl);
+    }
     if (window.DungeonHexDelver && typeof window.DungeonHexDelver.mount === 'function') {
       var pName = (typeof S !== 'undefined' && S && S.player && S.player.name) ? S.player.name : 'Aventureiro';
-      delverInst = window.DungeonHexDelver.mount(host, {
+      var delverContainer = showWebglNotice ? document.createElement('div') : host;
+      if (showWebglNotice) {
+        delverContainer.style.cssText = 'flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;position:relative;';
+        host.appendChild(delverContainer);
+      }
+      delverInst = window.DungeonHexDelver.mount(delverContainer, {
         dgId: dgId,
         dgMap: dgMap,
         charId: cid,
@@ -102008,7 +102025,7 @@ function _openPointcrawlDungeonDelver(dgId) {
   function mount3D() {
     if (delverInst && typeof delverInst.destroy === 'function') { delverInst.destroy(); delverInst = null; }
     if (window.ExploreScene3DView && typeof window.ExploreScene3DView.mountInto === 'function') {
-      window.ExploreScene3DView.mountInto(host, {
+      Promise.resolve(window.ExploreScene3DView.mountInto(host, {
         kind: 'dungeon',
         id: dgId,
         mapId: dgId,
@@ -102018,9 +102035,23 @@ function _openPointcrawlDungeonDelver(dgId) {
           var enc = (marker && marker._raw) || (dgMap.dungeonEncounters || []).find(function (e) { return e && e.id === marker.id; });
           if (enc) launchEncounter(enc);
         }
+      })).then(function (ok) {
+        if (!ok && is3DMode && modal && modal.parentNode) {
+          is3DMode = false;
+          if (toggle3dBtn) toggle3dBtn.textContent = '3D';
+          mount2D(true);
+        }
+      }).catch(function () {
+        if (is3DMode && modal && modal.parentNode) {
+          is3DMode = false;
+          if (toggle3dBtn) toggle3dBtn.textContent = '3D';
+          mount2D(true);
+        }
       });
     } else {
-      mount2D();
+      is3DMode = false;
+      if (toggle3dBtn) toggle3dBtn.textContent = '3D';
+      mount2D(false);
     }
   }
 
@@ -102029,10 +102060,10 @@ function _openPointcrawlDungeonDelver(dgId) {
       is3DMode = !is3DMode;
       toggle3dBtn.textContent = is3DMode ? '2D' : '3D';
       if (is3DMode) mount3D();
-      else mount2D();
+      else mount2D(false);
     };
   }
-  mount2D();
+  mount3D();
 }
 
 function openCartography() {

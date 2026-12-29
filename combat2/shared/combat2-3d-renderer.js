@@ -580,10 +580,25 @@
         var cores = (nav && typeof nav.hardwareConcurrency === 'number') ? nav.hardwareConcurrency : 8;
         var mem = (nav && typeof nav.deviceMemory === 'number') ? nav.deviceMemory : 8;
         if (cores <= 2 || mem <= 2 || (cores <= 4 && mem <= 4) || (isTouch && (cores <= 4 || mem <= 3))) return 'lite';
+        if (!isTouch && cores >= 8) return 'full';
         return (isTouch || (cores <= 8 && mem <= 8)) ? 'medium' : 'full';
     };
 
+    Combat2Engine3D.prototype.getLastError = function () {
+        return this._lastInitError || '';
+    };
+
+    Combat2Engine3D.prototype.resetFailure = function () {
+        this._webglFailed = false;
+        this._lastInitError = '';
+    };
+
     Combat2Engine3D.prototype._isReducedMotion = function () {
+        var raw = !!(typeof global !== 'undefined' && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        return raw && (this._perfTier() === 'lite');
+    };
+
+    Combat2Engine3D.prototype._isRawReducedMotion = function () {
         return !!(typeof global !== 'undefined' && global.matchMedia && global.matchMedia('(prefers-reduced-motion: reduce)').matches);
     };
 
@@ -614,15 +629,27 @@
             this._hostEl.appendChild(this._hudEl);
 
             var tier = this._perfTier();
-            var dprCap = tier === 'lite' ? 1.0 : (tier === 'medium' ? 1.3 : 1.65);
+            var dprCap = tier === 'lite' ? 1.25 : (tier === 'medium' ? 1.5 : 2.0);
             var shadowsEnabled = (tier === 'full');
 
-            this._renderer = new THREE.WebGLRenderer({
+            var _primaryRendererOpts = {
                 canvas: this._canvas,
-                antialias: tier === 'full',
+                antialias: tier !== 'lite',
                 alpha: false,
-                powerPreference: tier === 'lite' ? 'low-power' : 'high-performance'
-            });
+                powerPreference: tier === 'lite' ? 'default' : 'high-performance',
+                failIfMajorPerformanceCaveat: false
+            };
+            try {
+                this._renderer = new THREE.WebGLRenderer(_primaryRendererOpts);
+            } catch (_ePrimary) {
+                this._renderer = new THREE.WebGLRenderer({
+                    canvas: this._canvas,
+                    antialias: false,
+                    alpha: false,
+                    powerPreference: 'default',
+                    failIfMajorPerformanceCaveat: false
+                });
+            }
             this._renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, dprCap));
             this._renderer.outputColorSpace = THREE.SRGBColorSpace;
             this._renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -654,8 +681,8 @@
             this._keyLight.position.set(14, 24, 16);
             if (shadowsEnabled) {
                 this._keyLight.castShadow = true;
-                this._keyLight.shadow.mapSize.width = 512;
-                this._keyLight.shadow.mapSize.height = 512;
+                this._keyLight.shadow.mapSize.width = 1024;
+                this._keyLight.shadow.mapSize.height = 1024;
                 this._keyLight.shadow.camera.near = 2;
                 this._keyLight.shadow.camera.far = 75;
                 var d = 20;
@@ -706,9 +733,14 @@
             this._bindPointerEvents();
             document.addEventListener('visibilitychange', this._boundVisibility);
 
+            this._lastInitError = '';
             this._initialized = true;
             return true;
-        } catch {
+        } catch (errInit) {
+            this._lastInitError = (errInit && errInit.message) ? String(errInit.message) : String(errInit || 'webgl_init_failed');
+            if (typeof console !== 'undefined' && console.error) {
+                console.error('[C2-3D] _ensureInit failed:', this._lastInitError);
+            }
             this._webglFailed = true;
             return false;
         }
@@ -1016,41 +1048,126 @@
                 this._renderer.domElement.style.filter = '';
             }
         } catch (_) {}
-        try { this._disposeGroup(this._terrainGroup); } catch (_) {}
-        try { this._disposeGroup(this._propsGroup); } catch (_) {}
         try {
-            if (this._sharedGeos) {
-                for (var gk in this._sharedGeos) {
-                    if (this._sharedGeos[gk] && typeof this._sharedGeos[gk].dispose === 'function') {
-                        this._sharedGeos[gk].dispose();
+            if (typeof document !== 'undefined' && this._boundVisibility) {
+                document.removeEventListener('visibilitychange', this._boundVisibility);
+            }
+        } catch (_) {}
+        var _groups = [
+            this._terrainGroup, this._propsGroup, this._surfaceGroup,
+            this._auraGroup, this._tetherGroup, this._pathGroup,
+            this._aimGroup, this._aoeGroup, this._unitsGroup, this._fxGroup
+        ];
+        for (var gi = 0; gi < _groups.length; gi++) {
+            try { this._disposeGroup(_groups[gi]); } catch (_) {}
+        }
+        try {
+            var _dicts = [this._sharedGeos, this._sharedMats, this._rolePedMats, this._surfaceTypeMats, this._biomeTextures, this._unitTexCache];
+            for (var di = 0; di < _dicts.length; di++) {
+                var dObj = _dicts[di];
+                if (!dObj) continue;
+                for (var dk in dObj) {
+                    if (dObj[dk] && typeof dObj[dk].dispose === 'function') {
+                        dObj[dk].dispose();
                     }
                 }
             }
-            if (this._sharedMats) {
-                for (var mk in this._sharedMats) {
-                    if (this._sharedMats[mk] && typeof this._sharedMats[mk].dispose === 'function') {
-                        this._sharedMats[mk].dispose();
-                    }
-                }
+            if (this._weatherSpriteTex && typeof this._weatherSpriteTex.dispose === 'function') {
+                this._weatherSpriteTex.dispose();
             }
-            if (this._biomeTextures) {
-                for (var tk in this._biomeTextures) {
-                    if (this._biomeTextures[tk] && typeof this._biomeTextures[tk].dispose === 'function') {
-                        this._biomeTextures[tk].dispose();
-                    }
-                }
+            if (this._cliffStrataTex && typeof this._cliffStrataTex.dispose === 'function') {
+                this._cliffStrataTex.dispose();
+            }
+            if (this._weatherPoints) {
+                if (this._weatherPoints.geometry && typeof this._weatherPoints.geometry.dispose === 'function') this._weatherPoints.geometry.dispose();
+                if (this._weatherPoints.material && typeof this._weatherPoints.material.dispose === 'function') this._weatherPoints.material.dispose();
             }
             if (this._renderer && typeof this._renderer.dispose === 'function') {
                 this._renderer.dispose();
             }
+            if (this._renderer && !this._contextLost && typeof this._renderer.forceContextLoss === 'function') {
+                this._renderer.forceContextLoss();
+            }
         } catch (_) {}
-        this._sharedGeos = null;
-        this._sharedMats = null;
-        this._biomeTextures = null;
+        this._terrainGroup = null;
+        this._propsGroup = null;
+        this._surfaceGroup = null;
+        this._auraGroup = null;
+        this._tetherGroup = null;
+        this._pathGroup = null;
+        this._aimGroup = null;
+        this._aoeGroup = null;
+        this._unitsGroup = null;
+        this._fxGroup = null;
+        this._tableRimMesh = null;
+        this._sharedGeos = {};
+        this._sharedMats = {};
+        this._rolePedMats = {};
+        this._surfaceTypeMats = {};
+        this._biomeTextures = {};
+        this._unitTexCache = {};
+        this._unitTexOrder = [];
+        this._propInstances = [];
+        this._interactiveMeta = [];
+        this._interactiveColliders = [];
+        this._beaconInstMesh = null;
+        this._surfPool = null;
+        this._surfMeta = [];
+        this._auraPool = [];
+        this._tetherLines = [];
+        this._pathLine = null;
+        this._pathPips = [];
+        this._pathDestRing = null;
+        this._aimLine = null;
+        this._aimFlkLine = null;
+        this._aimBlkRing = null;
+        this._aoeMeshSphere = null;
+        this._aoeMeshBox = null;
+        this._aoeMeshCone = null;
+        this._aoeMeshLine = null;
+        this._aoeOutlineRing = null;
+        this._aoeHexRingInst = null;
+        this._fxRingPool = [];
+        this._hexTopMesh = null;
+        this._hexSkirtMesh = null;
+        this._hexRingMesh = null;
+        this._hexMeta = [];
+        this._hexByCoord = {};
+        this._hexRingHashes = [];
+        this._hexColorHashes = [];
+        this._weatherSpriteTex = null;
+        this._cliffStrataTex = null;
+        this._weatherPoints = null;
+        this._sparkPool = null;
+        this._sparkData = [];
+        this._unitNodes = {};
+        this._unitPlates = {};
+        this._unitPlatePos = {};
+        this._objPlates = {};
+        this._hostEl = null;
+        this._canvas = null;
+        this._hudEl = null;
         this._renderer = null;
         this._scene = null;
+        this._camera = null;
         this._initialized = false;
+        this._contextLost = false;
+        this._lastW = 0;
+        this._lastH = 0;
+        this._lastDpr = 0;
+        this._canvasRect = null;
+        this._platesDirty = true;
+        this._shadowDirty = true;
+        this._idleWaitFrames = 0;
+        this._frameTick = 0;
+        this._shakeUntil = 0;
+        this._hoveredHex = null;
+        this._lastState = null;
         this._lastTerrainSig = '';
+        this._lastSurfSig = '';
+        this._lastAuraSig = '';
+        this._lastTetherSig = '';
+        this._lastProjSig = '';
         this._lastCombatKey = '';
     };
 
@@ -1117,7 +1234,7 @@
         if (!this._hostEl || !this._renderer || !this._camera) return;
         var w = this._hostEl.clientWidth || 384;
         var h = this._hostEl.clientHeight || 280;
-        var dpr = Math.min(global.devicePixelRatio || 1, this._perfTier() === 'lite' ? 1.0 : (this._perfTier() === 'medium' ? 1.3 : 1.65));
+        var dpr = Math.min(global.devicePixelRatio || 1, this._perfTier() === 'lite' ? 1.25 : (this._perfTier() === 'medium' ? 1.5 : 2.0));
         if (w < 16 || h < 16) return;
         if (w === this._lastW && h === this._lastH && dpr === this._lastDpr) return;
         this._lastW = w;
@@ -1185,6 +1302,7 @@
         this._scene.fog.color.set(cfg.fogColor);
         this._hemiLight.color.set(cfg.hemiSky);
         this._hemiLight.groundColor.set(cfg.hemiGround);
+        this._hemiLight.intensity = 1.25;
         this._keyLight.color.set(cfg.keyColor);
         this._keyLight.intensity = cfg.keyInt + 0.18;
         this._rimLight.color.set(cfg.rimColor);
@@ -1206,12 +1324,13 @@
         // Ciclo diegetico de 6 periodos (late_night | dawn | day | afternoon | dusk | night)
         var dayPhase = payload.dayPhase ? String(payload.dayPhase).toLowerCase().trim() : '';
         var isIndoor = !!payload.indoor;
-        if (dayPhase) {
+        if (dayPhase || isIndoor) {
             if (isIndoor) {
-                this._scene.background.multiplyScalar(0.45);
-                this._scene.fog.color.lerp(this._tmpColor.set('#0e1118'), 0.45);
-                this._keyLight.intensity *= 0.48;
-                this._hemiLight.intensity = Math.min(this._hemiLight.intensity || 1.0, 0.58);
+                this._scene.background.multiplyScalar(0.58);
+                this._scene.fog.color.lerp(this._tmpColor.set('#101420'), 0.42);
+                this._keyLight.intensity *= 0.68;
+                this._hemiLight.intensity = 0.80;
+                this._rimLight.intensity = Math.max(this._rimLight.intensity, 0.88);
             } else if (dayPhase === 'afternoon') {
                 this._keyLight.color.lerp(this._tmpColor.set('#ffe6b0'), 0.25);
                 this._keyLight.intensity *= 1.04;
@@ -1226,21 +1345,23 @@
                 this._scene.fog.color.lerp(this._tmpColor.set('#3b1f1c'), 0.34);
             } else if (dayPhase === 'night') {
                 this._keyLight.color.lerp(this._tmpColor.set('#6e86ba'), 0.65);
-                this._keyLight.intensity *= 0.44;
-                this._scene.background.multiplyScalar(0.42);
-                this._scene.fog.color.lerp(this._tmpColor.set('#0f172a'), 0.48);
+                this._keyLight.intensity *= 0.48;
+                this._hemiLight.intensity = 0.76;
+                this._scene.background.multiplyScalar(0.46);
+                this._scene.fog.color.lerp(this._tmpColor.set('#0f172a'), 0.46);
             } else if (dayPhase === 'late_night') {
                 this._keyLight.color.lerp(this._tmpColor.set('#4c5f94'), 0.75);
-                this._keyLight.intensity *= 0.30;
-                this._scene.background.multiplyScalar(0.28);
-                this._scene.fog.color.lerp(this._tmpColor.set('#090d16'), 0.60);
+                this._keyLight.intensity *= 0.38;
+                this._hemiLight.intensity = 0.66;
+                this._scene.background.multiplyScalar(0.36);
+                this._scene.fog.color.lerp(this._tmpColor.set('#090d16'), 0.56);
             }
         }
         this._accentLight1.color.set(cfg.accentColor);
         this._accentLight2.color.set(cfg.accentColor);
         this._accentLight1.intensity = 0;
         this._accentLight2.intensity = 0;
-        this._envAccentBoost = (isIndoor || dayPhase === 'night' || dayPhase === 'late_night') ? 1.55 : 1.0;
+        this._envAccentBoost = (isIndoor || dayPhase === 'night' || dayPhase === 'late_night') ? 1.75 : 1.0;
 
         // Zoom out amplo e proporcional ao tamanho real do tabuleiro
         this._cam.maxRadius = Math.max(54, Math.max(cols, rows) * 3.85);
@@ -5060,7 +5181,8 @@
         var dt = Math.min(0.05, Math.max(0.001, (now - this._lastFrame) / 1000));
         this._lastFrame = now;
         var tier = this._perfTier();
-        var noMotion = this._isReducedMotion();
+        var rawReduced = this._isRawReducedMotion();
+        var noMotion = rawReduced && (tier === 'lite');
 
         // Suavizacao esferica da camera com snap ao convergir
         var dTheta = Math.abs(this._cam.desiredTheta - this._cam.theta);
@@ -5087,7 +5209,7 @@
         var cy = this._cam.target.y + this._cam.radius * Math.cos(this._cam.phi);
         var cz = this._cam.target.z + this._cam.radius * sinP * Math.cos(this._cam.theta);
 
-        var shaking = !noMotion && (now < this._shakeUntil);
+        var shaking = !rawReduced && (now < this._shakeUntil);
         if (shaking) {
             cx += (Math.random() - 0.5) * this._shakeIntensity;
             cy += (Math.random() - 0.5) * this._shakeIntensity;

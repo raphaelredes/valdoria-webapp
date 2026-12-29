@@ -168,6 +168,30 @@
         return isFile ? '../valdoria-webapp/shared/' : '/shared/';
     }
 
+    function _waitForThreeIfLoading(base) {
+        if (global.THREE) return Promise.resolve(true);
+        if (typeof document !== 'undefined') {
+            var existing = document.querySelector('script[src*="three.min.js"]');
+            if (existing) {
+                return new Promise(function (resolve) {
+                    var done = false;
+                    var finish = function () {
+                        if (done) return;
+                        done = true;
+                        if (global.THREE) resolve(true);
+                        else _loadScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js').then(resolve, function () { resolve(false); });
+                    };
+                    existing.addEventListener('load', finish, { once: true });
+                    existing.addEventListener('error', finish, { once: true });
+                    setTimeout(finish, 4000);
+                });
+            }
+        }
+        return _loadScript(base + 'three.min.js').catch(function () {
+            return _loadScript('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js');
+        });
+    }
+
     function ensureRendererLoaded() {
         if (global.Combat2Scene3D && typeof global.Combat2Scene3D.mount === 'function') {
             return Promise.resolve(true);
@@ -175,10 +199,9 @@
         if (_rendererLoadPromise) return _rendererLoadPromise;
         var base = _rendererBasePath();
         var isFile = (typeof location !== 'undefined' && location.protocol === 'file:');
-        var threePromise = global.THREE
-            ? Promise.resolve(true)
-            : _loadScript(base + 'three.min.js');
+        var threePromise = _waitForThreeIfLoading(base);
         _rendererLoadPromise = threePromise.then(function () {
+            if (!global.THREE) throw new Error('three_unavailable');
             var rSrc = isFile
                 ? '../valdoria-webapp/combat2/shared/combat2-3d-renderer.js'
                 : '/combat2/shared/combat2-3d-renderer.js';
@@ -658,7 +681,7 @@
             var ok = results[0];
             var scene = results[1] || buildLocalScenePayload(opts);
             if (!ok || !global.Combat2Scene3D) {
-                hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Visualização 3D indisponível neste dispositivo. Use o modo 2D.</div>';
+                hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica nas configurações ou use o modo 2D.</div>';
                 return false;
             }
             hostEl.innerHTML = ''
@@ -690,7 +713,11 @@
             );
             scene.onTileTap = function (c, r) { _handleSelection(c, r, null); };
             scene.onUnitTap = function (uid) { _handleSelection(null, null, uid); };
-            global.Combat2Scene3D.mount(vp, scene);
+            var mountedOk = global.Combat2Scene3D.mount(vp, scene);
+            if (!mountedOk) {
+                hostEl.innerHTML = '<div style="flex:1;display:flex;align-items:center;justify-content:center;padding:16px;text-align:center;color:#c7b59d;font-size:13px;background:#100b08;">Tabuleiro 3D indisponível neste navegador. Ative a aceleração gráfica nas configurações ou use o modo 2D.</div>';
+                return false;
+            }
 
             var zi = document.getElementById('es3d-zoom-in');
             var zo = document.getElementById('es3d-zoom-out');
