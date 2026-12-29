@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:01:05Z — do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/combate.html AT 2026-12-29T13:05:56Z — do not edit directly, edit source -->
 
 <!-- SYNCED FROM simuladores/combate.html AT 2026-05-19T02:43:47Z — do not edit directly, edit source -->
 
@@ -20647,7 +20647,7 @@ function buildCharUnitFromSetup(spec, roleTag, useRandom) {
         }
         if (_ibSeed.antitoxin) {
             _seSeed.push({ id: 'item_antitoxin', kind: 'buff', ico: '◆',
-                n: 'Antídoto Potente', dndCondition: '+3 em TR de CON (item)',
+                n: 'Antídoto Potente', dndCondition: '+3 em Salvaguarda de CON (item)',
                 saveBonus: (_ibSeed.antitoxin | 0) || 3, saveBonusAbility: 'con', turnsLeft: null });
         }
         if (_ibSeed.poisonWeapon) {
@@ -23181,8 +23181,8 @@ function _simSkillRayOfSickness(dc) {
             dndCondition: 'Envenenado'
         },
         combatOnceId: 'baalzebul_ray_sickness', isRacial: true,
-        desc: 'Raio venenoso: 3d8 + alvo Envenenado (TR CON). 1× por combate.',
-        helpDnd5e: 'Raio Doentio (Legado de Baalzebul nv3): ataque de magia à distância (2º círculo); 3d8 veneno e o alvo faz TR de CON ou fica ENVENENADO (desvantagem em ataques). 1× por combate.'
+        desc: 'Raio venenoso: 3d8 + alvo Envenenado (Salvaguarda de CON). 1× por combate.',
+        helpDnd5e: 'Raio Doentio (Legado de Baalzebul nv 3): ataque de magia à distância (2º círculo); 3d8 veneno e o alvo faz Salvaguarda de CON ou fica Envenenado (desvantagem em ataques). 1× por combate.'
     };
 }
 function _simSkillInvisibility() {
@@ -29524,7 +29524,7 @@ function getBiomeDifficultTerrain(biome, cols, rows) {
     } else if (nb === 'desert') {
         dtPrimary = { name: 'Duna Íngreme', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: areia solta afunda o passo.' };
         dtSecondary = { name: 'Cascalho Cortante', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: pedras erodidas no solo.' };
-        dtHazard = { name: 'Areia Movediça', cost: 2, kind: 'ice', hazard_kind: 'save_prone', save_dc: 10, save_ability: 'dex', symbol: '⏳', desc: 'Areia Movediça: exige TR de Destreza CD 10 ou fica Caído.' };
+        dtHazard = { name: 'Areia Movediça', cost: 2, kind: 'ice', hazard_kind: 'save_prone', save_dc: 10, save_ability: 'dex', symbol: '◆', desc: 'Areia Movediça: exige Salvaguarda de Destreza CD 10 ou fica Caído.' };
     } else if (nb === 'crypt' || nb === 'cave' || nb === 'urban') {
         dtPrimary = { name: 'Escombros de Pedra', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: lajes quebradas exigem o dobro de movimento.' };
         dtSecondary = { name: 'Entulho Antigo', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: blocos desmoronados no piso.' };
@@ -29532,7 +29532,7 @@ function getBiomeDifficultTerrain(biome, cols, rows) {
     } else if (nb === 'snow' || nb === 'mountain') {
         dtPrimary = { name: 'Cascalho Íngreme', cost: 2, kind: 'rubble', desc: 'Terreno Difícil: pedras soltas reduzem o avanço.' };
         dtSecondary = { name: 'Neve Fofa Profunda', cost: 2, kind: 'ice', desc: 'Terreno Difícil: neve acumulada exige esforço dobrado.' };
-        dtHazard = { name: 'Gelo Escorregadio', cost: 2, kind: 'ice', hazard_kind: 'save_prone', save_dc: 10, save_ability: 'dex', symbol: '❄', desc: 'Gelo Escorregadio: exige TR de Destreza CD 10 ao entrar ou cai Prostrado.' };
+        dtHazard = { name: 'Gelo Escorregadio', cost: 2, kind: 'ice', hazard_kind: 'save_prone', save_dc: 10, save_ability: 'dex', symbol: '◆', desc: 'Gelo Escorregadio: exige Salvaguarda de Destreza CD 10 ao entrar ou fica Caído.' };
     } else if (nb === 'plains') {
         dtPrimary = { name: 'Relva Alta Encharcada', cost: 2, kind: 'roots', desc: 'Terreno Difícil: solo macio e mato alto.' };
         dtSecondary = { name: 'Sulcos de Carroça', cost: 2, kind: 'mud', desc: 'Terreno Difícil: trilhos afundados na terra.' };
