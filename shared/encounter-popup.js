@@ -3445,7 +3445,7 @@
       bSubrace.setAttribute('role', 'button');
       bSubrace.setAttribute('tabindex', '0');
       bSubrace.setAttribute('title', 'Tocar para ver explicação da sub-raça ' + subraceLabel);
-      bSubrace.innerHTML = '<span>⚙️</span> <span>' + subraceLabel + '</span>';
+      bSubrace.innerHTML = '<span>◆</span> <span>' + subraceLabel + '</span>';
       bSubrace.addEventListener('click', function(e) {
         e.stopPropagation();
         _showSubraceDetail(subraceLabel, raceLabel);
