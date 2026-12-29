@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T11:32:09Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T11:38:03Z - do not edit directly, edit source -->
 
 
 
@@ -95099,63 +95099,46 @@ function _animatePotionHealDice(rolls, dieSize, bonus, actualHeal, formulaStr, i
 
   function wrappedShow() { clearTimeout(safety); showResult(); }
 
-  if (window.Dice3D) {
-
-    try {
-
-      if (rolls.length === 1) {
-
-        var dice = new window.Dice3D(wrap, { size: 200, dieType: dType, duration: 1500 });
-
-        dice.roll(rolls[0], wrappedShow);
-
-        return;
-
-      } else {
-
-        var configs = rolls.map(function (val) {
-
-          return { value: val, dieType: dType };
-
-        });
-
-        var dice = new window.Dice3D(wrap, { size: 200, dieType: dType, duration: 1500 });
-
-        dice.rollMultiple(configs, function () {
-
-          formula.textContent = (itemName ? itemName + ': ' : '') + rolls.join(' + ') + (bonus ? ' +' + bonus : '');
-
-          setTimeout(function () {
-
-            if (typeof dice.fusionTo === 'function') {
-
-              dice.fusionTo(totalRoll, wrappedShow);
-
-            } else {
-
-              wrappedShow();
-
-            }
-
-          }, 700);
-
-        });
-
-        return;
-
+  var _tryPotDice = function (attempt) {
+    if (window.Dice3D) {
+      try {
+        if (window._explLastDice3D) {
+          try { window._explLastDice3D.dispose(); } catch (_ed) {}
+          window._explLastDice3D = null;
+        }
+        if (rolls.length === 1) {
+          var dice = new window.Dice3D(wrap, { size: 200, dieType: dType, duration: 1500 });
+          window._explLastDice3D = dice;
+          dice.roll(rolls[0], wrappedShow);
+          return;
+        } else {
+          var configs = rolls.map(function (val) {
+            return { value: val, dieType: dType };
+          });
+          var dice = new window.Dice3D(wrap, { size: 200, dieType: dType, duration: 1500 });
+          window._explLastDice3D = dice;
+          dice.rollMultiple(configs, function () {
+            formula.textContent = (itemName ? itemName + ': ' : '') + rolls.join(' + ') + (bonus ? ' +' + bonus : '');
+            setTimeout(function () {
+              if (typeof dice.fusionTo === 'function') {
+                dice.fusionTo(totalRoll, wrappedShow);
+              } else {
+                wrappedShow();
+              }
+            }, 700);
+          });
+          return;
+        }
+      } catch (e) {
+        try { window.serverLog && window.serverLog('exploracao', 'warn', 'potion_dice3d_failed', { err: e && e.message }); } catch (_) {}
       }
-
-    } catch (e) {
-
-      try { window.serverLog && window.serverLog('exploracao', 'warn', 'potion_dice3d_failed', { err: e && e.message }); } catch (_) {}
-
+    } else if (attempt < 25) {
+      setTimeout(function () { _tryPotDice(attempt + 1); }, 100);
+      return;
     }
-
-  }
-
-
-
-  setTimeout(wrappedShow, 600);
+    setTimeout(wrappedShow, 600);
+  };
+  _tryPotDice(0);
 
 }
 
