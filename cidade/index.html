@@ -158044,7 +158044,7 @@ function _openCartLocationPopup(biome){
 
   var nightWarnHtml = isNight
 
-    ? '<div class="clp-exp-night-warn">🌙 Marcha Noturna: O sol já se pôs além das colinas. Tochas, lanternas ou visão no escuro são indispensáveis contra emboscadas na estrada.</div>'
+    ? '<div class="clp-exp-night-warn">◆ Marcha Noturna: O sol já se pôs além das colinas. Tochas, lanternas ou visão no escuro são indispensáveis contra emboscadas na estrada.</div>'
 
     : '';
 
@@ -158124,45 +158124,51 @@ function _openCartLocationPopup(biome){
 
   if (biome.tier === 0 || biome.isOrigin) {
 
-    threatBadge = '<span style="color:#a3e635;font-weight:700;">🟢 Cidade Segura</span>';
+    threatBadge = '<span style="color:#a3e635;font-weight:700;">◆ Cidade Segura</span>';
 
     stanceTip = 'Zona neutra protegida pelas muralhas imperiais.';
 
   } else if (threatDiff <= -1) {
 
-    threatBadge = '<span style="color:#86efac;font-weight:700;">🟢 Sob Controle (ND ' + biome.tier + ')</span>';
+    threatBadge = '<span style="color:#86efac;font-weight:700;">◆ Sob Controle (ND ' + biome.tier + ')</span>';
 
     stanceTip = 'Comitiva experiente para este terreno. Marcha normal ou rápida.';
 
   } else if (threatDiff === 0 || threatDiff === 1) {
 
-    threatBadge = '<span style="color:#fde047;font-weight:700;">🟡 Desafio Equilibrado (ND ' + biome.tier + ')</span>';
+    threatBadge = '<span style="color:#fde047;font-weight:700;">◆ Desafio Equilibrado (ND ' + biome.tier + ')</span>';
 
     stanceTip = 'Forças emparelhadas. Mantenha os sentidos atentos contra patrulhas.';
 
   } else {
 
-    threatBadge = '<span style="color:#f87171;font-weight:700;">🔴 Zona Mortalmente Hostil (ND ' + biome.tier + ')</span>';
+    threatBadge = '<span style="color:#f87171;font-weight:700;">◆ Zona Mortalmente Hostil (ND ' + biome.tier + ')</span>';
 
-    stanceTip = '⚠️ Perigo Extremo! Ritmo Furtivo (🐾) fortemente recomendado.';
+    stanceTip = 'Perigo Extremo! Ritmo Furtivo fortemente recomendado.';
 
   }
 
 
 
-  var hasDarkvision = !!(p.darkvision || (p.race && ['elf', 'dwarf', 'drow', 'half-orc', 'tiefling'].indexOf(p.race.toLowerCase()) >= 0));
+  var _raceLow = String(p.race || '').toLowerCase();
+  var hasDarkvision = !!(p.darkvision || (_raceLow && ['elf', 'elfo', 'dwarf', 'anão', 'anao', 'drow', 'half-orc', 'meio-orc', 'half-elf', 'meio-elfo', 'gnome', 'gnomo', 'tiefling', 'tiferino'].some(function(r){ return _raceLow.indexOf(r) >= 0; })));
 
-  var hasTorch = !!(p.torch_active || p.has_light || (p.inventory && p.inventory.some(function(it){ return it.id === 'torch' || it.id === 'lantern'; })));
+  var hasTorch = !!(p.torch_active || p.has_light || (Array.isArray(p.inventory) && p.inventory.some(function(it){
+    if (!it) return false;
+    var s = (typeof it === 'string') ? it : String(it.id || it.item_id || it.name || it.n || '');
+    s = s.toLowerCase();
+    return s === 'torch' || s === 'lantern' || s.indexOf('tocha') >= 0 || s.indexOf('lanterna') >= 0;
+  })));
 
   var nightVisionHtml = isNight ? (hasDarkvision
 
-    ? '<div class="clp-exp-night-warn" style="color:#93c5fd;border-left-color:#60a5fa;">🌙 Marcha Noturna · 👁️ Visão no Escuro Ativa: Seus olhos ancestrais penetram as sombras sem penalidades de percepção.</div>'
+    ? '<div class="clp-exp-night-warn" style="color:#93c5fd;border-left-color:#60a5fa;">◆ Marcha Noturna · Visão no Escuro Ativa: Seus olhos ancestrais penetram as sombras sem penalidades de percepção.</div>'
 
     : hasTorch
 
-      ? '<div class="clp-exp-night-warn" style="color:#fde047;border-left-color:#eab308;">🌙 Marcha Noturna · 🕯️ Tocha da Comitiva: Facho de luz ativo dissipa a escuridão imediata contra emboscadas.</div>'
+      ? '<div class="clp-exp-night-warn" style="color:#fde047;border-left-color:#eab308;">◆ Marcha Noturna · Tocha da Comitiva: Facho de luz ativo dissipa a escuridão imediata contra emboscadas.</div>'
 
-      : '<div class="clp-exp-night-warn">🌙 Marcha Noturna: O sol já se pôs além das colinas. Sem tochas ou visão no escuro, desvantagem em testes de Percepção contra emboscadas.</div>') : '';
+      : '<div class="clp-exp-night-warn">◆ Marcha Noturna: O sol já se pôs além das colinas. Sem tochas ou visão no escuro, desvantagem em testes de Percepção contra emboscadas.</div>') : '';
 
 
 

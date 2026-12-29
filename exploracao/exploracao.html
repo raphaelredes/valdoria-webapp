@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T11:38:03Z - do not edit directly, edit source -->
+<!-- SYNCED FROM simuladores/exploracao.html AT 2026-12-29T12:21:05Z - do not edit directly, edit source -->
 
 
 
@@ -98641,8 +98641,14 @@ function _openCartLocationPopup(biome){
   }
 
   var isNight = (typeof S !== 'undefined' && S && (S.dayPhase === 'night' || S.dayPhase === 'late_night')) || (typeof window._getCurrentGameTime === 'function' && (function(){ var t = window._getCurrentGameTime(); return t.period ? (t.period === 'night' || t.period === 'late_night') : (t.hour >= 20 || t.hour < 5); })());
-  var hasDarkvision = !!(p.darkvision || (p.race && ['elf', 'dwarf', 'drow', 'half-orc', 'tiefling'].indexOf(p.race.toLowerCase()) >= 0));
-  var hasTorch = !!(p.torch_active || p.has_light || (p.inventory && p.inventory.some(function(it){ return it.id === 'torch' || it.id === 'lantern'; })));
+  var _raceLow = String(p.race || '').toLowerCase();
+  var hasDarkvision = !!(p.darkvision || (_raceLow && ['elf', 'elfo', 'dwarf', 'anão', 'anao', 'drow', 'half-orc', 'meio-orc', 'half-elf', 'meio-elfo', 'gnome', 'gnomo', 'tiefling', 'tiferino'].some(function(r){ return _raceLow.indexOf(r) >= 0; })));
+  var hasTorch = !!(p.torch_active || p.has_light || (Array.isArray(p.inventory) && p.inventory.some(function(it){
+    if (!it) return false;
+    var s = (typeof it === 'string') ? it : String(it.id || it.item_id || it.name || it.n || '');
+    s = s.toLowerCase();
+    return s === 'torch' || s === 'lantern' || s.indexOf('tocha') >= 0 || s.indexOf('lanterna') >= 0;
+  })));
   var nightVisionHtml = isNight ? (hasDarkvision
     ? '<div class="clp-exp-night-warn" style="color:#93c5fd;border-left-color:#60a5fa;">◆ Marcha Noturna · Visão no Escuro Ativa: Seus olhos ancestrais penetram as sombras sem penalidades de percepção.</div>'
     : hasTorch
